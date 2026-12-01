@@ -12,7 +12,7 @@ import { cardStyles } from './card.styles.js';
  * its sections. No hooks, so server components render it. A message in place of content (an
  * empty list, nothing found, no access, an error, "check your email") is an Empty, never a
  * Card built to look like one; a Card only to frame an Empty isn't one either
- *. Card's parts go only in a Card (`repo/no-mixed-parts`).
+ *. Card's parts go only in a Card (`jobber-space/no-mixed-parts`).
  *
  *   <Card>
  *     <CardHeader>
@@ -31,7 +31,7 @@ import { cardStyles } from './card.styles.js';
  * `size` is the card's scale, its padding and the gap between its parts at once: `sm` (p-4),
  * `md` (p-5, the default), `lg` (p-6, `md` on a phone) and `flush` (none, the content clipped to
  * the corners: a table, rows, a picture). A card's padding or gap isn't set by hand
- * (`repo/card-size`). `divided` draws a rule between its children: `<Card size="flush" divided
+ * (`jobber-space/card-size`). `divided` draws a rule between its children: `<Card size="flush" divided
  * render={<ul />}>` is a list of rows. `<Card appearance="plain">` is a section with no frame: the
  * size sets its gap only.
  *

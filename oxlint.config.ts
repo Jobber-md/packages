@@ -1,5 +1,7 @@
 import { defineConfig } from 'oxlint';
 
+import recommended from './packages/oxlint-plugin/src/recommended.ts';
+
 /*
  * Shared lint rules. Every package and the playground have their own oxlint.config.ts that
  * spreads this one and adds what their code needs (React, Next.js). Merging is explicit
@@ -33,8 +35,9 @@ export const recipeImportPatterns = [
 
 export default defineConfig({
   plugins: ['typescript', 'unicorn', 'oxc', 'import'],
-  // An absolute path, so the packages' configs that spread this one load it too.
-  jsPlugins: [new URL('./tooling/oxlint/repo-plugin.ts', import.meta.url).pathname],
+  // The kit's own plugin from its source, so lint needs no build first; an absolute path, so the
+  // packages' configs that spread this one load it too. An app takes it from npm by its name.
+  jsPlugins: [new URL('./packages/oxlint-plugin/src/index.ts', import.meta.url).pathname],
   categories: {
     correctness: 'error',
     suspicious: 'warn',
@@ -49,24 +52,7 @@ export default defineConfig({
     // `import { type X } from …` leaves an empty import in the JS (verbatimModuleSyntax), which
     // brings the module along. Every name a type: `import type { X }`.
     'typescript/no-import-type-side-effects': 'error',
-    // Colours only through the theme's semantic tokens.
-    'repo/no-arbitrary-color': 'error',
-    // A length the scale has is written from it: max-w-270, not max-w-[67.5rem].
-    'repo/no-arbitrary-scale-value': 'error',
-    // A blank line after 'use client' and 'use server'.
-    'repo/blank-line-after-directive': 'error',
-    // Class names are joined with cn(), never with a template string or +.
-    'repo/no-class-concatenation': 'error',
-    // A Progress or a Meter has a name: a screen reader hears only its value otherwise.
-    'repo/gauge-name': 'error',
-    // A tooltip trigger that can be disabled stays focusable, or its tooltip never shows.
-    'repo/focusable-disabled-trigger': 'error',
-    // Card's parts in a Card, Empty's in an Empty, and no Card only to frame an Empty.
-    'repo/no-mixed-parts': 'error',
-    // An icon takes no size-3, size-3.5 or size-4: its part sizes it, or a size-icon-* token.
-    'repo/icon-size-token': 'error',
-    // A Card's padding and gap come from its `size`, never from p-* or gap-* by hand.
-    'repo/card-size': 'error',
+    ...recommended,
     // `window.__uiAgent`, ui-sdk's agent bridge.
     'no-underscore-dangle': ['warn', { allow: ['__uiAgent'] }],
   },

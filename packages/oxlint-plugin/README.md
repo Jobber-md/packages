@@ -1,0 +1,36 @@
+# @jobber-space/oxlint-plugin
+
+[oxlint](https://oxc.rs/docs/guide/usage/linter) rules for apps built on
+[`@jobber-space/components`](https://www.npmjs.com/package/@jobber-space/components). Part of
+[web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL.
+
+```sh
+pnpm add -D @jobber-space/oxlint-plugin
+```
+
+```ts
+// oxlint.config.ts
+import { defineConfig } from 'oxlint';
+
+import recommended from '@jobber-space/oxlint-plugin/recommended';
+
+export default defineConfig({
+  jsPlugins: ['@jobber-space/oxlint-plugin'],
+  rules: { ...recommended },
+});
+```
+
+| Rule                                      | What it holds                                                                       |
+| ----------------------------------------- | ----------------------------------------------------------------------------------- |
+| `jobber-space/no-arbitrary-color`         | Colours come from the theme's tokens, never `bg-[#…]` or a colour in `shadow-[…]`   |
+| `jobber-space/no-arbitrary-scale-value`   | A length the scale has is written from it: `max-w-270`, not `max-w-[67.5rem]`       |
+| `jobber-space/blank-line-after-directive` | A blank line after `'use client'` and `'use server'` (fixable)                      |
+| `jobber-space/no-class-concatenation`     | Class names are joined with `cn()`, never with a template string or `+`             |
+| `jobber-space/gauge-name`                 | A `Progress` or a `Meter` has a name                                                |
+| `jobber-space/focusable-disabled-trigger` | A `TooltipTrigger` that can be disabled takes `focusableWhenDisabled`               |
+| `jobber-space/no-mixed-parts`             | Card's parts in a `Card`, Empty's in an `Empty`, and no Card only to frame an Empty |
+| `jobber-space/icon-size-token`            | An icon takes no `size-3`, `size-3.5` or `size-4`: its part sizes it                |
+| `jobber-space/card-size`                  | A `Card`'s padding and gap come from its `size`, never `p-*` or `gap-*`             |
+
+Released with `@jobber-space/components`, under the same version: the rules know its parts and tokens. oxlint's JS
+plugins are still experimental. MIT.

@@ -11,7 +11,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/form`](packages/form)             | `useForm` on Standard Schema, and fields built from the components                             |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
-The two packages are released together, under one version.
+The packages are released together, under one version.
 
 ## Using it
 

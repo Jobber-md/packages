@@ -16,7 +16,7 @@ import { emptyStyles } from './empty.styles.js';
  * content's frame (a TableFrame, the sign-in panel, a CardContent under the card's
  * header), on the whole page (`size="page"`), or, when the content has no frame
  * (a grid of cards, a section of a page), in its own dashed `appearance="muted"`.
- * Never directly in a Card, and never with Card's parts (`repo/no-mixed-parts`).
+ * Never directly in a Card, and never with Card's parts (`jobber-space/no-mixed-parts`).
  *
  *   <Empty size="page">                      // a page: 404, 403, an error
  *     <IconStack tone="primary" size="lg"><FileQuestionIcon aria-hidden /></IconStack>
