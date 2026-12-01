@@ -1,48 +1,50 @@
 /*
- * The kit's own lint rules, loaded by oxlint.config.ts (`jsPlugins`).
+ * Lint rules for apps built on @jobber-space/components: the theme's tokens and scale, and the
+ * components' parts used as they are meant to be. An oxlint JS plugin (`jsPlugins`), its rules
+ * named `jobber-space/<rule>`; `@jobber-space/oxlint-plugin/recommended` turns them all on.
  *
- * repo/no-arbitrary-color: colours come from the theme's semantic tokens
+ * jobber-space/no-arbitrary-color: colours come from the theme's semantic tokens
  * (bg-surface-brand, text-on-primary, shadow-overlay …), never from arbitrary
  * values in class names such as `bg-[#067a76]`, `text-[rgb(…)]` or a colour inside
  * `shadow-[…]`. Add a token in packages/components/src/styles/theme.css instead.
  *
- * repo/no-arbitrary-scale-value: a length or a percentage the scale already has is written
+ * jobber-space/no-arbitrary-scale-value: a length or a percentage the scale already has is written
  * from the scale: `max-w-[67.5rem]` is `max-w-270` (n × --spacing, 0.25rem), `w-[1px]` is
  * `w-px`, `h-[60%]` is `h-3/5`, `w-[100%]` is `w-full`. Checked for the utilities that read
  * --spacing; a theme token of the same value (`size-icon-md`) where it means the same thing.
  *
- * repo/blank-line-after-directive: a blank line after 'use client' and 'use server',
+ * jobber-space/blank-line-after-directive: a blank line after 'use client' and 'use server',
  * which say where the file runs and stand apart from its imports. `oxlint --fix` adds it.
  *
- * repo/no-class-concatenation: class names are joined with cn() (or mergeClass in
+ * jobber-space/no-class-concatenation: class names are joined with cn() (or mergeClass in
  * @jobber-space/components), never with a template string `${a} b` or `+`: cn merges conflicting
  * classes and drops false ones, and Tailwind can't read a class built from pieces.
  * Checked in `className` and in cn()/mergeClass() arguments.
  *
- * repo/gauge-name: a Progress or a Meter (@jobber-space/components) has a name: `aria-label`,
+ * jobber-space/gauge-name: a Progress or a Meter (@jobber-space/components) has a name: `aria-label`,
  * `aria-labelledby`, or its ProgressLabel / MeterLabel inside, as a screen reader hears it
  * before the value ("17 of 67, progress bar, 25%"). ui-sdk only warns in dev once one renders,
  * and `aria-hidden` doesn't quiet it: name the bar by the text beside it instead.
  *
- * repo/focusable-disabled-trigger: a TooltipTrigger that can be disabled stays focusable:
+ * jobber-space/focusable-disabled-trigger: a TooltipTrigger that can be disabled stays focusable:
  * `disabled` on it or on the element of its `render` (through nested `render`s, as a
  * MenuTrigger's) comes with `focusableWhenDisabled`. A natively disabled button leaves the
  * Tab order, never shows its tooltip and drops the focus it had; ui-sdk warns in dev only when
  * one binds disabled.
  *
- * repo/no-mixed-parts: a Card frames content that is there, an Empty stands in for content that
+ * jobber-space/no-mixed-parts: a Card frames content that is there, an Empty stands in for content that
  * isn't. So Card's parts (CardHeader, CardTitle …) go only
  * in a Card and Empty's (EmptyHeader, EmptyTitle …) only in an Empty, the nearest of the two
  * above them deciding; and an Empty never stands directly in a Card, a Card only to frame it.
  * An Empty in a Card's CardContent, under the card's header, is fine. It sees one file's markup:
  * a part handed in from another component isn't checked.
  *
- * repo/icon-size-token: an icon (an element named `…Icon`, or a Spinner) never takes `size-3`,
+ * jobber-space/icon-size-token: an icon (an element named `…Icon`, or a Spinner) never takes `size-3`,
  * `size-3.5` or `size-4`. Inside a part of @jobber-space/components it goes without a size class,
  * the part sizes it; on its own it takes `size-icon-xs`, `size-icon-sm` or `size-icon-md` by the
  * text beside it. It reads the strings in its `className`, through cn() and conditions.
  *
- * repo/card-size: a Card's padding and the gap between its parts come from its `size`
+ * jobber-space/card-size: a Card's padding and the gap between its parts come from its `size`
  * (`flush`, `sm`, `md`, `lg`),
  * never from `p-*` or `gap-*` in its `className`, so cards share one scale. It reads the
  * strings in `className`, through cn() and conditions, and a constant of the same file the
@@ -622,7 +624,7 @@ const noMixedParts = {
 };
 
 export default {
-  meta: { name: 'repo' },
+  meta: { name: 'jobber-space' },
   rules: {
     'no-arbitrary-color': noArbitraryColor,
     'no-arbitrary-scale-value': noArbitraryScaleValue,

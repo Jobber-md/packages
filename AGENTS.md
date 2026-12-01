@@ -1,7 +1,8 @@
 # web-kit
 
-React components (`packages/components`, `@jobber-space/components`), forms (`packages/form`, `@jobber-space/form`) and
-their playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
+React components (`packages/components`, `@jobber-space/components`), forms (`packages/form`, `@jobber-space/form`), lint
+rules for the apps that use them (`packages/oxlint-plugin`, `@jobber-space/oxlint-plugin`, which the kit lints itself
+with, from source) and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
 
 - **Public.** Everything here is open to anyone: no product's data, no client's name, no internal links or decision

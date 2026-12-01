@@ -46,8 +46,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours.
 - **Names:** a part with no text of its own takes its name in its type: `IconButton` and `Breadcrumb` an `aria-label`,
   `TabsList` an `aria-label` or `aria-labelledby` (the page's heading). A `Progress` or `Meter` is named by its
-  `ProgressLabel`/`MeterLabel` or an `aria-label`, never hidden (`repo/gauge-name`). A tooltip's trigger that can be
-  disabled takes `focusableWhenDisabled` (`repo/focusable-disabled-trigger`). In `next dev` ui-sdk prints `[ui-sdk] …` warnings for an unnamed trigger, select or
+  `ProgressLabel`/`MeterLabel` or an `aria-label`, never hidden (`jobber-space/gauge-name`). A tooltip's trigger that can be
+  disabled takes `focusableWhenDisabled` (`jobber-space/focusable-disabled-trigger`). In `next dev` ui-sdk prints `[ui-sdk] …` warnings for an unnamed trigger, select or
   gauge, and `globalThis.__UI_SDK__.warnings()` lists them for the page.
 - **Texts: no i18n here, and no texts of the kit's in other languages.** What a component says is English, written where it's said, and a prop overrides it: a screen reader's name or
   announcement (`aria-label`, `closeLabel`, `pendingAnnouncement`; ui-sdk's own English where it has one), a text
