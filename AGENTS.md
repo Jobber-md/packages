@@ -14,9 +14,10 @@ read the one of the part you change.
 
 - **Every branch starts from `main` and its PR goes into `main`. Only a person merges a PR.** An AI agent opens the PR,
   keeps it green and answers its review; it never merges, never turns on auto-merge and never pushes to `main`.
-- **A change to a package bumps its version in the same PR:** `pnpm changeset` (`patch` while on `0.0.x`), then
-  `pnpm changeset version`, both committed (`.changeset/README.md`). The merge publishes it. A change to the playground
-  or the tooling alone needs none.
+- **A change to a package comes with a changeset** (`pnpm changeset`, `patch` while on `0.0.x`;
+  `.changeset/README.md`), never with a version of its own: "Version packages" bumps it. A change to the playground or
+  the tooling alone needs none.
+- **"Version packages" is a release:** a person merges it, as any PR, when the kit should come out.
 - **Publishing is CI's alone** (`.github/workflows/release.yml`): trusted publishing with provenance, no npm token. No
   one runs `npm publish` from a laptop.
 

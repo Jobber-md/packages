@@ -1,14 +1,11 @@
 # Changesets
 
-A pull request that changes a published package (`@jobber-space/components`, `@jobber-space/form`) bumps its version
-itself:
+A pull request that changes a published package (`@jobber-space/components`, `@jobber-space/form`) comes with a
+changeset: `pnpm changeset`, pick the packages, `patch` while the kit is on `0.0.x`, and one line of what changed for
+the apps that use it. It doesn't touch the version: a changeset is a file of its own, so pull requests open side by side
+never conflict over it. A change to the playground or the tooling alone needs none.
 
-1. `pnpm changeset`: pick the packages, `patch` while the kit is on `0.0.x`, and one line of what changed for the apps
-   that use it.
-2. `pnpm changeset version`: the changeset becomes the new version and an entry in each CHANGELOG.md. Commit both.
-
-The two packages are released together, under one version. CI fails on a changeset left unversioned. Once the pull
-request is merged, the release workflow publishes the new version to npm and tags it: every merge to `main` that bumps
-the version is a release. A change to the playground or the tooling alone needs no changeset.
-
-There is no "Version packages" pull request: the enterprise's policy doesn't let GitHub Actions create pull requests.
+On a merge to `main`, the release workflow opens (or updates) the pull request "Version packages": every changeset since
+the last release turned into the new version and the CHANGELOGs. A person merges it when the kit should be released,
+and the workflow then publishes the packages to npm and tags them. The two packages are released together, under one
+version.

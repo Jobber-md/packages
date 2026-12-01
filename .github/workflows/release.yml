@@ -1,13 +1,17 @@
 name: Release
 
-# A pull request that changes a package bumps its version itself (`pnpm changeset`, then
-# `pnpm changeset version`: .changeset/README.md), so on every push to main this publishes what
-# npm doesn't have yet and tags it. No bot opens a "Version packages" pull request: the
-# enterprise's policy doesn't let GitHub Actions create pull requests.
+# On every push to main, changesets either opens (or updates) the pull request "Version packages",
+# which turns the pending changesets into the new version and the CHANGELOGs, or, when there is no
+# changeset left (that pull request has just been merged), publishes to npm the versions it
+# doesn't have yet and tags them.
 #
 # npm trusts this workflow by OIDC (trusted publishing, set on each package's page on npmjs.com:
 # repository Jobber-md/web-kit, workflow release.yml): no npm token, and every version carries
 # its provenance.
+#
+# The pull request is opened with GITHUB_TOKEN, and GitHub runs no workflow on a pull request
+# that token opens: "Version packages" has no CI run. It changes only versions and CHANGELOGs,
+# whose code was checked in its own pull requests.
 on:
   push:
     branches: [main]
@@ -17,13 +21,14 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  # The tags of the published versions.
+  # The branch of "Version packages", and the tags of the published versions.
   contents: write
+  pull-requests: write
   id-token: write
 
 jobs:
-  publish:
-    name: Publish
+  release:
+    name: Version or publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -33,11 +38,15 @@ jobs:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      # Builds, then publishes each package whose version npm doesn't have, and tags it
-      # (`@jobber-space/components@0.0.2`); a version npm has is skipped.
-      - run: pnpm release
+      - uses: changesets/action@v1
+        with:
+          version: pnpm changeset version
+          # Builds, then publishes each package whose version npm doesn't have, and tags it.
+          publish: pnpm release
+          title: Version packages
+          commit: 'chore: version packages'
         env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Here and not in the packages' publishConfig, so an owner's first publish from a laptop
           # (README, "The first release") isn't refused for having no CI to attest.
           NPM_CONFIG_PROVENANCE: 'true'
-      - run: git push origin --tags

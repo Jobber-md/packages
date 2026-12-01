@@ -26,15 +26,6 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
-      # A changeset is turned into the version in the same pull request (`pnpm changeset version`),
-      # since main publishes every version it has; one left over would never be released.
-      - name: No changeset left unversioned
-        run: |
-          left=$(find .changeset -name '*.md' ! -name README.md)
-          if [ -n "$left" ]; then
-            echo "::error::Run pnpm changeset version and commit the result: $left"
-            exit 1
-          fi
       - run: pnpm check
       # A package as npm would get it: the files it ships and its manifest.
       - name: Pack the packages

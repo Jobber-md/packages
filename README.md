@@ -53,20 +53,21 @@ pnpm check   # format, lint, build, typecheck: what CI runs
 
 The playground (`apps/playground`) shows every component on invented data, a page each with its props as controls.
 
-A change to a package bumps its version in the same pull request (`pnpm changeset`, then `pnpm changeset version`:
-[.changeset/README.md](.changeset/README.md)). An app
+A change to a package comes with a changeset (`pnpm changeset`, [.changeset/README.md](.changeset/README.md)). An app
 that uses the kit tries a change before it is released with `pnpm link`.
 
 ## Releasing
 
-A merge to `main` that bumps the version publishes the packages to npm from GitHub Actions
-(`.github/workflows/release.yml`), by trusted publishing with provenance, and tags them. No one publishes from a laptop, and there is no npm token.
+A merge to `main` opens (or updates) the pull request "Version packages", with the new version and the CHANGELOGs;
+merging it publishes the packages to npm from GitHub Actions (`.github/workflows/release.yml`), by trusted publishing
+with provenance, and tags them. No one publishes from a laptop, and there is no npm token.
 
 ### The first release
 
 Trusted publishing is set on a package's page on npmjs.com, so a package has to exist there first. Once:
 
-1. Merge the pull request that brings `0.0.1`. Its release run fails to publish: npm doesn't know the packages yet.
+1. Merge the pull request that brings `0.0.1` (the first version, bumped by hand). Its release run fails to publish:
+   npm doesn't know the packages yet.
 2. An owner of the npm organization `jobber-space`, signed in with 2FA, publishes that version from `main`:
 
    ```sh
