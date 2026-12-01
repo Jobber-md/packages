@@ -1,8 +1,9 @@
 name: Release
 
-# On every push to main, changesets either opens (or updates) the pull request "Version packages",
-# which bumps the versions and writes the CHANGELOGs, or, once that pull request is merged,
-# publishes the new versions to npm and tags them.
+# A pull request that changes a package bumps its version itself (`pnpm changeset`, then
+# `pnpm changeset version`: .changeset/README.md), so on every push to main this publishes what
+# npm doesn't have yet and tags it. No bot opens a "Version packages" pull request: the
+# enterprise's policy doesn't let GitHub Actions create pull requests.
 #
 # npm trusts this workflow by OIDC (trusted publishing, set on each package's page on npmjs.com:
 # repository Jobber-md/web-kit, workflow release.yml): no npm token, and every version carries
@@ -16,13 +17,13 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
+  # The tags of the published versions.
   contents: write
-  pull-requests: write
   id-token: write
 
 jobs:
-  release:
-    name: Version or publish
+  publish:
+    name: Publish
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,14 +33,11 @@ jobs:
           node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - uses: changesets/action@v1
-        with:
-          version: pnpm changeset version
-          publish: pnpm release
-          title: Version packages
-          commit: 'chore: version packages'
+      # Builds, then publishes each package whose version npm doesn't have, and tags it
+      # (`@jobber-space/components@0.0.2`); a version npm has is skipped.
+      - run: pnpm release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Here and not in the packages' publishConfig, so an owner's first publish from a laptop
           # (README, "The first release") isn't refused for having no CI to attest.
           NPM_CONFIG_PROVENANCE: 'true'
+      - run: git push origin --tags
