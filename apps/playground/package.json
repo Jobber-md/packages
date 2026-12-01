@@ -17,13 +17,12 @@
     "@jobber-space/components": "workspace:*",
     "@tanstack/highlight": "1.2.12",
     "lucide-react": "catalog:",
-    "next": "catalog:",
+    "next": "16.4.6",
     "react": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "catalog:",
-    "@types/node": "catalog:",
+    "@tailwindcss/turbopack": "4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "tailwindcss": "catalog:",
