@@ -41,8 +41,7 @@
     }
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "scripts": {
     "generate": "cn build --css src/styles/theme.css --config cn.config.mjs --full --content src --out src/utils/cn-tables.ts --quiet",

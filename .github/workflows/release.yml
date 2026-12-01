@@ -40,3 +40,6 @@ jobs:
           commit: 'chore: version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Here and not in the packages' publishConfig, so an owner's first publish from a laptop
+          # (README, "The first release") isn't refused for having no CI to attest.
+          NPM_CONFIG_PROVENANCE: 'true'
