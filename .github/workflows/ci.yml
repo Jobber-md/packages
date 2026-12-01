@@ -16,15 +16,19 @@ permissions:
 
 jobs:
   check:
-    name: Format, lint, build, types
+    name: Format, lint, build, types (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
+    # The oldest Node the kit supports (.nvmrc) and the current one.
+    strategy:
+      matrix:
+        node: [24, 26]
     steps:
       - uses: actions/checkout@v7
       # The pnpm version comes from package.json#packageManager.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version-file: .nvmrc
+          node-version: ${{ matrix.node }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       # A package as npm would get it: the files it ships and its manifest.

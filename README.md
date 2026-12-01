@@ -43,7 +43,7 @@ see them (`packages/components/AGENTS.md`, "Texts").
 
 ## Developing it
 
-Node 26 and pnpm 12.
+Node 24 or later, and pnpm 12.
 
 ```sh
 pnpm install

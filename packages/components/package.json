@@ -59,7 +59,6 @@
     "tailwind-variants": "4.1.0"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "react": "catalog:",
