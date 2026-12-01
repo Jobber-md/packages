@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/components",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "React components on ui-sdk and Tailwind CSS 4, with their theme.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {
@@ -41,8 +41,7 @@
     }
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "scripts": {
     "generate": "cn build --css src/styles/theme.css --config cn.config.mjs --full --content src --out src/utils/cn-tables.ts --quiet",

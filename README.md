@@ -58,5 +58,27 @@ that uses the kit tries a change before it is released with `pnpm link`.
 
 ## Releasing
 
-A merge to `main` opens the pull request "Version packages"; merging it publishes the packages to npm from GitHub
-Actions, by trusted publishing with provenance. No one publishes from a laptop, and there is no npm token.
+A merge to `main` opens (or updates) the pull request "Version packages", with the new version and the CHANGELOGs;
+merging it publishes the packages to npm from GitHub Actions (`.github/workflows/release.yml`), by trusted publishing
+with provenance, and tags them. No one publishes from a laptop, and there is no npm token.
+
+### The first release
+
+Trusted publishing is set on a package's page on npmjs.com, so a package has to exist there first. Once:
+
+1. Merge the pull request that brings `0.0.1` (the first version, bumped by hand). Its release run fails to publish:
+   npm doesn't know the packages yet.
+2. An owner of the npm organization `jobber-space`, signed in with 2FA, publishes that version from `main`:
+
+   ```sh
+   git switch main && git pull
+   pnpm install --frozen-lockfile
+   pnpm release
+   git push origin --tags
+   ```
+
+3. On npmjs.com, each package → Settings → Trusted publishing → GitHub Actions: organization `Jobber-md`, repository
+   `web-kit`, workflow `release.yml`. Then "Require two-factor authentication and disallow tokens" under Publishing
+   access.
+
+Every later version is CI's, with provenance.
