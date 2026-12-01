@@ -1,0 +1,73 @@
+import { Button } from '@jobber-space/components/button';
+import {
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@jobber-space/components/dialog';
+import { Field, FieldLabel } from '@jobber-space/components/field';
+import { Input } from '@jobber-space/components/input';
+
+import { boolean, options, text } from '../controls';
+import { defineStory } from '../story';
+
+const controls = {
+  body: options(['form', 'long list']),
+  description: boolean(true),
+  title: text('Rename the group'),
+};
+
+const steps = Array.from({ length: 40 }, (_, index) => `Script step ${index + 1}`);
+
+export const dialogStory = defineStory({
+  slug: 'dialog',
+  name: 'Dialog',
+  category: 'overlays',
+  about: 'A window over the page: a title, a body that scrolls, and the buttons that stay',
+  module: '@jobber-space/components/dialog',
+  imports:
+    'Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger',
+  controls,
+  render: ({ body, description, title }) => (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" tone="neutral" />}>
+        Open the dialog
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          {description && (
+            <DialogDescription>The new name shows in every list at once.</DialogDescription>
+          )}
+        </DialogHeader>
+        <DialogBody>
+          {body === 'form' ? (
+            <Field>
+              <FieldLabel>Name</FieldLabel>
+              <Input defaultValue="Hotline, wave 3" />
+            </Field>
+          ) : (
+            <ul className="flex flex-col">
+              {steps.map((step) => (
+                <li key={step} className="border-t border-neutral py-2.5 text-md first:border-t-0">
+                  {step}
+                </li>
+              ))}
+            </ul>
+          )}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>
+          <DialogClose render={<Button />}>Save</DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  code: (values) =>
+    `<Dialog>\n  <DialogTrigger render={<Button variant="outline" tone="neutral" />}>Open the dialog</DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>${values.title}</DialogTitle>${values.description ? '\n      <DialogDescription>The new name shows in every list at once.</DialogDescription>' : ''}\n    </DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Save</DialogClose>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>`,
+});

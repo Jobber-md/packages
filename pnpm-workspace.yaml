@@ -1,0 +1,44 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Supply chain. pnpm installs a version only once it is 6 hours old (transitive ones too), and a
+# frozen install (CI) checks the lockfile against it. A younger version needs its exact
+# `name@version` in minimumReleaseAgeExclude.
+minimumReleaseAge: 360
+minimumReleaseAgeExcludePrune: true
+# A version published with weaker evidence (provenance, trusted publisher) than an earlier one of
+# the same package fails the install.
+trustPolicy: no-downgrade
+trustPolicyExcludePrune: true
+
+autoDedupe: true
+disallowWorkspaceCycles: true
+engineStrict: true
+failIfNoMatch: true
+strictPeerDependencies: true
+lockfile:
+  includeResolutionSettings: true
+
+# External versions are exact. One that two packages or more depend on lives here and they
+# depend on `catalog:`; one used by a single package stays in its package.json.
+saveExact: true
+catalogPrune: true
+catalog:
+  '@standard-schema/spec': 1.1.0
+  '@tailwindcss/turbopack': 4.3.5
+  '@types/node': 26.6.11
+  '@types/react': 19.3.3
+  '@types/react-dom': 19.3.0
+  lucide-react: 1.84.0
+  next: 16.4.6
+  react: 19.3.1
+  react-dom: 19.3.1
+  tailwindcss: 4.3.5
+  typescript: 7.1.0-beta
+
+permissions:
+  '@ui-sdk/core':
+    skills: true
+  '@tanstack/highlight':
+    skills: false

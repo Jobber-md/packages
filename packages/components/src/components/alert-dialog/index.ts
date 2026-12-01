@@ -1,0 +1,16 @@
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  type AlertDialogController,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  type Confirm,
+  createAlertDialogController,
+  createConfirm,
+} from './alert-dialog.js';

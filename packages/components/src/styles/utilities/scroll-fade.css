@@ -1,0 +1,95 @@
+/*
+ * `scroll-fade-x`, `scroll-fade-y`: on a scrolling element, its edges fade where there is
+ * more to scroll to, and stay sharp at the start and the end. CSS only: a mask whose two
+ * fades are custom properties, driven by the element's own scroll position (a scroll-driven
+ * animation, no JS on scroll). Where the browser has no `animation-timeline`, and while the
+ * content fits (the timeline is inactive), nothing fades. `scroll-padding` keeps an item
+ * that takes the focus clear of the fade. The fade's length is `--scroll-fade-size` (24px),
+ * one edge's `--scroll-fade-start-size` or `--scroll-fade-end-size` (`0px` under a sticky
+ * first column); all three inherit, so they can be set on an element around the scroller.
+ * The mask clips what paints outside the element's box, as its overflow already does: use
+ * it on a scroller only.
+ *
+ * `ScrollFade` (`@jobber-space/components/scroll-fade`) is a scrolling box with it; the utility is for a
+ * part that is itself the scroller (the table's frame, a list of tabs).
+ */
+@property --scroll-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --scroll-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade-start {
+  from {
+    --scroll-fade-start: 0px;
+  }
+
+  to {
+    --scroll-fade-start: var(--scroll-fade-start-size, var(--scroll-fade-size, --spacing(6)));
+  }
+}
+
+@keyframes scroll-fade-end {
+  from {
+    --scroll-fade-end: var(--scroll-fade-end-size, var(--scroll-fade-size, --spacing(6)));
+  }
+
+  to {
+    --scroll-fade-end: 0px;
+  }
+}
+
+@utility scroll-fade-x {
+  scroll-padding-inline: var(--scroll-fade-size, --spacing(6));
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black var(--scroll-fade-start),
+      black calc(100% - var(--scroll-fade-end)),
+      transparent
+    );
+    /*
+     * The shorthand resets the timeline and sets the duration to 0s, which ends a scroll-driven
+     * animation at once: the duration (`auto`, the whole range), the timeline and the ranges
+     * come after it.
+     */
+    animation:
+      scroll-fade-start linear both,
+      scroll-fade-end linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(self x);
+    animation-range:
+      0 var(--scroll-fade-size, --spacing(6)),
+      calc(100% - var(--scroll-fade-size, --spacing(6))) 100%;
+  }
+}
+
+@utility scroll-fade-y {
+  scroll-padding-block: var(--scroll-fade-size, --spacing(6));
+
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black var(--scroll-fade-start),
+      black calc(100% - var(--scroll-fade-end)),
+      transparent
+    );
+    animation:
+      scroll-fade-start linear both,
+      scroll-fade-end linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(self y);
+    animation-range:
+      0 var(--scroll-fade-size, --spacing(6)),
+      calc(100% - var(--scroll-fade-size, --spacing(6))) 100%;
+  }
+}

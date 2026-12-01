@@ -1,0 +1,97 @@
+/*
+ * prose-article: the typography of an article written in the editor (Tiptap's
+ * HTML): headings, paragraphs, lists, quotes, links, code, images and video
+ * (`figure[data-size]`, a caption under them). The editor and the
+ * reader share it, so what's written is what's read.
+ *
+ * Everything through @apply, the same utilities and tokens as in markup
+ *. The text only moves from 15 to 16px, so the rhythm takes
+ * the spacing scale rather than em.
+ */
+@utility prose-article {
+  /* Reading text: the fluid body size, 15 to 16px with the column. */
+  @apply text-body;
+
+  & > * + * {
+    @apply mt-3;
+  }
+  & h2 {
+    @apply mt-6 text-heading-3 text-neutral;
+  }
+  & h3 {
+    @apply mt-5 text-lg leading-snug font-semibold text-neutral;
+  }
+  & :is(h2, h3):first-child {
+    @apply mt-0;
+  }
+  & ul {
+    @apply list-disc ps-5;
+  }
+  & ol {
+    @apply list-decimal ps-5;
+  }
+  & li + li {
+    @apply mt-1;
+  }
+  & li > p {
+    @apply m-0;
+  }
+  & blockquote {
+    @apply border-s-3 border-neutral ps-3.5 text-neutral-muted;
+  }
+  & a {
+    @apply text-primary underline underline-offset-3;
+  }
+  & code {
+    /* em, not a size of the scale: code inside a heading stays smaller than the heading. */
+    @apply rounded-sm bg-neutral-subtle px-1.5 py-0.5 font-mono text-[0.875em];
+  }
+  & pre {
+    @apply overflow-x-auto;
+  }
+  & table {
+    @apply my-5 block w-full border-collapse overflow-x-auto text-md;
+  }
+  & :is(td, th) {
+    @apply min-w-24 border border-neutral px-3 py-2 align-top;
+  }
+  & th {
+    @apply bg-neutral-subtle text-start font-semibold;
+  }
+  /* Cells selected in the editor (prosemirror-tables marks them; Tiptap adds no style):
+     the text selection's tint (theme.css, ::selection). */
+  & .selectedCell {
+    background-color: color-mix(in oklab, var(--seed-brand) 24%, var(--surface));
+  }
+  & :is(td, th) > p {
+    @apply m-0;
+  }
+  & hr {
+    @apply border-neutral;
+  }
+  & strong {
+    @apply font-semibold;
+  }
+  /* The highlighter (one colour): the text keeps its own colour, the browser's black doesn't. */
+  & mark {
+    @apply rounded-sm bg-highlight text-inherit;
+  }
+  & figure {
+    @apply mx-auto my-5;
+  }
+  & figure[data-size='small'] {
+    @apply max-w-80;
+  }
+  & figure[data-size='medium'] {
+    @apply max-w-128;
+  }
+  & figure :is(img, video, iframe) {
+    @apply block w-full rounded-lg bg-neutral-subtle;
+  }
+  & figure iframe {
+    @apply aspect-video h-auto border-0;
+  }
+  & figcaption {
+    @apply mt-2 text-center text-sm text-neutral-muted;
+  }
+}

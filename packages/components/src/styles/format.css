@@ -1,0 +1,6 @@
+/*
+ * Only for oxfmt's Tailwind class sorting (oxfmt.config.ts): theme.css alone
+ * has no utilities to sort by. Not shipped; apps import tailwindcss + theme.css.
+ */
+@import 'tailwindcss';
+@import './theme.css';

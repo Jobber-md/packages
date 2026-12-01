@@ -1,0 +1,144 @@
+'use client';
+
+import { formatDate as formatIsoDate } from '@ui-sdk/core/date';
+import type { ComponentProps, ReactNode } from 'react';
+
+import { calendarLocale } from '#/components/calendar/calendar-locale.js';
+
+import {
+  chooseDateLabel,
+  PickerCalendar,
+  type PickerCalendarProps,
+  PickerClear,
+  PickerContent,
+  type PickerContentProps,
+  PickerError,
+  PickerFooter,
+  PickerGroup,
+  type PickerGroupProps,
+  PickerInput,
+  type PickerInputProps,
+  type PickerOptions,
+  PickerRoot,
+  PickerTrigger,
+  type PickerTriggerProps,
+  usePicker,
+} from './picker.js';
+
+/*
+ * A day, typed or chosen in a calendar, on ui-sdk's DatePicker (its text field, popup, keys
+ * and focus). The field takes the date in the format of the app's language, and the button
+ * at its end opens the calendar on the typed month:
+ *
+ *   <Field invalid={…}>
+ *     <FieldLabel>{t('start')}</FieldLabel>
+ *     <DatePicker value={day} onValueChange={setDay} locale={locale} onErrorChange={…}>
+ *       <DatePickerGroup>
+ *         <DatePickerInput />
+ *         <DatePickerTrigger />
+ *       </DatePickerGroup>
+ *       <DatePickerContent>
+ *         <DatePickerCalendar labels={calendarLabels} />
+ *         <DatePickerFooter>
+ *           <DatePickerClear>{t('clear')}</DatePickerClear>
+ *         </DatePickerFooter>
+ *       </DatePickerContent>
+ *     </DatePicker>
+ *     <FieldError>…</FieldError>
+ *   </Field>
+ *
+ * The value is an ISO date, `'2026-11-01'`, or `null`. A typed date is taken on Enter or
+ * blur; one half-typed, that doesn't exist or is past `min`/`max` stays in the field,
+ * refused, and `onErrorChange` gets the reason (a form's field shows it and holds the
+ * submit; outside a form, `DatePickerError` shows it). Choosing a day closes the popup and
+ * returns the focus to the calendar button; the footer is for optional values, which the
+ * clear button empties. The calendar's options (`min`, `max`, `unavailable`, `months`,
+ * `today`) go on the root: ui-sdk's date picker is the calendar.
+ */
+
+export interface DatePickerProps extends PickerOptions {
+  /** The chosen day, `'2026-11-01'`; `null` for none. Leave unset for an uncontrolled picker. */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null) => void;
+  /** The first month shown on opening; else the chosen day's, else today's. */
+  defaultMonth?: string | undefined;
+  /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
+  locale: string;
+  children?: ReactNode;
+}
+
+export function DatePicker({ value, defaultValue, onValueChange, ...props }: DatePickerProps) {
+  return (
+    <PickerRoot
+      mode="single"
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={(next) => onValueChange?.(typeof next === 'string' ? next : null)}
+      {...props}
+    />
+  );
+}
+
+/** The picker's day in the locale's medium format, or `null`. */
+function useShownDate() {
+  const { value, locale } = usePicker();
+
+  return formatDate(typeof value === 'string' ? value : null, locale);
+}
+
+export type DatePickerGroupProps = PickerGroupProps;
+
+/** The field's box: the text field and the calendar button. `size`: sm, md, lg. */
+export function DatePickerGroup(props: DatePickerGroupProps) {
+  return <PickerGroup dataSlot="date-picker-group" {...props} />;
+}
+
+export type DatePickerInputProps = PickerInputProps;
+
+/**
+ * The text field: a Field's control (its label names it). The placeholder is the format
+ * (`ZZ.LL.AAAA`) unless one is given.
+ */
+export function DatePickerInput(props: DatePickerInputProps) {
+  return <PickerInput {...props} />;
+}
+
+export type DatePickerTriggerProps = PickerTriggerProps;
+
+/** The calendar button at the box's end, named "Choose date, 30 oct. 2026". */
+export function DatePickerTrigger(props: DatePickerTriggerProps) {
+  return <PickerTrigger label={chooseDateLabel(useShownDate())} {...props} />;
+}
+
+/** Why a typed date is refused, under the box, for a picker outside a form's field. */
+export function DatePickerError(props: Omit<ComponentProps<'p'>, 'children'>) {
+  return <PickerError dataSlot="date-picker-error" {...props} />;
+}
+
+/** The popup under the box; placement props (`align`, `side`) and `className` go to it. */
+export function DatePickerContent(props: PickerContentProps) {
+  return <PickerContent label="Choose date" {...props} />;
+}
+
+/** A row under the calendar for the clear button and the like. */
+export function DatePickerFooter(props: ComponentProps<'div'>) {
+  return <PickerFooter dataSlot="date-picker-footer" {...props} />;
+}
+
+export type DatePickerCalendarProps = PickerCalendarProps;
+
+/** The calendar of the popup: picks a day and closes. `labels`, `caption`, `marked`, `size`. */
+export function DatePickerCalendar(props: DatePickerCalendarProps) {
+  return <PickerCalendar dataSlot="date-picker-calendar" {...props} />;
+}
+
+/** Empties the picker and closes it; a button for the popup's footer, its text as children. */
+export function DatePickerClear(props: ComponentProps<typeof PickerClear>) {
+  return <PickerClear {...props} />;
+}
+
+/** `30 oct. 2026` in the locale's medium format, for `'2026-10-30'`; `null` for no day. */
+export function formatDate(value: string | null, locale: string): string | null {
+  return value ? formatIsoDate(value, calendarLocale(locale), { dateStyle: 'medium' }) : null;
+}

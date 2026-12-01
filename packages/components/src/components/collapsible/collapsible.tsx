@@ -1,0 +1,43 @@
+'use client';
+
+import * as Sdk from '@ui-sdk/react/collapsible';
+import type { ComponentProps } from 'react';
+
+import { mergeClass } from '#/utils/cn.js';
+
+import { collapsibleStyles } from './collapsible.styles.js';
+
+/*
+ * On ui-sdk: the same three parts. The trigger and the panel carry `data-open` or
+ * `data-closed` (a chevron in the trigger turns with `group-data-open:`), the panel
+ * animates `--collapsible-panel-height` and leaves the page when closed (`keepMounted`
+ * keeps it). `onOpenChange` gets `(open, details)`.
+ *
+ *   <Collapsible>
+ *     <CollapsibleTrigger>Details <ChevronDownIcon className="group-data-open:rotate-180" /></CollapsibleTrigger>
+ *     <CollapsiblePanel>…</CollapsiblePanel>
+ *   </Collapsible>
+ */
+
+const styles = collapsibleStyles();
+
+export { createCollapsibleController, type CollapsibleController } from '@ui-sdk/react/collapsible';
+
+export function Collapsible({ className, ...props }: ComponentProps<typeof Sdk.Collapsible>) {
+  return <Sdk.Collapsible className={mergeClass(styles.root(), className)} {...props} />;
+}
+
+export function CollapsibleTrigger({
+  className,
+  ...props
+}: ComponentProps<typeof Sdk.CollapsibleTrigger>) {
+  return <Sdk.CollapsibleTrigger className={mergeClass(styles.trigger(), className)} {...props} />;
+}
+
+/** Padding goes on a child: the panel's height is measured. */
+export function CollapsiblePanel({
+  className,
+  ...props
+}: ComponentProps<typeof Sdk.CollapsiblePanel>) {
+  return <Sdk.CollapsiblePanel className={mergeClass(styles.panel(), className)} {...props} />;
+}

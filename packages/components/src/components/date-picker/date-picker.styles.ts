@@ -1,0 +1,51 @@
+import { controlGroup, groupButton, groupInput } from '#/styles/recipes.js';
+import { tv } from '#/utils/tv.js';
+
+/**
+ * The parts every date picker shares (DatePicker, DateRangePicker, DateTimePicker): the
+ * field's box (`controlGroup`: the focus outline while a part inside has focus, red while
+ * what was typed isn't taken), the text field a date is typed in, the dash between a
+ * range's two, the calendar button at the end, the error under the box, and a popup
+ * without padding (the calendar has its own).
+ */
+export const datePickerStyles = tv({
+  slots: {
+    group: [controlGroup, 'ps-1 tabular-nums'],
+    // As wide as a date and its padding; a range's two share the box. A DateTimePicker's
+    // time follows it.
+    input: [
+      groupInput,
+      'tabular-nums aria-invalid:text-danger data-invalid:text-danger',
+      'read-only:cursor-default disabled:cursor-not-allowed',
+    ],
+    dash: 'shrink-0 text-neutral-subtle',
+    trigger: [
+      groupButton,
+      'ms-auto [&_svg]:size-icon-md',
+      'data-open:bg-neutral-subtle-hover data-open:text-neutral',
+    ],
+    error: 'text-sm text-danger',
+    popup: 'p-0',
+    footer: 'flex items-center justify-end gap-2 border-t border-neutral px-3 py-2',
+    // Ready periods beside the calendar (DateRangePicker); above it on a narrow screen.
+    presets: [
+      'm-0 flex min-w-0 flex-col gap-0.5 border-0 p-2',
+      'border-b border-neutral sm:min-w-48 sm:border-e sm:border-b-0',
+    ],
+    preset: [
+      'flex h-control-md w-full items-center justify-between gap-2 rounded-md px-2.5 text-start text-md whitespace-nowrap text-neutral outline-none',
+      'focus-ring hover:bg-neutral-subtle-hover focus-visible:-outline-offset-2',
+      'aria-pressed:bg-primary-subtle aria-pressed:font-medium aria-pressed:text-primary',
+      'max-sm:h-tap max-sm:text-lg [&_svg]:size-icon-sm [&_svg]:shrink-0',
+    ],
+    separator: 'my-1 shrink-0 border-t border-neutral',
+  },
+  variants: {
+    size: {
+      sm: { group: 'h-control-sm' },
+      md: { group: 'h-control-md' },
+      lg: { group: 'h-control-lg' },
+    },
+  },
+  defaultVariants: { size: 'md' },
+});

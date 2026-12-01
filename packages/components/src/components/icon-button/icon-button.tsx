@@ -1,0 +1,48 @@
+'use client';
+
+import { Button as SdkButton } from '@ui-sdk/react/button';
+import type { ComponentProps } from 'react';
+
+import { defined, type Loose } from '#/sdk/loose.js';
+import { reportingFailures } from '#/sdk/reporting-failures.js';
+import { mergeClass } from '#/utils/cn.js';
+import type { VariantProps } from '#/utils/tv.js';
+
+import { iconButtonStyles } from './icon-button.styles.js';
+
+type SdkButtonProps = ComponentProps<typeof SdkButton>;
+
+export type IconButtonProps = Loose<SdkButtonProps> &
+  VariantProps<typeof iconButtonStyles> & {
+    /** It has no text, so this is all a screen reader gets. */
+    'aria-label': string;
+  };
+
+/**
+ * A button with only an icon inside, on ui-sdk's Button like `Button` (pending on a
+ * promise, its `data-slot` is `button`); a link through `render={<Link href="…" />}`, a
+ * trigger through its own `render={<IconButton aria-label="…" />}`. Something new behind it is
+ * a corner StatusIndicator among its children:
+ *
+ *   <IconButton aria-label="Notifications, 3 unread">
+ *     <BellIcon aria-hidden />
+ *     <StatusIndicator tone="primary" placement="corner" />
+ *   </IconButton>
+ */
+export function IconButton({
+  variant,
+  tone,
+  size,
+  rounded,
+  className,
+  onClick,
+  ...props
+}: IconButtonProps) {
+  return (
+    <SdkButton
+      {...defined(props)}
+      className={mergeClass(iconButtonStyles({ variant, tone, size, rounded }), className)}
+      {...(onClick && { onClick: reportingFailures(onClick) })}
+    />
+  );
+}

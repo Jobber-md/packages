@@ -1,0 +1,37 @@
+/* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style of ours wins over it. */
+@layer ui-sdk;
+
+@import 'tailwindcss';
+@import '@jobber-space/components/theme.css';
+
+body {
+  @apply bg-surface font-sans text-neutral;
+}
+
+/*
+ * ThemeSwitch: the new theme spreads in a circle over a still picture of the old one. With reduced motion the browser's own crossfade stays.
+ */
+html:active-view-transition-type(theme-reveal)::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:active-view-transition-type(theme-reveal)::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html:active-view-transition-type(theme-reveal)::view-transition-new(root) {
+    animation: theme-reveal 500ms var(--ease-out);
+    mix-blend-mode: normal;
+  }
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-reveal-x) var(--theme-reveal-y));
+  }
+  to {
+    clip-path: circle(var(--theme-reveal-radius) at var(--theme-reveal-x) var(--theme-reveal-y));
+  }
+}

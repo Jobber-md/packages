@@ -1,0 +1,204 @@
+'use client';
+
+import * as Sdk from '@ui-sdk/react/autocomplete';
+import { ChevronDownIcon, XIcon } from 'lucide-react';
+import type { ComponentProps } from 'react';
+
+import { defined, type Loose } from '#/sdk/loose.js';
+import { cn, mergeClass } from '#/utils/cn.js';
+
+import { autocompleteStyles } from './autocomplete.styles.js';
+
+/*
+ * On ui-sdk: a text field whose value is the text, with suggestions in a popup placed
+ * against the input and shown in the browser's top layer, in place, without a portal
+ * or a positioner. Each part sets its own `data-slot` (`autocomplete-input`,
+ * `autocomplete-content`, `autocomplete-item`, …).
+ *
+ *   <Autocomplete items={departments}>
+ *     <AutocompleteInputGroup>
+ *       <AutocompleteInput aria-label={t('department')} />
+ *     </AutocompleteInputGroup>
+ *     <AutocompleteContent>
+ *       <AutocompleteEmpty>{t('none')}</AutocompleteEmpty>
+ *       <AutocompleteList>
+ *         {departments.map((name) => (
+ *           <AutocompleteItem key={name} value={name}>{name}</AutocompleteItem>
+ *         ))}
+ *       </AutocompleteList>
+ *     </AutocompleteContent>
+ *   </Autocomplete>
+ */
+
+const styles = autocompleteStyles();
+
+/**
+ * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
+ * typing pauses: how many suggestions match.
+ */
+export function Autocomplete(props: ComponentProps<typeof Sdk.Autocomplete>) {
+  return <Sdk.Autocomplete {...props} />;
+}
+
+export {
+  AutocompleteArrow,
+  AutocompleteGroup,
+  AutocompleteItemText,
+  type AutocompleteController,
+  createAutocompleteController,
+} from '@ui-sdk/react/autocomplete';
+
+export function AutocompleteLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteLabel>>) {
+  return (
+    <Sdk.AutocompleteLabel className={mergeClass(styles.label(), className)} {...defined(props)} />
+  );
+}
+
+/**
+ * Holds the input and the clear and trigger buttons, which lie over the input's end: the
+ * input is the frame, since ui-sdk places the suggestions against it.
+ */
+export function AutocompleteInputGroup({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="autocomplete-input-group"
+      className={cn(styles.inputGroup(), className)}
+      {...props}
+    />
+  );
+}
+
+export function AutocompleteInput({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteInput>>) {
+  return (
+    <Sdk.AutocompleteInput className={mergeClass(styles.input(), className)} {...defined(props)} />
+  );
+}
+
+/** Opens and closes the suggestions, out of the tab order; a chevron unless given children. */
+export function AutocompleteTrigger({
+  className,
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteTrigger>>) {
+  return (
+    <Sdk.AutocompleteTrigger
+      className={mergeClass(styles.trigger(), className)}
+      {...defined(props)}
+    >
+      {children ?? <ChevronDownIcon aria-hidden />}
+    </Sdk.AutocompleteTrigger>
+  );
+}
+
+export interface AutocompleteClearProps extends Loose<
+  ComponentProps<typeof Sdk.AutocompleteClear>
+> {
+  /** It has only an icon, so this is all a screen reader gets ("Clear search"). */
+  'aria-label': string;
+}
+
+/**
+ * Empties the field; shown while there's text. Put it before the AutocompleteTrigger: the
+ * chevron stays at the end.
+ */
+export function AutocompleteClear({ className, children, ...props }: AutocompleteClearProps) {
+  return (
+    <Sdk.AutocompleteClear
+      title={props['aria-label']}
+      className={mergeClass(styles.clear(), className)}
+      {...defined(props)}
+    >
+      {children ?? <XIcon aria-hidden />}
+    </Sdk.AutocompleteClear>
+  );
+}
+
+/**
+ * The popup: 4px off the input, as wide, 8px clear of the
+ * viewport edges. Placement props (side, align, sideOffset, anchor) and `className` go to it.
+ */
+export function AutocompleteContent({
+  className,
+  sideOffset = 4,
+  collisionPadding = 8,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteContent>>) {
+  return (
+    <Sdk.AutocompleteContent
+      className={mergeClass(styles.content(), className)}
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      {...defined(props)}
+    />
+  );
+}
+
+export function AutocompleteStatus({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteStatus>>) {
+  return (
+    <Sdk.AutocompleteStatus
+      className={mergeClass(styles.status(), className)}
+      {...defined(props)}
+    />
+  );
+}
+
+export function AutocompleteEmpty({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteEmpty>>) {
+  return (
+    <Sdk.AutocompleteEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />
+  );
+}
+
+export function AutocompleteList({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteList>>) {
+  return (
+    <Sdk.AutocompleteList className={mergeClass(styles.list(), className)} {...defined(props)} />
+  );
+}
+
+export function AutocompleteSeparator({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteSeparator>>) {
+  return (
+    <Sdk.AutocompleteSeparator
+      className={mergeClass(styles.separator(), className)}
+      {...defined(props)}
+    />
+  );
+}
+
+export function AutocompleteGroupLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteGroupLabel>>) {
+  return (
+    <Sdk.AutocompleteGroupLabel
+      className={mergeClass(styles.groupLabel(), className)}
+      {...defined(props)}
+    />
+  );
+}
+
+/** One suggestion: choosing it fills the field with its text. */
+export function AutocompleteItem({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AutocompleteItem>>) {
+  return (
+    <Sdk.AutocompleteItem className={mergeClass(styles.item(), className)} {...defined(props)} />
+  );
+}

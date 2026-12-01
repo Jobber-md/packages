@@ -1,0 +1,622 @@
+'use client';
+
+import type { StandardSchemaV1 } from '@standard-schema/spec';
+import {
+  type ReactNode,
+  type SubmitEvent,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { flushSync } from 'react-dom';
+
+import { focusFirstInvalid } from './focus.js';
+
+/*
+ * A form on its schema (any Standard Schema; zod's are), without a form library, and without
+ * a translator: an issue's message is already its text in the page's language,
+ * written so by the schema's m() as it checks, by a Server Action or by the API (`text`).
+ * Nothing is checked until the first submit, then the whole schema on every change, so rules
+ * across fields stay current; the server's refusals stay on their field until it changes.
+ *
+ * The state is a store outside React, and the form object is the same for the form's life:
+ * a field subscribes to its own path through `form.field(path)` and `useField`, a part that
+ * shows the form's state reads it with `useFormStore(form, select)`, so a key re-renders that
+ * field only, and a submit the readers of `pending` only. The README shows the calls.
+ */
+
+type Input<Schema extends StandardSchemaV1> = StandardSchemaV1.InferInput<Schema>;
+type Output<Schema extends StandardSchemaV1> = StandardSchemaV1.InferOutput<Schema>;
+
+/** What a path stops at. */
+type Scalar = string | number | boolean | bigint | null | undefined | Date;
+
+/**
+ * The dotted paths of a form's values: `name`, `names.ro`. An array is a path of its own
+ * (taken whole: an audience's rules, a list to add to), and an array of objects goes on
+ * into its items by index: `levels.0.ro`.
+ */
+export type Path<T> = T extends Scalar
+  ? never
+  : T extends readonly (infer Item)[]
+    ? Item extends Scalar
+      ? never
+      : `${number}` | `${number}.${Path<Item>}`
+    : {
+        [K in keyof T & string]: T[K] extends Scalar ? K : K | `${K}.${Path<T[K]>}`;
+      }[keyof T & string];
+
+/** One step of a path: a key of an object, an index of an array. */
+type Step<T, K extends string> = T extends readonly (infer Item)[]
+  ? K extends `${number}`
+    ? Item
+    : never
+  : K extends keyof T
+    ? T[K]
+    : never;
+
+/** The value at a path. */
+export type PathValue<T, P extends string> = P extends `${infer K}.${infer Rest}`
+  ? PathValue<Step<T, K>, Rest>
+  : Step<T, P>;
+
+/** A field's error as the form keeps it: the API's `text` when it has one, else `message`. */
+export interface Issue {
+  message: string;
+  text?: string | undefined;
+}
+
+/**
+ * What onSubmit returns: a Server Action's result as it is, or
+ * nothing. Refused, its `fields` show under the fields on the screen, by
+ * dotted path, and its `text` goes to `onError` when none of them has a field.
+ */
+export type SubmitResult =
+  | { ok: true }
+  | { ok: false; text: string; fields?: Readonly<Record<string, readonly string[]>> | undefined };
+
+/**
+ * What a field gets from its form (`useField`, `<form.Field>`): the name, the value, its
+ * errors in the page's language (none: valid, or not checked yet; the form decides when they
+ * show) and the change.
+ */
+export interface FieldBinding<Value> {
+  name: string;
+  value: Value;
+  errors: readonly string[];
+  onValueChange: (value: Value) => void;
+}
+
+/** What onSubmit may do to its own form: drop a password once it has done its job. */
+export interface FormActions<Values> {
+  setValue: <P extends Path<Values>>(path: P, next: PathValue<Values, P>) => void;
+  reset: (next?: Values) => void;
+}
+
+interface FormState {
+  values: unknown;
+  initial: unknown;
+  attempted: boolean;
+  issues: Record<string, readonly Issue[]>;
+  refusals: Record<string, readonly Issue[]>;
+  /**
+   * What a control refuses itself, by path: text it can't read as a value (a date typed
+   * half), which leaves the value as it was. Shown at once, and the form won't submit.
+   */
+  controls: Record<string, Issue>;
+  pending: boolean;
+}
+
+/** What `useFormStore(form, select)` reads: the form's values and where it stands. */
+export interface FormView<Values> {
+  readonly values: Values;
+  /** A submit is on its way: the button waits. */
+  readonly pending: boolean;
+  /** The values differ from the starting point (the defaults, or the last `reset(values)`). */
+  readonly changed: boolean;
+  /** A submit was tried: the schema checks every change since. */
+  readonly attempted: boolean;
+}
+
+/** The store a form's fields read and write, untyped: FieldRef carries the type. */
+interface FormCore {
+  get: () => FormState;
+  subscribe: (listener: () => void) => () => void;
+  setValue: (path: string, next: unknown) => void;
+  /** The control's own refusal at this path, or `undefined` once it takes what was typed. */
+  setControlIssue: (path: string, issue: Issue | undefined) => void;
+  /** A field of this path is on the screen until the returned call: it can show an error. */
+  show: (path: string) => () => void;
+}
+
+/**
+ * A path of a form, typed by its value: what a field takes, from `form.field('email')`.
+ * Invariant in `Value`, so a text field can't take a select's narrower value.
+ */
+export interface FieldRef<Value> {
+  readonly path: string;
+  readonly core: FormCore;
+  readonly '~value'?: (value: Value) => Value;
+}
+
+function read(values: unknown, path: string): unknown {
+  return path
+    .split('.')
+    .reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], values);
+}
+
+/** The values with `next` at `path`, copied along the way: an array stays an array. */
+function write(values: unknown, path: string, next: unknown): unknown {
+  const [key, ...rest] = path.split('.') as [string, ...string[]];
+  const at = (current: unknown) => (rest.length ? write(current, rest.join('.'), next) : next);
+
+  if (Array.isArray(values)) {
+    const copy = [...values];
+    const index = Number(key);
+
+    copy[index] = at(values[index]);
+
+    return copy;
+  }
+
+  const current = values as Record<string, unknown>;
+
+  return { ...current, [key]: at(current[key]) };
+}
+
+/** Every issue of each path, in the schema's order. */
+function issuesByPath(issues: readonly StandardSchemaV1.Issue[] | undefined) {
+  const byPath: Record<string, Issue[]> = {};
+
+  for (const issue of issues ?? []) {
+    const path = (issue.path ?? []).map((segment) =>
+      String(typeof segment === 'object' ? segment.key : segment),
+    );
+
+    (byPath[path.join('.')] ??= []).push(issue);
+  }
+
+  return byPath;
+}
+
+/** What a field shows of an issue. */
+const issueText = (issue: Issue) => issue.text ?? issue.message;
+
+function validate<Schema extends StandardSchemaV1>(schema: Schema, values: unknown) {
+  const result = schema['~standard'].validate(values);
+
+  if (result instanceof Promise) {
+    throw new TypeError('useForm checks synchronously: the schema returned a promise.');
+  }
+
+  return result as StandardSchemaV1.Result<Output<Schema>>;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  const prototype: unknown = Object.getPrototypeOf(value);
+
+  return prototype === Object.prototype || prototype === null;
+}
+
+/**
+ * The same items, or the same fields: what a selector picks, `values.names`, a field's
+ * errors or `{ names, levels }`, is a new array or object on each change, and must count as
+ * the same while what it holds is.
+ */
+function shallowEqual(a: unknown, b: unknown) {
+  if (Object.is(a, b)) {
+    return true;
+  }
+
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => Object.is(item, b[index]));
+  }
+
+  if (isPlainObject(a) && isPlainObject(b)) {
+    const keys = Object.keys(a);
+
+    return (
+      keys.length === Object.keys(b).length &&
+      keys.every((key) => Object.hasOwn(b, key) && Object.is(a[key], b[key]))
+    );
+  }
+
+  return false;
+}
+
+/**
+ * A slice of a form's state, re-rendering its reader only when it changes. Everything a
+ * render shows comes through here: the React Compiler memoizes a plain `get()` in a render.
+ */
+function useFormState<Selected>(core: FormCore, select: (state: FormState) => Selected): Selected {
+  const last = useRef<{ value: Selected } | null>(null);
+  const snapshot = () => {
+    const next = select(core.get());
+
+    if (last.current && shallowEqual(last.current.value, next)) {
+      return last.current.value;
+    }
+
+    last.current = { value: next };
+
+    return next;
+  };
+
+  return useSyncExternalStore(core.subscribe, snapshot, snapshot);
+}
+
+/** A field's value; a part of the form that shows one reads it with `useFormStore`. */
+function useFieldValue<Value>(field: FieldRef<Value>): Value {
+  return useFormState(field.core, (state) => read(state.values, field.path)) as Value;
+}
+
+/** A field's state and its change: the one hook a field calls, as RHF's useController. */
+export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
+  const { path, core } = field;
+  const value = useFieldValue(field);
+  // The server's refusals, else the control's own, else the schema's; every change checks
+  // the schema into new issues, and the same texts are the same errors (shallowEqual).
+  const errors = useFormState(core, (state): readonly string[] => {
+    const refused = state.refusals[path];
+    const control = state.controls[path];
+
+    if (refused?.length) {
+      return refused.map(issueText);
+    }
+
+    if (control) {
+      return [issueText(control)];
+    }
+
+    return (state.issues[path] ?? []).map(issueText);
+  });
+
+  useEffect(() => core.show(path), [core, path]);
+
+  return { name: path, value, errors, onValueChange: (next) => core.setValue(path, next) };
+}
+
+/**
+ * A control's own refusal at a field's path, for text it can't read as a value (a date
+ * typed half, which leaves the value as it was): `undefined` once it takes what was typed.
+ * It shows as the field's error at once and holds the submit. A field whose control can
+ * refuse calls it beside `useField` and hands the change to its control:
+ * `onErrorChange={…useControlIssue(field)…}`. The refusal goes when the field does.
+ */
+export function useControlIssue<Value>(field: FieldRef<Value>): (issue: Issue | undefined) => void {
+  const { path, core } = field;
+
+  useEffect(() => () => core.setControlIssue(path, undefined), [core, path]);
+
+  return (issue) => core.setControlIssue(path, issue);
+}
+
+/** What useForm takes besides the schema. */
+export interface FormOptions<Schema extends StandardSchemaV1, Result extends SubmitResult> {
+  defaults: Input<Schema>;
+  /** Runs on valid values; returns the action's result, or nothing. */
+  onSubmit: (values: Output<Schema>, form: FormActions<Input<Schema>>) => Promise<Result | void>;
+  /** The result was `ok`: close the dialog, say it's saved, refresh. */
+  onSuccess?: (result: Extract<Result, { ok: true }>) => void | Promise<void>;
+  /** The refusal's text, when none of its fields is on the screen: `toast.error(text)`. */
+  onError?: (text: string) => void;
+  /**
+   * The form's field for a path of the request, when the request isn't shaped as the form
+   * (`fileId` → `file`, `texts.ro.title` → `title`); `undefined` leaves it out.
+   */
+  fieldPath?: (path: string) => string | undefined;
+}
+
+/** The form: made once, outside any render, and the same object for the form's life. */
+function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult>(
+  schema: Schema,
+  id: string,
+  options: FormOptions<Schema, Result>,
+) {
+  const { defaults } = options;
+  type Values = Input<Schema>;
+
+  let state: FormState = {
+    values: defaults,
+    initial: defaults,
+    attempted: false,
+    issues: {},
+    refusals: {},
+    controls: {},
+    pending: false,
+  };
+
+  const listeners = new Set<() => void>();
+  const refs = new Map<string, FieldRef<unknown>>();
+  /** How many fields show each path now: one may be in a tab, or shown twice. */
+  const shown = new Map<string, number>();
+  const element: { current: HTMLFormElement | null } = { current: null };
+  /** The newest options (onSubmit, onSuccess…), whatever render the submit happens after. */
+  let handlers = options;
+
+  const set = (next: Partial<FormState>) => {
+    state = { ...state, ...next };
+    listeners.forEach((listener) => listener());
+  };
+
+  const core: FormCore = {
+    get: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+
+      return () => listeners.delete(listener);
+    },
+    setValue(path, next) {
+      const values = write(state.values, path, next);
+      const { [path]: _cleared, ...refusals } = state.refusals;
+
+      set({
+        values,
+        refusals,
+        ...(state.attempted && { issues: issuesByPath(validate(schema, values).issues) }),
+      });
+    },
+    setControlIssue(path, issue) {
+      if (state.controls[path]?.text === issue?.text) {
+        return;
+      }
+
+      const { [path]: _taken, ...controls } = state.controls;
+
+      set({ controls: issue ? { ...controls, [path]: issue } : controls });
+    },
+    show(path) {
+      shown.set(path, (shown.get(path) ?? 0) + 1);
+
+      return () => {
+        const left = (shown.get(path) ?? 1) - 1;
+
+        if (left > 0) {
+          shown.set(path, left);
+        } else {
+          shown.delete(path);
+        }
+      };
+    },
+  };
+
+  const actions: FormActions<Values> = {
+    setValue: (path, next) => core.setValue(path, next),
+    /**
+     * `next` as the new starting point (what was just saved), unchecked again; without it,
+     * back to the starting point: the defaults, or the last `next`.
+     */
+    reset: (next = state.initial as Values) =>
+      set({
+        values: next,
+        initial: next,
+        attempted: false,
+        issues: {},
+        refusals: {},
+        controls: {},
+      }),
+  };
+
+  /** The view a selector reads, one per state; `changed` is counted only when it's read. */
+  const views = new WeakMap<FormState, FormView<Values>>();
+
+  const view = (current: FormState): FormView<Values> => {
+    let made = views.get(current);
+
+    if (!made) {
+      let changed: boolean | undefined;
+
+      made = {
+        values: current.values as Values,
+        pending: current.pending,
+        attempted: current.attempted,
+        get changed() {
+          changed ??= JSON.stringify(current.values) !== JSON.stringify(current.initial);
+
+          return changed;
+        },
+      };
+      views.set(current, made);
+    }
+
+    return made;
+  };
+
+  /**
+   * Checks the values and, valid, hands them to `onSubmit`, keeping the server's refusals.
+   * False when an invalid field should take the focus. One at a time: a code that submits
+   * itself and a click on its button would otherwise send it twice.
+   */
+  async function submit(): Promise<boolean> {
+    if (state.pending) {
+      return true;
+    }
+
+    const result = validate(schema, state.values);
+
+    set({ attempted: true, issues: issuesByPath(result.issues) });
+
+    // A control holding text it refused: the value it kept isn't what's on the screen.
+    if (result.issues || Object.keys(state.controls).length > 0) {
+      return false;
+    }
+
+    set({ pending: true });
+
+    try {
+      const outcome = await handlers.onSubmit(result.value, actions);
+
+      if (!outcome) {
+        return true;
+      }
+
+      if (outcome.ok) {
+        await handlers.onSuccess?.(outcome as Extract<Result, { ok: true }>);
+
+        return true;
+      }
+
+      // The server's refusals under the fields this form shows; the rest is said by onError.
+      const refusals: Record<string, Issue[]> = {};
+
+      for (const [path, texts] of Object.entries(outcome.fields ?? {})) {
+        const at = handlers.fieldPath ? handlers.fieldPath(path) : path;
+
+        if (at !== undefined && shown.has(at)) {
+          (refusals[at] ??= []).push(...texts.map((text) => ({ message: text })));
+        }
+      }
+
+      set({ refusals });
+
+      if (Object.keys(refusals).length === 0) {
+        handlers.onError?.(outcome.text);
+      }
+
+      return false;
+    } finally {
+      set({ pending: false });
+    }
+  }
+
+  /** Checks and sends; invalid, or refused by the server, the first wrong control takes the focus. */
+  async function submitForm() {
+    const sent = await submit();
+
+    if (!sent && element.current) {
+      // Rendered before it's looked for.
+      flushSync(() => undefined);
+      focusFirstInvalid(element.current);
+    }
+
+    return sent;
+  }
+
+  /** A path as a field takes it, `<TextField field={form.field('email')} />`: the same object every time. */
+  function field<P extends Path<Values>>(path: P): FieldRef<PathValue<Values, P>> {
+    let ref = refs.get(path);
+
+    if (!ref) {
+      ref = { path, core };
+      refs.set(path, ref);
+    }
+
+    return ref as FieldRef<PathValue<Values, P>>;
+  }
+
+  return {
+    id,
+    /** What `useFormStore` reads and `useForm` keeps current; not for components. */
+    store: {
+      core,
+      view,
+      setOptions: (next: FormOptions<Schema, Result>) => {
+        handlers = next;
+      },
+    } satisfies FormStore<Values> & { setOptions: (next: FormOptions<Schema, Result>) => void },
+    field,
+    /**
+     * The values now, for a handler that reads the whole form when it runs (a dialog
+     * taking the texts to translate). Never in render: what is shown subscribes.
+     */
+    getValues: () => state.values as Values,
+    setValue: actions.setValue,
+    reset: actions.reset,
+    /** `<form.Field name="file">{(field) => …}</form.Field>`: a field of a layout of its own. */
+    Field<P extends Path<Values>>({
+      name,
+      children,
+    }: {
+      name: P;
+      children: (field: FieldBinding<PathValue<Values, P>>) => ReactNode;
+    }) {
+      return children(useField(field(name)));
+    },
+    /** `<form.Subscribe select={(values) => values.names}>{(names) => …}</form.Subscribe>` */
+    Subscribe<Selected>({
+      select,
+      children,
+    }: {
+      select: (values: Values) => Selected;
+      children: (selected: Selected) => ReactNode;
+    }) {
+      return children(useFormState(core, (current) => select(current.values as Values)));
+    },
+    /** The form element's: `<Form {...form.props}>`. */
+    props: {
+      id,
+      ref: element,
+      // The schema checks, not the browser: `required` on a field mustn't bring its bubbles.
+      noValidate: true,
+      async onSubmit(event: SubmitEvent<HTMLFormElement>) {
+        event.preventDefault();
+        await submitForm();
+      },
+    },
+    /**
+     * Submits from code, as the button does: a page's own "Save" that sends this form among
+     * others. False when a value is invalid or the server refused one.
+     */
+    submitForm,
+    /**
+     * The submit button's, wherever it stands (a dialog's footer), with the form's `pending`:
+     * `<Button {...form.submit} disabled={pending}>`.
+     */
+    submit: {
+      type: 'submit' as const,
+      form: id,
+      focusableWhenDisabled: true,
+    },
+  };
+}
+
+/** A form's store as `useFormStore` reads it. */
+export interface FormStore<Values> {
+  readonly core: FormCore;
+  readonly view: (state: FormState) => FormView<Values>;
+}
+
+/**
+ * A slice of a form's state, re-rendering the caller only when it changes (TanStack Form's
+ * `useStore(form.store, select)`): `useFormStore(form, (state) => state.pending)`,
+ * `(state) => state.changed`, `(state) => state.values.mode`.
+ */
+export function useFormStore<Values, Selected>(
+  form: { readonly store: FormStore<Values> },
+  select: (state: FormView<Values>) => Selected,
+): Selected {
+  const { core, view } = form.store;
+
+  return useFormState(core, (current) => select(view(current)));
+}
+
+/**
+ * A form on its schema. The object it returns is the same for the form's life: pass it,
+ * or `form.field(path)`, to parts and fields freely; what changes is read with
+ * `useFormStore(form, select)` and the fields' own hooks.
+ */
+export function useForm<
+  Schema extends StandardSchemaV1,
+  Result extends SubmitResult = SubmitResult,
+>(schema: Schema, options: FormOptions<Schema, Result>) {
+  const id = useId();
+  const [form] = useState(() => createForm(schema, id, options));
+
+  // The newest handlers, whatever render the submit happens after.
+  useEffect(() => {
+    form.store.setOptions(options);
+  });
+
+  return form;
+}
+
+/** A form of useForm, for a component that renders a part of it: `FormOf<typeof SignInSchema>`. */
+export type FormOf<Schema extends StandardSchemaV1> = ReturnType<
+  typeof useForm<Schema, SubmitResult>
+>;

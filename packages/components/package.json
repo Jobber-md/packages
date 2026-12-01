@@ -1,0 +1,75 @@
+{
+  "name": "@jobber-space/components",
+  "version": "0.0.0",
+  "description": "React components on ui-sdk and Tailwind CSS 4, with their theme.",
+  "homepage": "https://github.com/Jobber-md/web-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/components"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.*"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "imports": {
+    "#/*.js": "./dist/*.js"
+  },
+  "exports": {
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "default": "./dist/utils/index.js"
+    },
+    "./theme.css": "./dist/styles/theme.css",
+    "./*/styles": {
+      "types": "./dist/components/*/*.styles.d.ts",
+      "default": "./dist/components/*/*.styles.js"
+    },
+    "./*": {
+      "types": "./dist/components/*/index.d.ts",
+      "default": "./dist/components/*/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "generate": "cn build --css src/styles/theme.css --config cn.config.mjs --full --content src --out src/utils/cn-tables.ts --quiet",
+    "build": "rm -rf dist && pnpm generate && tsc -p tsconfig.build.json && node scripts/copy-styles.ts",
+    "dev": "node scripts/copy-styles.ts --watch & tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@ui-sdk/core": "0.1.0-beta.20",
+    "@ui-sdk/react": "0.1.0-beta.20",
+    "cn": "0.5.2",
+    "lucide-react": "catalog:",
+    "tailwind-variants": "4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

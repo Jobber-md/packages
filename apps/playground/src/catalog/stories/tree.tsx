@@ -1,0 +1,91 @@
+import { ChevronRightIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import {
+  Tree,
+  TreeGroup,
+  TreeItem,
+  type TreeItemData,
+  TreeItemIndicator,
+  TreeItemLabel,
+} from '@jobber-space/components/tree';
+
+import { attributes, boolean } from '../controls';
+import { defineStory } from '../story';
+
+const controls = {
+  expanded: boolean(true),
+  disabled: boolean(),
+};
+
+const structure: TreeItemData[] = [
+  {
+    value: 'company',
+    label: 'Northwind Contact',
+    children: [
+      {
+        value: 'operations',
+        label: 'Operations',
+        children: [
+          {
+            value: 'telecom',
+            label: 'Telecom hotline',
+            children: [
+              { value: 'shift-a', label: 'Shift A' },
+              { value: 'shift-b', label: 'Shift B' },
+            ],
+          },
+          { value: 'retail', label: 'Retail orders' },
+        ],
+      },
+      { value: 'quality', label: 'Quality control' },
+      { value: 'training', label: 'Training' },
+    ],
+  },
+];
+
+const branches = ['company', 'operations', 'telecom'];
+
+function rows(items: TreeItemData[]): ReactNode {
+  return items.map((item) => (
+    <TreeItem key={item.value} value={item.value}>
+      <TreeItemLabel>
+        {item.children ? (
+          <TreeItemIndicator>
+            <ChevronRightIcon aria-hidden />
+          </TreeItemIndicator>
+        ) : (
+          <span aria-hidden className="size-6 shrink-0" />
+        )}
+        {item.label}
+      </TreeItemLabel>
+      {item.children ? <TreeGroup>{rows(item.children)}</TreeGroup> : null}
+    </TreeItem>
+  ));
+}
+
+export const treeStory = defineStory({
+  slug: 'tree',
+  name: 'Tree',
+  category: 'data',
+  about: 'A hierarchy with branches that open and close, one tab stop and the arrows inside',
+  module: '@jobber-space/components/tree',
+  imports: 'Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel',
+  controls,
+  matrix: ['expanded'],
+  render: ({ expanded, disabled }) => (
+    // A new key per first state: defaultExpanded is read once, on mount.
+    <Tree
+      key={String(expanded)}
+      aria-label="Structure"
+      items={structure}
+      defaultExpanded={expanded ? branches : []}
+      disabled={disabled}
+      className="w-80"
+    >
+      {rows(structure)}
+    </Tree>
+  ),
+  code: (values) =>
+    `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])}>\n  <TreeItem value="company">\n    <TreeItemLabel>\n      <TreeItemIndicator>\n        <ChevronRightIcon aria-hidden />\n      </TreeItemIndicator>\n      Northwind Contact\n    </TreeItemLabel>\n    <TreeGroup>…</TreeGroup>\n  </TreeItem>\n</Tree>`,
+});

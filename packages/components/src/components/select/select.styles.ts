@@ -1,0 +1,73 @@
+import {
+  anchoredMotion,
+  anchoredOutOfFlow,
+  control,
+  fieldLabel,
+  inPlacePopup,
+  listGroupLabel,
+  listItem,
+  listSeparator,
+  popupSurface,
+} from '#/styles/recipes.js';
+import { tv } from '#/utils/tv.js';
+
+/*
+ * A trigger with a value and a clear button beside it: the × stands before the chevron,
+ * which stays at the end. The × lies over the trigger (a button can't hold another), so
+ * the chevron makes room for it, the ×'s size (6) and the gap after it (2), and the text
+ * truncates before both. ui-sdk renders the × only while something is chosen, with
+ * data-disabled while the select is disabled or read-only, where the chevron stands alone.
+ */
+const roomForClear =
+  'group-has-[[data-slot=select-clear]:not([data-disabled])]/select:ms-[calc(--spacing(6)+--spacing(2))]';
+
+export const selectStyles = tv({
+  slots: {
+    label: fieldLabel,
+    trigger: [
+      control,
+      'inline-flex cursor-default items-center justify-between gap-2 text-start',
+      'data-open:border-focus',
+      // A tap within 44px on a touch screen (UX-18): a list's filter or its page size.
+      'tap-target relative',
+    ],
+    value: 'truncate data-placeholder:text-neutral-muted',
+    // The null option ("All …", "Not set") reads as the placeholder did on Base UI.
+    valueNone: 'text-neutral-muted',
+    icon: [
+      "flex shrink-0 text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-sm",
+      roomForClear,
+    ],
+    // Holds a trigger and its clear button; the caller sizes it as it would the trigger.
+    triggerGroup: 'group/select relative inline-flex min-w-0',
+    // Before the chevron: the trigger's end padding (3), the chevron, the gap (2). On a
+    // touch screen it takes taps 44px around it, over the trigger's own.
+    clear: [
+      'absolute inset-y-0 end-[calc(--spacing(5)+var(--size-icon-sm))] my-auto flex size-6 items-center justify-center rounded-sm text-neutral-muted',
+      'tap-target',
+      'transition-[background-color,color] duration-fast ease-out hover:bg-neutral-subtle-hover hover:text-neutral',
+      "[&_svg:not([class*='size-'])]:size-icon-sm",
+      'data-disabled:hidden',
+      'focus-ring',
+    ],
+    // ui-sdk sets --available-height and --anchor-width on the content itself. A column, so
+    // a <SelectList> under a <SelectInput> shrinks to fit and scrolls; without one the
+    // content scrolls itself.
+    content: [
+      popupSurface,
+      inPlacePopup,
+      anchoredOutOfFlow,
+      anchoredMotion,
+      'flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-1 [--ui-popup-p:--spacing(1)]',
+    ],
+    list: 'min-h-0 overflow-y-auto outline-none',
+    // Text, then the count, then room for the check at the end. On a phone a row is a tap target.
+    item: [listItem, 'gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap'],
+    itemText: 'truncate',
+    itemCount: 'ms-auto font-normal text-neutral-muted tabular-nums',
+    // Selection shows instantly: the popup closes on select, so motion here is never seen.
+    itemIndicator: 'absolute end-2 flex size-icon-md items-center justify-center',
+    groupLabel: listGroupLabel,
+    separator: listSeparator,
+  },
+});

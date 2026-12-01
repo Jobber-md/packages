@@ -1,0 +1,119 @@
+# `@jobber-space/components`
+
+Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with their theme (`src/styles/theme.css`). The apps import
+`@jobber-space/components/<component>`, never ui-sdk itself; what an app needs from ui-sdk directly is re-exported here (as
+`@jobber-space/components/shortcuts` is).
+
+## Read first
+
+- The docs of the installed version: `node_modules/@ui-sdk/react/docs/llms.txt`, then only the pages a task needs
+  (`docs/components/<name>.md`, `docs/popups.md`, `docs/forms.md`). For a component ui-sdk doesn't ship, the core docs
+  `node_modules/@ui-sdk/core/docs/core.md`, searched by heading (it's over 300 KB).
+- The `ui-sdk` skill (`.claude/skills/ui-sdk`, linked by pnpm from `@ui-sdk/core`). Where its style rules differ from this repo's
+  (comments, blank lines), the repo's win.
+
+## A wrapper
+
+- **Import:** `import * as Sdk from '@ui-sdk/react/<component>'` when the wrapper declares parts under the same names
+  (`PopoverContent` around `Sdk.PopoverContent`). Parts without styles of ours are re-exported with
+  `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Sdk.X` (TS2883 in the declaration build).
+  Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
+- **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils` and `theme.css`. Every `index.ts` of the
+  package (a component's and `utils/index.ts`) names what it exports:
+  `export { Frame, FramePanel } from './frame.js'`, never `export * from …`, so what the package offers is written
+  out and a helper doesn't slip out with a part. A recipe (`<component>.styles.ts`) stays out of the apps: no
+  index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
+  `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
+  looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
+  preview), and a card that opens a page makes its action the link (`user-test-card`). A component's own primitive
+  stays inside too (`sidebarNav`): the apps take its parts. `@jobber-space/components/<component>/styles` exists for `apps/playground`
+  alone, which builds its controls from a recipe's `variants` and `defaultVariants`; lint forbids it in the apps
+  (`uiRecipeImportPatterns`), so a recipe lives in `<component>/<component>.styles.ts` under that name.
+- **`render` from a server component** can arrive during the server render as a lazy wrapper, or two of them in
+  `next dev` (facebook/react#32392). ui-sdk reads through all of them since 0.1.0-beta.7 (vercel-labs/ui#680), so a
+  wrapper spreads its props as they are. Our own part that clones `render` itself (`cloneElement`, not
+  `renderElement`/`usePart`) must read through the wrappers first.
+- **`src/sdk/`:** what fills a gap of ui-sdk's, inside the package and not exported: `loose.ts` (types),
+  `reporting-failures.ts` (a press's error reported, which ui-sdk keeps silent in production). Each says on which
+  ui-sdk version it was last checked and what would let it go. `src/utils/` (`@jobber-space/components/utils`) is ours: `cn`, `tv`,
+  and helpers the package keeps to itself, not in its index (`repeat`, `todayDate`). `@jobber-space/form` depends on
+  `@jobber-space/components` alone, and neither on an app.
+- **Props:** `Loose<…>` (`sdk/loose.ts`) lets a part take an explicit `undefined`, which ui-sdk's types refuse under
+  our `exactOptionalPropertyTypes`; hand it on through `defined()` (same file), which drops the keys set to `undefined`:
+  no cast. The flag stays on. A root whose `multiple` tells a single value from a list keeps that one strict, so its
+  types still narrow by it: `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
+- **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
+  Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours.
+- **Names:** a part with no text of its own takes its name in its type: `IconButton` and `Breadcrumb` an `aria-label`,
+  `TabsList` an `aria-label` or `aria-labelledby` (the page's heading). A `Progress` or `Meter` is named by its
+  `ProgressLabel`/`MeterLabel` or an `aria-label`, never hidden (`repo/gauge-name`). A tooltip's trigger that can be
+  disabled takes `focusableWhenDisabled` (`repo/focusable-disabled-trigger`). In `next dev` ui-sdk prints `[ui-sdk] …` warnings for an unnamed trigger, select or
+  gauge, and `globalThis.__UI_SDK__.warnings()` lists them for the page.
+- **Texts: no i18n here, and no texts of the kit's in other languages.** What a component says is English, written where it's said, and a prop overrides it: a screen reader's name or
+  announcement (`aria-label`, `closeLabel`, `pendingAnnouncement`; ui-sdk's own English where it has one), a text
+  people see (`PasswordInputCapsLock`'s children, a date picker's `errorText` and `exampleText`), a text with a
+  number a function of it (`zoomMessage`, a list's `announcement`, so a language's plural forms are the app's). An app
+  in another language passes its own where people see the text; a screen reader's stays English unless it passes one.
+  A number, date or time formats in `locale`, a prop: without one ui-sdk takes the page's `lang` once the page is
+  interactive, English on the server. No provider: nothing in the kit reads the app's language or texts from context.
+- **What a project may set:** a container's padding and radius are a public
+  variable with the theme's default as its fallback, never a fixed class: `[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))] p-(--ui-card-p)`.
+  The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
+  arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-seed-scope` with its
+  own --roundness wouldn't change. Sizes of controls come from --density (theme.css); what sits inside a padded
+  container against its padding is rounded concentrically (`popupSurface`, `--card-inner-radius`).
+- **Popups render in place,** in the browser's top layer: the content starts with the `inPlacePopup` recipe (reset of
+  inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
+  submit a form around it.
+- **Icons** take their size from the part they sit in, by the part's size: its recipe sets
+  `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
+  `icon-md` in controls of every size), so a caller writes the icon without a size. Only `size-icon-*`
+  under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
+- **A control's text** is `controlText` (`styles/recipes.ts`): 16px on a phone, or Safari on iOS zooms into the field.
+- **A pressable part smaller than 44px** takes `relative tap-target` in its recipe (`styles/utilities/tap-target.css`):
+  on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
+  own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
+- **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
+  and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
+- **What reaches a part from around it,** by what it is:
+  - **a state** (open, chosen, disabled; whether a part ui-sdk renders is there) is read from the DOM by CSS: ui-sdk's
+    attributes, `group-*`, `:has()` (`select.styles.ts`: the chevron makes room for a `SelectClear` while it is
+    enabled). Not a context: a state changes after hydration (the rule below), and whether ui-sdk rendered a part only
+    the DOM knows;
+  - **a variant of the root that client parts read** (`variant` of `Tabs`, `size` of `SegmentedControl`) goes through a
+    context whose value is the variant, with the recipe called once per variant at module level (`variants[variant]`),
+    not in render;
+  - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
+    `group-data-*` (`status.styles.ts`), so they stay server components.
+- **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
+  across parts; a variant that styles one part names its slot (`{ root: 'text-xs' }`). It is called once at module
+  level (`const styles = dataListStyles()`), and a slot takes the variants where it is used
+  (`styles.root({ orientation, size })`). A recipe of its own only for a piece used outside the component: by another
+  component (`baseButtonStyles` under `Button` and `IconButton`), by a skeleton (`buttonSizeStyles`), or a part that
+  also stands alone with variants of its own (`statusIndicatorStyles`). The name is always `<name>Styles`.
+- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
+  streaming below a context that changes and renders it again in the browser): a value that changes
+  lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
+- **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
+  `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `canvas` (a tree on a canvas, on
+  `createViewport`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
+- **Files of a component:** `<name>.tsx` its React parts, `<name>.styles.ts` its recipes, and `<name>.core.ts` what
+  it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`: its primitive and preferences
+  (`sidebar/sidebar.core.ts`: `sidebarNav`, `sidebarPreference`). A part only some screens render goes in a file of
+  its own that the component loads with `lazy()`, so it isn't in every page's first load: `sidebar-drawer.tsx`, the
+  sidebar on a phone; so does a skeleton, a server component (`button-skeleton.tsx`). A file is split by what a piece
+  is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
+  file per part.
+- **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
+  `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`, `theme/theme.core.ts`: `colorScheme`). It goes on `<html>`
+  through ui-sdk's `<Preferences>`, rendered where it's needed: a component's own preference by the component, as
+  `SidebarProvider` renders the sidebar's, so a page without the sidebar loads none of it; one every page needs (the
+  theme) in the app's own list, rendered with `Preferences` (`@jobber-space/components/preferences`) at the top of its root layout's
+  `<body>` (the playground's `PlaygroundPreferences`). Either way from a client module: a preference holds functions, which a server component
+  can't pass as props. The list is a module constant: `<Preferences>` applies the attributes again whenever its
+  identity changes.
+
+## The playground
+
+Every component has a section in `apps/playground` (`pnpm dev`, http://localhost:3200): a new
+component gets one, or a place in one, in the same change (`apps/playground/AGENTS.md`).

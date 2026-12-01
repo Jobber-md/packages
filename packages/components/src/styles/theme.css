@@ -1,0 +1,869 @@
+/*
+ * Design tokens for Tailwind v4. Import after `tailwindcss` in the app.
+ *
+ * Three layers:
+ *   1. Seeds, one value each: --seed-brand (the company's colour), --seed-ok,
+ *      --seed-bad, --seed-warn, --seed-info (./themes/default.css), and --roundness.
+ *   2. Roles: --surface, --text-neutral, --bg-primary, --border-control …
+ *      Neutrals are written per theme in ./themes/default.css; everything coloured is computed here from the
+ *      seeds against APCA, so a company's colour keeps the thresholds
+ *      without a rebuild.
+ *   3. Utilities: each Tailwind namespace reads the roles (`bg-primary`,
+ *      `text-neutral-muted`, `border-control`, `outline-focus`).
+ *
+ * Tailwind's own colours, radii and type sizes are reset: what's left is the design's.
+ * Sizes live in the namespace of the utility that uses them (`--height-control-md` is
+ * `h-control-md` and nothing else).
+ *
+ * Dark: `data-color-scheme` on <html> (components/theme: ui-sdk's colour scheme, put there by
+ * the app's Preferences), `dark`, or `system` while the system prefers dark; the `dark` variant below
+ * matches both. An element with `data-seed-scope` and its own --seed-brand recomputes every
+ * colour inside it; with `data-color-scheme="dark"` too it is dark on a light page, and
+ * `data-seed-scope="light"` keeps it light on a dark one (the brand settings' preview shows
+ * both).
+ *
+ * Custom utilities (pt-safe-4 …) live in ./utilities/, one file per family.
+ */
+@import './utilities/index.css';
+/* The colours of the look: values only, before the formulas that read them. */
+@import './themes/default.css';
+/* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
+@source '../**/*.js';
+
+/*
+ * `dark:` and `@variant dark`: the scheme chosen on <html> (components/theme), `dark`, or
+ * `system` while the system prefers dark, as ui-sdk's guide writes it ("Style by Preferences").
+ */
+@custom-variant dark {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where([data-color-scheme='system'], [data-color-scheme='system'] *) {
+      @slot;
+    }
+  }
+}
+
+/*
+ * `sidebar-collapsed:` is the sidebar's icon strip: `data-sidebar="closed"` on <html>
+ * (SidebarProvider's Preferences, before the first paint), or `auto` (nothing chosen) below
+ * 64rem, a tablet (sidebar.core.ts: sidebarPreference, TABLET_QUERY); for the sidebar and what
+ * is inside it. Not inside a drawer: the mobile menu renders in place and always shows its labels.
+ */
+@custom-variant sidebar-collapsed {
+  &:where(
+    [data-sidebar='closed']
+      :is([data-slot='sidebar'], [data-slot='sidebar'] *):not([data-slot='drawer-content'] *)
+  ) {
+    @slot;
+  }
+
+  @media (width < 64rem) {
+    &:where(
+      [data-sidebar='auto']
+        :is([data-slot='sidebar'], [data-slot='sidebar'] *):not([data-slot='drawer-content'] *)
+    ) {
+      @slot;
+    }
+  }
+}
+
+/* ===== 3. Utilities: the roles, each in the namespace of the utility that uses it ===== */
+@theme inline {
+  /* Tailwind's palette, radii and type sizes go; `--text-*` also clears `--text-color-*`, so it comes first. */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  /* Tailwind's shadows go too: elevation is the three below. */
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+
+  /* Surface */
+  --background-color-surface: var(--surface);
+  --background-color-surface-overlay: var(--surface-overlay);
+  --background-color-surface-page: var(--surface-page);
+  --background-color-surface-page-brand: var(--surface-page-brand);
+  --background-color-surface-muted: var(--surface-muted);
+  --background-color-surface-inverse: var(--surface-inverse);
+  --background-color-backdrop: var(--backdrop);
+  /* The brand panel (the knowledge base's search strip, learning's «Continue» card), a lighter layer on it, its action */
+  --background-color-surface-brand: var(--surface-brand);
+  /* The glow's own colour, a role like the others: so the Figma library has it as a variable. */
+  --background-color-surface-brand-glow: var(--surface-brand-glow);
+  --background-color-surface-brand-raised: var(--surface-brand-raised);
+  --background-color-surface-brand-raised-hover: var(--surface-brand-raised-hover);
+  --background-color-brand-action: var(--bg-brand-action);
+  --background-color-brand-action-hover: var(--bg-brand-action-hover);
+
+  /*
+   * A glow of the auth pages' gradient mesh (GradientMesh): its --mesh-glow (one of --bg-mesh-*)
+   * full in the middle, fading out to the element's edge on a smoothstep, so no ring shows.
+   */
+  --background-image-mesh-glow: radial-gradient(
+    closest-side in oklab,
+    var(--mesh-glow),
+    color-mix(in oklab, var(--mesh-glow) 90%, transparent) 20%,
+    color-mix(in oklab, var(--mesh-glow) 65%, transparent) 40%,
+    color-mix(in oklab, var(--mesh-glow) 35%, transparent) 60%,
+    color-mix(in oklab, var(--mesh-glow) 10%, transparent) 80%,
+    transparent
+  );
+
+  /* The next-step panel's glow over `bg-surface-brand`: full in the top end corner, gone in 24rem. */
+  --background-image-brand-glow: radial-gradient(
+    circle 24rem at 100% 0 in oklab,
+    var(--surface-brand-glow),
+    color-mix(in oklab, var(--surface-brand-glow) 0%, transparent)
+  );
+
+  /* Text */
+  --text-color-neutral: var(--text-neutral);
+  --text-color-neutral-muted: var(--text-neutral-muted);
+  --text-color-neutral-subtle: var(--text-neutral-subtle);
+  --text-color-inverse: var(--text-inverse);
+  --text-color-primary: var(--text-primary);
+  --text-color-primary-hover: var(--text-primary-hover);
+  --text-color-danger: var(--text-danger);
+  --text-color-success: var(--text-success);
+  --text-color-warning: var(--text-warning);
+  --text-color-info: var(--text-info);
+  --text-color-on-neutral: var(--text-on-neutral);
+  --text-color-on-primary: var(--text-on-primary);
+  --text-color-on-danger: var(--text-on-danger);
+  --text-color-on-success: var(--text-on-success);
+  --text-color-on-warning: var(--text-on-warning);
+  --text-color-on-info: var(--text-on-info);
+  --text-color-on-brand: var(--text-on-brand);
+  --text-color-on-brand-muted: var(--text-on-brand-muted);
+  --text-color-on-brand-action: var(--text-on-brand-action);
+  --text-color-on-accent-teal: var(--text-on-accent-teal);
+  --text-color-on-accent-purple: var(--text-on-accent-purple);
+  --text-color-on-accent-blue: var(--text-on-accent-blue);
+  --text-color-on-accent-peach: var(--text-on-accent-peach);
+  --text-color-on-accent-coral: var(--text-on-accent-coral);
+  --text-color-on-accent-rose: var(--text-on-accent-rose);
+
+  /* Solid fill: the main button, danger and the states; hover and press only where pressed */
+  --background-color-neutral: var(--bg-neutral);
+  --background-color-primary: var(--bg-primary);
+  --background-color-primary-hover: var(--bg-primary-hover);
+  --background-color-primary-pressed: var(--bg-primary-pressed);
+  --background-color-danger: var(--bg-danger);
+  --background-color-danger-hover: var(--bg-danger-hover);
+  --background-color-danger-pressed: var(--bg-danger-pressed);
+  --background-color-success: var(--bg-success);
+  --background-color-warning: var(--bg-warning);
+  --background-color-info: var(--bg-info);
+
+  /* Subtle fill */
+  --background-color-neutral-subtle: var(--bg-neutral-subtle);
+  --background-color-neutral-subtle-hover: var(--bg-neutral-subtle-hover);
+  --background-color-neutral-subtle-pressed: var(--bg-neutral-subtle-pressed);
+  --background-color-primary-subtle: var(--bg-primary-subtle);
+  --background-color-primary-subtle-hover: var(--bg-primary-subtle-hover);
+  --background-color-primary-subtle-pressed: var(--bg-primary-subtle-pressed);
+  --background-color-danger-subtle: var(--bg-danger-subtle);
+  --background-color-success-subtle: var(--bg-success-subtle);
+  --background-color-warning-subtle: var(--bg-warning-subtle);
+  --background-color-highlight: var(--bg-highlight);
+  --background-color-info-subtle: var(--bg-info-subtle);
+
+  /* Categories, fixed in both themes: course covers, topic tiles; `-strong` for marks */
+  --background-color-accent-teal: var(--bg-accent-teal);
+  --background-color-accent-purple: var(--bg-accent-purple);
+  --background-color-accent-blue: var(--bg-accent-blue);
+  --background-color-accent-peach: var(--bg-accent-peach);
+  --background-color-accent-coral: var(--bg-accent-coral);
+  --background-color-accent-rose: var(--bg-accent-rose);
+  --background-color-accent-teal-strong: var(--bg-accent-teal-strong);
+  --background-color-accent-purple-strong: var(--bg-accent-purple-strong);
+  --background-color-accent-blue-strong: var(--bg-accent-blue-strong);
+  --background-color-accent-peach-strong: var(--bg-accent-peach-strong);
+
+  /* A mark drawn as a fill: an off switch's track, a chart's crosshair, a scrollbar's thumb */
+  --background-color-control: var(--border-control);
+
+  /* Border (divide-* reads it too): `neutral` divides (Lc 10), `control` outlines what takes input (Lc 45) */
+  --border-color-neutral: var(--border-neutral);
+  --border-color-control: var(--border-control);
+  --border-color-control-hover: var(--border-control-hover);
+  --border-color-focus: var(--focus);
+  --border-color-primary: var(--border-primary);
+  --border-color-danger: var(--border-danger);
+  --border-color-success: var(--border-success);
+  --border-color-warning: var(--border-warning);
+  --border-color-surface: var(--surface);
+
+  /*
+   * Focus: a solid outline (the `focus-ring` utility, utilities/focus-ring.css), not a
+   * ring. forced-colors drops box-shadow, a ring's offset needs painting in the
+   * background's colour, and an outline follows the radius.
+   */
+  --outline-color-focus: var(--focus);
+  --outline-color-danger-focus: var(--text-danger);
+  --outline-color-on-brand-focus: var(--focus-on-brand);
+
+  /* Radii, all from --roundness (0 none … 4 xl): at 2 they are 4, 6, 8 and 12 px. `rounded-full` is Tailwind's own. */
+  --radius-sm: calc(var(--roundness) * 0.125rem);
+  --radius-md: calc(var(--roundness) * 0.1875rem);
+  --radius-lg: calc(var(--roundness) * 0.25rem);
+  --radius-xl: calc(var(--roundness) * 0.375rem);
+
+  /*
+   * Controls, all from --density (1 as designed, 0.875 compact, 1.125 roomy): at 1 they are 32,
+   * 36 and 40 px tall, 12, 14 and 16 px inside. Inline, so a part of the page sets its own
+   * density as it sets its own roundness. The tap target (--height-tap, 44 px) doesn't shrink.
+   * A square control (an icon button) is as tall as a control of its size.
+   */
+  --height-control-sm: calc(2rem * var(--density));
+  --height-control-md: calc(2.25rem * var(--density));
+  --height-control-lg: calc(2.5rem * var(--density));
+  --size-control-sm: calc(2rem * var(--density));
+  --size-control-md: calc(2.25rem * var(--density));
+  --size-control-lg: calc(2.5rem * var(--density));
+  --padding-control-sm: calc(0.75rem * var(--density));
+  --padding-control-md: calc(0.875rem * var(--density));
+  --padding-control-lg: calc(1rem * var(--density));
+
+  /*
+   * Elevation, by how far a thing stands off the page: raised (a card on the grey
+   * page, a chosen tab's plate, the sidebar's panel), overlay (what opens over the page: a menu, a
+   * select, a popover, a dragged row, the bar of chosen rows) and sheet (the bottom sheet, its
+   * shadow cast upwards).
+   */
+  --shadow-raised: var(--elevation-raised);
+  --shadow-overlay: var(--elevation-overlay);
+  --shadow-sheet: var(--elevation-sheet);
+
+  /*
+   * Text: a project's own families as --font-family-sans and --font-family-mono (a stack, set
+   * anywhere); otherwise Geist, set by next/font in the app (the playground's src/lib/fonts.ts), and
+   * system fonts until it loads.
+   */
+  --font-sans: var(
+    --font-family-sans,
+    var(--font-geist-sans),
+    ui-sans-serif,
+    system-ui,
+    sans-serif
+  );
+  --font-mono: var(
+    --font-family-mono,
+    var(--font-geist-mono, ui-monospace, SFMono-Regular, Menlo, monospace)
+  );
+}
+
+@theme {
+  /*
+   * Type, two scales. Fixed, for text inside elements of a fixed
+   * height (buttons, fields, menu items, rows, badges, tabs, labels): size and line
+   * only, the weight a class of its own (`font-medium`). Every size and line height in rem
+   * is times --font-scale.
+   */
+  --text-2xs: calc(0.6875rem * var(--font-scale));
+  --text-2xs--line-height: calc(0.875rem * var(--font-scale));
+  --text-xs: calc(0.75rem * var(--font-scale));
+  --text-xs--line-height: calc(1rem * var(--font-scale));
+  --text-sm: calc(0.8125rem * var(--font-scale));
+  --text-sm--line-height: calc(1.125rem * var(--font-scale));
+  --text-md: calc(0.875rem * var(--font-scale));
+  --text-md--line-height: calc(1.25rem * var(--font-scale));
+  --text-lg: calc(1rem * var(--font-scale));
+  --text-lg--line-height: calc(1.5rem * var(--font-scale));
+  --text-xl: calc(1.125rem * var(--font-scale));
+  --text-xl--line-height: calc(1.625rem * var(--font-scale));
+
+  /*
+   * Fluid, for free text: grows with the content column (the shell's <main> is an
+   * inline-size container), from its minimum at a 360px column to its maximum at
+   * about 1200px. rem at both ends, so the browser's zoom still works.
+   */
+  --text-heading-1: calc(clamp(1.5rem, 1.3929rem + 0.4762cqi, 1.75rem) * var(--font-scale));
+  --text-heading-1--line-height: 1.2;
+  --text-heading-1--letter-spacing: -0.02em;
+  --text-heading-1--font-weight: 600;
+  --text-heading-2: calc(clamp(1.25rem, 1.1429rem + 0.4762cqi, 1.5rem) * var(--font-scale));
+  --text-heading-2--line-height: 1.2;
+  --text-heading-2--letter-spacing: -0.016em;
+  --text-heading-2--font-weight: 600;
+  --text-heading-3: calc(clamp(1.0625rem, 1.0357rem + 0.119cqi, 1.125rem) * var(--font-scale));
+  --text-heading-3--line-height: 1.2;
+  --text-heading-3--letter-spacing: -0.01em;
+  --text-heading-3--font-weight: 600;
+  --text-body: calc(clamp(0.9375rem, 0.9107rem + 0.119cqi, 1rem) * var(--font-scale));
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+
+  /* Sizes, each where its utility reads it; the controls' are with the radii, from --density */
+  --height-tap: 2.75rem;
+  --height-nav: 3.75rem;
+  --height-nav-phone: 3.25rem;
+  --size-icon-xs: 0.75rem;
+  --size-icon-sm: 0.875rem;
+  --size-icon-md: 1rem;
+  --size-icon-lg: 1.125rem;
+
+  /* The open sidebar; its icon strip comes from its rows' height (sidebar.styles.ts). */
+  --width-sidebar: 15.5rem;
+  /* A list's search (ListBar): the bar's widest field grows to 1.5 of it */
+  --width-search: 15rem;
+  --container-measure: 38rem;
+  /* PageColumns: from this width of the content column the page has two columns (`@columns:`) */
+  --container-columns: 50rem;
+  --max-height-sheet: 85dvh;
+  --gap-section: 2.5rem;
+
+  /* Motion: strong curves, never ease-in on UI. Durations are --transition-duration-* below (`duration-fast`). */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* A little past the mark and back (React Bits' springs): the folders, the trainer's tiles, the answer sheets. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Indeterminate progress: a bar sliding across the track; linear, as constant motion is. */
+  --animate-progress-indeterminate: progress-indeterminate 1.5s linear infinite;
+
+  @keyframes progress-indeterminate {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 250% 0;
+    }
+  }
+
+  /*
+   * The auth pages' gradient mesh (GradientMesh): each glow drifts, turns and swells from where
+   * it rests, then goes back (alternate), on a sine-like ease-in-out. Slow and out of step
+   * (43, 53, 61 s), so the picture doesn't repeat while anyone looks; transform only, so the
+   * compositor runs it and nothing repaints. Reduced motion keeps the glows at rest.
+   */
+  --animate-mesh-drift-1: mesh-drift-1 43s ease-in-out infinite alternate;
+  --animate-mesh-drift-2: mesh-drift-2 53s ease-in-out infinite alternate;
+  --animate-mesh-drift-3: mesh-drift-3 61s ease-in-out infinite alternate;
+
+  @keyframes mesh-drift-1 {
+    to {
+      transform: translate(24%, 18%) rotate(14deg) scale(1.12);
+    }
+  }
+
+  @keyframes mesh-drift-2 {
+    to {
+      transform: translate(-22%, -16%) rotate(-12deg) scale(1.1);
+    }
+  }
+
+  @keyframes mesh-drift-3 {
+    to {
+      transform: translate(-30%, 26%) scale(0.86);
+    }
+  }
+
+  /* A caret drawn by hand (an OTP input's empty slot): on and off, as the system's blinks. */
+  --animate-caret-blink: caret-blink 1.2s step-end infinite;
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  /* Someone typing: three dots rise in turn (the AI trainer's customer); still under reduced motion. */
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+
+  @keyframes typing-dot {
+    0%,
+    60%,
+    100% {
+      opacity: 0.4;
+      transform: translateY(0);
+    }
+
+    30% {
+      opacity: 1;
+      transform: translateY(-0.1875rem);
+    }
+  }
+
+  /*
+   * The AI trainer's incoming request (/practice): the tiles rise in one after
+   * another as the page comes; while a tile is hovered or focused, the rings round the
+   * customer's face spread and fade, the voice wave talks and the answer button rocks, and
+   * the face reacts once (a blink, a glance aside, the vein's pulse, the «?» rocking, the drop
+   * running down). Only under motion-safe.
+   */
+  --animate-practice-rise: practice-rise 0.5s cubic-bezier(0.34, 1.36, 0.64, 1) both;
+  /* My tests' answer sheets rise onto their clipboards one after another. */
+  --animate-sheet-rise: sheet-rise 0.5s var(--ease-spring) both;
+  /* The skills' badges stamp onto the wall one after another. */
+  --animate-badge-stamp: badge-stamp 0.4s var(--ease-spring) both;
+  --animate-practice-ring: practice-ring 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  --animate-practice-talk: practice-talk 0.9s ease-in-out infinite;
+  --animate-practice-rock: practice-rock 0.5s ease-in-out 2;
+  --animate-practice-blink: practice-blink 0.35s ease-in-out 0.15s;
+  --animate-practice-glance: practice-glance 0.9s ease-in-out;
+  --animate-practice-pulse: practice-pulse 0.5s ease-in-out 2;
+  --animate-practice-bob: practice-bob 0.6s ease-in-out;
+  --animate-practice-drip: practice-drip 0.8s ease-in;
+
+  @keyframes practice-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.75rem);
+    }
+  }
+
+  @keyframes badge-stamp {
+    from {
+      opacity: 0;
+      transform: scale(1.2) rotate(8deg);
+    }
+  }
+
+  @keyframes sheet-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.875rem);
+    }
+  }
+
+  @keyframes practice-ring {
+    from {
+      opacity: 1;
+      transform: scale(0.85);
+    }
+
+    to {
+      opacity: 0;
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes practice-talk {
+    50% {
+      transform: scaleY(1.9);
+    }
+  }
+
+  @keyframes practice-rock {
+    25% {
+      transform: rotate(-14deg);
+    }
+
+    75% {
+      transform: rotate(14deg);
+    }
+  }
+
+  @keyframes practice-blink {
+    50% {
+      transform: scaleY(0.1);
+    }
+  }
+
+  @keyframes practice-glance {
+    30%,
+    60% {
+      transform: translateX(-2px);
+    }
+
+    80% {
+      transform: translateX(1px);
+    }
+  }
+
+  @keyframes practice-pulse {
+    50% {
+      transform: scale(1.25);
+    }
+  }
+
+  @keyframes practice-bob {
+    30% {
+      transform: translateY(-3px) rotate(-8deg);
+    }
+
+    70% {
+      transform: translateY(1px) rotate(4deg);
+    }
+  }
+
+  @keyframes practice-drip {
+    70% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    71% {
+      opacity: 0;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Motion: hover and press, menus and tabs, sheets; a press shrinks the element a little. */
+  --transition-duration-fast: 90ms;
+  --transition-duration-normal: 160ms;
+  --transition-duration-slow: 260ms;
+  --scale-press: 0.985;
+  --opacity-disabled: 0.5;
+}
+
+/* ===== 1. Seeds and motion: one value each (the colours are in ./themes/default.css) ===== */
+:root {
+  /* Roundness, the one value every radius is computed from: 0 none, 1 sm, 2 md, 3 lg, 4 xl. */
+  --roundness: 2;
+  /*
+   * Density, what control heights and the padding of cards, dialogs and popovers scale by:
+   * 1 as designed, 0.875 compact, 1.125 roomy. Set on any element, like --roundness.
+   */
+  --density: 1;
+  /*
+   * The text's scale: every size and line height of the type scales, for the
+   * whole page (set on :root). Below 1 a phone's fields go under 16 px, where Safari zooms.
+   */
+  --font-scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-duration-fast: 0ms;
+    --transition-duration-normal: 0ms;
+    --transition-duration-slow: 0ms;
+    --scale-press: 1;
+  }
+}
+
+/* ===== 2. Roles, light: the mode and its helpers (the values are in ./themes/default.css) ===== */
+:root,
+[data-seed-scope] {
+  color-scheme: light;
+
+  /*
+   * On white a black-label fill can't reach Lc 60 for its label and Lc 45 for its
+   * edge on the page at once, so the labels are white and fills darken (0: white label).
+   */
+  --_dark-label: 0;
+
+  --_lift-fill: r g b;
+
+  /*
+   * Coloured text, Lc 75 on --surface-muted (the darkest surface) and on its own tint:
+   * luminance 0.071 at most, same hue. Lc 86 on white, 80 on the page.
+   */
+  --_lift: r g b;
+  --_text: calc(r * pow(min(1, 0.071 / var(--_y)), 0.416667))
+    calc(g * pow(min(1, 0.071 / var(--_y)), 0.416667))
+    calc(b * pow(min(1, 0.071 / var(--_y)), 0.416667));
+
+  --_tint: 8%;
+  /* Learning's tinted page is never darker than the grey one (L of #f4f4f5). */
+  --_page-l: max(l, 0.9674);
+
+  /*
+   * The mesh's glows: the grey page's lightness, 30% of the brand's chroma (0.05 at most);
+   * the third only brightens, to white.
+   */
+  --_mesh-l: 0.9674;
+  --_mesh-k: 0.3;
+  --_mesh-c: 0.05;
+  --_mesh-depth-l: 1;
+  --_mesh-depth-k: 0;
+}
+
+/* ===== 2. Roles, dark: the mode and its helpers (the values are in ./themes/default.css) ===== */
+:root,
+[data-seed-scope]:not([data-seed-scope='light']) {
+  /* Dark, and system while the system prefers dark: the variant above writes both. */
+  @variant dark {
+    color-scheme: dark;
+
+    /* On a dark page it is the other way round: light fills, black labels (1). */
+    --_dark-label: 1;
+
+    /* A dark fill first brightens in its own hue, so it doesn't turn grey on the way to 0.40. */
+    --_lift-fill: min(1, r * pow(max(1, 0.4 / var(--_y)), 0.416667))
+      min(1, g * pow(max(1, 0.4 / var(--_y)), 0.416667))
+      min(1, b * pow(max(1, 0.4 / var(--_y)), 0.416667));
+
+    /* Coloured text on dark: brighter in its own hue to 0.45, then white up to luminance 0.65. */
+    --_lift: min(1, r * pow(max(1, 0.45 / var(--_y)), 0.416667))
+      min(1, g * pow(max(1, 0.45 / var(--_y)), 0.416667))
+      min(1, b * pow(max(1, 0.45 / var(--_y)), 0.416667));
+    --_text: pow(
+        pow(r, 2.4) + (1 - pow(r, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))),
+        0.416667
+      )
+      pow(pow(g, 2.4) + (1 - pow(g, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))), 0.416667)
+      pow(pow(b, 2.4) + (1 - pow(b, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))), 0.416667);
+
+    --_tint: 16%;
+    /* …and on dark never lighter (L of #17181b). */
+    --_page-l: min(l, 0.2092);
+
+    /* On dark: 40% of the chroma (0.06 at most); the third only deepens, a shade below the cards. */
+    --_mesh-l: 0.2092;
+    --_mesh-k: 0.4;
+    --_mesh-c: 0.06;
+    --_mesh-depth-l: 0.165;
+    --_mesh-depth-k: 0.2;
+  }
+}
+
+/* ===== 2. Roles computed from the seeds, both themes: leave the formulas as they are ===== */
+:root,
+[data-seed-scope] {
+  /*
+   * With the default seed #64748b, light / dark (light Lc on surface / page / muted):
+   *   --bg-primary     #64748b / #98b0d3   label Lc 78 / 60, edge 73 / 66 / 62   main button
+   *   --text-primary   #4a5667 / #cad6ea   Lc 86 / 79 / 75, -81                  coloured text, current item
+   *   --bg-danger      #d92d3a / #ff8c92   label Lc 77 / 60   what takes something away
+   *   --text-success   #166035 / #a9e2b8   --text-danger #9c202a / #ffc7ca   --text-warning #734c14 / #fbcca9
+   * Thresholds (APCA, |Lc|): body text 75, button labels 60, large text, icons and
+   * element borders 45, placeholders 30. Nothing measures them automatically.
+   */
+
+  /* A colour's screen luminance as APCA reads it, inside color(from … srgb …). */
+  --_y: calc(0.2126729 * pow(r, 2.4) + 0.7151522 * pow(g, 2.4) + 0.072175 * pow(b, 2.4));
+
+  /* Labels on fills: white or black, as the fill's own luminance says. */
+  --_on: calc(1 - var(--_dark-label)) calc(1 - var(--_dark-label)) calc(1 - var(--_dark-label));
+
+  /*
+   * The fill moves just far enough for its label to reach Lc 60: a white-label
+   * fill darkens to luminance 0.28 at most (so its edge keeps Lc 45 on --surface-muted
+   * too), a black-label one lightens to 0.40 at least. Hover and press move it
+   * further from the label, so Lc only grows.
+   */
+  --_fill: calc(
+      var(--_dark-label) *
+        pow(
+          pow(r, 2.4) + (1 - pow(r, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
+          0.416667
+        ) +
+        (1 - var(--_dark-label)) * r * pow(min(1, 0.28 / var(--_y)), 0.416667)
+    )
+    calc(
+      var(--_dark-label) *
+        pow(
+          pow(g, 2.4) + (1 - pow(g, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
+          0.416667
+        ) +
+        (1 - var(--_dark-label)) * g * pow(min(1, 0.28 / var(--_y)), 0.416667)
+    )
+    calc(
+      var(--_dark-label) *
+        pow(
+          pow(b, 2.4) + (1 - pow(b, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
+          0.416667
+        ) +
+        (1 - var(--_dark-label)) * b * pow(min(1, 0.28 / var(--_y)), 0.416667)
+    );
+  --_hover: calc(
+      var(--_dark-label) * pow(pow(r, 2.4) + (1 - pow(r, 2.4)) * 0.12, 0.416667) +
+        (1 - var(--_dark-label)) * r * 0.920705
+    )
+    calc(
+      var(--_dark-label) * pow(pow(g, 2.4) + (1 - pow(g, 2.4)) * 0.12, 0.416667) +
+        (1 - var(--_dark-label)) * g * 0.920705
+    )
+    calc(
+      var(--_dark-label) * pow(pow(b, 2.4) + (1 - pow(b, 2.4)) * 0.12, 0.416667) +
+        (1 - var(--_dark-label)) * b * 0.920705
+    );
+  --_active: calc(
+      var(--_dark-label) * pow(pow(r, 2.4) + (1 - pow(r, 2.4)) * 0.22, 0.416667) +
+        (1 - var(--_dark-label)) * r * 0.851851
+    )
+    calc(
+      var(--_dark-label) * pow(pow(g, 2.4) + (1 - pow(g, 2.4)) * 0.22, 0.416667) +
+        (1 - var(--_dark-label)) * g * 0.851851
+    )
+    calc(
+      var(--_dark-label) * pow(pow(b, 2.4) + (1 - pow(b, 2.4)) * 0.22, 0.416667) +
+        (1 - var(--_dark-label)) * b * 0.851851
+    );
+
+  /* Fills: just far enough from the label for Lc 60; hover and press only move further. */
+  --bg-primary: color(from color(from var(--seed-brand) srgb var(--_lift-fill)) srgb var(--_fill));
+  --bg-primary-hover: color(from var(--bg-primary) srgb var(--_hover));
+  --bg-primary-pressed: color(from var(--bg-primary) srgb var(--_active));
+  --text-on-primary: color(from var(--bg-primary) srgb var(--_on));
+  --bg-danger: color(from color(from var(--seed-bad) srgb var(--_lift-fill)) srgb var(--_fill));
+  --bg-danger-hover: color(from var(--bg-danger) srgb var(--_hover));
+  --bg-danger-pressed: color(from var(--bg-danger) srgb var(--_active));
+  --text-on-danger: color(from var(--bg-danger) srgb var(--_on));
+  --bg-success: color(from color(from var(--seed-ok) srgb var(--_lift-fill)) srgb var(--_fill));
+  --text-on-success: color(from var(--bg-success) srgb var(--_on));
+  --bg-warning: color(from color(from var(--seed-warn) srgb var(--_lift-fill)) srgb var(--_fill));
+  --text-on-warning: color(from var(--bg-warning) srgb var(--_on));
+  /* Info has a seed of its own: with the brand's, a red company's "in progress" would read as an error. */
+  --bg-info: color(from color(from var(--seed-info) srgb var(--_lift-fill)) srgb var(--_fill));
+  --text-on-info: color(from var(--bg-info) srgb var(--_on));
+  --bg-neutral: var(--text-neutral-muted);
+  --text-on-neutral: var(--surface);
+
+  /* Coloured text: Lc 75 on the page and on its own tint, in the seed's hue. */
+  --text-primary: color(from color(from var(--seed-brand) srgb var(--_lift)) srgb var(--_text));
+  --text-primary-hover: color(from var(--text-primary) srgb var(--_hover));
+  --text-danger: color(from color(from var(--seed-bad) srgb var(--_lift)) srgb var(--_text));
+  --text-success: color(from color(from var(--seed-ok) srgb var(--_lift)) srgb var(--_text));
+  --text-warning: color(from color(from var(--seed-warn) srgb var(--_lift)) srgb var(--_text));
+  --text-info: color(from color(from var(--seed-info) srgb var(--_lift)) srgb var(--_text));
+
+  /*
+   * Tints (8% light, 16% dark): as strong as the coloured text on them allows, with
+   * nothing to spare. So hover goes back towards the page, where the text only gains;
+   * pressed goes further in and is held to Lc 45, as it lasts only the press.
+   */
+  --bg-primary-subtle: color-mix(in oklab, var(--seed-brand) var(--_tint), var(--surface));
+  --bg-primary-subtle-hover: color-mix(
+    in oklab,
+    var(--seed-brand) calc(var(--_tint) * 0.6),
+    var(--surface)
+  );
+  --bg-primary-subtle-pressed: color-mix(
+    in oklab,
+    var(--seed-brand) calc(var(--_tint) * 1.5),
+    var(--surface)
+  );
+  --bg-danger-subtle: color-mix(in oklab, var(--seed-bad) var(--_tint), var(--surface));
+  --bg-success-subtle: color-mix(in oklab, var(--seed-ok) var(--_tint), var(--surface));
+  --bg-warning-subtle: color-mix(in oklab, var(--seed-warn) var(--_tint), var(--surface));
+  --bg-info-subtle: color-mix(in oklab, var(--seed-info) var(--_tint), var(--surface));
+
+  /*
+   * The highlighter in an article (prose.css, `mark`): the warning's hue at three times its
+   * tint (24% light, 48% dark), plainly stronger than a search hit's bg-warning-subtle.
+   * With the default seed: text-neutral Lc 87 / −85 on it, text-neutral-muted (a quote) 72.
+   */
+  --bg-highlight: color-mix(in oklab, var(--seed-warn) calc(var(--_tint) * 3), var(--surface));
+
+  /*
+   * The brand's tint (8% / 16%) behind the sign-in pages; the app's page is grey
+   * (--surface-page) and the sidebar white. Its lightness is held
+   * to the grey page's (--_page-l: a dark
+   * brand's tint would be darker on light, any tint lighter on dark), so every Lc
+   * measured on the page holds here too. Light / dark, five brands
+   * (turquoise, yellow, light green, navy, red):
+   *   text-neutral 98–102 / −95, text-neutral-muted 82–87 / −78 (74–78 / −75 on a chip),
+   *   text-neutral-subtle 57–62 / −64, text-primary 79–87 / −80, border-control 38–43 / −49
+   *   (its bar is the card's surface, Lc 45), a filled button's edge 52–87 / −57…−72.
+   *   On grey: 83, 74 on a chip, 58, 79–87, 39.
+   */
+  --surface-page-brand: oklab(
+    from color-mix(in oklab, var(--seed-brand) var(--_tint), var(--surface)) var(--_page-l) a b
+  );
+
+  /*
+   * The auth pages' gradient mesh (GradientMesh), on --surface-page-brand: a glow in the
+   * brand's hue, one 40° on, and a third that lights the page on light (white) and deepens it
+   * on dark. The first two keep the grey page's lightness and the third moves away from the
+   * text, so text over any of them, alone or overlapping, keeps its Lc on the page. Light /
+   * dark, five brands: text-neutral-muted 78–89 / −77…−79, text-neutral 94–105 / −95…−96.
+   */
+  --bg-mesh-1: color(
+    from oklch(from var(--seed-brand) var(--_mesh-l) min(c * var(--_mesh-k), var(--_mesh-c)) h) srgb
+      clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+  );
+  --bg-mesh-2: color(
+    from
+      oklch(
+        from var(--seed-brand) var(--_mesh-l) min(c * var(--_mesh-k), var(--_mesh-c)) calc(h + 40)
+      )
+      srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+  );
+  --bg-mesh-3: color(
+    from oklch(from var(--seed-brand) var(--_mesh-depth-l) calc(c * var(--_mesh-depth-k)) h) srgb
+      clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
+  );
+
+  --border-primary: var(--bg-primary);
+  --border-danger: var(--bg-danger);
+  --border-success: var(--bg-success);
+  --border-warning: var(--bg-warning);
+  --focus: var(--text-primary);
+
+  /* The brand panel (knowledge base, learning's «Continue» card): a deep shade of the brand, white on it. */
+  --surface-brand: color(
+    from oklch(from var(--seed-brand) 0.32 calc(c * 0.7) h) srgb clamp(0, r, 1) clamp(0, g, 1)
+      clamp(0, b, 1)
+  );
+  /*
+   * A highlighted panel (a learner's next step): one glow of the brand in its top corner. A fixed lightness, as the panel's own, so the panel's texts keep Lc 76 and more on
+   * its brightest point whatever the company's colour (white 93, the muted text 76 at least
+   * on the five sample brands).
+   */
+  --surface-brand-glow: color(
+    from oklch(from var(--seed-brand) 0.4 calc(c * 0.8) h) srgb clamp(0, r, 1) clamp(0, g, 1)
+      clamp(0, b, 1)
+  );
+  --surface-brand-raised: rgb(255 255 255 / 0.12);
+  /* A second button on the panel, under the pointer (the learning home's «Re-read the material») */
+  --surface-brand-raised-hover: rgb(255 255 255 / 0.2);
+  --text-on-brand: #ffffff;
+  --text-on-brand-muted: color-mix(in oklab, #ffffff 88%, var(--surface-brand));
+  --focus-on-brand: #ffffff;
+  --bg-brand-action: #ffffff;
+  --bg-brand-action-hover: color(
+    from oklch(from var(--seed-brand) 0.975 calc(c * 0.14) h) srgb clamp(0, r, 1) clamp(0, g, 1)
+      clamp(0, b, 1)
+  );
+  --text-on-brand-action: color(
+    from oklch(from var(--seed-brand) 0.24 calc(c * 0.56) h) srgb clamp(0, r, 1) clamp(0, g, 1)
+      clamp(0, b, 1)
+  );
+
+  /*
+   * Charts: the colours of series 1…6. They are categories, so only the brand and
+   * the accents, never a state colour (a red line would read as bad); a series that
+   * means something takes its role instead (`var(--bg-success)`). Teal is fifth, before
+   * the two greys: the default brand is a slate grey itself, so series 1, 5
+   * and 6 would all be grey. Pages pick one with chartSeriesColor(index) from
+   * @jobber-space/components/chart, the same for the line, its legend and its tooltip.
+   */
+  --chart-1: var(--bg-primary);
+  --chart-2: var(--bg-accent-blue-strong);
+  --chart-3: var(--bg-accent-purple-strong);
+  --chart-4: var(--bg-accent-peach-strong);
+  --chart-5: var(--bg-accent-teal-strong);
+  --chart-6: var(--text-neutral-muted);
+
+  /*
+   * The sequential scale, for an amount rather than a category: the skill matrix's levels, a
+   * heat map's cells. Five steps of the primary fill mixed into the surface,
+   * so it follows any company colour in both themes. A step is a 14 px mark beside its value,
+   * never a cell's fill behind text: text-neutral on the steps is Lc 97, 86, 73, 59, 46 light
+   * and −94, −89, −78, −60, −37 dark (measured at #09bab4), under 75 on the darker ones. Against the
+   * surface the steps go from Lc 0 to 56 (−58 dark), so the mark keeps a border-neutral edge.
+   * Pages pick one with chartSequentialColor(value, max) from @jobber-space/components/chart.
+   */
+  --chart-seq-1: color-mix(in oklab, var(--bg-primary) 12%, var(--surface));
+  --chart-seq-2: color-mix(in oklab, var(--bg-primary) 30%, var(--surface));
+  --chart-seq-3: color-mix(in oklab, var(--bg-primary) 50%, var(--surface));
+  --chart-seq-4: color-mix(in oklab, var(--bg-primary) 75%, var(--surface));
+  --chart-seq-5: var(--bg-primary);
+}
+
+@layer base {
+  html {
+    /* The text caret: the brand's text colour */
+    caret-color: var(--text-primary);
+  }
+
+  *,
+  *:after,
+  *:before {
+    @apply border-neutral;
+  }
+
+  /* The tint mixes from the seed, which no utility does; the text is the role's. */
+  ::selection {
+    @apply text-neutral;
+    background-color: color-mix(in oklab, var(--seed-brand) 24%, var(--surface));
+  }
+}

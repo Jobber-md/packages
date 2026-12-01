@@ -1,0 +1,80 @@
+/*
+ * Scrollbars.
+ *
+ * Every scroll area gets a thin bar in the theme's colours (light and dark), not
+ * the system's wide grey one; the track stays transparent. Overlay scrollbars
+ * (macOS with a trackpad) keep their own look: these only apply where the bar
+ * takes space.
+ *
+ *   scrollbar-stable   reserves the bar's width even while nothing scrolls, so a
+ *                      page that grows past the screen doesn't shift sideways.
+ *                      The app shell's content area has it.
+ */
+@layer base {
+  * {
+    scrollbar-width: thin;
+  }
+
+  /* Inherited: one declaration colours every scroll area, and the theme switch recolours them. */
+  :root {
+    scrollbar-color: var(--border-control) transparent;
+  }
+}
+
+@utility scrollbar-stable {
+  scrollbar-gutter: stable;
+}
+
+/*
+ *   scrollbar-hover    the bar shows only while the pointer or the focus is inside;
+ *                      its room is kept, so nothing moves when it appears (the sidebar).
+ *                      8px wide in Chrome, Edge and Safari on every system, overlay
+ *                      included, so the padding beside it can add up to an exact width.
+ *   scrollbar-none     no bar at all, in any engine; the area still scrolls with the
+ *                      wheel, the trackpad and the keyboard (the collapsed sidebar: a
+ *                      classic 15px bar in a 56px strip pushes the icons off centre).
+ */
+@utility scrollbar-hover {
+  scrollbar-gutter: stable;
+
+  /* Firefox has no ::-webkit-scrollbar: its own thin bar, coloured only under the pointer. */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: transparent transparent;
+
+    &:hover,
+    &:focus-within {
+      scrollbar-color: var(--border-control) transparent;
+    }
+  }
+
+  /* Both auto: with either one set, Chrome ignores ::-webkit-scrollbar below. */
+  @supports selector(::-webkit-scrollbar) {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  /* The bar of a known width, its thumb only under the pointer. Through a variable set on the
+     element: Chrome doesn't repaint a thumb for `:hover::-webkit-scrollbar-thumb` alone. */
+  &:hover,
+  &:focus-within {
+    --scrollbar-hover-thumb: var(--border-control);
+  }
+
+  &::-webkit-scrollbar {
+    width: 0.5rem;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: var(--scrollbar-hover-thumb, transparent);
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

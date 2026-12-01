@@ -1,0 +1,16 @@
+/*
+ * `focus-ring`: keyboard focus on the element itself, a solid outline in the focus colour
+ * its own width away from it. An outline, not a box-shadow ring: forced
+ * colours keep it, it needs no background to paint the gap and it follows the radius
+ * (`rounded-md` beside it rounds the outline too). No `outline-none` needed: the browser's
+ * own outline also shows only on :focus-visible, and this one replaces it.
+ *
+ * A different gap or colour goes after it under the same variant, which Tailwind puts
+ * later in the CSS: `focus-ring focus-visible:outline-offset-1`, inside a scrolling list
+ * `focus-visible:-outline-offset-2`, `data-invalid:focus-visible:outline-danger-focus`.
+ * A wrapper showing its child's focus (`focus-within:`, `has-focus-visible:`) spells
+ * its outline out: this utility is for the focused element only.
+ */
+@utility focus-ring {
+  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid;
+}

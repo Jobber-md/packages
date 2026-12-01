@@ -1,0 +1,649 @@
+import {
+  bindPanel,
+  type ChangeDetails,
+  createChange,
+  createLocalStorage,
+  createPreference,
+  createRovingFocus,
+  createTypeahead,
+  definePrimitive,
+  direct,
+  isRTL,
+  isTypeaheadKey,
+  labelOf,
+  openAttrs,
+  type PrimitiveContext,
+} from '@ui-sdk/core';
+
+/*
+ * The sidebar's behaviour without React, as @ui-sdk/core is to @ui-sdk/react: its saved
+ * state (sidebarPreference) and its menu's tree (sidebarNav). sidebar.tsx renders them.
+ */
+
+/*
+ * The sidebar open or closed: `data-sidebar` on <html>, which the `sidebar-collapsed:`
+ * variant (theme.css) reads, kept in localStorage and shared between tabs.
+ *
+ * `auto` (nothing chosen) is the width's own: the labels from 64rem, the icon strip on a
+ * tablet below it, where an open sidebar took a third of a 768px screen and the lists' filters
+ * shrank to "All s…". `open` and
+ * `closed` are a choice that differs from it, and win at every width: the trigger keeps
+ * only that (sidebarNextValue), so expanding on a tablet stays expanded there, and closing it
+ * again goes back to `auto`.
+ *
+ * Not a cookie: a cookie storage reads `document.cookie` for its first render in the browser
+ * while the static shell was rendered with the default, so the shell would hydrate with a
+ * mismatch (aria-expanded, the tooltips). Here both render the desktop's open sidebar, the
+ * script of SidebarProvider's <Preferences> puts the saved value on <html> before the first
+ * paint, and the readers catch up right after hydration.
+ */
+export const sidebarPreference = createPreference({
+  values: ['auto', 'open', 'closed'],
+  defaultValue: 'auto',
+  attribute: 'data-sidebar',
+  global: true,
+  storage: createLocalStorage('sidebar-preference'),
+});
+
+export type SidebarPreferenceValue = 'auto' | 'open' | 'closed';
+
+/*
+ * Whether the sidebar's header had tabs the last time it showed (web's zones, for whoever
+ * manages something): `data-zones="shown"` on <html>, set before the first paint by the same
+ * script as sidebarPreference. A skeleton of the menu, rendered before the visitor is known,
+ * keeps their place by it (`in-data-[zones=shown]:`), so the menu doesn't come a row lower
+ * than its skeleton. After a change of rights or of the person signed in, one skeleton is wrong.
+ */
+export const sidebarZonesPreference = createPreference({
+  values: ['hidden', 'shown'],
+  defaultValue: 'hidden',
+  attribute: 'data-zones',
+  global: true,
+  storage: createLocalStorage('sidebar-zones'),
+});
+
+/** The phone: the drawer instead of the sidebar (`md`). */
+export const MOBILE_QUERY = '(width < 48rem)';
+
+/** A tablet and up to `lg`: `auto` is the icon strip there (theme.css has the same width). */
+export const TABLET_QUERY = '(width < 64rem)';
+
+/** The icon strip shows: the preference at this width, never on a phone. */
+export function sidebarCollapsed(
+  value: SidebarPreferenceValue,
+  width: { mobile: boolean; tablet: boolean },
+) {
+  if (width.mobile) {
+    return false;
+  }
+
+  return value === 'closed' || (value === 'auto' && width.tablet);
+}
+
+/** What the trigger saves to fold or unfold it: `auto` when that is the width's own state. */
+export function sidebarNextValue(
+  collapse: boolean,
+  width: { tablet: boolean },
+): SidebarPreferenceValue {
+  if (collapse === width.tablet) {
+    return 'auto';
+  }
+
+  return collapse ? 'closed' : 'open';
+}
+
+/*
+ * The sidebar's menu as a navigation tree (the WAI-ARIA tree view, as ui-sdk's Tree with
+ * mode="none"): the whole menu is one tab stop, on the current page from the server's HTML
+ * on and after every navigation, and the arrow keys move inside it. Its items are the links
+ * themselves (`treeitem`), so Enter follows them and a link stays a link for the browser.
+ *
+ *   ↑ ↓          the next or previous item that shows
+ *   → ←          open a parent, then into its first sub-item; close it, or back to the parent
+ *   Home End     the first or last item
+ *   letters      the next item whose label starts with them
+ *
+ * In the icon strip a parent's sub-items fold away and its flyout lists them beside the
+ * icon instead. The flyout shows while the focus is on the icon or in it, so the parent
+ * is open then: → moves into it, ← and Escape come back to the icon, and on the icon they
+ * put it away (→ brings it back) until the pointer or the focus leaves. In the phone's
+ * drawer (`drawer`) every parent is open and stays so: no `aria-expanded` there. The strip
+ * is the sidebar's preference, followed here, at the width React tells it (`tablet`).
+ */
+
+/** Why sub-items opened or closed: the chevron, or the arrow keys. */
+export type SidebarNavExpandedChangeReason = 'trigger-press' | 'list-navigation';
+
+export interface SidebarNavOptions {
+  /** The current page's item, by its `value`: `aria-current="page"`, and the tab stop. */
+  current?: string | null | undefined;
+  /** The parents whose sub-items are open, by their `value`. */
+  expanded?: string[] | undefined;
+  defaultExpanded?: string[] | undefined;
+  onExpandedChange?:
+    | ((expanded: string[], details: ChangeDetails<SidebarNavExpandedChangeReason>) => void)
+    | undefined;
+  /** In the phone's drawer: every parent open, and no strip. */
+  drawer?: boolean | undefined;
+  /** Below 64rem, where `auto` is the strip. */
+  tablet?: boolean | undefined;
+}
+
+/** What an item says about itself; the menu's parts pass it. */
+export interface SidebarNavItemProps {
+  /** Its key in the tree, unique. */
+  value: string;
+  /** The page it opens, when not its `value`: a flyout's entries repeat the parent's sub-items. */
+  page?: string | undefined;
+  /** The parent's `value`, for a sub-item. */
+  parent?: string | undefined;
+  /** Where a sub-item is: the list under its parent, or the strip's flyout. */
+  place?: 'panel' | 'flyout' | undefined;
+  /** A parent of sub-items. */
+  branch?: boolean | undefined;
+}
+
+/** A parent's parts beside its item: the sub, the chevron, the list, the flyout. */
+interface BranchProps {
+  value: string;
+}
+
+function initialState(options: SidebarNavOptions) {
+  return {
+    current: options.current ?? null,
+    expanded: options.expanded ?? options.defaultExpanded ?? [],
+    /** Closed lists still animating out. */
+    exiting: [] as string[],
+    drawer: options.drawer ?? false,
+    tablet: options.tablet ?? false,
+    sidebar: sidebarPreference.initialState,
+    /** The roving tab stop. */
+    focused: null as string | null,
+    /** The parent the focus is in, whose flyout shows in the strip. */
+    flyout: null as string | null,
+    /** The parent whose flyout Escape or ← put away. */
+    dismissed: null as string | null,
+  };
+}
+
+type SidebarNavState = ReturnType<typeof initialState>;
+
+/** The icon strip: the sidebar closed (or `auto` on a tablet), and not the drawer. */
+function inStrip(state: SidebarNavState) {
+  return sidebarCollapsed(state.sidebar.value, { mobile: state.drawer, tablet: state.tablet });
+}
+
+function isOpen(state: SidebarNavState, key: string) {
+  return state.drawer || state.expanded.includes(key);
+}
+
+/** In the strip: the flyout shows, the focus being on its icon or in it. */
+function flyoutShows(state: SidebarNavState, key: string) {
+  return inStrip(state) && state.flyout === key && state.dismissed !== key;
+}
+
+/** A parent's `aria-expanded`: none in the drawer, where it can't close. */
+function expandedOf(state: SidebarNavState, key: string) {
+  if (state.drawer) {
+    return undefined;
+  }
+
+  return inStrip(state) ? flyoutShows(state, key) : isOpen(state, key);
+}
+
+/** Whether an item shows now: a sub-item only while its list (or, in the strip, its flyout) does. */
+function shows(state: SidebarNavState, props: SidebarNavItemProps) {
+  if (props.parent === undefined) {
+    return true;
+  }
+
+  if (props.place === 'flyout') {
+    return flyoutShows(state, props.parent);
+  }
+
+  return !inStrip(state) && isOpen(state, props.parent);
+}
+
+function stringOf(value: boolean | undefined) {
+  return value === undefined ? undefined : String(value);
+}
+
+function isCurrent(state: SidebarNavState, key: string, props: SidebarNavItemProps) {
+  return state.current !== null && (props.page ?? key) === state.current;
+}
+
+/** How far the flyout keeps from the window's edges, and from the icon (as the tooltips). */
+const FLYOUT_MARGIN = 8;
+const FLYOUT_OFFSET = 10;
+
+/** The flyout's border and padding: its first entry stands level with the parent's row. */
+const FLYOUT_INSET = 9;
+
+/** Puts the flyout beside the parent's row, inside the window: its place goes in CSS variables. */
+function placeFlyout(sub: HTMLElement) {
+  const flyout = sub.querySelector<HTMLElement>(':scope > [data-slot=sidebar-nav-flyout]');
+
+  if (!flyout) {
+    return;
+  }
+
+  const row = sub.getBoundingClientRect();
+  const lowest = window.innerHeight - flyout.offsetHeight - FLYOUT_MARGIN;
+  const top = Math.max(FLYOUT_MARGIN, Math.min(row.top - FLYOUT_INSET, lowest));
+
+  sub.style.setProperty('--sidebar-flyout-top', `${top}px`);
+  sub.style.setProperty('--sidebar-flyout-left', `${row.right + FLYOUT_OFFSET}px`);
+}
+
+/** The menu's api: the tree's keys, its tab stop, and the lists that open and close. */
+function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState, string>) {
+  const { store } = context;
+  const change = createChange(context);
+  const typeahead = createTypeahead();
+
+  // Lists open with the page don't animate; the ones that open later do.
+  let ready = false;
+
+  /** The item the tab stop belongs on: the current page's, or its parent's while it is hidden. */
+  function home() {
+    const state = store.get();
+
+    for (const part of context.parts()) {
+      const props = part.props as SidebarNavItemProps;
+
+      if (part.slot !== 'item' || props.place === 'flyout' || !isCurrent(state, part.key, props)) {
+        continue;
+      }
+
+      return props.parent !== undefined && !shows(state, props) ? props.parent : part.key;
+    }
+
+    return null;
+  }
+
+  const roving = createRovingFocus<SidebarNavState, SidebarNavItemProps>(context, {
+    slot: 'item',
+    key: 'focused',
+    // Tab comes back to the item focused last, as in ui-sdk's tree: with `remember: false`
+    // the stop would stay on the current page while the focus is elsewhere in the tree, and
+    // Tab from an item above it would land on it instead of leaving the menu.
+    focusable: (item) => shows(store.get(), item.props),
+    preferred: (item) => item.key === home(),
+    // The server's HTML: the current page's item, or the first one while none is current.
+    claims: (state, item) =>
+      shows(state, item.props) &&
+      (state.current === null ||
+        (item.props.place !== 'flyout' && isCurrent(state, item.key, item.props))),
+  });
+
+  let shown = store.get().expanded;
+  let page = store.get().current;
+
+  context.onDestroy(
+    store.subscribe(() => {
+      const { expanded, exiting, drawer, current } = store.get();
+
+      // Another page: Tab comes into the menu on it again.
+      if (current !== page) {
+        const stop = home();
+
+        page = current;
+
+        if (stop !== null) {
+          roving.remember(stop);
+        }
+      }
+
+      if (expanded === shown) {
+        return;
+      }
+
+      // A list that closes stays in the page until it has animated out.
+      const closed = drawer ? [] : shown.filter((key) => !expanded.includes(key));
+      const next = [...exiting.filter((key) => !expanded.includes(key)), ...closed];
+
+      shown = expanded;
+      store.set({ exiting: [...new Set(next)] });
+    }),
+  );
+
+  function setExpanded(
+    key: string,
+    open: boolean,
+    reason: SidebarNavExpandedChangeReason,
+    event?: Event,
+  ) {
+    const { expanded } = store.get();
+    const next = open ? [...expanded, key] : expanded.filter((other) => other !== key);
+
+    change('expanded', next, event ? { reason, event } : { reason });
+  }
+
+  /**
+   * Focuses an item, and puts the flyout where the focus goes: its own parent's, or none.
+   * The sub's focusin and focusout say it too, later; Tab and the pointer have only those.
+   */
+  function focus(key: string) {
+    const { dismissed } = store.get();
+    const props = context.props<SidebarNavItemProps>('item', key);
+    const flyout = props?.branch ? key : props?.place === 'flyout' ? (props.parent ?? null) : null;
+
+    roving.focus(key);
+    store.set({ flyout, dismissed: dismissed === flyout ? dismissed : null });
+  }
+
+  function firstChild(parent: string, place: 'panel' | 'flyout') {
+    return roving
+      .items()
+      .find((item) => item.props.parent === parent && (item.props.place ?? 'panel') === place);
+  }
+
+  /** → on an item: open a parent, or go into its first sub-item. */
+  function enter(key: string, props: SidebarNavItemProps, event: KeyboardEvent) {
+    const state = store.get();
+    const open = expandedOf(state, key);
+
+    if (!props.branch || open === undefined) {
+      return;
+    }
+
+    if (!open) {
+      if (inStrip(state)) {
+        store.set({ flyout: key, dismissed: null });
+      } else {
+        setExpanded(key, true, 'list-navigation', event);
+      }
+
+      return;
+    }
+
+    const child = firstChild(key, inStrip(state) ? 'flyout' : 'panel');
+
+    if (child) {
+      focus(child.key);
+    }
+  }
+
+  /** ← on an item: back to the parent, or close a parent. */
+  function leave(key: string, props: SidebarNavItemProps, event: KeyboardEvent) {
+    const state = store.get();
+
+    if (props.parent !== undefined) {
+      focus(props.parent);
+      return;
+    }
+
+    if (!props.branch || expandedOf(state, key) !== true) {
+      return;
+    }
+
+    if (inStrip(state)) {
+      store.set({ dismissed: key });
+    } else {
+      setExpanded(key, false, 'list-navigation', event);
+    }
+  }
+
+  /** Escape in the strip puts a flyout away; from inside it, focus goes back to the icon. */
+  function dismiss(key: string, props: SidebarNavItemProps) {
+    const state = store.get();
+
+    if (!inStrip(state)) {
+      return false;
+    }
+
+    // Focus first: the flyout it leaves goes invisible, which would drop the focus to the page.
+    if (props.place === 'flyout' && props.parent !== undefined) {
+      focus(props.parent);
+      store.set({ dismissed: props.parent });
+      return true;
+    }
+
+    if (props.branch && state.dismissed !== key) {
+      store.set({ dismissed: key });
+      return true;
+    }
+
+    return false;
+  }
+
+  function search(event: KeyboardEvent, el: HTMLElement) {
+    if (!isTypeaheadKey(event) || (event.key === ' ' && !typeahead.active())) {
+      return;
+    }
+
+    const items = roving.items();
+    const index = typeahead(
+      event.key,
+      items.map((item) => labelOf(item.el)),
+      items.findIndex((item) => item.el === el),
+    );
+    const match = items[index];
+
+    if (match) {
+      event.preventDefault();
+      focus(match.key);
+    }
+  }
+
+  return {
+    roving,
+    isOpen,
+    expandedOf,
+    isCurrent,
+    inStrip,
+    toggle: (key: string, event?: Event) =>
+      setExpanded(key, !store.get().expanded.includes(key), 'trigger-press', event),
+    opening: () => (ready ? ('animate' as const) : ('mount' as const)),
+    ready: () => {
+      ready = true;
+    },
+    exited: (key: string) =>
+      store.set({ exiting: store.get().exiting.filter((other) => other !== key) }),
+    item: (key: string) => context.element('item', key),
+    keydown(event: KeyboardEvent, el: HTMLElement, key: string, props: SidebarNavItemProps) {
+      const modified = event.altKey || event.ctrlKey || event.metaKey;
+
+      if (event.defaultPrevented) {
+        return;
+      }
+
+      const rtl = isRTL(el);
+
+      // A key that moves starts the next typed search afresh.
+      if (!modified && event.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) {
+        event.preventDefault();
+        typeahead.reset();
+        enter(key, props, event);
+        return;
+      }
+
+      if (!modified && event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
+        event.preventDefault();
+        typeahead.reset();
+        leave(key, props, event);
+        return;
+      }
+
+      if (!modified && event.key === 'Escape') {
+        typeahead.reset();
+
+        if (dismiss(key, props)) {
+          event.preventDefault();
+        }
+
+        return;
+      }
+
+      const moved = roving.keydown(event, el);
+
+      if (moved) {
+        typeahead.reset();
+        focus(moved.key);
+        return;
+      }
+
+      search(event, el);
+    },
+    /** The focus came into a parent: in the strip, its flyout shows. */
+    entered(key: string) {
+      store.set({ flyout: key });
+    },
+    /** The pointer or the focus left a parent: its flyout shows again on the next visit. */
+    left(key: string, by: 'pointer' | 'focus') {
+      const { flyout, dismissed } = store.get();
+
+      store.set({
+        dismissed: dismissed === key ? null : dismissed,
+        flyout: by === 'focus' && flyout === key ? null : flyout,
+      });
+    },
+  };
+}
+
+export const sidebarNav = definePrimitive({
+  name: 'sidebar-nav',
+  options: {
+    current: 'string',
+    expanded: 'list',
+    defaultExpanded: 'list',
+    onExpandedChange: 'callback',
+    drawer: 'boolean',
+    tablet: 'boolean',
+  },
+  controlled: ['expanded'],
+  state: initialState,
+  sync: (options) => ({
+    current: options.current ?? null,
+    drawer: options.drawer ?? false,
+    tablet: options.tablet ?? false,
+    ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
+  }),
+  api: createApi,
+  slots: (slot) => ({
+    root: slot({
+      role: 'tree',
+      keys: { none: 'Its items handle the keys.' },
+      bind: (_el, part) => {
+        const unfollow = sidebarPreference.follow(part.store, 'sidebar');
+        const frame = requestAnimationFrame(() => part.api.ready());
+
+        return () => {
+          unfollow();
+          cancelAnimationFrame(frame);
+        };
+      },
+    }),
+    item: slot<SidebarNavItemProps>({
+      props: {
+        value: 'string',
+        page: 'string',
+        parent: 'string',
+        place: 'string',
+        branch: 'boolean',
+      },
+      role: 'treeitem',
+      focus: 'roving',
+      press: { none: 'A link follows itself; Enter clicks it.' },
+      keys: [
+        'ArrowUp',
+        'ArrowDown',
+        'ArrowLeft',
+        'ArrowRight',
+        'Home',
+        'End',
+        'Escape',
+        'typeahead',
+      ],
+      attrs: (state, part) => {
+        const current = part.api.isCurrent(state, part.key, part.props);
+
+        return {
+          tabindex: part.api.roving.tabIndex(state, part),
+          'aria-level': part.props.parent === undefined ? '1' : '2',
+          'aria-expanded': part.props.branch
+            ? stringOf(part.api.expandedOf(state, part.key))
+            : undefined,
+          'aria-current': current ? 'page' : undefined,
+          'data-active': current ? '' : undefined,
+        };
+      },
+      on: {
+        keydown: (event, { el, key, props, api }) => {
+          if (el) {
+            api.keydown(event, el, key, props);
+          }
+        },
+      },
+      bind: (el, part) => part.api.roving.bind(el, part),
+    }),
+    // The parent's row and what hangs off it. Not a role: the item is the tree's node.
+    sub: slot<BranchProps>({
+      props: { value: 'string' },
+      // Written at once, before → moves the focus into the flyout it shows again.
+      direct: direct(['data-flyout-dismissed']),
+      attrs: (state, part) => ({
+        ...openAttrs(part.api.isOpen(state, part.key)),
+        'data-flyout-dismissed': state.dismissed === part.key ? '' : undefined,
+      }),
+      on: {
+        pointerenter: (_event, { el }) => {
+          if (el) {
+            placeFlyout(el);
+          }
+        },
+        focusin: (_event, { el, key, api }) => {
+          if (el) {
+            placeFlyout(el);
+          }
+
+          api.entered(key);
+        },
+        pointerleave: (_event, { key, api }) => api.left(key, 'pointer'),
+        focusout: (event, { el, key, api }) => {
+          if (el && !el.contains(event.relatedTarget as Node | null)) {
+            api.left(key, 'focus');
+          }
+        },
+      },
+    }),
+    // The chevron, for the pointer: the keyboard opens and closes with → and ←, and the
+    // item's `aria-expanded` says it, as ui-sdk's tree indicator does.
+    indicator: slot<BranchProps>({
+      props: { value: 'string' },
+      attrs: (state, part) => ({
+        'aria-hidden': 'true',
+        ...openAttrs(part.api.isOpen(state, part.key)),
+      }),
+      press: ({ key, api }, event) => api.toggle(key, event),
+    }),
+    panel: slot<BranchProps>({
+      props: { value: 'string' },
+      role: 'group',
+      present: (state, part) =>
+        part.api.isOpen(state, part.key) || state.exiting.includes(part.key),
+      // Folded away in the strip, where the flyout stands for it: out of reach there too.
+      attrs: (state, part) => ({
+        ...openAttrs(part.api.isOpen(state, part.key)),
+        inert: part.api.inStrip(state) ? '' : undefined,
+      }),
+      bind: (el, part) =>
+        bindPanel(el, {
+          size: (panel, height) => panel.style.setProperty('--sidebar-nav-panel-height', height),
+          isOpen: () => part.api.isOpen(part.store.get(), part.key),
+          isExiting: () => part.store.get().exiting.includes(part.key),
+          isFindable: () => false,
+          opening: () => part.api.opening(),
+          reveal: () => {},
+          trigger: () => part.api.item(part.key),
+          subscribe: part.store.subscribe,
+          settled: () => {},
+          exited: () => part.api.exited(part.key),
+        }),
+    }),
+    flyout: slot<BranchProps>({
+      props: { value: 'string' },
+      role: 'group',
+    }),
+  }),
+});

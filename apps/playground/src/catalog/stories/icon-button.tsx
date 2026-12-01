@@ -1,0 +1,38 @@
+import { SettingsIcon } from 'lucide-react';
+
+import { IconButton } from '@jobber-space/components/icon-button';
+import { iconButtonStyles } from '@jobber-space/components/icon-button/styles';
+
+import { attributes, boolean, variantsOf } from '../controls';
+import { defineStory } from '../story';
+
+const controls = {
+  ...variantsOf(iconButtonStyles, ['variant', 'tone', 'size', 'rounded']),
+  disabled: boolean(),
+};
+
+export const iconButtonStory = defineStory({
+  slug: 'icon-button',
+  name: 'IconButton',
+  category: 'actions',
+  about: 'A square button with an icon and its name in aria-label: ghost and neutral by default',
+  module: '@jobber-space/components/icon-button',
+  imports: 'IconButton',
+  controls,
+  compact: true,
+  matrix: ['variant', 'tone'],
+  render: ({ variant, tone, size, rounded, disabled }) => (
+    <IconButton
+      aria-label="Settings"
+      variant={variant}
+      tone={tone}
+      size={size}
+      rounded={rounded}
+      disabled={disabled}
+    >
+      <SettingsIcon />
+    </IconButton>
+  ),
+  code: (values) =>
+    `<IconButton aria-label="Settings"${attributes(controls, values, ['variant', 'tone', 'size', 'rounded', 'disabled'])}>\n  <SettingsIcon />\n</IconButton>`,
+});

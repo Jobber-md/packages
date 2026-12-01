@@ -1,0 +1,347 @@
+'use client';
+
+import type { PartProps } from '@ui-sdk/react/primitive';
+import * as Sdk from '@ui-sdk/react/select';
+import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+
+import { defined, type Loose } from '#/sdk/loose.js';
+import { type ClassName, cn, mergeClass } from '#/utils/cn.js';
+
+import { selectStyles } from './select.styles.js';
+
+/*
+ * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
+ * browser's top layer, in place, without a portal or a positioner. Each part sets its own
+ * `data-slot` (`select-trigger`, `select-content`, `select-item`, …). Inside a Field, the
+ * field's label names the trigger, its description and error describe it, and its
+ * `invalid` marks it (`aria-invalid`, `data-invalid`).
+ *
+ *   <Select items={items} value={status} onValueChange={setStatus}>
+ *     <SelectTrigger aria-label={t('status')}>
+ *       <SelectValue />
+ *       <SelectIcon />
+ *     </SelectTrigger>
+ *     <SelectContent>
+ *       {items.map((item) => (
+ *         <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+ *       ))}
+ *     </SelectContent>
+ *   </Select>
+ *
+ * `items` on the root (`{ value, label }`, labels as strings) lets the trigger show the
+ * chosen label before the list has ever opened, on the server too; the items are still
+ * rendered as children, for their styles.
+ *
+ * **The null option.** An item whose value is `null` ("All statuses", "Not set") is a real
+ * choice here, as it was on Base UI; to ui-sdk `null` means nothing is chosen, and the
+ * trigger would show the placeholder. So the wrapper stands in a string of its own for
+ * `null` on the way in (the value, `items`, `SelectItem value={null}`) and gives `null`
+ * back on the way out (`onValueChange`, SelectValue's state): the option shows as chosen,
+ * with its check, and callers keep `null` in their state and in the address. It needs the
+ * null item in `items`, which is how the wrapper knows the select has one. To ui-sdk that
+ * option is a value, so a SelectClear beside it shows while it is chosen: render the clear
+ * only while a real value is (ListFilter does).
+ */
+
+const styles = selectStyles();
+
+/** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
+const NONE = '@jobber-space/components/select:none';
+
+type ListEntry = Sdk.ListData<unknown>[number];
+
+function isGroup(entry: ListEntry): entry is Sdk.ListGroup<unknown> {
+  return typeof entry === 'object' && entry !== null && 'type' in entry && entry.type === 'group';
+}
+
+function isItem(entry: ListEntry): entry is Sdk.ListItem<unknown> {
+  return typeof entry === 'object' && entry !== null && !('type' in entry);
+}
+
+function hasNone(items: Sdk.ListData<unknown>): boolean {
+  return items.some((entry) =>
+    isGroup(entry) ? hasNone(entry.items) : isItem(entry) && entry.value === null,
+  );
+}
+
+function withNone(items: Sdk.ListData<unknown>): Sdk.ListData<unknown> {
+  return items.map((entry) => {
+    if (isGroup(entry)) {
+      return { ...entry, items: withNone(entry.items) as Sdk.ListGroup<unknown>['items'] };
+    }
+
+    return isItem(entry) && entry.value === null ? { ...entry, value: NONE } : entry;
+  });
+}
+
+function toSdk(value: unknown): unknown {
+  return value === null ? NONE : value;
+}
+
+function fromSdk(value: unknown): unknown {
+  return value === NONE ? null : value;
+}
+
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+/**
+ * The root's props: ui-sdk's, each also taking an explicit `undefined` (`disabled={locked}`)
+ * and `items` read-only, as Base UI's did; ui-sdk's refuse both (upstream type issue) and
+ * read `undefined` as unset.
+ */
+export type SelectProps<T = string, Multiple extends boolean | undefined = false> = Loose<
+  DistributiveOmit<Sdk.SelectProps<T, Multiple>, 'items'>,
+  'multiple'
+> & {
+  /** The items as data (`{ value, label }`), for the labels before the list opens. */
+  items?: readonly Sdk.ListData<T>[number][] | undefined;
+};
+
+/** Every form of the root's props at once, as the wrapper hands them on. */
+type AnySelectProps = Sdk.SelectProps<unknown, boolean>;
+
+/**
+ * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
+ * typing pauses in a SelectInput. A `null` item in `items` is a choice of
+ * its own (see above).
+ */
+export function Select<T = string, Multiple extends boolean | undefined = false>(
+  props: SelectProps<T, Multiple>,
+) {
+  const options = props as unknown as AnySelectProps;
+
+  if (options.multiple === true || !options.items || !hasNone(options.items)) {
+    return <Sdk.Select<unknown, boolean> {...options} />;
+  }
+
+  const { items, value, defaultValue, onValueChange, ...rest } = options;
+
+  return (
+    <Sdk.Select<unknown, boolean>
+      {...rest}
+      items={withNone(items)}
+      {...('value' in options && { value: toSdk(value) })}
+      {...('defaultValue' in options && { defaultValue: toSdk(defaultValue) })}
+      {...(onValueChange && {
+        onValueChange: (next: unknown, details: Parameters<typeof onValueChange>[1]) =>
+          onValueChange(fromSdk(next), details),
+      })}
+    />
+  );
+}
+
+export { createSelectController, SelectArrow, type SelectController } from '@ui-sdk/react/select';
+
+export function SelectLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectLabel>>) {
+  return <Sdk.SelectLabel className={mergeClass(styles.label(), className)} {...defined(props)} />;
+}
+
+export function SelectTrigger({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectTrigger>>) {
+  return (
+    <Sdk.SelectTrigger className={mergeClass(styles.trigger(), className)} {...defined(props)} />
+  );
+}
+
+/** The value's state as our callers see it: `null` for the null option. */
+function ours(state: Sdk.SelectValueState): Sdk.SelectValueState {
+  return state.value === NONE ? { ...state, value: null } : state;
+}
+
+export interface SelectValueProps extends Loose<
+  Omit<ComponentProps<typeof Sdk.SelectValue>, 'children'>
+> {
+  /**
+   * The chosen label by default; or a function of the state (`value`, `label`, `labels`,
+   * `placeholder`), whose `value` is `null` for the null option.
+   */
+  children?: ReactNode | ((state: Sdk.SelectValueState) => ReactNode);
+}
+
+/** The chosen item's label, or the placeholder. The null option reads as the placeholder. */
+export function SelectValue({ className, children, ...props }: SelectValueProps) {
+  return (
+    <Sdk.SelectValue
+      className={(state) =>
+        cn(
+          styles.value(),
+          state.value === NONE && styles.valueNone(),
+          typeof className === 'function' ? className(ours(state)) : className,
+        )
+      }
+      {...defined(props)}
+    >
+      {typeof children === 'function' ? (state) => children(ours(state)) : children}
+    </Sdk.SelectValue>
+  );
+}
+
+/** The chevron at the trigger's end: ui-sdk has no part for it. */
+export function SelectIcon({ className, children, ...props }: ComponentProps<'span'>) {
+  return (
+    <span data-slot="select-icon" aria-hidden className={cn(styles.icon(), className)} {...props}>
+      {children ?? <ChevronDownIcon />}
+    </span>
+  );
+}
+
+/**
+ * A filter's trigger and its clear button, side by side in one frame (a button
+ * can't hold another). Size it as you would the trigger:
+ *
+ *   <Select items={[{ value: null, label: t('all-statuses') }, …]} value={status} onValueChange={setStatus}>
+ *     <SelectTriggerGroup className="w-48">
+ *       <SelectTrigger aria-label={t('status')}>
+ *         <SelectValue />
+ *         <SelectIcon />
+ *       </SelectTrigger>
+ *       {status ? <SelectClear aria-label={t('clear')} /> : null}
+ *     </SelectTriggerGroup>
+ *     <SelectContent>
+ *       <SelectItem value={null} count={total}>{t('all-statuses')}</SelectItem>
+ *       <SelectItem value="draft" count={9}>{t('draft')}</SelectItem>
+ *     </SelectContent>
+ *   </Select>
+ */
+export function SelectTriggerGroup({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="select-trigger-group"
+      className={cn(styles.triggerGroup(), className)}
+      {...props}
+    />
+  );
+}
+
+export interface SelectClearProps extends Loose<ComponentProps<typeof Sdk.SelectClear>> {
+  /** It has only an icon, so this is all a screen reader gets ("Show all statuses"). */
+  'aria-label': string;
+}
+
+/**
+ * The × that chooses nothing (`null`) and gives focus back to the trigger; put it after the
+ * trigger in a SelectTriggerGroup, where it stands before the chevron, which keeps opening
+ * the list. A button of its own, in the tab order after the trigger. ui-sdk shows it while
+ * something is chosen; beside a null option, render it only while a real value is.
+ */
+export function SelectClear({ className, children, ...props }: SelectClearProps) {
+  return (
+    <Sdk.SelectClear
+      title={props['aria-label']}
+      className={mergeClass(styles.clear(), className)}
+      {...defined(props)}
+    >
+      {children ?? <XIcon aria-hidden />}
+    </Sdk.SelectClear>
+  );
+}
+
+/**
+ * The popup: 4px off the trigger, at least as wide, 8px clear of the viewport edges.
+ * Placement props (side, align, sideOffset, alignItemWithTrigger) and `className` go to it.
+ */
+export function SelectContent({
+  className,
+  sideOffset = 4,
+  collisionPadding = 8,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectContent>>) {
+  return (
+    <Sdk.SelectContent
+      className={mergeClass(styles.content(), className)}
+      sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
+      {...defined(props)}
+    />
+  );
+}
+
+/** The listbox, for content that holds more than items (a SelectInput above them). */
+export function SelectList({ className, ...props }: Loose<ComponentProps<typeof Sdk.SelectList>>) {
+  return <Sdk.SelectList className={mergeClass(styles.list(), className)} {...defined(props)} />;
+}
+
+/**
+ * How many rows the option leaves (variant Е of the lists): grey, before the
+ * check. SelectItem renders it from `count`; use it directly in a custom item.
+ */
+export function SelectItemCount({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span data-slot="select-item-count" className={cn(styles.itemCount(), className)} {...props} />
+  );
+}
+
+export type SelectItemProps<T = string> = Omit<
+  PartProps<'div', Sdk.SelectItemState>,
+  'value' | 'defaultValue' | 'onChange' | 'onSelect' | 'className' | 'children'
+> &
+  Sdk.SelectItemProps<T> & {
+    className?: ClassName<Sdk.SelectItemState>;
+    /** The option's text; a string is also its label, unless `label` says otherwise. */
+    children?: ReactNode;
+    /** The option's count, shown grey before the check: a filter's rows, or the total on "All …". */
+    count?: ReactNode;
+  };
+
+/**
+ * One option: its label, its count when given and, when selected, a check mark at the end.
+ * `value={null}` is the null option (see Select).
+ */
+export function SelectItem<T = string>({
+  className,
+  children,
+  count,
+  label,
+  value,
+  ...props
+}: SelectItemProps<T>) {
+  // The text the trigger shows and typing finds: not the count's digits beside it.
+  const text = label ?? (typeof children === 'string' ? children : undefined);
+
+  return (
+    <Sdk.SelectItem<unknown>
+      className={mergeClass(styles.item(), className)}
+      value={toSdk(value)}
+      {...(text !== undefined && { label: text })}
+      {...props}
+    >
+      <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>
+      {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
+      <Sdk.SelectItemIndicator className={styles.itemIndicator()}>
+        <CheckIcon aria-hidden className="size-icon-sm" />
+      </Sdk.SelectItemIndicator>
+    </Sdk.SelectItem>
+  );
+}
+
+export { SelectGroup } from '@ui-sdk/react/select';
+
+export function SelectGroupLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectGroupLabel>>) {
+  return (
+    <Sdk.SelectGroupLabel
+      className={mergeClass(styles.groupLabel(), className)}
+      {...defined(props)}
+    />
+  );
+}
+
+export function SelectSeparator({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectSeparator>>) {
+  return (
+    <Sdk.SelectSeparator
+      className={mergeClass(styles.separator(), className)}
+      {...defined(props)}
+    />
+  );
+}

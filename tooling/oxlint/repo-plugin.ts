@@ -1,0 +1,637 @@
+/*
+ * The kit's own lint rules, loaded by oxlint.config.ts (`jsPlugins`).
+ *
+ * repo/no-arbitrary-color: colours come from the theme's semantic tokens
+ * (bg-surface-brand, text-on-primary, shadow-overlay …), never from arbitrary
+ * values in class names such as `bg-[#067a76]`, `text-[rgb(…)]` or a colour inside
+ * `shadow-[…]`. Add a token in packages/components/src/styles/theme.css instead.
+ *
+ * repo/no-arbitrary-scale-value: a length or a percentage the scale already has is written
+ * from the scale: `max-w-[67.5rem]` is `max-w-270` (n × --spacing, 0.25rem), `w-[1px]` is
+ * `w-px`, `h-[60%]` is `h-3/5`, `w-[100%]` is `w-full`. Checked for the utilities that read
+ * --spacing; a theme token of the same value (`size-icon-md`) where it means the same thing.
+ *
+ * repo/blank-line-after-directive: a blank line after 'use client' and 'use server',
+ * which say where the file runs and stand apart from its imports. `oxlint --fix` adds it.
+ *
+ * repo/no-class-concatenation: class names are joined with cn() (or mergeClass in
+ * @jobber-space/components), never with a template string `${a} b` or `+`: cn merges conflicting
+ * classes and drops false ones, and Tailwind can't read a class built from pieces.
+ * Checked in `className` and in cn()/mergeClass() arguments.
+ *
+ * repo/gauge-name: a Progress or a Meter (@jobber-space/components) has a name: `aria-label`,
+ * `aria-labelledby`, or its ProgressLabel / MeterLabel inside, as a screen reader hears it
+ * before the value ("17 of 67, progress bar, 25%"). ui-sdk only warns in dev once one renders,
+ * and `aria-hidden` doesn't quiet it: name the bar by the text beside it instead.
+ *
+ * repo/focusable-disabled-trigger: a TooltipTrigger that can be disabled stays focusable:
+ * `disabled` on it or on the element of its `render` (through nested `render`s, as a
+ * MenuTrigger's) comes with `focusableWhenDisabled`. A natively disabled button leaves the
+ * Tab order, never shows its tooltip and drops the focus it had; ui-sdk warns in dev only when
+ * one binds disabled.
+ *
+ * repo/no-mixed-parts: a Card frames content that is there, an Empty stands in for content that
+ * isn't. So Card's parts (CardHeader, CardTitle …) go only
+ * in a Card and Empty's (EmptyHeader, EmptyTitle …) only in an Empty, the nearest of the two
+ * above them deciding; and an Empty never stands directly in a Card, a Card only to frame it.
+ * An Empty in a Card's CardContent, under the card's header, is fine. It sees one file's markup:
+ * a part handed in from another component isn't checked.
+ *
+ * repo/icon-size-token: an icon (an element named `…Icon`, or a Spinner) never takes `size-3`,
+ * `size-3.5` or `size-4`. Inside a part of @jobber-space/components it goes without a size class,
+ * the part sizes it; on its own it takes `size-icon-xs`, `size-icon-sm` or `size-icon-md` by the
+ * text beside it. It reads the strings in its `className`, through cn() and conditions.
+ *
+ * repo/card-size: a Card's padding and the gap between its parts come from its `size`
+ * (`flush`, `sm`, `md`, `lg`),
+ * never from `p-*` or `gap-*` in its `className`, so cards share one scale. It reads the
+ * strings in `className`, through cn() and conditions, and a constant of the same file the
+ * className names (`const panel = 'gap-4 p-5'`).
+ */
+
+interface Node {
+  type: string;
+  value?: unknown;
+  value_?: unknown;
+}
+interface TemplateElementNode extends Node {
+  value: { raw: string; cooked: string | null };
+}
+interface StatementNode extends Node {
+  start: number;
+  end: number;
+  directive?: string;
+}
+interface ProgramNode extends Node {
+  body: StatementNode[];
+}
+interface Fixer {
+  insertTextAfterRange(range: [number, number], text: string): unknown;
+}
+interface Context {
+  filename: string;
+  sourceCode: { text: string };
+  report(descriptor: { node: Node; message: string; fix?: (fixer: Fixer) => unknown }): void;
+}
+
+// An arbitrary value `[…]` holding a hex colour or a colour function.
+const arbitraryColor =
+  /\[[^\]\s]*?(?:#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])|(?<![a-zA-Z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\()/;
+
+const message =
+  'Arbitrary colour in a class name: use a semantic token from @jobber-space/components (theme.css), or add one there.';
+
+const noArbitraryColor = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Disallow arbitrary colour values in class names.' },
+  },
+  create(context: Context) {
+    const check = (node: Node, text: string) => {
+      if (arbitraryColor.test(text)) {
+        context.report({ node, message });
+      }
+    };
+    return {
+      Literal(node: Node) {
+        if (typeof node.value === 'string') {
+          check(node, node.value);
+        }
+      },
+      TemplateElement(node: TemplateElementNode) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+};
+
+/*
+ * The utilities that read --spacing (`w-4` is `calc(var(--spacing) * 4)`), and those of them that
+ * also take a fraction (`w-1/2`). theme.css keeps Tailwind's --spacing, 0.25rem: Tailwind takes any
+ * multiple of 0.25, so every rem that is a whole number of px at 16px has a class.
+ */
+const spacingUtility =
+  'w|h|size|min-w|max-w|min-h|max-h|inline|block|basis|p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|inset(?:-[xyse])?|top|right|bottom|left|start|end|translate-[xy]|scroll-[mp][xytrblse]?|indent|border-spacing(?:-[xy])?';
+const fractionUtility =
+  /^(?:w|h|size|min-w|max-w|min-h|max-h|basis|inset(?:-[xyse])?|top|right|bottom|left|start|end|translate-[xy])$/;
+const arbitraryLength = new RegExp(
+  `(?<![\\w\\-[\\]/])(-?)(${spacingUtility})-\\[(-?)(\\d*\\.?\\d+)(rem|px|%)\\](?![\\w\\-[(])`,
+  'g',
+);
+
+// Percentages a fraction gives exactly (thirds and sixths would be rounded).
+const fractions: Record<string, string> = {
+  '20': '1/5',
+  '25': '1/4',
+  '40': '2/5',
+  '50': '1/2',
+  '60': '3/5',
+  '75': '3/4',
+  '80': '4/5',
+  '100': 'full',
+};
+
+/** The scale's class for `utility-[value]`, or null where the scale has none of exactly that value. */
+function scaleClass(sign: string, utility: string, number: string, unit: string) {
+  const value = Number(number);
+  let step: string | undefined;
+
+  if (value === 0) {
+    step = '0';
+  } else if (unit === 'rem' && Number.isInteger(value * 16)) {
+    step = String(value * 4);
+  } else if (unit === 'px' && value === 1) {
+    step = 'px';
+  } else if (unit === '%' && fractionUtility.test(utility)) {
+    step = fractions[number];
+  }
+
+  return step === undefined ? null : `${sign}${utility}-${step}`;
+}
+
+const noArbitraryScaleValue = {
+  meta: {
+    type: 'suggestion',
+    docs: {
+      description: 'Disallow arbitrary lengths that the spacing scale or a fraction already has.',
+    },
+  },
+  create(context: Context) {
+    const check = (node: Node, text: string) => {
+      for (const match of text.matchAll(arbitraryLength)) {
+        const [written, negative, utility, minus, number, unit] = match;
+        const sign = negative || minus ? '-' : '';
+        const suggested = scaleClass(sign, utility!, number!, unit!);
+
+        if (suggested !== null && !(negative && minus)) {
+          context.report({
+            node,
+            message: `\`${written}\` is \`${suggested}\` on Tailwind's scale (n × 0.25rem, a fraction, px, full): write that, or the theme's token of the same value where it means the same thing (size-icon-md, max-w-measure).`,
+          });
+        }
+      }
+    };
+    return {
+      Literal(node: Node) {
+        if (typeof node.value === 'string') {
+          check(node, node.value);
+        }
+      },
+      TemplateElement(node: TemplateElementNode) {
+        check(node, node.value.raw);
+      },
+    };
+  },
+};
+
+const directives = new Set(['use client', 'use server']);
+
+const blankLineAfterDirective = {
+  meta: {
+    type: 'layout',
+    fixable: 'whitespace',
+    docs: { description: "Require a blank line after 'use client' and 'use server'." },
+  },
+  create(context: Context) {
+    return {
+      Program(program: ProgramNode) {
+        const { text } = context.sourceCode;
+
+        for (const statement of program.body) {
+          if (!statement.directive || !directives.has(statement.directive)) {
+            continue;
+          }
+
+          const lineEnd = text.indexOf('\n', statement.end);
+
+          // The last line of a file, or already followed by an empty line.
+          if (lineEnd === -1 || lineEnd === text.length - 1 || text[lineEnd + 1] === '\n') {
+            continue;
+          }
+
+          context.report({
+            node: statement,
+            message: "A blank line goes after 'use client' and 'use server'.",
+            fix: (fixer) => fixer.insertTextAfterRange([lineEnd, lineEnd + 1], '\n'),
+          });
+        }
+      },
+    };
+  },
+};
+
+/** Any AST node: its child nodes are found by walking its own properties. */
+type AnyNode = Node & Record<string, unknown>;
+
+const isNode = (value: unknown): value is AnyNode =>
+  typeof value === 'object' && value !== null && typeof (value as Node).type === 'string';
+
+/** cn() and mergeClass(): their arguments are checked by the call itself, not again. */
+const classJoiners = new Set(['cn', 'mergeClass']);
+
+const isClassJoin = (node: AnyNode) =>
+  node.type === 'CallExpression' &&
+  isNode(node['callee']) &&
+  node['callee'].type === 'Identifier' &&
+  classJoiners.has(node['callee']['name'] as string);
+
+const isText = (node: unknown) =>
+  isNode(node) &&
+  ((node.type === 'Literal' && typeof node.value === 'string') || node.type === 'TemplateLiteral');
+
+/** The first template string with a `${}` or string `+` inside `node`, or null. */
+function concatenationIn(node: AnyNode): AnyNode | null {
+  if (
+    node.type === 'TemplateLiteral' &&
+    Array.isArray(node['expressions']) &&
+    node['expressions'].length > 0
+  ) {
+    return node;
+  }
+
+  if (
+    node.type === 'BinaryExpression' &&
+    node['operator'] === '+' &&
+    (isText(node['left']) || isText(node['right']))
+  ) {
+    return node;
+  }
+
+  for (const [key, value] of Object.entries(node)) {
+    if (key === 'parent') {
+      continue;
+    }
+
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (isNode(child) && !isClassJoin(child)) {
+        const found = concatenationIn(child);
+
+        if (found) {
+          return found;
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+const concatenationMessage =
+  "Join class names with cn(), not a template string or +: cn(base, condition && 'extra').";
+
+const noClassConcatenation = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Disallow building class names from template strings or +.' },
+  },
+  create(context: Context) {
+    const check = (node: AnyNode) => {
+      const found = concatenationIn(node);
+
+      if (found) {
+        context.report({ node: found, message: concatenationMessage });
+      }
+    };
+
+    return {
+      JSXAttribute(node: AnyNode) {
+        const name = node['name'] as AnyNode | undefined;
+        const value = node.value as AnyNode | undefined;
+
+        if (name?.['name'] !== 'className' || value?.type !== 'JSXExpressionContainer') {
+          return;
+        }
+
+        const expression = value['expression'] as AnyNode;
+
+        if (!isClassJoin(expression)) {
+          check(expression);
+        }
+      },
+      CallExpression(node: AnyNode) {
+        if (!isClassJoin(node)) {
+          return;
+        }
+
+        for (const argument of node['arguments'] as AnyNode[]) {
+          check(argument);
+        }
+      },
+    };
+  },
+};
+
+/** A gauge and the part inside it that names it. */
+const gaugeLabels: Record<string, string> = { Progress: 'ProgressLabel', Meter: 'MeterLabel' };
+
+const elementName = (node: AnyNode) => {
+  const name = (node['openingElement'] as AnyNode)['name'] as AnyNode;
+
+  return name.type === 'JSXIdentifier' ? String(name['name']) : '';
+};
+
+/** Whether `label` is among the element's children, at any depth. */
+const holds = (node: AnyNode, label: string): boolean =>
+  ((node['children'] as AnyNode[] | undefined) ?? []).some(
+    (child) =>
+      (child.type === 'JSXElement' && (elementName(child) === label || holds(child, label))) ||
+      (child.type === 'JSXFragment' && holds(child, label)),
+  );
+
+const gaugeName = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A Progress or a Meter has an accessible name.' },
+  },
+  create(context: Context) {
+    return {
+      JSXElement(node: AnyNode) {
+        const gauge = elementName(node);
+        const label = gaugeLabels[gauge];
+
+        if (!label) {
+          return;
+        }
+
+        const attributes = (node['openingElement'] as AnyNode)['attributes'] as AnyNode[];
+        const named = attributes.some((attribute) => {
+          const name = (attribute['name'] as AnyNode | undefined)?.['name'];
+
+          return (
+            attribute.type === 'JSXSpreadAttribute' ||
+            name === 'aria-label' ||
+            name === 'aria-labelledby'
+          );
+        });
+
+        if (!named && !holds(node, label)) {
+          context.report({
+            node,
+            message: `A ${gauge} without a name: a screen reader hears only its value. Put the text that says what it measures in a ${label} inside, or give it \`aria-labelledby\` or \`aria-label\`; not \`aria-hidden\` (ui-sdk still warns).`,
+          });
+        }
+      },
+    };
+  },
+};
+
+const attributeOf = (element: AnyNode, name: string) =>
+  ((element['openingElement'] as AnyNode)['attributes'] as AnyNode[]).find(
+    (attribute) => (attribute['name'] as AnyNode | undefined)?.['name'] === name,
+  );
+
+/** The element of a `render={<… />}`, or nothing. */
+const renderOf = (element: AnyNode) => {
+  const value = attributeOf(element, 'render')?.['value'] as AnyNode | undefined;
+  const expression = value?.['expression'] as AnyNode | undefined;
+
+  return expression?.type === 'JSXElement' ? expression : undefined;
+};
+
+// `size-3`, `size-3.5` or `size-4`, with or without a variant (`sm:size-4`).
+const rawIconSize = /(?<![\w-])size-(?:3\.5|3|4)(?![\w.])/;
+
+/** Every string written in `node`: literals and the text of template strings. */
+function stringsIn(node: AnyNode): string[] {
+  if (node.type === 'Literal') {
+    return typeof node.value === 'string' ? [node.value] : [];
+  }
+
+  if (node.type === 'TemplateElement') {
+    return [(node as unknown as TemplateElementNode).value.raw];
+  }
+
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === 'parent'
+      ? []
+      : (Array.isArray(value) ? value : [value]).filter(isNode).flatMap(stringsIn),
+  );
+}
+
+const iconSizeToken = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'An icon is sized by its part or by a size-icon-* token.' },
+  },
+  create(context: Context) {
+    return {
+      JSXElement(node: AnyNode) {
+        const name = elementName(node);
+
+        if (!name.endsWith('Icon') && name !== 'Spinner') {
+          return;
+        }
+
+        const value = attributeOf(node, 'className')?.['value'] as AnyNode | undefined;
+        const raw = value ? stringsIn(value).find((text) => rawIconSize.test(text)) : undefined;
+
+        if (raw !== undefined) {
+          context.report({
+            node,
+            message: `${name} with \`${rawIconSize.exec(raw)?.[0]}\`: inside a part of @jobber-space/components drop the size class (the part sizes the icon); on its own use size-icon-xs, size-icon-sm or size-icon-md by the text beside it.`,
+          });
+        }
+      },
+    };
+  },
+};
+
+const focusableDisabledTrigger = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A disabled tooltip trigger stays focusable.' },
+  },
+  create(context: Context) {
+    return {
+      JSXElement(node: AnyNode) {
+        if (elementName(node) !== 'TooltipTrigger') {
+          return;
+        }
+
+        for (let element: AnyNode | undefined = node; element; element = renderOf(element)) {
+          const disabled = attributeOf(element, 'disabled');
+          const value = disabled?.['value'] as AnyNode | null | undefined;
+          const off =
+            value?.type === 'JSXExpressionContainer' &&
+            (value['expression'] as AnyNode).type === 'Literal' &&
+            (value['expression'] as AnyNode)['value'] === false;
+
+          if (disabled && !off && !attributeOf(element, 'focusableWhenDisabled')) {
+            context.report({
+              node: disabled,
+              message:
+                'A tooltip trigger that can be disabled takes `focusableWhenDisabled`: natively disabled, it leaves the Tab order, never shows its tooltip and drops the focus it had.',
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+// A padding or a gap utility, with or without a variant (`sm:p-6`, `max-md:gap-4`).
+const cardSpacing = /(?<![\w-])(?:[\w@[\]=/-]+:)*(?:p[xytblrse]?|gap(?:-[xy])?)-[\w.[\]()/-]+/;
+
+/** The names an expression reads (`panel` in `cn(panel, …)`), not member names or call names. */
+function identifiersIn(node: AnyNode): string[] {
+  if (node.type === 'Identifier') {
+    return [String(node['name'])];
+  }
+
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === 'parent' || key === 'property' || key === 'callee'
+      ? []
+      : (Array.isArray(value) ? value : [value]).filter(isNode).flatMap(identifiersIn),
+  );
+}
+
+const cardSize = {
+  meta: {
+    type: 'problem',
+    docs: { description: "A Card's padding and gap come from its size." },
+  },
+  create(context: Context) {
+    return {
+      JSXElement(node: AnyNode) {
+        if (elementName(node) !== 'Card') {
+          return;
+        }
+
+        const value = attributeOf(node, 'className')?.['value'] as AnyNode | undefined;
+
+        if (!value) {
+          return;
+        }
+
+        // A constant of this file the className names, written as one string.
+        const constants = identifiersIn(value).flatMap((name) => {
+          const match = new RegExp(String.raw`\bconst ${name}\s*=\s*(['"])([^'"\n]*)\1`).exec(
+            context.sourceCode.text,
+          );
+
+          return match?.[2] === undefined ? [] : [match[2]];
+        });
+        const raw = [...stringsIn(value), ...constants].find((text) => cardSpacing.test(text));
+
+        if (raw !== undefined) {
+          context.report({
+            node,
+            message: `Card with \`${cardSpacing.exec(raw)?.[0]}\`: its padding and gap come from \`size\` (flush, sm p-4, md p-5 by default, lg p-6), \`divided\` for rules between rows. Content of its own spacing goes on a part or a child.`,
+          });
+        }
+      },
+    };
+  },
+};
+
+/** The parts of Card and Empty (@jobber-space/components), by the component they belong to. */
+const partsOf: Record<string, readonly string[]> = {
+  Card: [
+    'CardHeader',
+    'CardTitle',
+    'CardAction',
+    'CardCount',
+    'CardDescription',
+    'CardContent',
+    'CardFooter',
+  ],
+  Empty: ['EmptyCode', 'EmptyHeader', 'EmptyTitle', 'EmptyDescription', 'EmptyActions'],
+};
+
+const ownerOf = (part: string) =>
+  Object.keys(partsOf).find((root) => partsOf[root]?.includes(part));
+
+const noMixedParts = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description: "Card's parts go in a Card, Empty's in an Empty, and no Card frames an Empty.",
+    },
+  },
+  create(context: Context) {
+    /**
+     * The parts under `root`'s element, down to the next Card or Empty (its own visit checks
+     * inside it). The root's own children, through conditions and lists but no element
+     * between, go into `children`.
+     */
+    const check = (node: AnyNode, root: string, children: AnyNode[] | null) => {
+      for (const [key, value] of Object.entries(node)) {
+        if (key === 'parent' || key === 'openingElement' || key === 'closingElement') {
+          continue;
+        }
+
+        for (const child of Array.isArray(value) ? value : [value]) {
+          if (!isNode(child)) {
+            continue;
+          }
+
+          if (child.type !== 'JSXElement') {
+            check(child, root, children);
+            continue;
+          }
+
+          children?.push(child);
+          const name = elementName(child);
+
+          if (name in partsOf) {
+            continue;
+          }
+
+          const owner = ownerOf(name);
+
+          if (owner && owner !== root) {
+            context.report({
+              node: child,
+              message: `${owner === 'Empty' ? 'An' : 'A'} ${name} in ${root === 'Card' ? 'a Card' : 'an Empty'}: each takes only its own parts. A Card frames content that is there, an Empty stands in for content that isn't.`,
+            });
+          }
+
+          check(child, root, null);
+        }
+      }
+    };
+
+    return {
+      JSXElement(node: AnyNode) {
+        const root = elementName(node);
+
+        if (!(root in partsOf)) {
+          return;
+        }
+
+        const children: AnyNode[] = [];
+        check(node, root, children);
+
+        // A Card with nothing but an Empty in it exists only to frame the message.
+        if (
+          root === 'Card' &&
+          children.length > 0 &&
+          children.every((child) => elementName(child) === 'Empty')
+        ) {
+          for (const child of children) {
+            context.report({
+              node: child,
+              message:
+                'A Card with nothing but an Empty in it: a Card only to frame a message. Where the content has no frame, the Empty takes `appearance="muted"`; a list has its TableFrame; under a card\'s header it goes in the CardContent.',
+            });
+          }
+        }
+      },
+    };
+  },
+};
+
+export default {
+  meta: { name: 'repo' },
+  rules: {
+    'no-arbitrary-color': noArbitraryColor,
+    'no-arbitrary-scale-value': noArbitraryScaleValue,
+    'blank-line-after-directive': blankLineAfterDirective,
+    'no-class-concatenation': noClassConcatenation,
+    'gauge-name': gaugeName,
+    'focusable-disabled-trigger': focusableDisabledTrigger,
+    'no-mixed-parts': noMixedParts,
+    'icon-size-token': iconSizeToken,
+    'card-size': cardSize,
+  },
+};

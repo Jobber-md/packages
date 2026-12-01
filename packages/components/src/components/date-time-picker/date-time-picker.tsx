@@ -1,0 +1,292 @@
+'use client';
+
+import * as SdkField from '@ui-sdk/react/field';
+import * as Sdk from '@ui-sdk/react/time-input';
+import {
+  type ComponentProps,
+  createContext,
+  type FocusEvent,
+  type ReactNode,
+  use,
+  useMemo,
+  useState,
+} from 'react';
+
+import { calendarLocale } from '#/components/calendar/calendar-locale.js';
+import { formatDate } from '#/components/date-picker/date-picker.js';
+import {
+  chooseDateLabel,
+  PickerCalendar,
+  type PickerCalendarProps,
+  PickerClear,
+  PickerContent,
+  type PickerContentProps,
+  PickerError,
+  PickerFooter,
+  PickerGroup,
+  type PickerGroupProps,
+  PickerInput,
+  type PickerInputProps,
+  type PickerOptions,
+  PickerRoot,
+  PickerTrigger,
+  type PickerTriggerProps,
+  useControllableState,
+} from '#/components/date-picker/picker.js';
+import { mergeClass } from '#/utils/cn.js';
+
+import { dateTimePickerStyles } from './date-time-picker.styles.js';
+
+/*
+ * A day and a time (24h, to the minute), both typed in one box, the day also chosen in a
+ * calendar from the button at its end. The day is ui-sdk's DatePicker (its text field),
+ * the time ui-sdk's time input beside it:
+ *
+ *   <Field invalid={…}>
+ *     <FieldLabel>{t('due')}</FieldLabel>
+ *     <DateTimePicker value={at} onValueChange={setAt} locale={locale} onErrorChange={…}>
+ *       <DateTimePickerGroup>
+ *         <DateTimePickerInput />
+ *         <DateTimePickerTime aria-label={t('time')} />
+ *         <DateTimePickerTrigger />
+ *       </DateTimePickerGroup>
+ *       <DateTimePickerContent>
+ *         <DateTimePickerCalendar labels={calendarLabels} />
+ *         <DateTimePickerFooter>
+ *           <DateTimePickerClear>{t('clear')}</DateTimePickerClear>
+ *         </DateTimePickerFooter>
+ *       </DateTimePickerContent>
+ *     </DateTimePicker>
+ *   </Field>
+ *
+ * The value is wall time to the minute, `'2026-11-01T09:30'`, or `null`: the caller reads
+ * it in whichever zone it means (the apps: the company's). The day is typed and refused as
+ * DatePicker's; a time with a part left empty is refused when the focus leaves it. A time
+ * set before the day waits for it, and a day keeps the time already set. The calendar's
+ * options (`min`, `max`, `unavailable`) go on the root.
+ */
+
+interface DateTimePickerContextValue {
+  value: string | null;
+  /** The value's time, `'09:30'`, or the one typed while there is no day yet; `null` for none. */
+  time: string | null;
+  setTime: (time: string) => void;
+  /** Whether the time has a part left empty after the focus left it. */
+  setTimeIncomplete: (incomplete: boolean) => void;
+  locale: string;
+}
+
+const DateTimePickerContext = createContext<DateTimePickerContextValue | null>(null);
+
+function useDateTimePicker() {
+  const context = use(DateTimePickerContext);
+  if (!context) {
+    throw new Error('DateTimePicker parts must be used inside <DateTimePicker>');
+  }
+  return context;
+}
+
+export interface DateTimePickerProps extends PickerOptions {
+  /**
+   * The chosen moment, wall time to the minute: `'2026-11-01T09:30'`; `null` for none.
+   * Leave unset for an uncontrolled picker.
+   */
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null) => void;
+  /** The time a newly chosen day gets while none is set, `'09:00'`; midnight by default. */
+  defaultTime?: string;
+  /** The first month shown on opening; else the chosen day's, else today's. */
+  defaultMonth?: string | undefined;
+  /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
+  locale: string;
+  children?: ReactNode;
+}
+
+export function DateTimePicker({
+  value: valueProp,
+  defaultValue = null,
+  onValueChange,
+  defaultTime = '00:00',
+  locale,
+  children,
+  ...props
+}: DateTimePickerProps) {
+  const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
+  const [typedTime, setTypedTime] = useState<string | null>(null);
+  const [timeIncomplete, setTimeIncomplete] = useState(false);
+  const time = value ? timeOf(value) : typedTime;
+
+  const context = useMemo(
+    () => ({
+      value,
+      time,
+      setTime: (next: string) => {
+        setTypedTime(next);
+
+        if (value) {
+          setValue(`${dayOf(value)}T${next}`);
+        }
+      },
+      setTimeIncomplete,
+      locale,
+    }),
+    [value, setValue, time, locale],
+  );
+
+  return (
+    <DateTimePickerContext value={context}>
+      <PickerRoot
+        mode="single"
+        value={value ? dayOf(value) : null}
+        defaultValue={undefined}
+        // A day keeps the time already set; the clear button empties both.
+        onValueChange={(day) =>
+          setValue(typeof day === 'string' ? `${day}T${time ?? defaultTime}` : null)
+        }
+        locale={locale}
+        error={timeIncomplete ? 'time-incomplete' : null}
+        {...props}
+      >
+        {children}
+      </PickerRoot>
+    </DateTimePickerContext>
+  );
+}
+
+export type DateTimePickerGroupProps = PickerGroupProps;
+
+/** The field's box: the day's text field, the time and the calendar button. */
+export function DateTimePickerGroup(props: DateTimePickerGroupProps) {
+  return <PickerGroup dataSlot="date-time-picker-group" {...props} />;
+}
+
+export type DateTimePickerInputProps = PickerInputProps;
+
+/** The day's text field: a Field's control (its label names it), as DatePicker's. */
+export function DateTimePickerInput({ className, ...props }: DateTimePickerInputProps) {
+  return (
+    <PickerInput className={mergeClass('w-[calc(10ch+1rem)] flex-none', className)} {...props} />
+  );
+}
+
+export type DateTimePickerTriggerProps = PickerTriggerProps;
+
+/** The calendar button at the box's end, named "Choose date, 30 oct. 2026, 14:30". */
+export function DateTimePickerTrigger(props: DateTimePickerTriggerProps) {
+  const { value, locale } = useDateTimePicker();
+  return <PickerTrigger label={chooseDateLabel(formatDateTime(value, locale))} {...props} />;
+}
+
+/** Why the day or the time typed is refused, under the box, outside a form's field. */
+export function DateTimePickerError(props: Omit<ComponentProps<'p'>, 'children'>) {
+  return <PickerError dataSlot="date-time-picker-error" {...props} />;
+}
+
+/** The popup under the box; placement props (`align`, `side`) and `className` go to it. */
+export function DateTimePickerContent(props: PickerContentProps) {
+  return <PickerContent label="Choose date" {...props} />;
+}
+
+export type DateTimePickerCalendarProps = PickerCalendarProps;
+
+/** The calendar of the popup: a day keeps the time already set, and closes it. */
+export function DateTimePickerCalendar(props: DateTimePickerCalendarProps) {
+  return <PickerCalendar dataSlot="date-time-picker-calendar" {...props} />;
+}
+
+/** A row under the calendar: the clear button. */
+export function DateTimePickerFooter(props: Omit<ComponentProps<typeof PickerFooter>, 'dataSlot'>) {
+  return <PickerFooter dataSlot="date-time-picker-footer" {...props} />;
+}
+
+/** Empties the picker and closes it; its text as children. */
+export function DateTimePickerClear(props: ComponentProps<typeof PickerClear>) {
+  return <PickerClear {...props} />;
+}
+
+export type DateTimePickerTimeProps = Omit<
+  ComponentProps<typeof Sdk.TimeInput>,
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'locale'
+  | 'hourCycle'
+  | 'granularity'
+  | 'name'
+  | 'form'
+  | 'children'
+>;
+
+/**
+ * The time, 24h, in the box after the day: hours and minutes, ui-sdk's time input. Type
+ * the digits (it moves on to the minutes after the hour), or step with ↑ ↓, Page Up / Down
+ * and Home / End; the phone opens its number pad. The segments are named by the locale
+ * ("oră", "час"); name the whole with `aria-label`. It sits in a Field of its own, so the
+ * Field around the picker labels the day's text field, its one control.
+ */
+export function DateTimePickerTime({ className, onBlur, ...props }: DateTimePickerTimeProps) {
+  const { value, time, setTime, setTimeIncomplete, locale } = useDateTimePicker();
+  const styles = dateTimePickerStyles();
+
+  return (
+    <SdkField.Field className="contents">
+      <Sdk.TimeInput
+        locale={calendarLocale(locale)}
+        hourCycle={24}
+        value={time}
+        onValueChange={(next) => {
+          // `null` while a segment is emptied: the time stays until it is whole again.
+          if (next) {
+            setTime(next);
+            setTimeIncomplete(false);
+          }
+        }}
+        onBlur={(event: FocusEvent<HTMLDivElement>) => {
+          onBlur?.(event);
+
+          if (event.currentTarget.contains(event.relatedTarget)) {
+            return;
+          }
+
+          // Refused once the focus leaves it with a part empty: one of the two, or both
+          // while there is a day to keep a time for.
+          const parts = [...event.currentTarget.querySelectorAll('input')];
+          const empty = parts.filter((part) => part.value === '').length;
+
+          setTimeIncomplete(empty > 0 && (empty < parts.length || value !== null));
+        }}
+        className={mergeClass(styles.time(), className)}
+        {...props}
+      >
+        {({ segments }) =>
+          segments.map((segment) => (
+            <Sdk.TimeInputSegment
+              key={segment.key}
+              segment={segment}
+              className={styles.timeSegment()}
+            />
+          ))
+        }
+      </Sdk.TimeInput>
+    </SdkField.Field>
+  );
+}
+
+/** `'2026-11-01T09:30'` → `'2026-11-01'`. */
+function dayOf(value: string): string {
+  return value.slice(0, 10);
+}
+
+/** `'2026-11-01T09:30'` → `'09:30'`. */
+function timeOf(value: string): string {
+  return value.slice(11, 16);
+}
+
+/**
+ * `30 oct. 2026, 14:30` (the locale's medium date, 24h time), for `'2026-10-30T14:30'`;
+ * `null` for none.
+ */
+export function formatDateTime(value: string | null, locale: string): string | null {
+  return value ? `${formatDate(dayOf(value), locale)}, ${timeOf(value)}` : null;
+}

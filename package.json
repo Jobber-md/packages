@@ -1,0 +1,34 @@
+{
+  "name": "web-kit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --filter './packages/*' build && pnpm --recursive --parallel dev",
+    "build": "pnpm --filter './packages/*' build",
+    "typecheck": "pnpm --recursive typecheck",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "check": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck",
+    "changeset": "changeset",
+    "release": "pnpm build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "3.1.0",
+    "@types/node": "catalog:",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "catalog:"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": ">=26.13.1",
+      "onFail": "error"
+    }
+  },
+  "engines": {
+    "node": ">=26.12.0"
+  },
+  "packageManager": "pnpm@12.23.0"
+}

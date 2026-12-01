@@ -1,0 +1,25 @@
+/*
+ * `tap-target`: on a touch screen (`pointer: coarse`) the element takes a tap at least 44px
+ * wide and tall (`--height-tap`) around its centre, while it still looks its own size: a
+ * ::before as the hit area. A mouse and a wide screen get nothing, so the desktop look and
+ * hit areas don't change.
+ *
+ * The element must be positioned: `relative` beside it (a caller's `absolute` then wins in
+ * `cn`), as the kit's recipes write it. Its ::before is then taken; a part that draws its
+ * own ::before draws it in a child instead. Neighbours closer than 12px share the overlap:
+ * the later one gets it. A target at the edge of a scrolling box adds no overflow as long
+ * as the box's padding holds the hit area (6px beside a 32px button).
+ */
+@utility tap-target {
+  @media (pointer: coarse) {
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, --theme(--height-tap));
+      height: max(100%, --theme(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

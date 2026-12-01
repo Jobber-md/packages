@@ -1,0 +1,40 @@
+import { boolean } from '../controls';
+import { SidebarDemo } from '../demos/sidebar-demo';
+import { defineStory } from '../story';
+
+const controls = {
+  subItems: boolean(true),
+  badge: boolean(true),
+  team: boolean(true),
+  footer: boolean(true),
+};
+
+export const sidebarStory = defineStory({
+  slug: 'sidebar',
+  name: 'Sidebar',
+  category: 'navigation',
+  about:
+    'An app’s menu at the side: folds to its icons (the trigger, ⌘B), sub-items fly out of the strip; a drawer on a phone',
+  module: '@jobber-space/components/sidebar',
+  imports:
+    'Sidebar, SidebarBrand, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarMenuSubPanel, SidebarNav, SidebarProvider, SidebarTrigger',
+  controls,
+  render: ({ subItems, badge, team, footer }) => (
+    <SidebarDemo subItems={subItems} badge={badge} team={team} footer={footer} />
+  ),
+  code: (values) => {
+    const library = values.subItems
+      ? `            <SidebarMenuItem>\n              <SidebarMenuSub value="library">\n                <SidebarMenuButton value="library">…Knowledge base</SidebarMenuButton>\n                <SidebarMenuSubPanel aria-label="Knowledge base">\n                  <SidebarMenuSubItem>\n                    <SidebarMenuSubButton value="library-topics">…</SidebarMenuSubButton>\n                  </SidebarMenuSubItem>\n                </SidebarMenuSubPanel>\n              </SidebarMenuSub>\n            </SidebarMenuItem>`
+      : `            <SidebarMenuItem>\n              <SidebarMenuButton value="library">…</SidebarMenuButton>\n            </SidebarMenuItem>`;
+
+    const team = values.team
+      ? `\n        <SidebarGroup>\n          <SidebarGroupLabel>Team</SidebarGroupLabel>\n          <SidebarMenu aria-label="Team">…</SidebarMenu>\n        </SidebarGroup>`
+      : '';
+
+    const footer = values.footer
+      ? `\n      <SidebarFooter>\n        <SidebarMenu>…Settings</SidebarMenu>\n      </SidebarFooter>`
+      : '';
+
+    return `<SidebarProvider>\n  <Sidebar aria-label="Main" drawerLabel="Main">\n    <SidebarHeader>\n      <SidebarBrand mark={<Logo />}>Training centre</SidebarBrand>\n    </SidebarHeader>\n    <SidebarNav current={current} expanded={expanded} onExpandedChange={setExpanded} aria-label="Main">\n      <SidebarContent>\n        <SidebarGroup>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton value="tests" tooltip="Tests" render={<Link href="/tests" />}>\n                <ClipboardCheckIcon aria-hidden />\n                <SidebarMenuLabel>Tests</SidebarMenuLabel>${values.badge ? '\n                <SidebarMenuBadge>4</SidebarMenuBadge>' : ''}\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n${library}\n          </SidebarMenu>\n        </SidebarGroup>${team}\n      </SidebarContent>${footer}\n    </SidebarNav>\n  </Sidebar>\n  <main>\n    <SidebarTrigger label="Toggle the menu" />\n    …\n  </main>\n</SidebarProvider>`;
+  },
+});

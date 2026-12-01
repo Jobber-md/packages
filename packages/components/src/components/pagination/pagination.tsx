@@ -1,0 +1,112 @@
+'use client';
+
+import * as Sdk from '@ui-sdk/react/pagination';
+import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react';
+import type { ComponentProps, ReactNode } from 'react';
+
+import { defined, type Loose } from '#/sdk/loose.js';
+import { cn, mergeClass } from '#/utils/cn.js';
+
+import { paginationStyles } from './pagination.styles.js';
+
+/*
+ * Page links on ui-sdk. The root holds the page and how many there are (`page` and
+ * `pageCount`, or `total` and `pageSize`); with `getHref` every part is a link, and a
+ * router's link goes in `render`. The list's children get the pages to show, `items`:
+ * numbers, and `'ellipsis-start'` / `'ellipsis-end'` for the gaps, always as many
+ * entries, so nothing moves under the pointer.
+ *
+ *   <Pagination aria-label="Pages" page={page} pageCount={12} getHref={(to) => `?page=${to}`}>
+ *     <PaginationList>
+ *       {({ items }) => (
+ *         <>
+ *           <PaginationItem><PaginationPrevious>Back</PaginationPrevious></PaginationItem>
+ *           {items.map((item) => (
+ *             <PaginationItem key={item}>
+ *               {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
+ *             </PaginationItem>
+ *           ))}
+ *           <PaginationItem><PaginationNext>Next</PaginationNext></PaginationItem>
+ *         </>
+ *       )}
+ *     </PaginationList>
+ *   </Pagination>
+ *
+ * The current page's link carries `aria-current="page"` and `data-current`; a step at
+ * its end `aria-disabled` and `data-disabled`, and as a link it loses its address and
+ * leaves the tab order. Functions don't cross from a server component: a server list
+ * renders a client component of its own around it.
+ */
+
+const styles = paginationStyles();
+
+export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
+
+/** Give it an `aria-label` naming what is paged. */
+export function Pagination({ className, ...props }: Loose<ComponentProps<typeof Sdk.Pagination>>) {
+  return <Sdk.Pagination {...defined(props)} className={mergeClass(styles.root(), className)} />;
+}
+
+export function PaginationList({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PaginationList>>) {
+  return (
+    <Sdk.PaginationList {...defined(props)} className={mergeClass(styles.list(), className)} />
+  );
+}
+
+/** A page's link: its number unless children say otherwise. */
+export function PaginationLink({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PaginationLink>>) {
+  return (
+    <Sdk.PaginationLink {...defined(props)} className={mergeClass(styles.link(), className)} />
+  );
+}
+
+/** Back and Next take their label as children: a chevron beside it, the label hidden on a phone. */
+export type PaginationStepProps = Loose<
+  Omit<ComponentProps<typeof Sdk.PaginationPrevious>, 'children'>
+> & {
+  children?: ReactNode;
+};
+
+const stepClass = cn(styles.link(), styles.step());
+
+/** "Back": a chevron before its label. */
+export function PaginationPrevious({ className, children, ...props }: PaginationStepProps) {
+  return (
+    <Sdk.PaginationPrevious {...defined(props)} className={mergeClass(stepClass, className)}>
+      <ChevronLeftIcon aria-hidden />
+      <span className="max-sm:sr-only">{children}</span>
+    </Sdk.PaginationPrevious>
+  );
+}
+
+/** "Next": its label, then a chevron. */
+export function PaginationNext({ className, children, ...props }: PaginationStepProps) {
+  return (
+    <Sdk.PaginationNext {...defined(props)} className={mergeClass(stepClass, className)}>
+      <span className="max-sm:sr-only">{children}</span>
+      <ChevronRightIcon aria-hidden />
+    </Sdk.PaginationNext>
+  );
+}
+
+/** Pages left out between two links; hidden from screen readers. */
+export function PaginationEllipsis({
+  className,
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PaginationEllipsis>>) {
+  return (
+    <Sdk.PaginationEllipsis
+      {...defined(props)}
+      className={mergeClass(styles.ellipsis(), className)}
+    >
+      {children ?? <EllipsisIcon aria-hidden />}
+    </Sdk.PaginationEllipsis>
+  );
+}

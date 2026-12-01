@@ -1,0 +1,73 @@
+'use client';
+
+import { MoonIcon, SunIcon } from 'lucide-react';
+import type { MouseEvent } from 'react';
+
+import { IconButton } from '@jobber-space/components/icon-button';
+import { colorScheme } from '@jobber-space/components/theme';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
+import { cn } from '@jobber-space/components/utils';
+
+// Reads the scheme when the change happens, the system's included while the choice is `system`.
+function toggle() {
+  colorScheme.set(colorScheme.get().resolved === 'dark' ? 'light' : 'dark');
+}
+
+// The new theme spreads from the button in a circle where View Transitions exist.
+function handleClick(event: MouseEvent<HTMLElement>) {
+  if (!('startViewTransition' in document)) {
+    toggle();
+
+    return;
+  }
+
+  const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+  const x = left + width / 2;
+  const y = top + height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+  const { style } = document.documentElement;
+
+  style.setProperty('--theme-reveal-x', `${x}px`);
+  style.setProperty('--theme-reveal-y', `${y}px`);
+  style.setProperty('--theme-reveal-radius', `${radius}px`);
+
+  // A new transition skips one still running: it ends on its theme, and this one starts there.
+  document.startViewTransition({ update: toggle, types: ['theme-reveal'] });
+}
+
+/**
+ * Switches between light and dark; the new theme spreads from the button in a
+ * circle (`theme-reveal` in globals.css). The icons follow the `dark:` variant, so
+ * they are right in the first HTML. Their transitions are `!important` to outlive
+ * the pause on transitions while the colours swap (`colorScheme`), on for the rest of the page.
+ */
+export function ThemeSwitch() {
+  return (
+    <Tooltip type="label">
+      <TooltipTrigger render={<IconButton aria-label="Theme" onClick={handleClick} />}>
+        <SunIcon
+          className={cn(
+            'absolute',
+            'scale-100 rotate-0 opacity-100',
+            'dark:scale-75 dark:rotate-90 dark:opacity-0',
+            'transition-[opacity,rotate,scale]! duration-250!',
+            'ease-out!',
+            'motion-reduce:transition-opacity!',
+          )}
+        />
+        <MoonIcon
+          className={cn(
+            'absolute',
+            'scale-75 -rotate-90 opacity-0',
+            'dark:scale-100 dark:rotate-0 dark:opacity-100',
+            'transition-[opacity,rotate,scale]! duration-250!',
+            'ease-out!',
+            'motion-reduce:transition-opacity!',
+          )}
+        />
+      </TooltipTrigger>
+      <TooltipContent>Theme</TooltipContent>
+    </Tooltip>
+  );
+}

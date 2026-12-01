@@ -1,0 +1,19 @@
+'use client';
+
+import * as Sdk from '@ui-sdk/react/menubar';
+import type { ComponentProps } from 'react';
+
+import { mergeClass } from '#/utils/cn.js';
+
+import { menubarStyles } from './menubar.styles.js';
+
+/*
+ * On ui-sdk: a row of menus, one tab stop, arrow keys between the triggers and between
+ * open menus. Each `Menu` inside joins it; its menus are always popovers.
+ */
+
+export { createMenubarController, type MenubarController } from '@ui-sdk/react/menubar';
+
+export function Menubar({ className, ...props }: ComponentProps<typeof Sdk.Menubar>) {
+  return <Sdk.Menubar className={mergeClass(menubarStyles(), className)} {...props} />;
+}

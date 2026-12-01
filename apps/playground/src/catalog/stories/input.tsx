@@ -1,0 +1,33 @@
+import { Field } from '@jobber-space/components/field';
+import { Input } from '@jobber-space/components/input';
+
+import { attributes, boolean, options, text } from '../controls';
+import { defineStory } from '../story';
+
+const controls = {
+  type: options(['email', 'text', 'search']),
+  placeholder: text('ana@example.com'),
+  disabled: boolean(),
+  invalid: boolean(),
+};
+
+export const inputStory = defineStory({
+  slug: 'input',
+  name: 'Input',
+  category: 'inputs',
+  about: 'A line of text: a native input, wired to the Field it is in',
+  module: '@jobber-space/components/input',
+  imports: 'Input',
+  controls,
+  matrix: ['disabled', 'invalid'],
+  render: ({ type, placeholder, disabled, invalid }) => (
+    <Field invalid={invalid} className="w-64">
+      <Input type={type} aria-label="Email" placeholder={placeholder} disabled={disabled} />
+    </Field>
+  ),
+  code: (values) => {
+    const input = `<Input${attributes(controls, values, ['type'])} aria-label="Email" placeholder="${values.placeholder}"${attributes(controls, values, ['disabled'])} />`;
+
+    return values.invalid ? `<Field invalid>\n  ${input}\n</Field>` : input;
+  },
+});
