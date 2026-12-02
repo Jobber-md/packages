@@ -1,14 +1,11 @@
-import {
-  type ChangeDetails,
-  createChange,
-  createTransfer,
-  definePrimitive,
-  type PrimitiveContext,
-  type TransferDraft,
-  type TransferLists,
-  type TransferMessage,
-  type TransferReason,
-  transferMessage,
+import { createChange, createTransfer, definePrimitive, transferMessage } from '@ui-sdk/core';
+import type {
+  ChangeDetails,
+  PrimitiveContext,
+  TransferDraft,
+  TransferLists,
+  TransferMessage,
+  TransferReason,
 } from '@ui-sdk/core';
 
 /*

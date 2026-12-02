@@ -1,6 +1,7 @@
 'use client';
 
-import { type CSSProperties, useId, useState } from 'react';
+import { useId, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';

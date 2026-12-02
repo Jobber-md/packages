@@ -2,20 +2,13 @@
 
 import type { PreferenceLike } from '@ui-sdk/core';
 import { Preferences, usePreference } from '@ui-sdk/react/preferences';
-import {
-  mergeProps,
-  type PartProps,
-  renderElement,
-  usePart,
-  usePrimitive,
-} from '@ui-sdk/react/primitive';
+import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
 import { ChevronRightIcon, PanelLeftIcon } from 'lucide-react';
 import {
-  type ComponentProps,
   createContext,
   lazy,
-  type ReactNode,
   Suspense,
   use,
   useCallback,
@@ -24,29 +17,30 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
-import { IconButton, type IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { IconButton } from '#/components/icon-button/icon-button.js';
+import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import { KbdShortcut } from '#/components/kbd/kbd-shortcut.js';
 import {
   createTooltipController,
   Tooltip,
   TooltipContent,
-  type TooltipController,
   TooltipTrigger,
 } from '#/components/tooltip/tooltip.js';
+import type { TooltipController } from '#/components/tooltip/tooltip.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import {
   MOBILE_QUERY,
   sidebarCollapsed,
   sidebarNav,
-  type SidebarNavItemProps,
-  type SidebarNavOptions,
   sidebarNextValue,
   sidebarPreference,
   sidebarZonesPreference,
   TABLET_QUERY,
 } from './sidebar.core.js';
+import type { SidebarNavItemProps, SidebarNavOptions } from './sidebar.core.js';
 import { sidebarStyles } from './sidebar.styles.js';
 
 /*

@@ -1,4 +1,5 @@
-import { createHighlighter, type HighlightTokenClass } from '@tanstack/highlight/core';
+import { createHighlighter } from '@tanstack/highlight/core';
+import type { HighlightTokenClass } from '@tanstack/highlight/core';
 import { tsx } from '@tanstack/highlight/languages/tsx';
 
 /*

@@ -1,7 +1,8 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/tabs';
-import { type ComponentProps, createContext, use } from 'react';
+import { createContext, use } from 'react';
+import type { ComponentProps } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
 

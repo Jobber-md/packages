@@ -9,29 +9,18 @@ import { useFieldControl } from '@jobber-space/components/field';
 import { createPopoverController } from '@jobber-space/components/popover';
 import { toast } from '@jobber-space/components/toast';
 
-import {
-  FilesBridge,
-  mediaExtensions,
-  type TextEditorMedia,
-  TextEditorMediaProvider,
-} from '../media/index.js';
-import {
-  type JSONContent,
-  openableRichText,
-  richTextExtensions,
-  type RichTextFeatures,
-  richTextFeatures,
-} from '../schema/index.js';
+import { FilesBridge, mediaExtensions, TextEditorMediaProvider } from '../media/index.js';
+import type { TextEditorMedia } from '../media/index.js';
+import { openableRichText, richTextExtensions, richTextFeatures } from '../schema/index.js';
+import type { JSONContent, RichTextFeatures } from '../schema/index.js';
 import { editingExtensions } from './editing-extensions.js';
 import { EditorSettingsContext } from './editor-context.js';
-import { defaultEditorTexts, type EditorTexts } from './editor-texts.js';
+import { defaultEditorTexts } from './editor-texts.js';
+import type { EditorTexts } from './editor-texts.js';
 import { LinkBubble, LinkForm, selectionAnchor } from './link-popover.js';
 import type { PasteLoss } from './pasted-content.js';
-import {
-  textEditorContentClass,
-  textEditorRootClass,
-  type TextEditorSize,
-} from './text-editor.styles.js';
+import { textEditorContentClass, textEditorRootClass } from './text-editor.styles.js';
+import type { TextEditorSize } from './text-editor.styles.js';
 import { Toolbar } from './toolbar.js';
 
 /** Sets an attribute ProseMirror doesn't manage on its editing area, or takes it off. */

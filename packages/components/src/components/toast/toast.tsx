@@ -6,10 +6,10 @@ import {
   CircleCheckIcon,
   InfoIcon,
   LoaderCircleIcon,
-  type LucideIcon,
   TriangleAlertIcon,
   XIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';

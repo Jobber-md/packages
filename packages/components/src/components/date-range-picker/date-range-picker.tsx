@@ -2,31 +2,35 @@
 
 import * as Sdk from '@ui-sdk/react/date-picker';
 import { CheckIcon } from 'lucide-react';
-import { type ComponentProps, type ReactNode, useMemo } from 'react';
+import { useMemo } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { formatDate } from '#/components/date-picker/date-picker.js';
 import { datePickerStyles } from '#/components/date-picker/date-picker.styles.js';
 import {
   chooseDatesLabel,
   PickerCalendar,
-  type PickerCalendarProps,
   PickerClear,
   PickerContent,
-  type PickerContentProps,
   PickerDash,
   PickerError,
   PickerFooter,
   PickerGroup,
-  type PickerGroupProps,
   PickerInput,
-  type PickerInputProps,
-  type PickerOptions,
   PickerRoot,
   PickerTrigger,
-  type PickerTriggerProps,
   usePicker,
 } from '#/components/date-picker/picker.js';
-import { defined, type Loose } from '#/sdk/loose.js';
+import type {
+  PickerCalendarProps,
+  PickerContentProps,
+  PickerGroupProps,
+  PickerInputProps,
+  PickerOptions,
+  PickerTriggerProps,
+} from '#/components/date-picker/picker.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 /*

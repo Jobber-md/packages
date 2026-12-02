@@ -2,7 +2,8 @@
 
 import { createContext, useContext } from 'react';
 
-import { defaultEditorTexts, type EditorTexts } from './editor-texts.js';
+import { defaultEditorTexts } from './editor-texts.js';
+import type { EditorTexts } from './editor-texts.js';
 
 /*
  * What `TextEditor` was given that its parts read: the toolbar, the link's form and the

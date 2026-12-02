@@ -2,11 +2,7 @@
 
 import * as Sdk from '@ui-sdk/react/popover';
 import {
-  type ComponentProps,
   createContext,
-  type KeyboardEvent,
-  type ReactNode,
-  type RefObject,
   use,
   useCallback,
   useEffect,
@@ -15,9 +11,11 @@ import {
   useRef,
   useState,
 } from 'react';
+import type { ComponentProps, KeyboardEvent, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 
-import { Button, type ButtonProps } from '#/components/button/index.js';
+import { Button } from '#/components/button/index.js';
+import type { ButtonProps } from '#/components/button/index.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import {
@@ -26,9 +24,9 @@ import {
   lerpRect,
   readMotion,
   resolveRadius,
-  type SpotRect,
   trackedAnchor,
 } from './tour-motion.js';
+import type { SpotRect } from './tour-motion.js';
 import { tourStyles } from './tour.styles.js';
 
 /** A tour's button: its look is the part's own; its children plain, as TourSkip's are Close's. */

@@ -1,4 +1,5 @@
-import { mergeProps, type PartProps, renderElement } from '@ui-sdk/react/primitive';
+import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';

@@ -1,7 +1,8 @@
 'use client';
 
 import { formatShortcut } from '@ui-sdk/react/shortcuts';
-import { type ComponentProps, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
+import type { ComponentProps } from 'react';
 
 import { Kbd } from './kbd.js';
 

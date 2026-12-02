@@ -1,7 +1,9 @@
 'use client';
 
-import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react';
-import { ImageIcon, type LucideIcon, RectangleHorizontalIcon, SquareIcon } from 'lucide-react';
+import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
+import type { ReactNodeViewProps } from '@tiptap/react';
+import { ImageIcon, RectangleHorizontalIcon, SquareIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 import { cn } from '@jobber-space/components/utils';
 

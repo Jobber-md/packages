@@ -3,7 +3,8 @@
 import * as Sdk from '@ui-sdk/react/checkbox';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { checkboxGroupStyles } from './checkbox-group.styles.js';

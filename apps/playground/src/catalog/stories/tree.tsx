@@ -5,10 +5,10 @@ import {
   Tree,
   TreeGroup,
   TreeItem,
-  type TreeItemData,
   TreeItemIndicator,
   TreeItemLabel,
 } from '@jobber-space/components/tree';
+import type { TreeItemData } from '@jobber-space/components/tree';
 
 import { attributes, boolean } from '../controls';
 import { defineStory } from '../story';

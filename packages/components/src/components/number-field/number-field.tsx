@@ -4,7 +4,8 @@ import * as Sdk from '@ui-sdk/react/number-input';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { numberFieldStyles } from './number-field.styles.js';

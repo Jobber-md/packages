@@ -1,17 +1,19 @@
 'use client';
 
-import { type PartProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import { type Ref, useImperativeHandle } from 'react';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
+import { useImperativeHandle } from 'react';
+import type { Ref } from 'react';
 
 import { mergeClass } from '#/utils/cn.js';
 
-import {
-  type CanvasActions,
-  type CanvasDragPreviewState,
-  type CanvasItemProps,
-  type CanvasMinimapProps,
-  type CanvasOptions,
-  canvas,
+import { canvas } from './canvas.core.js';
+import type {
+  CanvasActions,
+  CanvasDragPreviewState,
+  CanvasItemProps,
+  CanvasMinimapProps,
+  CanvasOptions,
 } from './canvas.core.js';
 import { canvasStyles } from './canvas.styles.js';
 

@@ -1,8 +1,10 @@
-import { createDocument, getSchema, type JSONContent } from '@tiptap/core';
+import { createDocument, getSchema } from '@tiptap/core';
+import type { JSONContent } from '@tiptap/core';
 import type { Schema } from '@tiptap/pm/model';
 
 import { openableRichText, sound } from './document.js';
-import { richTextExtensions, richTextFeatures, type RichTextFeatures } from './extensions.js';
+import { richTextExtensions, richTextFeatures } from './extensions.js';
+import type { RichTextFeatures } from './extensions.js';
 
 /*
  * Whether the editor opens a stored text, as `TextEditor` opens it: the document

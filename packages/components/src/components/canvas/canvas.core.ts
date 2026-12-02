@@ -1,17 +1,15 @@
 import {
   announce,
   bindDrag,
-  type CanvasRect,
   createAutoScroll,
   createRovingFocus,
   createViewport,
   definePrimitive,
   live,
-  type PrimitiveContext,
   selects,
   spatialMove,
-  type Viewport,
 } from '@ui-sdk/core';
+import type { CanvasRect, PrimitiveContext, Viewport } from '@ui-sdk/core';
 
 /*
  * A tree drawn on a canvas, as the org chart is: boxes placed by the app's layout, which

@@ -2,7 +2,8 @@
 
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { ImageOffIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react';
-import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
 
 import { IconButton } from '@jobber-space/components/icon-button';
 import { Input } from '@jobber-space/components/input';

@@ -5,7 +5,6 @@ import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
 import {
-  type ImageCrop,
   ImageCropper,
   ImageCropperFlip,
   ImageCropperGrid,
@@ -16,6 +15,7 @@ import {
   ImageCropperViewport,
   ImageCropperZoom,
 } from '@jobber-space/components/image-cropper';
+import type { ImageCrop } from '@jobber-space/components/image-cropper';
 import { cn } from '@jobber-space/components/utils';
 
 /*

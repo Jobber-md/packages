@@ -1,6 +1,7 @@
 'use client';
 
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
+import type { ReactNode } from 'react';
 
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
@@ -11,7 +12,8 @@ import {
   NumberFieldInput,
 } from '@jobber-space/components/number-field';
 
-import { type FieldRef, useField } from '../use-form.js';
+import { useField } from '../use-form.js';
+import type { FieldRef } from '../use-form.js';
 
 interface NumberFieldProps {
   /** A whole number, or `null` when empty ("no limit"). */

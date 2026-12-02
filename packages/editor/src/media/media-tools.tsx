@@ -2,7 +2,8 @@
 
 import type { Editor } from '@tiptap/core';
 import { ClapperboardIcon, ImageIcon, VideoIcon } from 'lucide-react';
-import { type ChangeEvent, useId, useState } from 'react';
+import { useId, useState } from 'react';
+import type { ChangeEvent } from 'react';
 
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 

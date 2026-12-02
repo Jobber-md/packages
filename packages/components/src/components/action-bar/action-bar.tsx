@@ -3,7 +3,8 @@
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { IconButton, type IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { IconButton } from '#/components/icon-button/icon-button.js';
+import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { actionBarStyles } from './action-bar.styles.js';

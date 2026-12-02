@@ -1,9 +1,11 @@
 'use client';
 
-import { type Editor, getMarkRange } from '@tiptap/core';
+import { getMarkRange } from '@tiptap/core';
+import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
 import { PencilIcon, UnlinkIcon } from 'lucide-react';
-import { type MouseEvent, useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
+import type { MouseEvent } from 'react';
 
 import { Button } from '@jobber-space/components/button';
 import { Field, FieldError, FieldLabel } from '@jobber-space/components/field';
@@ -13,9 +15,9 @@ import {
   Popover,
   PopoverClose,
   PopoverContent,
-  type PopoverController,
   PopoverTitle,
 } from '@jobber-space/components/popover';
+import type { PopoverController } from '@jobber-space/components/popover';
 import { TextLink } from '@jobber-space/components/text-link';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 

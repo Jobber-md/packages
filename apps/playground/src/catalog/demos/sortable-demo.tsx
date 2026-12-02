@@ -9,8 +9,8 @@ import {
   SortableGroup,
   SortableHandle,
   SortableItem,
-  type SortableValue,
 } from '@jobber-space/components/sortable';
+import type { SortableValue } from '@jobber-space/components/sortable';
 
 const groups: Record<string, string> = { day1: 'Day 1', day2: 'Day 2', day3: 'Day 3' };
 

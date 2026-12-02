@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 
-import { Calendar, type CalendarValue } from '@jobber-space/components/calendar';
+import { Calendar } from '@jobber-space/components/calendar';
+import type { CalendarValue } from '@jobber-space/components/calendar';
 
 import { playgroundLocale } from '#/lib/locale';
 

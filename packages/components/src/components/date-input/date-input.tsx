@@ -4,7 +4,8 @@ import * as Sdk from '@ui-sdk/react/date-input';
 import type { ComponentProps } from 'react';
 
 import { calendarLocale } from '#/components/calendar/calendar-locale.js';
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { dateInputStyles } from './date-input.styles.js';

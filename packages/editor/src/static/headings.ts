@@ -1,5 +1,6 @@
 import { NodeName } from '../document/index.js';
-import { type JSONContent, sound } from '../schema/index.js';
+import { sound } from '../schema/index.js';
+import type { JSONContent } from '../schema/index.js';
 
 /*
  * A text's headings (h2, h3) with the ids the reader gives them, so a page

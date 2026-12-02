@@ -13,7 +13,8 @@ import {
   VideoProvider,
   videoEmbedSrc,
 } from '../document/index.js';
-import { type JSONContent, richTextExtensions, sound } from '../schema/index.js';
+import { richTextExtensions, sound } from '../schema/index.js';
+import type { JSONContent } from '../schema/index.js';
 import { headingIds } from './headings.js';
 
 /*

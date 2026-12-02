@@ -1,10 +1,12 @@
 'use client';
 
-import { type PartProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
 
 import { mergeClass } from '#/utils/cn.js';
 
-import { type SortableOptions, type SortablePartProps, sortable } from './sortable.core.js';
+import { sortable } from './sortable.core.js';
+import type { SortableOptions, SortablePartProps } from './sortable.core.js';
 import { sortableStyles } from './sortable.styles.js';
 
 const styles = sortableStyles();

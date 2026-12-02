@@ -5,8 +5,10 @@ import * as Sdk from '@ui-sdk/react/select';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
-import { type ClassName, cn, mergeClass } from '#/utils/cn.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
+import { cn, mergeClass } from '#/utils/cn.js';
+import type { ClassName } from '#/utils/cn.js';
 
 import { selectStyles } from './select.styles.js';
 

@@ -3,9 +3,11 @@
 import * as Sdk from '@ui-sdk/react/combobox';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
-import { createContext, type ComponentProps, use } from 'react';
+import { createContext, use } from 'react';
+import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { comboboxStyles } from './combobox.styles.js';

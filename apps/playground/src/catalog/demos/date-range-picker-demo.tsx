@@ -3,7 +3,6 @@
 import { Fragment, useState } from 'react';
 
 import {
-  type DateRange,
   DateRangePicker,
   DateRangePickerCalendar,
   DateRangePickerClear,
@@ -18,6 +17,7 @@ import {
   DateRangePickerPresetSeparator,
   DateRangePickerTrigger,
 } from '@jobber-space/components/date-range-picker';
+import type { DateRange } from '@jobber-space/components/date-range-picker';
 
 import { playgroundLocale } from '#/lib/locale';
 

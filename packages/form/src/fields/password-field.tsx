@@ -1,6 +1,7 @@
 'use client';
 
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
+import type { ReactNode } from 'react';
 
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
@@ -10,7 +11,8 @@ import {
   PasswordInputToggle,
 } from '@jobber-space/components/password-input';
 
-import { type FieldRef, useField } from '../use-form.js';
+import { useField } from '../use-form.js';
+import type { FieldRef } from '../use-form.js';
 
 interface PasswordFieldProps {
   field: FieldRef<string>;
