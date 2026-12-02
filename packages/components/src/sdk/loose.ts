@@ -1,7 +1,9 @@
 /**
  * A ui-sdk part's props, each also taking an explicit `undefined`. ui-sdk's own props refuse
  * one under `exactOptionalPropertyTypes` (`accept?: string | readonly string[]`, TS2375; still
- * so in 0.1.0-beta.20: vercel-labs/ui#488, closed by #754, fixed only a primitive's `options`),
+ * so in 0.1.0-beta.23 for `className`, `render` and most parts' own props, checked on Button,
+ * Input, Field, Toggle, Slider, Pagination and `PartProps`: vercel-labs/ui#488, closed by
+ * #754, fixed only a primitive's `options`; a few parts, as Accordion, now take it),
  * and call sites pass it all the time (`disabled={busy || undefined}`, `className={className}`),
  * as Base UI's props allowed. A wrapper takes these and hands them on through `defined()`.
  *
