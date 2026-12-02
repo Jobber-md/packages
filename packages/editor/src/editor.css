@@ -1,0 +1,10 @@
+/*
+ * The editor's styles: the Tailwind classes its components use, generated from its compiled
+ * files. An app imports it after the components' theme, whose tokens and `prose-article` the
+ * classes are written in:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@jobber-space/components/theme.css';
+ *   @import '@jobber-space/editor/editor.css';
+ */
+@source './**/*.js';

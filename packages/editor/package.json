@@ -1,0 +1,90 @@
+{
+  "name": "@jobber-space/editor",
+  "version": "0.0.1",
+  "description": "A rich text editor for React on Tiptap, its reader for the server and its schema, with @jobber-space/components.",
+  "homepage": "https://github.com/Jobber-md/web-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/editor"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./static": {
+      "types": "./dist/static/index.d.ts",
+      "default": "./dist/static/index.js"
+    },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "default": "./dist/schema/index.js"
+    },
+    "./document": {
+      "types": "./dist/document/index.d.ts",
+      "default": "./dist/document/index.js"
+    },
+    "./editor.css": "./dist/editor.css"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/editor.css dist/editor.css",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@tiptap/core": "3.35.1",
+    "@tiptap/extension-blockquote": "3.35.1",
+    "@tiptap/extension-bold": "3.35.1",
+    "@tiptap/extension-code": "3.35.1",
+    "@tiptap/extension-code-block": "3.35.1",
+    "@tiptap/extension-document": "3.35.1",
+    "@tiptap/extension-hard-break": "3.35.1",
+    "@tiptap/extension-heading": "3.35.1",
+    "@tiptap/extension-horizontal-rule": "3.35.1",
+    "@tiptap/extension-italic": "3.35.1",
+    "@tiptap/extension-link": "3.35.1",
+    "@tiptap/extension-list": "3.35.1",
+    "@tiptap/extension-paragraph": "3.35.1",
+    "@tiptap/extension-strike": "3.35.1",
+    "@tiptap/extension-table": "3.35.1",
+    "@tiptap/extension-text": "3.35.1",
+    "@tiptap/extension-underline": "3.35.1",
+    "@tiptap/extensions": "3.35.1",
+    "@tiptap/pm": "3.35.1",
+    "@tiptap/react": "3.35.1",
+    "@tiptap/static-renderer": "3.35.1",
+    "lucide-react": "catalog:"
+  },
+  "devDependencies": {
+    "@jobber-space/components": "workspace:*",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@jobber-space/components": "workspace:*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

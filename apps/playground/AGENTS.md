@@ -8,7 +8,7 @@ component with its props as controls, and a page for the theme. It has no build,
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no provider, no
   catalog and no text loader; a part that formats a date or a number gets `locale` from `src/lib/locale.ts` (`en`). The
   playground's own texts are plain English strings.
-- **Only `@jobber-space/components` and `@jobber-space/form`,** through their package names, as an app would. An
+- **Only `@jobber-space/components`, `@jobber-space/form` and `@jobber-space/editor`,** through their package names, as an app would. An
   app's own components stay out: what a page needs is either a kit component or written here on invented data
   (`components/theme-switch.tsx`).
 - **The runtime of the apps that use the kit:** Next.js with Turbopack, Tailwind 4, the React Compiler and Cache Components, so a
