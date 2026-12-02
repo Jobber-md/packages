@@ -19,6 +19,7 @@ import { choiceCardStory } from './stories/choice-card';
 import { collapsibleStory } from './stories/collapsible';
 import { comboboxStory } from './stories/combobox';
 import { commandStory } from './stories/command';
+import { contentsStory } from './stories/contents';
 import { dataListStory } from './stories/data-list';
 import { dateInputStory } from './stories/date-input';
 import { datePickerStory } from './stories/date-picker';
@@ -183,6 +184,7 @@ export const stories: readonly StoryEntry[] = [
   // Navigation
   tabsStory,
   breadcrumbStory,
+  contentsStory,
   paginationStory,
   navigationMenuStory,
   menubarStory,
