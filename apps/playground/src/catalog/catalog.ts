@@ -75,6 +75,7 @@ import { statusStory } from './stories/status';
 import { switchStory } from './stories/switch';
 import { tableStory } from './stories/table';
 import { tabsStory } from './stories/tabs';
+import { textEditorStory } from './stories/text-editor';
 import { textLinkStory } from './stories/text-link';
 import { textareaStory } from './stories/textarea';
 import { timeInputStory } from './stories/time-input';
@@ -109,6 +110,7 @@ export const stories: readonly StoryEntry[] = [
   inputStory,
   inputGroupStory,
   textareaStory,
+  textEditorStory,
   passwordInputStory,
   numberFieldStory,
   otpInputStory,

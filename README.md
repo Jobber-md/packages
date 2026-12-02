@@ -9,6 +9,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [`@jobber-space/components`](packages/components) | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme |
 | [`@jobber-space/form`](packages/form)             | `useForm` on Standard Schema, and fields built from the components                             |
+| [`@jobber-space/editor`](packages/editor)         | A rich text editor on Tiptap, its reader for the server and its schema                         |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 The packages are released together, under one version.
@@ -37,6 +38,9 @@ import { Button } from '@jobber-space/components/button';
 
 <Button variant="outline">Save</Button>;
 ```
+
+The editor (`@jobber-space/editor`) has its own stylesheet, imported after the theme:
+`@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
 
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people
 see them (`packages/components/AGENTS.md`, "Texts").

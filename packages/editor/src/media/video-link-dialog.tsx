@@ -1,0 +1,99 @@
+'use client';
+
+import { useId, useState } from 'react';
+
+import { Button } from '@jobber-space/components/button';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@jobber-space/components/dialog';
+import { Field, FieldError, FieldLabel } from '@jobber-space/components/field';
+import { Input } from '@jobber-space/components/input';
+
+import { parseVideoLink, type VideoLink } from '../document/index.js';
+import { useEditorTexts } from '../editor/editor-context.js';
+
+export interface VideoLinkDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onInsert: (link: VideoLink) => void;
+}
+
+export function VideoLinkDialog({ open, onOpenChange, onInsert }: VideoLinkDialogProps) {
+  const texts = useEditorTexts();
+  const id = useId();
+  const [value, setValue] = useState('');
+  const [error, setError] = useState(false);
+
+  const insert = () => {
+    const link = parseVideoLink(value);
+
+    if (!link) {
+      setError(true);
+      return;
+    }
+
+    onInsert(link);
+    onOpenChange(false);
+    setValue('');
+    setError(false);
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        onOpenChange(next);
+        if (!next) {
+          setValue('');
+          setError(false);
+        }
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{texts.embedTitle}</DialogTitle>
+          <DialogDescription>{texts.embedDescription}</DialogDescription>
+        </DialogHeader>
+        {/* Not a <form>: the editor is inside the page's form, and Enter here mustn't send it. */}
+        <div className="flex flex-col gap-4">
+          <Field invalid={error}>
+            <FieldLabel htmlFor={id}>{texts.embedUrl}</FieldLabel>
+            <Input
+              id={id}
+              type="url"
+              inputMode="url"
+              placeholder="https://www.youtube.com/watch?v=…"
+              value={value}
+              onChange={(event) => {
+                setValue(event.target.value);
+                setError(false);
+              }}
+              aria-invalid={error || undefined}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') {
+                  event.preventDefault();
+                  insert();
+                }
+              }}
+            />
+            {error ? <FieldError match>{texts.embedInvalid}</FieldError> : null}
+          </Field>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" tone="neutral" />}>
+              {texts.cancel}
+            </DialogClose>
+            <Button type="button" onClick={insert}>
+              {texts.embedInsert}
+            </Button>
+          </DialogFooter>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}

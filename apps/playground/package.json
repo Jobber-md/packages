@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@jobber-space/components": "workspace:*",
+    "@jobber-space/editor": "workspace:*",
     "@tanstack/highlight": "1.2.12",
     "lucide-react": "catalog:",
     "next": "16.4.6",
