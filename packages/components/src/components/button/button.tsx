@@ -11,7 +11,14 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { buttonStyles } from './button.styles.js';
 
-/*
+type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
+
+export type ButtonProps = Loose<SdkButtonProps> & VariantProps<typeof buttonStyles>;
+
+/**
+ * `variant` is how it looks (solid, outline, ghost), `tone` what it means
+ * (primary, neutral, danger), any with any; solid and primary by default.
+ *
  * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles:
  * `aria-busy`, `data-pending`, presses ignored meanwhile (no double submit), and after a
  * second a screen reader hears `pendingAnnouncement`, ui-sdk's "Loading" by default. A
@@ -22,15 +29,6 @@ import { buttonStyles } from './button.styles.js';
  * A link through `render={<Link href={…} />}`: ui-sdk tells by the element, no `nativeButton`.
  * Its `data-slot` is ui-sdk's, `button`, for IconButton too, and a `data-slot` passed to it,
  * or by a trigger that renders it, gives way to it.
- */
-
-type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
-
-export type ButtonProps = Loose<SdkButtonProps> & VariantProps<typeof buttonStyles>;
-
-/**
- * `variant` is how it looks (solid, outline, ghost), `tone` what it means
- * (primary, neutral, danger), any with any; solid and primary by default.
  */
 export function Button({ variant, tone, size, className, onClick, ...props }: ButtonProps) {
   return (

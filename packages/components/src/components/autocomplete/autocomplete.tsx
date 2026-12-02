@@ -10,32 +10,32 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { autocompleteStyles } from './autocomplete.styles.js';
 
-/*
- * On ui-sdk: a text field whose value is the text, with suggestions in a popup placed
- * against the input and shown in the browser's top layer, in place, without a portal
- * or a positioner. Each part sets its own `data-slot` (`autocomplete-input`,
- * `autocomplete-content`, `autocomplete-item`, …).
- *
- *   <Autocomplete items={departments}>
- *     <AutocompleteInputGroup>
- *       <AutocompleteInput aria-label={t('department')} />
- *     </AutocompleteInputGroup>
- *     <AutocompleteContent>
- *       <AutocompleteEmpty>{t('none')}</AutocompleteEmpty>
- *       <AutocompleteList>
- *         {departments.map((name) => (
- *           <AutocompleteItem key={name} value={name}>{name}</AutocompleteItem>
- *         ))}
- *       </AutocompleteList>
- *     </AutocompleteContent>
- *   </Autocomplete>
- */
-
 const styles = autocompleteStyles();
 
 /**
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
  * typing pauses: how many suggestions match.
+ *
+ * On ui-sdk: a text field whose value is the text, with suggestions in a popup placed
+ * against the input and shown in the browser's top layer, in place, without a portal
+ * or a positioner. Each part sets its own `data-slot` (`autocomplete-input`,
+ * `autocomplete-content`, `autocomplete-item`, …).
+ *
+ * ```tsx
+ * <Autocomplete items={departments}>
+ *   <AutocompleteInputGroup>
+ *     <AutocompleteInput aria-label={t('department')} />
+ *   </AutocompleteInputGroup>
+ *   <AutocompleteContent>
+ *     <AutocompleteEmpty>{t('none')}</AutocompleteEmpty>
+ *     <AutocompleteList>
+ *       {departments.map((name) => (
+ *         <AutocompleteItem key={name} value={name}>{name}</AutocompleteItem>
+ *       ))}
+ *     </AutocompleteList>
+ *   </AutocompleteContent>
+ * </Autocomplete>
+ * ```
  */
 export function Autocomplete(props: ComponentProps<typeof Sdk.Autocomplete>) {
   return <Sdk.Autocomplete {...props} />;

@@ -9,25 +9,6 @@ import { cn } from '#/utils/cn.js';
 
 import { fileDropzoneStyles } from './file-dropzone.styles.js';
 
-/*
- * A zone to drop files on or click to choose them, on ui-sdk's file input. No upload: it
- * hands the chosen files to `onFiles`, the caller checks and sends them. The whole zone is
- * the button that opens the picker, so a click anywhere opens it and keyboard focus shows
- * on the zone; files dropped on it, or pasted while it has focus, arrive the same way, and
- * a file dropped beside it doesn't open in the browser.
- *
- *   <FileDropzone accept="application/pdf" multiple onFiles={add}>
- *     <FileDropzoneIcon><UploadIcon /></FileDropzoneIcon>
- *     <FileDropzoneTitle>
- *       Drop files here or <FileDropzoneAction>choose</FileDropzoneAction>
- *     </FileDropzoneTitle>
- *     <FileDropzoneHint>PDF · up to 10 MB</FileDropzoneHint>
- *   </FileDropzone>
- *
- * The parts inside are spans: they are the button's text, and its name unless
- * `aria-labelledby` names it.
- */
-
 const styles = fileDropzoneStyles();
 
 /**
@@ -54,6 +35,26 @@ export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' 
   children: ReactNode;
 }
 
+/**
+ * A zone to drop files on or click to choose them, on ui-sdk's file input. No upload: it
+ * hands the chosen files to `onFiles`, the caller checks and sends them. The whole zone is
+ * the button that opens the picker, so a click anywhere opens it and keyboard focus shows
+ * on the zone; files dropped on it, or pasted while it has focus, arrive the same way, and
+ * a file dropped beside it doesn't open in the browser.
+ *
+ * ```tsx
+ * <FileDropzone accept="application/pdf" multiple onFiles={add}>
+ *   <FileDropzoneIcon><UploadIcon /></FileDropzoneIcon>
+ *   <FileDropzoneTitle>
+ *     Drop files here or <FileDropzoneAction>choose</FileDropzoneAction>
+ *   </FileDropzoneTitle>
+ *   <FileDropzoneHint>PDF · up to 10 MB</FileDropzoneHint>
+ * </FileDropzone>
+ * ```
+ *
+ * The parts inside are spans: they are the button's text, and its name unless
+ * `aria-labelledby` names it.
+ */
 export function FileDropzone({
   onFiles,
   accept,

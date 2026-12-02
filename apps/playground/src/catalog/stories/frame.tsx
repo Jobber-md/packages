@@ -16,7 +16,6 @@ export const frameStory = defineStory({
   module: '@jobber-space/components/frame',
   imports: 'Frame, FramePanel',
   controls,
-  matrix: ['panels'],
   render: ({ panels, title }) =>
     panels === 'one' ? (
       <Frame className="w-80">

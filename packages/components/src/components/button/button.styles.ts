@@ -34,7 +34,10 @@ export const baseButtonStyles = tv({
     'tap-target relative',
     // Colours follow the pointer at once; the press is a slight shrink the user feels, not watches.
     'transition-[background-color,border-color,color,scale] duration-fast ease-out active:scale-press',
-    'disabled:pointer-events-none disabled:opacity-disabled data-disabled:pointer-events-none data-disabled:opacity-disabled',
+    'disabled:pointer-events-none disabled:opacity-disabled data-disabled:opacity-disabled',
+    // Disabled and still focusable (`focusableWhenDisabled`, aria-disabled, as under a tooltip
+    // that says why): it keeps the pointer, so its tooltip opens on hover; ui-sdk ignores the press.
+    'aria-disabled:cursor-not-allowed data-disabled:not-aria-disabled:pointer-events-none',
     // While an onClick's promise runs (ui-sdk's pending): looks the same, the cursor says it's busy.
     'data-pending:cursor-progress',
     // Icons inside get the medium icon size unless they set their own.

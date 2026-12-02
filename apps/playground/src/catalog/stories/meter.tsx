@@ -25,7 +25,6 @@ export const meterStory = defineStory({
   module: '@jobber-space/components/meter',
   imports: 'Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue',
   controls,
-  matrix: ['value'],
   render: ({ value, label, showValue }) => (
     <Meter value={Number(value)} locale={playgroundLocale} className="w-72">
       <MeterLabel>{label}</MeterLabel>

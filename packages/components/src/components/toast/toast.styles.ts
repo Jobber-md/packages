@@ -1,19 +1,6 @@
 import { inPlacePopup } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
- * Stacked toasts at the top centre, under the header (full width on phones), on ui-sdk's stack
- * variables: the region sets --toast-front-height (the newest toast's height),
- * --toast-stack-height and --toast-count; each toast gets --toast-index (0 for the newest),
- * --toast-offset (the heights of the toasts in front of it), --toast-height (its own) and,
- * while swiped, --toast-swipe-x/-y. The newest is on top. Collapsed, the toasts behind it take
- * its height, peek out below it and shrink; expanded (hover or focus in the region), each sits
- * below the ones in front of it. Motion uses transitions, not keyframes, so toasts added in
- * quick succession retarget instead of restarting; enter and swipe-out share
- * --transition-duration-slow (a sheet's) with the --ease-out curve, height changes take
- * --transition-duration-normal.
- */
-
 const stack = [
   '[--peek:--spacing(2.5)]',
   '[--scale:calc(max(0,1-(var(--toast-index)*0.08)))] [--shrink:calc(1-var(--scale))]',
@@ -48,6 +35,18 @@ const motion = [
   'motion-reduce:data-ending-style:transform-none',
 ];
 
+/**
+ * Stacked toasts at the top centre, under the header (full width on phones), on ui-sdk's stack
+ * variables: the region sets --toast-front-height (the newest toast's height),
+ * --toast-stack-height and --toast-count; each toast gets --toast-index (0 for the newest),
+ * --toast-offset (the heights of the toasts in front of it), --toast-height (its own) and,
+ * while swiped, --toast-swipe-x/-y. The newest is on top. Collapsed, the toasts behind it take
+ * its height, peek out below it and shrink; expanded (hover or focus in the region), each sits
+ * below the ones in front of it. Motion uses transitions, not keyframes, so toasts added in
+ * quick succession retarget instead of restarting; enter and swipe-out share
+ * --transition-duration-slow (a sheet's) with the --ease-out curve, height changes take
+ * --transition-duration-normal.
+ */
 export const toastStyles = tv({
   slots: {
     region: [
@@ -84,7 +83,10 @@ export const toastStyles = tv({
     ],
     root: [
       'group/toast absolute top-0 right-0 w-full origin-top select-none',
-      'rounded-lg border border-neutral bg-surface-overlay text-neutral',
+      // What a project may set: --toast-radius (--radius-lg otherwise); its padding is the
+      // content's, --toast-padding.
+      'rounded-(--ui-toast-r) [--ui-toast-r:var(--toast-radius,theme(--radius-lg))]',
+      'border border-neutral bg-surface-overlay text-neutral',
       'shadow-overlay',
       'focus-ring',
       ...stack,
@@ -92,7 +94,10 @@ export const toastStyles = tv({
     ],
     // The toasts behind the newest show only their edge while the stack is collapsed.
     content: [
-      'flex items-start gap-3 overflow-hidden py-3.5 ps-3.5 pe-2.5 transition-opacity duration-normal ease-out',
+      'flex items-start gap-3 overflow-hidden transition-opacity duration-normal ease-out',
+      // --toast-padding where a project sets one, 14px by --density otherwise; 4px less at
+      // the end, where the × brings its own room.
+      'py-(--ui-toast-p) ps-(--ui-toast-p) pe-[calc(var(--ui-toast-p)-var(--spacing))] [--ui-toast-p:var(--toast-padding,calc(--spacing(3.5)*var(--density)))]',
       'group-not-data-front/toast:group-not-data-expanded/toast:opacity-0',
     ],
     // Status icon, aligned with the title's first line.

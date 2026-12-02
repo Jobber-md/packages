@@ -10,40 +10,42 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { paginationStyles } from './pagination.styles.js';
 
-/*
+const styles = paginationStyles();
+
+export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
+
+/**
+ * Give it an `aria-label` naming what is paged.
+ *
  * Page links on ui-sdk. The root holds the page and how many there are (`page` and
  * `pageCount`, or `total` and `pageSize`); with `getHref` every part is a link, and a
  * router's link goes in `render`. The list's children get the pages to show, `items`:
  * numbers, and `'ellipsis-start'` / `'ellipsis-end'` for the gaps, always as many
  * entries, so nothing moves under the pointer.
  *
- *   <Pagination aria-label="Pages" page={page} pageCount={12} getHref={(to) => `?page=${to}`}>
- *     <PaginationList>
- *       {({ items }) => (
- *         <>
- *           <PaginationItem><PaginationPrevious>Back</PaginationPrevious></PaginationItem>
- *           {items.map((item) => (
- *             <PaginationItem key={item}>
- *               {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
- *             </PaginationItem>
- *           ))}
- *           <PaginationItem><PaginationNext>Next</PaginationNext></PaginationItem>
- *         </>
- *       )}
- *     </PaginationList>
- *   </Pagination>
+ * ```tsx
+ * <Pagination aria-label="Pages" page={page} pageCount={12} getHref={(to) => `?page=${to}`}>
+ *   <PaginationList>
+ *     {({ items }) => (
+ *       <>
+ *         <PaginationItem><PaginationPrevious>Back</PaginationPrevious></PaginationItem>
+ *         {items.map((item) => (
+ *           <PaginationItem key={item}>
+ *             {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
+ *           </PaginationItem>
+ *         ))}
+ *         <PaginationItem><PaginationNext>Next</PaginationNext></PaginationItem>
+ *       </>
+ *     )}
+ *   </PaginationList>
+ * </Pagination>
+ * ```
  *
  * The current page's link carries `aria-current="page"` and `data-current`; a step at
  * its end `aria-disabled` and `data-disabled`, and as a link it loses its address and
  * leaves the tab order. Functions don't cross from a server component: a server list
  * renders a client component of its own around it.
  */
-
-const styles = paginationStyles();
-
-export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
-
-/** Give it an `aria-label` naming what is paged. */
 export function Pagination({ className, ...props }: Loose<ComponentProps<typeof Sdk.Pagination>>) {
   return <Sdk.Pagination {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

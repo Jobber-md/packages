@@ -13,27 +13,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { dialogStyles } from './dialog.styles.js';
 
-/*
- * On ui-sdk: the backdrop and the dialog sit in the browser's top layer, in place, without
- * a portal or a viewport; the rest of the page is inert while it's open. A dialog opened
- * inside another (the discard-changes prompt, an alert dialog) joins its stack: Escape and
- * an outside press close the topmost one only. Each part sets its own `data-slot`
- * (`dialog-trigger`, `dialog-content`, …).
- *
- *   <Dialog open={open} onOpenChange={setOpen}>
- *     <DialogTrigger render={<Button />}>…</DialogTrigger>
- *     <DialogContent>
- *       <DialogHeader>
- *         <DialogTitle>…</DialogTitle>
- *       </DialogHeader>
- *       …
- *     </DialogContent>
- *   </Dialog>
- *
- * Opened from elsewhere (a menu item): `const [dialog] = useState(() => createDialogController())`,
- * `<Dialog controller={dialog}>` and `dialog.open()`, or `<DialogTrigger controller={dialog}>`.
- */
-
 const styles = dialogStyles();
 
 export {
@@ -51,6 +30,27 @@ type SdkDialogProps = ComponentProps<typeof Sdk.Dialog>;
  * `exactOptionalPropertyTypes` (an upstream type issue), and a dialog that may be opened from
  * elsewhere passes on a `controller` it may not have: this one takes it and sets it only
  * when there is one.
+ *
+ * On ui-sdk: the backdrop and the dialog sit in the browser's top layer, in place, without
+ * a portal or a viewport; the rest of the page is inert while it's open. A dialog opened
+ * inside another (the discard-changes prompt, an alert dialog) joins its stack: Escape and
+ * an outside press close the topmost one only. Each part sets its own `data-slot`
+ * (`dialog-trigger`, `dialog-content`, …).
+ *
+ * ```tsx
+ * <Dialog open={open} onOpenChange={setOpen}>
+ *   <DialogTrigger render={<Button />}>…</DialogTrigger>
+ *   <DialogContent>
+ *     <DialogHeader>
+ *       <DialogTitle>…</DialogTitle>
+ *     </DialogHeader>
+ *     …
+ *   </DialogContent>
+ * </Dialog>
+ * ```
+ *
+ * Opened from elsewhere (a menu item): `const [dialog] = useState(() => createDialogController())`,
+ * `<Dialog controller={dialog}>` and `dialog.open()`, or `<DialogTrigger controller={dialog}>`.
  */
 export function Dialog({
   controller,

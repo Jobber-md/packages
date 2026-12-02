@@ -26,7 +26,6 @@ export const radioGroupStory = defineStory({
   module: '@jobber-space/components/radio-group',
   imports: 'RadioGroup',
   controls,
-  matrix: ['layout'],
   render: ({ layout, disabled, readOnly }) => (
     <FieldSet>
       <FieldLegend>Score to keep</FieldLegend>

@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * Labelled values (a person's department, a test's terms, an audit entry's fields), as
  * Chakra UI's Data List. The root carries `orientation` and `size` as `data-*`, and the
  * parts read them through `group-data-*`, so the variant is given once, on the root, and

@@ -25,8 +25,7 @@ export const numberFieldStory = defineStory({
   imports:
     'NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput',
   controls,
-  compact: true,
-  matrix: ['disabled', 'invalid'],
+  compact: 'disabled',
   render: ({ step, disabled, invalid }) => (
     <Field invalid={invalid} disabled={disabled} className="w-40">
       <FieldLabel>Pass threshold</FieldLabel>

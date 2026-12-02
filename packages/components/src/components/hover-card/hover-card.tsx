@@ -7,23 +7,24 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { hoverCardStyles } from './hover-card.styles.js';
 
-/*
- * On ui-sdk (Base UI's preview card): a preview of what a link points to, opened when the
- * pointer rests on the link or focus stays on it. The trigger is the link itself, an `<a>`
- * with an `href`; everything in the card must also be on the page it goes to. The content
- * is the card, in place next to its link and shown in the browser's top layer, without a
- * portal or a positioner.
- *
- *   <HoverCard>
- *     <HoverCardTrigger href="/people/42">Maria Popescu</HoverCardTrigger>
- *     <HoverCardContent>…</HoverCardContent>
- *   </HoverCard>
- */
-
 const styles = hoverCardStyles();
 
 export {
   createHoverCardController,
+  /**
+   * On ui-sdk (Base UI's preview card): a preview of what a link points to, opened when the
+   * pointer rests on the link or focus stays on it. The trigger is the link itself, an `<a>`
+   * with an `href`; everything in the card must also be on the page it goes to. The content
+   * is the card, in place next to its link and shown in the browser's top layer, without a
+   * portal or a positioner.
+   *
+   * ```tsx
+   * <HoverCard>
+   *   <HoverCardTrigger href="/people/42">Maria Popescu</HoverCardTrigger>
+   *   <HoverCardContent>…</HoverCardContent>
+   * </HoverCard>
+   * ```
+   */
   HoverCard,
   HoverCardArrow,
   type HoverCardController,

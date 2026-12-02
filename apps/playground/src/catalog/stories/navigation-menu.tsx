@@ -33,7 +33,6 @@ export const navigationMenuStory = defineStory({
   imports:
     'NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport',
   controls,
-  matrix: ['variant'],
   render: ({ variant, current }) => {
     const bar = variant === 'bar';
 

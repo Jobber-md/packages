@@ -19,7 +19,6 @@ export const formStory = defineStory({
   module: '@jobber-space/components/form',
   imports: 'Form',
   controls,
-  matrix: ['errors'],
   render: ({ errors, submit }) => (
     <Form className="w-80" onSubmit={() => undefined}>
       <Field invalid={errors}>

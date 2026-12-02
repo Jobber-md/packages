@@ -1,7 +1,7 @@
 import { controlText, listItem } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The command menu: a modal near the top with a field, what it finds in
  * groups, and the keys at the bottom (the button that opens it: `command-trigger`). ui-sdk's Command
  * inside our Dialog (ui-sdk); each ui-sdk part sets its own `data-slot` (`command`,
@@ -26,7 +26,8 @@ export const commandStyles = tv({
       controlText,
     ],
     // What scrolls: the status, the empty text and the list.
-    body: 'max-h-100 overflow-y-auto p-2',
+    // The list's room, as a menu's: --popup-padding where a project sets one.
+    body: 'max-h-100 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))]',
     // Seen while loading ("Searching…"); the rest (how many were found) is for screen readers.
     status: 'px-2 py-1.5 text-sm text-neutral-muted not-data-loading:sr-only empty:hidden',
     empty: 'px-2 py-6 text-center text-md text-neutral-muted empty:hidden',

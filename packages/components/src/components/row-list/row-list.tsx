@@ -8,22 +8,31 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { rowListStyles } from './row-list.styles.js';
 
-/*
+const styles = rowListStyles();
+
+/** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
+type RowPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
+
+export type RowListProps = RowPartProps<'ul'> & VariantProps<typeof rowListStyles>;
+
+/**
  * A list of rows, part by part: a list of tests, materials, people, results in a card or a page. No hooks, so server
  * components render it.
  *
- *   <RowList>
- *     <Row>
- *       <RowMedia>
- *         <IconTile size="sm" variant="soft" tone="primary"><BookIcon /></IconTile>
- *       </RowMedia>
- *       <RowBody>
- *         <RowTitle>Tariffs</RowTitle>
- *         <RowMeta>Article · read</RowMeta>
- *       </RowBody>
- *       <RowEnd><Badge>Required</Badge></RowEnd>
- *     </Row>
- *   </RowList>
+ * ```tsx
+ * <RowList>
+ *   <Row>
+ *     <RowMedia>
+ *       <IconTile size="sm" variant="soft" tone="primary"><BookIcon /></IconTile>
+ *     </RowMedia>
+ *     <RowBody>
+ *       <RowTitle>Tariffs</RowTitle>
+ *       <RowMeta>Article · read</RowMeta>
+ *     </RowBody>
+ *     <RowEnd><Badge>Required</Badge></RowEnd>
+ *   </Row>
+ * </RowList>
+ * ```
  *
  * The list is a `<ul>` and each row an `<li>`; `render` gives either another element
  * (`<RowList render={<ol />}>`, `<Row render={<div />}>` in a list that isn't one). A row that
@@ -35,14 +44,6 @@ import { rowListStyles } from './row-list.styles.js';
  * `appearance="divided"` draws rules between the rows and pads them to the edge: the list in a
  * `<Card size="flush">` or a `TableFrame`. The default, `plain`, sits on a card's padding.
  */
-
-const styles = rowListStyles();
-
-/** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
-type RowPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
-
-export type RowListProps = RowPartProps<'ul'> & VariantProps<typeof rowListStyles>;
-
 export function RowList({ appearance = 'plain', className, render, ...props }: RowListProps) {
   return renderElement(
     'ul',

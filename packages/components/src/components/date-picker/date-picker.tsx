@@ -27,37 +27,6 @@ import type {
   PickerTriggerProps,
 } from './picker.js';
 
-/*
- * A day, typed or chosen in a calendar, on ui-sdk's DatePicker (its text field, popup, keys
- * and focus). The field takes the date in the format of the app's language, and the button
- * at its end opens the calendar on the typed month:
- *
- *   <Field invalid={…}>
- *     <FieldLabel>{t('start')}</FieldLabel>
- *     <DatePicker value={day} onValueChange={setDay} locale={locale} onErrorChange={…}>
- *       <DatePickerGroup>
- *         <DatePickerInput />
- *         <DatePickerTrigger />
- *       </DatePickerGroup>
- *       <DatePickerContent>
- *         <DatePickerCalendar labels={calendarLabels} />
- *         <DatePickerFooter>
- *           <DatePickerClear>{t('clear')}</DatePickerClear>
- *         </DatePickerFooter>
- *       </DatePickerContent>
- *     </DatePicker>
- *     <FieldError>…</FieldError>
- *   </Field>
- *
- * The value is an ISO date, `'2026-11-01'`, or `null`. A typed date is taken on Enter or
- * blur; one half-typed, that doesn't exist or is past `min`/`max` stays in the field,
- * refused, and `onErrorChange` gets the reason (a form's field shows it and holds the
- * submit; outside a form, `DatePickerError` shows it). Choosing a day closes the popup and
- * returns the focus to the calendar button; the footer is for optional values, which the
- * clear button empties. The calendar's options (`min`, `max`, `unavailable`, `months`,
- * `today`) go on the root: ui-sdk's date picker is the calendar.
- */
-
 export interface DatePickerProps extends PickerOptions {
   /** The chosen day, `'2026-11-01'`; `null` for none. Leave unset for an uncontrolled picker. */
   value?: string | null;
@@ -70,6 +39,38 @@ export interface DatePickerProps extends PickerOptions {
   children?: ReactNode;
 }
 
+/**
+ * A day, typed or chosen in a calendar, on ui-sdk's DatePicker (its text field, popup, keys
+ * and focus). The field takes the date in the format of the app's language, and the button
+ * at its end opens the calendar on the typed month:
+ *
+ * ```tsx
+ * <Field invalid={…}>
+ *   <FieldLabel>{t('start')}</FieldLabel>
+ *   <DatePicker value={day} onValueChange={setDay} locale={locale} onErrorChange={…}>
+ *     <DatePickerGroup>
+ *       <DatePickerInput />
+ *       <DatePickerTrigger />
+ *     </DatePickerGroup>
+ *     <DatePickerContent>
+ *       <DatePickerCalendar labels={calendarLabels} />
+ *       <DatePickerFooter>
+ *         <DatePickerClear>{t('clear')}</DatePickerClear>
+ *       </DatePickerFooter>
+ *     </DatePickerContent>
+ *   </DatePicker>
+ *   <FieldError>…</FieldError>
+ * </Field>
+ * ```
+ *
+ * The value is an ISO date, `'2026-11-01'`, or `null`. A typed date is taken on Enter or
+ * blur; one half-typed, that doesn't exist or is past `min`/`max` stays in the field,
+ * refused, and `onErrorChange` gets the reason (a form's field shows it and holds the
+ * submit; outside a form, `DatePickerError` shows it). Choosing a day closes the popup and
+ * returns the focus to the calendar button; the footer is for optional values, which the
+ * clear button empties. The calendar's options (`min`, `max`, `unavailable`, `months`,
+ * `today`) go on the root: ui-sdk's date picker is the calendar.
+ */
 export function DatePicker({ value, defaultValue, onValueChange, ...props }: DatePickerProps) {
   return (
     <PickerRoot

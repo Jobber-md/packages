@@ -6,29 +6,30 @@ import { chartBarStyles } from './chart-bar.styles.js';
 
 const styles = chartBarStyles();
 
-/*
+/**
  * Horizontal bars on 0–100 %, in HTML: a list whose rows carry their numbers as
  * text, with the bar as their picture. Server-renderable, no JavaScript and no
  * measuring: a bar's length is a percentage of its track. Inside `Chart`, the
  * figure's caption names the list.
  *
- *   <Chart>
- *     <ChartHeader><ChartTitle>…</ChartTitle></ChartHeader>
- *     <ChartBars>
- *       <ChartBar>
- *         <ChartBarHeader>
- *           <ChartBarLabel>Q3 · How do you greet a caller?</ChartBarLabel>
- *           <ChartBarNote>12 of 15</ChartBarNote>
- *           <ChartBarValue>80 %</ChartBarValue>
- *         </ChartBarHeader>
- *         <ChartBarTrack>
- *           <ChartBarFill value={80} className="bg-danger" />
- *         </ChartBarTrack>
- *       </ChartBar>
- *     </ChartBars>
- *   </Chart>
+ * ```tsx
+ * <Chart>
+ *   <ChartHeader><ChartTitle>…</ChartTitle></ChartHeader>
+ *   <ChartBars>
+ *     <ChartBar>
+ *       <ChartBarHeader>
+ *         <ChartBarLabel>Q3 · How do you greet a caller?</ChartBarLabel>
+ *         <ChartBarNote>12 of 15</ChartBarNote>
+ *         <ChartBarValue>80 %</ChartBarValue>
+ *       </ChartBarHeader>
+ *       <ChartBarTrack>
+ *         <ChartBarFill value={80} className="bg-danger" />
+ *       </ChartBarTrack>
+ *     </ChartBar>
+ *   </ChartBars>
+ * </Chart>
+ * ```
  */
-
 export function ChartBars({ className, ...props }: ComponentProps<'ul'>) {
   return <ul data-slot="chart-bars" className={cn(styles.root(), className)} {...props} />;
 }

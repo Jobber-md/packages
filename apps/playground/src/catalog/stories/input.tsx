@@ -19,7 +19,6 @@ export const inputStory = defineStory({
   module: '@jobber-space/components/input',
   imports: 'Input',
   controls,
-  matrix: ['disabled', 'invalid'],
   render: ({ type, placeholder, disabled, invalid }) => (
     <Field invalid={invalid} className="w-64">
       <Input type={type} aria-label="Email" placeholder={placeholder} disabled={disabled} />

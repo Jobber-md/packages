@@ -24,7 +24,6 @@ export const passwordInputStory = defineStory({
   module: '@jobber-space/components/password-input',
   imports: 'PasswordInput, PasswordInputCapsLock, PasswordInputControl, PasswordInputToggle',
   controls,
-  matrix: ['disabled', 'invalid'],
   render: ({ autoComplete, capsLock, disabled, invalid }) => {
     const setting = autoComplete === 'new-password';
 

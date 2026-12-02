@@ -15,7 +15,6 @@ export const separatorStory = defineStory({
   module: '@jobber-space/components/separator',
   imports: 'Separator',
   controls,
-  matrix: ['orientation'],
   render: ({ orientation }) => (
     <div
       className={cn(

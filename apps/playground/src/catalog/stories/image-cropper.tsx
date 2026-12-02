@@ -19,7 +19,6 @@ export const imageCropperStory = defineStory({
   imports:
     'ImageCropper, ImageCropperFlip, ImageCropperGrid, ImageCropperHandle, ImageCropperImage, ImageCropperRotate, ImageCropperSelection, ImageCropperViewport, ImageCropperZoom',
   controls,
-  matrix: ['mode'],
   render: ({ mode, shape, zoom, actions }) => (
     <ImageCropperDemo mode={mode} shape={shape} zoom={zoom} actions={actions} />
   ),

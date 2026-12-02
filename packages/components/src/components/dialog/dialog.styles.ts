@@ -41,7 +41,7 @@ const withBody = [
   'has-[>[data-dialog-body],>*>[data-dialog-body]]:overflow-hidden',
 ];
 
-/*
+/**
  * The prototype's `.dialog`: the raised surface, the sheet's radius, the popover's
  * shadow, a line around it for the dark mode, 24px inside.
  */

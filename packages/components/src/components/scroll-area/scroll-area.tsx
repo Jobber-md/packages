@@ -7,12 +7,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { scrollAreaStyles } from './scroll-area.styles.js';
 
-/*
- * On ui-sdk. The viewport is the native scroller; the scrollbars sit over its edges and
- * show while the pointer is over the area or it scrolls (`type="hover"`, the default),
- * staying 600ms after (`scrollHideDelay`).
- */
-
 const styles = scrollAreaStyles();
 
 export {
@@ -22,6 +16,11 @@ export {
   ScrollAreaCorner,
 } from '@ui-sdk/react/scroll-area';
 
+/**
+ * On ui-sdk. The viewport is the native scroller; the scrollbars sit over its edges and
+ * show while the pointer is over the area or it scrolls (`type="hover"`, the default),
+ * staying 600ms after (`scrollHideDelay`).
+ */
 export function ScrollArea({ className, ...props }: ComponentProps<typeof Sdk.ScrollArea>) {
   return <Sdk.ScrollArea className={mergeClass(styles.root(), className)} {...props} />;
 }

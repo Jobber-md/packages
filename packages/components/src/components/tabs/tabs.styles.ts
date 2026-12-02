@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * Two looks. `segmented` (the default): the prototype's view switch (`.asg-views`), a
  * quiet track with the chosen segment raised on it. `line`: the page's own tabs
  * (`page-tabs.tsx`), labels on a line with a 2px underline in the current-state colour

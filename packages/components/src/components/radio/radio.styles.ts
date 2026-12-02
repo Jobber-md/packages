@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * As the checkbox: a 16px circle in the control border; chosen, it fills with
  * the primary colour and a dot of the label colour on it. A `tile` holds its
  * own content instead.

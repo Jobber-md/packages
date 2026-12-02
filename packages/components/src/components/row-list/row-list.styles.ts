@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A list of rows: what is in it (a test, a material, a person) at the start, its title and a
  * line of facts beside it, a badge or an action at the end. The root's `appearance` reaches the
  * rows as `data-appearance` (server parts, AGENTS.md).

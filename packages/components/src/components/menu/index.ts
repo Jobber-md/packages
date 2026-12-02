@@ -15,6 +15,7 @@ export {
   MenuRadioItem,
   MenuRadioItemIndicator,
   MenuSeparator,
+  MenuSheetTitle,
   MenuSubmenu,
   MenuSubmenuContent,
   MenuSubmenuTrigger,

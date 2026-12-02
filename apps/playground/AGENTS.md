@@ -19,8 +19,8 @@ component with its props as controls, and a page for the theme. It has no build,
 
 - A component's page is `/components/<slug>`: one dynamic route (`src/app/components/[slug]`) for every story in
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
-  controls, how it renders with their values, the JSX for them (`attributes()` writes the props that differ from the
-  first values) and the `matrix`: one or two controls whose every value the page lays out side by side.
+  controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
+  first values). A page shows one state at a time, the one its controls set; there is no grid of every variant.
 - **Variants come off the recipe:** `variantsOf(buttonStyles, ['variant', 'tone', 'size'])` reads `variants` and
   `defaultVariants` of the kit's `tv()` (`@jobber-space/components/<component>/styles`, which only the playground may import), so a variant added to the kit shows up here by itself. The keys are typed against the recipe; list only those
   the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in `code`). `boolean()`,
@@ -35,8 +35,9 @@ component with its props as controls, and a page for the theme. It has no build,
   a story renders its demo with the controls' values. Kit components and plain `onClick` closures are fine in a story.
 - Every kit component has a page except the plumbing (`dev-agent`, `preferences`, `primitive`, `theme`,
   `shortcuts`, `async-options`) and `chart`, whose parts are on `chart-line`'s and `chart-bar`'s pages.
-- The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story shows every value of
-  its matrix's first control), under a search (`/` focuses it). The list beside every page is `src/shell/`.
+- The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
+  every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
+  (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
 - **A new `@jobber-space/components` component gets a story** in the same change.
 
 ## Foundations

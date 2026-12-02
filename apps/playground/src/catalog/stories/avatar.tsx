@@ -26,8 +26,7 @@ export const avatarStory = defineStory({
   module: '@jobber-space/components/avatar',
   imports: 'Avatar, AvatarFallback, AvatarImage',
   controls,
-  compact: true,
-  matrix: ['size'],
+  compact: 'size',
   render: ({ size, name }) => (
     <Avatar size={size}>
       <AvatarFallback>{initials(name)}</AvatarFallback>

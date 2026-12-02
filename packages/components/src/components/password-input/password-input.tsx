@@ -10,25 +10,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { passwordInputStyles } from './password-input.styles.js';
 
-/*
- * A password, on ui-sdk: a native password input and a toggle that shows it (`aria-pressed`
- * says whether it's shown), wired to the Field it's in. The value, `name`, `autoComplete`
- * (`current-password` by default, `new-password` to set one), `required` and `disabled` go
- * on the root, the input's other attributes on PasswordInputControl. It hides the password
- * again when its form is submitted or reset and when the page is left, and keeps the caret
- * in place when the toggle is pressed. Their `data-slot` is ui-sdk's: `password-input`,
- * `password-input-control`, `password-input-toggle`.
- *
- *   <Field>
- *     <FieldLabel>Password</FieldLabel>
- *     <PasswordInput value={…} onValueChange={…}>
- *       <PasswordInputControl />
- *       <PasswordInputToggle />
- *     </PasswordInput>
- *     <PasswordInputCapsLock />
- *   </Field>
- */
-
 const styles = passwordInputStyles();
 
 export {
@@ -38,6 +19,26 @@ export {
 
 type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
 
+/**
+ * A password, on ui-sdk: a native password input and a toggle that shows it (`aria-pressed`
+ * says whether it's shown), wired to the Field it's in. The value, `name`, `autoComplete`
+ * (`current-password` by default, `new-password` to set one), `required` and `disabled` go
+ * on the root, the input's other attributes on PasswordInputControl. It hides the password
+ * again when its form is submitted or reset and when the page is left, and keeps the caret
+ * in place when the toggle is pressed. Their `data-slot` is ui-sdk's: `password-input`,
+ * `password-input-control`, `password-input-toggle`.
+ *
+ * ```tsx
+ * <Field>
+ *   <FieldLabel>Password</FieldLabel>
+ *   <PasswordInput value={…} onValueChange={…}>
+ *     <PasswordInputControl />
+ *     <PasswordInputToggle />
+ *   </PasswordInput>
+ *   <PasswordInputCapsLock />
+ * </Field>
+ * ```
+ */
 export function PasswordInput({ className, ...props }: Loose<SdkPasswordInputProps>) {
   return <Sdk.PasswordInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

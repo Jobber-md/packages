@@ -16,23 +16,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { toastStyles } from './toast.styles.js';
 
-/*
- * On ui-sdk: `toast` below is the app's queue. Call it from anywhere in client code (an event
- * handler, a hook, plain code); it returns the toast's id. `<Toaster />`, placed once in each
- * root layout, shows the queue in the browser's top layer, above modal dialogs, with no
- * provider, portal or viewport, so nothing re-renders the page when a toast comes or goes.
- * F6 moves focus to the newest toast and back, Escape closes it; errors are announced
- * assertively and the rest politely, so no call sets `priority`, and an error stays until
- * it's closed, so no call sets `duration` for one.
- *
- *   toast.success(t('saved'));
- *   toast.error(t(`errors.${codeKey(result.code)}`), { description: file.name });
- *   const id = toast.loading(t('importing'));  then  toast.update(id, { type: 'success', title });
- *
- * A region of our own: `ToastRegion` with the parts, as `Toaster` builds it. Each part sets
- * its own `data-slot` (`toast-region`, `toast`, `toast-title`, …).
- */
-
 const styles = toastStyles();
 
 export type { ToastData, ToastOptions, ToastType } from '@ui-sdk/react/toast';
@@ -113,6 +96,23 @@ function newToast(
  * updated; timers pause while the pointer or focus is in the region and while the page is
  * hidden. The same error twice is one toast. Client code only: a server component gets a
  * reference it can't call.
+ *
+ * On ui-sdk: `toast` below is the app's queue. Call it from anywhere in client code (an event
+ * handler, a hook, plain code); it returns the toast's id. `<Toaster />`, placed once in each
+ * root layout, shows the queue in the browser's top layer, above modal dialogs, with no
+ * provider, portal or viewport, so nothing re-renders the page when a toast comes or goes.
+ * F6 moves focus to the newest toast and back, Escape closes it; errors are announced
+ * assertively and the rest politely, so no call sets `priority`, and an error stays until
+ * it's closed, so no call sets `duration` for one.
+ *
+ * ```tsx
+ * toast.success(t('saved'));
+ * toast.error(t(`errors.${codeKey(result.code)}`), { description: file.name });
+ * const id = toast.loading(t('importing'));  then  toast.update(id, { type: 'success', title });
+ * ```
+ *
+ * A region of our own: `ToastRegion` with the parts, as `Toaster` builds it. Each part sets
+ * its own `data-slot` (`toast-region`, `toast`, `toast-title`, …).
  */
 export const toast: AppToaster = Object.assign(
   (message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) =>

@@ -5,16 +5,6 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { progressRingStyles } from './progress-ring.styles.js';
 
-/*
- * A value of `max` as an arc round its content: a score, a level of a skill. Drawn in SVG on
- * the server, no script, all of it inline (it may sit in a button). `segments` cuts the ring into that many equal pieces with a gap
- * between them (a skill's levels); `mark` notches a value on it (the pass mark); `preview`
- * draws what the next step would fill in a light tone while a `group/ring` around it is
- * hovered or holds the keyboard's focus. Its content (an icon, the
- * number) sits in the middle. With `aria-label` the ring is an image of that name for screen
- * readers; without one it is hidden from them, for when the text beside it says the same.
- */
-
 const styles = progressRingStyles();
 
 /** The viewBox is 64 wide; the ring runs at its middle. */
@@ -46,6 +36,15 @@ function arc(from: number, to: number, length: number, gap: number) {
   return { strokeDasharray: `${span} ${length}`, strokeDashoffset: -start };
 }
 
+/**
+ * A value of `max` as an arc round its content: a score, a level of a skill. Drawn in SVG on
+ * the server, no script, all of it inline (it may sit in a button). `segments` cuts the ring into that many equal pieces with a gap
+ * between them (a skill's levels); `mark` notches a value on it (the pass mark); `preview`
+ * draws what the next step would fill in a light tone while a `group/ring` around it is
+ * hovered or holds the keyboard's focus. Its content (an icon, the
+ * number) sits in the middle. With `aria-label` the ring is an image of that name for screen
+ * readers; without one it is hidden from them, for when the text beside it says the same.
+ */
 export function ProgressRing({
   value,
   max = 100,

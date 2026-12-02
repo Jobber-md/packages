@@ -26,8 +26,7 @@ export const toggleGroupStory = defineStory({
   module: '@jobber-space/components/toggle-group',
   imports: 'ToggleGroup',
   controls,
-  compact: true,
-  matrix: ['orientation', 'icons'],
+  compact: 'orientation',
   render: ({ orientation, icons, disabled }) => (
     <ToggleGroup
       aria-label="View"

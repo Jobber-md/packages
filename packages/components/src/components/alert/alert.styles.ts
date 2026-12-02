@@ -5,7 +5,12 @@ export const alertStyles = tv({
     // A container: whether the actions fit beside the text depends on the alert's width, not
     // the screen's (one in a narrow card on a wide screen drops them under it too).
     root: [
-      '@container/alert flex flex-wrap items-start gap-2 rounded-md px-3 py-2 text-md',
+      '@container/alert flex flex-wrap items-start gap-2 text-md',
+      // What a project may set: --alert-padding (both sides; 8px by 12px by --density
+      // otherwise) and --alert-radius (--radius-md otherwise).
+      'px-(--ui-alert-px) [--ui-alert-px:var(--alert-padding,calc(--spacing(3)*var(--density)))]',
+      'py-(--ui-alert-py) [--ui-alert-py:var(--alert-padding,calc(--spacing(2)*var(--density)))]',
+      'rounded-(--ui-alert-r) [--ui-alert-r:var(--alert-radius,theme(--radius-md))]',
       '[&>svg]:mt-0.5 [&>svg]:size-icon-md [&>svg]:shrink-0',
     ],
     // Wide enough for a line of text: past that, actions beside it drop under it.

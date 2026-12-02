@@ -27,7 +27,6 @@ export const fieldStory = defineStory({
   module: '@jobber-space/components/field',
   imports: 'Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel',
   controls,
-  matrix: ['orientation'],
   render: ({ orientation, description, invalid, disabled }) => (
     <FieldGroup className="w-full max-w-2xl">
       <Field orientation={orientation} invalid={invalid} disabled={disabled}>

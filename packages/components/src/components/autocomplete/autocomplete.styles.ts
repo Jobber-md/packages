@@ -14,7 +14,7 @@ import {
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The input is the frame: ui-sdk places the suggestions against it and has no group part, so
  * the clear and trigger buttons lie over its end (`overlayGroup`).
  */
@@ -32,7 +32,7 @@ export const autocompleteStyles = tv({
       inPlacePopup,
       anchoredOutOfFlow,
       anchoredMotion,
-      'max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-1 [--ui-popup-p:--spacing(1)]',
+      'max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
     ],
     status: 'px-2 py-1.5 text-sm text-neutral-muted',
     empty: 'px-2 py-6 text-center text-md text-neutral-muted empty:hidden',

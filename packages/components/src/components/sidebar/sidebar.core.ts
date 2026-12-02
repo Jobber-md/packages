@@ -19,7 +19,7 @@ import type { ChangeDetails, PrimitiveContext } from '@ui-sdk/core';
  * state (sidebarPreference) and its menu's tree (sidebarNav). sidebar.tsx renders them.
  */
 
-/*
+/**
  * The sidebar open or closed: `data-sidebar` on <html>, which the `sidebar-collapsed:`
  * variant (theme.css) reads, kept in localStorage and shared between tabs.
  *
@@ -46,7 +46,7 @@ export const sidebarPreference = createPreference({
 
 export type SidebarPreferenceValue = 'auto' | 'open' | 'closed';
 
-/*
+/**
  * Whether the sidebar's header had tabs the last time it showed (web's zones, for whoever
  * manages something): `data-zones="shown"` on <html>, set before the first paint by the same
  * script as sidebarPreference. A skeleton of the menu, rendered before the visitor is known,
@@ -90,25 +90,6 @@ export function sidebarNextValue(
 
   return collapse ? 'closed' : 'open';
 }
-
-/*
- * The sidebar's menu as a navigation tree (the WAI-ARIA tree view, as ui-sdk's Tree with
- * mode="none"): the whole menu is one tab stop, on the current page from the server's HTML
- * on and after every navigation, and the arrow keys move inside it. Its items are the links
- * themselves (`treeitem`), so Enter follows them and a link stays a link for the browser.
- *
- *   ↑ ↓          the next or previous item that shows
- *   → ←          open a parent, then into its first sub-item; close it, or back to the parent
- *   Home End     the first or last item
- *   letters      the next item whose label starts with them
- *
- * In the icon strip a parent's sub-items fold away and its flyout lists them beside the
- * icon instead. The flyout shows while the focus is on the icon or in it, so the parent
- * is open then: → moves into it, ← and Escape come back to the icon, and on the icon they
- * put it away (→ brings it back) until the pointer or the focus leaves. In the phone's
- * drawer (`drawer`) every parent is open and stays so: no `aria-expanded` there. The strip
- * is the sidebar's preference, followed here, at the width React tells it (`tablet`).
- */
 
 /** Why sub-items opened or closed: the chevron, or the arrow keys. */
 export type SidebarNavExpandedChangeReason = 'trigger-press' | 'list-navigation';
@@ -500,6 +481,26 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
   };
 }
 
+/**
+ * The sidebar's menu as a navigation tree (the WAI-ARIA tree view, as ui-sdk's Tree with
+ * mode="none"): the whole menu is one tab stop, on the current page from the server's HTML
+ * on and after every navigation, and the arrow keys move inside it. Its items are the links
+ * themselves (`treeitem`), so Enter follows them and a link stays a link for the browser.
+ *
+ * ```
+ * ↑ ↓          the next or previous item that shows
+ * → ←          open a parent, then into its first sub-item; close it, or back to the parent
+ * Home End     the first or last item
+ * letters      the next item whose label starts with them
+ * ```
+ *
+ * In the icon strip a parent's sub-items fold away and its flyout lists them beside the
+ * icon instead. The flyout shows while the focus is on the icon or in it, so the parent
+ * is open then: → moves into it, ← and Escape come back to the icon, and on the icon they
+ * put it away (→ brings it back) until the pointer or the focus leaves. In the phone's
+ * drawer (`drawer`) every parent is open and stays so: no `aria-expanded` there. The strip
+ * is the sidebar's preference, followed here, at the width React tells it (`tablet`).
+ */
 export const sidebarNav = definePrimitive({
   name: 'sidebar-nav',
   options: {

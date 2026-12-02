@@ -16,7 +16,11 @@ const navButton = [
  */
 export const calendarStyles = tv({
   slots: {
-    root: 'relative w-fit p-3 text-neutral',
+    // What a project may set: --calendar-padding (12px by --density otherwise).
+    root: [
+      'relative w-fit text-neutral',
+      'p-(--ui-calendar-p) [--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))]',
+    ],
     months: 'relative flex flex-col gap-4 md:flex-row',
     month: 'flex w-full flex-col gap-3',
     nav: 'absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1',
@@ -84,14 +88,16 @@ export const calendarStyles = tv({
 
 /**
  * The calendar while it loads: the size of one month at each `size`, computed
- * from the same day cell. Wide: 7 cells and the root's padding (p-3 twice).
- * Tall: the caption, the weekdays and 6 weeks (8 cells), the caption's gap
- * (gap-3), each week's mt-1 and the padding: 3 + 6 × 1 + 6 spacing steps.
+ * from the same day cell. Wide: 7 cells and the root's padding twice (the same
+ * --calendar-padding). Tall: the caption, the weekdays and 6 weeks (8 cells), the
+ * caption's gap (gap-3), each week's mt-1 (3 + 6 × 1 spacing steps) and the padding.
  */
 export const calendarSkeletonStyles = tv({
   base: [
     'rounded-lg',
-    'h-[calc(var(--cell-size)*8+--spacing(15))] w-[calc(var(--cell-size)*7+--spacing(6))]',
+    '[--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))]',
+    'h-[calc(var(--cell-size)*8+--spacing(9)+2*var(--ui-calendar-p))]',
+    'w-[calc(var(--cell-size)*7+2*var(--ui-calendar-p))]',
   ],
   variants: {
     size: {

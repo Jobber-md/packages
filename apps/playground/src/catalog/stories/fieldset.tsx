@@ -18,7 +18,6 @@ export const fieldsetStory = defineStory({
   module: '@jobber-space/components/fieldset',
   imports: 'FieldLegend, FieldSet',
   controls,
-  matrix: ['disabled'],
   render: ({ legend, disabled }) => (
     <FieldSet disabled={disabled} className="w-72">
       <FieldLegend>{legend}</FieldLegend>

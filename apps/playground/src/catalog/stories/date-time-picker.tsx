@@ -20,7 +20,6 @@ export const dateTimePickerStory = defineStory({
   imports:
     'DateTimePicker, DateTimePickerCalendar, DateTimePickerClear, DateTimePickerContent, DateTimePickerError, DateTimePickerFooter, DateTimePickerGroup, DateTimePickerInput, DateTimePickerTime, DateTimePickerTrigger',
   controls,
-  matrix: ['size'],
   render: ({ size, defaultTime, limited, clear }) => (
     <DateTimePickerDemo size={size} defaultTime={defaultTime} limited={limited} clear={clear} />
   ),

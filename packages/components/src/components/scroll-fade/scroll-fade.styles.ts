@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A box that scrolls along one axis, its edges fading where there is more (the
  * `scroll-fade-x`/`-y` utility, styles/utilities/scroll-fade.css). `min-w-0`: in a flex
  * row (a bar of tabs with something at its end) it shrinks and scrolls instead of

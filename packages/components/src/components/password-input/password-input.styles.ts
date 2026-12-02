@@ -2,7 +2,7 @@ import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js
 import { control } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The input is a text input's frame, with room at the end for the toggle: a ghost icon
  * button inside the frame, centred on it. The toggle is 28px, not an icon button's `sm`
  * (as tall as a small control): inside the 36px field it keeps 4px around it.

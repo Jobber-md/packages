@@ -70,10 +70,12 @@ const groups: { value: string; label: string; items: CommandDemoItem[] }[] = [
 
 /** The command menu from its parts: open state of its own, a choice closes it. */
 export function CommandDemo({
+  variant,
   hints,
   footer,
   placeholder,
 }: {
+  variant: 'raised' | 'outline';
   hints: boolean;
   footer: boolean;
   placeholder: string;
@@ -82,7 +84,7 @@ export function CommandDemo({
 
   return (
     <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandTrigger aria-label="Search" className="w-64">
+      <CommandTrigger variant={variant} aria-label="Search" className="w-64">
         <SearchIcon aria-hidden />
         <CommandTriggerPlaceholder>Search</CommandTriggerPlaceholder>
         <KbdShortcut shortcut="mod+k" className="shrink-0" />

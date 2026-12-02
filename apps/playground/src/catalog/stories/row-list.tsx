@@ -72,7 +72,6 @@ export const rowListStory = defineStory({
   module: '@jobber-space/components/row-list',
   imports: 'Row, RowBody, RowEnd, RowList, RowMedia, RowMeta, RowTitle',
   controls,
-  matrix: ['appearance', 'content'],
   render: ({ appearance, content, links }) => {
     const list = (
       <RowList appearance={appearance}>

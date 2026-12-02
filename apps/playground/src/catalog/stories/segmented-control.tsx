@@ -30,8 +30,7 @@ export const segmentedControlStory = defineStory({
   module: '@jobber-space/components/segmented-control',
   imports: 'SegmentedControl, SegmentedControlIndicator, SegmentedControlItem',
   controls,
-  compact: true,
-  matrix: ['size', 'icons'],
+  compact: 'size',
   render: ({ size, icons, disabled }) => (
     <SegmentedControl aria-label="View" size={size} defaultValue="list" disabled={disabled}>
       <SegmentedControlIndicator />

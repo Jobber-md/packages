@@ -22,8 +22,7 @@ export const timeInputStory = defineStory({
   module: '@jobber-space/components/time-input',
   imports: 'TimeInput',
   controls,
-  compact: true,
-  matrix: ['hourCycle', 'granularity'],
+  compact: 'hourCycle',
   render: ({ hourCycle, granularity, filled, lunch, disabled }) => (
     <Field className="w-40">
       <FieldLabel>Opens at</FieldLabel>

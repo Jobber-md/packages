@@ -25,7 +25,6 @@ export const sliderStory = defineStory({
   module: '@jobber-space/components/slider',
   imports: 'Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue',
   controls,
-  matrix: ['range'],
   render: ({ range, step, disabled }) => (
     <Field className="w-72">
       {/* Keyed by the thumbs: defaultValue is read once. */}

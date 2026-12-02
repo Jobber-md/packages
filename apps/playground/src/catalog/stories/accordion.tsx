@@ -41,7 +41,6 @@ export const accordionStory = defineStory({
   module: '@jobber-space/components/accordion',
   imports: 'Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger',
   controls,
-  matrix: ['open'],
   render: ({ open, multiple, disabled }) => (
     // A new key per first state: defaultValue is read once, on mount.
     <Accordion

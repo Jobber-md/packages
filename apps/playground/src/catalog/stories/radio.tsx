@@ -27,8 +27,7 @@ export const radioStory = defineStory({
   module: '@jobber-space/components/radio',
   imports: 'Radio, RadioIndicator',
   controls,
-  compact: true,
-  matrix: ['appearance', 'disabled'],
+  compact: 'appearance',
   render: ({ appearance, disabled }) => (
     <RadioGroup
       aria-label="Channel"

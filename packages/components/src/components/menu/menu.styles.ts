@@ -8,19 +8,6 @@ import {
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
- * The prototype's `.menu-popup` and `.menu-item`: a raised panel with 8px of
- * room inside, 32px rows. A radio or checkbox item shows its check at the end
- * of the row (the language menu); the item keeps room for it so the label never
- * runs under the check.
- *
- * A menu with `presentation` (RowMenu's "auto") can open as a bottom sheet
- * instead: `data-presentation="sheet"` on the content. ui-sdk places the sheet and
- * slides it (and fades it with reduced motion), so the sheet drops our scale and
- * fade; it spans the screen's width, takes the sheet's corners, shadow and room,
- * and its rows are tap targets.
- */
-
 const checkIndicator = 'absolute end-2 flex size-icon-md items-center justify-center';
 
 /** The same surface as a sheet. */
@@ -33,24 +20,36 @@ const sheet = [
   'data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:opacity-100',
   'data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:opacity-100',
   'data-[presentation=sheet]:[&_[role^=menuitem]]:min-h-tap',
-  // A reason (DisabledReasonText) wraps at the sheet's width, not at the menu's 18rem.
+  // A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem.
   'data-[presentation=sheet]:[&_[role^=menuitem]]:max-w-none',
   'data-[presentation=sheet]:[&_[role=separator]]:-mx-4',
   // What the page dims to behind the sheet.
   '[--sheet-backdrop:var(--backdrop)]',
 ];
 
-// An item disabled with its reason (DisabledReasonText) on a second line: not faded, so
+// An item disabled with its reason (`disabledReason`) on a second line: not faded, so
 // the reason stays readable, and greyed instead, whatever its tone. Written out whole:
 // Tailwind finds only literal class names.
 const withReason = [
-  'has-data-[slot=disabled-reason-text]:max-w-72 has-data-[slot=disabled-reason-text]:flex-wrap has-data-[slot=disabled-reason-text]:gap-y-0.5 has-data-[slot=disabled-reason-text]:py-1.5',
-  'data-disabled:has-data-[slot=disabled-reason-text]:opacity-100',
+  'has-data-[slot=menu-item-reason]:max-w-72 has-data-[slot=menu-item-reason]:flex-wrap has-data-[slot=menu-item-reason]:gap-y-0.5 has-data-[slot=menu-item-reason]:py-1.5',
+  'data-disabled:has-data-[slot=menu-item-reason]:opacity-100',
 ];
 
 const reasonedTone =
-  'data-disabled:has-data-[slot=disabled-reason-text]:text-neutral-muted data-disabled:has-data-[slot=disabled-reason-text]:[&_svg]:text-neutral-subtle';
+  'data-disabled:has-data-[slot=menu-item-reason]:text-neutral-muted data-disabled:has-data-[slot=menu-item-reason]:[&_svg]:text-neutral-subtle';
 
+/**
+ * The prototype's `.menu-popup` and `.menu-item`: a raised panel with 8px of
+ * room inside, 32px rows. A radio or checkbox item shows its check at the end
+ * of the row (the language menu); the item keeps room for it so the label never
+ * runs under the check.
+ *
+ * A menu with `presentation` (`"auto"`: on a small touch screen) can open as a bottom sheet
+ * instead: `data-presentation="sheet"` on the content. ui-sdk places the sheet and
+ * slides it (and fades it with reduced motion), so the sheet drops our scale and
+ * fade; it spans the screen's width, takes the sheet's corners, shadow and room,
+ * and its rows are tap targets.
+ */
 export const menuStyles = tv({
   slots: {
     // ui-sdk sets --available-height and --available-width on the content itself.
@@ -60,7 +59,7 @@ export const menuStyles = tv({
       inPlacePopup,
       anchoredOutOfFlow,
       anchoredMotion,
-      'max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-y-auto p-2 [--ui-popup-p:--spacing(2)]',
+      'max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))]',
       sheet,
     ],
     // ui-sdk marks a destructive item with `data-destructive`: text and icon both.
@@ -77,5 +76,16 @@ export const menuStyles = tv({
     checkItem: [listItem, 'pe-8'],
     itemIndicator: checkIndicator,
     submenuTrigger: [listItem, 'data-open:bg-neutral-subtle'],
+    // What the sheet is about (a row's name), quiet: the items are what it is for. Only in
+    // the sheet; the menu under its button says it by the button already.
+    // A disabled item's reason: a line of its own under the label, past its icon
+    // (size-icon-md + gap-3); the item stops at 18rem, so a long reason wraps instead of
+    // widening it.
+    reason:
+      'basis-full ps-[calc(var(--size-icon-md)+0.75rem)] text-xs font-normal text-pretty text-neutral-muted',
+    sheetTitle: [
+      'hidden truncate px-2 pb-2 text-sm font-medium text-neutral-muted',
+      '[[data-presentation=sheet]_&]:block',
+    ],
   },
 });

@@ -2,39 +2,13 @@
 
 import * as Sdk from '@ui-sdk/react/menu';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
-import type { ComponentProps, ReactElement } from 'react';
+import { useId } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
-import {
-  disabledReasonDescribedBy,
-  useDisabledReason,
-} from '#/components/disabled-reason/disabled-reason.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { mergeClass } from '#/utils/cn.js';
+import { cn, mergeClass } from '#/utils/cn.js';
 
 import { menuStyles } from './menu.styles.js';
-
-/*
- * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
- * browser's top layer, in place, without a portal or a positioner. Each part sets its own
- * `data-slot` (`menu-trigger`, `menu-content`, `menu-item`, …).
- *
- *   <Menu>
- *     <MenuTrigger render={<IconButton aria-label={t('more')} />}>…</MenuTrigger>
- *     <MenuContent side="bottom" align="end">
- *       <MenuLinkItem render={<Link href="/account" />}>…</MenuLinkItem>
- *       <MenuItem onClick={archive}>…</MenuItem>
- *       <MenuSeparator />
- *       <MenuItem tone="danger" onClick={remove}>…</MenuItem>
- *     </MenuContent>
- *   </Menu>
- *
- * `modal` stays ui-sdk's "pointer": a press outside only closes the menu (it doesn't reach
- * what's under it), but the page keeps scrolling, and the menu follows its trigger. Base UI
- * locked the page's scroll for a menu; a sheet (`presentation`) is modal still.
- *
- * In place, the menu is inside whatever holds its trigger: that element's descendant
- * selectors reach it, and its events bubble through it (popups.md).
- */
 
 const styles = menuStyles();
 
@@ -51,6 +25,51 @@ export {
 /**
  * The menu's root. A screen reader hears `pendingAnnouncement` (ui-sdk's "Loading" by
  * default) once an item's action has been pending for a second.
+ *
+ * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
+ * browser's top layer, in place, without a portal or a positioner. Each part sets its own
+ * `data-slot` (`menu-trigger`, `menu-content`, `menu-item`, …).
+ *
+ * ```tsx
+ * <Menu>
+ *   <MenuTrigger render={<IconButton aria-label="More" />}>…</MenuTrigger>
+ *   <MenuContent side="bottom" align="end">
+ *     <MenuLinkItem render={<Link href="/account" />}>…</MenuLinkItem>
+ *     <MenuItem onClick={archive}>…</MenuItem>
+ *     <MenuSeparator />
+ *     <MenuItem tone="danger" onClick={remove}>…</MenuItem>
+ *   </MenuContent>
+ * </Menu>
+ * ```
+ *
+ * A row's ⋯ (a table's, a list's) is this menu with `presentation="auto"`, a bottom sheet
+ * on a small touch screen, under a ghost `sm` IconButton (32px, so the row stays 56px) and
+ * aligned to its end, so it stays inside the table. The sheet's heading is the row's name,
+ * a MenuSheetTitle; items that take the row away go last, after a separator, `danger`
+ * where they can't be undone:
+ *
+ * ```tsx
+ * <Menu presentation="auto">
+ *   <MenuTrigger
+ *     render={<IconButton variant="ghost" tone="neutral" size="sm" aria-label={`Actions for ${title}`} />}
+ *   >
+ *     <EllipsisIcon aria-hidden />
+ *   </MenuTrigger>
+ *   <MenuContent side="bottom" align="end">
+ *     <MenuSheetTitle>{title}</MenuSheetTitle>
+ *     <MenuItem onClick={edit}>…</MenuItem>
+ *     <MenuSeparator />
+ *     <MenuItem tone="danger" onClick={remove}>…</MenuItem>
+ *   </MenuContent>
+ * </Menu>
+ * ```
+ *
+ * `modal` stays ui-sdk's "pointer": a press outside only closes the menu (it doesn't reach
+ * what's under it), but the page keeps scrolling, and the menu follows its trigger. Base UI
+ * locked the page's scroll for a menu; a sheet (`presentation`) is modal still.
+ *
+ * In place, the menu is inside whatever holds its trigger: that element's descendant
+ * selectors reach it, and its events bubble through it (popups.md).
  */
 export function Menu(props: ComponentProps<typeof Sdk.Menu>) {
   return <Sdk.Menu {...props} />;
@@ -89,32 +108,66 @@ export interface MenuItemProps extends Omit<
    * promise keeps the item pending and the menu open until it settles.
    */
   onClick?: ((event: Event) => unknown) | undefined;
+  /**
+   * Why the item can't run now and what to do, while it is `disabled`: its second line,
+   * which a touch screen shows too and which doesn't cover the next items, as a tooltip
+   * would. The item reads it as its description, after its name ("Delete", then why not).
+   */
+  disabledReason?: ReactNode | undefined;
 }
 
 /**
- * `tone="danger"` for a destructive item; an icon inside follows the tone. Inside a
- * `DisabledReason` it is disabled with it and described by its `DisabledReasonText`.
+ * `tone="danger"` for a destructive item; an icon inside follows the tone. Disabled with a
+ * `disabledReason`, it says why on a second line:
+ *
+ * ```tsx
+ * <MenuItem tone="danger" disabled={!removable} disabledReason="5 people have this role. Give them another one first." onClick={remove}>
+ *   <Trash2Icon aria-hidden />
+ *   Delete
+ * </MenuItem>
+ * ```
  */
-export function MenuItem({ tone, disabled, className, onClick, ...props }: MenuItemProps) {
-  const reason = useDisabledReason();
+export function MenuItem({
+  tone,
+  disabled,
+  disabledReason,
+  className,
+  onClick,
+  children,
+  ...props
+}: MenuItemProps) {
+  const reasonId = useId();
 
-  const isDisabled = disabled || reason?.disabled;
-
-  // Children that are a function of the item's state hold no second line to look for.
-  const describedBy = disabledReasonDescribedBy(
-    reason,
-    typeof props.children === 'function' ? null : props.children,
+  const reason = disabled && disabledReason !== undefined && disabledReason !== null && (
+    // Hidden from the name: the item's aria-describedby reads it as the description.
+    <span data-slot="menu-item-reason" id={reasonId} aria-hidden className={styles.reason()}>
+      {disabledReason}
+    </span>
   );
 
   return (
     <Sdk.MenuItem
       className={mergeClass(styles.item(), className)}
       {...(tone === 'danger' && { destructive: true })}
-      {...(isDisabled !== undefined && { disabled: isDisabled })}
-      {...(describedBy && { 'aria-describedby': describedBy })}
+      {...(disabled !== undefined && { disabled })}
+      {...(reason && { 'aria-describedby': reasonId })}
       {...(onClick && { onSelect: reportingFailures(onClick) })}
       {...props}
-    />
+    >
+      {typeof children === 'function' ? (
+        (state: Parameters<typeof children>[0]) => (
+          <>
+            {children(state)}
+            {reason}
+          </>
+        )
+      ) : (
+        <>
+          {children}
+          {reason}
+        </>
+      )}
+    </Sdk.MenuItem>
   );
 }
 
@@ -126,6 +179,22 @@ export interface MenuLinkItemProps extends MenuItemProps {
 /** A link among the items ("Account settings"): Enter follows it like a click. */
 export function MenuLinkItem(props: MenuLinkItemProps) {
   return <MenuItem {...props} />;
+}
+
+/**
+ * The sheet's heading, when the menu opens as one (`presentation`): what it is about, a
+ * row's name. The menu under its button has none. Screen readers skip it: the trigger that
+ * names the menu says it already.
+ */
+export function MenuSheetTitle({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      aria-hidden
+      data-slot="menu-sheet-title"
+      className={cn(styles.sheetTitle(), className)}
+      {...props}
+    />
+  );
 }
 
 export function MenuSeparator({ className, ...props }: ComponentProps<typeof Sdk.MenuSeparator>) {

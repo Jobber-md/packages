@@ -19,8 +19,7 @@ export const iconStackStory = defineStory({
   module: '@jobber-space/components/icon-stack',
   imports: 'IconStack',
   controls,
-  compact: true,
-  matrix: ['tone', 'size'],
+  compact: 'tone',
   render: ({ tone, size, icon }) => (
     <IconStack tone={tone} size={size}>
       {icon && <ClipboardListIcon aria-hidden />}

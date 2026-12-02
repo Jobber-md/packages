@@ -7,7 +7,7 @@ import {
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A product tour's step: the popover's surface beside the element it points at, the page
  * dimmed around that element. On a phone the step is a card along the bottom instead.
  * Between steps (`data-moving`) the popover glides to its new place and height and the
@@ -21,7 +21,8 @@ export const tourStyles = tv({
       popupSurface,
       inPlacePopup,
       anchoredMotion,
-      'flex w-84 max-w-(--available-width) flex-col gap-4 p-4',
+      // Its padding is a popover's: --popover-padding where a project sets one.
+      'flex w-84 max-w-(--available-width) flex-col gap-4 p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))]',
       // ui-sdk places it with an inline `inset` (top and left), which glides between steps;
       // only then, so that it keeps up with its element when the page scrolls.
       'data-moving:transition-[inset,opacity,scale,height] data-moving:duration-slow data-moving:ease-out',

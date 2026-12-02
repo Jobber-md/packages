@@ -25,7 +25,6 @@ export const progressStory = defineStory({
   module: '@jobber-space/components/progress',
   imports: 'Progress, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue',
   controls,
-  matrix: ['value'],
   render: ({ value, label, showValue }) => (
     <Progress
       value={value === 'indeterminate' ? null : Number(value)}

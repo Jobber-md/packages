@@ -12,53 +12,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { comboboxStyles } from './combobox.styles.js';
 
-/*
- * On ui-sdk: the content is the popup itself, placed against the frame (a single combobox's
- * input, a multiple one's chips) and shown in the browser's top layer, in place, without a
- * portal or a positioner. Each part sets its own `data-slot` (`combobox-input`,
- * `combobox-content`, `combobox-item`, …). Values are the items' `value`s (ids), and `items`
- * on the root gives the chips and the input their labels before the list has ever opened.
- *
- *   <Combobox items={options} value={id} onValueChange={setId}>
- *     <ComboboxInputGroup>
- *       <ComboboxAddon><SearchIcon /></ComboboxAddon>
- *       <ComboboxInput aria-label={t('skill')} />
- *       <ComboboxClear aria-label={t('clear')} />
- *       <ComboboxTrigger aria-label={t('show')} />
- *     </ComboboxInputGroup>
- *     …
- *   </Combobox>
- *
- *   <Combobox multiple items={options} value={ids} onValueChange={setIds} maxSelected={5}>
- *     <ComboboxChips>
- *       <ComboboxValue>
- *         {(state) =>
- *           (state.value as string[]).map((id, index) => (
- *             <ComboboxChip key={id} value={id}>
- *               {state.labels[index]}
- *               <ComboboxChipRemove aria-label={t('remove', { name: state.labels[index] })} />
- *             </ComboboxChip>
- *           ))
- *         }
- *       </ComboboxValue>
- *       <ComboboxInput aria-label={t('skills')} />
- *     </ComboboxChips>
- *     <ComboboxContent>
- *       <ComboboxEmpty>{t('none')}</ComboboxEmpty>
- *       <ComboboxList>
- *         {options.map((option) => (
- *           <ComboboxItem key={option.value} value={option.value} label={option.label}>
- *             <ComboboxItemIndicator />
- *             {option.label}
- *           </ComboboxItem>
- *         ))}
- *       </ComboboxList>
- *     </ComboboxContent>
- *   </Combobox>
- *
- * The rendered items are filtered by what is typed: the ones that don't match are hidden.
- */
-
 const styles = comboboxStyles();
 
 type Clashing = 'value' | 'defaultValue' | 'onChange' | 'onSelect';
@@ -88,6 +41,53 @@ type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
  * The root. A screen reader hears `announcement` after typing pauses ("3 results") and when
  * a chip goes ("Sales removed"), and `pendingAnnouncement` while a ComboboxCreate saves:
  * ui-sdk's English by default, the page's language when the app passes it.
+ *
+ * On ui-sdk: the content is the popup itself, placed against the frame (a single combobox's
+ * input, a multiple one's chips) and shown in the browser's top layer, in place, without a
+ * portal or a positioner. Each part sets its own `data-slot` (`combobox-input`,
+ * `combobox-content`, `combobox-item`, …). Values are the items' `value`s (ids), and `items`
+ * on the root gives the chips and the input their labels before the list has ever opened.
+ *
+ * ```tsx
+ * <Combobox items={options} value={id} onValueChange={setId}>
+ *   <ComboboxInputGroup>
+ *     <ComboboxAddon><SearchIcon /></ComboboxAddon>
+ *     <ComboboxInput aria-label={t('skill')} />
+ *     <ComboboxClear aria-label={t('clear')} />
+ *     <ComboboxTrigger aria-label={t('show')} />
+ *   </ComboboxInputGroup>
+ *   …
+ * </Combobox>
+ *
+ * <Combobox multiple items={options} value={ids} onValueChange={setIds} maxSelected={5}>
+ *   <ComboboxChips>
+ *     <ComboboxValue>
+ *       {(state) =>
+ *         (state.value as string[]).map((id, index) => (
+ *           <ComboboxChip key={id} value={id}>
+ *             {state.labels[index]}
+ *             <ComboboxChipRemove aria-label={t('remove', { name: state.labels[index] })} />
+ *           </ComboboxChip>
+ *         ))
+ *       }
+ *     </ComboboxValue>
+ *     <ComboboxInput aria-label={t('skills')} />
+ *   </ComboboxChips>
+ *   <ComboboxContent>
+ *     <ComboboxEmpty>{t('none')}</ComboboxEmpty>
+ *     <ComboboxList>
+ *       {options.map((option) => (
+ *         <ComboboxItem key={option.value} value={option.value} label={option.label}>
+ *           <ComboboxItemIndicator />
+ *           {option.label}
+ *         </ComboboxItem>
+ *       ))}
+ *     </ComboboxList>
+ *   </ComboboxContent>
+ * </Combobox>
+ * ```
+ *
+ * The rendered items are filtered by what is typed: the ones that don't match are hidden.
  */
 export function Combobox<T = string, Multiple extends boolean | undefined = false>(
   props: ComboboxProps<T, Multiple>,

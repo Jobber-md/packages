@@ -25,7 +25,6 @@ import { datePickerStory } from './stories/date-picker';
 import { dateRangePickerStory } from './stories/date-range-picker';
 import { dateTimePickerStory } from './stories/date-time-picker';
 import { dialogStory } from './stories/dialog';
-import { disabledReasonStory } from './stories/disabled-reason';
 import { drawerStory } from './stories/drawer';
 import { emptyStory } from './stories/empty';
 import { fieldStory } from './stories/field';
@@ -59,7 +58,6 @@ import { progressRingStory } from './stories/progress-ring';
 import { radioStory } from './stories/radio';
 import { radioGroupStory } from './stories/radio-group';
 import { rowListStory } from './stories/row-list';
-import { rowMenuStory } from './stories/row-menu';
 import { scrollAreaStory } from './stories/scroll-area';
 import { scrollFadeStory } from './stories/scroll-fade';
 import { segmentedControlStory } from './stories/segmented-control';
@@ -101,9 +99,7 @@ export const stories: readonly StoryEntry[] = [
   toggleGroupStory,
   toolbarStory,
   actionBarStory,
-  rowMenuStory,
   textLinkStory,
-  disabledReasonStory,
   kbdStory,
   skipNavStory,
   // Inputs

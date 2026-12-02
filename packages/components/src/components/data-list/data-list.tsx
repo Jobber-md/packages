@@ -5,25 +5,26 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { dataListStyles } from './data-list.styles.js';
 
-/*
- * Labelled values as a `<dl>`, each pair an item. No hooks, so server components render it:
- *
- *   <DataList size="lg">
- *     <DataListItem>
- *       <DataListItemLabel>{t('department')}</DataListItemLabel>
- *       <DataListItemValue>{department}</DataListItemValue>
- *     </DataListItem>
- *   </DataList>
- *
- *   <DataList orientation="horizontal">…</DataList>  // the label beside its value
- *
- * Orientation and size are set on the root only; the items, labels and values follow it.
- */
-
 const styles = dataListStyles();
 
 export interface DataListProps extends ComponentProps<'dl'>, VariantProps<typeof dataListStyles> {}
 
+/**
+ * Labelled values as a `<dl>`, each pair an item. No hooks, so server components render it:
+ *
+ * ```tsx
+ * <DataList size="lg">
+ *   <DataListItem>
+ *     <DataListItemLabel>{t('department')}</DataListItemLabel>
+ *     <DataListItemValue>{department}</DataListItemValue>
+ *   </DataListItem>
+ * </DataList>
+ *
+ * <DataList orientation="horizontal">…</DataList>  // the label beside its value
+ * ```
+ *
+ * Orientation and size are set on the root only; the items, labels and values follow it.
+ */
 export function DataList({
   orientation = 'vertical',
   size = 'md',

@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The prototype's `.segmented`, as ToggleGroup draws it: a quiet track, 2px
  * around and between its items, the checked one on the page's surface raised on it. Here
  * that surface is the indicator, which slides from item to item.

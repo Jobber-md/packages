@@ -9,14 +9,13 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { checkboxGroupStyles } from './checkbox-group.styles.js';
 
-/*
+type SdkCheckboxGroupProps = ComponentProps<typeof Sdk.CheckboxGroup>;
+
+/**
  * On ui-sdk: checkboxes sharing a name and the list of checked `value`s. The group, not each
  * checkbox, sits in a Field, or is named by a FieldSet's legend. Its `data-slot` is
  * `checkbox-group`.
  */
-
-type SdkCheckboxGroupProps = ComponentProps<typeof Sdk.CheckboxGroup>;
-
 export function CheckboxGroup({ className, ...props }: Loose<SdkCheckboxGroupProps>) {
   return (
     <Sdk.CheckboxGroup

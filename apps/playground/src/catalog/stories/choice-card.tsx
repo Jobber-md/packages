@@ -44,7 +44,6 @@ export const choiceCardStory = defineStory({
   module: '@jobber-space/components/choice-card',
   imports: 'ChoiceCard, ChoiceCardContent, ChoiceCardDescription, ChoiceCardTitle',
   controls,
-  matrix: ['control'],
   render: ({ control, icons, disabled }) => {
     const cards = kinds.map((kind, index) => (
       <ChoiceCard key={kind.value}>

@@ -21,7 +21,6 @@ export const pageColumnsStory = defineStory({
   module: '@jobber-space/components/page-columns',
   imports: 'PageAside, PageColumns, PageMain',
   controls,
-  matrix: ['width'],
   render: ({ width, aside: hasAside }) => (
     // The columns follow the nearest container, the app shell's content column: here a box
     // of the chosen width, its edge draggable (resize), in a scroller so it fits the stage.

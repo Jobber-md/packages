@@ -22,7 +22,6 @@ export const textareaStory = defineStory({
   module: '@jobber-space/components/textarea',
   imports: 'Textarea',
   controls,
-  matrix: ['autoResize'],
   render: ({ autoResize, placeholder, disabled, invalid }) => (
     <Field invalid={invalid} disabled={disabled} className="w-72">
       <FieldLabel>Reviewer notes</FieldLabel>

@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A row per category: its name, a note and the value on one line, the bar under
  * them. Every bar starts at the same edge and runs on 0–100 % of the same width,
  * so their lengths compare at a glance; the numbers are text, so nothing hides

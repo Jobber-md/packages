@@ -16,11 +16,7 @@ export const categories = {
 
 export type Category = keyof typeof categories;
 
-/**
- * A component's page in the playground: what it is, its controls, and how it renders with
- * them. `matrix` names the one or two controls whose every value the page lays out side by
- * side, the rest as the controls set them.
- */
+/** A component's page in the playground: what it is, its controls, and how it renders with them. */
 export interface Story<C extends Controls> {
   slug: string;
   name: string;
@@ -31,14 +27,13 @@ export interface Story<C extends Controls> {
   /** What the import line names: `Button`, or `Card, CardHeader, CardTitle`. */
   imports: string;
   controls: C;
-  matrix?: readonly [keyof C & string] | readonly [keyof C & string, keyof C & string];
   render: (values: ControlValues<C>) => ReactNode;
   /** The JSX for the values; `attributes()` writes the props that differ from the first ones. */
   code: (values: ControlValues<C>) => string;
   /** A stage that isn't the page's surface: the brand's strip for chips on it. */
   stage?: (values: ControlValues<C>) => 'surface' | 'brand';
-  /** A small component: the index's card shows it in every value of the matrix's first control. */
-  compact?: boolean;
+  /** A small component: the index's card shows it in every value of this control, if it has options. */
+  compact?: keyof C & string;
 }
 
 /** A story with its values' types erased, so the catalog can list stories of any controls. */
@@ -50,11 +45,10 @@ export interface StoryEntry {
   module: string;
   imports: string;
   controls: Controls;
-  matrix?: readonly string[];
   render: (values: Record<string, unknown>) => ReactNode;
   code: (values: Record<string, unknown>) => string;
   stage?: (values: Record<string, unknown>) => 'surface' | 'brand';
-  compact?: boolean;
+  compact?: string;
 }
 
 export function defineStory<const C extends Controls>(story: Story<C>): StoryEntry {

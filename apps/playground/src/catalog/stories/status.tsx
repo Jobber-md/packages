@@ -21,8 +21,7 @@ export const statusStory = defineStory({
   module: '@jobber-space/components/status',
   imports: 'Status, StatusIndicator',
   controls,
-  compact: true,
-  matrix: ['tone', 'size'],
+  compact: 'tone',
   render: ({ tone, placement, size, overflow, label }) =>
     placement === 'corner' ? (
       <IconButton aria-label={`Notifications: ${label}`}>

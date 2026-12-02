@@ -32,8 +32,7 @@ export const progressRingStory = defineStory({
   module: '@jobber-space/components/progress-ring',
   imports: 'ProgressRing',
   controls,
-  compact: true,
-  matrix: ['tone', 'progress'],
+  compact: 'tone',
   render: ({ size, tone, kind, progress, mark, preview }) => {
     if (kind === 'score') {
       const value = scores[progress];

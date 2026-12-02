@@ -37,7 +37,6 @@ export const fileDropzoneStory = defineStory({
   imports:
     'FileDropzone, FileDropzoneAction, FileDropzoneHint, FileDropzoneIcon, FileDropzoneTitle',
   controls,
-  matrix: ['invalid', 'disabled'],
   render: ({ multiple, invalid, disabled, hint }) => (
     <FileDropzone
       accept={multiple ? undefined : 'application/pdf'}

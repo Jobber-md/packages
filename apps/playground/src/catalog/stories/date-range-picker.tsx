@@ -20,7 +20,6 @@ export const dateRangePickerStory = defineStory({
   imports:
     'DateRangePicker, DateRangePickerCalendar, DateRangePickerClear, DateRangePickerContent, DateRangePickerDash, DateRangePickerError, DateRangePickerFooter, DateRangePickerGroup, DateRangePickerInput, DateRangePickerPreset, DateRangePickerPresets, DateRangePickerTrigger',
   controls,
-  matrix: ['size'],
   render: ({ size, months, presets, clear }) => (
     <DateRangePickerDemo size={size} months={Number(months)} presets={presets} clear={clear} />
   ),

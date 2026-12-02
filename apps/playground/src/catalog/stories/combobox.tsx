@@ -60,7 +60,6 @@ export const comboboxStory = defineStory({
   imports:
     'Combobox, ComboboxClear, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxList, ComboboxTrigger',
   controls,
-  matrix: ['multiple'],
   render: ({ multiple, clear, disabled, invalid }) => (
     <Field invalid={invalid} className="w-72">
       <FieldLabel>Skills</FieldLabel>

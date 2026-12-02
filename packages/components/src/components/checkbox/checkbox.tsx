@@ -10,13 +10,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { checkboxStyles } from './checkbox.styles.js';
 
-/*
- * On ui-sdk: a button and the hidden native checkbox the form submits. `checked` is
- * `true`, `false` or `"indeterminate"` (a partly chosen group), and `onCheckedChange`
- * gets the same `CheckedState`; a press always makes it `true` or `false`. Its `data-slot`
- * is `checkbox`, the indicator's `checkbox-indicator`.
- */
-
 const styles = checkboxStyles();
 
 export { type CheckedState, createCheckboxController } from '@ui-sdk/react/checkbox';
@@ -25,6 +18,12 @@ type SdkCheckboxProps = ComponentProps<typeof Sdk.Checkbox>;
 
 export type CheckboxProps = Loose<SdkCheckboxProps>;
 
+/**
+ * On ui-sdk: a button and the hidden native checkbox the form submits. `checked` is
+ * `true`, `false` or `"indeterminate"` (a partly chosen group), and `onCheckedChange`
+ * gets the same `CheckedState`; a press always makes it `true` or `false`. Its `data-slot`
+ * is `checkbox`, the indicator's `checkbox-indicator`.
+ */
 export function Checkbox({ className, ...props }: CheckboxProps) {
   return <Sdk.Checkbox {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

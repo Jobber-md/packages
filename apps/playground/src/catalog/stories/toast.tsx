@@ -19,7 +19,6 @@ export const toastStory = defineStory({
   module: '@jobber-space/components/toast',
   imports: 'toast',
   controls,
-  matrix: ['type'],
   render: ({ type, title, description, action }) => (
     <Button
       variant="outline"

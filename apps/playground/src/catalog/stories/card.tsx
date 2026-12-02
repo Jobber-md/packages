@@ -25,7 +25,6 @@ export const cardStory = defineStory({
   module: '@jobber-space/components/card',
   imports: 'Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle',
   controls,
-  matrix: ['appearance', 'size'],
   render: ({ appearance, size, align, divided, heading, footer }) => (
     <Card appearance={appearance} size={size} align={align} divided={divided} className="w-80">
       <CardHeader>

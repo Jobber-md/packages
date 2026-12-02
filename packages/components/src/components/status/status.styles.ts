@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A record's state in a row: a dot in the state's colour and the
  * word in the text's own colour, so colour is never the only carrier of meaning.
  *

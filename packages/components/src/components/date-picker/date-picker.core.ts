@@ -1,13 +1,5 @@
 import { datePattern, parseDate } from '@ui-sdk/core/date';
 
-/*
- * What a typed date is, before ui-sdk takes it on Enter or blur. ui-sdk reads the text
- * itself (the locale's order, any separator, ISO, digits alone, month names), and reads
- * `21.11` or `21.11.2` as a date as well: this year's, or 2002. Here those are half-typed,
- * so the field says so instead of choosing a year nobody typed. The bounds are told apart
- * from a date that doesn't exist, so the message can name them.
- */
-
 /** Why a typed date isn't taken. */
 export type DateTextError = 'incomplete' | 'invalid' | 'before-min' | 'after-max';
 
@@ -54,7 +46,15 @@ function isWhole(text: string, language: string): boolean {
   return year === 2 || year === 4;
 }
 
-/** The typed text as a date (`null` for none), or why it isn't one that can be taken. */
+/**
+ * The typed text as a date (`null` for none), or why it isn't one that can be taken.
+ *
+ * What a typed date is, before ui-sdk takes it on Enter or blur. ui-sdk reads the text
+ * itself (the locale's order, any separator, ISO, digits alone, month names), and reads
+ * `21.11` or `21.11.2` as a date as well: this year's, or 2002. Here those are half-typed,
+ * so the field says so instead of choosing a year nobody typed. The bounds are told apart
+ * from a date that doesn't exist, so the message can name them.
+ */
 export function readDateText(text: string, rules: DateTextRules): DateTextReading {
   const trimmed = text.trim();
 

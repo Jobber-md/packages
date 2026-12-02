@@ -11,27 +11,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { sliderStyles } from './slider.styles.js';
 
-/*
- * On ui-sdk. A single thumb is named by a FieldLabel in a Field around the slider (it can
- * stand inside the slider, beside a SliderValue), or by `aria-label` on the thumb; each
- * thumb of a range gets its own. Each thumb holds the native range input that takes focus.
- * Values format in `locale`; without one, ui-sdk takes the page's `lang` once the page is
- * interactive and English on the server.
- * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…
- *
- *   <Field>
- *     <Slider defaultValue={50}>
- *       <FieldLabel>Volume</FieldLabel>
- *       <SliderControl>
- *         <SliderTrack>
- *           <SliderIndicator />
- *           <SliderThumb />
- *         </SliderTrack>
- *       </SliderControl>
- *     </Slider>
- *   </Field>
- */
-
 const styles = sliderStyles();
 
 export { createSliderController, type SliderController } from '@ui-sdk/react/slider';
@@ -43,7 +22,30 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
   SdkSliderProps<Value>
 >;
 
-/** `Value` is a number for one thumb, an array for a range. */
+/**
+ * `Value` is a number for one thumb, an array for a range.
+ *
+ * On ui-sdk. A single thumb is named by a FieldLabel in a Field around the slider (it can
+ * stand inside the slider, beside a SliderValue), or by `aria-label` on the thumb; each
+ * thumb of a range gets its own. Each thumb holds the native range input that takes focus.
+ * Values format in `locale`; without one, ui-sdk takes the page's `lang` once the page is
+ * interactive and English on the server.
+ * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…
+ *
+ * ```tsx
+ * <Field>
+ *   <Slider defaultValue={50}>
+ *     <FieldLabel>Volume</FieldLabel>
+ *     <SliderControl>
+ *       <SliderTrack>
+ *         <SliderIndicator />
+ *         <SliderThumb />
+ *       </SliderTrack>
+ *     </SliderControl>
+ *   </Slider>
+ * </Field>
+ * ```
+ */
 export function Slider<Value extends number | number[] = number | number[]>({
   className,
   ...props

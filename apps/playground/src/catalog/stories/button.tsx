@@ -18,8 +18,7 @@ export const buttonStory = defineStory({
   module: '@jobber-space/components/button',
   imports: 'Button',
   controls,
-  compact: true,
-  matrix: ['variant', 'tone'],
+  compact: 'variant',
   render: ({ variant, tone, size, disabled, label }) => (
     <Button variant={variant} tone={tone} size={size} disabled={disabled}>
       {label}

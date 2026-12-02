@@ -16,8 +16,7 @@ export const iconTileStory = defineStory({
   module: '@jobber-space/components/icon-tile',
   imports: 'IconTile',
   controls,
-  compact: true,
-  matrix: ['variant', 'tone'],
+  compact: 'variant',
   render: ({ variant, tone, size, radius }) => (
     <IconTile variant={variant} tone={tone} size={size} radius={radius}>
       <GraduationCapIcon aria-hidden />

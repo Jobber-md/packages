@@ -5,7 +5,9 @@ import { IconTile } from '@jobber-space/components/icon-tile';
 
 import { ThemeSwitch } from '#/components/theme-switch';
 
-/** The bar over every page: the way home, and the theme. */
+import { PlaygroundSearch } from './playground-search';
+
+/** The bar over every page: the way home, the search and the theme. */
 export function PlaygroundBar() {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-neutral bg-surface px-4">
@@ -22,6 +24,7 @@ export function PlaygroundBar() {
         </span>
       </Link>
       <div className="flex-1" />
+      <PlaygroundSearch />
       <ThemeSwitch />
     </header>
   );

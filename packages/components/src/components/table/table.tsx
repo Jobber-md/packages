@@ -5,30 +5,34 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { tableStyles } from './table.styles.js';
 
-/*
- * A data table, part by part: plain HTML table elements, styled. No hooks, so
- * server components render it; rows come from mapping the data at the call site.
- *
- *   <Table>
- *     <TableHeader><TableRow><TableHead>…</TableHead></TableRow></TableHeader>
- *     <TableBody><TableRow><TableCell>…</TableCell></TableRow></TableBody>
- *   </Table>
- *
- * Table is the scroll container and the <table> inside it; its props go to
- * the <table>. In a list, put it in a frame with the pages under it:
- *
- *   <TableFrame>
- *     <Table>…</Table>
- *     <TableFrameFooter><ListPagination … /></TableFrameFooter>
- *   </TableFrame>
- */
-
 const styles = tableStyles();
 
 export interface TableProps
   extends ComponentProps<'table'>, Pick<VariantProps<typeof tableStyles>, 'layout'> {}
 
-/** `layout="cards"` for a management list: on a phone the rows become blocks (see the cells' `kind`). */
+/**
+ * `layout="cards"` for a management list: on a phone the rows become blocks (see the cells' `kind`).
+ *
+ * A data table, part by part: plain HTML table elements, styled. No hooks, so
+ * server components render it; rows come from mapping the data at the call site.
+ *
+ * ```tsx
+ * <Table>
+ *   <TableHeader><TableRow><TableHead>…</TableHead></TableRow></TableHeader>
+ *   <TableBody><TableRow><TableCell>…</TableCell></TableRow></TableBody>
+ * </Table>
+ * ```
+ *
+ * Table is the scroll container and the <table> inside it; its props go to
+ * the <table>. In a list, put it in a frame with the pages under it:
+ *
+ * ```tsx
+ * <TableFrame>
+ *   <Table>…</Table>
+ *   <TableFrameFooter><ListPagination … /></TableFrameFooter>
+ * </TableFrame>
+ * ```
+ */
 export function Table({ layout, className, ...props }: TableProps) {
   return (
     <div data-slot="table-container" className={styles.root()}>

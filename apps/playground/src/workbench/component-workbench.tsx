@@ -15,7 +15,6 @@ import { stageClass } from '#/home/story-preview';
 
 import { WorkbenchCode } from './workbench-code';
 import { WorkbenchControls } from './workbench-controls';
-import { WorkbenchMatrix } from './workbench-matrix';
 
 function WorkbenchView({
   story,
@@ -39,6 +38,7 @@ function WorkbenchView({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
         <section
           aria-label="Preview"
+          data-surface={story.stage?.(values) === 'brand' ? 'brand' : undefined}
           className={cn(
             'flex min-h-80 min-w-0 flex-1 items-center justify-center overflow-auto rounded-xl border border-neutral p-8',
             stageClass(story.stage?.(values) ?? 'surface'),
@@ -84,18 +84,16 @@ function WorkbenchView({
         />
         <WorkbenchCode label="the JSX" code={story.code(values)} />
       </section>
-
-      <WorkbenchMatrix story={story} values={values} />
     </div>
   );
 }
 
 /**
- * A component's page: the preview, a control per prop, the JSX for what they're set to, and
- * every variant side by side. The address mirrors the values (`?variant=outline`), so a link,
- * a reload or an agent opens the same state; a change replaces the entry, not adds one. The
- * values live in state: Next.js syncs useSearchParams with the History API in a transition,
- * so two quick clicks would build on a stale address.
+ * A component's page: the preview, a control per prop and the JSX for what they're set to.
+ * The address mirrors the values (`?variant=outline`), so a link, a reload or an agent opens
+ * the same state; a change replaces the entry, not adds one. The values live in state:
+ * Next.js syncs useSearchParams with the History API in a transition, so two quick clicks
+ * would build on a stale address.
  */
 function StatefulWorkbench({ story }: { story: StoryEntry }) {
   const params = useSearchParams();

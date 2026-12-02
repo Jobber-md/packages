@@ -9,21 +9,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { otpInputStyles } from './otp-input.styles.js';
 
-/*
- * A one-time code, on ui-sdk: one real input (typing, pasting, autofill, undo, the form)
- * under slots that show its characters, so a screen reader meets one field with the whole
- * code, named by the Field's label or `aria-label`. `maxLength` is the code's length (6 by
- * default), `pattern` what it takes (`digits` by default), `onValueCommit` runs once every
- * slot is filled. Their `data-slot` is ui-sdk's: `otp-input`, `otp-input-slot`…
- *
- *   <OTPInput maxLength={6}>
- *     <OTPInputGroup>
- *       <OTPInputSlot index={0} />
- *       …
- *     </OTPInputGroup>
- *   </OTPInput>
- */
-
 const styles = otpInputStyles();
 
 export {
@@ -34,6 +19,22 @@ export {
 
 type SdkOTPInputProps = ComponentProps<typeof Sdk.OTPInput>;
 
+/**
+ * A one-time code, on ui-sdk: one real input (typing, pasting, autofill, undo, the form)
+ * under slots that show its characters, so a screen reader meets one field with the whole
+ * code, named by the Field's label or `aria-label`. `maxLength` is the code's length (6 by
+ * default), `pattern` what it takes (`digits` by default), `onValueCommit` runs once every
+ * slot is filled. Their `data-slot` is ui-sdk's: `otp-input`, `otp-input-slot`…
+ *
+ * ```tsx
+ * <OTPInput maxLength={6}>
+ *   <OTPInputGroup>
+ *     <OTPInputSlot index={0} />
+ *     …
+ *   </OTPInputGroup>
+ * </OTPInput>
+ * ```
+ */
 export function OTPInput({ className, ...props }: Loose<SdkOTPInputProps>) {
   return <Sdk.OTPInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

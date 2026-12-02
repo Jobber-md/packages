@@ -1,7 +1,7 @@
 import { controlGroup, groupButton, groupInput } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The design's search is this group: a leading icon, the input, an optional
  * clear button; its width (`w-60`) is the caller's. `surface="brand"` on the brand's strip,
  * `size="lg"` for a page's own large search.

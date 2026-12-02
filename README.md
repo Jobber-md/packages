@@ -46,6 +46,45 @@ The editor (`@jobber-space/editor`) has its own stylesheet, imported after the t
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people
 see them (`packages/components/AGENTS.md`, "Texts").
 
+### What a project may set
+
+CSS variables, after the theme's import: on `:root` for the whole app, or on any element for what is inside it. Each one
+left unset keeps the theme's default.
+
+- **The look:** `--seed-brand` (the company's colour; every coloured role is computed from it), `--seed-ok`,
+  `--seed-bad`, `--seed-warn`, `--seed-info`; `--roundness` (every radius); `--density` (1 as designed, 0.875 compact,
+  1.125 roomy: the controls' sizes and the containers' default padding).
+- **A container's padding and radius,** each `--<name>-padding` and `--<name>-radius`:
+
+  | Container                                                               | Variables                                                                      |
+  | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+  | Card                                                                    | `--card-padding-sm`, `--card-padding-md`, `--card-padding-lg`, `--card-radius` |
+  | Dialog                                                                  | `--dialog-padding`, `--dialog-radius`                                          |
+  | Drawer                                                                  | `--drawer-padding`                                                             |
+  | Popups (menu, select, combobox, autocomplete, command, navigation menu) | `--popup-padding`, `--popup-radius`                                            |
+  | Popover, hover card, tour                                               | `--popover-padding` (the radius is `--popup-radius`)                           |
+  | Toast                                                                   | `--toast-padding`, `--toast-radius`                                            |
+  | Alert                                                                   | `--alert-padding`, `--alert-radius`                                            |
+  | Empty                                                                   | `--empty-padding`, `--empty-radius` (`appearance="muted"`)                     |
+  | Table (in its frame)                                                    | `--table-padding`, `--table-radius`                                            |
+  | ActionBar                                                               | `--action-bar-padding`, `--action-bar-radius`                                  |
+  | FileDropzone                                                            | `--file-dropzone-padding`, `--file-dropzone-radius`                            |
+  | ChoiceCard                                                              | `--choice-card-padding`, `--choice-card-radius`                                |
+  | Sidebar                                                                 | `--sidebar-padding`, `--sidebar-radius`                                        |
+  | Menubar                                                                 | `--menubar-padding`, `--menubar-radius`                                        |
+  | Calendar                                                                | `--calendar-padding`                                                           |
+
+  A padding is one value for every side; where a container's sides differ by default (an alert's 8px by 12px), setting
+  it makes them equal.
+
+```css
+:root {
+  --seed-brand: #0f766e;
+  --card-radius: 1rem;
+  --popup-padding: 0.375rem;
+}
+```
+
 ## Developing it
 
 Node 24 or later, and pnpm 12.

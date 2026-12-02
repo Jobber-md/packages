@@ -32,35 +32,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { dateTimePickerStyles } from './date-time-picker.styles.js';
 
-/*
- * A day and a time (24h, to the minute), both typed in one box, the day also chosen in a
- * calendar from the button at its end. The day is ui-sdk's DatePicker (its text field),
- * the time ui-sdk's time input beside it:
- *
- *   <Field invalid={…}>
- *     <FieldLabel>{t('due')}</FieldLabel>
- *     <DateTimePicker value={at} onValueChange={setAt} locale={locale} onErrorChange={…}>
- *       <DateTimePickerGroup>
- *         <DateTimePickerInput />
- *         <DateTimePickerTime aria-label={t('time')} />
- *         <DateTimePickerTrigger />
- *       </DateTimePickerGroup>
- *       <DateTimePickerContent>
- *         <DateTimePickerCalendar labels={calendarLabels} />
- *         <DateTimePickerFooter>
- *           <DateTimePickerClear>{t('clear')}</DateTimePickerClear>
- *         </DateTimePickerFooter>
- *       </DateTimePickerContent>
- *     </DateTimePicker>
- *   </Field>
- *
- * The value is wall time to the minute, `'2026-11-01T09:30'`, or `null`: the caller reads
- * it in whichever zone it means (the apps: the company's). The day is typed and refused as
- * DatePicker's; a time with a part left empty is refused when the focus leaves it. A time
- * set before the day waits for it, and a day keeps the time already set. The calendar's
- * options (`min`, `max`, `unavailable`) go on the root.
- */
-
 interface DateTimePickerContextValue {
   value: string | null;
   /** The value's time, `'09:30'`, or the one typed while there is no day yet; `null` for none. */
@@ -98,6 +69,36 @@ export interface DateTimePickerProps extends PickerOptions {
   children?: ReactNode;
 }
 
+/**
+ * A day and a time (24h, to the minute), both typed in one box, the day also chosen in a
+ * calendar from the button at its end. The day is ui-sdk's DatePicker (its text field),
+ * the time ui-sdk's time input beside it:
+ *
+ * ```tsx
+ * <Field invalid={…}>
+ *   <FieldLabel>{t('due')}</FieldLabel>
+ *   <DateTimePicker value={at} onValueChange={setAt} locale={locale} onErrorChange={…}>
+ *     <DateTimePickerGroup>
+ *       <DateTimePickerInput />
+ *       <DateTimePickerTime aria-label={t('time')} />
+ *       <DateTimePickerTrigger />
+ *     </DateTimePickerGroup>
+ *     <DateTimePickerContent>
+ *       <DateTimePickerCalendar labels={calendarLabels} />
+ *       <DateTimePickerFooter>
+ *         <DateTimePickerClear>{t('clear')}</DateTimePickerClear>
+ *       </DateTimePickerFooter>
+ *     </DateTimePickerContent>
+ *   </DateTimePicker>
+ * </Field>
+ * ```
+ *
+ * The value is wall time to the minute, `'2026-11-01T09:30'`, or `null`: the caller reads
+ * it in whichever zone it means (the apps: the company's). The day is typed and refused as
+ * DatePicker's; a time with a part left empty is refused when the focus leaves it. A time
+ * set before the day waits for it, and a day keeps the time already set. The calendar's
+ * options (`min`, `max`, `unavailable`) go on the root.
+ */
 export function DateTimePicker({
   value: valueProp,
   defaultValue = null,

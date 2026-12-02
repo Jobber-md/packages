@@ -20,7 +20,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils` and `theme.css`. Every `index.ts` of the
   package (a component's and `utils/index.ts`) names what it exports:
-  `export { Frame, FramePanel } from './frame.js'`, never `export * from …`, so what the package offers is written
+  `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. A recipe (`<component>.styles.ts`) stays out of the apps: no
   index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
   `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
@@ -81,8 +81,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
     enabled). Not a context: a state changes after hydration (the rule below), and whether ui-sdk rendered a part only
     the DOM knows;
   - **a variant of the root that client parts read** (`variant` of `Tabs`, `size` of `SegmentedControl`) goes through a
-    context whose value is the variant, with the recipe called once per variant at module level (`variants[variant]`),
-    not in render;
+    context whose value is the look's styles, the same object for the same variants: `variantCache(recipe)`
+    (`utils/variant-cache.ts`), which calls the recipe once per look and keys it by the recipe's own `variantKeys`, so
+    no list of values is written by hand (`chip.tsx`). Never a recipe call or an object literal in render as the value;
   - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
     `group-data-*` (`status.styles.ts`), so they stay server components.
 - **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
@@ -95,8 +96,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
 - **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
-  `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `canvas` (a tree on a canvas, on
-  `createViewport`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
+  `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `sortable` (lists put in order, on
+  `createTransfer`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
 - **Files of a component:** `<name>.tsx` its React parts, `<name>.styles.ts` its recipes, and `<name>.core.ts` what
   it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`: its primitive and preferences
   (`sidebar/sidebar.core.ts`: `sidebarNav`, `sidebarPreference`). A part only some screens render goes in a file of
@@ -104,6 +105,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   sidebar on a phone; so does a skeleton, a server component (`button-skeleton.tsx`). A file is split by what a piece
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
   file per part.
+- **Descriptions are JSDoc,** so an editor shows them on hover: what a component is and how it's used is a
+  `/** … */` on its root part (`ChipGroup`), with its example in a ` ```tsx ` fence; a recipe's on its
+  `<name>Styles`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
+  a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
   `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`, `theme/theme.core.ts`: `colorScheme`). It goes on `<html>`
   through ui-sdk's `<Preferences>`, rendered where it's needed: a component's own preference by the component, as
