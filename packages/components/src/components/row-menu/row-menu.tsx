@@ -3,7 +3,8 @@
 import { EllipsisIcon } from 'lucide-react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
-import { IconButton, type IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { IconButton } from '#/components/icon-button/icon-button.js';
+import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import {
   Menu,
   MenuContent,

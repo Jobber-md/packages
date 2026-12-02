@@ -8,21 +8,23 @@ import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import {
   chooseDateLabel,
   PickerCalendar,
-  type PickerCalendarProps,
   PickerClear,
   PickerContent,
-  type PickerContentProps,
   PickerError,
   PickerFooter,
   PickerGroup,
-  type PickerGroupProps,
   PickerInput,
-  type PickerInputProps,
-  type PickerOptions,
   PickerRoot,
   PickerTrigger,
-  type PickerTriggerProps,
   usePicker,
+} from './picker.js';
+import type {
+  PickerCalendarProps,
+  PickerContentProps,
+  PickerGroupProps,
+  PickerInputProps,
+  PickerOptions,
+  PickerTriggerProps,
 } from './picker.js';
 
 /*

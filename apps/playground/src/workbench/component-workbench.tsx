@@ -9,7 +9,8 @@ import { cn } from '@jobber-space/components/utils';
 
 import { findStory } from '#/catalog/catalog';
 import { initialValues, paramsFromValues, valuesFromParams } from '#/catalog/controls';
-import { categories, type StoryEntry } from '#/catalog/story';
+import { categories } from '#/catalog/story';
+import type { StoryEntry } from '#/catalog/story';
 import { stageClass } from '#/home/story-preview';
 
 import { WorkbenchCode } from './workbench-code';

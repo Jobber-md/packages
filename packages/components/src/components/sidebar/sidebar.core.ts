@@ -1,6 +1,5 @@
 import {
   bindPanel,
-  type ChangeDetails,
   createChange,
   createLocalStorage,
   createPreference,
@@ -12,8 +11,8 @@ import {
   isTypeaheadKey,
   labelOf,
   openAttrs,
-  type PrimitiveContext,
 } from '@ui-sdk/core';
+import type { ChangeDetails, PrimitiveContext } from '@ui-sdk/core';
 
 /*
  * The sidebar's behaviour without React, as @ui-sdk/core is to @ui-sdk/react: its saved

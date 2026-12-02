@@ -3,7 +3,8 @@
 import { Button as SdkButton } from '@ui-sdk/react/button';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { mergeClass } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';

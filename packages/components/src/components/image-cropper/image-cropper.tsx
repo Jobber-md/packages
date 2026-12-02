@@ -3,7 +3,8 @@
 import * as Sdk from '@ui-sdk/react/image-cropper';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { imageCropperStyles } from './image-cropper.styles.js';

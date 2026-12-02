@@ -5,7 +5,6 @@ import { useRef } from 'react';
 
 import {
   Canvas,
-  type CanvasActions,
   CanvasItem,
   CanvasMinimap,
   CanvasMinimapView,
@@ -13,6 +12,7 @@ import {
   CanvasWorld,
   CanvasZoom,
 } from '@jobber-space/components/canvas';
+import type { CanvasActions } from '@jobber-space/components/canvas';
 import { IconButton } from '@jobber-space/components/icon-button';
 
 /*

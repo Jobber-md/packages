@@ -1,10 +1,13 @@
-import { type Editor, Extension, type Extensions, findParentNode } from '@tiptap/core';
+import { Extension, findParentNode } from '@tiptap/core';
+import type { Editor, Extensions } from '@tiptap/core';
 import { ListKeymap } from '@tiptap/extension-list';
 import { Dropcursor, Gapcursor, Placeholder, TrailingNode, UndoRedo } from '@tiptap/extensions';
 import { GapCursor } from '@tiptap/pm/gapcursor';
-import { type Selection, TextSelection } from '@tiptap/pm/state';
+import { TextSelection } from '@tiptap/pm/state';
+import type { Selection } from '@tiptap/pm/state';
 
-import { PastedContent, type PastedContentOptions } from './pasted-content.js';
+import { PastedContent } from './pasted-content.js';
+import type { PastedContentOptions } from './pasted-content.js';
 
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {

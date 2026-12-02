@@ -2,7 +2,8 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@jobber-space/components/utils';
 
-import { foundation, type FoundationSlug } from './foundations';
+import { foundation } from './foundations';
+import type { FoundationSlug } from './foundations';
 
 /** A foundation's page: its title from the list, then its content. */
 export function FoundationPage({

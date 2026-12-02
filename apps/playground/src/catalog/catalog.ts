@@ -86,7 +86,8 @@ import { toolbarStory } from './stories/toolbar';
 import { tooltipStory } from './stories/tooltip';
 import { tourStory } from './stories/tour';
 import { treeStory } from './stories/tree';
-import { categories, type Category, type StoryEntry } from './story';
+import { categories } from './story';
+import type { Category, StoryEntry } from './story';
 
 /*
  * Every component of the kit with a page of its own, `/components/<slug>` (app/components/[slug]):

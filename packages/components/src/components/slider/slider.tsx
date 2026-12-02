@@ -5,7 +5,8 @@ import * as Sdk from '@ui-sdk/react/slider';
 import type { SliderOptions, SliderState } from '@ui-sdk/react/slider';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { sliderStyles } from './slider.styles.js';

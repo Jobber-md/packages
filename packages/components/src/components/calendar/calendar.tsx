@@ -1,14 +1,16 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/calendar';
-import { type ComponentProps, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
+import type { ComponentProps } from 'react';
 
 import { mergeClass } from '#/utils/cn.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
 
 import { calendarLocale } from './calendar-locale.js';
-import { type CalendarLabels, CalendarMonths } from './calendar-months.js';
+import { CalendarMonths } from './calendar-months.js';
+import type { CalendarLabels } from './calendar-months.js';
 import { CalendarSkeleton } from './calendar-skeleton.js';
 import { calendarStyles } from './calendar.styles.js';
 

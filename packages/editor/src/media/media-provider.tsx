@@ -2,19 +2,14 @@
 
 import type { Editor } from '@tiptap/core';
 import { NodeSelection } from '@tiptap/pm/state';
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { toast } from '@jobber-space/components/toast';
 
 import { formatNumber, useEditorSettings } from '../editor/editor-context.js';
-import {
-  type FilesBridge,
-  kindOf,
-  type MediaController,
-  type MediaKind,
-  type TextEditorMedia,
-  Uploads,
-} from './uploads.js';
+import { kindOf, Uploads } from './uploads.js';
+import type { FilesBridge, MediaController, MediaKind, TextEditorMedia } from './uploads.js';
 
 const MediaContext = createContext<MediaController | null>(null);
 

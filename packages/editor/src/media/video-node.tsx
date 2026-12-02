@@ -1,6 +1,7 @@
 'use client';
 
-import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react';
+import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
+import type { ReactNodeViewProps } from '@tiptap/react';
 import { VideoIcon } from 'lucide-react';
 
 import { cn } from '@jobber-space/components/utils';

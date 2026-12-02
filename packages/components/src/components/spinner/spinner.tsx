@@ -1,4 +1,5 @@
-import { LoaderCircleIcon, type LucideProps } from 'lucide-react';
+import { LoaderCircleIcon } from 'lucide-react';
+import type { LucideProps } from 'lucide-react';
 
 import { cn } from '#/utils/cn.js';
 

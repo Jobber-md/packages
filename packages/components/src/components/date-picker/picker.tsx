@@ -12,29 +12,17 @@ import { formatDate } from '@ui-sdk/core/date';
 import * as Sdk from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
 import { CalendarIcon } from 'lucide-react';
-import {
-  type ComponentProps,
-  createContext,
-  type ReactNode,
-  type RefObject,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { buttonStyles } from '#/components/button/button.styles.js';
 import { calendarLocale } from '#/components/calendar/calendar-locale.js';
-import {
-  type CalendarLabels,
-  type CalendarMonthFormat,
-  CalendarMonths,
-} from '#/components/calendar/calendar-months.js';
+import { CalendarMonths } from '#/components/calendar/calendar-months.js';
+import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import { calendarStyles } from '#/components/calendar/calendar.styles.js';
 import { popoverStyles } from '#/components/popover/popover.styles.js';
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';

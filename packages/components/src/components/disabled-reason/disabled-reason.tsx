@@ -1,16 +1,7 @@
 'use client';
 
-import {
-  Children,
-  cloneElement,
-  createContext,
-  type ComponentProps,
-  isValidElement,
-  type ReactElement,
-  type ReactNode,
-  use,
-  useId,
-} from 'react';
+import { Children, cloneElement, createContext, isValidElement, use, useId } from 'react';
+import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { cn, mergeClass } from '#/utils/cn.js';

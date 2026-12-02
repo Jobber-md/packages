@@ -4,7 +4,8 @@ import * as Sdk from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
 import { Separator } from '#/components/separator/separator.js';
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
 

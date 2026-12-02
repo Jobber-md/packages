@@ -5,10 +5,10 @@ import {
   CornerDownLeftIcon,
   FileTextIcon,
   HouseIcon,
-  type LucideIcon,
   SearchIcon,
   UserRoundIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import {

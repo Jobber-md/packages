@@ -4,7 +4,8 @@ import * as Sdk from '@ui-sdk/react/password-input';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { passwordInputStyles } from './password-input.styles.js';

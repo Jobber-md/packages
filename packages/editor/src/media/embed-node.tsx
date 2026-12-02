@@ -1,6 +1,7 @@
 'use client';
 
-import { NodeViewWrapper, type ReactNodeViewProps, ReactNodeViewRenderer } from '@tiptap/react';
+import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
+import type { ReactNodeViewProps } from '@tiptap/react';
 import { ClapperboardIcon, Trash2Icon } from 'lucide-react';
 
 import { isVideoLink, MediaNode, videoEmbedSrc } from '../document/index.js';

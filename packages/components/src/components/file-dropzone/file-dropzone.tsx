@@ -1,7 +1,8 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/file-input';
-import { type ComponentProps, type ReactNode, useRef } from 'react';
+import { useRef } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import { cn } from '#/utils/cn.js';

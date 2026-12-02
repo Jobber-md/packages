@@ -1,15 +1,8 @@
 'use client';
 
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import {
-  type ReactNode,
-  type SubmitEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import type { ReactNode, SubmitEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { focusFirstInvalid } from './focus.js';

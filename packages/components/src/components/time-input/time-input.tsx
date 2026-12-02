@@ -5,7 +5,8 @@ import type { ComponentProps } from 'react';
 
 import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { segmentRender } from '#/components/date-input/segment-render.js';
-import { defined, type Loose } from '#/sdk/loose.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { timeInputStyles } from './time-input.styles.js';

@@ -6,11 +6,11 @@ import {
   FolderIcon,
   HomeIcon,
   LayersIcon,
-  type LucideIcon,
   SettingsIcon,
   TagsIcon,
   UsersRoundIcon,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 
 import {

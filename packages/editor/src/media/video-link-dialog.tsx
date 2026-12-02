@@ -15,7 +15,8 @@ import {
 import { Field, FieldError, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 
-import { parseVideoLink, type VideoLink } from '../document/index.js';
+import { parseVideoLink } from '../document/index.js';
+import type { VideoLink } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 
 export interface VideoLinkDialogProps {

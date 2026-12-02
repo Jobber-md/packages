@@ -1,6 +1,7 @@
 'use client';
 
-import { type ComponentProps, useState } from 'react';
+import { useState } from 'react';
+import type { ComponentProps } from 'react';
 
 import { Drawer, DrawerBackdrop, DrawerPopup } from '#/components/drawer/drawer.js';
 

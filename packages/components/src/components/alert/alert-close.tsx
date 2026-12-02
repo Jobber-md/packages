@@ -2,7 +2,8 @@
 
 import { XIcon } from 'lucide-react';
 
-import { IconButton, type IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { IconButton } from '#/components/icon-button/icon-button.js';
+import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 
 type CloseArgs = Parameters<NonNullable<IconButtonProps['onClick']>>;

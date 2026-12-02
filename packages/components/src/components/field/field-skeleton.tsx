@@ -1,7 +1,7 @@
 import type { ComponentProps } from 'react';
 
 import { ControlSkeleton } from '#/components/skeleton/control-skeleton.js';
-import { controlSizeStyles } from '#/components/skeleton/skeleton.styles.js';
+import type { controlSizeStyles } from '#/components/skeleton/skeleton.styles.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
 import { cn } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';

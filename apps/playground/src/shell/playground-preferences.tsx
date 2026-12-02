@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react';
 
-import { type PreferenceLike, Preferences } from '@jobber-space/components/preferences';
+import { Preferences } from '@jobber-space/components/preferences';
+import type { PreferenceLike } from '@jobber-space/components/preferences';
 import { colorScheme, ThemeColorSync } from '@jobber-space/components/theme';
 
 // A module constant: <Preferences> applies the attributes again whenever the list's identity

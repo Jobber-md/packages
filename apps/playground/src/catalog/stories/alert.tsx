@@ -1,10 +1,5 @@
-import {
-  CircleCheckIcon,
-  CircleXIcon,
-  InfoIcon,
-  type LucideIcon,
-  TriangleAlertIcon,
-} from 'lucide-react';
+import { CircleCheckIcon, CircleXIcon, InfoIcon, TriangleAlertIcon } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
 import { Alert, AlertBody, AlertTitle } from '@jobber-space/components/alert';
 import { alertStyles } from '@jobber-space/components/alert/styles';

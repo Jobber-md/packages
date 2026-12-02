@@ -1,7 +1,5 @@
-import {
-  ControlSkeleton,
-  type ControlSkeletonProps,
-} from '#/components/skeleton/control-skeleton.js';
+import { ControlSkeleton } from '#/components/skeleton/control-skeleton.js';
+import type { ControlSkeletonProps } from '#/components/skeleton/control-skeleton.js';
 
 export type DateTimePickerSkeletonProps = ControlSkeletonProps;
 

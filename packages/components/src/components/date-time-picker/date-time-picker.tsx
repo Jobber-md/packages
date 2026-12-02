@@ -2,36 +2,31 @@
 
 import * as SdkField from '@ui-sdk/react/field';
 import * as Sdk from '@ui-sdk/react/time-input';
-import {
-  type ComponentProps,
-  createContext,
-  type FocusEvent,
-  type ReactNode,
-  use,
-  useMemo,
-  useState,
-} from 'react';
+import { createContext, use, useMemo, useState } from 'react';
+import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 
 import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { formatDate } from '#/components/date-picker/date-picker.js';
 import {
   chooseDateLabel,
   PickerCalendar,
-  type PickerCalendarProps,
   PickerClear,
   PickerContent,
-  type PickerContentProps,
   PickerError,
   PickerFooter,
   PickerGroup,
-  type PickerGroupProps,
   PickerInput,
-  type PickerInputProps,
-  type PickerOptions,
   PickerRoot,
   PickerTrigger,
-  type PickerTriggerProps,
   useControllableState,
+} from '#/components/date-picker/picker.js';
+import type {
+  PickerCalendarProps,
+  PickerContentProps,
+  PickerGroupProps,
+  PickerInputProps,
+  PickerOptions,
+  PickerTriggerProps,
 } from '#/components/date-picker/picker.js';
 import { mergeClass } from '#/utils/cn.js';
 

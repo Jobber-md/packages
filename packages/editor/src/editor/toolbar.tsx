@@ -1,6 +1,7 @@
 'use client';
 
-import { type useEditor, useEditorState } from '@tiptap/react';
+import { useEditorState } from '@tiptap/react';
+import type { useEditor } from '@tiptap/react';
 import {
   BoldIcon,
   Heading2Icon,
@@ -15,7 +16,8 @@ import {
   Undo2Icon,
 } from 'lucide-react';
 
-import { PopoverTrigger, type PopoverController } from '@jobber-space/components/popover';
+import { PopoverTrigger } from '@jobber-space/components/popover';
+import type { PopoverController } from '@jobber-space/components/popover';
 import { Toggle } from '@jobber-space/components/toggle';
 import {
   Toolbar as ToolbarRoot,
@@ -23,7 +25,8 @@ import {
   ToolbarSeparator,
 } from '@jobber-space/components/toolbar';
 
-import { MediaTools, type TextEditorMedia } from '../media/index.js';
+import { MediaTools } from '../media/index.js';
+import type { TextEditorMedia } from '../media/index.js';
 import type { RichTextFeatures } from '../schema/index.js';
 import { useEditorTexts } from './editor-context.js';
 import { EditorTool } from './editor-tool.js';

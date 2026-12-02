@@ -2,15 +2,8 @@
 
 import * as SdkToolbar from '@ui-sdk/react/toolbar';
 import * as SdkTooltip from '@ui-sdk/react/tooltip';
-import {
-  type ComponentProps,
-  createContext,
-  type ReactNode,
-  type RefObject,
-  use,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, use, useRef, useState } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
 
