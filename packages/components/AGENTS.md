@@ -106,7 +106,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
   file per part.
 - **Descriptions are JSDoc,** so an editor shows them on hover: what a component is and how it's used is a
-  `/** … */` on its root part (`ChipGroup`), with its example in a ` ```tsx ` fence; a recipe's on its
+  `/** … */` on its root part (`ChipGroup`, `Contents`), with its example in a ` ```tsx ` fence; a recipe's on its
   `<name>Styles`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
