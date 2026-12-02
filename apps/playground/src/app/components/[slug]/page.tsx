@@ -19,27 +19,22 @@ export async function generateMetadata({
   };
 }
 
-// The slug is read under <Suspense>, so a navigation shows the page's frame at once.
-async function ComponentStory({ params }: Pick<PageProps<'/components/[slug]'>, 'params'>) {
-  const { slug } = await params;
-
-  if (!findStory(slug)) {
-    notFound();
-  }
-
-  return (
-    // The values are in the address, read on the client: the shell has the first ones.
-    <Suspense fallback={<ComponentWorkbenchFallback slug={slug} />}>
-      <ComponentWorkbench slug={slug} />
-    </Suspense>
-  );
-}
-
 export default function ComponentPage({ params }: PageProps<'/components/[slug]'>) {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-col px-4 py-10 lg:px-8">
+      {/* The slug is read under <Suspense>, so a navigation shows the page's frame at once. */}
       <Suspense>
-        <ComponentStory params={params} />
+        {params.then(({ slug }) => {
+          if (!findStory(slug)) {
+            notFound();
+          }
+
+          return (
+            <Suspense fallback={<ComponentWorkbenchFallback slug={slug} />}>
+              <ComponentWorkbench slug={slug} />
+            </Suspense>
+          );
+        })}
       </Suspense>
     </main>
   );
