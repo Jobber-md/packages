@@ -18,7 +18,9 @@ read the one of the part you change.
 - **A change to a package comes with a changeset** (`pnpm changeset`, `patch` while on `0.0.x`;
   `.changeset/README.md`), never with a version of its own: "Version packages" bumps it. A change to the playground or
   the tooling alone needs none.
-- **"Version packages" is a release:** a person merges it, as any PR, when the kit should come out.
+- **"Version packages" is a release:** a person merges it, as any PR, when the kit should come out, once it is checked
+  as README's "Preparing a release" says (it has no CI run of its own). An agent asked to prepare a release runs those
+  checks and reports them; the merge stays the person's.
 - **Publishing is CI's alone** (`.github/workflows/release.yml`): trusted publishing with provenance, no npm token. No
   one runs `npm publish` from a laptop.
 
