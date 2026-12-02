@@ -11,6 +11,5 @@ export {
   TourSkip,
   TourSpotlight,
   TourTitle,
-  useTourStep,
 } from './tour.js';
 export { useTourAnchor } from './use-tour-anchor.js';

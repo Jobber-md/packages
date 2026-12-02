@@ -1,7 +1,7 @@
 'use client';
 
 import { BookOpenIcon, ClipboardListIcon, SearchIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
 import { Button } from '@jobber-space/components/button';
@@ -20,7 +20,6 @@ import {
   TourSpotlight,
   TourTitle,
   useTourAnchor,
-  useTourStep,
 } from '@jobber-space/components/tour';
 import { cn } from '@jobber-space/components/utils';
 
@@ -63,19 +62,46 @@ const allSteps: TourDemoStep[] = [
 
 /**
  * A tour over a mock of the shell, inside the preview: the app keeps which step and whether
- * it's open; `useTourAnchor` finds each step's element by its `data-tour`.
+ * it's open; `useTourAnchor` finds each step's element by its `data-tour`. With `late` one
+ * step's element is missing during the tour until 1.5 s after its step starts, as a block
+ * streaming in: the step before stays on screen (`pending`) until it comes, or, on the first
+ * step, nothing shows until then.
  */
-export function TourDemo({ welcome, side }: { welcome: boolean; side: Side }) {
+export function TourDemo({
+  welcome,
+  side,
+  layout,
+  late,
+}: {
+  welcome: boolean;
+  side: Side;
+  layout: 'auto' | 'card';
+  late: 'none' | 'tests' | 'avatar';
+}) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [outcome, setOutcome] = useState<string | null>(null);
+  const [arrived, setArrived] = useState(false);
   const steps = welcome ? allSteps : allSteps.filter((step) => step.target);
   const step = steps[Math.min(index, steps.length - 1)]!;
   const anchor = useTourAnchor(open && step.target ? `[data-tour="${step.target}"]` : null);
+  const waiting = late !== 'none' && open && !arrived;
+  const due = waiting && step.id === late;
+
+  useEffect(() => {
+    if (!due) {
+      return;
+    }
+
+    const timer = setTimeout(() => setArrived(true), 1500);
+
+    return () => clearTimeout(timer);
+  }, [due]);
 
   const start = () => {
     setIndex(0);
     setOutcome(null);
+    setArrived(false);
     setOpen(true);
   };
 
@@ -91,26 +117,30 @@ export function TourDemo({ welcome, side }: { welcome: boolean; side: Side }) {
           {[
             { target: 'playground-tour-tests', label: 'My tests', Icon: ClipboardListIcon },
             { target: null, label: 'Knowledge base', Icon: BookOpenIcon },
-          ].map(({ target, label, Icon }) => (
-            <a
-              key={label}
-              href="#top"
-              data-tour={target ?? undefined}
-              className="flex h-control-md items-center gap-2 rounded-md px-2 text-md text-neutral hover:bg-neutral-subtle-hover [&_svg]:size-icon-md"
-            >
-              <Icon aria-hidden />
-              {label}
-            </a>
-          ))}
+          ].map(({ target, label, Icon }) =>
+            waiting && late === 'tests' && target ? null : (
+              <a
+                key={label}
+                href="#top"
+                data-tour={target ?? undefined}
+                className="flex h-control-md items-center gap-2 rounded-md px-2 text-md text-neutral hover:bg-neutral-subtle-hover [&_svg]:size-icon-md"
+              >
+                <Icon aria-hidden />
+                {label}
+              </a>
+            ),
+          )}
         </nav>
         <div className="flex flex-col gap-3 p-3">
           <div className="flex items-center justify-end gap-2">
             <IconButton data-tour="playground-tour-search" aria-label="Search">
               <SearchIcon aria-hidden />
             </IconButton>
-            <Avatar data-tour="playground-tour-avatar" size="sm">
-              <AvatarFallback>IR</AvatarFallback>
-            </Avatar>
+            {waiting && late === 'avatar' ? null : (
+              <Avatar data-tour="playground-tour-avatar" size="sm">
+                <AvatarFallback>IR</AvatarFallback>
+              </Avatar>
+            )}
           </div>
           <p className="text-md text-neutral-muted">3 tests due this week.</p>
         </div>
@@ -119,6 +149,7 @@ export function TourDemo({ welcome, side }: { welcome: boolean; side: Side }) {
       <Tour
         open={open}
         pending={anchor.status === 'waiting'}
+        layout={layout}
         modal={step.target === null}
         step={index}
         count={steps.length}
@@ -130,14 +161,28 @@ export function TourDemo({ welcome, side }: { welcome: boolean; side: Side }) {
         }}
       >
         <TourSpotlight />
-        <TourDemoStepContent step={step} side={side} />
+        <TourDemoStepContent step={step} index={index} count={steps.length} side={side} />
       </Tour>
     </div>
   );
 }
 
-function TourDemoStepContent({ step, side }: { step: TourDemoStep; side: Side }) {
-  const { step: index, count, last } = useTourStep();
+/**
+ * One step's popup, from the demo's own step and count: while the next step's element is
+ * pending, the tour keeps these children, so the texts stay those of the step on screen.
+ */
+function TourDemoStepContent({
+  step,
+  index,
+  count,
+  side,
+}: {
+  step: TourDemoStep;
+  index: number;
+  count: number;
+  side: Side;
+}) {
+  const last = index + 1 >= count;
 
   return (
     <TourContent side={side} aria-label="Product tour">
