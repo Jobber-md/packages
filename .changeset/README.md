@@ -9,4 +9,4 @@ never conflict over it. A change to the playground or the tooling alone needs no
 On a merge to `main`, the release workflow opens (or updates) the pull request "Version packages": every changeset since
 the last release turned into the new version and the CHANGELOGs. A person merges it when the kit should be released,
 and the workflow then publishes the packages to npm and tags them. The packages are released together, under one
-version.
+version. What is checked before that merge: the root README, "Preparing a release".

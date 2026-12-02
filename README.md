@@ -5,11 +5,12 @@ products and published for anyone to use under the MIT license.
 
 Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), another company.
 
-| Package                                           | What it is                                                                                     |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`@jobber-space/components`](packages/components) | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme |
-| [`@jobber-space/form`](packages/form)             | `useForm` on Standard Schema, and fields built from the components                             |
-| [`@jobber-space/editor`](packages/editor)         | A rich text editor on Tiptap, its reader for the server and its schema                         |
+| Package                                                 | What it is                                                                                     |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`@jobber-space/components`](packages/components)       | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme |
+| [`@jobber-space/form`](packages/form)                   | `useForm` on Standard Schema, and fields built from the components                             |
+| [`@jobber-space/editor`](packages/editor)               | A rich text editor on Tiptap, its reader for the server and its schema                         |
+| [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin) | oxlint rules for the apps: the theme's tokens and the components' parts                        |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 The packages are released together, under one version.
@@ -65,6 +66,52 @@ that uses the kit tries a change before it is released with `pnpm link`.
 A merge to `main` opens (or updates) the pull request "Version packages", with the new version and the CHANGELOGs;
 merging it publishes the packages to npm from GitHub Actions (`.github/workflows/release.yml`), by trusted publishing
 with provenance, and tags them. No one publishes from a laptop, and there is no npm token.
+
+### Preparing a release
+
+"Version packages" has no CI run (GitHub runs none on a pull request opened with `GITHUB_TOKEN`), and a version on npm
+can't be taken back: what it brings is checked by hand before a person merges it.
+
+1. **Every change that reaches the apps has its changeset.** List what changed in the packages since the last release
+   and compare it with the CHANGELOGs of "Version packages":
+
+   ```sh
+   git fetch origin --tags
+   git log --oneline "$(git describe --tags --abbrev=0 --match '@jobber-space/components@*' origin/main)"..origin/main -- packages
+   ```
+
+   A change the apps get (code, a dependency or a peer range, `files`, `exports`) that has no line there gets its
+   changeset in a pull request of its own (`pnpm changeset`), never in "Version packages" itself. A devDependency, a
+   script or the playground needs none.
+
+2. **Read "Version packages".** The four packages move to the same next `0.0.x` (they are one `fixed` group); a
+   `minor` or `major` left in a changeset would take them to `0.1.0` or `1.0.0`, so it is changed to `patch` in its
+   own pull request first. Each CHANGELOG line says, for an app, what changed and what it has to do: a renamed prop, a
+   new ui-sdk beta, a new rule of the lint plugin that may fail its lint.
+
+3. **Check the branch locally,** as CI would have:
+
+   ```sh
+   git switch changeset-release/main && git pull
+   pnpm install --frozen-lockfile
+   pnpm check
+   pnpm --filter './packages/*' exec pnpm pack --dry-run
+   ```
+
+   The pack lists what npm will get: `dist`, `src` without tests, `README.md`, `LICENSE`, and a `package.json` where
+   `workspace:*` and `catalog:` became the released versions.
+
+4. **Try it where it's used.** The changed components in the playground (`pnpm dev`, http://localhost:3200), and in an
+   app that uses the kit, through `pnpm link` or the tarballs of `pnpm pack`, above all when ui-sdk's version moves
+   or a component's props change.
+
+5. **Merge it** (a person), then check the release: the run of `release.yml` is green (`gh run list --workflow
+   release.yml`), `npm view @jobber-space/components version` shows the new version for each package, and the tags
+   `@jobber-space/<package>@<version>` are on GitHub.
+
+A publish that fails half-way is run again (`gh run rerun <id>`): it publishes only the versions npm doesn't have yet.
+A version that came out broken is never unpublished: the fix comes in a new pull request with its changeset, as the
+next `0.0.x`, and an owner of the npm organization may `npm deprecate` the broken one.
 
 ### The first release
 
