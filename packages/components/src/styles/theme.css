@@ -99,20 +99,6 @@
   --background-color-brand-action: var(--bg-brand-action);
   --background-color-brand-action-hover: var(--bg-brand-action-hover);
 
-  /*
-   * A glow of the auth pages' gradient mesh (GradientMesh): its --mesh-glow (one of --bg-mesh-*)
-   * full in the middle, fading out to the element's edge on a smoothstep, so no ring shows.
-   */
-  --background-image-mesh-glow: radial-gradient(
-    closest-side in oklab,
-    var(--mesh-glow),
-    color-mix(in oklab, var(--mesh-glow) 90%, transparent) 20%,
-    color-mix(in oklab, var(--mesh-glow) 65%, transparent) 40%,
-    color-mix(in oklab, var(--mesh-glow) 35%, transparent) 60%,
-    color-mix(in oklab, var(--mesh-glow) 10%, transparent) 80%,
-    transparent
-  );
-
   /* The next-step panel's glow over `bg-surface-brand`: full in the top end corner, gone in 24rem. */
   --background-image-brand-glow: radial-gradient(
     circle 24rem at 100% 0 in oklab,
@@ -312,10 +298,7 @@
   /* A list's search (ListBar): the bar's widest field grows to 1.5 of it */
   --width-search: 15rem;
   --container-measure: 38rem;
-  /* PageColumns: from this width of the content column the page has two columns (`@columns:`) */
-  --container-columns: 50rem;
   --max-height-sheet: 85dvh;
-  --gap-section: 2.5rem;
 
   /* Motion: strong curves, never ease-in on UI. Durations are --transition-duration-* below (`duration-fast`). */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -333,34 +316,6 @@
     }
     to {
       translate: 250% 0;
-    }
-  }
-
-  /*
-   * The auth pages' gradient mesh (GradientMesh): each glow drifts, turns and swells from where
-   * it rests, then goes back (alternate), on a sine-like ease-in-out. Slow and out of step
-   * (43, 53, 61 s), so the picture doesn't repeat while anyone looks; transform only, so the
-   * compositor runs it and nothing repaints. Reduced motion keeps the glows at rest.
-   */
-  --animate-mesh-drift-1: mesh-drift-1 43s ease-in-out infinite alternate;
-  --animate-mesh-drift-2: mesh-drift-2 53s ease-in-out infinite alternate;
-  --animate-mesh-drift-3: mesh-drift-3 61s ease-in-out infinite alternate;
-
-  @keyframes mesh-drift-1 {
-    to {
-      transform: translate(24%, 18%) rotate(14deg) scale(1.12);
-    }
-  }
-
-  @keyframes mesh-drift-2 {
-    to {
-      transform: translate(-22%, -16%) rotate(-12deg) scale(1.1);
-    }
-  }
-
-  @keyframes mesh-drift-3 {
-    to {
-      transform: translate(-30%, 26%) scale(0.86);
     }
   }
 
@@ -563,16 +518,6 @@
   --_tint: 8%;
   /* Learning's tinted page is never darker than the grey one (L of #f4f4f5). */
   --_page-l: max(l, 0.9674);
-
-  /*
-   * The mesh's glows: the grey page's lightness, 30% of the brand's chroma (0.05 at most);
-   * the third only brightens, to white.
-   */
-  --_mesh-l: 0.9674;
-  --_mesh-k: 0.3;
-  --_mesh-c: 0.05;
-  --_mesh-depth-l: 1;
-  --_mesh-depth-k: 0;
 }
 
 /* ===== 2. Roles, dark: the mode and its helpers (the values are in ./themes/default.css) ===== */
@@ -604,13 +549,6 @@
     --_tint: 16%;
     /* …and on dark never lighter (L of #17181b). */
     --_page-l: min(l, 0.2092);
-
-    /* On dark: 40% of the chroma (0.06 at most); the third only deepens, a shade below the cards. */
-    --_mesh-l: 0.2092;
-    --_mesh-k: 0.4;
-    --_mesh-c: 0.06;
-    --_mesh-depth-l: 0.165;
-    --_mesh-depth-k: 0.2;
   }
 }
 
@@ -757,29 +695,6 @@
    */
   --surface-page-brand: oklab(
     from color-mix(in oklab, var(--seed-brand) var(--_tint), var(--surface)) var(--_page-l) a b
-  );
-
-  /*
-   * The auth pages' gradient mesh (GradientMesh), on --surface-page-brand: a glow in the
-   * brand's hue, one 40° on, and a third that lights the page on light (white) and deepens it
-   * on dark. The first two keep the grey page's lightness and the third moves away from the
-   * text, so text over any of them, alone or overlapping, keeps its Lc on the page. Light /
-   * dark, five brands: text-neutral-muted 78–89 / −77…−79, text-neutral 94–105 / −95…−96.
-   */
-  --bg-mesh-1: color(
-    from oklch(from var(--seed-brand) var(--_mesh-l) min(c * var(--_mesh-k), var(--_mesh-c)) h) srgb
-      clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
-  );
-  --bg-mesh-2: color(
-    from
-      oklch(
-        from var(--seed-brand) var(--_mesh-l) min(c * var(--_mesh-k), var(--_mesh-c)) calc(h + 40)
-      )
-      srgb clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
-  );
-  --bg-mesh-3: color(
-    from oklch(from var(--seed-brand) var(--_mesh-depth-l) calc(c * var(--_mesh-depth-k)) h) srgb
-      clamp(0, r, 1) clamp(0, g, 1) clamp(0, b, 1)
   );
 
   --border-primary: var(--bg-primary);

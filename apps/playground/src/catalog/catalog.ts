@@ -8,7 +8,6 @@ import { badgeStory } from './stories/badge';
 import { breadcrumbStory } from './stories/breadcrumb';
 import { buttonStory } from './stories/button';
 import { calendarStory } from './stories/calendar';
-import { canvasStory } from './stories/canvas';
 import { cardStory } from './stories/card';
 import { chartBarStory } from './stories/chart-bar';
 import { chartLineStory } from './stories/chart-line';
@@ -32,11 +31,8 @@ import { fieldStory } from './stories/field';
 import { fieldsetStory } from './stories/fieldset';
 import { fileDropzoneStory } from './stories/file-dropzone';
 import { formStory } from './stories/form';
-import { frameStory } from './stories/frame';
-import { gradientMeshStory } from './stories/gradient-mesh';
 import { hoverCardStory } from './stories/hover-card';
 import { iconButtonStory } from './stories/icon-button';
-import { iconStackStory } from './stories/icon-stack';
 import { iconTileStory } from './stories/icon-tile';
 import { imageCropperStory } from './stories/image-cropper';
 import { inputStory } from './stories/input';
@@ -49,8 +45,6 @@ import { meterStory } from './stories/meter';
 import { navigationMenuStory } from './stories/navigation-menu';
 import { numberFieldStory } from './stories/number-field';
 import { otpInputStory } from './stories/otp-input';
-import { pageColumnsStory } from './stories/page-columns';
-import { pageHeaderStory } from './stories/page-header';
 import { paginationStory } from './stories/pagination';
 import { passwordInputStory } from './stories/password-input';
 import { popoverStory } from './stories/popover';
@@ -140,10 +134,8 @@ export const stories: readonly StoryEntry[] = [
   statusStory,
   avatarStory,
   iconTileStory,
-  iconStackStory,
   separatorStory,
   progressRingStory,
-  gradientMeshStory,
   // Data
   tableStory,
   rowListStory,
@@ -171,16 +163,12 @@ export const stories: readonly StoryEntry[] = [
   tourStory,
   // Layout
   cardStory,
-  frameStory,
-  pageHeaderStory,
-  pageColumnsStory,
   accordionStory,
   collapsibleStory,
   scrollAreaStory,
   scrollFadeStory,
   linkOverlayStory,
   sortableStory,
-  canvasStory,
   // Navigation
   tabsStory,
   breadcrumbStory,
