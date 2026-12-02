@@ -28,7 +28,6 @@ export const alertStory = defineStory({
   module: '@jobber-space/components/alert',
   imports: 'Alert, AlertBody, AlertTitle',
   controls,
-  matrix: ['tone'],
   render: ({ tone, icon, title, body }) => {
     const Icon = icons[tone ?? ''] ?? InfoIcon;
 

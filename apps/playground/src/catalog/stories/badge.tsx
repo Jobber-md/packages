@@ -17,8 +17,7 @@ export const badgeStory = defineStory({
   module: '@jobber-space/components/badge',
   imports: 'Badge',
   controls,
-  compact: true,
-  matrix: ['tone', 'appearance'],
+  compact: 'tone',
   render: ({ tone, appearance, size, label }) => (
     <Badge tone={tone} appearance={appearance} size={size}>
       {label}

@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * On its own a toggle is a ghost button that stays tinted while pressed. Inside a
  * ToggleGroup it is a segment of the prototype's `.segmented`: the group is the
  * quiet track, the chosen segment the page's surface raised on it.

@@ -31,7 +31,6 @@ export const checkboxGroupStory = defineStory({
   module: '@jobber-space/components/checkbox-group',
   imports: 'CheckboxGroup',
   controls,
-  matrix: ['parent'],
   render: ({ parent, disabled }) => (
     <FieldSet className="w-60">
       <FieldLegend>Notifications</FieldLegend>

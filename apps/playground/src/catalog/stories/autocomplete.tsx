@@ -38,7 +38,6 @@ export const autocompleteStory = defineStory({
   imports:
     'Autocomplete, AutocompleteClear, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteInputGroup, AutocompleteItem, AutocompleteList, AutocompleteTrigger',
   controls,
-  matrix: ['trigger'],
   render: ({ trigger, clear, disabled }) => (
     <Field disabled={disabled} className="w-64">
       <FieldLabel>Campaign</FieldLabel>

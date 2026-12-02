@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A tree's rows. The focus stays on the item, whose own background would cover its children
  * too, so a row is its label: the hover, the chosen one and the keyboard's ring are the
  * label's, of the item focused (`>`: not the labels of the items inside it). The label is

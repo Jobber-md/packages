@@ -40,7 +40,6 @@ export const selectStory = defineStory({
   imports:
     'Select, SelectClear, SelectContent, SelectIcon, SelectItem, SelectTrigger, SelectTriggerGroup, SelectValue',
   controls,
-  matrix: ['chosen', 'clear'],
   render: ({ chosen, clear, counts, disabled, invalid }) => {
     const trigger = (
       <SelectTrigger className={clear ? undefined : 'w-56'}>

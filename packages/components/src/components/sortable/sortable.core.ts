@@ -8,24 +8,6 @@ import type {
   TransferReason,
 } from '@ui-sdk/core';
 
-/*
- * Lists whose items are put in order and moved between them, as a course's sections and
- * their steps are: ui-sdk's `createTransfer`, its behaviour without React; sortable.tsx
- * renders it. While an item moves, the app renders the order `onDraftChange` gives, so the
- * others make room for it.
- *
- * An item moves by its handle, a button: the row around it has fields and buttons of its own.
- *
- *   pointer          drag the handle; a copy follows it, the item shows where it lands, a drag
- *                    near a scroller's edge scrolls it, Escape puts it back
- *   Space, Enter     on the handle: pick the item up, then put it down
- *   ↑ ↓ Home End     move it in its group
- *   ← →              into the group before or after
- *   Escape, Tab      put it back (Tab then goes on)
- *
- * Each step is said to a screen reader, in the app's words (`message`).
- */
-
 /** Every group's item keys, in order, by the group's key; a key is unique across them. */
 export type SortableValue = TransferLists;
 
@@ -98,6 +80,25 @@ function createApi(context: PrimitiveContext<SortableOptions, SortableState, str
   return { transfer };
 }
 
+/**
+ * Lists whose items are put in order and moved between them, as a course's sections and
+ * their steps are: ui-sdk's `createTransfer`, its behaviour without React; sortable.tsx
+ * renders it. While an item moves, the app renders the order `onDraftChange` gives, so the
+ * others make room for it.
+ *
+ * An item moves by its handle, a button: the row around it has fields and buttons of its own.
+ *
+ * ```
+ * pointer          drag the handle; a copy follows it, the item shows where it lands, a drag
+ *                  near a scroller's edge scrolls it, Escape puts it back
+ * Space, Enter     on the handle: pick the item up, then put it down
+ * ↑ ↓ Home End     move it in its group
+ * ← →              into the group before or after
+ * Escape, Tab      put it back (Tab then goes on)
+ * ```
+ *
+ * Each step is said to a screen reader, in the app's words (`message`).
+ */
 export const sortable = definePrimitive({
   name: 'sortable',
   options: {

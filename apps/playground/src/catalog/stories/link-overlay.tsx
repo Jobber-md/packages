@@ -44,7 +44,6 @@ export const linkOverlayStory = defineStory({
   module: '@jobber-space/components/link-overlay',
   imports: 'LinkOverlay, LinkOverlayLink',
   controls,
-  matrix: ['focus'],
   render: ({ focus }) => {
     if (focus === 'card') {
       return (

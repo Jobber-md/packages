@@ -12,40 +12,6 @@ import type { ClassName } from '#/utils/cn.js';
 
 import { selectStyles } from './select.styles.js';
 
-/*
- * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
- * browser's top layer, in place, without a portal or a positioner. Each part sets its own
- * `data-slot` (`select-trigger`, `select-content`, `select-item`, …). Inside a Field, the
- * field's label names the trigger, its description and error describe it, and its
- * `invalid` marks it (`aria-invalid`, `data-invalid`).
- *
- *   <Select items={items} value={status} onValueChange={setStatus}>
- *     <SelectTrigger aria-label={t('status')}>
- *       <SelectValue />
- *       <SelectIcon />
- *     </SelectTrigger>
- *     <SelectContent>
- *       {items.map((item) => (
- *         <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
- *       ))}
- *     </SelectContent>
- *   </Select>
- *
- * `items` on the root (`{ value, label }`, labels as strings) lets the trigger show the
- * chosen label before the list has ever opened, on the server too; the items are still
- * rendered as children, for their styles.
- *
- * **The null option.** An item whose value is `null` ("All statuses", "Not set") is a real
- * choice here, as it was on Base UI; to ui-sdk `null` means nothing is chosen, and the
- * trigger would show the placeholder. So the wrapper stands in a string of its own for
- * `null` on the way in (the value, `items`, `SelectItem value={null}`) and gives `null`
- * back on the way out (`onValueChange`, SelectValue's state): the option shows as chosen,
- * with its check, and callers keep `null` in their state and in the address. It needs the
- * null item in `items`, which is how the wrapper knows the select has one. To ui-sdk that
- * option is a value, so a SelectClear beside it shows while it is chosen: render the clear
- * only while a real value is (ListFilter does).
- */
-
 const styles = selectStyles();
 
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
@@ -107,6 +73,40 @@ type AnySelectProps = Sdk.SelectProps<unknown, boolean>;
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
  * typing pauses in a SelectInput. A `null` item in `items` is a choice of
  * its own (see above).
+ *
+ * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
+ * browser's top layer, in place, without a portal or a positioner. Each part sets its own
+ * `data-slot` (`select-trigger`, `select-content`, `select-item`, …). Inside a Field, the
+ * field's label names the trigger, its description and error describe it, and its
+ * `invalid` marks it (`aria-invalid`, `data-invalid`).
+ *
+ * ```tsx
+ * <Select items={items} value={status} onValueChange={setStatus}>
+ *   <SelectTrigger aria-label={t('status')}>
+ *     <SelectValue />
+ *     <SelectIcon />
+ *   </SelectTrigger>
+ *   <SelectContent>
+ *     {items.map((item) => (
+ *       <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
+ *     ))}
+ *   </SelectContent>
+ * </Select>
+ * ```
+ *
+ * `items` on the root (`{ value, label }`, labels as strings) lets the trigger show the
+ * chosen label before the list has ever opened, on the server too; the items are still
+ * rendered as children, for their styles.
+ *
+ * **The null option.** An item whose value is `null` ("All statuses", "Not set") is a real
+ * choice here, as it was on Base UI; to ui-sdk `null` means nothing is chosen, and the
+ * trigger would show the placeholder. So the wrapper stands in a string of its own for
+ * `null` on the way in (the value, `items`, `SelectItem value={null}`) and gives `null`
+ * back on the way out (`onValueChange`, SelectValue's state): the option shows as chosen,
+ * with its check, and callers keep `null` in their state and in the address. It needs the
+ * null item in `items`, which is how the wrapper knows the select has one. To ui-sdk that
+ * option is a value, so a SelectClear beside it shows while it is chosen: render the clear
+ * only while a real value is (ListFilter does).
  */
 export function Select<T = string, Multiple extends boolean | undefined = false>(
   props: SelectProps<T, Multiple>,

@@ -11,53 +11,55 @@ import { commandStyles } from './command.styles.js';
 
 const styles = commandStyles();
 
-/*
+/**
+ * The menu's dialog: `open` and `onOpenChange`, or a `controller`, as `Dialog`.
+ *
  * A command menu, from parts: ui-sdk's Command inside our Dialog.
  *
- *   const [menu] = useState(() => createDialogController());
+ * ```tsx
+ * const [menu] = useState(() => createDialogController());
  *
- *   <CommandTrigger controller={menu}>…</CommandTrigger>
- *   <CommandDialog controller={menu}>
- *     <CommandContent>
- *       <CommandTitle>Search</CommandTitle>
- *       <Command filter={false} query={query} onQueryChange={setQuery} status={…}>
- *         <CommandInputGroup>
- *           <SearchIcon aria-hidden />
- *           <CommandInput aria-label="Search" placeholder="Page, test or person" />
- *         </CommandInputGroup>
- *         <CommandBody>
- *           <CommandStatus>{(state) => (state.loading ? 'Searching…' : `${state.count} found`)}</CommandStatus>
- *           <CommandEmpty>Nothing found</CommandEmpty>
- *           <CommandList>
- *             {groups.map((group) => (
- *               <CommandGroup key={group.value}>
- *                 <CommandGroupLabel>{group.label}</CommandGroupLabel>
- *                 {group.items.map((item) => (
- *                   <CommandItem key={item.id} value={item.id} label={item.label} onSelect={() => go(item)}>
- *                     <item.icon aria-hidden />
- *                     <CommandItemText>{item.label}</CommandItemText>
- *                     <CommandItemHint>{item.hint}</CommandItemHint>
- *                     <CommandItemEnter><CornerDownLeftIcon aria-hidden /></CommandItemEnter>
- *                   </CommandItem>
- *                 ))}
- *               </CommandGroup>
- *             ))}
- *           </CommandList>
- *         </CommandBody>
- *       </Command>
- *       <CommandFooter aria-hidden>
- *         <CommandFooterItem><Kbd>Esc</Kbd> close</CommandFooterItem>
- *       </CommandFooter>
- *     </CommandContent>
- *   </CommandDialog>
+ * <CommandTrigger controller={menu}>…</CommandTrigger>
+ * <CommandDialog controller={menu}>
+ *   <CommandContent>
+ *     <CommandTitle>Search</CommandTitle>
+ *     <Command filter={false} query={query} onQueryChange={setQuery} status={…}>
+ *       <CommandInputGroup>
+ *         <SearchIcon aria-hidden />
+ *         <CommandInput aria-label="Search" placeholder="Page, test or person" />
+ *       </CommandInputGroup>
+ *       <CommandBody>
+ *         <CommandStatus>{(state) => (state.loading ? 'Searching…' : `${state.count} found`)}</CommandStatus>
+ *         <CommandEmpty>Nothing found</CommandEmpty>
+ *         <CommandList>
+ *           {groups.map((group) => (
+ *             <CommandGroup key={group.value}>
+ *               <CommandGroupLabel>{group.label}</CommandGroupLabel>
+ *               {group.items.map((item) => (
+ *                 <CommandItem key={item.id} value={item.id} label={item.label} onSelect={() => go(item)}>
+ *                   <item.icon aria-hidden />
+ *                   <CommandItemText>{item.label}</CommandItemText>
+ *                   <CommandItemHint>{item.hint}</CommandItemHint>
+ *                   <CommandItemEnter><CornerDownLeftIcon aria-hidden /></CommandItemEnter>
+ *                 </CommandItem>
+ *               ))}
+ *             </CommandGroup>
+ *           ))}
+ *         </CommandList>
+ *       </CommandBody>
+ *     </Command>
+ *     <CommandFooter aria-hidden>
+ *       <CommandFooterItem><Kbd>Esc</Kbd> close</CommandFooterItem>
+ *     </CommandFooter>
+ *   </CommandContent>
+ * </CommandDialog>
+ * ```
  *
  * `query` is the search text; ui-sdk's `value` is the highlighted command. The first command
  * is highlighted, so Enter runs it; Escape clears the search, then closes the dialog. While
  * the dialog is open the page's shortcuts pause; one of the menu's own takes
  * `useShortcut(keys, fn, { layer: ref })` with a ref inside it.
  */
-
-/** The menu's dialog: `open` and `onOpenChange`, or a `controller`, as `Dialog`. */
 export { Dialog as CommandDialog } from '#/components/dialog/dialog.js';
 
 export {

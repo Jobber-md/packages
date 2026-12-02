@@ -8,16 +8,15 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { avatarStyles } from './avatar.styles.js';
 
-/*
- * On ui-sdk. The image is a real `img` from the server's markup on, kept out of sight
- * until it loads; the fallback shows meanwhile, or for good without an image.
- */
-
 const styles = avatarStyles();
 
 export interface AvatarProps
   extends ComponentProps<typeof Sdk.Avatar>, VariantProps<typeof avatarStyles> {}
 
+/**
+ * On ui-sdk. The image is a real `img` from the server's markup on, kept out of sight
+ * until it loads; the fallback shows meanwhile, or for good without an image.
+ */
 export function Avatar({ size, className, ...props }: AvatarProps) {
   return <Sdk.Avatar className={mergeClass(avatarStyles({ size }).root(), className)} {...props} />;
 }

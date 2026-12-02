@@ -53,7 +53,6 @@ export const scrollAreaStory = defineStory({
   imports:
     'ScrollArea, ScrollAreaContent, ScrollAreaCorner, ScrollAreaScrollbar, ScrollAreaThumb, ScrollAreaViewport',
   controls,
-  matrix: ['axis'],
   render: ({ axis, type }) => (
     <ScrollArea type={type} className="h-48 w-72 rounded-lg border border-neutral">
       <ScrollAreaViewport render={<section />} aria-label={labels[axis]}>

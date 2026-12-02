@@ -45,7 +45,6 @@ export const chartBarStory = defineStory({
   imports:
     'ChartBar, ChartBarFill, ChartBarHeader, ChartBarLabel, ChartBarMark, ChartBarNote, ChartBars, ChartBarTrack, ChartBarValue',
   controls,
-  matrix: ['width'],
   render: ({ width, notes, mark }) => (
     <Chart className={cn('w-full', width === 'wide' ? 'max-w-2xl' : 'max-w-xs')}>
       <ChartHeader>

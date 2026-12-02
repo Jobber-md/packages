@@ -19,7 +19,6 @@ export const datePickerStory = defineStory({
   imports:
     'DatePicker, DatePickerCalendar, DatePickerClear, DatePickerContent, DatePickerError, DatePickerFooter, DatePickerGroup, DatePickerInput, DatePickerTrigger',
   controls,
-  matrix: ['size'],
   render: ({ size, limited, clear }) => (
     <DatePickerDemo size={size} limited={limited} clear={clear} />
   ),

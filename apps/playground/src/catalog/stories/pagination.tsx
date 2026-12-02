@@ -27,7 +27,6 @@ export const paginationStory = defineStory({
   imports:
     'Pagination, PaginationEllipsis, PaginationItem, PaginationLink, PaginationList, PaginationNext, PaginationPrevious',
   controls,
-  matrix: ['pageCount'],
   render: ({ pageCount, siblings, disabled }) => (
     // Without `getHref` the parts are buttons and the page is its own state; a new count starts over.
     <Pagination

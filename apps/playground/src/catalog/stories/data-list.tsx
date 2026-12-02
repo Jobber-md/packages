@@ -30,7 +30,6 @@ export const dataListStory = defineStory({
   module: '@jobber-space/components/data-list',
   imports: 'DataList, DataListItem, DataListItemLabel, DataListItemValue',
   controls,
-  matrix: ['orientation', 'size'],
   render: ({ orientation, size, end }) => (
     <DataList orientation={orientation} size={size} className="w-72">
       {facts.map(([label, value]) => (

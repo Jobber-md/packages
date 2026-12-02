@@ -32,7 +32,6 @@ export const pageHeaderStory = defineStory({
   module: '@jobber-space/components/page-header',
   imports: 'PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderMeta, PageHeaderTitle',
   controls,
-  matrix: ['layout', 'actions'],
   render: ({ layout, actions, meta, description, title }) => (
     <PageHeader layout={layout} className="w-full max-w-3xl">
       {meta && (

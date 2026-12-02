@@ -22,7 +22,6 @@ export const scrollFadeStory = defineStory({
   module: '@jobber-space/components/scroll-fade',
   imports: 'ScrollFade',
   controls,
-  matrix: ['orientation', 'items'],
   render: ({ orientation, items }) => {
     const count = items === 'many' ? undefined : 3;
 

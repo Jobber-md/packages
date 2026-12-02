@@ -8,7 +8,7 @@ import { scrollFadeStyles } from './scroll-fade.styles.js';
 export interface ScrollFadeProps
   extends ComponentProps<'div'>, VariantProps<typeof scrollFadeStyles> {}
 
-/*
+/**
  * A scrolling box whose edges fade where there is more to see: a bar of tabs on a phone, a
  * wide table, a capped list. CSS only (a scroll-driven mask), so it renders on the server and
  * costs nothing while it scrolls; without `animation-timeline` in the browser it just
@@ -16,9 +16,11 @@ export interface ScrollFadeProps
  * caller (`max-h-56`). A frame (a border, a background) goes on an element around it: the
  * fade masks the box's own border too.
  *
- *   <ScrollFade>
- *     <TabsList aria-label="Sections">…</TabsList>
- *   </ScrollFade>
+ * ```tsx
+ * <ScrollFade>
+ *   <TabsList aria-label="Sections">…</TabsList>
+ * </ScrollFade>
+ * ```
  */
 export function ScrollFade({ orientation, className, ...props }: ScrollFadeProps) {
   return (

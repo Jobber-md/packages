@@ -9,25 +9,6 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { navigationMenuStyles } from './navigation-menu.styles.js';
 
-/*
- * On ui-sdk: a <nav> of links and of triggers that show groups of links. Every open
- * content shows in one NavigationMenuViewport, the popup, which takes the placement props
- * and sits in the browser's top layer, in place; there is no portal or positioner. Give
- * the menu an `aria-label`; `current` on a link marks the page you're on.
- *
- *   <NavigationMenu aria-label={t('main')}>
- *     <NavigationMenuList>
- *       <NavigationMenuItem>
- *         <NavigationMenuTrigger>…</NavigationMenuTrigger>
- *         <NavigationMenuContent>
- *           <NavigationMenuLink render={<Link href="/tests" />}>…</NavigationMenuLink>
- *         </NavigationMenuContent>
- *       </NavigationMenuItem>
- *     </NavigationMenuList>
- *     <NavigationMenuViewport />
- *   </NavigationMenu>
- */
-
 type Variant = VariantProps<typeof navigationMenuStyles>['variant'];
 
 const styles = navigationMenuStyles();
@@ -38,6 +19,26 @@ export {
   NavigationMenuItem,
 } from '@ui-sdk/react/navigation-menu';
 
+/**
+ * On ui-sdk: a <nav> of links and of triggers that show groups of links. Every open
+ * content shows in one NavigationMenuViewport, the popup, which takes the placement props
+ * and sits in the browser's top layer, in place; there is no portal or positioner. Give
+ * the menu an `aria-label`; `current` on a link marks the page you're on.
+ *
+ * ```tsx
+ * <NavigationMenu aria-label={t('main')}>
+ *   <NavigationMenuList>
+ *     <NavigationMenuItem>
+ *       <NavigationMenuTrigger>…</NavigationMenuTrigger>
+ *       <NavigationMenuContent>
+ *         <NavigationMenuLink render={<Link href="/tests" />}>…</NavigationMenuLink>
+ *       </NavigationMenuContent>
+ *     </NavigationMenuItem>
+ *   </NavigationMenuList>
+ *   <NavigationMenuViewport />
+ * </NavigationMenu>
+ * ```
+ */
 export function NavigationMenu<T extends string = string>({
   className,
   ...props

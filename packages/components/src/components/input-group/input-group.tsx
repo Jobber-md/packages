@@ -7,57 +7,45 @@ import type { ComponentProps } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
+import type { VariantProps } from '#/utils/tv.js';
+import { variantCache } from '#/utils/variant-cache.js';
 
 import { inputGroupStyles } from './input-group.styles.js';
 
-/*
- * An input with something inside its frame: an icon, a unit, a button. On ui-sdk: the group
- * shows the input's focus, and a press on its text or icons focuses the input. Its
- * `data-slot` is `input-group` and the input's `input`, whatever a caller passes.
- *
- *   <InputGroup className="sm:w-64">
- *     <InputGroupAddon><SearchIcon aria-hidden /></InputGroupAddon>
- *     <InputGroupInput type="search" aria-label="…" />
- *     <InputGroupButton aria-label="…"><XIcon aria-hidden /></InputGroupButton>
- *   </InputGroup>
- *
- * The look goes on the group, its parts read it from there: `surface="brand"` on the brand's
- * strip, `size="lg"` for a page's own large search (`<InputGroup surface="brand" size="lg">`).
- */
+type InputGroupStyles = VariantProps<typeof inputGroupStyles>;
 
-type InputGroupSurface = 'page' | 'brand';
-type InputGroupSize = 'md' | 'lg';
+/** One look's styles, made once and kept, so a group's re-render doesn't re-render its parts. */
+const lookOf = variantCache(inputGroupStyles);
 
-/** One set of styles per look, made once, so a group's re-render doesn't rebuild its parts'. */
-const looks = {
-  page: {
-    md: inputGroupStyles({ surface: 'page', size: 'md' }),
-    lg: inputGroupStyles({ surface: 'page', size: 'lg' }),
-  },
-  brand: {
-    md: inputGroupStyles({ surface: 'brand', size: 'md' }),
-    lg: inputGroupStyles({ surface: 'brand', size: 'lg' }),
-  },
-};
-
-const InputGroupLookContext = createContext(looks.page.md);
+const InputGroupLookContext = createContext(lookOf());
 
 type SdkInputGroupProps = ComponentProps<typeof Sdk.InputGroup>;
 
 export type InputGroupProps = Loose<SdkInputGroupProps> & {
   /** Where the group sits: the page (the default) or the brand's strip. */
-  surface?: InputGroupSurface | undefined;
+  surface?: InputGroupStyles['surface'];
   /** The control's height (the default), or `lg`: a page's own large search. */
-  size?: InputGroupSize | undefined;
+  size?: InputGroupStyles['size'];
 };
 
-export function InputGroup({
-  surface = 'page',
-  size = 'md',
-  className,
-  ...props
-}: InputGroupProps) {
-  const styles = looks[surface][size];
+/**
+ * An input with something inside its frame: an icon, a unit, a button. On ui-sdk: the group
+ * shows the input's focus, and a press on its text or icons focuses the input. Its
+ * `data-slot` is `input-group` and the input's `input`, whatever a caller passes.
+ *
+ * ```tsx
+ * <InputGroup className="sm:w-64">
+ *   <InputGroupAddon><SearchIcon aria-hidden /></InputGroupAddon>
+ *   <InputGroupInput type="search" aria-label="…" />
+ *   <InputGroupButton aria-label="…"><XIcon aria-hidden /></InputGroupButton>
+ * </InputGroup>
+ * ```
+ *
+ * The look goes on the group, its parts read it from there: `surface="brand"` on the brand's
+ * strip, `size="lg"` for a page's own large search (`<InputGroup surface="brand" size="lg">`).
+ */
+export function InputGroup({ surface, size, className, ...props }: InputGroupProps) {
+  const styles = lookOf({ surface, size });
 
   return (
     <InputGroupLookContext value={styles}>

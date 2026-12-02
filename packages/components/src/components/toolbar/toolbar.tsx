@@ -7,13 +7,12 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { toolbarStyles } from './toolbar.styles.js';
 
-/*
+const styles = toolbarStyles();
+
+/**
  * On ui-sdk: one tab stop, arrow keys between the items. Toggles and toggle groups inside
  * join it by themselves; menu and select triggers join through ToolbarButton's `render`.
  */
-
-const styles = toolbarStyles();
-
 export function Toolbar({ className, ...props }: ComponentProps<typeof Sdk.Toolbar>) {
   return <Sdk.Toolbar className={mergeClass(styles.root(), className)} {...props} />;
 }

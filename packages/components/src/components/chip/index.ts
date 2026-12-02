@@ -1,1 +1,2 @@
-export { Chip, ChipCount, ChipGroup, type ChipGroupProps, type ChipProps } from './chip.js';
+export { Chip, ChipCount, ChipGroup } from './chip.js';
+export type { ChipGroupProps, ChipProps } from './chip.js';

@@ -20,7 +20,6 @@ export const calendarStory = defineStory({
   module: '@jobber-space/components/calendar',
   imports: 'Calendar',
   controls,
-  matrix: ['size'],
   render: ({ size, mode, months, caption, weekends }) => (
     <CalendarDemo
       key={mode}

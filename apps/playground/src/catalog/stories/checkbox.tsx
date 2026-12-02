@@ -30,8 +30,7 @@ export const checkboxStory = defineStory({
   module: '@jobber-space/components/checkbox',
   imports: 'Checkbox, CheckboxIndicator',
   controls,
-  compact: true,
-  matrix: ['state', 'disabled'],
+  compact: 'state',
   render: ({ state, disabled, invalid, label }) => (
     <label className="flex items-center gap-2 text-md text-neutral">
       {/* Keyed by the state: defaultChecked is read once. */}

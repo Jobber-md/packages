@@ -22,7 +22,6 @@ export const dateInputStory = defineStory({
   module: '@jobber-space/components/date-input',
   imports: 'DateInput',
   controls,
-  matrix: ['granularity'],
   render: ({ granularity, filled, weekdays, disabled, readOnly }) => (
     <Field className="w-56">
       <FieldLabel>{granularity === 'day' ? 'Start date' : 'Departure'}</FieldLabel>

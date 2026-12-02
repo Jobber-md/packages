@@ -26,8 +26,7 @@ export const spinnerStory = defineStory({
   module: '@jobber-space/components/spinner',
   imports: 'Spinner',
   controls,
-  compact: true,
-  matrix: ['size', 'colour'],
+  compact: 'size',
   render: ({ size, colour, button }) =>
     button ? (
       <Button disabled>

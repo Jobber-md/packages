@@ -8,22 +8,23 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { accordionStyles } from './accordion.styles.js';
 
-/*
+const styles = accordionStyles();
+
+/**
  * On ui-sdk: the same parts. One item open at a time unless `multiple`; the value is
  * always an array of the open items' values (an item without `value` gets an id). The
  * header is an `h3`; the trigger draws its chevron, and the panel wraps its children in a
  * padded div, since its height is measured.
  *
- *   <Accordion>
- *     <AccordionItem value="score">
- *       <AccordionHeader><AccordionTrigger>Passing score</AccordionTrigger></AccordionHeader>
- *       <AccordionPanel>…</AccordionPanel>
- *     </AccordionItem>
- *   </Accordion>
+ * ```tsx
+ * <Accordion>
+ *   <AccordionItem value="score">
+ *     <AccordionHeader><AccordionTrigger>Passing score</AccordionTrigger></AccordionHeader>
+ *     <AccordionPanel>…</AccordionPanel>
+ *   </AccordionItem>
+ * </Accordion>
+ * ```
  */
-
-const styles = accordionStyles();
-
 export function Accordion<Value extends string = string>({
   className,
   ...props

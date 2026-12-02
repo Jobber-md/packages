@@ -37,7 +37,6 @@ export const breadcrumbStory = defineStory({
   imports:
     'Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator',
   controls,
-  matrix: ['depth'],
   render: ({ depth, long: isLong, separator }) => {
     const names = (isLong ? long : short).slice(-Number(depth));
     const last = names.length - 1;

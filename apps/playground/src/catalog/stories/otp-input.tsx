@@ -32,7 +32,6 @@ export const otpInputStory = defineStory({
   module: '@jobber-space/components/otp-input',
   imports: 'OTPInput, OTPInputGroup, OTPInputSeparator, OTPInputSlot',
   controls,
-  matrix: ['length'],
   render: ({ length, separator, disabled, invalid }) => {
     const size = Number(length);
     const half = size / 2;

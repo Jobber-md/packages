@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A card or a row whose whole area opens one page: the link's ::after covers the root, and
  * the root's own links, buttons and fields sit above it, so they stay pressable.
  */
@@ -22,7 +22,9 @@ export const linkOverlayStyles = tv({
     focus: {
       card: {
         link: [
-          'outline-none after:rounded-lg',
+          // The card's own radius (`--ui-card-r`, which a project's --card-radius sets), so
+          // the ring follows its corners; --radius-lg on a root that isn't a Card.
+          'outline-none after:rounded-[var(--ui-card-r,theme(--radius-lg))]',
           'focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid',
         ],
       },

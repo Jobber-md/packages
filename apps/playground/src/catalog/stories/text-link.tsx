@@ -16,8 +16,7 @@ export const textLinkStory = defineStory({
   module: '@jobber-space/components/text-link',
   imports: 'TextLink',
   controls,
-  compact: true,
-  matrix: ['inline'],
+  compact: 'inline',
   render: ({ inline, label }) =>
     inline ? (
       <p className="max-w-xs text-md text-neutral">

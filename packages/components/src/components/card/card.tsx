@@ -8,21 +8,31 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { cardStyles } from './card.styles.js';
 
-/*
+const styles = cardStyles();
+
+/** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
+type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
+
+export type CardProps = CardPartProps<'section'> &
+  Pick<VariantProps<typeof cardStyles>, 'appearance' | 'align' | 'size' | 'divided'>;
+
+/**
  * A card, part by part: the frame around content that is there (data, a form, a list) and
  * its sections. No hooks, so server components render it. A message in place of content (an
  * empty list, nothing found, no access, an error, "check your email") is an Empty, never a
  * Card built to look like one; a Card only to frame an Empty isn't one either
  *. Card's parts go only in a Card (`jobber-space/no-mixed-parts`).
  *
- *   <Card>
- *     <CardHeader>
- *       <CardTitle>…</CardTitle>
- *       <CardDescription>…</CardDescription>
- *     </CardHeader>
- *     <CardContent>…</CardContent>
- *     <CardFooter>…</CardFooter>
- *   </Card>
+ * ```tsx
+ * <Card>
+ *   <CardHeader>
+ *     <CardTitle>…</CardTitle>
+ *     <CardDescription>…</CardDescription>
+ *   </CardHeader>
+ *   <CardContent>…</CardContent>
+ *   <CardFooter>…</CardFooter>
+ * </Card>
+ * ```
  *
  * Each part renders its own element (the card a `<section>`) or the one given as `render`,
  * with the part's props, classes and children merged into it: `<Card render={<li />}>` in a
@@ -36,31 +46,24 @@ import { cardStyles } from './card.styles.js';
  * render={<ul />}>` is a list of rows. `<Card appearance="plain">` is a section with no frame: the
  * size sets its gap only.
  *
- *   <Card aria-labelledby="tests">
- *     <CardHeader>
- *       <CardTitle level={2} id="tests">
- *         Tests <CardCount>3</CardCount>
- *       </CardTitle>
- *       <CardAction>
- *         <Link href="/tests">All</Link>
- *       </CardAction>
- *     </CardHeader>
- *     …
- *   </Card>
+ * ```tsx
+ * <Card aria-labelledby="tests">
+ *   <CardHeader>
+ *     <CardTitle level={2} id="tests">
+ *       Tests <CardCount>3</CardCount>
+ *     </CardTitle>
+ *     <CardAction>
+ *       <Link href="/tests">All</Link>
+ *     </CardAction>
+ *   </CardHeader>
+ *   …
+ * </Card>
+ * ```
  *
  * `<Card appearance="plain" align="center">` puts its header and footer in the middle: a step
  * of the sign-in pages with its form; `<CardTitle level={1} size="lg">` is a page's own heading
  * on a card.
  */
-
-const styles = cardStyles();
-
-/** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
-type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
-
-export type CardProps = CardPartProps<'section'> &
-  Pick<VariantProps<typeof cardStyles>, 'appearance' | 'align' | 'size' | 'divided'>;
-
 export function Card({ appearance, align, size, divided, className, render, ...props }: CardProps) {
   return renderElement(
     'section',

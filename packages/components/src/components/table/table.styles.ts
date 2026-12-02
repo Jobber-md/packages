@@ -46,16 +46,23 @@ export const tableStyles = tv({
     // and the rows clipped to it, the outer columns a step further from the edge.
     // Rows and the head are 56px, as the prototype's lists (a 32px ⋯ and 12px around it).
     frame: [
-      'flex flex-col overflow-hidden rounded-lg border border-neutral bg-surface',
+      'flex flex-col overflow-hidden border border-neutral bg-surface',
+      // What a project may set: --table-radius (--radius-lg otherwise) and --table-padding,
+      // the outer columns' and the footer's room from the frame's edge (16px by --density
+      // otherwise).
+      'rounded-(--ui-table-r) [--ui-table-r:var(--table-radius,theme(--radius-lg))]',
       // Under a list's bar the frame fills the page; its footer stays at the bottom, an empty state in the middle.
       'has-[>[data-slot=empty]]:flex-1 [&>[data-slot=empty]]:flex-1 [&>[data-slot=table-frame-footer]]:mt-auto [[data-slot=list-bar]~&]:flex-1',
-      '[&_:is(th,td):first-child]:ps-4 [&_:is(th,td):last-child]:pe-4',
+      '[--ui-table-p:var(--table-padding,calc(--spacing(4)*var(--density)))]',
+      '[&_:is(th,td):first-child]:ps-(--ui-table-p) [&_:is(th,td):last-child]:pe-(--ui-table-p)',
       '[&_td]:h-14 [&_th]:h-14',
     ],
     // The row under the table inside the frame: where you are, the page size, the pages.
     frameFooter: [
-      'flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-neutral px-4 py-2',
-      'text-sm text-neutral-muted max-md:px-3',
+      'flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-neutral py-2',
+      // The frame's room (--table-padding), a step less on a phone.
+      'px-(--ui-table-p) max-md:px-[var(--table-padding,calc(--spacing(3)*var(--density)))]',
+      'text-sm text-neutral-muted',
     ],
   },
   variants: {

@@ -1,7 +1,7 @@
 import { controlGroup, controlText } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * A date or a time typed part by part: the field's box (`controlGroup`: the control's
  * border, the focus outline while a part has focus, red while invalid), and in it each part
  * a small input that fills with the focus colour while it has focus, as the time of the

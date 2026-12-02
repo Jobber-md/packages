@@ -5,52 +5,56 @@ import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
+import type { VariantProps } from '#/utils/tv.js';
+import { variantCache } from '#/utils/variant-cache.js';
 
 import { tabsStyles } from './tabs.styles.js';
 
-/*
+/** One look's styles, made once and kept, so the root's re-render doesn't re-render its parts. */
+const lookOf = variantCache(tabsStyles);
+
+const TabsLookContext = createContext(lookOf());
+
+function useTabsStyles() {
+  return use(TabsLookContext);
+}
+
+/**
+ * The root; `Value` is inferred from `value`, `defaultValue` or `onValueChange`.
+ *
  * On ui-sdk. The variant goes on the root; its parts read it from there. Page tabs are
  * the `line` variant in a TabsBar, which draws the line and keeps an end slot:
  *
- *   <Tabs variant="line" value={value} onValueChange={setValue}>
- *     <TabsBar>
- *       <TabsList aria-label="Answers by status">
- *         <TabsTab value="answers">Answers<TabsTabCount>12</TabsTabCount></TabsTab>
- *         <TabsIndicator />
- *       </TabsList>
- *       <TabsEnd>{viewSwitch}</TabsEnd>
- *     </TabsBar>
- *   </Tabs>
+ * ```tsx
+ * <Tabs variant="line" value={value} onValueChange={setValue}>
+ *   <TabsBar>
+ *     <TabsList aria-label="Answers by status">
+ *       <TabsTab value="answers">Answers<TabsTabCount>12</TabsTabCount></TabsTab>
+ *       <TabsIndicator />
+ *     </TabsList>
+ *     <TabsEnd>{viewSwitch}</TabsEnd>
+ *   </TabsBar>
+ * </Tabs>
+ * ```
  *
  * A tab that is its own address (`?tab=…`) renders a link, and stays a tab:
  * `<TabsTab value="answers" render={<Link href="?tab=answers" />}>`. The selected tab
  * and its panel carry `data-selected`; `onValueChange` gets `null` only when nothing
  * is selected, which a value from our tabs never asks for.
  */
-
-type TabsVariant = 'segmented' | 'line';
-
-const TabsVariantContext = createContext<TabsVariant>('segmented');
-
-const variants = {
-  segmented: tabsStyles({ variant: 'segmented' }),
-  line: tabsStyles({ variant: 'line' }),
-};
-
-function useTabsStyles() {
-  return variants[use(TabsVariantContext)];
-}
-
-/** The root; `Value` is inferred from `value`, `defaultValue` or `onValueChange`. */
 export function Tabs<Value extends string = string>({
-  variant = 'segmented',
+  variant,
   className,
   ...props
-}: ComponentProps<typeof Sdk.Tabs<Value>> & { variant?: TabsVariant }) {
+}: ComponentProps<typeof Sdk.Tabs<Value>> & {
+  variant?: VariantProps<typeof tabsStyles>['variant'];
+}) {
+  const styles = lookOf({ variant });
+
   return (
-    <TabsVariantContext value={variant}>
-      <Sdk.Tabs<Value> className={mergeClass(variants[variant].root(), className)} {...props} />
-    </TabsVariantContext>
+    <TabsLookContext value={styles}>
+      <Sdk.Tabs<Value> className={mergeClass(styles.root(), className)} {...props} />
+    </TabsLookContext>
   );
 }
 

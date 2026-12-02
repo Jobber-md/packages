@@ -25,7 +25,6 @@ export const toolbarStory = defineStory({
   module: '@jobber-space/components/toolbar',
   imports: 'Toolbar, ToolbarButton, ToolbarLink, ToolbarSeparator',
   controls,
-  matrix: ['orientation'],
   render: ({ orientation, toggles, link }) => (
     <Toolbar aria-label="Script editor" orientation={orientation}>
       {toggles && (

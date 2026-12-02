@@ -9,45 +9,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { imageCropperStyles } from './image-cropper.styles.js';
 
-/*
- * On ui-sdk's ImageCropper: the part of a picture to keep, before it is saved. The crop is
- * a box in the picture's own pixels, with its quarter turn and flips (`ImageCrop`), and
- * `cropImage` draws it into a new file. `mode="box"` moves and resizes a selection over the
- * whole picture (its handles); `mode="frame"` keeps the selection still and pans and zooms
- * the picture under it (an avatar). Arrows move the crop (Shift: ten times), + and − zoom,
- * R turns the picture. Its parts' `data-slot` are `image-cropper`, `image-cropper-viewport`,
- * `image-cropper-selection`…
- *
- *   <ImageCropper aria-label="Photo" src={url} mode="frame" aspectRatio={1} shape="circle"
- *     maxZoom={3} onCropChange={setCrop}>
- *     <ImageCropperViewport className="aspect-square w-64">
- *       <ImageCropperImage onError={…} />
- *       <ImageCropperSelection>
- *         <ImageCropperGrid />
- *       </ImageCropperSelection>
- *     </ImageCropperViewport>
- *     <ImageCropperZoom />
- *   </ImageCropper>
- *
- * A box's handles go beside the selection in the viewport, not inside it: the selection is a
- * slider, whose children are hidden from assistive technology.
- *
- *   <ImageCropperSelection />
- *   <ImageCropperHandle position="nw" />
- *   <ImageCropperHandle position="se" />
- *
- *   const file = await cropImage(url, crop, { name: 'avatar.jpg', type: 'image/jpeg', width: 512 });
- *
- * ImageCropperRotate turns the picture a quarter clockwise, ImageCropperFlip mirrors it (left
- * to right, or top to bottom with `direction="vertical"`); their content and name are the
- * caller's.
- *
- * The selection, the handles and the zoom are named in English ("Crop", "Top edge", "Zoom")
- * unless given an `aria-label`. ui-sdk also says two things in English that a prop can't
- * change in 0.1.0-beta.20 (vercel-labs/ui#686): the `aria-roledescription` ("crop area",
- * "resize handle") and the selection's `aria-valuetext` ("300 by 300 pixels, at 50, 0").
- */
-
 const styles = imageCropperStyles();
 
 export { cropImage, type CropImageOptions } from '@ui-sdk/react/image';
@@ -67,7 +28,50 @@ export {
 
 export type ImageCropperProps = Loose<ComponentProps<typeof Sdk.ImageCropper>>;
 
-/** Holds the crop and the picture's `src`: a group, named by its `aria-label`. */
+/**
+ * Holds the crop and the picture's `src`: a group, named by its `aria-label`.
+ *
+ * On ui-sdk's ImageCropper: the part of a picture to keep, before it is saved. The crop is
+ * a box in the picture's own pixels, with its quarter turn and flips (`ImageCrop`), and
+ * `cropImage` draws it into a new file. `mode="box"` moves and resizes a selection over the
+ * whole picture (its handles); `mode="frame"` keeps the selection still and pans and zooms
+ * the picture under it (an avatar). Arrows move the crop (Shift: ten times), + and − zoom,
+ * R turns the picture. Its parts' `data-slot` are `image-cropper`, `image-cropper-viewport`,
+ * `image-cropper-selection`…
+ *
+ * ```tsx
+ * <ImageCropper aria-label="Photo" src={url} mode="frame" aspectRatio={1} shape="circle"
+ *   maxZoom={3} onCropChange={setCrop}>
+ *   <ImageCropperViewport className="aspect-square w-64">
+ *     <ImageCropperImage onError={…} />
+ *     <ImageCropperSelection>
+ *       <ImageCropperGrid />
+ *     </ImageCropperSelection>
+ *   </ImageCropperViewport>
+ *   <ImageCropperZoom />
+ * </ImageCropper>
+ * ```
+ *
+ * A box's handles go beside the selection in the viewport, not inside it: the selection is a
+ * slider, whose children are hidden from assistive technology.
+ *
+ * ```tsx
+ * <ImageCropperSelection />
+ * <ImageCropperHandle position="nw" />
+ * <ImageCropperHandle position="se" />
+ *
+ * const file = await cropImage(url, crop, { name: 'avatar.jpg', type: 'image/jpeg', width: 512 });
+ * ```
+ *
+ * ImageCropperRotate turns the picture a quarter clockwise, ImageCropperFlip mirrors it (left
+ * to right, or top to bottom with `direction="vertical"`); their content and name are the
+ * caller's.
+ *
+ * The selection, the handles and the zoom are named in English ("Crop", "Top edge", "Zoom")
+ * unless given an `aria-label`. ui-sdk also says two things in English that a prop can't
+ * change in 0.1.0-beta.20 (vercel-labs/ui#686): the `aria-roledescription` ("crop area",
+ * "resize handle") and the selection's `aria-valuetext` ("300 by 300 pixels, at 50, 0").
+ */
 export function ImageCropper({ className, ...props }: ImageCropperProps) {
   return <Sdk.ImageCropper {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

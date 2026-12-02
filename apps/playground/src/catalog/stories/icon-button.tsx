@@ -19,8 +19,7 @@ export const iconButtonStory = defineStory({
   module: '@jobber-space/components/icon-button',
   imports: 'IconButton',
   controls,
-  compact: true,
-  matrix: ['variant', 'tone'],
+  compact: 'variant',
   render: ({ variant, tone, size, rounded, disabled }) => (
     <IconButton
       aria-label="Settings"

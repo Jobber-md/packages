@@ -33,31 +33,6 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
-/*
- * A range of days, typed in two fields or chosen with two clicks in a calendar that opens
- * from the button at their end, on ui-sdk's DatePicker in range mode:
- *
- *   <DateRangePicker value={range} onValueChange={setRange} locale={locale} months={2}>
- *     <DateRangePickerGroup>
- *       <DateRangePickerInput aria-label={t('from')} />
- *       <DateRangePickerDash />
- *       <DateRangePickerInput end aria-label={t('to')} />
- *       <DateRangePickerTrigger />
- *     </DateRangePickerGroup>
- *     <DateRangePickerError />
- *     <DateRangePickerContent>
- *       <DateRangePickerCalendar labels={calendarLabels} />
- *     </DateRangePickerContent>
- *   </DateRangePicker>
- *
- * Each field takes its date as DatePicker's does, on Enter or blur; an end before the
- * start is refused too. The first click marks the start, the second the end (either
- * order) and closes the popup; between them the calendar previews the range under the
- * pointer, and Escape drops the start. The value changes only once both ends are set, so
- * it is always a whole range; emptying a field empties it. The calendar's options (`min`,
- * `max`, `months`, `minDays`, `maxDays`) go on the root.
- */
-
 /** A closed range of days, both ends included, as ISO dates: `'2026-11-01'`. */
 export interface DateRange {
   start: string;
@@ -76,6 +51,32 @@ export interface DateRangePickerProps extends PickerOptions {
   children?: ReactNode;
 }
 
+/**
+ * A range of days, typed in two fields or chosen with two clicks in a calendar that opens
+ * from the button at their end, on ui-sdk's DatePicker in range mode:
+ *
+ * ```tsx
+ * <DateRangePicker value={range} onValueChange={setRange} locale={locale} months={2}>
+ *   <DateRangePickerGroup>
+ *     <DateRangePickerInput aria-label={t('from')} />
+ *     <DateRangePickerDash />
+ *     <DateRangePickerInput end aria-label={t('to')} />
+ *     <DateRangePickerTrigger />
+ *   </DateRangePickerGroup>
+ *   <DateRangePickerError />
+ *   <DateRangePickerContent>
+ *     <DateRangePickerCalendar labels={calendarLabels} />
+ *   </DateRangePickerContent>
+ * </DateRangePicker>
+ * ```
+ *
+ * Each field takes its date as DatePicker's does, on Enter or blur; an end before the
+ * start is refused too. The first click marks the start, the second the end (either
+ * order) and closes the popup; between them the calendar previews the range under the
+ * pointer, and Escape drops the start. The value changes only once both ends are set, so
+ * it is always a whole range; emptying a field empties it. The calendar's options (`min`,
+ * `max`, `months`, `minDays`, `maxDays`) go on the root.
+ */
 export function DateRangePicker({
   value,
   defaultValue,

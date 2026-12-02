@@ -5,16 +5,15 @@ import type { ComponentProps } from 'react';
 
 import { Drawer, DrawerBackdrop, DrawerPopup } from '#/components/drawer/drawer.js';
 
-/*
- * The sidebar on a phone: a drawer from the left around the same menu. A chunk of its own,
- * which Sidebar loads on a phone only (sidebar.tsx says why).
- */
-
 export interface SidebarDrawerProps extends ComponentProps<typeof DrawerPopup> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
+/**
+ * The sidebar on a phone: a drawer from the left around the same menu. A chunk of its own,
+ * which Sidebar loads on a phone only (sidebar.tsx says why).
+ */
 export function SidebarDrawer({ open, onOpenChange, ...props }: SidebarDrawerProps) {
   /*
    * In the page from its first opening on, hidden while closed: otherwise every opening

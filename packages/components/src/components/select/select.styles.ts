@@ -58,7 +58,7 @@ export const selectStyles = tv({
       inPlacePopup,
       anchoredOutOfFlow,
       anchoredMotion,
-      'flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-1 [--ui-popup-p:--spacing(1)]',
+      'flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
     ],
     list: 'min-h-0 overflow-y-auto outline-none',
     // Text, then the count, then room for the check at the end. On a phone a row is a tap target.

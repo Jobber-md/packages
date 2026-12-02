@@ -29,7 +29,6 @@ export const collapsibleStory = defineStory({
   module: '@jobber-space/components/collapsible',
   imports: 'Collapsible, CollapsiblePanel, CollapsibleTrigger',
   controls,
-  matrix: ['defaultOpen'],
   render: ({ defaultOpen, disabled, label }) => (
     // A new key per first state: defaultOpen is read once, on mount.
     <Collapsible

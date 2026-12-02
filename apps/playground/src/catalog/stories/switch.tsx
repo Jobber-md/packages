@@ -17,8 +17,7 @@ export const switchStory = defineStory({
   module: '@jobber-space/components/switch',
   imports: 'Switch, SwitchThumb',
   controls,
-  compact: true,
-  matrix: ['defaultChecked', 'disabled'],
+  compact: 'defaultChecked',
   render: ({ defaultChecked, disabled, label }) => (
     <label className="flex items-center gap-3 text-md text-neutral">
       {/* Keyed by its first value: defaultChecked is read once. */}

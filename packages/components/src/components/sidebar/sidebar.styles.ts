@@ -7,16 +7,21 @@ import { tv } from '#/utils/tv.js';
 // tokens resizes it all:
 //   --sidebar-row-height       the menu's items: a control's, md; an app with roomier rows
 //                              sets it on its <Sidebar> (--height-control-lg)
-//   --sidebar-padding          the 12px every row is laid out from (the sidebar's 11px and its
-//                              1px frame; the drawer's 12px)
+//   --sidebar-padding          what a project may set: the padding every row is laid out from
+//                              (the sidebar's, its 1px frame included; the drawer's), 12px by
+//                              --density otherwise. Read inside as --ui-sidebar-p
+//                              (a variable can't default to itself on the same element); the
+//                              sidebar's children get the result back as --sidebar-padding,
+//                              so an app's header reads it as before
 //   --sidebar-item-padding     an item's own, so its icon sits in the middle of a square as
 //                              tall as the row: (row - icon) / 2
 //   --sidebar-width-collapsed  the icon strip: that square and the padding on both sides
 const sizes = [
-  '[--sidebar-width:var(--width-sidebar)] [--sidebar-padding:0.75rem]',
+  '[--sidebar-width:var(--width-sidebar)]',
+  '[--ui-sidebar-p:var(--sidebar-padding,calc(--spacing(3)*var(--density)))] *:[--sidebar-padding:var(--ui-sidebar-p)]',
   '[--sidebar-row-height:var(--height-control-sm)]',
   '[--sidebar-item-padding:calc((var(--sidebar-row-height)-var(--size-icon-sm))/2)]',
-  '[--sidebar-width-collapsed:calc(var(--sidebar-row-height)+2*var(--sidebar-padding))]',
+  '[--sidebar-width-collapsed:calc(var(--sidebar-row-height)+2*var(--ui-sidebar-p))]',
 ];
 
 // `sidebar-collapsed:` (theme.css) is the icon strip: `data-sidebar="closed"` on <html>, on the
@@ -39,9 +44,12 @@ export const sidebarStyles = tv({
     // the company's name keep their widths.
     sidebar: [
       sizes,
-      'peer/sidebar hidden w-sidebar shrink-0 flex-col gap-2 overflow-hidden p-2.75',
-      // A white panel on the grey page.
-      'm-2 me-0 rounded-lg border border-neutral bg-surface shadow-raised',
+      'peer/sidebar hidden w-sidebar shrink-0 flex-col gap-2 overflow-hidden',
+      'p-[calc(var(--ui-sidebar-p)-1px)]',
+      // A white panel on the grey page. What a project may set: --sidebar-radius (--radius-lg
+      // otherwise); its padding is --sidebar-padding (sizes, above).
+      'm-2 me-0 border border-neutral bg-surface shadow-raised',
+      'rounded-(--ui-sidebar-r) [--ui-sidebar-r:var(--sidebar-radius,theme(--radius-lg))]',
       'sidebar-glide transition-[width]',
       'sidebar-collapsed:w-(--sidebar-width-collapsed)',
       'md:flex',
@@ -64,17 +72,18 @@ export const sidebarStyles = tv({
     // the sidebar's padding on both sides, the mark (a row's height), then the frame's 10px
     // and the gap. Each line of the name truncates.
     brandText: [
-      'flex w-[calc(var(--sidebar-width)-2*var(--sidebar-padding)-var(--sidebar-row-height)-1.125rem)] flex-col max-md:w-full',
+      'flex w-[calc(var(--sidebar-width)-2*var(--ui-sidebar-p)-var(--sidebar-row-height)-1.125rem)] flex-col max-md:w-full',
       'text-md font-medium text-neutral *:truncate',
     ],
     // The pages scroll; the bar shows under the pointer, and not at all in the strip.
-    // Its right padding and the bar's 8px make the 12px the company and the zones' tabs
-    // have, so the items end level with them. In the strip there is no bar: all 12px are padding.
+    // It bleeds over the sidebar's padding, so the bar runs along its edge. Its right padding
+    // and the bar's 8px make the sidebar's padding the company and the zones' tabs have, so the
+    // items end level with them. In the strip there is no bar: it is all padding.
     // overflow-y-scroll: Safari keeps no room for a bar on a list that doesn't scroll.
     sidebarContent: [
-      '-mx-3 flex min-h-0 scrollbar-hover flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-3 pt-2',
-      'supports-[selector(::-webkit-scrollbar)]:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:pr-1',
-      'sidebar-collapsed:scrollbar-none sidebar-collapsed:supports-[selector(::-webkit-scrollbar)]:pr-3',
+      '-mx-(--ui-sidebar-p) flex min-h-0 scrollbar-hover flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-(--ui-sidebar-p) pt-2',
+      'supports-[selector(::-webkit-scrollbar)]:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:pr-[calc(var(--ui-sidebar-p)-0.5rem)]',
+      'sidebar-collapsed:scrollbar-none sidebar-collapsed:supports-[selector(::-webkit-scrollbar)]:pr-(--ui-sidebar-p)',
     ],
     // The secondary links, at the bottom and quieter.
     sidebarFooter:
@@ -85,7 +94,7 @@ export const sidebarStyles = tv({
     // In the strip, where the labels are gone, a line across it parts the sections.
     // It sits in the label's place, so the icons below don't move when it appears.
     group: [
-      'relative -mx-3 flex flex-col px-3',
+      'relative -mx-(--ui-sidebar-p) flex flex-col px-(--ui-sidebar-p)',
       'not-first:before:absolute not-first:before:inset-x-0 not-first:before:top-0.5 not-first:before:border-t not-first:before:border-neutral not-first:before:opacity-0',
       'not-first:before:transition-opacity not-first:before:duration-normal not-first:before:ease-in-out',
       'sidebar-collapsed:not-first:before:opacity-100',
@@ -111,7 +120,7 @@ export const sidebarStyles = tv({
     // is what fits in the open sidebar: its padding, the item's and the icon (the row's
     // height together), and the gap.
     menuLabel: [
-      'max-w-[calc(var(--sidebar-width)-2*var(--sidebar-padding)-var(--sidebar-row-height)-0.5rem)] shrink-0 overflow-hidden text-ellipsis',
+      'max-w-[calc(var(--sidebar-width)-2*var(--ui-sidebar-p)-var(--sidebar-row-height)-0.5rem)] shrink-0 overflow-hidden text-ellipsis',
       'max-md:max-w-none max-md:min-w-0 max-md:flex-1 max-md:shrink',
       'sidebar-fade',
     ],
@@ -198,6 +207,10 @@ export const sidebarStyles = tv({
     ],
     // The sizes again: an app sets its row's height on this <nav> (its <Sidebar>), and what
     // derives from it has to be computed here.
-    mobileSidebar: [sizes, 'flex min-h-0 flex-1 flex-col gap-2 p-3 pt-safe-3 pb-safe-3'],
+    mobileSidebar: [
+      sizes,
+      'flex min-h-0 flex-1 flex-col gap-2 p-(--ui-sidebar-p)',
+      'pt-[max(var(--ui-sidebar-p),env(safe-area-inset-top))] pb-[max(var(--ui-sidebar-p),env(safe-area-inset-bottom))]',
+    ],
   },
 });

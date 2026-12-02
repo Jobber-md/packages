@@ -20,8 +20,7 @@ export const toggleStory = defineStory({
   module: '@jobber-space/components/toggle',
   imports: 'Toggle',
   controls,
-  compact: true,
-  matrix: ['defaultPressed', 'icon'],
+  compact: 'defaultPressed',
   render: ({ defaultPressed, icon, disabled, label }) => (
     // Read on mount only: a new key when the control changes it.
     <Toggle

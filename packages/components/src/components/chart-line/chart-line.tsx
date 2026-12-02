@@ -7,16 +7,6 @@ import { chartLineStyles } from './chart-line.styles.js';
 
 const styles = chartLineStyles();
 
-/*
- * A line chart's marks, inside ChartPlotArea (@jobber-space/components/chart): a line through one value
- * per category, broken where one is missing, and a dot on each value. Server-renderable,
- * in percent of the plot: the SVG stretches over it and its stroke doesn't. Pictures
- * only: ChartPoints is what a person reaches and a screen reader reads.
- *
- *   <ChartLine values={[57, 62, null, 48]} color={chartSeriesColor(0)} />
- *   {values → value === null ? null : <ChartDot index={i} count={n} value={value} color={…} />}
- */
-
 export interface ChartLineProps extends Omit<ComponentProps<'svg'>, 'color' | 'values'> {
   /** One per category, in order; `null` leaves a gap. */
   values: readonly (number | null)[];
@@ -27,6 +17,17 @@ export interface ChartLineProps extends Omit<ComponentProps<'svg'>, 'color' | 'v
   color: string;
 }
 
+/**
+ * A line chart's marks, inside ChartPlotArea (@jobber-space/components/chart): a line through one value
+ * per category, broken where one is missing, and a dot on each value. Server-renderable,
+ * in percent of the plot: the SVG stretches over it and its stroke doesn't. Pictures
+ * only: ChartPoints is what a person reaches and a screen reader reads.
+ *
+ * ```tsx
+ * <ChartLine values={[57, 62, null, 48]} color={chartSeriesColor(0)} />
+ * {values → value === null ? null : <ChartDot index={i} count={n} value={value} color={…} />}
+ * ```
+ */
 export function ChartLine({ values, max, min, color, className, ...props }: ChartLineProps) {
   return (
     <svg

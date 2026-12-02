@@ -11,26 +11,6 @@ import { mergeClass } from '#/utils/cn.js';
 import { dateInputStyles } from './date-input.styles.js';
 import { segmentRender } from './segment-render.js';
 
-/*
- * On ui-sdk: a date typed part by part (day, month, year), in the order and with the
- * separators of the page's language, as a native date input would. Digits fill a part and
- * move on, ↑ ↓ step it, Page Up / Down step more, a pasted date fills them all.
- *
- *   <Field>
- *     <FieldLabel>{t('start')}</FieldLabel>
- *     <DateInput name="start" defaultValue="2026-11-02" min="2026-01-01" />
- *     <FieldError match="customError">{t('start-invalid')}</FieldError>
- *   </Field>
- *
- * The value is an ISO date (`'2026-11-02'`; with `granularity="minute"` a local date and
- * time, `'2026-11-02T14:30'`), `null` until every part holds something. The language is
- * `locale` (`en` is `en-GB`, day before month, as the calendar): pass the page's, so the server
- * renders the parts in its order too; without one, ui-sdk takes the page's `lang` once it is
- * interactive. An empty part reads as "Empty", or a segment's `emptyText`.
- * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
- * a FieldError for them takes the app's text with `match="customError"`.
- */
-
 export { createDateInputController } from '@ui-sdk/react/date-input';
 export type {
   DateInputController,
@@ -45,7 +25,29 @@ type SdkDateInputProps = ComponentProps<typeof Sdk.DateInput>;
 
 export type DateInputProps = Loose<SdkDateInputProps>;
 
-/** The box with every part; `children` as a function of the state renders them yourself. */
+/**
+ * The box with every part; `children` as a function of the state renders them yourself.
+ *
+ * On ui-sdk: a date typed part by part (day, month, year), in the order and with the
+ * separators of the page's language, as a native date input would. Digits fill a part and
+ * move on, ↑ ↓ step it, Page Up / Down step more, a pasted date fills them all.
+ *
+ * ```tsx
+ * <Field>
+ *   <FieldLabel>{t('start')}</FieldLabel>
+ *   <DateInput name="start" defaultValue="2026-11-02" min="2026-01-01" />
+ *   <FieldError match="customError">{t('start-invalid')}</FieldError>
+ * </Field>
+ * ```
+ *
+ * The value is an ISO date (`'2026-11-02'`; with `granularity="minute"` a local date and
+ * time, `'2026-11-02T14:30'`), `null` until every part holds something. The language is
+ * `locale` (`en` is `en-GB`, day before month, as the calendar): pass the page's, so the server
+ * renders the parts in its order too; without one, ui-sdk takes the page's `lang` once it is
+ * interactive. An empty part reads as "Empty", or a segment's `emptyText`.
+ * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
+ * a FieldError for them takes the app's text with `match="customError"`.
+ */
 export function DateInput({ locale, className, children, ...props }: DateInputProps) {
   return (
     <Sdk.DateInput

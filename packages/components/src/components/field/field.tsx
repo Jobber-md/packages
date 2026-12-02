@@ -11,20 +11,6 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { fieldStyles } from './field.styles.js';
 
-/*
- * On ui-sdk. A field wires its label, description and error to the ui-sdk control inside it
- * (Input, Textarea, NumberField, Checkbox, Switch, RadioGroup, Slider, Select…): the `id`,
- * `for`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. Only ui-sdk's controls
- * join it; a native one goes through FieldControl. One control per field: each takes the
- * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.
- * Each part's `data-slot` is ui-sdk's: `field`, `field-label`, `field-control`,
- * `field-description`, `field-error`.
- *
- * `invalid` is the form's word (useForm): `true` shows the errors now, `false` none.
- * Left out, the field shows the browser's own validation after a submit, which a `Form`
- * (`noValidate`) never has.
- */
-
 const styles = fieldStyles();
 
 // The types the parts' props name (their `className` and children may be functions of a
@@ -65,6 +51,18 @@ export type FieldProps = Loose<SdkFieldProps> & VariantProps<typeof fieldStyles>
  * In a row the control sits in a column of --width-field-control (17rem unless set): a full-width control
  * fills it, a small one keeps its size at the end, the error goes under it. Another
  * width for a field or a group: `className="[--width-field-control:24rem]"`.
+ *
+ * On ui-sdk. A field wires its label, description and error to the ui-sdk control inside it
+ * (Input, Textarea, NumberField, Checkbox, Switch, RadioGroup, Slider, Select…): the `id`,
+ * `for`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. Only ui-sdk's controls
+ * join it; a native one goes through FieldControl. One control per field: each takes the
+ * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.
+ * Each part's `data-slot` is ui-sdk's: `field`, `field-label`, `field-control`,
+ * `field-description`, `field-error`.
+ *
+ * `invalid` is the form's word (useForm): `true` shows the errors now, `false` none.
+ * Left out, the field shows the browser's own validation after a submit, which a `Form`
+ * (`noValidate`) never has.
  */
 export function Field({ orientation, className, ...props }: FieldProps) {
   return (

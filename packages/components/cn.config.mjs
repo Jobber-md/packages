@@ -4,6 +4,10 @@
  * --opacity-*, --scale-*) aren't scales cn
  * reads by itself, so their names join the class groups of the utilities that read
  * them. Then `h-control-md h-10` merges to `h-10`, as `p-3 p-4` does.
+ *
+ * A background image (--background-image-*: `bg-brand-glow`) joins `bg-image`, not the
+ * utility's name: cn would take an unknown `bg-*` for a colour, and
+ * `bg-surface-brand bg-brand-glow` would lose the panel's colour under its glow.
  */
 import { readFileSync } from 'node:fs';
 
@@ -38,5 +42,7 @@ for (const [namespace, utilities] of Object.entries(groups)) {
     classGroups[utility] = [...(classGroups[utility] ?? []), { [utility]: values }];
   }
 }
+
+classGroups['bg-image'] = [{ bg: names('background-image') }];
 
 export default { extend: { classGroups } };

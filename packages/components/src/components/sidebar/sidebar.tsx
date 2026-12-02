@@ -44,33 +44,6 @@ import type { SidebarNavItemProps, SidebarNavOptions } from './sidebar.core.js';
 import { sidebarStyles } from './sidebar.styles.js';
 
 /*
- * The sidebar: a panel of navigation beside the page; an item may have one
- * level of sub-items (SidebarMenuSub). The page beside it is each app's own AppShell, inside
- * the same SidebarProvider, which its header's SidebarTrigger needs too.
- *
- *   ┌ Sidebar ──┐
- *   │ header    │   <SidebarProvider>
- *   │ groups    │     <Sidebar>…</Sidebar>
- *   │  items    │     …the app's page, with <SidebarTrigger /> in its header
- *   │ footer    │   </SidebarProvider>
- *   └───────────┘
- *
- * The trigger (and Cmd/Ctrl+B) collapses the sidebar to its icons: only the
- * width changes, the edge clips the text as it fades, the labels become tooltips;
- * the state is a preference kept in localStorage (sidebarPreference), which SidebarProvider
- * puts on <html> before the first paint, so a reload keeps it without the server reading it.
- * Left as it is, it is the icon strip on a tablet (below `lg`) and open above.
- * Below `md` the sidebar is a drawer from the left (sidebar-drawer.tsx, loaded on a phone only).
- * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.core.ts), its
- * parts at the end of this file.
- *
- * Only the markup and its behaviour; its styles stay here. The header's brand is SidebarBrand;
- * what else an app puts there (web's zones' tabs) it builds itself, as shadcn's sidebar leaves it: with
- * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
- * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
- */
-
-/*
  * The phone's drawer, in a chunk of its own. On a computer the sidebar is a <nav> and never
  * renders it, yet the sheet (the drawer with its gestures and springs, 46 KB of script) came
  * with every page, and on 42 of the web app's 65 pages nothing else uses it: 15 KB gzip less
@@ -344,7 +317,36 @@ export interface SidebarProps extends ComponentProps<'nav'> {
   drawerLabel?: string;
 }
 
-/** The navigation. On mobile it renders into the drawer, always with labels. */
+/**
+ * The navigation. On mobile it renders into the drawer, always with labels.
+ *
+ * The sidebar: a panel of navigation beside the page; an item may have one
+ * level of sub-items (SidebarMenuSub). The page beside it is each app's own AppShell, inside
+ * the same SidebarProvider, which its header's SidebarTrigger needs too.
+ *
+ * ```
+ * ┌ Sidebar ──┐
+ * │ header    │   <SidebarProvider>
+ * │ groups    │     <Sidebar>…</Sidebar>
+ * │  items    │     …the app's page, with <SidebarTrigger /> in its header
+ * │ footer    │   </SidebarProvider>
+ * └───────────┘
+ * ```
+ *
+ * The trigger (and Cmd/Ctrl+B) collapses the sidebar to its icons: only the
+ * width changes, the edge clips the text as it fades, the labels become tooltips;
+ * the state is a preference kept in localStorage (sidebarPreference), which SidebarProvider
+ * puts on <html> before the first paint, so a reload keeps it without the server reading it.
+ * Left as it is, it is the icon strip on a tablet (below `lg`) and open above.
+ * Below `md` the sidebar is a drawer from the left (sidebar-drawer.tsx, loaded on a phone only).
+ * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.core.ts), its
+ * parts at the end of this file.
+ *
+ * Only the markup and its behaviour; its styles stay here. The header's brand is SidebarBrand;
+ * what else an app puts there (web's zones' tabs) it builds itself, as shadcn's sidebar leaves it: with
+ * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
+ * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
+ */
 export function Sidebar({ className, children, drawerLabel, ...props }: SidebarProps) {
   const { drawer } = useSidebarContext();
   const { mobile } = useWidth();
@@ -454,29 +456,6 @@ export function SidebarGroupLabel({ className, ...props }: ComponentProps<'div'>
 
 // ---------------------------------------------------------------- menu
 
-/*
- * The sidebar's menu: one navigation tree (sidebarNav in sidebar.core.ts has its keys) around the
- * sidebar's content and footer, its sections and their items.
- *
- *   <SidebarNav current={active} aria-label="Menu">
- *     <SidebarContent>
- *       <SidebarGroup>
- *         <SidebarGroupLabel>Team</SidebarGroupLabel>
- *         <SidebarMenu aria-label="Team">
- *           <SidebarMenuItem>
- *             <SidebarMenuButton value="people" tooltip="People" render={<Link href="…" />}>…</SidebarMenuButton>
- *           </SidebarMenuItem>
- *         </SidebarMenu>
- *       </SidebarGroup>
- *     </SidebarContent>
- *     <SidebarFooter>…</SidebarFooter>
- *   </SidebarNav>
- *
- * One tree, not one per section: the menu is one Tab stop, on the current page, and the
- * arrows go on from one section into the next. A section with an `aria-label` is a group
- * in it, named as its label, which is seen, not read.
- */
-
 /** The parent the parts of an SidebarMenuSub belong to: its `value`. */
 const SubContext = createContext<string | null>(null);
 
@@ -504,6 +483,29 @@ export interface SidebarNavProps
  * Give it an `aria-label`. `current` is the current page's item (its `value`); `expanded`
  * the parents whose sub-items are open, with `onExpandedChange` (or `defaultExpanded`).
  * In the phone's drawer every parent is open.
+ *
+ * The sidebar's menu: one navigation tree (sidebarNav in sidebar.core.ts has its keys) around the
+ * sidebar's content and footer, its sections and their items.
+ *
+ * ```tsx
+ * <SidebarNav current={active} aria-label="Menu">
+ *   <SidebarContent>
+ *     <SidebarGroup>
+ *       <SidebarGroupLabel>Team</SidebarGroupLabel>
+ *       <SidebarMenu aria-label="Team">
+ *         <SidebarMenuItem>
+ *           <SidebarMenuButton value="people" tooltip="People" render={<Link href="…" />}>…</SidebarMenuButton>
+ *         </SidebarMenuItem>
+ *       </SidebarMenu>
+ *     </SidebarGroup>
+ *   </SidebarContent>
+ *   <SidebarFooter>…</SidebarFooter>
+ * </SidebarNav>
+ * ```
+ *
+ * One tree, not one per section: the menu is one Tab stop, on the current page, and the
+ * arrows go on from one section into the next. A section with an `aria-label` is a group
+ * in it, named as its label, which is seen, not read.
  */
 export function SidebarNav({
   current,

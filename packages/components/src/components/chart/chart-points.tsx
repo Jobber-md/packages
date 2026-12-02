@@ -12,7 +12,12 @@ import { chartStyles } from './chart.styles.js';
 
 const styles = chartStyles();
 
-/*
+/** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
+const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
+
+/**
+ * The toolbar over the plot; its `aria-label` names the chart's points.
+ *
  * The points of a chart a person can reach: a column per category over the whole plot,
  * each a button of one toolbar (ui-sdk's: one tab stop, ← → between the points, Home and
  * End) with a tooltip of its own. Hovering a column or focusing it shows its tooltip, a
@@ -20,25 +25,22 @@ const styles = chartStyles();
  * so a tap on a phone shows it too. The trigger is named by its category ("Oct 18") and
  * described by its tooltip, so a screen reader hears the values as the arrows move.
  *
- *   <ChartPoints aria-label="Pass rate by day">
- *     <ChartPoint>
- *       <ChartPointTrigger index={0} count={26} aria-label="Oct 18">
- *         <ChartPointDot value={57} color={chartSeriesColor(0)} />
- *       </ChartPointTrigger>
- *       <ChartPointTooltip>
- *         <ChartTooltipTitle>Date: Oct 18</ChartTooltipTitle>
- *         <ChartTooltipList>…</ChartTooltipList>
- *       </ChartPointTooltip>
- *     </ChartPoint>
- *   </ChartPoints>
+ * ```tsx
+ * <ChartPoints aria-label="Pass rate by day">
+ *   <ChartPoint>
+ *     <ChartPointTrigger index={0} count={26} aria-label="Oct 18">
+ *       <ChartPointDot value={57} color={chartSeriesColor(0)} />
+ *     </ChartPointTrigger>
+ *     <ChartPointTooltip>
+ *       <ChartTooltipTitle>Date: Oct 18</ChartTooltipTitle>
+ *       <ChartTooltipList>…</ChartTooltipList>
+ *     </ChartPointTooltip>
+ *   </ChartPoint>
+ * </ChartPoints>
+ * ```
  *
  * Everything inside renders on the server: the tooltips' texts too, as children.
  */
-
-/** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
-const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
-
-/** The toolbar over the plot; its `aria-label` names the chart's points. */
 export function ChartPoints({
   className,
   ...props

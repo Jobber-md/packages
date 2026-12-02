@@ -5,7 +5,7 @@ import { tv } from '#/utils/tv.js';
 // `not-sr-only` drops the padding, so the panel's own goes under `focus:` too.
 export const skipNavStyles = tv({
   base: [
-    'sr-only rounded-md bg-surface text-sm font-medium text-neutral shadow-overlay focus-ring outline-none',
+    'sr-only rounded-md bg-surface text-sm font-medium text-neutral shadow-overlay focus-ring',
     'focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:px-3 focus:py-2',
   ],
 });

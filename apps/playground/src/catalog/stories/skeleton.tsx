@@ -20,7 +20,6 @@ export const skeletonStory = defineStory({
   module: '@jobber-space/components/skeleton',
   imports: 'ControlSkeleton, Skeleton, TextSkeleton',
   controls,
-  matrix: ['part'],
   render: ({ part, textSize, lines, controlSize }) => (
     <div className="w-72" aria-busy>
       {part === 'text' && <TextSkeleton size={textSize} lines={Number(lines)} />}

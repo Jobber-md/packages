@@ -5,24 +5,27 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { statusIndicatorStyles, statusStyles } from './status.styles.js';
 
-/*
- * A record's state as a dot and a word, for tables and lists. The word is the root's
- * children, next to its indicator; no hooks, so server components render it:
- *
- *   <Status tone="success"><StatusIndicator />{t('published')}</Status>
- *
- * The indicator takes `tone` and `size` from the Status around it. On its own (a row's
- * urgency, the corner of an icon button) it takes them itself:
- *
- *   <StatusIndicator tone="primary" placement="corner" />
- */
-
 type StatusTone = NonNullable<VariantProps<typeof statusIndicatorStyles>['tone']>;
 
 export interface StatusProps extends ComponentProps<'span'>, VariantProps<typeof statusStyles> {
   tone?: StatusTone | undefined;
 }
 
+/**
+ * A record's state as a dot and a word, for tables and lists. The word is the root's
+ * children, next to its indicator; no hooks, so server components render it:
+ *
+ * ```tsx
+ * <Status tone="success"><StatusIndicator />{t('published')}</Status>
+ * ```
+ *
+ * The indicator takes `tone` and `size` from the Status around it. On its own (a row's
+ * urgency, the corner of an icon button) it takes them itself:
+ *
+ * ```tsx
+ * <StatusIndicator tone="primary" placement="corner" />
+ * ```
+ */
 export function Status({
   tone = 'neutral',
   size = 'md',

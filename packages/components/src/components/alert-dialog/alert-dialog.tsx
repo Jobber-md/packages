@@ -10,19 +10,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { alertDialogStyles } from './alert-dialog.styles.js';
 
-/*
- * On ui-sdk: the backdrop and the content sit in the browser's top layer, in place, without
- * a portal or a viewport; the rest of the page is inert while it's open. Opening focuses
- * the first AlertDialogClose (our Cancel); an outside press never closes it, Escape does.
- * Each part sets the same `data-slot` as ours would (`alert-dialog-content`, …).
- *
- * A question asked from a handler (a row's menu item, a form's submit) is a confirm:
- * `createConfirm<Payload>()` once per owner, its `controller` on the AlertDialog, and the
- * content a function of the state, reading `state.payload`. `await confirm(payload)`
- * resolves `true` when AlertDialogAction (`value="confirm"`) closes it. The work itself
- * goes in AlertDialogAction's `action`: the dialog waits for it and stays on a failure.
- */
-
 const styles = alertDialogStyles();
 
 export {
@@ -39,6 +26,17 @@ export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;
 /**
  * The root. A screen reader hears `pendingAnnouncement` (ui-sdk's "Loading" by default) once
  * an AlertDialogAction has been waiting for a second.
+ *
+ * On ui-sdk: the backdrop and the content sit in the browser's top layer, in place, without
+ * a portal or a viewport; the rest of the page is inert while it's open. Opening focuses
+ * the first AlertDialogClose (our Cancel); an outside press never closes it, Escape does.
+ * Each part sets the same `data-slot` as ours would (`alert-dialog-content`, …).
+ *
+ * A question asked from a handler (a row's menu item, a form's submit) is a confirm:
+ * `createConfirm<Payload>()` once per owner, its `controller` on the AlertDialog, and the
+ * content a function of the state, reading `state.payload`. `await confirm(payload)`
+ * resolves `true` when AlertDialogAction (`value="confirm"`) closes it. The work itself
+ * goes in AlertDialogAction's `action`: the dialog waits for it and stays on a failure.
  */
 export function AlertDialog(props: ComponentProps<typeof Sdk.AlertDialog>) {
   return <Sdk.AlertDialog {...props} />;

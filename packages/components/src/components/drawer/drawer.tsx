@@ -13,25 +13,26 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { drawerStyles } from './drawer.styles.js';
 
-/*
- * On ui-sdk: a dialog presented as a sheet from an edge (`side`, "bottom" by default), in
- * the browser's top layer, in place, without a portal or a viewport. It follows the finger
- * and closes on a swipe toward its edge; a drawer opened inside a dialog or another drawer
- * joins its stack. Each part sets its own `data-slot` (`drawer-trigger`, `drawer-content`, …).
- *
- *   <Drawer side="right">
- *     <DrawerTrigger render={<Button />}>…</DrawerTrigger>
- *     <DrawerContent>
- *       <DrawerTitle>…</DrawerTitle>
- *       …
- *     </DrawerContent>
- *   </Drawer>
- */
-
 const styles = drawerStyles();
 
 export {
   createDrawerController,
+  /**
+   * On ui-sdk: a dialog presented as a sheet from an edge (`side`, "bottom" by default), in
+   * the browser's top layer, in place, without a portal or a viewport. It follows the finger
+   * and closes on a swipe toward its edge; a drawer opened inside a dialog or another drawer
+   * joins its stack. Each part sets its own `data-slot` (`drawer-trigger`, `drawer-content`, …).
+   *
+   * ```tsx
+   * <Drawer side="right">
+   *   <DrawerTrigger render={<Button />}>…</DrawerTrigger>
+   *   <DrawerContent>
+   *     <DrawerTitle>…</DrawerTitle>
+   *     …
+   *   </DrawerContent>
+   * </Drawer>
+   * ```
+   */
   Drawer,
   DrawerClose,
   type DrawerController,

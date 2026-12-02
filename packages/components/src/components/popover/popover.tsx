@@ -7,23 +7,24 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { popoverStyles } from './popover.styles.js';
 
-/*
- * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
- * browser's top layer, in place, without a portal or a positioner. Each part sets the same
- * `data-slot` as ours would (`popover-trigger`, `popover-content`, …).
- *
- *   <Popover>
- *     <PopoverTrigger className={buttonStyles({ variant: 'outline', tone: 'neutral' })}>…</PopoverTrigger>
- *     <PopoverContent align="end">
- *       <PopoverTitle>…</PopoverTitle>
- *     </PopoverContent>
- *   </Popover>
- */
-
 const styles = popoverStyles();
 
 export {
   createPopoverController,
+  /**
+   * On ui-sdk: the content is the popup itself, placed against its trigger and shown in the
+   * browser's top layer, in place, without a portal or a positioner. Each part sets the same
+   * `data-slot` as ours would (`popover-trigger`, `popover-content`, …).
+   *
+   * ```tsx
+   * <Popover>
+   *   <PopoverTrigger className={buttonStyles({ variant: 'outline', tone: 'neutral' })}>…</PopoverTrigger>
+   *   <PopoverContent align="end">
+   *     <PopoverTitle>…</PopoverTitle>
+   *   </PopoverContent>
+   * </Popover>
+   * ```
+   */
   Popover,
   PopoverArrow,
   PopoverClose,

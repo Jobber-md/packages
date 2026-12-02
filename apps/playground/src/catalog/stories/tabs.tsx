@@ -31,7 +31,6 @@ export const tabsStory = defineStory({
   module: '@jobber-space/components/tabs',
   imports: 'Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab',
   controls,
-  matrix: ['variant'],
   render: ({ variant, counts }) => (
     <Tabs
       variant={variant}

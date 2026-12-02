@@ -29,5 +29,5 @@ export const skipNavStory = defineStory({
     </div>
   ),
   code: (values) =>
-    `<SkipNav href="#content">${values.label}</SkipNav>\n…\n<main id="content" tabIndex={-1}>…</main>`,
+    `${values.label === 'Skip to content' ? '<SkipNav href="#content" />' : `<SkipNav href="#content">${values.label}</SkipNav>`}\n…\n<main id="content" tabIndex={-1}>…</main>`,
 });

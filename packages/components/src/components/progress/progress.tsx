@@ -7,15 +7,14 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { progressStyles } from './progress.styles.js';
 
-/*
+const styles = progressStyles();
+
+/**
  * On ui-sdk. The value reads as a percentage ("66%") by default, for screen readers and
  * ProgressValue, in English in the server's markup and in the page's language once
  * interactive. A ProgressValue on screen takes the app's `locale` on the root, so its text
  * doesn't change after hydration ("66 %" in ro and ru).
  */
-
-const styles = progressStyles();
-
 export function Progress({ className, ...props }: ComponentProps<typeof Sdk.Progress>) {
   return <Sdk.Progress className={mergeClass(styles.root(), className)} {...props} />;
 }

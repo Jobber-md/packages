@@ -5,7 +5,9 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { emptyStyles } from './empty.styles.js';
 
-/*
+export interface EmptyProps extends ComponentProps<'div'>, VariantProps<typeof emptyStyles> {}
+
+/**
  * A message in place of content: an invitation, not an apology. No hooks, so
  * server and client components both render it. Card frames content that is
  * there; Empty says why there is none and what to do:
@@ -18,25 +20,26 @@ import { emptyStyles } from './empty.styles.js';
  * (a grid of cards, a section of a page), in its own dashed `appearance="muted"`.
  * Never directly in a Card, and never with Card's parts (`jobber-space/no-mixed-parts`).
  *
- *   <Empty size="page">                      // a page: 404, 403, an error
- *     <IconStack tone="primary" size="lg"><FileQuestionIcon aria-hidden /></IconStack>
- *     <EmptyHeader>
- *       <EmptyTitle level={1}>…</EmptyTitle>
- *       <EmptyDescription>…</EmptyDescription>
- *     </EmptyHeader>
- *     <EmptyActions>…</EmptyActions>
- *   </Empty>
+ * ```tsx
+ * <Empty size="page">                      // a page: 404, 403, an error
+ *   <IconTile variant="soft" tone="primary" size="xl" radius="full"><FileQuestionIcon aria-hidden /></IconTile>
+ *   <EmptyHeader>
+ *     <EmptyTitle level={1}>…</EmptyTitle>
+ *     <EmptyDescription>…</EmptyDescription>
+ *   </EmptyHeader>
+ *   <EmptyActions>…</EmptyActions>
+ * </Empty>
+ * ```
  *
- * The icon is an IconStack (`@jobber-space/components/icon-stack`) everywhere, a section
- * that failed among working ones too (`tone="danger"`, SectionBoundary).
+ * The icon, when it has one, is the app's: an IconTile (`@jobber-space/components/icon-tile`)
+ * or a picture of its own, a section that failed among working ones in `tone="danger"`.
  * No HTTP code on the screen: people don't read codes.
  *
- *   <Empty layout="inline">…</Empty>     // icon beside the text, in a CardContent
- *   <Empty appearance="muted">…</Empty>  // a dashed box where a grid of cards would be
+ * ```tsx
+ * <Empty layout="inline">…</Empty>     // icon beside the text, in a CardContent
+ * <Empty appearance="muted">…</Empty>  // a dashed box where a grid of cards would be
+ * ```
  */
-
-export interface EmptyProps extends ComponentProps<'div'>, VariantProps<typeof emptyStyles> {}
-
 export function Empty({ size, layout, appearance, fill, className, ...props }: EmptyProps) {
   return (
     <div

@@ -1,7 +1,7 @@
 import { inPlacePopup } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The prototype's `.side-tip`: the inverse surface (dark on a light page, light on a
  * dark one), a small radius, label type, no shadow.
  */
@@ -14,7 +14,8 @@ export const tooltipStyles = tv({
     // toolbar feels fast. Reduced motion: the durations are 0.
     content: [
       inPlacePopup,
-      'max-w-(--available-width) origin-(--transform-origin) rounded-sm bg-surface-inverse px-2 py-1 text-xs font-medium text-inverse',
+      // 18rem at most, so a sentence (why a button can't run) wraps instead of running on.
+      'max-w-[min(18rem,var(--available-width))] origin-(--transform-origin) rounded-sm bg-surface-inverse px-2 py-1 text-xs font-medium text-pretty text-inverse',
       'transition-[opacity,scale] duration-fast ease-out data-instant:transition-none',
       'data-ending-style:opacity-0 data-starting-style:opacity-0',
       'motion-safe:data-ending-style:scale-97 motion-safe:data-starting-style:scale-97',

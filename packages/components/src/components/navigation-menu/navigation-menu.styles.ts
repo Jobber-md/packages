@@ -1,15 +1,6 @@
 import { anchoredMotion, inPlacePopup, popupSurface } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
- * Moving between triggers while the menu is open, three things run together in
- * --transition-duration-normal: the viewport glides to the new trigger, resizes to the new
- * content (ui-sdk's --viewport-width and --viewport-height), and the contents cross-fade,
- * sliding in from the side of the trigger they belong to (`data-motion`: `from-start` and
- * `from-end` on the one coming in, `to-start` and `to-end` on the one giving way). Size and
- * position are the only layout properties animated here; ui-sdk documents them for
- * exactly this.
- */
 const bar = [
   'inline-flex h-full items-center gap-1 px-2.5 text-md font-medium whitespace-nowrap text-neutral-muted select-none',
   'transition-[color,box-shadow] duration-fast ease-out hover:text-neutral',
@@ -19,6 +10,15 @@ const bar = [
   'focus-visible:-outline-offset-2',
 ];
 
+/**
+ * Moving between triggers while the menu is open, three things run together in
+ * --transition-duration-normal: the viewport glides to the new trigger, resizes to the new
+ * content (ui-sdk's --viewport-width and --viewport-height), and the contents cross-fade,
+ * sliding in from the side of the trigger they belong to (`data-motion`: `from-start` and
+ * `from-end` on the one coming in, `to-start` and `to-end` on the one giving way). Size and
+ * position are the only layout properties animated here; ui-sdk documents them for
+ * exactly this.
+ */
 export const navigationMenuStyles = tv({
   slots: {
     root: 'relative',
@@ -27,7 +27,8 @@ export const navigationMenuStyles = tv({
     // At the viewport's corner, its own width, so the viewport takes its size. The room
     // is on the content, not the viewport; a long one scrolls inside the screen's height.
     content: [
-      'absolute start-0 top-0 max-h-(--panel-height) w-max overflow-y-auto p-3',
+      // The room: --popup-padding where a project sets one, as a menu's.
+      'absolute start-0 top-0 max-h-(--panel-height) w-max overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(3)*var(--density)))]',
       'transition-[opacity,translate] duration-normal ease-out',
       'data-ending-style:opacity-0 data-starting-style:opacity-0',
       'motion-safe:data-starting-style:data-[motion=from-start]:-translate-x-1/4',

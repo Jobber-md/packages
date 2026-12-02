@@ -1,6 +1,6 @@
 import { tv } from '#/utils/tv.js';
 
-/*
+/**
  * The design's settings switch: a 36 × 20 track in the control border's colour,
  * the primary colour when on, a 16px knob lifted by the segment shadow. Under 44px, so a tap
  * within 44px of it counts on a touch screen: the label beside it isn't always next to it

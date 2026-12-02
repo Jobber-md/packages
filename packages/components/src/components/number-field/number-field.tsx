@@ -10,25 +10,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { numberFieldStyles } from './number-field.styles.js';
 
-/*
- * On ui-sdk's NumberInput, under our names. The value is a number or `null` (empty);
- * `onValueChange` runs as a typed number becomes valid and on every step, `onValueCommit`
- * once the typing (Enter, leaving it), a step or a scrub ends. A committed value is clamped
- * to `min`/`max` and snaps to the steps counted from `min` (from 0 without one). It formats
- * in `locale`; without one, ui-sdk takes the page's `lang` once the page is interactive and
- * English on the server. The step buttons are "Decrease" and "Increase" unless named. Its
- * parts' `data-slot` are `number-input`, `number-input-group`,
- * `number-input-control`, `number-input-decrement`…
- *
- *   <NumberField value={points} onValueChange={setPoints} min={0} step={0.5}>
- *     <NumberFieldGroup>
- *       <NumberFieldDecrement />
- *       <NumberFieldInput aria-label="Points" />
- *       <NumberFieldIncrement />
- *     </NumberFieldGroup>
- *   </NumberField>
- */
-
 const styles = numberFieldStyles();
 
 export {
@@ -41,6 +22,26 @@ type SdkNumberFieldProps = ComponentProps<typeof Sdk.NumberInput>;
 
 export type NumberFieldProps = Loose<SdkNumberFieldProps>;
 
+/**
+ * On ui-sdk's NumberInput, under our names. The value is a number or `null` (empty);
+ * `onValueChange` runs as a typed number becomes valid and on every step, `onValueCommit`
+ * once the typing (Enter, leaving it), a step or a scrub ends. A committed value is clamped
+ * to `min`/`max` and snaps to the steps counted from `min` (from 0 without one). It formats
+ * in `locale`; without one, ui-sdk takes the page's `lang` once the page is interactive and
+ * English on the server. The step buttons are "Decrease" and "Increase" unless named. Its
+ * parts' `data-slot` are `number-input`, `number-input-group`,
+ * `number-input-control`, `number-input-decrement`…
+ *
+ * ```tsx
+ * <NumberField value={points} onValueChange={setPoints} min={0} step={0.5}>
+ *   <NumberFieldGroup>
+ *     <NumberFieldDecrement />
+ *     <NumberFieldInput aria-label="Points" />
+ *     <NumberFieldIncrement />
+ *   </NumberFieldGroup>
+ * </NumberField>
+ * ```
+ */
 export function NumberField({ className, ...props }: NumberFieldProps) {
   return <Sdk.NumberInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }

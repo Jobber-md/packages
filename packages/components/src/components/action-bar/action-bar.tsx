@@ -9,23 +9,6 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import { actionBarStyles } from './action-bar.styles.js';
 
-/*
- * What to do with the chosen rows: how many, the actions, a button that lets
- * go of them. Render it after the table while something is chosen; it floats
- * over the bottom of the window until the list ends.
- *
- *   {chosen.length > 0 ? (
- *     <ActionBar aria-label={t('chosen', { count })}>
- *       <ActionBarCount>{t('chosen', { count })}</ActionBarCount>
- *       <ActionBarActions>
- *         <Button size="sm" variant="outline" tone="neutral">…</Button>
- *         <Button size="sm" tone="danger">…</Button>
- *       </ActionBarActions>
- *       <ActionBarClear aria-label={t('clear')} onClick={clear} />
- *     </ActionBar>
- *   ) : null}
- */
-
 const styles = actionBarStyles();
 
 export interface ActionBarProps extends ComponentProps<'section'> {
@@ -33,7 +16,26 @@ export interface ActionBarProps extends ComponentProps<'section'> {
   'aria-label': string;
 }
 
-/** The floating panel; its props go to the panel, the dock around it only places it. */
+/**
+ * The floating panel; its props go to the panel, the dock around it only places it.
+ *
+ * What to do with the chosen rows: how many, the actions, a button that lets
+ * go of them. Render it after the table while something is chosen; it floats
+ * over the bottom of the window until the list ends.
+ *
+ * ```tsx
+ * {chosen.length > 0 ? (
+ *   <ActionBar aria-label={t('chosen', { count })}>
+ *     <ActionBarCount>{t('chosen', { count })}</ActionBarCount>
+ *     <ActionBarActions>
+ *       <Button size="sm" variant="outline" tone="neutral">…</Button>
+ *       <Button size="sm" tone="danger">…</Button>
+ *     </ActionBarActions>
+ *     <ActionBarClear aria-label={t('clear')} onClick={clear} />
+ *   </ActionBar>
+ * ) : null}
+ * ```
+ */
 export function ActionBar({ className, ...props }: ActionBarProps) {
   return (
     <div data-slot="action-bar-dock" className={styles.dock()}>

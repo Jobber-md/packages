@@ -7,15 +7,14 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { meterStyles } from './meter.styles.js';
 
-/*
+const styles = meterStyles();
+
+/**
  * On ui-sdk. The value reads as a percentage of `min`…`max` by default, for screen readers
  * and MeterValue, in English in the server's markup and in the page's language once
  * interactive. A MeterValue on screen takes the app's `locale` on the root, so its text
  * doesn't change after hydration.
  */
-
-const styles = meterStyles();
-
 export function Meter({ className, ...props }: ComponentProps<typeof Sdk.Meter>) {
   return <Sdk.Meter className={mergeClass(styles.root(), className)} {...props} />;
 }

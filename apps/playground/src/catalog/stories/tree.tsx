@@ -72,7 +72,6 @@ export const treeStory = defineStory({
   module: '@jobber-space/components/tree',
   imports: 'Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel',
   controls,
-  matrix: ['expanded'],
   render: ({ expanded, disabled }) => (
     // A new key per first state: defaultExpanded is read once, on mount.
     <Tree

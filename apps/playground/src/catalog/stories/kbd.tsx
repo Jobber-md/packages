@@ -33,8 +33,7 @@ export const kbdStory = defineStory({
   module: '@jobber-space/components/kbd',
   imports: 'Kbd, KbdGroup, KbdShortcut',
   controls,
-  compact: true,
-  matrix: ['form'],
+  compact: 'form',
   render: ({ form, sentence }) =>
     sentence ? (
       <p className="flex items-center gap-1.5 text-md text-neutral">

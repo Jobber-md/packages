@@ -11,31 +11,33 @@ import { sortableStyles } from './sortable.styles.js';
 
 const styles = sortableStyles();
 
-/*
+export interface SortableProps extends SortableOptions, Omit<PartProps<'div'>, 'defaultValue'> {}
+
+/**
+ * The groups: give it the order, and take the new one in `onValueChange`.
+ *
  * Groups of items put in order by dragging or with the keys; sortable.core.ts says how.
  *
- *   const [draft, setDraft] = useState<SortableValue | null>(null);
+ * ```tsx
+ * const [draft, setDraft] = useState<SortableValue | null>(null);
  *
- *   <Sortable value={lists} onValueChange={setLists} onDraftChange={setDraft}>
- *     {Object.entries(draft ?? lists).map(([group, keys]) => (
- *       <SortableGroup key={group} value={group}>
- *         {keys.map((key) => (
- *           <SortableItem key={key} value={key} render={<li />}>
- *             <SortableHandle value={key} aria-label="…" aria-describedby="…" />
- *             …
- *           </SortableItem>
- *         ))}
- *       </SortableGroup>
- *     ))}
- *   </Sortable>
+ * <Sortable value={lists} onValueChange={setLists} onDraftChange={setDraft}>
+ *   {Object.entries(draft ?? lists).map(([group, keys]) => (
+ *     <SortableGroup key={group} value={group}>
+ *       {keys.map((key) => (
+ *         <SortableItem key={key} value={key} render={<li />}>
+ *           <SortableHandle value={key} aria-label="…" aria-describedby="…" />
+ *           …
+ *         </SortableItem>
+ *       ))}
+ *     </SortableGroup>
+ *   ))}
+ * </Sortable>
+ * ```
  *
  * The item carries `data-moving` while it's picked up and `data-dragging` while a pointer
  * drags it; the copy that follows the pointer, `data-drag-preview`.
  */
-
-export interface SortableProps extends SortableOptions, Omit<PartProps<'div'>, 'defaultValue'> {}
-
-/** The groups: give it the order, and take the new one in `onValueChange`. */
 export function Sortable({
   value,
   defaultValue,

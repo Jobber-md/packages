@@ -34,45 +34,6 @@ export type TourButtonProps = Omit<ButtonProps, 'variant' | 'tone' | 'children'>
   children?: ReactNode;
 };
 
-/*
- * A product tour, step by step, composed from parts like the rest of the kit. Controlled:
- * the app keeps which tour and which step (and where to store that it was seen), the kit
- * shows one step beside its element. `useTourAnchor` finds the element.
- *
- *   <Tour open step={1} count={4} anchor={element} pending={!found} onStepChange={…} onClose={…}>
- *     <TourSpotlight />
- *     <TourContent side="right" aria-label="Product tour">
- *       <TourHeader>
- *         <TourProgress>2 / 4</TourProgress>
- *         <TourTitle>My tests</TourTitle>
- *         <TourDescription>…</TourDescription>
- *       </TourHeader>
- *       <TourFooter>
- *         <TourSkip>Skip</TourSkip>
- *         <TourActions>
- *           <TourBack>Back</TourBack>
- *           <TourNext>Next</TourNext>
- *         </TourActions>
- *       </TourFooter>
- *     </TourContent>
- *   </Tour>
- *
- * On ui-sdk's Popover, without a trigger: the step is its content, in the browser's top
- * layer (above the spotlight and the page), placed against a virtual anchor the tour moves
- * from step to step.
- *
- * Three layouts: `anchored` beside its element, `center` when the step points at nothing
- * (a welcome), `card` along the bottom of a phone, where an anchored popover would cover
- * what it points at. Esc closes the tour (dismissed), the arrows move between steps, focus
- * stays in the step and goes back where it was when the tour ends. A `modal` step (the
- * welcome) dims the whole page and takes no clicks on it; the others let the page be used.
- *
- * Between steps nothing jumps: while the next step's element is `pending` the last step
- * stays, then the highlight moves and resizes onto the new element, the popover glides to
- * its place and height and the text fades in. Motion follows the theme's durations, which
- * are 0 with reduced motion: the step changes at once and scrolling to the element is instant.
- */
-
 export type TourLayout = 'anchored' | 'center' | 'card';
 
 /** How a tour ended: through its last step, or closed before (Skip, Esc). */
@@ -144,6 +105,46 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+/**
+ * A product tour, step by step, composed from parts like the rest of the kit. Controlled:
+ * the app keeps which tour and which step (and where to store that it was seen), the kit
+ * shows one step beside its element. `useTourAnchor` finds the element.
+ *
+ * ```tsx
+ * <Tour open step={1} count={4} anchor={element} pending={!found} onStepChange={…} onClose={…}>
+ *   <TourSpotlight />
+ *   <TourContent side="right" aria-label="Product tour">
+ *     <TourHeader>
+ *       <TourProgress>2 / 4</TourProgress>
+ *       <TourTitle>My tests</TourTitle>
+ *       <TourDescription>…</TourDescription>
+ *     </TourHeader>
+ *     <TourFooter>
+ *       <TourSkip>Skip</TourSkip>
+ *       <TourActions>
+ *         <TourBack>Back</TourBack>
+ *         <TourNext>Next</TourNext>
+ *       </TourActions>
+ *     </TourFooter>
+ *   </TourContent>
+ * </Tour>
+ * ```
+ *
+ * On ui-sdk's Popover, without a trigger: the step is its content, in the browser's top
+ * layer (above the spotlight and the page), placed against a virtual anchor the tour moves
+ * from step to step.
+ *
+ * Three layouts: `anchored` beside its element, `center` when the step points at nothing
+ * (a welcome), `card` along the bottom of a phone, where an anchored popover would cover
+ * what it points at. Esc closes the tour (dismissed), the arrows move between steps, focus
+ * stays in the step and goes back where it was when the tour ends. A `modal` step (the
+ * welcome) dims the whole page and takes no clicks on it; the others let the page be used.
+ *
+ * Between steps nothing jumps: while the next step's element is `pending` the last step
+ * stays, then the highlight moves and resizes onto the new element, the popover glides to
+ * its place and height and the text fades in. Motion follows the theme's durations, which
+ * are 0 with reduced motion: the step changes at once and scrolling to the element is instant.
+ */
 export function Tour({
   open,
   step,

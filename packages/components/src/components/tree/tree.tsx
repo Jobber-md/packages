@@ -9,25 +9,6 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { treeStyles } from './tree.styles.js';
 
-/*
- * A hierarchy with branches that open and close, on ui-sdk's Tree (the WAI-ARIA tree view):
- * one tab stop, the arrows between the items that show, → and ← open and close, Enter runs
- * `onAction`, typing finds an item. Give the whole hierarchy in `items`, also when you render
- * the rows yourself, so the keyboard and a controller know what closed branches hold.
- *
- *   <Tree aria-label="Structure" items={items} mode="none" onAction={open}>
- *     <TreeItem value="sales">
- *       <TreeItemLabel>
- *         <TreeItemIndicator><ChevronRightIcon aria-hidden /></TreeItemIndicator>
- *         Sales
- *       </TreeItemLabel>
- *       <TreeGroup>…</TreeGroup>
- *     </TreeItem>
- *   </Tree>
- *
- * The indicator and the group are ui-sdk's own, styled from the label and the item.
- */
-
 const styles = treeStyles();
 
 export {
@@ -38,6 +19,26 @@ export {
   TreeItemIndicator,
 } from '@ui-sdk/react/tree';
 
+/**
+ * A hierarchy with branches that open and close, on ui-sdk's Tree (the WAI-ARIA tree view):
+ * one tab stop, the arrows between the items that show, → and ← open and close, Enter runs
+ * `onAction`, typing finds an item. Give the whole hierarchy in `items`, also when you render
+ * the rows yourself, so the keyboard and a controller know what closed branches hold.
+ *
+ * ```tsx
+ * <Tree aria-label="Structure" items={items} mode="none" onAction={open}>
+ *   <TreeItem value="sales">
+ *     <TreeItemLabel>
+ *       <TreeItemIndicator><ChevronRightIcon aria-hidden /></TreeItemIndicator>
+ *       Sales
+ *     </TreeItemLabel>
+ *     <TreeGroup>…</TreeGroup>
+ *   </TreeItem>
+ * </Tree>
+ * ```
+ *
+ * The indicator and the group are ui-sdk's own, styled from the label and the item.
+ */
 export function Tree<Mode extends Sdk.TreeMode = 'single'>({
   className,
   ...props

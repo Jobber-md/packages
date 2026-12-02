@@ -31,7 +31,6 @@ export const menubarStory = defineStory({
   module: '@jobber-space/components/menubar',
   imports: 'Menubar',
   controls,
-  matrix: ['orientation'],
   render: ({ orientation }) => {
     const vertical = orientation === 'vertical';
     const placement = {

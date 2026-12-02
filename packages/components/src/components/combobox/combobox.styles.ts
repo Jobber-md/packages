@@ -17,19 +17,19 @@ import {
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
-/*
- * The frame is what ui-sdk places the list against: a single combobox's input, with its icons
- * and buttons lying over its ends (`overlayGroup`), or a multiple one's chips, with the input
- * among them and the buttons over the chips' end. The chips read the input's state from
- * inside: ui-sdk marks it `aria-invalid` in an invalid Field and `data-disabled` while the
- * combobox is disabled.
- */
 const chipsState = [
   'has-[[data-slot=combobox-input][aria-invalid=true]]:border-danger',
   'has-[[data-slot=combobox-input][aria-invalid=true]]:focus-within:outline-danger-focus',
   'has-[[data-slot=combobox-input][data-disabled]]:cursor-not-allowed has-[[data-slot=combobox-input][data-disabled]]:opacity-disabled',
 ];
 
+/**
+ * The frame is what ui-sdk places the list against: a single combobox's input, with its icons
+ * and buttons lying over its ends (`overlayGroup`), or a multiple one's chips, with the input
+ * among them and the buttons over the chips' end. The chips read the input's state from
+ * inside: ui-sdk marks it `aria-invalid` in an invalid Field and `data-disabled` while the
+ * combobox is disabled.
+ */
 export const comboboxStyles = tv({
   slots: {
     inputGroup: overlayGroup,
@@ -44,7 +44,7 @@ export const comboboxStyles = tv({
       inPlacePopup,
       anchoredOutOfFlow,
       anchoredMotion,
-      'max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-1 [--ui-popup-p:--spacing(1)]',
+      'max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
     ],
     status: 'px-2 py-1.5 text-sm text-neutral-muted',
     empty: 'px-2 py-6 text-center text-md text-neutral-muted empty:hidden',
