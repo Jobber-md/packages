@@ -79,6 +79,7 @@ import { toolbarStory } from './stories/toolbar';
 import { tooltipStory } from './stories/tooltip';
 import { tourStory } from './stories/tour';
 import { treeStory } from './stories/tree';
+import { useFormStory } from './stories/use-form';
 import { categories } from './story';
 import type { Category, StoryEntry } from './story';
 
@@ -120,6 +121,7 @@ export const stories: readonly StoryEntry[] = [
   choiceCardStory,
   fieldsetStory,
   formStory,
+  useFormStory,
   fileDropzoneStory,
   imageCropperStory,
   // Dates
