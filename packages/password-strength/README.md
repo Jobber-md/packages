@@ -21,7 +21,7 @@ estimate('Popescu77!', ['Ana Popescu', 'ana@example.com']); // { score: 1, reaso
 estimate('Correct-Horse-Battery9'); // { score: 4, reason: null }
 ```
 
-- **`score`**: 0 too easy to guess, 1 weak, 2 fair, 3 strong, 4 very strong. Refuse a new password below 2.
+- **`score`**: 0 too easy to guess, 1 weak, 2 fair, 3 strong, 4 very strong. Refuse a new password below `PASSWORD_MIN_SCORE` (2).
 - **`reason`**: what weakens it most, for the project to say in its own words: `personal`, `common`, `repeat`,
   `sequence` (also keys in a row), `date`, `short`; null from 3 up.
 - **The second argument** is what is known of the person: name, email, company.
