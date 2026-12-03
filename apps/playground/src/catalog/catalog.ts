@@ -27,6 +27,7 @@ import { dateRangePickerStory } from './stories/date-range-picker';
 import { dateTimePickerStory } from './stories/date-time-picker';
 import { dialogStory } from './stories/dialog';
 import { drawerStory } from './stories/drawer';
+import { emailLetterStory } from './stories/email-letter';
 import { emptyStory } from './stories/empty';
 import { fieldStory } from './stories/field';
 import { fieldsetStory } from './stories/fieldset';
@@ -181,6 +182,8 @@ export const stories: readonly StoryEntry[] = [
   navigationMenuStory,
   menubarStory,
   sidebarStory,
+  // Email
+  emailLetterStory,
 ];
 
 export function findStory(slug: string): StoryEntry | undefined {

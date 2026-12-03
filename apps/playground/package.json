@@ -16,6 +16,7 @@
   "dependencies": {
     "@jobber-space/components": "workspace:*",
     "@jobber-space/editor": "workspace:*",
+    "@jobber-space/email-components": "workspace:*",
     "@jobber-space/form": "workspace:*",
     "@tanstack/highlight": "1.2.12",
     "lucide-react": "catalog:",

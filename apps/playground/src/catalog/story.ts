@@ -12,6 +12,7 @@ export const categories = {
   overlays: 'Overlays',
   layout: 'Layout',
   navigation: 'Navigation',
+  email: 'Email',
 } as const;
 
 export type Category = keyof typeof categories;
