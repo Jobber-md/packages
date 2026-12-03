@@ -1,81 +1,81 @@
 # @jobber-space/email-components
 
-The parts of a letter for React: the frame, the card, the button, the code, the logo and the text. Every style is
-inline and the frame is made of tables, as mail clients need. No letters, no texts and no sending: those are the
-project's. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages of the kit
-don't need it.
+The parts of a letter as plain functions: the frame, the card, the button, the code, the logo and the text. They return
+HTML with inline styles, in tables, as mail clients need. No React and no dependencies: they run on any server. No
+letters, no texts and no sending: those are the project's. Part of [web-kit](https://github.com/Jobber-md/web-kit), by
+Jobber Space SRL; the other packages of the kit don't need it.
 
 ```sh
-pnpm add @jobber-space/email-components react react-dom
+pnpm add @jobber-space/email-components
 ```
 
 ## A letter
 
 The project makes its parts once, in its own colours:
 
-```tsx
+```ts
 // parts.ts
 import { createEmailComponents } from '@jobber-space/email-components';
 
-export const { Button, Card, Footer, Heading, Layout, LinkFallback, Logo, Preheader, Text } =
-  createEmailComponents({ colors: { primary: '#0f766e', primaryText: '#115e59' } });
+export const parts = createEmailComponents({
+  colors: { primary: '#0f766e', primaryText: '#115e59' },
+});
 ```
 
-and builds its letters from them:
+and builds its letters from them; `layout` gives the letter's HTML, a string:
 
-```tsx
-import { renderHtml } from '@jobber-space/email-components/render';
+```ts
+import { parts } from './parts';
 
-import {
-  Button,
-  Card,
-  Footer,
-  Heading,
-  Layout,
-  LinkFallback,
-  Logo,
-  Preheader,
-  Text,
-} from './parts';
+const href = 'https://example.com/confirm';
+const image = { url: 'https://example.com/email-logo.png', width: 480, height: 120 };
 
-const html = renderHtml(
-  <Layout lang="en" title="Confirm your email">
-    <Preheader>One click, and your account is ready.</Preheader>
-    <Card>
-      <Logo
-        logo={{ url: 'https://example.com/email-logo.png', width: 480, height: 120 }}
-        alt="Example Shop"
-      />
-      <Heading>Hello, Ana!</Heading>
-      <Text>Confirm your email to finish creating your account.</Text>
-      <Button href="https://example.com/confirm">Confirm email</Button>
-      <Text tone="muted">The link is valid for 24 hours.</Text>
-      <LinkFallback href="https://example.com/confirm">
-        The button doesn’t work? Open this link:
-      </LinkFallback>
-    </Card>
-    <Footer>You get this letter because ana@example.com was used to sign up.</Footer>
-  </Layout>,
-);
+const html = parts.layout({ lang: 'en', title: 'Confirm your email' }, [
+  parts.preheader('One click, and your account is ready.'),
+  parts.card([
+    parts.logo({ logo: image, alt: 'Example Shop' }),
+    parts.heading('Hello, Ana!'),
+    parts.text('Confirm your email to finish creating your account.'),
+    parts.button({ href }, 'Confirm email'),
+    parts.mutedText('The link is valid for 24 hours.'),
+    parts.linkFallback({ href }, 'The button doesn’t work? Open this link:'),
+  ]),
+  parts.footer('You get this letter because ana@example.com was used to sign up.'),
+]);
 ```
 
 | Part           | What                                                                                                     |
 | -------------- | -------------------------------------------------------------------------------------------------------- |
-| `Layout`       | The frame: a column up to 560px wide. `lang`, `title`                                                    |
-| `Preheader`    | The line a mail client shows next to the subject; hidden in the letter                                   |
-| `Card`         | The card that holds the letter                                                                           |
-| `Logo`         | An image by its address, drawn in its own ratio; `emailLogoBox` tells the size it gets                   |
-| `Heading`      | The first line                                                                                           |
-| `Text`         | A paragraph; `tone="muted"` is smaller and paler                                                         |
-| `Button`       | The letter's one action, a link with Outlook's padding                                                   |
-| `LinkFallback` | The button's link written out                                                                            |
-| `Code`         | A one-time code, large                                                                                   |
-| `Footer`       | The small print under the card                                                                           |
-| `/render`      | `renderHtml(letter)` gives the HTML; `RenderedEmail` is the type of a subject with its two bodies        |
+| `layout`       | The frame, a column up to 560px wide, and the whole letter's HTML. `lang`, `title`                       |
+| `preheader`    | The line a mail client shows next to the subject; hidden in the letter                                   |
+| `card`         | The card that holds the letter                                                                           |
+| `logo`         | An image by its address, drawn in its own ratio; `emailLogoBox` tells the size it gets                   |
+| `heading`      | The first line                                                                                           |
+| `text`         | A paragraph                                                                                              |
+| `mutedText`    | A smaller and paler paragraph                                                                            |
+| `button`       | The letter's one action, a link with Outlook's padding                                                   |
+| `linkFallback` | The button's link written out                                                                            |
+| `code`         | A one-time code, large                                                                                   |
+| `footer`       | The small print under the card                                                                           |
+| `element`      | Any other element, for a part of the project's own                                                       |
 | `/preview`     | `previewPage(letters)`, a page of all of a project's letters, for development; `testLogo(width, height)` |
 
-`Preheader`, `Card` and `Footer` go right inside `Layout`: each is a row of its table. The plain text is the
-project's to write, in the same order as the letter.
+`preheader`, `card` and `footer` go right inside `layout`: each is a row of its table. `RenderedEmail` is the type of a
+subject with its two bodies. The plain text is the project's to write, in the same order as the letter.
+
+## Safe by default
+
+- **A string is always text.** `&`, `<`, `>` and quotes in it are escaped, so a person's name can't become markup. HTML
+  is made by `element` alone, and an object from JSON is refused.
+- **Links** are `http:`, `https:`, `mailto:` or `tel:`; **images** `http:`, `https:`, `cid:` or `data:image/`. Any other
+  address throws an error, as do scripts, frames and `on…` attributes.
+- **Styles are the project's own.** A colour or a font from a person is checked before it gets here.
+
+```ts
+import { element } from '@jobber-space/email-components';
+
+parts.text(['Hello, ', element('strong', {}, name), '!']);
+```
 
 ## Colours and fonts
 
@@ -93,20 +93,9 @@ light theme of `@jobber-space/components`.
 
 The colours are used as given: check that each text reads on its background.
 
-The theme is an argument and not a React context, so the parts work in React's server components too, which have no
-context, and one server renders letters of two companies at the same time: each has its own parts.
-
-## On a server
-
-`renderHtml` is `renderToStaticMarkup` of `react-dom/server`, in Node. Next.js refuses that import in the code it bundles
-for the server, so a Next.js app that renders letters leaves the package out of the bundle:
-
-```ts
-// next.config.ts
-serverExternalPackages: ['@jobber-space/email-components'],
-```
+One server makes letters of two companies at the same time: each has its own parts.
 
 ## Licence
 
-MIT. `Button` and `Preheader` contain code adapted from [React Email](https://github.com/resend/react-email) (MIT,
+MIT. `button` and `preheader` contain code adapted from [React Email](https://github.com/resend/react-email) (MIT,
 Copyright 2024 Plus Five Five, Inc); the notice is in their files.

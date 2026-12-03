@@ -1,3 +1,5 @@
+import { element } from '../html.js';
+import type { Html } from '../html.js';
 import type { EmailTheme } from '../theme.js';
 
 /** A logo for a letter: where it is, and its size or any size in its ratio. */
@@ -39,29 +41,29 @@ export function emailLogoBox({ width, height }: Pick<EmailLogo, 'width' | 'heigh
  * best on the card's own background, or a client's dark mode shows its edges.
  */
 export function createLogo({ colors, fontFamily }: EmailTheme) {
-  return function Logo({ logo, alt }: { logo: EmailLogo; alt: string }) {
-    const box = emailLogoBox(logo);
+  return function logo({ logo: image, alt }: { logo: EmailLogo; alt: string }): Html {
+    const { width, height } = emailLogoBox(image);
 
-    return (
-      <div style={{ margin: '0 0 24px' }}>
-        {/* fetchPriority="low" stops React from adding a <link rel="preload"> to the head. */}
-        <img
-          src={logo.url}
-          alt={alt}
-          fetchPriority="low"
-          width={box.width}
-          height={box.height}
-          style={{
-            display: 'block',
-            width: box.width,
-            height: box.height,
-            border: 0,
-            fontFamily,
-            fontSize: 20,
-            color: colors.primaryText,
-          }}
-        />
-      </div>
+    return element(
+      'div',
+      { style: { margin: '0 0 24px' } },
+      element('img', {
+        src: image.url,
+        alt,
+        // The letter's text first.
+        fetchPriority: 'low',
+        width,
+        height,
+        style: {
+          display: 'block',
+          width: `${width}px`,
+          height: `${height}px`,
+          border: 0,
+          'font-family': fontFamily,
+          'font-size': '20px',
+          color: colors.primaryText,
+        },
+      }),
     );
   };
 }

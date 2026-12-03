@@ -22,11 +22,11 @@ export const emailLetterStory = defineStory({
   code: ({ show, theme }) => {
     const action =
       show === 'code letter'
-        ? '<Code>482913</Code>'
-        : '<Button href={href}>Confirm email</Button>\n    <LinkFallback href={href}>The button doesn’t work? Open this link:</LinkFallback>';
+        ? "code('482913'),"
+        : "button({ href }, 'Confirm email'),\n    linkFallback({ href }, 'The button doesn’t work? Open this link:'),";
     const look =
       theme === 'teal' ? "{ colors: { primary: '#0f766e', primaryText: '#115e59' } }" : '';
 
-    return `const { Button, Card, Code, Footer, Heading, Layout, LinkFallback, Logo, Preheader, Text } =\n  createEmailComponents(${look});\n\n<Layout lang="en" title={subject}>\n  <Preheader>…</Preheader>\n  <Card>\n    <Logo logo={logo} alt="Example Shop" />\n    <Heading>Hello, Ana!</Heading>\n    <Text>…</Text>\n    ${action}\n    <Text tone="muted">…</Text>\n  </Card>\n  <Footer>…</Footer>\n</Layout>`;
+    return `const { button, card, code, footer, heading, layout, linkFallback, logo, mutedText, preheader, text } =\n  createEmailComponents(${look});\n\nconst html = layout({ lang: 'en', title: subject }, [\n  preheader('…'),\n  card([\n    logo({ logo: image, alt: 'Example Shop' }),\n    heading('Hello, Ana!'),\n    text('…'),\n    ${action}\n    mutedText('…'),\n  ]),\n  footer('…'),\n]);`;
   },
 });

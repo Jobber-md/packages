@@ -1,5 +1,6 @@
 import type { EmailLogo } from './components/logo.js';
-import type { RenderedEmail } from './render.js';
+import type { RenderedEmail } from './email.js';
+import { escapeHtml } from './html.js';
 
 /*
  * For a project's own preview of its letters, in development: a page of all of them, and test
@@ -32,14 +33,6 @@ export interface PreviewPageOptions {
   links?: readonly { name: string; href: string }[];
 }
 
-function escape(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
 /** A page of letters: each one's HTML in a frame of its own, as a mail client gets it, and its text. */
 export function previewPage(
   letters: readonly PreviewLetter[],
@@ -48,22 +41,24 @@ export function previewPage(
   const sections = letters.map((letter) => {
     const articles = letter.variants.map(
       ({ name, email }) => `<article>
-        <h3>${escape(name)}: ${escape(email.subject)}</h3>
-        <iframe title="${escape(`${letter.name}, ${name}`)}" sandbox="allow-popups" srcdoc="${escape(email.html)}"></iframe>
-        <pre>${escape(email.text)}</pre>
+        <h3>${escapeHtml(name)}: ${escapeHtml(email.subject)}</h3>
+        <iframe title="${escapeHtml(`${letter.name}, ${name}`)}" sandbox="allow-popups" srcdoc="${escapeHtml(email.html)}"></iframe>
+        <pre>${escapeHtml(email.text)}</pre>
       </article>`,
     );
 
-    return `<section><h2>${escape(letter.name)}</h2><div class="grid">${articles.join('')}</div></section>`;
+    return `<section><h2>${escapeHtml(letter.name)}</h2><div class="grid">${articles.join('')}</div></section>`;
   });
 
-  const nav = links.map(({ name, href }) => `<a href="${escape(href)}">${escape(name)}</a>`);
+  const nav = links.map(
+    ({ name, href }) => `<a href="${escapeHtml(href)}">${escapeHtml(name)}</a>`,
+  );
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>${escape(title)}</title>
+  <title>${escapeHtml(title)}</title>
   <style>
     body { margin: 0; padding: 32px 16px; font: 14px/1.5 system-ui, sans-serif; }
     .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); }
@@ -72,7 +67,7 @@ export function previewPage(
   </style>
 </head>
 <body>
-  <h1>${escape(title)}</h1>
+  <h1>${escapeHtml(title)}</h1>
   ${nav.length > 0 ? `<nav>${nav.join(' · ')}</nav>` : ''}
   ${sections.join('')}
 </body>

@@ -1,9 +1,6 @@
-import type { CSSProperties, ReactNode } from 'react';
-
+import { element, ownMarkup } from '../html.js';
+import type { Children, Html } from '../html.js';
 import type { EmailTheme } from '../theme.js';
-
-// Outlook's own properties, unknown to React's types; React writes them as is.
-type MsoStyle = CSSProperties & { msoPaddingAlt?: string; msoTextRaise?: number };
 
 /*!
  * Contains code adapted from React Email (https://github.com/resend/react-email).
@@ -52,46 +49,47 @@ const sideSpacer = msoSpacer(buttonPadding.x);
 /**
  * The letter's one action: a link styled as a button.
  *
- * Adapted from React Email's `Button` (MIT, notice in this file). Outlook
- * ignores padding on links, so hidden hair spaces stretched with `mso-font-width`
- * stand in for the padding on the sides, and `mso-text-raise` for the top and
- * bottom. The markup in the conditional comments is built from numbers only.
+ * Adapted from React Email's `Button` (MIT, notice in this file). Outlook ignores padding on
+ * links, so hidden hair spaces stretched with `mso-font-width` stand in for the padding on the
+ * sides, and `mso-text-raise` for the top and bottom. The markup in the conditional comments is
+ * built from numbers only.
  */
 export function createButton({ colors, fontFamily }: EmailTheme) {
-  return function Button({ href, children }: { href: string; children: ReactNode }) {
-    const spaces = '&#8202;'.repeat(sideSpacer.count);
-    const before = `<!--[if mso]><i style="mso-font-width:${sideSpacer.fontWidth * 100}%;mso-text-raise:${pt(buttonPadding.y * 2)}px" hidden>${spaces}</i><![endif]-->`;
-    const after = `<!--[if mso]><i style="mso-font-width:${sideSpacer.fontWidth * 100}%" hidden>${spaces}&#8203;</i><![endif]-->`;
-    const link: MsoStyle = {
-      display: 'inline-block',
-      maxWidth: '100%',
-      padding: `${buttonPadding.y}px ${buttonPadding.x}px`,
-      msoPaddingAlt: '0px',
-      fontFamily,
-      fontSize: 16,
-      lineHeight: '100%',
-      fontWeight: 600,
-      color: colors.onPrimary,
-      backgroundColor: colors.primary,
-      textDecoration: 'none',
-      borderRadius: 8,
-    };
-    const label: MsoStyle = {
-      display: 'inline-block',
-      maxWidth: '100%',
-      lineHeight: '120%',
-      msoPaddingAlt: '0px',
-      msoTextRaise: pt(buttonPadding.y),
-    };
+  const spaces = '&#8202;'.repeat(sideSpacer.count);
+  const before = `<!--[if mso]><i style="mso-font-width:${sideSpacer.fontWidth * 100}%;mso-text-raise:${pt(buttonPadding.y * 2)}px" hidden>${spaces}</i><![endif]-->`;
+  const after = `<!--[if mso]><i style="mso-font-width:${sideSpacer.fontWidth * 100}%" hidden>${spaces}&#8203;</i><![endif]-->`;
 
-    return (
-      <p style={{ margin: '8px 0 24px' }}>
-        <a href={href} target="_blank" style={link}>
-          <span dangerouslySetInnerHTML={{ __html: before }} />
-          <span style={label}>{children}</span>
-          <span dangerouslySetInnerHTML={{ __html: after }} />
-        </a>
-      </p>
+  const link = {
+    display: 'inline-block',
+    'max-width': '100%',
+    padding: `${buttonPadding.y}px ${buttonPadding.x}px`,
+    'mso-padding-alt': '0px',
+    'font-family': fontFamily,
+    'font-size': '16px',
+    'line-height': '100%',
+    'font-weight': 600,
+    color: colors.onPrimary,
+    'background-color': colors.primary,
+    'text-decoration': 'none',
+    'border-radius': '8px',
+  };
+  const label = {
+    display: 'inline-block',
+    'max-width': '100%',
+    'line-height': '120%',
+    'mso-padding-alt': '0px',
+    'mso-text-raise': `${pt(buttonPadding.y)}px`,
+  };
+
+  return function button({ href }: { href: string }, children: Children): Html {
+    return element(
+      'p',
+      { style: { margin: '8px 0 24px' } },
+      element('a', { href, target: '_blank', style: link }, [
+        element('span', {}, ownMarkup(before)),
+        element('span', { style: label }, children),
+        element('span', {}, ownMarkup(after)),
+      ]),
     );
   };
 }
