@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/email-components",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "The parts of a letter: the frame, the card, the button, the code, the logo and the text, with inline styles that mail clients understand.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/email-components#readme",
   "bugs": {

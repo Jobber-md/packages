@@ -1,5 +1,12 @@
 # @jobber-space/password-strength
 
+## 0.0.2
+
+### Patch Changes
+
+- 8a35703: The package's page on npm leads to its own README.
+- 8a35703: `PASSWORD_MIN_SCORE`: the score below which a new password is refused, one for the form and the server.
+
 ## 0.0.1
 
 ### Patch Changes

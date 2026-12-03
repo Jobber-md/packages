@@ -1,5 +1,11 @@
 # @jobber-space/i18n
 
+## 0.0.3
+
+### Patch Changes
+
+- 8a35703: The package's page on npm leads to its own README.
+
 ## 0.0.2
 
 ### Patch Changes
