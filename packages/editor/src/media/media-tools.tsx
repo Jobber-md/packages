@@ -9,6 +9,7 @@ import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 import { MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { EditorTool } from '../editor/editor-tool.js';
 import { insertMedia, useMediaController } from './media-provider.js';
 import { VideoLinkDialog } from './video-link-dialog.js';
@@ -22,7 +23,7 @@ export interface MediaToolsProps {
  * embed a YouTube/Vimeo link.
  */
 export function MediaTools({ editor }: MediaToolsProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const { media, insertFiles } = useMediaController();
   const { image, video } = media.accept;
   const imageInput = useId();

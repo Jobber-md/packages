@@ -18,6 +18,7 @@ import { Input } from '@jobber-space/components/input';
 import { parseVideoLink } from '../document/index.js';
 import type { VideoLink } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 
 export interface VideoLinkDialogProps {
   open: boolean;
@@ -26,7 +27,7 @@ export interface VideoLinkDialogProps {
 }
 
 export function VideoLinkDialog({ open, onOpenChange, onInsert }: VideoLinkDialogProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const id = useId();
   const [value, setValue] = useState('');
   const [error, setError] = useState(false);

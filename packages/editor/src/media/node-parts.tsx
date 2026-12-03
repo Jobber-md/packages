@@ -11,7 +11,8 @@ import { Progress, ProgressIndicator, ProgressTrack } from '@jobber-space/compon
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 import { cn } from '@jobber-space/components/utils';
 
-import { formatNumber, useEditorSettings, useEditorTexts } from '../editor/editor-context.js';
+import { formatNumber, useEditorLocale, useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { useMediaController } from './media-provider.js';
 import type { MediaKind, Upload } from './uploads.js';
 
@@ -117,7 +118,8 @@ export interface UploadProgressProps {
 }
 
 export function UploadProgress({ upload }: UploadProgressProps) {
-  const { texts, locale } = useEditorSettings();
+  const texts = useEditorTexts<MediaTexts>();
+  const locale = useEditorLocale();
 
   return (
     <div className="flex items-center gap-2">
@@ -147,7 +149,7 @@ export interface FileToolsProps {
 
 /** The node's "replace" and "remove" tools, with the file picker replacing takes. */
 export function FileTools({ props, kind }: FileToolsProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const { media, replaceFile } = useMediaController();
   const input = useRef<HTMLInputElement>(null);
   return (

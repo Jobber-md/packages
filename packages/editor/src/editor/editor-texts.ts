@@ -1,15 +1,15 @@
 /*
  * What the editor says, in English. There are some seventy texts, so they come as one typed
- * object rather than a prop each: `TextEditor`'s `texts` overrides any of them. A text with
- * a number is a function of it, so a language's plural forms are the app's; the number comes
- * formatted in the editor's `locale` where it is shown on its own (a size, a percentage).
+ * object rather than a prop each: `texts` overrides any of them. A feature's are its own, so
+ * an editor without it has neither them nor their names in the type. A text with a number is
+ * a function of it, so a language's plural forms are the app's; the number comes formatted in
+ * the editor's `locale` where it is shown on its own (a size, a percentage).
  */
 
-export interface EditorTexts {
+/** What every editor says. */
+export interface BaseEditorTexts {
   /** The toolbar's name. */
   toolbar: string;
-  heading2: string;
-  heading3: string;
   bold: string;
   italic: string;
   highlight: string;
@@ -17,7 +17,6 @@ export interface EditorTexts {
   link: string;
   bulletList: string;
   orderedList: string;
-  quote: string;
   undo: string;
   redo: string;
   cancel: string;
@@ -33,21 +32,6 @@ export interface EditorTexts {
   linkRemove: string;
   linkInvalid: string;
 
-  /** The table menu. */
-  table: string;
-  tableInsert: string;
-  tableLeave: string;
-  tableRowBefore: string;
-  tableRowAfter: string;
-  tableColumnBefore: string;
-  tableColumnAfter: string;
-  tableHeaderRow: string;
-  tableMerge: string;
-  tableSplit: string;
-  tableDeleteRow: string;
-  tableDeleteColumn: string;
-  tableDeleteTable: string;
-
   /** A toast after a paste that left pictures out. */
   pasteImagesLost: (count: number) => string;
   /** Its description, where the text takes images. */
@@ -62,7 +46,39 @@ export interface EditorTexts {
    * paste from Word is told like any other.
    */
   pasteFromWord: string | null;
+}
 
+/** What the headings say. */
+export interface HeadingsTexts {
+  heading2: string;
+  heading3: string;
+}
+
+/** What the quotes say. */
+export interface QuotesTexts {
+  quote: string;
+}
+
+/** What the tables say: the table menu. */
+export interface TablesTexts {
+  /** The table menu. */
+  table: string;
+  tableInsert: string;
+  tableLeave: string;
+  tableRowBefore: string;
+  tableRowAfter: string;
+  tableColumnBefore: string;
+  tableColumnAfter: string;
+  tableHeaderRow: string;
+  tableMerge: string;
+  tableSplit: string;
+  tableDeleteRow: string;
+  tableDeleteColumn: string;
+  tableDeleteTable: string;
+}
+
+/** What images and video say. */
+export interface MediaTexts {
   /** The toolbar's media tools. */
   insertImage: string;
   insertVideo: string;
@@ -95,7 +111,6 @@ export interface EditorTexts {
   wrongType: (name: string) => string;
   /** A file over its kind's size; `max` is formatted in `locale` ("20 MB"). */
   fileTooBig: (max: string) => string;
-
   /** The YouTube and Vimeo dialog. */
   embedTitle: string;
   embedDescription: string;
@@ -104,19 +119,20 @@ export interface EditorTexts {
   embedInsert: string;
 }
 
-const plural = (count: number, one: string, other: string) => (count === 1 ? one : other);
+/** What an editor with every one of the kit's features says. */
+export interface EditorTexts
+  extends BaseEditorTexts, HeadingsTexts, QuotesTexts, TablesTexts, MediaTexts {}
 
-export const defaultEditorTexts: EditorTexts = {
+export const plural = (count: number, one: string, other: string) => (count === 1 ? one : other);
+
+export const baseEditorTexts: BaseEditorTexts = {
   toolbar: 'Formatting',
-  heading2: 'Heading',
-  heading3: 'Subheading',
   bold: 'Bold',
   italic: 'Italic',
   highlight: 'Highlight',
   link: 'Link',
   bulletList: 'Bulleted list',
   orderedList: 'Numbered list',
-  quote: 'Quote',
   undo: 'Undo',
   redo: 'Redo',
   cancel: 'Cancel',
@@ -132,20 +148,6 @@ export const defaultEditorTexts: EditorTexts = {
   linkInvalid:
     "That isn't a website or email address. For example: https://example.com, www.example.com or ana@example.com.",
 
-  table: 'Table',
-  tableInsert: 'Insert a 3 × 3 table',
-  tableLeave: 'Exit the table',
-  tableRowBefore: 'Add a row above',
-  tableRowAfter: 'Add a row below',
-  tableColumnBefore: 'Add a column on the left',
-  tableColumnAfter: 'Add a column on the right',
-  tableHeaderRow: 'First row as headers',
-  tableMerge: 'Merge cells',
-  tableSplit: 'Split cell',
-  tableDeleteRow: 'Delete row',
-  tableDeleteColumn: 'Delete column',
-  tableDeleteTable: 'Delete table',
-
   pasteImagesLost: (count) =>
     plural(count, "An image wasn't pasted", `${count} images weren't pasted`),
   pasteImagesLostUpload:
@@ -153,32 +155,4 @@ export const defaultEditorTexts: EditorTexts = {
   pasteImagesLostNone: "Images can't be added to this text.",
   pasteWordLists: 'Lists from Word came in as plain paragraphs',
   pasteFromWord: null,
-
-  insertImage: 'Insert image',
-  insertVideo: 'Upload video',
-  insertEmbed: 'Embed YouTube or Vimeo video',
-  image: 'Image',
-  video: 'Video',
-  embed: 'Embedded video',
-  uploading: 'Uploading',
-  uploadingFiles: (count) => plural(count, 'Uploading 1 file…', `Uploading ${count} files…`),
-  uploadedFiles: (count) => plural(count, '1 file uploaded', `${count} files uploaded`),
-  cancelUpload: 'Cancel upload',
-  replace: 'Replace',
-  remove: 'Remove',
-  imageSmall: 'Small',
-  imageMedium: 'Medium',
-  imageFull: 'Full width',
-  alt: 'Describe the image for screen readers',
-  caption: 'Caption (optional)',
-  missing: 'The file is unavailable',
-  notUploaded: 'The upload didn’t finish: remove it or replace the file',
-  wrongType: (name) => `“${name}” isn't an image or a video that can be added here.`,
-  fileTooBig: (max) => `The file is too big: up to ${max}.`,
-
-  embedTitle: 'Embed a video',
-  embedDescription: 'Paste a YouTube or Vimeo link. The video plays in a privacy-friendly player.',
-  embedUrl: 'Video link',
-  embedInvalid: 'This isn’t a YouTube or Vimeo video link.',
-  embedInsert: 'Insert',
 };

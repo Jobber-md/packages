@@ -9,7 +9,7 @@ import { cn } from '@jobber-space/components/utils';
 
 import { ImageSize, MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
-import type { EditorTexts } from '../editor/editor-texts.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { ImageNode } from '../schema/index.js';
 import {
   FileTools,
@@ -39,10 +39,10 @@ const sizeTexts = {
   small: 'imageSmall',
   medium: 'imageMedium',
   full: 'imageFull',
-} as const satisfies Record<ImageSize, keyof EditorTexts>;
+} as const satisfies Record<ImageSize, keyof MediaTexts>;
 
 function ImageView(props: ReactNodeViewProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const fileId = props.node.attrs['fileId'] as string | null;
   const size = (props.node.attrs['size'] as ImageSize | null) ?? ImageSize.Full;
   const upload = useUpload(props.node.attrs['uploadId'] as string | null);

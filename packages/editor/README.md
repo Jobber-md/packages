@@ -40,12 +40,59 @@ import { TextView } from '@jobber-space/editor/static';
 <TextView doc={stored} media={{ [fileId]: url }} />;
 ```
 
-| Entry                           | What it is                                                                               |
-| ------------------------------- | ---------------------------------------------------------------------------------------- |
-| `@jobber-space/editor`          | `TextEditor`, for the browser                                                            |
-| `@jobber-space/editor/static`   | `TextView`, `renderRichText`, `articleHeadings`: the reader, no editor shipped           |
-| `@jobber-space/editor/schema`   | The Tiptap extensions and `checkStoredText`, for Node                                    |
-| `@jobber-space/editor/document` | Node and mark names, media attributes, `linkHref`, `parseVideoLink`: no Tiptap, no React |
+## An editor of your own
+
+`TextEditor` has every feature. `createTextEditor` takes those you name, and yours:
+
+```ts
+// article.ts: no React and no DOM, so a server reads it too
+import { createTextSchema, headings, media, quotes, tables } from '@jobber-space/editor/schema';
+
+export const article = createTextSchema({ features: [headings(), quotes(), tables(), media()] });
+
+article.check(stored); // { opens: true, … } or where and why not
+```
+
+```tsx
+// article-editor.tsx, loaded in the browser only
+'use client';
+
+import { createTextEditor, headings, media, quotes, tables } from '@jobber-space/editor';
+
+export const ArticleEditor = createTextEditor({
+  schema: article,
+  features: [headings(), quotes(), tables(), media()],
+});
+```
+
+```tsx
+// article-view.tsx
+import { createTextView, headings, media, quotes, tables } from '@jobber-space/editor/static';
+
+export const ArticleView = createTextView({
+  schema: article,
+  features: [headings(), quotes(), tables(), media()],
+});
+```
+
+- **Call them once, outside components.** An editor made in a render starts anew each time.
+- **Pass `schema`.** A feature that one of them has and another doesn't is then an error with its name.
+- **The order of `features` doesn't matter.** `toolbar` sets the order of the tools.
+- **Give `createTextEditor` a file of its own** and load that file: features you don't name aren't in the page.
+
+A feature of yours is its nodes and marks (`defineFeature`, from `/schema`), and apart from them its part in the editor
+(`defineEditorFeature`: tools, shortcuts, texts, paste rules, node views) and its look in the reader (`defineViewFeature`,
+from `/static`). The playground's `createTextEditor` page has one, a callout. Its nodes' names are yours to keep: a text
+that uses a feature its editor doesn't have is refused, never emptied.
+
+Build nodes from the `Node`, `Mark` and `Extension` of `/schema`, so there is one Tiptap in the page.
+
+| Entry                           | What it is                                                                                                            |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@jobber-space/editor`          | `TextEditor`, `createTextEditor`, `defineEditorFeature`, for the browser                                              |
+| `@jobber-space/editor/static`   | `TextView`, `createTextView`, `defineViewFeature`, `renderRichText`, `articleHeadings`: the reader, no editor shipped |
+| `@jobber-space/editor/schema`   | `createTextSchema`, `defineFeature`, the Tiptap extensions and `checkStoredText`, for Node                            |
+| `@jobber-space/editor/document` | Node and mark names, media attributes, `linkHref`, `parseVideoLink`: no Tiptap, no React                              |
 
 Texts are stored as Tiptap JSON, and the format never changes. What the editor says is English, and `texts` overrides
 any of it. MIT.

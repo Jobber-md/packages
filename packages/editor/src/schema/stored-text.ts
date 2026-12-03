@@ -1,10 +1,8 @@
-import { createDocument, getSchema } from '@tiptap/core';
+import { createDocument } from '@tiptap/core';
 import type { JSONContent } from '@tiptap/core';
 import type { Schema } from '@tiptap/pm/model';
 
 import { openableRichText, sound } from './document.js';
-import { richTextExtensions, richTextFeatures } from './extensions.js';
-import type { RichTextFeatures } from './extensions.js';
 
 /*
  * Whether the editor opens a stored text, as `TextEditor` opens it: the document
@@ -22,39 +20,13 @@ export type StoredTextCheck =
   /** `reason`: ProseMirror's message up to its first colon, so no text of the document. */
   | { opens: false; path: StoredTextPath; reason: string };
 
-/** The schemas by their features (`headings,quotes,tables,media` as 0 and 1). */
-const schemas = new Map<string, Schema>();
-
-/** The schema of these features, as the editor builds it: its editing and media extensions add no nodes. */
-function schemaOf(features: RichTextFeatures): Schema {
-  const key = [features.headings, features.quotes, features.tables, features.media]
-    .map(Number)
-    .join('');
-  let schema = schemas.get(key);
-
-  if (!schema) {
-    schema = getSchema(richTextExtensions({ features }));
-    schemas.set(key, schema);
-  }
-
-  return schema;
-}
-
-/**
- * Whether the editor with these `features` (every one on by default, as `TextEditor`)
- * would open the stored `value`, and if not, where and why.
- */
-export function checkStoredText(
-  value: unknown,
-  features?: Partial<RichTextFeatures>,
-): StoredTextCheck {
+/** Whether an editor with this schema would open the stored `value`, and if not, where and why. */
+export function checkAgainst(value: unknown, schema: Schema): StoredTextCheck {
   const content = openableRichText(value);
 
   if (!content) {
     return { opens: true, empty: true };
   }
-
-  const schema = schemaOf(richTextFeatures(features));
 
   try {
     createDocument(content, schema, undefined, { errorOnInvalidContent: true });
