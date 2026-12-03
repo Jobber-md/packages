@@ -1,0 +1,47 @@
+{
+  "name": "@jobber-space/password-strength",
+  "version": "0.0.0",
+  "description": "How hard a password is to guess: a small check with a short list of common passwords, no dependencies and no languages.",
+  "homepage": "https://github.com/Jobber-md/web-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/password-strength"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./common": {
+      "types": "./dist/common.d.ts",
+      "default": "./dist/common.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
