@@ -1,10 +1,6 @@
-'use client';
-
-import type { ReactNode } from 'react';
-
-import { createEmailComponents } from '@jobber-space/email-components';
+import { createEmailComponents, element } from '@jobber-space/email-components';
+import type { Html } from '@jobber-space/email-components';
 import { testLogo } from '@jobber-space/email-components/preview';
-import { renderHtml } from '@jobber-space/email-components/render';
 
 const logos = {
   wide: testLogo(480, 120),
@@ -20,7 +16,7 @@ const themes = {
 type Parts = (typeof themes)['default'];
 
 const href = 'https://example.com/confirm?token=0123456789abcdef';
-const footer = 'You get this letter because ana@example.com was used to sign up for Example Shop.';
+const why = 'You get this letter because ana@example.com was used to sign up for Example Shop.';
 
 export interface EmailLetterDemoProps {
   show: 'link letter' | 'code letter' | 'parts';
@@ -29,96 +25,70 @@ export interface EmailLetterDemoProps {
   width: 'desktop' | 'phone';
 }
 
-function letter(
-  { Button, Card, Code, Footer, Heading, LinkFallback, Preheader, Text }: Parts,
-  show: 'link letter' | 'code letter',
-  logo: ReactNode,
-) {
-  return show === 'link letter' ? (
-    <>
-      <Preheader>One click, and your account is ready.</Preheader>
-      <Card>
-        {logo}
-        <Heading>Hello, Ana!</Heading>
-        <Text>Confirm your email to finish creating your account.</Text>
-        <Button href={href}>Confirm email</Button>
-        <Text tone="muted">The link is valid for 24 hours.</Text>
-        <LinkFallback href={href}>The button doesn’t work? Open this link:</LinkFallback>
-      </Card>
-      <Footer>{footer}</Footer>
-    </>
-  ) : (
-    <>
-      <Preheader>Your sign-in code, valid for 10 minutes.</Preheader>
-      <Card>
-        {logo}
-        <Heading>Hello, Ana!</Heading>
-        <Text>Type this code on the page where you were signing in.</Text>
-        <Code>482913</Code>
-        <Text tone="muted">The code is valid for 10 minutes.</Text>
-        <Text tone="muted">Wasn’t it you? Change your password.</Text>
-      </Card>
-      <Footer>{footer}</Footer>
-    </>
-  );
+function linkLetter(parts: Parts, image: Html): Html[] {
+  const { button, card, footer, heading, linkFallback, mutedText, preheader, text } = parts;
+
+  return [
+    preheader('One click, and your account is ready.'),
+    card([
+      image,
+      heading('Hello, Ana!'),
+      text('Confirm your email to finish creating your account.'),
+      button({ href }, 'Confirm email'),
+      mutedText('The link is valid for 24 hours.'),
+      linkFallback({ href }, 'The button doesn’t work? Open this link:'),
+    ]),
+    footer(why),
+  ];
 }
 
-/** Every part that shows, under its name; a Card and a Footer are rows of the Layout's table. */
-function partSamples(
-  { Button, Card, Code, Footer, Heading, LinkFallback, Text }: Parts,
-  logo: ReactNode,
-) {
-  const samples: [name: string, sample: ReactNode][] = [
-    ['Logo', logo],
-    ['Heading', <Heading key="heading">Hello, Ana!</Heading>],
-    ['Text', <Text key="text">Confirm your email to finish creating your account.</Text>],
-    [
-      'Text tone="muted"',
-      <Text key="muted" tone="muted">
-        The link is valid for 24 hours.
-      </Text>,
-    ],
-    [
-      'Button',
-      <Button key="button" href={href}>
-        Confirm email
-      </Button>,
-    ],
-    [
-      'LinkFallback',
-      <LinkFallback key="fallback" href={href}>
-        The button doesn’t work? Open this link:
-      </LinkFallback>,
-    ],
-    ['Code', <Code key="code">482913</Code>],
+function codeLetter(parts: Parts, image: Html): Html[] {
+  const { card, code, footer, heading, mutedText, preheader, text } = parts;
+
+  return [
+    preheader('Your sign-in code, valid for 10 minutes.'),
+    card([
+      image,
+      heading('Hello, Ana!'),
+      text('Type this code on the page where you were signing in.'),
+      code('482913'),
+      mutedText('The code is valid for 10 minutes.'),
+      mutedText('Wasn’t it you? Change your password.'),
+    ]),
+    footer(why),
+  ];
+}
+
+/** Every part that shows, under its name. */
+function partSamples(parts: Parts, image: Html): Html[] {
+  const { button, card, code, footer, heading, linkFallback, mutedText, text } = parts;
+
+  const samples: [name: string, sample: Html][] = [
+    ['logo', image],
+    ['heading', heading('Hello, Ana!')],
+    ['text', text(['Confirm your email, ', element('strong', {}, 'Ana'), ', to finish.'])],
+    ['mutedText', mutedText('The link is valid for 24 hours.')],
+    ['button', button({ href }, 'Confirm email')],
+    ['linkFallback', linkFallback({ href }, 'The button doesn’t work? Open this link:')],
+    ['code', code('482913')],
   ];
 
-  return (
-    <>
-      <Footer>Card</Footer>
-      <Card>
-        {samples.map(([name, sample]) => (
-          <div key={name}>
-            <Text tone="muted">{name}</Text>
-            {sample}
-          </div>
-        ))}
-      </Card>
-      <Footer>Footer: {footer}</Footer>
-    </>
-  );
+  return [
+    footer('card'),
+    card(samples.map(([name, sample]) => [mutedText(name), sample])),
+    footer(`footer: ${why}`),
+  ];
 }
+
+const letters = { 'link letter': linkLetter, 'code letter': codeLetter, parts: partSamples };
 
 /** A letter in a frame of its own, the very HTML a mail client would get. */
 export function EmailLetterDemo({ show, logo, theme, width }: EmailLetterDemoProps) {
   const parts = themes[theme];
-  const { Layout, Logo } = parts;
-  const image = <Logo logo={logos[logo]} alt="Example Shop" />;
-
-  const html = renderHtml(
-    <Layout lang="en" title="Confirm your email">
-      {show === 'parts' ? partSamples(parts, image) : letter(parts, show, image)}
-    </Layout>,
+  const image = parts.logo({ logo: logos[logo], alt: 'Example Shop' });
+  const html = parts.layout(
+    { lang: 'en', title: 'Confirm your email' },
+    letters[show](parts, image),
   );
 
   return (

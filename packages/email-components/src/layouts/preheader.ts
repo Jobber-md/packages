@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react';
+import { element } from '../html.js';
+import type { Html } from '../html.js';
 
 /*!
  * Contains code adapted from React Email (https://github.com/resend/react-email).
@@ -23,15 +24,14 @@ import type { CSSProperties } from 'react';
  * CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-// `mso-hide` is Outlook's own property, unknown to React's types; React writes it as is.
-const hidden: CSSProperties & { msoHide: string } = {
+const hidden = {
   display: 'none',
   overflow: 'hidden',
-  lineHeight: '1px',
+  'line-height': '1px',
   opacity: 0,
-  maxHeight: 0,
-  maxWidth: 0,
-  msoHide: 'all',
+  'max-height': 0,
+  'max-width': 0,
+  'mso-hide': 'all',
 };
 
 const preheaderLength = 200;
@@ -48,20 +48,18 @@ const whiteSpace = '\xa0\u200C\u200B\u200D\uFEFF';
  * with the start of the letter.
  */
 export function createPreheader() {
-  return function Preheader({ children }: { children: string }) {
-    const text = children.slice(0, preheaderLength);
+  return function preheader(line: string): Html {
+    const shown = line.slice(0, preheaderLength);
+    const padding = whiteSpace.repeat(preheaderLength - shown.length);
 
-    return (
-      <tr>
-        <td>
-          <div style={hidden}>
-            {text}
-            {text.length < preheaderLength ? (
-              <div>{whiteSpace.repeat(preheaderLength - text.length)}</div>
-            ) : null}
-          </div>
-        </td>
-      </tr>
+    return element(
+      'tr',
+      {},
+      element(
+        'td',
+        {},
+        element('div', { style: hidden }, [shown, padding && element('div', {}, padding)]),
+      ),
     );
   };
 }
