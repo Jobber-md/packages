@@ -1,19 +1,21 @@
 #!/usr/bin/env node
 // Checks the texts of an owner and writes the types of their keys.
-// An owner is a package that names its folder of texts, `"i18nMessages": "messages"` in its
-// package.json; the engine holds none. For the owner it writes:
+// The settings are one object of a package.json, `"i18n"` (settingsOf): `messages`, `catalog`,
+// `locales` and `generateLocales`.
+// An owner is a package that names its folder of texts, `"messages": "messages"`; the engine holds
+// none. For the owner it writes:
 //   src/generated/values.ts       its UI texts, messages/<locale>/<namespace>.json: keys added to
 //                                 the engine's MessageValues (`declare module`)
 //   src/generated/mail-values.ts  its letters, messages/mail/<locale>.json: MailMessageValues
-// for an app (`"i18nCatalog": ".i18n"`), whose texts are joined with those of every owner it
+// for an app (`"catalog": ".i18n"`), whose texts are joined with those of every owner it
 // depends on, through every level (of the workspace, and of the installed packages), and whose
 // types cover all of them:
 //   .i18n/catalogs/<locale>.json  each locale's whole catalog, for the app's server translator
 //   .i18n/keys/, .i18n/groups/, .i18n/keys.json   the browser's texts, for the loader
-// and for a package that names the project's locales, or asks for them (`"i18nLocales": true`):
+// and for a package that names the project's locales, or asks for them (`"generateLocales": true`):
 //   src/generated/locales.ts      `locales`, `Locale`, `defaultLocale`, `isLocale`
 //
-// The locales are the project's: `"i18nLocales": ["de", "fr"]`, the default one first, in the
+// The locales are the project's: `"locales": ["de", "fr"]`, the default one first, in the
 // package.json of the owner itself, of a package it depends on, or of the workspace's root. A
 // package others depend on for them re-exports the engine (`export * from '@jobber-space/i18n'`):
 // the keys of an owner that doesn't depend on the engine itself are added through it.
@@ -24,6 +26,7 @@
 //
 // A namespace comes from one owner only.
 //
+// Fails before any owner on a setting of the workspace it doesn't know or can't use.
 // Fails with the file and the key, writing nothing, and with --workspace after checking every
 // owner, on (`pnpm messages:lint`, build and typecheck):
 //   - a message that doesn't parse, has no `other` case, or has `offset` (icu-minify's
@@ -74,7 +77,7 @@ let root;
 let messagesDirectory;
 let sources;
 let catalogDirectory;
-/** The project's locales (its `i18nLocales`), the default one, and the module its keys are added to. */
+/** The project's locales (`locales` of its settings), the default one, and the module its keys are added to. */
 let locales;
 let defaultLocale;
 let augmented;
@@ -178,33 +181,108 @@ function installedPackage(name, from) {
   return undefined;
 }
 
-/** Whether a package names the locales; `true` only asks for them as code. */
-const namesLocales = ({ manifest }) =>
-  manifest.i18nLocales !== undefined && manifest.i18nLocales !== true;
+/** The settings a package.json may have, and what a right value of each is. */
+const settings = {
+  messages: { valid: isFolder, expected: 'a folder: "messages"' },
+  catalog: { valid: isFolder, expected: 'a folder: ".i18n"' },
+  locales: {
+    valid: isLocaleList,
+    expected: 'a list of locales, the default one first: ["de", "fr"]',
+  },
+  generateLocales: { valid: (value) => value === true, expected: 'true, or left out' },
+};
+
+/** The settings' names before they were one object, and what stands for each now. */
+const formerSettings = {
+  i18nMessages: '"i18n": { "messages": … }',
+  i18nCatalog: '"i18n": { "catalog": … }',
+  i18nLocales: '"i18n": { "locales": […] }, or { "generateLocales": true } instead of true',
+};
+
+function isFolder(value) {
+  return typeof value === 'string' && value !== '';
+}
+
+function isLocaleList(value) {
+  return (
+    Array.isArray(value) &&
+    value.length > 0 &&
+    new Set(value).size === value.length &&
+    value.every(
+      (locale) => typeof locale === 'string' && /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(locale),
+    )
+  );
+}
+
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A package's settings: the object `"i18n"` of its package.json, empty without one. */
+const settingsOf = ({ manifest }) => (isObject(manifest.i18n) ? manifest.i18n : {});
+
+/** What is wrong with a package's settings, a line each. */
+function settingsProblems({ manifest }) {
+  const name = manifest.name ?? "the workspace's root";
+
+  const former = Object.entries(formerSettings)
+    .filter(([key]) => manifest[key] !== undefined)
+    .map(([key, now]) => `${name}: "${key}" is now ${now} in package.json`);
+
+  if (manifest.i18n === undefined) {
+    return former;
+  }
+
+  if (!isObject(manifest.i18n)) {
+    return [...former, `${name}: "i18n" in package.json is an object of settings`];
+  }
+
+  const wrong = Object.entries(manifest.i18n).flatMap(([key, value]) => {
+    if (!Object.hasOwn(settings, key)) {
+      return [
+        `${name}: "i18n" in package.json has no setting "${key}", only ${Object.keys(settings).join(', ')}`,
+      ];
+    }
+
+    return settings[key].valid(value)
+      ? []
+      : [`${name}: "${key}" of "i18n" in package.json is ${settings[key].expected}`];
+  });
+
+  return [...former, ...wrong];
+}
+
+/**
+ * Whether a package names the locales. An installed one does only if it has the engine: another
+ * tool may keep settings of its own under `"i18n"`.
+ */
+const namesLocales = (candidate) =>
+  settingsOf(candidate).locales !== undefined &&
+  (isOfWorkspace(candidate) || dependsOnEngine(candidate));
 
 /** The workspace's root, where a project's packages may share one list of locales. */
 const rootPackage = packageAt(workspaceRoot);
 
+/** Whether a package is one of the workspace's, its root among them. */
+const isOfWorkspace = ({ directory, manifest }) =>
+  directory === workspaceRoot || packages.get(manifest.name)?.directory === directory;
+
 /**
- * The owners of texts: the packages that name a folder of them, `"i18nMessages": "messages"`, and
- * the apps that only join others' (`"i18nCatalog"` alone), and those that name the locales or ask for
- * them as code (`"i18nLocales"`).
+ * The owners of texts: the packages that name a folder of them (`messages`), and the apps that only
+ * join others' (`catalog` alone), and those that name the locales or ask for them as code
+ * (`locales`, `generateLocales`).
  */
 const owners = [...packages.values()].filter(
-  ({ manifest }) =>
-    typeof manifest.i18nMessages === 'string' ||
-    typeof manifest.i18nCatalog === 'string' ||
-    manifest.i18nLocales !== undefined,
+  (candidate) => Object.keys(settingsOf(candidate)).length > 0,
 );
 
 /** Whether a package has texts of its own. */
-const hasTexts = ({ manifest }) => typeof manifest.i18nMessages === 'string';
+const hasTexts = (candidate) => typeof settingsOf(candidate).messages === 'string';
 
 /** An owner's folder of texts as a source of namespaces. */
-const sourceOf = ({ directory, manifest }) => ({
-  directory: path.join(directory, manifest.i18nMessages),
-  name: fromRoot(path.join(directory, manifest.i18nMessages)),
-});
+function sourceOf(owner) {
+  const directory = path.join(owner.directory, settingsOf(owner).messages);
+
+  return { directory, name: fromRoot(directory) };
+}
 
 /**
  * The packages a package depends on, through every level, as far as they are the project's: those
@@ -263,32 +341,25 @@ function localesOf(owner, dependencies) {
 
   if (!holder) {
     throw new Error(
-      `compile-messages: ${owner.manifest.name}: no "i18nLocales" in its package.json, in that of a package it depends on or in the workspace's root`,
+      `compile-messages: ${owner.manifest.name}: no "locales" of "i18n" in its package.json, in that of a package it depends on or in the workspace's root`,
     );
   }
 
-  const named = holder.manifest.i18nLocales;
+  const named = settingsOf(holder).locales;
 
-  if (
-    !Array.isArray(named) ||
-    named.length === 0 ||
-    new Set(named).size !== named.length ||
-    named.some(
-      (locale) => typeof locale !== 'string' || !/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(locale),
-    )
-  ) {
+  if (!isLocaleList(named)) {
     throw new Error(
-      `compile-messages: ${holder.manifest.name ?? "the workspace's root"}: "i18nLocales" is a list of locales, the default one first: ["de", "fr"]`,
+      `compile-messages: ${holder.manifest.name ?? "the workspace's root"}: "locales" of "i18n" in package.json is ${settings.locales.expected}`,
     );
   }
 
   const others = holders.filter(
-    ({ manifest }) => JSON.stringify(manifest.i18nLocales) !== JSON.stringify(named),
+    (other) => JSON.stringify(settingsOf(other).locales) !== JSON.stringify(named),
   );
 
   if (others.length > 0) {
     throw new Error(
-      `compile-messages: ${owner.manifest.name}: different "i18nLocales": ${[holder, ...others].map(({ manifest }) => `${manifest.name ?? "the workspace's root"} (${manifest.i18nLocales})`).join(', ')}`,
+      `compile-messages: ${owner.manifest.name}: different "locales" of "i18n": ${[holder, ...others].map((other) => `${other.manifest.name ?? "the workspace's root"} (${settingsOf(other).locales})`).join(', ')}`,
     );
   }
 
@@ -299,17 +370,17 @@ function localesOf(owner, dependencies) {
 }
 
 /**
- * Compiles `owner` from here on. A package's types are its own keys; an app (`"i18nCatalog":
+ * Compiles `owner` from here on. A package's types are its own keys; an app (`"catalog":
  * ".i18n"`) joins its texts with those of the owners it depends on, writes the types of all of
  * them (the same keys twice merge into one) and its catalog for the server and the loader.
  */
 function useOwner(owner) {
-  const { directory, manifest } = owner;
+  const { directory } = owner;
+  const { messages, catalog } = settingsOf(owner);
 
   root = directory;
-  messagesDirectory = hasTexts(owner) ? path.join(directory, manifest.i18nMessages) : null;
-  catalogDirectory =
-    typeof manifest.i18nCatalog === 'string' ? path.join(directory, manifest.i18nCatalog) : null;
+  messagesDirectory = messages ? path.join(directory, messages) : null;
+  catalogDirectory = catalog ? path.join(directory, catalog) : null;
 
   const own = hasTexts(owner) ? [owner] : [];
   const dependencies = dependenciesOf(owner);
@@ -1100,7 +1171,7 @@ function writeLocales() {
   writeIfChanged(
     path.join(root, 'src/generated/locales.ts'),
     [
-      '// Generated by i18n-messages from "i18nLocales"; do not edit.',
+      '// Generated by i18n-messages from "locales" of "i18n" in package.json; do not edit.',
       '',
       `export const locales = [${list}] as const;`,
       '',
@@ -1118,7 +1189,9 @@ function writeLocales() {
 
 /** Compiles the owner `useOwner` set: its types, and an app's catalog. */
 function run(owner) {
-  if (owner.manifest.i18nLocales !== undefined) {
+  const { locales: named, generateLocales } = settingsOf(owner);
+
+  if (named || generateLocales) {
     writeLocales();
 
     if (sources.length === 0) {
@@ -1160,7 +1233,7 @@ function chosenOwners() {
 
   if (!owner) {
     throw new Error(
-      `compile-messages: ${fromRoot(directory)} owns no texts and joins none ("i18nMessages", "i18nCatalog" in its package.json)`,
+      `compile-messages: ${fromRoot(directory)} owns no texts and joins none ("messages", "catalog" of "i18n" in its package.json)`,
     );
   }
 
@@ -1168,7 +1241,21 @@ function chosenOwners() {
 }
 
 /** Whether an owner is an app, whose catalog joins its dependencies' texts. */
-const isApp = ({ manifest }) => typeof manifest.i18nCatalog === 'string';
+const isApp = (owner) => settingsOf(owner).catalog !== undefined;
+
+/** Fails on a wrong setting anywhere in the workspace: unread, it would take its texts away quietly. */
+function checkSettings() {
+  const members = new Map(
+    [rootPackage, ...packages.values()].filter(Boolean).map((member) => [member.directory, member]),
+  );
+  const problems = [...members.values()].flatMap(settingsProblems);
+
+  if (problems.length > 0) {
+    throw new Error(
+      `compile-messages: ${problems.length} problem(s)\n${problems.map((problem) => `  ${problem}`).join('\n')}`,
+    );
+  }
+}
 
 /**
  * Compiles each owner; a line per owner. One that fails doesn't stop the others: the error lists
@@ -1216,6 +1303,8 @@ function runAll(list) {
 }
 
 try {
+  checkSettings();
+
   const list = chosenOwners();
 
   if (process.argv.includes('--watch')) {

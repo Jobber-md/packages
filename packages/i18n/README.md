@@ -17,11 +17,22 @@ catalog goes too:
 
 ```json
 {
-  "i18nLocales": ["de", "fr"],
-  "i18nMessages": "messages",
-  "i18nCatalog": ".i18n"
+  "i18n": {
+    "locales": ["de", "fr"],
+    "messages": "messages",
+    "catalog": ".i18n"
+  }
 }
 ```
+
+| Setting           | What                                                                       |
+| ----------------- | -------------------------------------------------------------------------- |
+| `locales`         | the languages, the default one first                                       |
+| `messages`        | the package's folder of texts                                              |
+| `catalog`         | an app's: the folder its catalog goes to                                   |
+| `generateLocales` | `true` for `src/generated/locales.ts` in a package that names no `locales` |
+
+A setting by another name, or with a value that doesn't fit, fails `i18n-messages`.
 
 `messages/<locale>/<namespace>.json` holds the texts of the interface, a file per namespace, and
 `messages/mail/<locale>.json` the letters:
@@ -44,12 +55,12 @@ every package of a workspace) checks them and writes:
 None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
 message that doesn't parse, arguments that differ between languages, and a plural case a language doesn't have.
 
-An app's catalog joins the texts of every package it depends on that names `"i18nMessages"`, through every level, in the
+An app's catalog joins the texts of every package it depends on that names `messages`, through every level, in the
 workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
 
-**Several packages, one list of languages.** A workspace names `"i18nLocales"` in its root's package.json, and each
+**Several packages, one list of languages.** A workspace names `locales` in its root's package.json, and each
 package depends on the engine (one version of it: pnpm's `catalog:`). A package that needs the list in its code asks for
-it with `"i18nLocales": true`: `i18n-messages` writes its `src/generated/locales.ts`.
+it with `"generateLocales": true`: `i18n-messages` writes its `src/generated/locales.ts`.
 
 A package may stand for the engine instead: it names the languages and re-exports the engine with
 `export * from '@jobber-space/i18n'` (and `./registry`, for the loader). The keys of its dependents that don't depend on

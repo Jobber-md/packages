@@ -1,5 +1,5 @@
 /*
- * The locales are the project's, never the engine's: `"i18nLocales"` in a package.json, which
+ * The locales are the project's, never the engine's: `locales` of `"i18n"` in a package.json, which
  * `i18n-messages` writes out as `src/generated/locales.ts`. These read a list of them.
  */
 
