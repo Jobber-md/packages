@@ -53,7 +53,7 @@ export type FieldProps = Loose<SdkFieldProps> & VariantProps<typeof fieldStyles>
  * width for a field or a group: `className="[--width-field-control:24rem]"`.
  *
  * On ui-sdk. A field wires its label, description and error to the ui-sdk control inside it
- * (Input, Textarea, NumberField, Checkbox, Switch, RadioGroup, Slider, Select…): the `id`,
+ * (Input, Textarea, NumberInput, Checkbox, Switch, RadioGroup, Slider, Select…): the `id`,
  * `for`, `aria-labelledby`, `aria-describedby` and `aria-invalid`. Only ui-sdk's controls
  * join it; a native one goes through FieldControl. One control per field: each takes the
  * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.

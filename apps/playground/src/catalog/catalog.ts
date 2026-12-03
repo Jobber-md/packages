@@ -43,7 +43,7 @@ import { menuStory } from './stories/menu';
 import { menubarStory } from './stories/menubar';
 import { meterStory } from './stories/meter';
 import { navigationMenuStory } from './stories/navigation-menu';
-import { numberFieldStory } from './stories/number-field';
+import { numberInputStory } from './stories/number-input';
 import { otpInputStory } from './stories/otp-input';
 import { paginationStory } from './stories/pagination';
 import { passwordInputStory } from './stories/password-input';
@@ -104,7 +104,7 @@ export const stories: readonly StoryEntry[] = [
   textareaStory,
   textEditorStory,
   passwordInputStory,
-  numberFieldStory,
+  numberInputStory,
   otpInputStory,
   selectStory,
   comboboxStory,
