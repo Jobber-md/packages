@@ -11,9 +11,11 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/form`](packages/form)                   | `useForm` on Standard Schema, and fields built from the components                             |
 | [`@jobber-space/editor`](packages/editor)               | A rich text editor on Tiptap, its reader for the server and its schema                         |
 | [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin) | oxlint rules for the apps: the theme's tokens and the components' parts                        |
+| [`@jobber-space/i18n`](packages/i18n)                   | Texts in several languages: compiler, translators, formatter, Turbopack loader                 |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
-The packages are released together, under one version.
+The packages are released together, under one version, but `@jobber-space/i18n`, which the others don't use and which
+has a version of its own.
 
 ## Using it
 
@@ -124,7 +126,8 @@ can't be taken back: what it brings is checked by hand before a person merges it
    changeset in a pull request of its own (`pnpm changeset`), never in "Version packages" itself. A devDependency, a
    script or the playground needs none.
 
-2. **Read "Version packages".** The four packages move to the same next `0.0.x` (they are one `fixed` group); a
+2. **Read "Version packages".** The four packages of the kit move to the same next `0.0.x` (they are one `fixed` group),
+   `@jobber-space/i18n` to its own; a
    `minor` or `major` left in a changeset would take them to `0.1.0` or `1.0.0`, so it is changed to `patch` in its
    own pull request first. Each CHANGELOG line says, for an app, what changed and what it has to do: a renamed prop, a
    new ui-sdk beta, a new rule of the lint plugin that may fail its lint.
@@ -157,8 +160,9 @@ next `0.0.x`, and an owner of the npm organization may `npm deprecate` the broke
 
 Trusted publishing is set on a package's page on npmjs.com, so a package has to exist there first. Once:
 
-1. Merge the pull request that brings `0.0.1` (the first version, bumped by hand). Its release run fails to publish:
-   npm doesn't know the packages yet.
+1. Merge the pull request that brings `0.0.1` (the first version, bumped by hand; a package added later starts at
+   `0.0.0` with a changeset, and "Version packages" brings it). Its release run fails to publish: npm doesn't know the
+   packages yet.
 2. An owner of the npm organization `jobber-space`, signed in with 2FA, publishes that version from `main`:
 
    ```sh

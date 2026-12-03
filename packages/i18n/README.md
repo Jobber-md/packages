@@ -1,0 +1,94 @@
+# @jobber-space/i18n
+
+Texts in several languages, for a project in TypeScript: a compiler that checks the texts and types their keys,
+translators for the server, the browser and letters, a formatter over `Intl`, and a Turbopack loader that brings a page
+only the texts its code names. ICU messages on [icu-minify](https://www.npmjs.com/package/icu-minify). No React, no Next
+and no texts of its own. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages
+of the kit don't need it.
+
+```sh
+pnpm add @jobber-space/i18n
+```
+
+## Texts
+
+A package names its folder of texts in its package.json, and the languages, the default one first. An app names where its
+catalog goes too:
+
+```json
+{
+  "i18nLocales": ["de", "fr"],
+  "i18nMessages": "messages",
+  "i18nCatalog": ".i18n"
+}
+```
+
+`messages/<locale>/<namespace>.json` holds the texts of the interface, a file per namespace, and
+`messages/mail/<locale>.json` the letters:
+
+```json
+{ "title": "Hallo {name}", "items": "{count, plural, one {# Eintrag} other {# Einträge}}" }
+```
+
+`i18n-messages` (before the build and the type check; `--root <folder>` for another folder, `--workspace --watch` for
+every package of a workspace) checks them and writes:
+
+| File                           | What                                                             |
+| ------------------------------ | ---------------------------------------------------------------- |
+| `src/generated/values.ts`      | the keys and their values, added to the engine's `MessageValues` |
+| `src/generated/mail-values.ts` | the same for letters, `MailMessageValues`                        |
+| `src/generated/locales.ts`     | `locales`, `Locale`, `defaultLocale`                             |
+| `.i18n/catalogs/<locale>.json` | an app's whole catalog, for its server translator                |
+| `.i18n/keys/`, `.i18n/groups/` | the browser's texts, for the loader                              |
+
+None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
+message that doesn't parse, arguments that differ between languages, and a plural case a language doesn't have.
+
+An app's catalog joins the texts of every package it depends on that names `"i18nMessages"`, through every level, in the
+workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
+
+**Several packages, one list of languages.** The package the others depend on names `"i18nLocales"` and stands for the
+engine: it re-exports it with `export * from '@jobber-space/i18n'` (and `./registry`, for the loader), and its
+dependents' keys are added through it. `export *` and nothing less, or TypeScript doesn't merge them.
+
+## Translating
+
+```ts
+import { translatorFor } from '@jobber-space/i18n/translator';
+
+const createTranslator = translatorFor({ de, fr }); // .i18n/catalogs/<locale>.json
+createTranslator('fr')('home.title', { name: 'Ana' });
+```
+
+| Entry              | What                                                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.`                | `m()` (a text as a value, which zod takes as a message), `codeKey`, `enumKey`, `messageKey`, `issueValues`, `hasLocale`, `preferredLocale` (an `Accept-Language` header), `languageNameIn`, `capitalize` |
+| `/translator`      | `translatorFor`, the server's translator over an app's catalogs                                                                                                                                          |
+| `/mail-translator` | `mailTranslatorFor`, the letters'                                                                                                                                                                        |
+| `/page-translator` | `pageTexts(locales)`, the browser's, over the texts the page's code names                                                                                                                                |
+| `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                  |
+| `/loader`          | the Turbopack loader                                                                                                                                                                                     |
+
+A key that doesn't exist, a value the text doesn't name and one it names and doesn't get fail the type check.
+
+## The browser's texts
+
+```ts
+// next.config.ts
+turbopack: {
+  rules: {
+    '*.{js,jsx,ts,tsx}': {
+      loaders: [{ loader: '@jobber-space/i18n/loader', options: { sources: [{ directory: '<the app>/.i18n' }] } }],
+    },
+  },
+},
+```
+
+In the modules of the packages that depend on the engine (or on a package standing for it: `options.packages`, or
+`forPackages([...])` of that package's own loader), a key written as a string brings its texts, and a group
+(`'orders.statuses'`, or a template's beginning, `` `orders.statuses.${status}` ``) all of its own. A page carries the
+texts its code names, in every language, and no others. An installed package counts only when it owns texts; it goes in
+Next's `transpilePackages` too.
+
+There is one copy of the engine in a page and in a process: the page's texts and how a message is written
+(`setMessageResolver`) are its module's state. A published package that owns texts takes it as a peer dependency.
