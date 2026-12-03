@@ -8,5 +8,5 @@ never conflict over it. A change to the playground or the tooling alone needs no
 
 On a merge to `main`, the release workflow opens (or updates) the pull request "Version packages": every changeset since
 the last release turned into the new version and the CHANGELOGs. A person merges it when the kit should be released,
-and the workflow then publishes the packages to npm and tags them. The packages are released together, under one
-version, but `@jobber-space/i18n`, `@jobber-space/email-components` and `@jobber-space/password-strength`, which have their own. What is checked before that merge: the root README, "Preparing a release".
+and the workflow then publishes the packages to npm and tags them. `components`, `form` and `editor`
+are released together, under one version; every other package has its own. What is checked before that merge: the root README, "Preparing a release".

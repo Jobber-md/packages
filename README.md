@@ -16,9 +16,8 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                       |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
-The packages are released together, under one version, but `@jobber-space/i18n`,
-`@jobber-space/email-components` and `@jobber-space/password-strength`, which the others don't use and which have
-versions of their own.
+`components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every
+other package has a version of its own.
 
 ## Using it
 
@@ -129,9 +128,8 @@ can't be taken back: what it brings is checked by hand before a person merges it
    changeset in a pull request of its own (`pnpm changeset`), never in "Version packages" itself. A devDependency, a
    script or the playground needs none.
 
-2. **Read "Version packages".** The four packages of the kit move to the same next `0.0.x` (they are one `fixed` group),
-   `@jobber-space/i18n`, `@jobber-space/email-components` and `@jobber-space/password-strength` each to its own; a
-   `minor` or `major` left in a changeset would take them to `0.1.0` or `1.0.0`, so it is changed to `patch` in its
+2. **Read "Version packages".** `components`, `form` and `editor` move to the same next `0.0.x` (they are one `fixed` group),
+   every other package each to its own, and only when it changed; a `minor` or `major` left in a changeset would take them to `0.1.0` or `1.0.0`, so it is changed to `patch` in its
    own pull request first. Each CHANGELOG line says, for an app, what changed and what it has to do: a renamed prop, a
    new ui-sdk beta, a new rule of the lint plugin that may fail its lint.
 

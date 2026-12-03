@@ -32,5 +32,5 @@ export default defineConfig({
 | `jobber-space/icon-size-token`            | An icon takes no `size-3`, `size-3.5` or `size-4`: its part sizes it                |
 | `jobber-space/card-size`                  | A `Card`'s padding and gap come from its `size`, never `p-*` or `gap-*`             |
 
-Released with `@jobber-space/components`, under the same version: the rules know its parts and tokens. oxlint's JS
-plugins are still experimental. MIT.
+It has a version of its own. The rules know the parts and tokens of `@jobber-space/components`, so a change of those
+comes with a changeset here too when a rule names them. oxlint's JS plugins are still experimental. MIT.
