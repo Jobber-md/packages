@@ -18,6 +18,9 @@ import type { Match, PasswordReason, Ranks } from './matches.js';
 /** 0: too easy to guess … 4: very hard. */
 export type PasswordScore = 0 | 1 | 2 | 3 | 4;
 
+/** Refuse a new password below this, in the form and on the server alike. */
+export const PASSWORD_MIN_SCORE = 2 satisfies PasswordScore;
+
 export interface PasswordStrength {
   score: PasswordScore;
   /** What weakens it most, to say in the project's own words; null when it is strong (3 and 4). */

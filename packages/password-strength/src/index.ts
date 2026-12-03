@@ -1,7 +1,7 @@
 import { createPasswordEstimator } from './estimate.js';
 import type { PasswordEstimator, PasswordEstimatorOptions } from './estimate.js';
 
-export { createPasswordEstimator } from './estimate.js';
+export { createPasswordEstimator, PASSWORD_MIN_SCORE } from './estimate.js';
 export type {
   PasswordEstimator,
   PasswordEstimatorOptions,

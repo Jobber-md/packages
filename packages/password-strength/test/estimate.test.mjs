@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { commonPasswords } from '../dist/common.js';
-import { createPasswordEstimator, loadPasswordEstimator } from '../dist/index.js';
+import {
+  createPasswordEstimator,
+  loadPasswordEstimator,
+  PASSWORD_MIN_SCORE,
+} from '../dist/index.js';
 
 const estimate = await loadPasswordEstimator();
 
@@ -110,4 +114,9 @@ test('the list has no word twice and none its rules find', () => {
   assert.equal(commonPasswords.length, 5000);
   assert.equal(new Set(commonPasswords).size, 5000);
   assert.ok(commonPasswords.every((word) => /^[a-z0-9]{4,}$/.test(word)));
+});
+
+test('the lowest score to accept parts a weak password from a fair one', () => {
+  assert.ok(estimate('Password1!').score < PASSWORD_MIN_SCORE);
+  assert.ok(estimate('Correct-Horse-Battery9').score >= PASSWORD_MIN_SCORE);
 });
