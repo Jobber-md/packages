@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/email-components",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "The parts of a letter for React: the frame, the card, the button, the code, the logo and the text, with inline styles that mail clients understand.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {
