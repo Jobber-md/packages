@@ -16,6 +16,7 @@ import { checkboxGroupStory } from './stories/checkbox-group';
 import { chipStory } from './stories/chip';
 import { choiceCardStory } from './stories/choice-card';
 import { collapsibleStory } from './stories/collapsible';
+import { colorPickerStory } from './stories/color-picker';
 import { comboboxStory } from './stories/combobox';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
@@ -115,6 +116,7 @@ export const stories: readonly StoryEntry[] = [
   radioGroupStory,
   switchStory,
   sliderStory,
+  colorPickerStory,
   segmentedControlStory,
   chipStory,
   choiceCardStory,
