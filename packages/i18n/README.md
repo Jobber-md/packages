@@ -37,7 +37,7 @@ every package of a workspace) checks them and writes:
 | ------------------------------ | ---------------------------------------------------------------- |
 | `src/generated/values.ts`      | the keys and their values, added to the engine's `MessageValues` |
 | `src/generated/mail-values.ts` | the same for letters, `MailMessageValues`                        |
-| `src/generated/locales.ts`     | `locales`, `Locale`, `defaultLocale`                             |
+| `src/generated/locales.ts`     | `locales`, `Locale`, `defaultLocale`, `isLocale`                 |
 | `.i18n/catalogs/<locale>.json` | an app's whole catalog, for its server translator                |
 | `.i18n/keys/`, `.i18n/groups/` | the browser's texts, for the loader                              |
 
@@ -47,9 +47,14 @@ message that doesn't parse, arguments that differ between languages, and a plura
 An app's catalog joins the texts of every package it depends on that names `"i18nMessages"`, through every level, in the
 workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
 
-**Several packages, one list of languages.** The package the others depend on names `"i18nLocales"` and stands for the
-engine: it re-exports it with `export * from '@jobber-space/i18n'` (and `./registry`, for the loader), and its
-dependents' keys are added through it. `export *` and nothing less, or TypeScript doesn't merge them.
+**Several packages, one list of languages.** A workspace names `"i18nLocales"` in its root's package.json, and each
+package depends on the engine (one version of it: pnpm's `catalog:`). A package that needs the list in its code asks for
+it with `"i18nLocales": true`: `i18n-messages` writes its `src/generated/locales.ts`.
+
+A package may stand for the engine instead: it names the languages and re-exports the engine with
+`export * from '@jobber-space/i18n'` (and `./registry`, for the loader). The keys of its dependents that don't depend on
+the engine themselves are added through it. `export *` and nothing less, or TypeScript doesn't merge them. Where both
+name the languages, the lists have to be the same.
 
 ## Translating
 

@@ -10,12 +10,13 @@
 // types cover all of them:
 //   .i18n/catalogs/<locale>.json  each locale's whole catalog, for the app's server translator
 //   .i18n/keys/, .i18n/groups/, .i18n/keys.json   the browser's texts, for the loader
-// and for the package that names the project's locales:
-//   src/generated/locales.ts      `locales`, `Locale`, `defaultLocale`
+// and for a package that names the project's locales, or asks for them (`"i18nLocales": true`):
+//   src/generated/locales.ts      `locales`, `Locale`, `defaultLocale`, `isLocale`
 //
 // The locales are the project's: `"i18nLocales": ["de", "fr"]`, the default one first, in the
-// package.json of the owner itself or of a package it depends on. Such a package re-exports the
-// engine (`export * from '@jobber-space/i18n'`), and its dependents' keys are added through it.
+// package.json of the owner itself, of a package it depends on, or of the workspace's root. A
+// package others depend on for them re-exports the engine (`export * from '@jobber-space/i18n'`):
+// the keys of an owner that doesn't depend on the engine itself are added through it.
 //
 //   i18n-messages                       the owner in the current folder (its build and typecheck)
 //   i18n-messages --root <folder>       the owner there
@@ -177,12 +178,17 @@ function installedPackage(name, from) {
   return undefined;
 }
 
-/** Whether a package is the project's side of the engine: it names the locales. */
-const namesLocales = ({ manifest }) => manifest.i18nLocales !== undefined;
+/** Whether a package names the locales; `true` only asks for them as code. */
+const namesLocales = ({ manifest }) =>
+  manifest.i18nLocales !== undefined && manifest.i18nLocales !== true;
+
+/** The workspace's root, where a project's packages may share one list of locales. */
+const rootPackage = packageAt(workspaceRoot);
 
 /**
  * The owners of texts: the packages that name a folder of them, `"i18nMessages": "messages"`, and
- * the apps that only join others' (`"i18nCatalog"` alone), and the package that names the locales.
+ * the apps that only join others' (`"i18nCatalog"` alone), and those that name the locales or ask for
+ * them as code (`"i18nLocales"`).
  */
 const owners = [...packages.values()].filter(
   ({ manifest }) =>
@@ -239,14 +245,25 @@ function dependenciesOf(start) {
   return found;
 }
 
-/** The project's locales for `owner`: its own, or those of the one package it depends on. */
+/** Whether a package lists the engine among its own dependencies, so its name resolves there. */
+const dependsOnEngine = ({ manifest }) =>
+  [manifest.dependencies, manifest.devDependencies, manifest.peerDependencies].some(
+    (listed) => listed?.[engineName] !== undefined,
+  );
+
+/**
+ * The project's locales for `owner`: its own, or those of a package it depends on and of the
+ * workspace's root, which have to be the same.
+ */
 function localesOf(owner, dependencies) {
-  const holders = namesLocales(owner) ? [owner] : dependencies.filter(namesLocales);
+  const shared = dependencies.filter(namesLocales);
+  const atRoot = rootPackage && namesLocales(rootPackage) ? [rootPackage] : [];
+  const holders = namesLocales(owner) ? [owner] : [...shared, ...atRoot];
   const [holder] = holders;
 
   if (!holder) {
     throw new Error(
-      `compile-messages: ${owner.manifest.name}: no "i18nLocales" in its package.json, nor in that of a package it depends on`,
+      `compile-messages: ${owner.manifest.name}: no "i18nLocales" in its package.json, in that of a package it depends on or in the workspace's root`,
     );
   }
 
@@ -261,7 +278,7 @@ function localesOf(owner, dependencies) {
     )
   ) {
     throw new Error(
-      `compile-messages: ${holder.manifest.name}: "i18nLocales" is a list of locales, the default one first: ["de", "fr"]`,
+      `compile-messages: ${holder.manifest.name ?? "the workspace's root"}: "i18nLocales" is a list of locales, the default one first: ["de", "fr"]`,
     );
   }
 
@@ -271,11 +288,14 @@ function localesOf(owner, dependencies) {
 
   if (others.length > 0) {
     throw new Error(
-      `compile-messages: ${owner.manifest.name} depends on packages with different "i18nLocales": ${[holder, ...others].map(({ manifest }) => `${manifest.name} (${manifest.i18nLocales})`).join(', ')}`,
+      `compile-messages: ${owner.manifest.name}: different "i18nLocales": ${[holder, ...others].map(({ manifest }) => `${manifest.name ?? "the workspace's root"} (${manifest.i18nLocales})`).join(', ')}`,
     );
   }
 
-  return { named, module: holder === owner ? engineName : holder.manifest.name };
+  // The keys are added where the owner can name the module: the engine, or what stands for it.
+  const [standing] = namesLocales(owner) || dependsOnEngine(owner) ? [] : shared;
+
+  return { named, module: standing?.manifest.name ?? engineName };
 }
 
 /**
@@ -1073,14 +1093,14 @@ function writeCatalogs() {
   }
 }
 
-/** The project's locales as code, in the package that names them. */
+/** The project's locales as code, in a package that names them or asks for them. */
 function writeLocales() {
   const list = locales.map((locale) => `'${locale}'`).join(', ');
 
   writeIfChanged(
     path.join(root, 'src/generated/locales.ts'),
     [
-      '// Generated by i18n-messages from "i18nLocales" of package.json; do not edit.',
+      '// Generated by i18n-messages from "i18nLocales"; do not edit.',
       '',
       `export const locales = [${list}] as const;`,
       '',
@@ -1088,13 +1108,17 @@ function writeLocales() {
       '',
       `export const defaultLocale: Locale = '${defaultLocale}';`,
       '',
+      'export function isLocale(value: unknown): value is Locale {',
+      '  return (locales as readonly unknown[]).includes(value);',
+      '}',
+      '',
     ].join('\n'),
   );
 }
 
 /** Compiles the owner `useOwner` set: its types, and an app's catalog. */
 function run(owner) {
-  if (namesLocales(owner)) {
+  if (owner.manifest.i18nLocales !== undefined) {
     writeLocales();
 
     if (sources.length === 0) {
