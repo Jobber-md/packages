@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/oxlint-plugin",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "oxlint rules for apps built on @jobber-space/components: the theme's tokens and the components' parts.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {
