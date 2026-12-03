@@ -16,8 +16,10 @@ import {
 } from '@jobber-space/components/menu';
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
-import { useEditorTexts } from './editor-context.js';
-import { EditorTool } from './editor-tool.js';
+import { useEditorTexts } from '../editor/editor-context.js';
+import type { EditorToolsProps } from '../editor/editor-feature.js';
+import type { TablesTexts } from '../editor/editor-texts.js';
+import { EditorTool } from '../editor/editor-tool.js';
 
 /** Whether the table the cursor is in has its first row as headers. */
 function hasHeaderRow(editor: Editor): boolean {
@@ -34,17 +36,13 @@ function hasHeaderRow(editor: Editor): boolean {
   return false;
 }
 
-export interface TableMenuProps {
-  editor: Editor | null;
-}
-
 /**
  * The toolbar's table button, a menu: outside a table it inserts one (3 × 3,
  * the first row headers); in a table, the way out of it, rows, columns, the
  * header row, merging and deleting. What can't be done where the cursor is, is off.
  */
-export function TableMenu({ editor }: TableMenuProps) {
-  const texts = useEditorTexts();
+export function TableMenu({ editor }: EditorToolsProps) {
+  const texts = useEditorTexts<TablesTexts>();
   const table = useEditorState({
     editor,
     selector: ({ editor: current }) =>

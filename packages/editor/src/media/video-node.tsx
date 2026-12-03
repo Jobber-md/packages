@@ -8,6 +8,7 @@ import { cn } from '@jobber-space/components/utils';
 
 import { MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { VideoNode } from '../schema/index.js';
 import {
   FileTools,
@@ -26,7 +27,7 @@ export const EditableVideo = VideoNode.extend({
 });
 
 function VideoView(props: ReactNodeViewProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const fileId = props.node.attrs['fileId'] as string | null;
   const upload = useUpload(props.node.attrs['uploadId'] as string | null);
   const source = useFileSource(fileId, upload);

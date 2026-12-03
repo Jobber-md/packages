@@ -7,7 +7,8 @@ import type { ReactNode } from 'react';
 
 import { toast } from '@jobber-space/components/toast';
 
-import { formatNumber, useEditorSettings } from '../editor/editor-context.js';
+import { formatNumber, useEditorLocale, useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { kindOf, Uploads } from './uploads.js';
 import type { FilesBridge, MediaController, MediaKind, TextEditorMedia } from './uploads.js';
 
@@ -69,7 +70,8 @@ export function TextEditorMediaProvider({
   altMaxLength,
   children,
 }: TextEditorMediaProviderProps) {
-  const { texts, locale } = useEditorSettings();
+  const texts = useEditorTexts<MediaTexts>();
+  const locale = useEditorLocale();
   const [uploads] = useState(() => new Uploads());
 
   useEffect(() => () => uploads.dispose(), [uploads]);

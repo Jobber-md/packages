@@ -59,45 +59,6 @@ export function htmlHasText(html: string): boolean {
   return html !== '' && visibleText(readHtml(html).body).trim() !== '';
 }
 
-const levelOf = (heading: Element) => Number(heading.tagName[1]);
-
-/**
- * The text's headings are levels 2 and 3 (a page's title is its h1): a pasted
- * text whose top heading is level 1 moves down so it starts at 2, and anything
- * deeper than 3 becomes 3. A fragment of h2 and h3 stays as it is. Without this
- * ProseMirror reads h1 and h4–h6 as paragraphs.
- */
-function fitHeadings(body: HTMLElement): boolean {
-  const headings = [...body.querySelectorAll('h1, h2, h3, h4, h5, h6')];
-
-  if (headings.length === 0) {
-    return false;
-  }
-
-  const shift = Math.max(0, 2 - Math.min(...headings.map(levelOf)));
-  let changed = false;
-
-  for (const heading of headings) {
-    const level = Math.min(3, levelOf(heading) + shift);
-
-    if (level === levelOf(heading)) {
-      continue;
-    }
-
-    const renamed = body.ownerDocument.createElement(`h${level}`);
-
-    for (const { name, value } of heading.attributes) {
-      renamed.setAttribute(name, value);
-    }
-
-    renamed.append(...heading.childNodes);
-    heading.replaceWith(renamed);
-    changed = true;
-  }
-
-  return changed;
-}
-
 /**
  * Google Docs underlines a link's text itself. The link is shown as one anyway,
  * and the underline would stay after the link is taken off, with no button for it.
@@ -139,18 +100,27 @@ function dropImages(body: HTMLElement): number {
   return images.length;
 }
 
-/** The HTML as the text can hold it, and what it lost. Unchanged HTML is given back as it came. */
-export function fitPastedHtml(html: string): { html: string; loss: PasteLoss } {
+/** Makes pasted HTML fit a feature: true when it changed something. */
+export type PasteRule = (body: HTMLElement) => boolean;
+
+/**
+ * The HTML as the text can hold it, and what it lost; `rules` are its features'. Unchanged
+ * HTML is given back as it came.
+ */
+export function fitPastedHtml(
+  html: string,
+  rules: readonly PasteRule[],
+): { html: string; loss: PasteLoss } {
   const { body } = readHtml(html);
   // Before the pictures go: a Word list or class may sit only in what they leave empty.
   const word = fromWord(html, body);
   const lists = word && hasWordLists(body);
-  const headings = fitHeadings(body);
+  const fitted = rules.map((rule) => rule(body)).includes(true);
   const links = plainLinks(body);
   const images = dropImages(body);
 
   return {
-    html: headings || links || images > 0 ? body.innerHTML : html,
+    html: fitted || links || images > 0 ? body.innerHTML : html,
     loss: { images, lists, word },
   };
 }
@@ -161,6 +131,8 @@ export const lostSomething = (loss: PasteLoss) => loss.images > 0 || loss.lists;
 export interface PastedContentOptions {
   /** Called after a paste or drop of HTML that lost something (`lostSomething`). */
   onLoss: (loss: PasteLoss) => void;
+  /** The features' rules. */
+  rules: readonly PasteRule[];
 }
 
 export const PastedContent = Extension.create<PastedContentOptions>({
@@ -170,11 +142,11 @@ export const PastedContent = Extension.create<PastedContentOptions>({
   priority: 50,
 
   addOptions() {
-    return { onLoss: () => {} };
+    return { onLoss: () => {}, rules: [] };
   },
 
   addProseMirrorPlugins() {
-    const { onLoss } = this.options;
+    const { onLoss, rules } = this.options;
     // What this paste's HTML lost, between reading it and inserting it.
     let loss: PasteLoss | null = null;
 
@@ -198,7 +170,7 @@ export const PastedContent = Extension.create<PastedContentOptions>({
           // Before ProseMirror reads the clipboard: a paste of plain text has no HTML to fit.
           handleDOMEvents: { paste: forget, drop: forget },
           transformPastedHTML: (html) => {
-            const fitted = fitPastedHtml(html);
+            const fitted = fitPastedHtml(html, rules);
             loss = fitted.loss;
             return fitted.html;
           },

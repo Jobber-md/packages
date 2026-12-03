@@ -1,44 +1,92 @@
 'use client';
 
-import { useEditorState } from '@tiptap/react';
-import type { useEditor } from '@tiptap/react';
-import {
-  BoldIcon,
-  Heading2Icon,
-  Heading3Icon,
-  HighlighterIcon,
-  ItalicIcon,
-  LinkIcon,
-  ListIcon,
-  ListOrderedIcon,
-  QuoteIcon,
-  Redo2Icon,
-  Undo2Icon,
-} from 'lucide-react';
+import type { Editor } from '@tiptap/core';
 
-import { PopoverTrigger } from '@jobber-space/components/popover';
 import type { PopoverController } from '@jobber-space/components/popover';
-import { Toggle } from '@jobber-space/components/toggle';
-import {
-  Toolbar as ToolbarRoot,
-  ToolbarButton,
-  ToolbarSeparator,
-} from '@jobber-space/components/toolbar';
+import { Toolbar as ToolbarRoot, ToolbarSeparator } from '@jobber-space/components/toolbar';
 
-import { MediaTools } from '../media/index.js';
-import type { TextEditorMedia } from '../media/index.js';
-import type { RichTextFeatures } from '../schema/index.js';
+import type { TextFeature } from '../schema/index.js';
+import { BaseTool, baseToolNames, HistoryTools } from './base-tools.js';
+import type { BaseToolName } from './base-tools.js';
 import { useEditorTexts } from './editor-context.js';
-import { EditorTool } from './editor-tool.js';
-import { TableMenu } from './table-menu.js';
+import { editorPart } from './editor-feature.js';
 
-type Editor = ReturnType<typeof useEditor>;
+/** A line between two groups of tools. */
+export const TOOLBAR_SEPARATOR = '|';
+
+/** A tool of every editor, a feature's tools by its name, or a line between two groups. */
+export type ToolbarItem<FeatureName extends string = string> =
+  | BaseToolName
+  | FeatureName
+  | typeof TOOLBAR_SEPARATOR;
+
+/** The kit's tools in their order, each shown when the editor has it. */
+const kitOrder = [
+  'headings',
+  '|',
+  'bold',
+  'italic',
+  'highlight',
+  'link',
+  '|',
+  'bulletList',
+  'orderedList',
+  'quotes',
+  'tables',
+  '|',
+  'media',
+] as const;
+
+/** The toolbar of an editor that doesn't say its own: the kit's order, then the app's features as given. */
+export function defaultToolbar(features: readonly TextFeature[]): string[] {
+  const own = features
+    .filter((feature) => !(kitOrder as readonly string[]).includes(feature.name))
+    .map(({ name }) => name);
+
+  return [
+    ...kitOrder.filter(
+      (item) =>
+        item === TOOLBAR_SEPARATOR ||
+        baseToolNames.includes(item) ||
+        features.some(({ name }) => name === item),
+    ),
+    TOOLBAR_SEPARATOR,
+    ...own,
+  ];
+}
+
+/** The toolbar as given, checked: each tool known and once. Errors name it. */
+export function checkedToolbar(
+  toolbar: readonly string[],
+  features: readonly TextFeature[],
+): readonly string[] {
+  const seen = new Set<string>();
+
+  for (const item of toolbar) {
+    if (item === TOOLBAR_SEPARATOR) {
+      continue;
+    }
+
+    if (seen.has(item)) {
+      throw new Error(`The toolbar has "${item}" twice.`);
+    }
+
+    seen.add(item);
+
+    if (!baseToolNames.includes(item) && !features.some(({ name }) => name === item)) {
+      throw new Error(`The toolbar has "${item}", which is neither a tool nor a feature given.`);
+    }
+  }
+
+  return toolbar;
+}
 
 export interface ToolbarProps {
   editor: Editor | null;
-  features: RichTextFeatures;
-  /** Inside TextEditorMediaProvider, the media it was given: with the image and video tools. */
-  media: TextEditorMedia | null;
+  /** The editor's own props, for its features' tools. */
+  props: object;
+  features: readonly TextFeature[];
+  items: readonly string[];
   /** The link's form, which the link button opens. */
   link: PopoverController;
 }
@@ -46,31 +94,20 @@ export interface ToolbarProps {
 /**
  * Over the text, and in view while it scrolls (`sticky`): one Tab stop, arrows
  * between the controls. Formats are toggles, pressed where the selection has them.
- * The shortcuts are Tiptap's own.
+ * The shortcuts are Tiptap's own. Each tool follows the editor for what it shows alone.
  */
-export function Toolbar({ editor, features, media, link }: ToolbarProps) {
+export function Toolbar({ editor, props, features, items, link }: ToolbarProps) {
   const texts = useEditorTexts();
-  // Re-renders the toolbar on selection changes only with what it shows.
-  const state = useEditorState({
-    editor,
-    selector: ({ editor: current }) =>
-      current
-        ? {
-            h2: current.isActive('heading', { level: 2 }),
-            h3: current.isActive('heading', { level: 3 }),
-            bold: current.isActive('bold'),
-            italic: current.isActive('italic'),
-            highlight: current.isActive('highlight'),
-            bullet: current.isActive('bulletList'),
-            ordered: current.isActive('orderedList'),
-            quote: current.isActive('blockquote'),
-            undo: current.can().undo(),
-            redo: current.can().redo(),
-          }
-        : null,
-  });
 
-  const chain = () => editor?.chain().focus();
+  const shown = items.filter((item) => {
+    if (item === TOOLBAR_SEPARATOR || baseToolNames.includes(item)) {
+      return true;
+    }
+
+    const part = partOf(features, item);
+
+    return part?.Tools !== undefined && (part.hasTools?.(props) ?? true);
+  });
 
   return (
     <ToolbarRoot
@@ -79,153 +116,32 @@ export function Toolbar({ editor, features, media, link }: ToolbarProps) {
       disabled={!editor}
       className="sticky top-0 z-10 flex-wrap gap-0.5 rounded-none border-0 border-b border-neutral bg-surface-muted px-1.5 py-1"
     >
-      {features.headings ? (
-        <>
-          <EditorTool
-            label={texts.heading2}
-            shortcut="mod+alt+2"
-            render={
-              <Toggle
-                pressed={state?.h2 ?? false}
-                onPressedChange={() => chain()?.toggleHeading({ level: 2 }).run()}
-              />
-            }
-          >
-            <Heading2Icon aria-hidden />
-          </EditorTool>
-          <EditorTool
-            label={texts.heading3}
-            shortcut="mod+alt+3"
-            render={
-              <Toggle
-                pressed={state?.h3 ?? false}
-                onPressedChange={() => chain()?.toggleHeading({ level: 3 }).run()}
-              />
-            }
-          >
-            <Heading3Icon aria-hidden />
-          </EditorTool>
-          <ToolbarSeparator />
-        </>
-      ) : null}
-      <EditorTool
-        label={texts.bold}
-        shortcut="mod+b"
-        render={
-          <Toggle
-            pressed={state?.bold ?? false}
-            onPressedChange={() => chain()?.toggleBold().run()}
-          />
+      {shown.map((item, index) => {
+        if (item === TOOLBAR_SEPARATOR) {
+          // A line stands between two tools: not first, last or after another.
+          const before = shown.slice(0, index).findLast((other) => other !== TOOLBAR_SEPARATOR);
+          const after = shown[index + 1];
+
+          return before !== undefined && after !== undefined && after !== TOOLBAR_SEPARATOR ? (
+            <ToolbarSeparator key={`separator-${index}`} />
+          ) : null;
         }
-      >
-        <BoldIcon aria-hidden />
-      </EditorTool>
-      <EditorTool
-        label={texts.italic}
-        shortcut="mod+i"
-        render={
-          <Toggle
-            pressed={state?.italic ?? false}
-            onPressedChange={() => chain()?.toggleItalic().run()}
-          />
+
+        if (baseToolNames.includes(item)) {
+          return <BaseTool key={item} editor={editor} name={item as BaseToolName} link={link} />;
         }
-      >
-        <ItalicIcon aria-hidden />
-      </EditorTool>
-      <EditorTool
-        label={texts.highlight}
-        shortcut="mod+shift+h"
-        render={
-          <Toggle
-            pressed={state?.highlight ?? false}
-            onPressedChange={() => chain()?.toggleHighlight().run()}
-          />
-        }
-      >
-        <HighlighterIcon aria-hidden />
-      </EditorTool>
-      <EditorTool
-        label={texts.link}
-        shortcut="mod+k"
-        render={<ToolbarButton render={<PopoverTrigger controller={link} />} />}
-      >
-        <LinkIcon aria-hidden />
-      </EditorTool>
-      <ToolbarSeparator />
-      <EditorTool
-        label={texts.bulletList}
-        shortcut="mod+shift+8"
-        render={
-          <Toggle
-            pressed={state?.bullet ?? false}
-            onPressedChange={() => chain()?.toggleBulletList().run()}
-          />
-        }
-      >
-        <ListIcon aria-hidden />
-      </EditorTool>
-      <EditorTool
-        label={texts.orderedList}
-        shortcut="mod+shift+7"
-        render={
-          <Toggle
-            pressed={state?.ordered ?? false}
-            onPressedChange={() => chain()?.toggleOrderedList().run()}
-          />
-        }
-      >
-        <ListOrderedIcon aria-hidden />
-      </EditorTool>
-      {features.quotes ? (
-        <EditorTool
-          label={texts.quote}
-          shortcut="mod+shift+b"
-          render={
-            <Toggle
-              pressed={state?.quote ?? false}
-              onPressedChange={() => chain()?.toggleBlockquote().run()}
-            />
-          }
-        >
-          <QuoteIcon aria-hidden />
-        </EditorTool>
-      ) : null}
-      {features.tables ? <TableMenu editor={editor} /> : null}
-      {media ? (
-        <>
-          <ToolbarSeparator />
-          <MediaTools editor={editor} />
-        </>
-      ) : null}
-      <div className="ms-auto flex gap-0.5">
-        <EditorTool
-          label={texts.undo}
-          shortcut="mod+z"
-          render={
-            <ToolbarButton
-              // Off with nothing to undo, it stays reachable: its tooltip still says what it is.
-              disabled={!state?.undo}
-              focusableWhenDisabled
-              onClick={() => chain()?.undo().run()}
-            />
-          }
-        >
-          <Undo2Icon aria-hidden />
-        </EditorTool>
-        <EditorTool
-          label={texts.redo}
-          shortcut="mod+shift+z"
-          render={
-            <ToolbarButton
-              disabled={!state?.redo}
-              focusableWhenDisabled
-              onClick={() => chain()?.redo().run()}
-            />
-          }
-        >
-          <Redo2Icon aria-hidden />
-        </EditorTool>
-      </div>
+
+        const Tools = partOf(features, item)?.Tools;
+
+        return Tools ? <Tools key={item} editor={editor} props={props} /> : null;
+      })}
+      <HistoryTools editor={editor} />
     </ToolbarRoot>
   );
+}
+
+function partOf(features: readonly TextFeature[], name: string) {
+  const feature = features.find((one) => one.name === name);
+
+  return feature && editorPart(feature);
 }

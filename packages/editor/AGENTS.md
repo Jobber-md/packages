@@ -8,13 +8,13 @@ before unopenable; a new node or mark is added, never renamed.
 
 ## Entries
 
-- **`.`** (client): `TextEditor`, with its toolbar, link popover, table menu and media. Tiptap starts in the browser,
+- **`.`** (client): `TextEditor` and `createTextEditor`, with the toolbar, link popover, table menu and media. Tiptap starts in the browser,
   after mounting (`immediatelyRender: false`). An app loads it in the browser only, and only on the pages that write
   (`next/dynamic` with `ssr: false`, as the playground's demo does): Tiptap's React binding reads `Math.random()` while
   rendering, which a prerender under Cache Components refuses, and readers never download it.
-- **`/static`** (server or client, no DOM): `TextView`, `renderRichText`, `articleHeadings`. Tiptap's static renderer
+- **`/static`** (server or client, no DOM): `TextView`, `createTextView`, `renderRichText`, `articleHeadings`. Tiptap's static renderer
   over the same extensions: no editor shipped to readers.
-- **`/schema`** (Node): the Tiptap extensions (`richTextExtensions`, the media nodes, `Highlight`) and
+- **`/schema`** (Node): `createTextSchema`, the Tiptap extensions (`richTextExtensions`, the media nodes, `Highlight`) and
   `checkStoredText`, which tells whether the editor opens a stored text, for a script over an app's database before
   the schema or the features change.
 - **`/document`** (no Tiptap, no React): the names a document is made of (`NodeName`, `MarkName`, `MediaNode`,
@@ -25,19 +25,39 @@ before unopenable; a new node or mark is added, never renamed.
 Lint keeps React, the components, `lucide-react` and the browser's globals out of `/schema` and `/document`, and Tiptap
 out of `/document` (`oxlint.config.ts`).
 
-## Features, not kinds of text
+## Features
 
-`features: { headings, quotes, tables, media }`, every one on by default: what a text may hold beyond paragraphs, lists,
-emphasis, code and links. The features are a schema: an app checks a stored text against the same ones it was written
-with (`checkStoredText(value, features)`), and turning one off leaves the texts that use it unopenable. The reader
-renders with every feature on, so a text written with fewer reads the same. The kit has no named kinds of text: an app
-that has some keeps its own map from a kind to its features.
+A feature is what a text may hold beyond paragraphs, lists, emphasis, code and links. It has up to three parts, in three
+entries, because each runs somewhere else:
+
+| Part                     | Entry     | Made by               | Never loads                    |
+| ------------------------ | --------- | --------------------- | ------------------------------ |
+| Its nodes and marks      | `/schema` | `defineFeature`       | React, the DOM                 |
+| Its tool, keys and paste | `.`       | `defineEditorFeature` | nothing more: it is the editor |
+| Its look in the reader   | `/static` | `defineViewFeature`   | the editor                     |
+
+The kit's own are `headings()`, `quotes()`, `tables()` and `media()`, under the same names in each entry.
+
+- **`createTextSchema` is the one list.** `createTextEditor` and `createTextView` take it as `schema` and refuse features
+  that aren't exactly its. Its `check` is the check of stored texts.
+- **The schema's order is fixed** (`order` in `schema/extensions.ts`), whatever order features are given in: marks nest by
+  it. An app's own come after every one of the kit's, by name; their nodes and marks have priority 100 at most, or they
+  would come before. `test/features.test.mjs` holds the names in their order: never change them.
+- **A file each.** A feature's imports are only in its own files (`schema/built-in/<name>.ts`, `features/<name>.tsx`,
+  `static/<name>-view.tsx`): Tiptap's packages have side effects, so a feature that shares a file with another brings it
+  into every page. After a change here, measure an editor of none, of one and of all.
+- **Presets.** `TextEditor`, `TextView` and `checkStoredText` are made of the same parts, with a switch for each of the
+  kit's features. Their props and documents don't change. There are no named kinds of text in the kit: an app makes its
+  own with `createTextSchema`.
+- **An error names the feature:** a repeated one, one from the wrong entry, a node or a text another has, a tool that
+  isn't there. An editor made in a render is reported in the console in development.
 
 ## Texts
 
 The exception to the components' one-prop-per-text rule (`packages/components/AGENTS.md`, "Texts"): the editor says some
 seventy things, so `TextEditor` takes them as one typed `texts` prop (`EditorTexts`), a partial override of
-`defaultEditorTexts` (English, in `src/editor/editor-texts.ts`). A text with a number is a function of it, so a
+`defaultEditorTexts` (English). Every editor's texts are in `src/editor/editor-texts.ts`, a feature's in
+`src/features/<name>-texts.ts`, and an editor's `texts` has the names of its features' alone. A text with a number is a function of it, so a
 language's plural forms are the app's; a number shown on its own (a file's size, an upload's percentage) is formatted
 with `Intl.NumberFormat` in the `locale` prop, the page's `lang` without one. The parts read the texts from a context
 `TextEditor` provides from its props alone, never from the app. `TextView` has one text, so it takes it as a prop of its

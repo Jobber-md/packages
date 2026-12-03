@@ -1,0 +1,31 @@
+import { plural } from '../editor/editor-texts.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
+
+export const mediaTexts: MediaTexts = {
+  insertImage: 'Insert image',
+  insertVideo: 'Upload video',
+  insertEmbed: 'Embed YouTube or Vimeo video',
+  image: 'Image',
+  video: 'Video',
+  embed: 'Embedded video',
+  uploading: 'Uploading',
+  uploadingFiles: (count) => plural(count, 'Uploading 1 file…', `Uploading ${count} files…`),
+  uploadedFiles: (count) => plural(count, '1 file uploaded', `${count} files uploaded`),
+  cancelUpload: 'Cancel upload',
+  replace: 'Replace',
+  remove: 'Remove',
+  imageSmall: 'Small',
+  imageMedium: 'Medium',
+  imageFull: 'Full width',
+  alt: 'Describe the image for screen readers',
+  caption: 'Caption (optional)',
+  missing: 'The file is unavailable',
+  notUploaded: 'The upload didn’t finish: remove it or replace the file',
+  wrongType: (name) => `“${name}” isn't an image or a video that can be added here.`,
+  fileTooBig: (max) => `The file is too big: up to ${max}.`,
+  embedTitle: 'Embed a video',
+  embedDescription: 'Paste a YouTube or Vimeo link. The video plays in a privacy-friendly player.',
+  embedUrl: 'Video link',
+  embedInvalid: 'This isn’t a YouTube or Vimeo video link.',
+  embedInsert: 'Insert',
+};

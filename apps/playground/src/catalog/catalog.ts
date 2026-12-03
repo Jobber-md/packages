@@ -20,6 +20,7 @@ import { colorPickerStory } from './stories/color-picker';
 import { comboboxStory } from './stories/combobox';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
+import { createTextEditorStory } from './stories/create-text-editor';
 import { dataListStory } from './stories/data-list';
 import { dateInputStory } from './stories/date-input';
 import { datePickerStory } from './stories/date-picker';
@@ -106,6 +107,7 @@ export const stories: readonly StoryEntry[] = [
   inputGroupStory,
   textareaStory,
   textEditorStory,
+  createTextEditorStory,
   passwordInputStory,
   numberInputStory,
   otpInputStory,

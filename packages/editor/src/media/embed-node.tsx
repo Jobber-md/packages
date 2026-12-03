@@ -6,6 +6,7 @@ import { ClapperboardIcon, Trash2Icon } from 'lucide-react';
 
 import { isVideoLink, MediaNode, videoEmbedSrc } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
+import type { MediaTexts } from '../editor/editor-texts.js';
 import { EmbedNode } from '../schema/index.js';
 import { MediaFrame, NodeTool, TextAttribute, Unavailable } from './node-parts.js';
 
@@ -16,7 +17,7 @@ export const EditableEmbed = EmbedNode.extend({
 });
 
 function EmbedView(props: ReactNodeViewProps) {
-  const texts = useEditorTexts();
+  const texts = useEditorTexts<MediaTexts>();
   const link = { provider: props.node.attrs['provider'], videoId: props.node.attrs['videoId'] };
 
   return (
