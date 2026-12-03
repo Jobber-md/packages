@@ -1,0 +1,26 @@
+# @jobber-space/editor
+
+## 0.0.2
+
+### Patch Changes
+
+- c717753: `@jobber-space/editor`, a new package: `TextEditor` on Tiptap 3.35.1, with its toolbar, links, tables and media; `TextView` and `renderRichText` for the server; the Tiptap extensions and `checkStoredText` (`/schema`); the document's names and link and video helpers without Tiptap (`/document`). Texts by a typed `texts` prop, what a text holds by `features`, its files by `media`.
+- f0a37d4: `lucide-react` 1.86.0 (from 1.85.0).
+- Updated dependencies [cb7a817]
+- Updated dependencies [cb7a817]
+- Updated dependencies [e5275d3]
+- Updated dependencies [cb7a817]
+- Updated dependencies [cb7a817]
+- Updated dependencies [e84ff4a]
+- Updated dependencies [ae9f07f]
+- Updated dependencies [cb7a817]
+- Updated dependencies [cb7a817]
+- Updated dependencies [f0a37d4]
+- Updated dependencies [14c4911]
+- Updated dependencies [ca8d008]
+- Updated dependencies [cb7a817]
+- Updated dependencies [cb7a817]
+- Updated dependencies [cb7a817]
+- Updated dependencies [1d6d8f4]
+- Updated dependencies [2d0e067]
+  - @jobber-space/components@0.0.2
