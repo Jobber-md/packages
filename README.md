@@ -30,6 +30,7 @@ the classes they use are generated:
 
 @import 'tailwindcss';
 @import '@jobber-space/components/theme.css';
+@import '@jobber-space/form/form.css';
 ```
 
 Each component is its own entry, `@jobber-space/components/<component>`:
@@ -40,8 +41,8 @@ import { Button } from '@jobber-space/components/button';
 <Button variant="outline">Save</Button>;
 ```
 
-The editor (`@jobber-space/editor`) has its own stylesheet, imported after the theme:
-`@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
+The form's stylesheet has Tailwind generate the classes its fields use. The editor (`@jobber-space/editor`) has one too,
+imported after the theme: `@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
 
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people
 see them (`packages/components/AGENTS.md`, "Texts").

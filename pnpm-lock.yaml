@@ -234,6 +234,9 @@ importers:
       '@jobber-space/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@jobber-space/form':
+        specifier: workspace:*
+        version: link:../../packages/form
       '@tanstack/highlight':
         specifier: 1.2.12
         version: 1.2.12
