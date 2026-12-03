@@ -39,15 +39,16 @@ jobs:
           registry-url: https://registry.npmjs.org
       # The packages alone: the playground and its Next.js aren't published.
       - run: pnpm install --frozen-lockfile --filter './packages/*'
-      - uses: changesets/action@v1
+      # v2 for changesets 3: it reads what was published from the file changesets writes
+      # (CHANGESETS_OUTPUT). v1 looks for it in the output, finds nothing and pushes no tags.
+      - uses: changesets/action@v2
         with:
-          version: pnpm changeset version
+          version-script: pnpm changeset version
           # Builds, then publishes each package whose version npm doesn't have, and tags it.
-          publish: pnpm release
-          title: Version packages
-          commit: 'chore: version packages'
+          publish-script: pnpm release
+          pr-title: Version packages
+          commit-message: 'chore: version packages'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # Here and not in the packages' publishConfig, so an owner's first publish from a laptop
           # (README, "The first release") isn't refused for having no CI to attest.
           NPM_CONFIG_PROVENANCE: 'true'
