@@ -5,7 +5,7 @@ imported here, and the components, the form and the editor don't import it (thei
 them).
 
 - **No React, no Next, no texts and no languages of its own** (lint keeps the first two out). The languages are the
-  project's, `"i18nLocales"`; the examples use any.
+  project's, `locales` of `"i18n"` in package.json; the examples use any.
 - **`scripts/compile-messages.mjs`** runs with no build, in the folder of the package whose texts it compiles: the
   workspace's root and the installed packages are found from there, never from the engine's own place.
 - **`loader.cjs`** runs in the bundler on every module of an app. A key's registration stays a pure call, or a page

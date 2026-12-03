@@ -74,7 +74,7 @@ function packageOf(file) {
 
       found = {
         name: manifest.name,
-        ownsTexts: typeof manifest.i18nMessages === 'string',
+        ownsTexts: typeof manifest.i18n?.messages === 'string',
         dependencies: {
           ...manifest.peerDependencies,
           ...manifest.devDependencies,

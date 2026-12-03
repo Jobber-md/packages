@@ -51,7 +51,7 @@ export interface PageTexts<Locale extends string> {
   textParts(locale: Locale, key: string, values: Record<string, unknown>): unknown;
 }
 
-/** The page's texts in `locales`, in the order `i18n-messages` wrote them (`"i18nLocales"`). */
+/** The page's texts in `locales`, in the order `i18n-messages` wrote them (`locales` of its settings). */
 export function pageTexts<Locale extends string>(locales: readonly Locale[]): PageTexts<Locale> {
   const translators = new Map<Locale, PageTranslator>();
 
