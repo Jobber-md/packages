@@ -4,6 +4,7 @@
 @import 'tailwindcss';
 @import '@jobber-space/components/theme.css';
 @import '@jobber-space/editor/editor.css';
+@import '@jobber-space/form/form.css';
 
 body {
   @apply bg-surface font-sans text-neutral;

@@ -8,6 +8,12 @@ from [`@jobber-space/components`](https://www.npmjs.com/package/@jobber-space/co
 pnpm add @jobber-space/form @jobber-space/components
 ```
 
+```css
+@import 'tailwindcss';
+@import '@jobber-space/components/theme.css';
+@import '@jobber-space/form/form.css';
+```
+
 ```tsx
 import { Button } from '@jobber-space/components/button';
 import { Form } from '@jobber-space/components/form';
