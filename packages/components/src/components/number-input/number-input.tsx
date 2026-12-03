@@ -8,22 +8,22 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
-import { numberFieldStyles } from './number-field.styles.js';
+import { numberInputStyles } from './number-input.styles.js';
 
-const styles = numberFieldStyles();
+const styles = numberInputStyles();
 
 export {
   createNumberInputController,
   type NumberInputController,
-  NumberInputScrubAreaCursor as NumberFieldScrubAreaCursor,
+  NumberInputScrubAreaCursor,
 } from '@ui-sdk/react/number-input';
 
-type SdkNumberFieldProps = ComponentProps<typeof Sdk.NumberInput>;
+type SdkNumberInputProps = ComponentProps<typeof Sdk.NumberInput>;
 
-export type NumberFieldProps = Loose<SdkNumberFieldProps>;
+export type NumberInputProps = Loose<SdkNumberInputProps>;
 
 /**
- * On ui-sdk's NumberInput, under our names. The value is a number or `null` (empty);
+ * On ui-sdk. The value is a number or `null` (empty);
  * `onValueChange` runs as a typed number becomes valid and on every step, `onValueCommit`
  * once the typing (Enter, leaving it), a step or a scrub ends. A committed value is clamped
  * to `min`/`max` and snaps to the steps counted from `min` (from 0 without one). It formats
@@ -33,22 +33,22 @@ export type NumberFieldProps = Loose<SdkNumberFieldProps>;
  * `number-input-control`, `number-input-decrement`…
  *
  * ```tsx
- * <NumberField value={points} onValueChange={setPoints} min={0} step={0.5}>
- *   <NumberFieldGroup>
- *     <NumberFieldDecrement />
- *     <NumberFieldInput aria-label="Points" />
- *     <NumberFieldIncrement />
- *   </NumberFieldGroup>
- * </NumberField>
+ * <NumberInput value={points} onValueChange={setPoints} min={0} step={0.5}>
+ *   <NumberInputGroup>
+ *     <NumberInputDecrement />
+ *     <NumberInputControl aria-label="Points" />
+ *     <NumberInputIncrement />
+ *   </NumberInputGroup>
+ * </NumberInput>
  * ```
  */
-export function NumberField({ className, ...props }: NumberFieldProps) {
+export function NumberInput({ className, ...props }: NumberInputProps) {
   return <Sdk.NumberInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
 }
 
 type SdkScrubAreaProps = ComponentProps<typeof Sdk.NumberInputScrubArea>;
 
-export function NumberFieldScrubArea({ className, ...props }: Loose<SdkScrubAreaProps>) {
+export function NumberInputScrubArea({ className, ...props }: Loose<SdkScrubAreaProps>) {
   return (
     <Sdk.NumberInputScrubArea
       {...defined(props)}
@@ -59,7 +59,7 @@ export function NumberFieldScrubArea({ className, ...props }: Loose<SdkScrubArea
 
 type SdkGroupProps = ComponentProps<typeof Sdk.NumberInputGroup>;
 
-export function NumberFieldGroup({ className, ...props }: Loose<SdkGroupProps>) {
+export function NumberInputGroup({ className, ...props }: Loose<SdkGroupProps>) {
   return (
     <Sdk.NumberInputGroup {...defined(props)} className={mergeClass(styles.group(), className)} />
   );
@@ -67,16 +67,19 @@ export function NumberFieldGroup({ className, ...props }: Loose<SdkGroupProps>) 
 
 type SdkControlProps = ComponentProps<typeof Sdk.NumberInputControl>;
 
-export function NumberFieldInput({ className, ...props }: Loose<SdkControlProps>) {
+export function NumberInputControl({ className, ...props }: Loose<SdkControlProps>) {
   return (
-    <Sdk.NumberInputControl {...defined(props)} className={mergeClass(styles.input(), className)} />
+    <Sdk.NumberInputControl
+      {...defined(props)}
+      className={mergeClass(styles.control(), className)}
+    />
   );
 }
 
 type SdkDecrementProps = ComponentProps<typeof Sdk.NumberInputDecrement>;
 
 /** Steps down, repeating while held; named "Decrease" unless given another name. */
-export function NumberFieldDecrement({
+export function NumberInputDecrement({
   className,
   children,
   'aria-label': label = 'Decrease',
@@ -96,7 +99,7 @@ export function NumberFieldDecrement({
 type SdkIncrementProps = ComponentProps<typeof Sdk.NumberInputIncrement>;
 
 /** Steps up, repeating while held; named "Increase" unless given another name. */
-export function NumberFieldIncrement({
+export function NumberInputIncrement({
   className,
   children,
   'aria-label': label = 'Increase',

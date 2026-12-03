@@ -13,7 +13,7 @@ const stepButton = [
   'active:[&>svg]:scale-85',
 ];
 
-export const numberFieldStyles = tv({
+export const numberInputStyles = tv({
   slots: {
     root: 'flex flex-col gap-2',
     scrubArea: 'cursor-ew-resize select-none',
@@ -22,7 +22,7 @@ export const numberFieldStyles = tv({
       controlGroup,
       'in-data-invalid:border-danger in-data-invalid:focus-within:outline-danger-focus',
     ],
-    input: [groupInput, 'text-center tabular-nums'],
+    control: [groupInput, 'text-center tabular-nums'],
     decrement: [stepButton, 'border-e'],
     increment: [stepButton, 'border-s'],
   },

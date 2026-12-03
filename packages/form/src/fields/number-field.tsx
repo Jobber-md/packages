@@ -5,12 +5,12 @@ import type { ReactNode } from 'react';
 
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
-  NumberField as NumberFieldControl,
-  NumberFieldDecrement,
-  NumberFieldGroup,
-  NumberFieldIncrement,
-  NumberFieldInput,
-} from '@jobber-space/components/number-field';
+  NumberInput,
+  NumberInputDecrement,
+  NumberInputGroup,
+  NumberInputIncrement,
+  NumberInputControl,
+} from '@jobber-space/components/number-input';
 
 import { useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
@@ -50,7 +50,7 @@ export const NumberField = memo(function NumberField({
   return (
     <Field name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
-      <NumberFieldControl
+      <NumberInput
         required={required}
         value={value}
         onValueChange={(next) => onValueChange(next)}
@@ -59,12 +59,12 @@ export const NumberField = memo(function NumberField({
         step={step}
         className="w-full max-w-48"
       >
-        <NumberFieldGroup>
-          <NumberFieldDecrement />
-          <NumberFieldInput placeholder={placeholder} />
-          <NumberFieldIncrement />
-        </NumberFieldGroup>
-      </NumberFieldControl>
+        <NumberInputGroup>
+          <NumberInputDecrement />
+          <NumberInputControl placeholder={placeholder} />
+          <NumberInputIncrement />
+        </NumberInputGroup>
+      </NumberInput>
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <FieldErrors errors={errors} />
     </Field>
