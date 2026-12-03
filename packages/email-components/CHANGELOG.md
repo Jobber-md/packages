@@ -1,5 +1,11 @@
 # @jobber-space/email-components
 
+## 0.0.2
+
+### Patch Changes
+
+- 459cd5f: No React: the parts are plain functions that return HTML (`button({ href }, 'Open')` in place of `<Button>`), `layout` gives the whole letter as a string, `Text tone="muted"` is `mutedText`, and `/render` is gone. Text is escaped and addresses are checked by `element`, which a project can use for parts of its own.
+
 ## 0.0.1
 
 ### Patch Changes

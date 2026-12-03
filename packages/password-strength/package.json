@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/password-strength",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "How hard a password is to guess: a small check with a short list of common passwords, no dependencies and no languages.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {
