@@ -1,7 +1,0 @@
----
-'@jobber-space/components': patch
----
-
-Six components that only one app's pages needed are gone from the kit: `@jobber-space/components/page-header` (`PageHeader` and its parts, `PageHeaderSkeleton`), `icon-stack` (`IconStack`), `page-columns` (`PageColumns`, `PageMain`, `PageAside`), `frame` (`Frame`, `FramePanel`), `gradient-mesh` (`GradientMesh`) and `canvas` (`Canvas` and its parts). An app that uses one keeps its own copy: copy the component's folder from the previous version (`src/components/<name>/` in the package) into the app, change the import to the app's own path, and turn the kit's `#/…` imports into `@jobber-space/components/…` (`cn`, `mergeClass` and `tv` from `@jobber-space/components/utils`, `TextSkeleton` from `@jobber-space/components/skeleton`; `Loose`, which the kit keeps to itself, comes along from `src/sdk/loose.ts` or is dropped).
-
-Their theme tokens go with them, so a copy that needs one declares it in the app's own CSS, from the previous `theme.css`: `bg-mesh-glow` (`--background-image-mesh-glow`), `animate-mesh-drift-1` to `-3` and their keyframes, `--bg-mesh-1` to `-3` with their `--_mesh-*` helpers (`GradientMesh`), and `@columns` (`--container-columns`) and `gap-section` (`--gap-section`) (`PageColumns`). The variables `--page-header-padding`, `--page-header-radius` and `--frame-radius` now belong to those copies. `--surface-page-brand` and `bg-brand-glow` stay in the theme.
