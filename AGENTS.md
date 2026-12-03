@@ -2,14 +2,14 @@
 
 React components (`packages/components`, `@jobber-space/components`), forms (`packages/form`, `@jobber-space/form`), a
 rich text editor on Tiptap (`packages/editor`, `@jobber-space/editor`), lint rules for the apps that use them (`packages/oxlint-plugin`, `@jobber-space/oxlint-plugin`, which the kit lints itself
-with, from source) and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
+with, from source), texts in several languages (`packages/i18n`, `@jobber-space/i18n`, apart from the rest) and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
 
 - **Public.** Everything here is open to anyone: no product's data, no client's name, no internal links or decision
   numbers of the apps that use the kit. Examples and demos use invented data (`ana@example.com`).
 - **No app inside.** The kit knows nothing of the apps that use it: what one app alone needs stays in that app.
 - **Texts are English,** written where they're said, and a prop overrides each (`packages/components/AGENTS.md`,
-  "Texts"). No i18n, no provider.
+  "Texts"). No i18n, no provider: `@jobber-space/i18n` is for apps, and the other packages don't import it.
 
 ## Branches and releases
 

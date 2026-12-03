@@ -1,0 +1,74 @@
+{
+  "name": "@jobber-space/i18n",
+  "version": "0.0.0",
+  "description": "Texts in several languages: a compiler that checks them and types their keys, translators for the server, the browser and letters, a formatter over Intl, and a Turbopack loader that brings a page only the texts it names.",
+  "homepage": "https://github.com/Jobber-md/web-kit#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/i18n"
+  },
+  "bin": {
+    "i18n-messages": "./scripts/compile-messages.mjs"
+  },
+  "files": [
+    "dist",
+    "scripts",
+    "src",
+    "loader.cjs"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./translator": {
+      "types": "./dist/translator.d.ts",
+      "default": "./dist/translator.js"
+    },
+    "./mail-translator": {
+      "types": "./dist/mail-translator.d.ts",
+      "default": "./dist/mail-translator.js"
+    },
+    "./page-translator": {
+      "types": "./dist/page-translator.d.ts",
+      "default": "./dist/page-translator.js"
+    },
+    "./formatter": {
+      "types": "./dist/formatter.d.ts",
+      "default": "./dist/formatter.js"
+    },
+    "./registry": {
+      "types": "./dist/registry.d.ts",
+      "default": "./dist/registry.js"
+    },
+    "./loader": "./loader.cjs",
+    "./compile-messages": "./scripts/compile-messages.mjs",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@babel/parser": "8.1.3",
+    "icu-minify": "4.15.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "catalog:"
+  }
+}
