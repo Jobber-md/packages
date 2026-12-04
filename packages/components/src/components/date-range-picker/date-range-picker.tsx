@@ -28,6 +28,7 @@ import type {
   PickerInputProps,
   PickerOptions,
   PickerTriggerProps,
+  PickerValueDetails,
 } from '#/components/date-picker/picker.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
@@ -43,7 +44,8 @@ export interface DateRangePickerProps extends PickerOptions {
   /** The chosen range; `null` for none. Leave unset for an uncontrolled picker. */
   value?: DateRange | null;
   defaultValue?: DateRange | null;
-  onValueChange?: (value: DateRange | null) => void;
+  /** With why it changed: both ends pressed, typed (`input-commit`), a preset, cleared… */
+  onValueChange?: ((value: DateRange | null, details: PickerValueDetails) => void) | undefined;
   /** The first month shown on opening; else the start's, else today's. */
   defaultMonth?: string | undefined;
   /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
@@ -75,7 +77,8 @@ export interface DateRangePickerProps extends PickerOptions {
  * order) and closes the popup; between them the calendar previews the range under the
  * pointer, and Escape drops the start. The value changes only once both ends are set, so
  * it is always a whole range; emptying a field empties it. The calendar's options (`min`,
- * `max`, `months`, `minDays`, `maxDays`) go on the root.
+ * `max`, `months`, `minDays`, `maxDays`) go on the root. In a plain form, `startName` and
+ * `endName` submit each end (or `name` both), `required` holds an empty submit.
  */
 export function DateRangePicker({
   value,
@@ -92,8 +95,8 @@ export function DateRangePicker({
       mode="range"
       value={range}
       defaultValue={initial}
-      onValueChange={(next) =>
-        onValueChange?.(Array.isArray(next) ? { start: next[0], end: next[1] } : null)
+      onValueChange={(next, details) =>
+        onValueChange?.(Array.isArray(next) ? { start: next[0], end: next[1] } : null, details)
       }
       {...props}
     />

@@ -25,13 +25,21 @@ import type {
   PickerInputProps,
   PickerOptions,
   PickerTriggerProps,
+  PickerValueDetails,
 } from './picker.js';
 
-export interface DatePickerProps extends PickerOptions {
+// A date picker's controller, ui-sdk's: DatePicker, DateRangePicker and DateTimePicker take it.
+export { createDatePickerController } from '@ui-sdk/react/date-picker';
+export type { DatePickerController } from '@ui-sdk/react/date-picker';
+
+/** Why the value changed (`item-press`, `input-commit`, `clear-press`, `reset`…), and the event. */
+export type DatePickerValueDetails = PickerValueDetails;
+
+export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endName'> {
   /** The chosen day, `'2026-11-01'`; `null` for none. Leave unset for an uncontrolled picker. */
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: ((value: string | null, details: DatePickerValueDetails) => void) | undefined;
   /** The first month shown on opening; else the chosen day's, else today's. */
   defaultMonth?: string | undefined;
   /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
@@ -70,6 +78,10 @@ export interface DatePickerProps extends PickerOptions {
  * returns the focus to the calendar button; the footer is for optional values, which the
  * clear button empties. The calendar's options (`min`, `max`, `unavailable`, `months`,
  * `today`) go on the root: ui-sdk's date picker is the calendar.
+ *
+ * In a plain form, `name` submits the ISO date (a Field's `name` too), `required` holds an
+ * empty submit, and a refused text holds it as well, its reason the input's validity. A
+ * `controller` (`createDatePickerController`) sets the value, opens it or focuses a day.
  */
 export function DatePicker({ value, defaultValue, onValueChange, ...props }: DatePickerProps) {
   return (
@@ -77,7 +89,9 @@ export function DatePicker({ value, defaultValue, onValueChange, ...props }: Dat
       mode="single"
       value={value}
       defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(typeof next === 'string' ? next : null)}
+      onValueChange={(next, details) =>
+        onValueChange?.(typeof next === 'string' ? next : null, details)
+      }
       {...props}
     />
   );

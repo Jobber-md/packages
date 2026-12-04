@@ -1,5 +1,9 @@
 export {
+  createDatePickerController,
   DatePicker,
+  type DatePickerController,
+  type DatePickerProps,
+  type DatePickerValueDetails,
   DatePickerCalendar,
   DatePickerClear,
   DatePickerContent,

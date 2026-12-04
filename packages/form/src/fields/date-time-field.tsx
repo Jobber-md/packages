@@ -79,6 +79,7 @@ export const DateTimeField = memo(function DateTimeField({
       <DateTimePicker
         value={value}
         onValueChange={(next) => onValueChange(next)}
+        required={required}
         locale={locale}
         min={min}
         max={max}
@@ -88,7 +89,7 @@ export const DateTimeField = memo(function DateTimeField({
         {...(defaultTime !== undefined && { defaultTime })}
       >
         <DateTimePickerGroup>
-          <DateTimePickerInput required={required} />
+          <DateTimePickerInput />
           <DateTimePickerTime aria-label={timeLabel} />
           <DateTimePickerTrigger />
         </DateTimePickerGroup>

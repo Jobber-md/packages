@@ -8,12 +8,14 @@
  * exported from the package.
  */
 
+import type { ChangeDetails } from '@ui-sdk/core';
 import { formatDate } from '@ui-sdk/core/date';
 import * as Sdk from '@ui-sdk/react/date-picker';
+import type { DatePickerValueChangeReason } from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
 import { CalendarIcon } from 'lucide-react';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ComponentProps, ReactNode, RefObject } from 'react';
+import type { ComponentProps, ReactNode, Ref, RefObject } from 'react';
 
 import { buttonStyles } from '#/components/button/button.styles.js';
 import { calendarLocale } from '#/components/calendar/calendar-locale.js';
@@ -32,25 +34,31 @@ import { datePickerStyles } from './date-picker.styles.js';
 
 const styles = datePickerStyles();
 
-/** A value that is controlled when `value` is given and kept here otherwise. */
-export function useControllableState<T>(
+/**
+ * A value that is controlled when `value` is given and kept here otherwise: a
+ * DateTimePicker's, which joins ui-sdk's day and its time input's time into one.
+ */
+export function useControllableState<T, Details>(
   value: T | undefined,
   defaultValue: T,
-  onChange: ((value: T) => void) | undefined,
-): [T, (value: T) => void] {
+  onChange: ((value: T, details: Details) => void) | undefined,
+): [T, (value: T, details: Details) => void] {
   const [own, setOwn] = useState(defaultValue);
   const controlled = value !== undefined;
   const set = useCallback(
-    (next: T) => {
+    (next: T, details: Details) => {
       if (!controlled) {
         setOwn(next);
       }
-      onChange?.(next);
+      onChange?.(next, details);
     },
     [controlled, onChange],
   );
   return [controlled ? value : own, set];
 }
+
+/** Why a picker's value changed, as ui-sdk's DatePicker says it: a day pressed, a date typed… */
+export type PickerValueDetails = ChangeDetails<DatePickerValueChangeReason>;
 
 type SdkRootProps = ComponentProps<typeof Sdk.DatePicker>;
 
@@ -69,12 +77,6 @@ export type PickerOptions = Loose<
     | 'month'
     | 'onMonthChange'
     | 'closeOnSelect'
-    | 'name'
-    | 'startName'
-    | 'endName'
-    | 'form'
-    | 'required'
-    | 'controller'
   >
 > & {
   /**
@@ -108,6 +110,7 @@ interface PickerContextValue {
   months: number;
   monthFormat: CalendarMonthFormat;
   disabled: boolean;
+  /** Opens or closes the popup, through ui-sdk's controller. */
   setOpen: (open: boolean) => void;
   /** The format to type, `ZZ.LL.AAAA`, and a date in it, `31.12.2026`. */
   format: { placeholder: string; example: string };
@@ -204,7 +207,7 @@ interface PickerRootProps extends PickerOptions {
   mode: 'single' | 'range';
   value: SdkValue | undefined;
   defaultValue: SdkValue | undefined;
-  onValueChange: (value: SdkValue) => void;
+  onValueChange: (value: SdkValue, details: PickerValueDetails) => void;
   /** Whether picking a day (or a range's end) closes the popup. */
   closeOnSelect?: boolean;
   /** The first month shown when the popup opens; else the chosen day's, else today's. */
@@ -218,11 +221,12 @@ interface PickerRootProps extends PickerOptions {
 
 /**
  * ui-sdk's DatePicker with our calendar's defaults: Monday first, the days of the months
- * around, short month and weekday names. The popup is ours to open and close (the clear
- * button closes it), and so is the month it shows: each opening starts on `defaultMonth`,
- * the chosen day's month (a typed one too) or today's, as a calendar mounted on opening did.
- * That also keeps ui-sdk from reading the clock while the server renders the closed
- * picker, which a prerender refuses: before the first opening it holds a month nobody sees.
+ * around, short month and weekday names. Its open state, its form (`name`, `required`) and
+ * its `controller` are ui-sdk's, as they are; the month it shows is ours: each opening starts
+ * on `defaultMonth`, the chosen day's month (a typed one too) or today's, as a calendar
+ * mounted on opening did. That also keeps ui-sdk from reading the clock while the server
+ * renders the closed picker, which a prerender refuses: before the first opening it holds a
+ * month nobody sees.
  *
  * What is typed goes through `readDateText` first, on Enter or blur: a date half-typed, one
  * that doesn't exist or one past `min` or `max` stays in the field, marked, with the reason
@@ -240,9 +244,8 @@ export function PickerRoot({
   onErrorChange,
   errorText = englishErrorText,
   exampleText = englishExampleText,
-  open: openProp,
-  defaultOpen = false,
   onOpenChange,
+  controller: given,
   months = 1,
   monthFormat = 'short',
   weekdayFormat = 'short',
@@ -252,7 +255,6 @@ export function PickerRoot({
   children,
   ...props
 }: PickerRootProps) {
-  const [open, setOpen] = useControllableState<boolean>(openProp, defaultOpen, undefined);
   const [refusals, setRefusals] = useState<Refusals>({ key: '', errors: NO_ERRORS });
   const groupRef = useRef<HTMLDivElement>(null);
   const language = calendarLocale(locale);
@@ -268,14 +270,20 @@ export function PickerRoot({
     return day ? clampMonth(day.slice(0, 7), min, max) : UNSHOWN_MONTH;
   };
 
-  // ui-sdk shows the month it was created with again on every opening that has no value
-  // chosen (beta.12), after onOpenChange below: so in the browser it starts on the month an
-  // opening shows, or a picker with no value opened on January 2000. The server mustn't read
-  // the clock and renders the picker closed, so there it holds the month nobody sees.
+  // Without a month, a value or `today`, ui-sdk's calendar reads the clock as it is created
+  // (beta.24, calendar-api: `initialMonth`), which a prerender refuses; and it shows the month
+  // it was created with again on every opening that has no value chosen, after onOpenChange
+  // below. So in the browser it starts on the month an opening shows, and on the server, which
+  // renders the picker closed, it holds the month nobody sees.
   const [month, setMonth] = useState(() =>
     monthToShow(value ?? defaultValue, typeof window === 'undefined' ? null : todayDate(timeZone)),
   );
-  const [controller] = useState(Sdk.createDatePickerController);
+  // The caller's controller, or one of our own: the check reads the value through it.
+  const [ownController] = useState(Sdk.createDatePickerController);
+  const controller = given ?? ownController;
+  const [setOpen] = useState(() => (open: boolean) => {
+    controller.setOpen(open);
+  });
 
   // In a handler only: today is read from the clock.
   const check = (end: End, text: string) => {
@@ -302,7 +310,7 @@ export function PickerRoot({
       mode={mode}
       // ui-sdk's root is a <div> around the field; it takes no room, as a popover's root.
       className={mergeClass('contents', className)}
-      onValueChange={(next) => onValueChange(next)}
+      onValueChange={(next, details) => onValueChange(next, details)}
       locale={language}
       months={months}
       monthFormat={monthFormat}
@@ -313,13 +321,11 @@ export function PickerRoot({
       month={month}
       onMonthChange={setMonth}
       controller={controller}
-      open={open}
       onOpenChange={(next, details) => {
         if (next) {
           setMonth(monthToShow(controller.getValue(), todayDate(timeZone)));
         }
 
-        setOpen(next);
         onOpenChange?.(next, details);
       }}
     >
@@ -540,16 +546,47 @@ export function PickerInput({
   placeholder,
   onKeyDown,
   onBlur,
+  ref,
   ...props
 }: PickerInputProps & { end?: boolean }) {
-  const { format, check, refused } = usePicker();
+  const { format, check, refused, message } = usePicker();
   const at: End = end ? 1 : 0;
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  // The message this field set on itself, so it clears its own and never ui-sdk's.
+  const set = useRef<string | null>(null);
+  const refusing = refused[at] ? message : null;
+
+  // What the check refused blocks the form's submit as ui-sdk's own refusals do ("Enter a
+  // valid date."): the input's validity says why, so a Field shows it too.
+  useEffect(() => {
+    const input = inputRef.current;
+
+    if (!input) {
+      return;
+    }
+
+    if (refusing) {
+      input.setCustomValidity(refusing);
+      set.current = refusing;
+    } else if (set.current !== null) {
+      if (input.validationMessage === set.current) {
+        input.setCustomValidity('');
+      }
+
+      set.current = null;
+    }
+  }, [refusing]);
 
   return (
     <Sdk.DatePickerInput
       inputMode="decimal"
       enterKeyHint="done"
       {...defined(props)}
+      ref={(element: HTMLInputElement | null) => {
+        inputRef.current = element;
+
+        return assignRef(ref, element);
+      }}
       end={end}
       placeholder={placeholder ?? format.placeholder}
       // ui-sdk marks what it refuses itself; this is what the check refused before it.
@@ -573,6 +610,19 @@ export function PickerInput({
       className={mergeClass(styles.input(), className)}
     />
   );
+}
+
+/* Hands an element to the caller's ref as well: a function, or an object. */
+function assignRef<T>(ref: Ref<T> | undefined, element: T | null) {
+  if (typeof ref === 'function') {
+    return ref(element);
+  }
+
+  if (ref) {
+    ref.current = element;
+  }
+
+  return undefined;
 }
 
 /** The dash between a range's two fields. */
