@@ -21,6 +21,7 @@ import type {
   PickerContentProps,
   PickerGroupProps,
   PickerInputProps,
+  PickerLayoutProps,
   PickerOptions,
   PickerTriggerProps,
   PickerValueDetails,
@@ -33,7 +34,8 @@ export type { DatePickerController } from '@ui-sdk/react/date-picker';
 /** Why the value changed (`item-press`, `input-commit`, `clear-press`, `reset`…), and the event. */
 export type DatePickerValueDetails = PickerValueDetails;
 
-export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endName'> {
+export interface DatePickerProps
+  extends Omit<PickerOptions, 'startName' | 'endName'>, PickerLayoutProps {
   /** The chosen day, `'2026-11-01'`; `null` for none. Leave unset for an uncontrolled picker. */
   value?: string | null;
   defaultValue?: string | null;
@@ -51,7 +53,18 @@ export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endN
 /**
  * A day, typed or chosen in a calendar, on ui-sdk's DatePicker (its text field, popup, keys
  * and focus). The field takes the date in the format of the app's language, and the button
- * at its end opens the calendar on the typed month:
+ * at its end opens the calendar on the typed month. Without children it draws all of it: the
+ * box (`size`), why a typed date is refused under it, the calendar (`calendarLabels`) and, with
+ * `clearable`, a Clear under it:
+ *
+ * ```tsx
+ * <Field>
+ *   <FieldLabel>Start date</FieldLabel>
+ *   <DatePicker value={day} onValueChange={setDay} clearable />
+ * </Field>
+ * ```
+ *
+ * Children replace that layout, for one of one's own:
  *
  * ```tsx
  * <Field invalid={…}>
@@ -84,7 +97,17 @@ export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endN
  * empty submit, and a refused text holds it as well, its reason the input's validity. A
  * `controller` (`createDatePickerController`) sets the value, opens it or focuses a day.
  */
-export function DatePicker({ value, defaultValue, onValueChange, ...props }: DatePickerProps) {
+export function DatePicker({
+  value,
+  defaultValue,
+  onValueChange,
+  size,
+  calendarLabels,
+  clearable,
+  clearText,
+  children,
+  ...props
+}: DatePickerProps) {
   return (
     <PickerRoot
       mode="single"
@@ -94,7 +117,25 @@ export function DatePicker({ value, defaultValue, onValueChange, ...props }: Dat
         onValueChange?.(typeof next === 'string' ? next : null, details)
       }
       {...props}
-    />
+    >
+      {children ?? (
+        <>
+          <DatePickerGroup size={size}>
+            <DatePickerInput />
+            <DatePickerTrigger />
+          </DatePickerGroup>
+          <DatePickerError />
+          <DatePickerContent>
+            <DatePickerCalendar labels={calendarLabels} />
+            {clearable ? (
+              <DatePickerFooter>
+                <DatePickerClear>{clearText}</DatePickerClear>
+              </DatePickerFooter>
+            ) : null}
+          </DatePickerContent>
+        </>
+      )}
+    </PickerRoot>
   );
 }
 
