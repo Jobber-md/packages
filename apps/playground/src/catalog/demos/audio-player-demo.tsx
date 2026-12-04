@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { AudioPlayer, createAudioPlayerController } from '@jobber-space/components/audio-player';
-import { cn } from '@jobber-space/components/utils';
+import { Message, MessageBubble, MessageHeader } from '@jobber-space/components/message';
 
 /* An invented call's lines: who speaks, from when, and what. */
 const lines = [
@@ -71,7 +71,7 @@ function invent(): Blob {
   return new Blob([header, samples], { type: 'audio/wav' });
 }
 
-/** A call's recording beside its transcript: a line plays from its time, the one said shows. */
+/** A call's recording beside its transcript: a line plays from its time, the one said is ringed. */
 export function AudioPlayerDemo({
   waveform,
   skipSeconds,
@@ -92,22 +92,30 @@ export function AudioPlayerDemo({
         waveform={waveform}
         skipSeconds={skipSeconds}
       />
-      <ol className="flex flex-col gap-1 text-sm">
-        {lines.map((line) => (
-          <li key={line.start}>
-            <button
-              type="button"
-              onClick={() => player.seekAndPlay(line.start)}
-              className={cn(
-                'w-full rounded-md px-2 py-1.5 text-start focus-ring hover:bg-neutral-subtle-hover',
-                at >= line.start && at < line.end + 1 && 'bg-primary-subtle',
+      <ol aria-label="Transcript" className="flex flex-col gap-1">
+        {lines.map((line, index) => {
+          const agent = line.who === 'Agent';
+
+          return (
+            <Message key={line.start} align={agent ? 'start' : 'end'} render={<li />}>
+              {/* As in a messenger: the speaker over the first line of a run. */}
+              {lines[index - 1]?.who === line.who ? null : (
+                <MessageHeader>{line.who}</MessageHeader>
               )}
-            >
-              <span className="me-2 font-medium">{line.who}</span>
-              {line.text}
-            </button>
-          </li>
-        ))}
+              <MessageBubble
+                tone={agent ? 'primary' : 'neutral'}
+                size="sm"
+                current={at >= line.start && at < line.end + 1}
+                // A function, so the button visibly gets the bubble's text (and the linter sees it).
+                render={(props) => (
+                  <button type="button" {...props} onClick={() => player.seekAndPlay(line.start)} />
+                )}
+              >
+                {line.text}
+              </MessageBubble>
+            </Message>
+          );
+        })}
       </ol>
     </div>
   );
