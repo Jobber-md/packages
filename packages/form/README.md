@@ -37,4 +37,9 @@ const pending = useFormStore(form, (state) => state.pending);
 Nothing is checked until the first submit, then the whole schema on every change; the first invalid field takes the
 focus. What `onSubmit` returns (`{ ok: false, text, fields }`) shows under the fields by dotted path. A form in a
 dialog takes `useFormDialog` (`@jobber-space/form/use-form-dialog`): closing it with changes asks first, and the next
-opening starts clean. MIT.
+opening starts clean.
+
+The fields, each its own module under `@jobber-space/form/fields/`: `text-field`, `password-field`, `number-field`,
+`otp-field`, `select-field`, `textarea-field`, `checkbox-field`, `switch-field`, `combobox-field` (one value, or several
+as chips with `multiple`), `date-field`, `date-time-field` and `phone-field`. A group of fields under one path takes that
+path's field and hands `subField(field, 'start')` to each of its own. MIT.
