@@ -70,6 +70,7 @@ export const DateField = memo(function DateField({
       <DatePicker
         value={value}
         onValueChange={(next) => onValueChange(next)}
+        required={required}
         locale={locale}
         min={min}
         max={max}
@@ -78,7 +79,7 @@ export const DateField = memo(function DateField({
         onErrorChange={(message) => refuse(message === null ? undefined : { message })}
       >
         <DatePickerGroup>
-          <DatePickerInput required={required} />
+          <DatePickerInput />
           <DatePickerTrigger />
         </DatePickerGroup>
         <DatePickerContent>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { Button } from '@jobber-space/components/button';
 import type { CalendarLabels } from '@jobber-space/components/calendar';
 import {
   DatePicker,
@@ -39,12 +40,21 @@ export function DatePickerDemo({
   clear: boolean;
 }) {
   const [day, setDay] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState<string | null>(null);
 
   return (
-    <div className="flex w-56 flex-col gap-1.5">
+    <form
+      className="flex w-56 flex-col gap-1.5"
+      // What a plain form submits: the picker's `name`, as ISO.
+      onSubmit={(event) => {
+        event.preventDefault();
+        setSubmitted(String(new FormData(event.currentTarget).get('due') ?? ''));
+      }}
+    >
       <DatePicker
         value={day}
         onValueChange={setDay}
+        name="due"
         locale={playgroundLocale}
         {...(limited && { min: '2026-01-01', max: '2026-12-31' })}
       >
@@ -63,6 +73,14 @@ export function DatePickerDemo({
         </DatePickerContent>
       </DatePicker>
       <code className="text-xs text-neutral-muted">{day ?? 'null'}</code>
-    </div>
+      <div className="flex items-center gap-2">
+        <Button type="submit" size="sm" variant="outline">
+          Submit
+        </Button>
+        <code data-submitted="" className="text-xs text-neutral-muted">
+          {submitted === null ? '' : `due=${submitted}`}
+        </code>
+      </div>
+    </form>
   );
 }

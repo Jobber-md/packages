@@ -1,6 +1,7 @@
 export {
   type DateRange,
   DateRangePicker,
+  type DateRangePickerProps,
   DateRangePickerCalendar,
   DateRangePickerClear,
   DateRangePickerContent,

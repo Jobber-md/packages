@@ -1,7 +1,9 @@
 'use client';
 
+import type { ChangeDetails } from '@ui-sdk/core';
 import * as SdkField from '@ui-sdk/react/field';
 import * as Sdk from '@ui-sdk/react/time-input';
+import type { TimeInputValueChangeReason } from '@ui-sdk/react/time-input';
 import { createContext, use, useMemo, useState } from 'react';
 import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 
@@ -27,6 +29,7 @@ import type {
   PickerInputProps,
   PickerOptions,
   PickerTriggerProps,
+  PickerValueDetails,
 } from '#/components/date-picker/picker.js';
 import { mergeClass } from '#/utils/cn.js';
 
@@ -36,7 +39,7 @@ interface DateTimePickerContextValue {
   value: string | null;
   /** The value's time, `'09:30'`, or the one typed while there is no day yet; `null` for none. */
   time: string | null;
-  setTime: (time: string) => void;
+  setTime: (time: string, details: ChangeDetails<TimeInputValueChangeReason>) => void;
   /** Whether the time has a part left empty after the focus left it. */
   setTimeIncomplete: (incomplete: boolean) => void;
   locale: string;
@@ -52,14 +55,29 @@ function useDateTimePicker() {
   return context;
 }
 
-export interface DateTimePickerProps extends PickerOptions {
+/** Why the value changed: the day (as DatePicker's) or the time typed or stepped. */
+export type DateTimePickerValueDetails =
+  | PickerValueDetails
+  | ChangeDetails<TimeInputValueChangeReason>;
+
+export interface DateTimePickerProps extends Omit<
+  PickerOptions,
+  'name' | 'form' | 'startName' | 'endName'
+> {
   /**
    * The chosen moment, wall time to the minute: `'2026-11-01T09:30'`; `null` for none.
    * Leave unset for an uncontrolled picker.
    */
   value?: string | null;
   defaultValue?: string | null;
-  onValueChange?: (value: string | null) => void;
+  onValueChange?: ((value: string | null, details: DateTimePickerValueDetails) => void) | undefined;
+  /**
+   * The name the moment submits under in a plain form, `'2026-11-01T09:30'`: give it here, not
+   * to a Field, whose name ui-sdk's day would submit under too.
+   */
+  name?: string | undefined;
+  /** The id of the form it belongs to, when it isn't inside it. */
+  form?: string | undefined;
   /** The time a newly chosen day gets while none is set, `'09:00'`; midnight by default. */
   defaultTime?: string;
   /** The first month shown on opening; else the chosen day's, else today's. */
@@ -105,6 +123,8 @@ export function DateTimePicker({
   onValueChange,
   defaultTime = '00:00',
   locale,
+  name,
+  form,
   children,
   ...props
 }: DateTimePickerProps) {
@@ -117,11 +137,11 @@ export function DateTimePicker({
     () => ({
       value,
       time,
-      setTime: (next: string) => {
+      setTime: (next: string, details: ChangeDetails<TimeInputValueChangeReason>) => {
         setTypedTime(next);
 
         if (value) {
-          setValue(`${dayOf(value)}T${next}`);
+          setValue(`${dayOf(value)}T${next}`, details);
         }
       },
       setTimeIncomplete,
@@ -137,13 +157,15 @@ export function DateTimePicker({
         value={value ? dayOf(value) : null}
         defaultValue={undefined}
         // A day keeps the time already set; the clear button empties both.
-        onValueChange={(day) =>
-          setValue(typeof day === 'string' ? `${day}T${time ?? defaultTime}` : null)
+        onValueChange={(day, details) =>
+          setValue(typeof day === 'string' ? `${day}T${time ?? defaultTime}` : null, details)
         }
         locale={locale}
         error={timeIncomplete ? 'time-incomplete' : null}
         {...props}
       >
+        {/* The moment, day and time, as the form gets it; ui-sdk's own would hold the day alone. */}
+        {name ? <input type="hidden" name={name} form={form} value={value ?? ''} /> : null}
         {children}
       </PickerRoot>
     </DateTimePickerContext>
@@ -231,10 +253,10 @@ export function DateTimePickerTime({ className, onBlur, ...props }: DateTimePick
         locale={calendarLocale(locale)}
         hourCycle={24}
         value={time}
-        onValueChange={(next) => {
+        onValueChange={(next, details) => {
           // `null` while a segment is emptied: the time stays until it is whole again.
           if (next) {
-            setTime(next);
+            setTime(next, details);
             setTimeIncomplete(false);
           }
         }}

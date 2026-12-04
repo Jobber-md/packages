@@ -1,5 +1,7 @@
 export {
   DateTimePicker,
+  type DateTimePickerProps,
+  type DateTimePickerValueDetails,
   DateTimePickerCalendar,
   DateTimePickerClear,
   DateTimePickerContent,
