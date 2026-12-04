@@ -1,0 +1,74 @@
+{
+  "name": "@jobber-space/config",
+  "version": "0.0.0",
+  "description": "Shared TypeScript, oxfmt and oxlint settings for projects built with web-kit: a strict tsconfig base, one formatting, and the lint rules with the kit's plugin.",
+  "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/config#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/config"
+  },
+  "files": [
+    "dist",
+    "src",
+    "tsconfig.base.json"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./tsconfig.json": "./tsconfig.base.json",
+    "./oxfmt": {
+      "types": "./dist/oxfmt.d.ts",
+      "default": "./dist/oxfmt.js"
+    },
+    "./oxlint": {
+      "types": "./dist/oxlint.d.ts",
+      "default": "./dist/oxlint.js"
+    },
+    "./oxlint-base": {
+      "types": "./dist/oxlint-base.d.ts",
+      "default": "./dist/oxlint-base.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@jobber-space/oxlint-plugin": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "oxfmt": ">=0.81.0",
+    "oxlint": ">=1.95.0",
+    "typescript": ">=5.9"
+  },
+  "peerDependenciesMeta": {
+    "oxfmt": {
+      "optional": true
+    },
+    "oxlint": {
+      "optional": true
+    },
+    "typescript": {
+      "optional": true
+    }
+  }
+}

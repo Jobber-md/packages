@@ -11,6 +11,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/form`](packages/form)                           | `useForm` on Standard Schema, and fields built from the components                                     |
 | [`@jobber-space/editor`](packages/editor)                       | A rich text editor on Tiptap, its reader for the server and its schema                                 |
 | [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                                |
+| [`@jobber-space/config`](packages/config)                       | Shared settings: a strict tsconfig base, oxfmt formatting, oxlint rules with the kit's plugin          |
 | [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                         |
 | [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                             |
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                               |

@@ -25,6 +25,7 @@ lockfile:
 saveExact: true
 catalogPrune: true
 catalog:
+  '@types/node': 26.6.11
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
   lucide-react: 1.87.0
