@@ -35,6 +35,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@jobber-space/components/sidebar';
+import { cn } from '@jobber-space/components/utils';
 
 const library = [
   { value: 'library-categories', label: 'Categories', icon: FolderIcon },
@@ -103,14 +104,20 @@ function PageState({ current }: { current: string }) {
 /**
  * The sidebar in a page-sized frame of its own, beside a stand-in page with the trigger. The
  * trigger and Cmd/Ctrl+B fold it to its icon strip (kept, as in the apps); on a phone it is
- * a drawer from the left.
+ * a drawer from its side.
  */
 export function SidebarDemo({
+  variant,
+  side,
+  collapsible,
   subItems,
   badge,
   team,
   footer,
 }: {
+  variant: 'floating' | 'flush';
+  side: 'start' | 'end';
+  collapsible: 'icon' | 'none';
   subItems: boolean;
   badge: boolean;
   team: boolean;
@@ -122,9 +129,16 @@ export function SidebarDemo({
   const inLibrary = library.some((item) => item.value === current);
 
   return (
-    <SidebarProvider>
-      <div className="flex h-112 w-full max-w-3xl gap-2 overflow-hidden rounded-lg border border-neutral bg-surface-page">
-        <Sidebar aria-label="Main" drawerLabel="Main">
+    // The provider's side and folding are read once: a new one mounts afresh.
+    <SidebarProvider key={`${side}-${collapsible}`} side={side} collapsible={collapsible}>
+      <div
+        className={cn(
+          'flex h-112 w-full max-w-3xl overflow-hidden rounded-lg border border-neutral bg-surface-page',
+          variant === 'floating' && 'gap-2',
+          side === 'end' && 'flex-row-reverse',
+        )}
+      >
+        <Sidebar aria-label="Main" drawerLabel="Main" variant={variant}>
           <SidebarHeader>
             <SidebarBrand
               mark={
@@ -219,7 +233,13 @@ export function SidebarDemo({
           </SidebarNav>
         </Sidebar>
 
-        <div className="my-2 me-2 flex min-w-0 flex-1 flex-col gap-4 rounded-md bg-surface p-4 max-md:ms-2">
+        <div
+          className={cn(
+            'my-2 flex min-w-0 flex-1 flex-col gap-4 rounded-md bg-surface p-4',
+            side === 'end' ? 'ms-2 max-md:me-2' : 'me-2 max-md:ms-2',
+            variant === 'flush' && (side === 'end' ? 'me-2' : 'ms-2'),
+          )}
+        >
           <div className="flex items-center gap-3">
             <SidebarTrigger label="Toggle the menu" />
             <span className="text-md font-medium">{labels[current] ?? current}</span>

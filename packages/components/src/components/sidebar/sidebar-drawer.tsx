@@ -8,13 +8,15 @@ import { Drawer, DrawerBackdrop, DrawerPopup } from '#/components/drawer/drawer.
 export interface SidebarDrawerProps extends ComponentProps<typeof DrawerPopup> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The edge it comes from: the sidebar's side, `start` or `end` of the writing. */
+  side: 'start' | 'end';
 }
 
 /**
- * The sidebar on a phone: a drawer from the left around the same menu. A chunk of its own,
+ * The sidebar on a phone: a drawer from its side around the same menu. A chunk of its own,
  * which Sidebar loads on a phone only (sidebar.tsx says why).
  */
-export function SidebarDrawer({ open, onOpenChange, ...props }: SidebarDrawerProps) {
+export function SidebarDrawer({ open, onOpenChange, side, ...props }: SidebarDrawerProps) {
   /*
    * In the page from its first opening on, hidden while closed: otherwise every opening
    * mounts the whole menu again, about 175 components in the sheet's first frame, and
@@ -28,7 +30,7 @@ export function SidebarDrawer({ open, onOpenChange, ...props }: SidebarDrawerPro
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} side="left">
+    <Drawer open={open} onOpenChange={onOpenChange} side={side}>
       <DrawerBackdrop />
       <DrawerPopup {...props} keepMounted={kept} />
     </Drawer>

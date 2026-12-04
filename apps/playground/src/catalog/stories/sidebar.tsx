@@ -1,8 +1,11 @@
-import { boolean } from '../controls';
+import { sidebarStyles } from '@jobber-space/components/sidebar/styles';
+
+import { attributes, boolean, variantsOf } from '../controls';
 import { SidebarDemo } from '../demos/sidebar-demo';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(sidebarStyles, ['variant', 'side', 'collapsible']),
   subItems: boolean(true),
   badge: boolean(true),
   team: boolean(true),
@@ -19,8 +22,16 @@ export const sidebarStory = defineStory({
   imports:
     'Sidebar, SidebarBrand, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarMenuSubPanel, SidebarNav, SidebarProvider, SidebarTrigger',
   controls,
-  render: ({ subItems, badge, team, footer }) => (
-    <SidebarDemo subItems={subItems} badge={badge} team={team} footer={footer} />
+  render: ({ variant, side, collapsible, subItems, badge, team, footer }) => (
+    <SidebarDemo
+      variant={variant}
+      side={side}
+      collapsible={collapsible}
+      subItems={subItems}
+      badge={badge}
+      team={team}
+      footer={footer}
+    />
   ),
   code: (values) => {
     const library = values.subItems
@@ -35,6 +46,6 @@ export const sidebarStory = defineStory({
       ? `\n      <SidebarFooter>\n        <SidebarMenu>…Settings</SidebarMenu>\n      </SidebarFooter>`
       : '';
 
-    return `<SidebarProvider>\n  <Sidebar aria-label="Main" drawerLabel="Main">\n    <SidebarHeader>\n      <SidebarBrand mark={<Logo />}>Training centre</SidebarBrand>\n    </SidebarHeader>\n    <SidebarNav current={current} expanded={expanded} onExpandedChange={setExpanded} aria-label="Main">\n      <SidebarContent>\n        <SidebarGroup>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton value="tests" tooltip="Tests" render={<Link href="/tests" />}>\n                <ClipboardCheckIcon aria-hidden />\n                <SidebarMenuLabel>Tests</SidebarMenuLabel>${values.badge ? '\n                <SidebarMenuBadge>4</SidebarMenuBadge>' : ''}\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n${library}\n          </SidebarMenu>\n        </SidebarGroup>${team}\n      </SidebarContent>${footer}\n    </SidebarNav>\n  </Sidebar>\n  <main>\n    <SidebarTrigger label="Toggle the menu" />\n    …\n  </main>\n</SidebarProvider>`;
+    return `<SidebarProvider${attributes(controls, values, ['side', 'collapsible'])}>\n  <Sidebar aria-label="Main" drawerLabel="Main"${attributes(controls, values, ['variant'])}>\n    <SidebarHeader>\n      <SidebarBrand mark={<Logo />}>Training centre</SidebarBrand>\n    </SidebarHeader>\n    <SidebarNav current={current} expanded={expanded} onExpandedChange={setExpanded} aria-label="Main">\n      <SidebarContent>\n        <SidebarGroup>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton value="tests" tooltip="Tests" render={<Link href="/tests" />}>\n                <ClipboardCheckIcon aria-hidden />\n                <SidebarMenuLabel>Tests</SidebarMenuLabel>${values.badge ? '\n                <SidebarMenuBadge>4</SidebarMenuBadge>' : ''}\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n${library}\n          </SidebarMenu>\n        </SidebarGroup>${team}\n      </SidebarContent>${footer}\n    </SidebarNav>\n  </Sidebar>\n  <main>\n    <SidebarTrigger label="Toggle the menu" />\n    …\n  </main>\n</SidebarProvider>`;
   },
 });
