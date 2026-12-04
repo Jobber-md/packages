@@ -2,7 +2,7 @@
 
 React components (`packages/components`, `@jobber-space/components`), forms (`packages/form`, `@jobber-space/form`), a
 rich text editor on Tiptap (`packages/editor`, `@jobber-space/editor`), lint rules for the apps that use them (`packages/oxlint-plugin`, `@jobber-space/oxlint-plugin`, which the kit lints itself
-with, from source), texts in several languages (`packages/i18n`, `@jobber-space/i18n`, apart from the rest), the parts of a letter (`packages/email-components`,
+with, from source), the shared TypeScript, oxfmt and oxlint settings (`packages/config`, `@jobber-space/config`, the kit's own too, from source), texts in several languages (`packages/i18n`, `@jobber-space/i18n`, apart from the rest), the parts of a letter (`packages/email-components`,
 `@jobber-space/email-components`, apart from the rest too), how hard a password is to guess (`packages/password-strength`,
 `@jobber-space/password-strength`, apart too) and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
