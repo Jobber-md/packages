@@ -198,17 +198,30 @@ export interface AudioPlayerOptions {
     | undefined;
   /** How far the skips and the arrow keys jump. */
   skipSeconds?: number | undefined;
-  /** Reads the waveform off the file; `false` for a plain bar. */
-  waveform?: boolean | undefined;
+  /**
+   * The waveform: read off the file (`true`, the default), given (its bars' heights from 0 to
+   * 1, as a server computed them once), or none (`false`, a plain bar). Given, the file is
+   * not downloaded a second time to read it, which a CDN without CORS refuses anyway.
+   */
+  waveform?: boolean | readonly number[] | undefined;
   /** Where the playhead is, in seconds, as it moves. */
   onTimeChange?: ((seconds: number) => void) | undefined;
   controller?: AudioPlayerController | undefined;
 }
 
+/** Whether the file is decoded for its waveform: when it's asked for and not given. */
+const decodes = (waveform: AudioPlayerOptions['waveform']) =>
+  waveform === undefined || waveform === true;
+
+/** The waveform the caller gave, or none. */
+const givenPeaks = (waveform: AudioPlayerOptions['waveform']) =>
+  Array.isArray(waveform) ? (waveform as readonly number[]) : null;
+
 function initialState(options: AudioPlayerOptions) {
   return {
     source: options.src,
-    waveform: options.waveform ?? true,
+    waveform: decodes(options.waveform),
+    given: givenPeaks(options.waveform),
     autoPlay: options.autoPlay ?? false,
     playing: false,
     current: 0,
@@ -365,7 +378,7 @@ export const audioPlayer = definePrimitive({
     defaultSpeed: 'number',
     onSpeedChange: 'callback',
     skipSeconds: 'number',
-    waveform: 'boolean',
+    waveform: 'value',
     onTimeChange: 'callback',
     controller: 'value',
   },
@@ -373,7 +386,8 @@ export const audioPlayer = definePrimitive({
   state: initialState,
   sync: (options: AudioPlayerOptions) => ({
     source: options.src,
-    waveform: options.waveform ?? true,
+    waveform: decodes(options.waveform),
+    given: givenPeaks(options.waveform),
     ...(options.speed === undefined ? {} : { speed: options.speed }),
   }),
   api: createApi,
@@ -420,7 +434,7 @@ export interface AudioPlayerView {
   playing: boolean;
   current: number;
   duration: number;
-  peaks: number[] | null;
+  peaks: readonly number[] | null;
   speed: number;
   volume: number;
   muted: boolean;
@@ -431,7 +445,7 @@ function viewOf(state: AudioPlayerState): AudioPlayerView {
     playing: state.playing,
     current: state.current,
     duration: durationOf(state),
-    peaks: state.peaks,
+    peaks: state.given ?? state.peaks,
     speed: state.speed,
     volume: state.volume,
     muted: state.muted,

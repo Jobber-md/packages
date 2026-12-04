@@ -17,6 +17,7 @@ import { memo, useState } from 'react';
 import { Button } from '#/components/button/button.js';
 import { IconButton } from '#/components/icon-button/icon-button.js';
 import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
+import { useLocale } from '#/components/locale/locale.js';
 import {
   Menu,
   MenuContent,
@@ -35,6 +36,7 @@ import {
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { cn } from '#/utils/cn.js';
+import type { VariantProps } from '#/utils/tv.js';
 
 import { audioPlayer, formatTime } from './audio-player.core.js';
 import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.core.js';
@@ -74,11 +76,20 @@ export interface AudioPlayerTexts {
   unmuteLabel?: string | undefined;
 }
 
-export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts {
+export interface AudioPlayerProps
+  extends
+    Omit<AudioPlayerOptions, 'src'>,
+    AudioPlayerTexts,
+    VariantProps<typeof audioPlayerStyles> {
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
   /** The speeds offered, `1` among them: 0.5× to 2× by default. */
   speeds?: readonly number[] | undefined;
+  /**
+   * The language its numbers are written in (the speed, `1,5×`, the volume, `80 %`): the
+   * LocaleProvider's by default, else the page's.
+   */
+  locale?: string | undefined;
   className?: string | undefined;
 }
 
@@ -153,8 +164,11 @@ const skip = (label: string, by: number, Icon: typeof RotateCcwIcon, disabled: b
 
 /**
  * A recording's player (a call, a voice message) on the browser's own `<audio>`: a waveform
- * read off the file to seek over, play and pause, skips back and forward, the time, the
- * speed and the volume. One recording plays at a time on a page: another starting pauses it.
+ * to seek over, play and pause, skips back and forward, the time, the speed and the volume.
+ * One recording plays at a time on a page: another starting pauses it. The waveform is read
+ * off the file, or given (`waveform={peaks}`, bars from 0 to 1) so the file isn't fetched
+ * twice. `size="compact"` is play, the waveform and the time in a row, for a voice message;
+ * `appearance="bare"` drops the card, inside a bubble of its own.
  *
  * ```tsx
  * const [player] = useState(() => createAudioPlayerController());
@@ -179,6 +193,9 @@ export function AudioPlayer({
   onSpeedChange,
   skipSeconds = 10,
   waveform,
+  size = 'full',
+  appearance,
+  locale: given,
   onTimeChange,
   controller,
   speeds = defaultSpeeds,
@@ -190,7 +207,7 @@ export function AudioPlayer({
   forwardLabel = (seconds) => `Forward ${String(seconds)} seconds`,
   positionLabel = 'Position',
   positionText = (current, total) => `${current} of ${total}`,
-  speedLabel = (rate) => `Speed ${String(rate)}×`,
+  speedLabel: speedLabelGiven,
   volumeLabel = 'Volume',
   muteLabel = 'Mute',
   unmuteLabel = 'Unmute',
@@ -208,6 +225,11 @@ export function AudioPlayer({
   });
   const { api } = handle;
   const [volumeOpen, setVolumeOpen] = useState(false);
+  const locale = useLocale(given);
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
+  const rateText = (rate: number) => `${number.format(rate)}×`;
+  const speedLabel = speedLabelGiven ?? ((rate: number) => `Speed ${rateText(rate)}`);
 
   const body = (view: AudioPlayerView) => {
     const progress = view.duration ? Math.min(1, view.current / view.duration) : 0;
@@ -218,6 +240,9 @@ export function AudioPlayer({
       <>
         {/* A recording has no captions here: its transcript, where there is one, sits beside it. */}
         <AudioPlayerAudio />
+        {size === 'compact' ? (
+          <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
+        ) : null}
         <SdkSlider.Slider
           data-audio-seek=""
           min={0}
@@ -227,7 +252,7 @@ export function AudioPlayer({
           disabled={!view.duration}
           format={() => positionText(formatTime(view.current), formatTime(view.duration))}
           onValueChange={(next) => api.seek(Array.isArray(next) ? (next[0] ?? 0) : next)}
-          className={styles.seek()}
+          className={styles.seek({ size })}
         >
           <div aria-hidden className={styles.wave()}>
             <Bars peaks={view.peaks} />
@@ -239,98 +264,108 @@ export function AudioPlayer({
           >
             <Bars peaks={view.peaks} />
           </div>
-          <SdkSlider.SliderControl className={styles.seekControl()}>
+          <SdkSlider.SliderControl className={styles.seekControl({ appearance })}>
             <SdkSlider.SliderTrack className={styles.seekTrack()}>
               <SdkSlider.SliderThumb aria-label={positionLabel} className={styles.seekThumb()} />
             </SdkSlider.SliderTrack>
           </SdkSlider.SliderControl>
         </SdkSlider.Slider>
-        <div className={styles.controls()}>
-          <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
-          {skip(backLabel(skipSeconds), -skipSeconds, RotateCcwIcon, !view.duration)}
-          {skip(forwardLabel(skipSeconds), skipSeconds, RotateCwIcon, !view.duration)}
-          <span className={styles.time()}>
+        {size === 'compact' ? (
+          <span className={styles.time({ size })}>
             {formatTime(view.current)} / {formatTime(view.duration)}
           </span>
-          <span className={styles.spacer()} />
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button variant="ghost" tone="neutral" size="sm" className={styles.speed()} />
-              }
-              aria-label={speedLabel(view.speed)}
+        ) : null}
+        {size === 'compact' ? null : (
+          <div className={styles.controls()}>
+            <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
+            {skip(backLabel(skipSeconds), -skipSeconds, RotateCcwIcon, !view.duration)}
+            {skip(forwardLabel(skipSeconds), skipSeconds, RotateCwIcon, !view.duration)}
+            <span className={styles.time({ size })}>
+              {formatTime(view.current)} / {formatTime(view.duration)}
+            </span>
+            <span className={styles.spacer()} />
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button variant="ghost" tone="neutral" size="sm" className={styles.speed()} />
+                }
+                aria-label={speedLabel(view.speed)}
+              >
+                {rateText(view.speed)}
+              </MenuTrigger>
+              <MenuContent side="top" align="end">
+                <MenuRadioGroup
+                  value={String(view.speed)}
+                  onValueChange={(next: string) =>
+                    api.setSpeed(Number(next), { reason: 'item-press' })
+                  }
+                >
+                  {speeds.map((option) => (
+                    <MenuRadioItem
+                      key={option}
+                      value={String(option)}
+                      // One speed is chosen at a time: the menu closes on it.
+                      closeOnSelect
+                    >
+                      <MenuRadioItemIndicator />
+                      {rateText(option)}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
+              </MenuContent>
+            </Menu>
+            <Popover
+              openOnHover
+              open={volumeOpen}
+              onOpenChange={(next, details) => {
+                // A press on the button mutes; hover and focus open the slider.
+                if (details.reason === 'trigger-press') {
+                  details.cancel();
+
+                  return;
+                }
+
+                setVolumeOpen(next);
+              }}
             >
-              {`${String(view.speed)}×`}
-            </MenuTrigger>
-            <MenuContent side="top" align="end">
-              <MenuRadioGroup
-                value={String(view.speed)}
-                onValueChange={(next: string) =>
-                  api.setSpeed(Number(next), { reason: 'item-press' })
+              <PopoverTrigger
+                render={
+                  <IconButton
+                    aria-label={view.muted ? unmuteLabel : muteLabel}
+                    onClick={() => api.toggleMute()}
+                  />
                 }
               >
-                {speeds.map((option) => (
-                  <MenuRadioItem
-                    key={option}
-                    value={String(option)}
-                    // One speed is chosen at a time: the menu closes on it.
-                    closeOnSelect
-                  >
-                    <MenuRadioItemIndicator />
-                    {`${String(option)}×`}
-                  </MenuRadioItem>
-                ))}
-              </MenuRadioGroup>
-            </MenuContent>
-          </Menu>
-          <Popover
-            openOnHover
-            open={volumeOpen}
-            onOpenChange={(next, details) => {
-              // A press on the button mutes; hover and focus open the slider.
-              if (details.reason === 'trigger-press') {
-                details.cancel();
-
-                return;
-              }
-
-              setVolumeOpen(next);
-            }}
-          >
-            <PopoverTrigger
-              render={
-                <IconButton
-                  aria-label={view.muted ? unmuteLabel : muteLabel}
-                  onClick={() => api.toggleMute()}
-                />
-              }
-            >
-              <VolumeIcon aria-hidden />
-            </PopoverTrigger>
-            <PopoverContent side="top" className={styles.volume()}>
-              <Slider
-                orientation="vertical"
-                min={0}
-                max={1}
-                step={0.05}
-                value={view.muted ? 0 : view.volume}
-                format={{ style: 'percent' }}
-                onValueChange={(next) => api.setVolume(Array.isArray(next) ? (next[0] ?? 0) : next)}
-                className={styles.volumeSlider()}
-              >
-                <SliderControl>
-                  <SliderTrack>
-                    <SliderIndicator />
-                    <SliderThumb aria-label={volumeLabel} />
-                  </SliderTrack>
-                </SliderControl>
-              </Slider>
-              <span className={styles.volumeValue()}>
-                {`${String(Math.round((view.muted ? 0 : view.volume) * 100))}%`}
-              </span>
-            </PopoverContent>
-          </Popover>
-        </div>
+                <VolumeIcon aria-hidden />
+              </PopoverTrigger>
+              <PopoverContent side="top" className={styles.volume()}>
+                <Slider
+                  orientation="vertical"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={view.muted ? 0 : view.volume}
+                  format={{ style: 'percent' }}
+                  locale={locale}
+                  onValueChange={(next) =>
+                    api.setVolume(Array.isArray(next) ? (next[0] ?? 0) : next)
+                  }
+                  className={styles.volumeSlider()}
+                >
+                  <SliderControl>
+                    <SliderTrack>
+                      <SliderIndicator />
+                      <SliderThumb aria-label={volumeLabel} />
+                    </SliderTrack>
+                  </SliderControl>
+                </Slider>
+                <span className={styles.volumeValue()}>
+                  {percent.format(view.muted ? 0 : view.volume)}
+                </span>
+              </PopoverContent>
+            </Popover>
+          </div>
+        )}
       </>
     );
   };
@@ -341,7 +376,7 @@ export function AudioPlayer({
     {},
     {
       'aria-label': label,
-      className: cn(styles.root(), className),
+      className: cn(styles.root({ size, appearance }), className),
       children: (view: AudioPlayerView) => body(view),
     },
     'div',
