@@ -2,7 +2,14 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '#/utils/cn.js';
 
-import { categoryLabelClasses, categoryPosition, valuePosition } from './chart.core.js';
+import {
+  CATEGORY_MIDDLE,
+  categoryLabelClasses,
+  categoryVars,
+  plotVars,
+  VALUE_BOTTOM,
+  valueVars,
+} from './chart.core.js';
 import { chartStyles } from './chart.styles.js';
 
 const styles = chartStyles();
@@ -16,16 +23,21 @@ const styles = chartStyles();
  * hover, focus and read are ChartPoints (chart-points.tsx); the marks, @jobber-space/components/chart-line.
  *
  * ```tsx
- * <ChartPlot className="h-70">
+ * const { max, ticks } = valueTicks(highest);
+ *
+ * <ChartPlot max={max} count={days.length} className="h-70">
  *   <ChartAxisY>{ticks → <ChartAxisYTick value={tick}>{label}</ChartAxisYTick>}</ChartAxisY>
  *   <ChartPlotArea>
  *     <ChartGrid>{ticks → <ChartGridLine value={tick} />}</ChartGrid>
- *     <ChartLine values={…} color={…} />, its ChartDots
+ *     <ChartLine values={…} color={…} dots />
  *     <ChartPoints aria-label={…}>{categories → <ChartPoint>…</ChartPoint>}</ChartPoints>
  *   </ChartPlotArea>
  *   <ChartAxisX>{categories → <ChartAxisXTick index={i} count={n}>{label}</ChartAxisXTick>}</ChartAxisX>
  * </ChartPlot>
  * ```
+ *
+ * The range (`max`, `min`) and the number of categories (`count`) are the plot's, given once:
+ * every mark inside takes them, and sets only its value or its category's index.
  */
 export function Chart({ className, ...props }: ComponentProps<'figure'>) {
   return <figure {...props} data-slot="chart-root" className={cn(styles.root(), className)} />;
@@ -79,12 +91,30 @@ export function ChartLegendSwatch({
   );
 }
 
+export interface ChartPlotProps extends ComponentProps<'div'> {
+  /** The y axis's range, for every mark inside: 0–100 by default; `valueTicks(highest).max` for counts. */
+  max?: number | undefined;
+  min?: number | undefined;
+  /** How many categories along x, for every mark inside: the days, the attempts. */
+  count?: number | undefined;
+}
+
 /**
  * The plot and its axes, as tall as its `className` says (`h-70`). Its width decides how
- * many x labels show: a container query, so the server's HTML is already right.
+ * many x labels show: a container query, so the server's HTML is already right. Its range
+ * and its number of categories go to the marks inside as CSS variables (`--chart-max`,
+ * `--chart-min`, `--chart-count`); the y axis's labels are as wide as a project sets
+ * (`--chart-axis-y-width`, 36px otherwise).
  */
-export function ChartPlot({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="chart-plot" className={cn(styles.plot(), className)} {...props} />;
+export function ChartPlot({ max, min, count, className, style, ...props }: ChartPlotProps) {
+  return (
+    <div
+      data-slot="chart-plot"
+      className={cn(styles.plot(), className)}
+      style={{ ...plotVars(max, min, count), ...style }}
+      {...props}
+    />
+  );
 }
 
 /** Where the marks are drawn: their positions are percent of this box. */
@@ -94,11 +124,11 @@ export function ChartPlotArea({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-/** A value's place on the y axis: `value` between `min` (0) and `max` (100). */
+/** A value's place on the y axis: `value` between the plot's `min` and `max`, or the mark's own. */
 interface ValueProps {
   value: number;
-  max?: number;
-  min?: number;
+  max?: number | undefined;
+  min?: number | undefined;
 }
 
 /** The y axis's labels, beside the plot. Visual only: the points say the values. */
@@ -126,7 +156,7 @@ export function ChartAxisYTick({
     <span
       data-slot="chart-axis-y-tick"
       className={cn(styles.axisYTick(), className)}
-      style={{ bottom: `${valuePosition(value, max, min)}%`, ...style }}
+      style={{ ...valueVars(value, max, min), bottom: VALUE_BOTTOM, ...style }}
       {...props}
     />
   );
@@ -144,19 +174,26 @@ export function ChartAxisX({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-/** A category's label, under its point. Where they don't all fit, every second, third… shows. */
+/**
+ * A category's label, under its point. With `count`, where they don't all fit, every second,
+ * third… shows (worked out here, so it takes the number itself); its place is the plot's.
+ */
 export function ChartAxisXTick({
   index,
   count,
   className,
   style,
   ...props
-}: ComponentProps<'span'> & { index: number; count: number }) {
+}: ComponentProps<'span'> & { index: number; count?: number | undefined }) {
   return (
     <span
       data-slot="chart-axis-x-tick"
-      className={cn(styles.axisXTick(), ...categoryLabelClasses(index, count), className)}
-      style={{ left: `${categoryPosition(index, count)}%`, ...style }}
+      className={cn(
+        styles.axisXTick(),
+        ...(count === undefined ? [] : categoryLabelClasses(index, count)),
+        className,
+      )}
+      style={{ ...categoryVars(index, count), insetInlineStart: CATEGORY_MIDDLE, ...style }}
       {...props}
     />
   );
@@ -181,7 +218,7 @@ export function ChartGridLine({
     <div
       data-slot="chart-grid-line"
       className={cn(styles.gridLine(), className)}
-      style={{ bottom: `${valuePosition(value, max, min)}%`, ...style }}
+      style={{ ...valueVars(value, max, min), bottom: VALUE_BOTTOM, ...style }}
       {...props}
     />
   );

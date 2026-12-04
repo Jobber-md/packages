@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { lineDataPath, plotVars, valueVars } from '../dist/components/chart/chart.core.js';
 import { valueTicks } from '../dist/components/chart/index.js';
 
 test('an axis for counts steps by 1, 2 or 5 times a power of ten', () => {
@@ -28,4 +29,19 @@ test('fractions keep their decimals exact', () => {
 test('nothing to show still gets an axis, 0 to 1', () => {
   assert.deepEqual(valueTicks(0, { integer: true }), { max: 1, ticks: [0, 1] });
   assert.deepEqual(valueTicks(Number.NaN), valueTicks(1));
+});
+
+test("a line's path: each category's middle across 100, the value itself, broken at a gap", () => {
+  assert.equal(lineDataPath([57, 62, null, 48]), 'M12.50 57 L37.50 62 M87.50 48');
+  assert.equal(lineDataPath([]), '');
+});
+
+test("the plot's range and a mark's own go to CSS only when given", () => {
+  assert.deepEqual(plotVars(40, undefined, 14), { '--chart-max': 40, '--chart-count': 14 });
+  assert.deepEqual(valueVars(12), { '--ui-chart-v': 12 });
+  assert.deepEqual(valueVars(12, 40, 10), {
+    '--ui-chart-v': 12,
+    '--chart-max': 40,
+    '--chart-min': 10,
+  });
 });

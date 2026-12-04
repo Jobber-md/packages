@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 /*
  * Where a chart's marks sit, without React: in percent of the plot's box. A chart drawn
  * this way renders on the server at its final shape whatever the width, and nothing is
@@ -104,3 +106,79 @@ export function categoryLabelClasses(index: number, count: number) {
     return index % step === 0 ? show : hide;
   });
 }
+
+/*
+ * The scale in CSS. ChartPlot puts its range and its number of categories on the plot as
+ * variables (`--chart-max`, `--chart-min`, `--chart-count`), and a mark sets only its own
+ * value (`--ui-chart-v`) or category (`--ui-chart-i`): its place is computed by the browser,
+ * on the server's markup as it is. A mark given its own `max`, `min` or `count` sets that
+ * variable on itself, which wins for it. Without either, 0–100 and one category.
+ */
+
+/** Where `value` is between the range's ends, 0 to 1, in CSS. */
+const VALUE_SHARE =
+  'clamp(0, (var(--ui-chart-v) - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
+
+/** A value's height from the plot's bottom, and its distance from the top. */
+export const VALUE_BOTTOM = `calc(${VALUE_SHARE} * 100%)`;
+export const VALUE_TOP = `calc(100% - ${VALUE_SHARE} * 100%)`;
+
+/** The middle of a category's band, its start, and the band's width, from the inline start. */
+export const CATEGORY_MIDDLE = 'calc((var(--ui-chart-i) + 0.5) / var(--chart-count, 1) * 100%)';
+export const BAND_START = 'calc(var(--ui-chart-i) / var(--chart-count, 1) * 100%)';
+export const BAND_WIDTH = 'calc(100% / var(--chart-count, 1))';
+
+/** A mark's value, and its own range when it has one. */
+export function valueVars(value: number, max?: number, min?: number): CSSProperties {
+  return {
+    '--ui-chart-v': value,
+    ...(max === undefined ? {} : { '--chart-max': max }),
+    ...(min === undefined ? {} : { '--chart-min': min }),
+  } as CSSProperties;
+}
+
+/** A mark's category, and its own number of them when it has one. */
+export function categoryVars(index: number, count?: number): CSSProperties {
+  return {
+    '--ui-chart-i': index,
+    ...(count === undefined ? {} : { '--chart-count': count }),
+  } as CSSProperties;
+}
+
+/** The plot's range and number of categories, for the marks inside it. */
+export function plotVars(max?: number, min?: number, count?: number): CSSProperties {
+  return {
+    ...(max === undefined ? {} : { '--chart-max': max }),
+    ...(min === undefined ? {} : { '--chart-min': min }),
+    ...(count === undefined ? {} : { '--chart-count': count }),
+  } as CSSProperties;
+}
+
+/**
+ * A line through one value per category for an SVG of 100 wide: x is each category's middle,
+ * y the value itself, which LINE_TRANSFORM scales to the plot's range in CSS. Broken where a
+ * value is missing; a value alone between two gaps draws nothing here, its dot shows it.
+ */
+export function lineDataPath(values: readonly (number | null)[]) {
+  const segments: string[] = [];
+  let open = false;
+
+  values.forEach((value, index) => {
+    if (value === null) {
+      open = false;
+
+      return;
+    }
+
+    const x = categoryPosition(index, values.length).toFixed(2);
+
+    segments.push(`${open ? 'L' : 'M'}${x} ${String(value)}`);
+    open = true;
+  });
+
+  return segments.join(' ');
+}
+
+/** From the values to the 100-tall box, y down: the bottom is `min`, the top `max`. */
+export const LINE_TRANSFORM =
+  'translateY(100px) scaleY(calc(-100 / (var(--chart-max, 100) - var(--chart-min, 0)))) translateY(calc(var(--chart-min, 0) * -1px))';

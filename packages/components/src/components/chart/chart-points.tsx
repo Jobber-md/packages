@@ -7,7 +7,7 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
 
-import { valuePosition } from './chart.core.js';
+import { BAND_START, BAND_WIDTH, categoryVars, VALUE_TOP, valueVars } from './chart.core.js';
 import { chartStyles } from './chart.styles.js';
 
 const styles = chartStyles();
@@ -28,7 +28,7 @@ const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>
  * ```tsx
  * <ChartPoints aria-label="Pass rate by day">
  *   <ChartPoint>
- *     <ChartPointTrigger index={0} count={26} aria-label="Oct 18">
+ *     <ChartPointTrigger index={0} aria-label="Oct 18">
  *       <ChartPointDot value={57} color={chartSeriesColor(0)} />
  *     </ChartPointTrigger>
  *     <ChartPointTooltip>
@@ -75,9 +75,10 @@ export interface ChartPointTriggerProps extends Omit<
    * a line chart), or its band tinted (`band`, a column chart).
    */
   highlight?: 'line' | 'band' | undefined;
-  /** Which of `count` categories, from 0: the column's place and width. */
+  /** Which category, from 0: the column's place; its width is the plot's `count`'s share. */
   index: number;
-  count: number;
+  /** How many categories, when not the plot's (ChartPlot's `count`). */
+  count?: number | undefined;
   /** The category, as the x axis names it: the tooltip adds the values. */
   'aria-label': string;
   /** Its ChartPointDots. */
@@ -97,14 +98,12 @@ export function ChartPointTrigger({
   children,
   ...props
 }: ChartPointTriggerProps) {
-  const width = 100 / Math.max(count, 1);
-
   return (
     <SdkTooltip.TooltipTrigger
       ref={use(TriggerContext) ?? undefined}
       render={<SdkToolbar.ToolbarButton />}
       className={mergeClass(styles.point(), className)}
-      style={{ left: `${index * width}%`, width: `${width}%` }}
+      style={{ ...categoryVars(index, count), insetInlineStart: BAND_START, width: BAND_WIDTH }}
       {...props}
     >
       <span
@@ -126,13 +125,18 @@ export function ChartPointDot({
   className,
   style,
   ...props
-}: ComponentProps<'span'> & { value: number; max?: number; min?: number; color: string }) {
+}: ComponentProps<'span'> & {
+  value: number;
+  max?: number | undefined;
+  min?: number | undefined;
+  color: string;
+}) {
   return (
     <span
       data-slot="chart-point-dot"
       aria-hidden
       className={cn(styles.pointDot(), className)}
-      style={{ top: `${100 - valuePosition(value, max, min)}%`, borderColor: color, ...style }}
+      style={{ ...valueVars(value, max, min), top: VALUE_TOP, borderColor: color, ...style }}
       {...props}
     />
   );
@@ -149,13 +153,17 @@ export function ChartPointMark({
   className,
   style,
   ...props
-}: ComponentProps<'span'> & { value: number; max?: number; min?: number }) {
+}: ComponentProps<'span'> & {
+  value: number;
+  max?: number | undefined;
+  min?: number | undefined;
+}) {
   return (
     <span
       data-slot="chart-point-mark"
       aria-hidden
       className={cn(styles.pointMark(), className)}
-      style={{ top: `${100 - valuePosition(value, max, min)}%`, ...style }}
+      style={{ ...valueVars(value, max, min), top: VALUE_TOP, ...style }}
       {...props}
     />
   );
