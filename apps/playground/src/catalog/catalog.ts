@@ -2,6 +2,7 @@ import { accordionStory } from './stories/accordion';
 import { actionBarStory } from './stories/action-bar';
 import { alertStory } from './stories/alert';
 import { alertDialogStory } from './stories/alert-dialog';
+import { audioPlayerStory } from './stories/audio-player';
 import { autocompleteStory } from './stories/autocomplete';
 import { avatarStory } from './stories/avatar';
 import { badgeStory } from './stories/badge';
@@ -155,6 +156,7 @@ export const stories: readonly StoryEntry[] = [
   avatarStory,
   iconTileStory,
   codeBlockStory,
+  audioPlayerStory,
   flagStory,
   separatorStory,
   progressRingStory,
