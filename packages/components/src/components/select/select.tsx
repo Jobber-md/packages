@@ -83,10 +83,7 @@ type AnySelectProps = Sdk.SelectProps<unknown, boolean>;
  *
  * ```tsx
  * <Select items={items} value={status} onValueChange={setStatus}>
- *   <SelectTrigger aria-label="Status">
- *     <SelectValue />
- *     <SelectIcon />
- *   </SelectTrigger>
+ *   <SelectTrigger aria-label="Status" placeholder="Any status" />
  *   <SelectContent>
  *     {items.map((item) => (
  *       <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
@@ -144,16 +141,35 @@ export function SelectLabel({
   return <Sdk.SelectLabel className={mergeClass(styles.label(), className)} {...defined(props)} />;
 }
 
+export type SelectTriggerProps = Loose<ComponentProps<typeof Sdk.SelectTrigger>> & {
+  size?: ControlSize | undefined;
+  /** What the trigger shows while nothing is chosen, when it draws its own value. */
+  placeholder?: string | undefined;
+};
+
+/**
+ * Opens the list. Without children it shows the chosen label (or `placeholder`) and the
+ * chevron; children replace both, for a value of one's own (a SelectValue with a function).
+ */
 export function SelectTrigger({
   size,
+  placeholder,
   className,
+  children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.SelectTrigger>> & { size?: ControlSize | undefined }) {
+}: SelectTriggerProps) {
   return (
     <Sdk.SelectTrigger
       className={mergeClass(styles.trigger({ size }), className)}
       {...defined(props)}
-    />
+    >
+      {children ?? (
+        <>
+          <SelectValue placeholder={placeholder} />
+          <SelectIcon />
+        </>
+      )}
+    </Sdk.SelectTrigger>
   );
 }
 
@@ -205,10 +221,7 @@ export function SelectIcon({ className, children, ...props }: ComponentProps<'sp
  *
  *   <Select items={[{ value: null, label: 'All statuses' }, …]} value={status} onValueChange={setStatus}>
  *     <SelectTriggerGroup className="w-48">
- *       <SelectTrigger aria-label="Status">
- *         <SelectValue />
- *         <SelectIcon />
- *       </SelectTrigger>
+ *       <SelectTrigger aria-label="Status" />
  *       {status ? <SelectClear aria-label="Clear" /> : null}
  *     </SelectTriggerGroup>
  *     <SelectContent>

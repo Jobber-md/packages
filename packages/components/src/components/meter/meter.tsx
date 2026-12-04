@@ -18,18 +18,26 @@ const styles = meterStyles();
  * and MeterValue, in `locale` or the LocaleProvider's: the same in the server's markup and the
  * browser's. Without either, English on the server and the page's language once interactive.
  *
- * `tone` colours the fill, as a Badge's tone does (primary by default).
+ * `tone` colours the fill, as a Badge's tone does (primary by default). Without children it
+ * draws its track and fill, named by `aria-label`; with a MeterLabel or a MeterValue, give the
+ * MeterTrack too.
  */
 export type MeterProps = Loose<ComponentProps<typeof Sdk.Meter>> &
   Pick<VariantProps<typeof meterStyles>, 'tone'>;
 
-export function Meter({ tone, className, locale, ...props }: MeterProps) {
+export function Meter({ tone, className, locale, children, ...props }: MeterProps) {
   return (
     <Sdk.Meter
       className={mergeClass(styles.root({ tone }), className)}
       {...defined(props)}
       locale={useLocale(locale)}
-    />
+    >
+      {children ?? (
+        <MeterTrack>
+          <MeterIndicator />
+        </MeterTrack>
+      )}
+    </Sdk.Meter>
   );
 }
 

@@ -7,4 +7,4 @@ export {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from './scroll-area.js';
-export type { ScrollAreaController } from './scroll-area.js';
+export type { ScrollAreaController, ScrollAreaProps } from './scroll-area.js';

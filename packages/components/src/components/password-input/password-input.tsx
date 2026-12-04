@@ -27,11 +27,14 @@ type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
  * in place when the toggle is pressed. Their `data-slot` is ui-sdk's: `password-input`,
  * `password-input-control`, `password-input-toggle`.
  *
+ * Without children it draws the input and the toggle; children replace them (a control with
+ * attributes of its own, a toggle with its own text):
+ *
  * ```tsx
  * <Field>
  *   <FieldLabel>Password</FieldLabel>
  *   <PasswordInput value={…} onValueChange={…}>
- *     <PasswordInputControl />
+ *     <PasswordInputControl placeholder="At least 10 characters" />
  *     <PasswordInputToggle />
  *   </PasswordInput>
  *   <PasswordInputCapsLock />
@@ -41,13 +44,18 @@ type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
 export function PasswordInput({
   size,
   className,
+  children,
   ...props
 }: Loose<SdkPasswordInputProps> & { size?: ControlSize | undefined }) {
   return (
-    <Sdk.PasswordInput
-      {...defined(props)}
-      className={mergeClass(styles.root({ size }), className)}
-    />
+    <Sdk.PasswordInput {...defined(props)} className={mergeClass(styles.root({ size }), className)}>
+      {children ?? (
+        <>
+          <PasswordInputControl />
+          <PasswordInputToggle />
+        </>
+      )}
+    </Sdk.PasswordInput>
   );
 }
 

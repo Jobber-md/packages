@@ -1,4 +1,4 @@
-import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
+import { Checkbox } from '@jobber-space/components/checkbox';
 import { CheckboxGroup } from '@jobber-space/components/checkbox-group';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { cn } from '@jobber-space/components/utils';
@@ -37,9 +37,7 @@ export const checkboxGroupStory = defineStory({
       <CheckboxGroup defaultValue={['email']} allValues={allValues} disabled={disabled}>
         {parent && (
           <label className="flex items-center gap-2 text-md text-neutral">
-            <Checkbox parent>
-              <CheckboxIndicator />
-            </Checkbox>
+            <Checkbox parent />
             {parentLabel}
           </label>
         )}
@@ -48,9 +46,7 @@ export const checkboxGroupStory = defineStory({
             key={channel.value}
             className={cn('flex items-center gap-2 text-md text-neutral', parent && 'ps-6')}
           >
-            <Checkbox value={channel.value}>
-              <CheckboxIndicator />
-            </Checkbox>
+            <Checkbox value={channel.value} />
             {channel.label}
           </label>
         ))}
@@ -58,5 +54,5 @@ export const checkboxGroupStory = defineStory({
     </FieldSet>
   ),
   code: (values) =>
-    `<FieldSet>\n  <FieldLegend>Notifications</FieldLegend>\n  <CheckboxGroup defaultValue={['email']}${values.parent ? ' allValues={allValues}' : ''}${attributes(controls, values, ['disabled'])}>${values.parent ? '\n    <label>\n      <Checkbox parent>\n        <CheckboxIndicator />\n      </Checkbox>\n      All channels\n    </label>' : ''}\n    <label>\n      <Checkbox value="email">\n        <CheckboxIndicator />\n      </Checkbox>\n      Email\n    </label>\n    …\n  </CheckboxGroup>\n</FieldSet>`,
+    `<FieldSet>\n  <FieldLegend>Notifications</FieldLegend>\n  <CheckboxGroup defaultValue={['email']}${values.parent ? ' allValues={allValues}' : ''}${attributes(controls, values, ['disabled'])}>${values.parent ? '\n    <label>\n      <Checkbox parent />\n      All channels\n    </label>' : ''}\n    <label>\n      <Checkbox value="email" />\n      Email\n    </label>\n    …\n  </CheckboxGroup>\n</FieldSet>`,
 });

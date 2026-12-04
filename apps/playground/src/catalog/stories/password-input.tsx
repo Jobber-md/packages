@@ -38,8 +38,12 @@ export const passwordInputStory = defineStory({
           defaultValue="hotline-2026"
           disabled={disabled}
         >
-          <PasswordInputControl placeholder={setting ? 'At least 10 characters' : undefined} />
-          <PasswordInputToggle />
+          {setting ? (
+            <>
+              <PasswordInputControl placeholder="At least 10 characters" />
+              <PasswordInputToggle />
+            </>
+          ) : undefined}
         </PasswordInput>
         {capsLock && <PasswordInputCapsLock />}
         {setting && <FieldDescription>Use 10 characters or more.</FieldDescription>}
@@ -47,5 +51,5 @@ export const passwordInputStory = defineStory({
     );
   },
   code: (values) =>
-    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>${values.autoComplete === 'new-password' ? 'New password' : 'Password'}</FieldLabel>\n  <PasswordInput value={password} onValueChange={setPassword}${attributes(controls, values, ['size', 'autoComplete', 'disabled'])}>\n    <PasswordInputControl />\n    <PasswordInputToggle />\n  </PasswordInput>${values.capsLock ? '\n  <PasswordInputCapsLock />' : ''}\n</Field>`,
+    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>${values.autoComplete === 'new-password' ? 'New password' : 'Password'}</FieldLabel>\n  <PasswordInput value={password} onValueChange={setPassword}${attributes(controls, values, ['size', 'autoComplete', 'disabled'])}${values.autoComplete === 'new-password' ? '>\n    <PasswordInputControl placeholder="At least 10 characters" />\n    <PasswordInputToggle />\n  </PasswordInput>' : ' />'}${values.capsLock ? '\n  <PasswordInputCapsLock />' : ''}\n</Field>`,
 });

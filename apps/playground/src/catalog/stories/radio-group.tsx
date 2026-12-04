@@ -1,5 +1,5 @@
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
-import { Radio, RadioIndicator } from '@jobber-space/components/radio';
+import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { cn } from '@jobber-space/components/utils';
 
@@ -37,9 +37,7 @@ export const radioGroupStory = defineStory({
       >
         {scores.map((score) => (
           <label key={score.value} className="flex items-center gap-2 text-md text-neutral">
-            <Radio value={score.value}>
-              <RadioIndicator />
-            </Radio>
+            <Radio value={score.value} />
             {score.label}
           </label>
         ))}
@@ -47,5 +45,5 @@ export const radioGroupStory = defineStory({
     </FieldSet>
   ),
   code: (values) =>
-    `<FieldSet>\n  <FieldLegend>Score to keep</FieldLegend>\n  <RadioGroup defaultValue="best"${attributes(controls, values, ['disabled', 'readOnly'])}${values.layout === 'row' ? ' className="flex-row gap-4"' : ''}>\n    <label>\n      <Radio value="best">\n        <RadioIndicator />\n      </Radio>\n      Best attempt\n    </label>\n    …\n  </RadioGroup>\n</FieldSet>`,
+    `<FieldSet>\n  <FieldLegend>Score to keep</FieldLegend>\n  <RadioGroup defaultValue="best"${attributes(controls, values, ['disabled', 'readOnly'])}${values.layout === 'row' ? ' className="flex-row gap-4"' : ''}>\n    <label>\n      <Radio value="best" />\n      Best attempt\n    </label>\n    …\n  </RadioGroup>\n</FieldSet>`,
 });

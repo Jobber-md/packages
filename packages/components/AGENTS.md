@@ -47,6 +47,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   types still narrow by it: `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
 - **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours.
+- **A default layout:** a part whose children are nearly always the same draws them when given none (a Switch its
+  thumb, a SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
+  them all, for a layout of one's own. What only the default uses is a prop of the part (`placeholder`, `groups`,
+  `thumbLabels`); a part that also stands inside another draws nothing more there (an AccordionTrigger inside an
+  AccordionHeader, an AutocompleteInput inside its group).
 - **Names:** a part with no text of its own takes its name in its type: `IconButton` and `Breadcrumb` an `aria-label`,
   `TabsList` an `aria-label` or `aria-labelledby` (the page's heading). A `Progress` or `Meter` is named by its
   `ProgressLabel`/`MeterLabel` or an `aria-label`, never hidden (`jobber-space/gauge-name`). A tooltip's trigger that can be

@@ -6,10 +6,10 @@ import type { CSSProperties } from 'react';
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
 import { Card, CardContent, CardTitle } from '@jobber-space/components/card';
-import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
+import { Checkbox } from '@jobber-space/components/checkbox';
 import { Input } from '@jobber-space/components/input';
-import { Switch, SwitchThumb } from '@jobber-space/components/switch';
-import { Tabs, TabsIndicator, TabsList, TabsTab } from '@jobber-space/components/tabs';
+import { Switch } from '@jobber-space/components/switch';
+import { Tabs, TabsList, TabsTab } from '@jobber-space/components/tabs';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 import { cn } from '@jobber-space/components/utils';
@@ -217,15 +217,11 @@ function ThemePreview({ label }: { label: string }) {
       <Input placeholder="Search tests" className="w-60" />
       <div className="flex flex-wrap items-center gap-4 text-md text-neutral">
         <span className="flex items-center gap-2">
-          <Checkbox id={`${id}-chosen`} defaultChecked>
-            <CheckboxIndicator />
-          </Checkbox>
+          <Checkbox id={`${id}-chosen`} defaultChecked />
           <label htmlFor={`${id}-chosen`}>Chosen</label>
         </span>
         <span className="flex items-center gap-2">
-          <Switch id={`${id}-on`} defaultChecked>
-            <SwitchThumb />
-          </Switch>
+          <Switch id={`${id}-on`} defaultChecked />
           <label htmlFor={`${id}-on`}>On</label>
         </span>
         <Badge>12</Badge>
@@ -234,7 +230,6 @@ function ThemePreview({ label }: { label: string }) {
         <TabsList aria-label="Review">
           <TabsTab value="answers">Answers</TabsTab>
           <TabsTab value="pauses">Pause requests</TabsTab>
-          <TabsIndicator />
         </TabsList>
       </Tabs>
       <ul className="flex flex-col gap-1 text-sm">

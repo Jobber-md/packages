@@ -9,6 +9,7 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
+import { repeat } from '#/utils/repeat.js';
 
 import { sliderStyles } from './slider.styles.js';
 
@@ -22,7 +23,13 @@ type SdkSliderProps<Value extends number | number[]> = SliderOptions<Value> &
 
 export type SliderProps<Value extends number | number[] = number | number[]> = Loose<
   SdkSliderProps<Value>
->;
+> & {
+  /**
+   * Without children, the names of the thumbs it draws, one per value: a range's are
+   * "Minimum" and "Maximum" by default; a single thumb is named by the Field's label.
+   */
+  thumbLabels?: readonly string[] | undefined;
+};
 
 /**
  * `Value` is a number for one thumb, an array for a range.
@@ -34,7 +41,15 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  * page is interactive and English on the server.
  * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…
  *
+ * Without children it draws the track, its fill and a thumb per value (two for a range, named
+ * by `thumbLabels`); children replace them, for a SliderValue or a FieldLabel inside:
+ *
  * ```tsx
+ * <Field>
+ *   <FieldLabel>Price</FieldLabel>
+ *   <Slider defaultValue={[20, 80]} thumbLabels={['Minimum price', 'Maximum price']} />
+ * </Field>
+ *
  * <Field>
  *   <Slider defaultValue={50}>
  *     <FieldLabel>Volume</FieldLabel>
@@ -49,17 +64,53 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  * ```
  */
 export function Slider<Value extends number | number[] = number | number[]>({
+  thumbLabels,
   className,
   locale,
+  children,
   ...props
 }: SliderProps<Value>) {
+  const given = props.value ?? props.defaultValue;
+  const count = Array.isArray(given) ? given.length : 1;
+
   return (
     <Sdk.Slider<Value>
       {...defined(props)}
       locale={useLocale(locale)}
       className={mergeClass(styles.root(), className)}
-    />
+    >
+      {children ?? (
+        <SliderControl>
+          <SliderTrack>
+            <SliderIndicator />
+            {repeat(count, (index) => (
+              <SliderThumb
+                key={index}
+                {...(count > 1
+                  ? { index, 'aria-label': thumbLabel(thumbLabels, index, count) }
+                  : {})}
+              />
+            ))}
+          </SliderTrack>
+        </SliderControl>
+      )}
+    </Sdk.Slider>
   );
+}
+
+/** A range's thumb's name: the one given, else "Minimum" and "Maximum", else "Value 3". */
+function thumbLabel(labels: readonly string[] | undefined, index: number, count: number) {
+  const given = labels?.[index];
+
+  if (given !== undefined) {
+    return given;
+  }
+
+  if (count === 2) {
+    return index === 0 ? 'Minimum' : 'Maximum';
+  }
+
+  return `Value ${index + 1}`;
 }
 
 type SdkValueProps = ComponentProps<typeof Sdk.SliderValue>;

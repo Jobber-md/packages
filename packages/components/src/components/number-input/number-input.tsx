@@ -22,7 +22,10 @@ export type { NumberInputController } from '@ui-sdk/react/number-input';
 
 type SdkNumberInputProps = ComponentProps<typeof Sdk.NumberInput>;
 
-export type NumberInputProps = Loose<SdkNumberInputProps>;
+export type NumberInputProps = Loose<SdkNumberInputProps> & {
+  /** The box's height when it draws its own (no children): sm, md, lg. */
+  size?: ControlSize | undefined;
+};
 
 /**
  * On ui-sdk. The value is a number or `null` (empty);
@@ -34,6 +37,9 @@ export type NumberInputProps = Loose<SdkNumberInputProps>;
  * parts' `data-slot` are `number-input`, `number-input-group`,
  * `number-input-control`, `number-input-decrement`…
  *
+ * Without children it draws the box: − the input +, named by the Field's label. Children
+ * replace it, for a box of one's own:
+ *
  * ```tsx
  * <NumberInput value={points} onValueChange={setPoints} min={0} step={0.5}>
  *   <NumberInputGroup>
@@ -44,13 +50,21 @@ export type NumberInputProps = Loose<SdkNumberInputProps>;
  * </NumberInput>
  * ```
  */
-export function NumberInput({ className, locale, ...props }: NumberInputProps) {
+export function NumberInput({ size, className, locale, children, ...props }: NumberInputProps) {
   return (
     <Sdk.NumberInput
       {...defined(props)}
       locale={useLocale(locale)}
       className={mergeClass(styles.root(), className)}
-    />
+    >
+      {children ?? (
+        <NumberInputGroup size={size}>
+          <NumberInputDecrement />
+          <NumberInputControl />
+          <NumberInputIncrement />
+        </NumberInputGroup>
+      )}
+    </Sdk.NumberInput>
   );
 }
 
