@@ -49,6 +49,22 @@
  * never from `p-*` or `gap-*` in its `className`, so cards share one scale. It reads the
  * strings in `className`, through cn() and conditions, and a constant of the same file the
  * className names (`const panel = 'gap-4 p-5'`).
+ *
+ * The rules of a Next.js app on @jobber-space/i18n-next, which `@jobber-space/oxlint-plugin/next`
+ * turns on (not in `recommended`):
+ *
+ * jobber-space/one-translator: one translator per function or component, `useTranslations()`
+ * (client) or `getTranslations()` (server), with the whole keys written out:
+ * `t('common.actions.save')`, t(`errors.${code}`), never a second `tCommon` beside `t`.
+ *
+ * jobber-space/metadata-shape: generateMetadata returns its object over several lines, after a
+ * blank line: `const t = …;`, an empty line, `return {`, `title: t('…'),`, `};`. `oxlint --fix`
+ * breaks the line and adds the blank one; the formatter does the rest.
+ *
+ * jobber-space/client-language-name: a client component names a language through
+ * `languageName()` of @jobber-space/i18n-next/language-name (or the app's hook over it), never
+ * `format.displayName(code, { type: 'language' })`: Safari writes «Румынский», Node and Chrome
+ * «румынский», so a name rendered on the server doesn't hydrate in Safari.
  */
 
 interface Node {
@@ -623,6 +639,195 @@ const noMixedParts = {
   },
 };
 
+// The rules of a Next.js app on @jobber-space/i18n-next (`./next`).
+
+const functionTypes = new Set([
+  'FunctionDeclaration',
+  'FunctionExpression',
+  'ArrowFunctionExpression',
+]);
+
+const translators = new Set(['getTranslations', 'useTranslations']);
+
+/** The function a node is in, the nearest one, or null at the top of the module. */
+function enclosingFunction(node: AnyNode): AnyNode | null {
+  let current = node['parent'] as AnyNode | undefined;
+
+  while (current) {
+    if (functionTypes.has(current.type)) {
+      return current;
+    }
+
+    current = current['parent'] as AnyNode | undefined;
+  }
+
+  return null;
+}
+
+const oneTranslatorMessage =
+  "One translator per function: one useTranslations() or getTranslations(), with the whole keys, t('common.actions.save'), instead of a second translator beside it.";
+
+const oneTranslator = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Allow one useTranslations / getTranslations call per function.' },
+  },
+  create(context: Context) {
+    const seen = new Set<AnyNode>();
+
+    return {
+      CallExpression(node: AnyNode) {
+        const callee = node['callee'] as AnyNode;
+
+        if (callee.type !== 'Identifier' || !translators.has(callee['name'] as string)) {
+          return;
+        }
+
+        const owner = enclosingFunction(node);
+
+        if (!owner) {
+          return;
+        }
+
+        if (seen.has(owner)) {
+          context.report({ node, message: oneTranslatorMessage });
+        } else {
+          seen.add(owner);
+        }
+      },
+    };
+  },
+};
+
+interface RangedNode extends AnyNode {
+  start: number;
+  end: number;
+}
+
+const unwrapObject = (node: AnyNode | null | undefined): RangedNode | null => {
+  let current = node;
+
+  while (current?.type === 'TSSatisfiesExpression' || current?.type === 'TSAsExpression') {
+    current = current['expression'] as AnyNode;
+  }
+
+  return current?.type === 'ObjectExpression' ? (current as RangedNode) : null;
+};
+
+const metadataShape = {
+  meta: {
+    type: 'layout',
+    fixable: 'whitespace',
+    docs: {
+      description: 'generateMetadata returns its object over several lines, after a blank line.',
+    },
+  },
+  create(context: Context) {
+    const { text } = context.sourceCode;
+
+    const checkBody = (body: AnyNode) => {
+      const statements = body['body'] as RangedNode[];
+
+      statements.forEach((statement, index) => {
+        if (statement.type !== 'ReturnStatement') {
+          return;
+        }
+
+        const object = unwrapObject(statement['argument'] as AnyNode | null);
+        const properties = (object?.['properties'] ?? []) as RangedNode[];
+        const first = properties[0];
+
+        if (object && first && !text.slice(object.start + 1, first.start).includes('\n')) {
+          context.report({
+            node: object,
+            message:
+              'generateMetadata returns its object over several lines: `return {`, then one property a line.',
+            fix: (fixer) => fixer.insertTextAfterRange([object.start, object.start + 1], '\n'),
+          });
+        }
+
+        const previous = statements[index - 1];
+
+        if (!previous) {
+          return;
+        }
+
+        const between = text.slice(previous.end, statement.start);
+
+        if ((between.match(/\n/g) ?? []).length < 2) {
+          const lineStart = text.lastIndexOf('\n', statement.start - 1);
+
+          context.report({
+            node: statement,
+            message: 'A blank line goes before the return of generateMetadata.',
+            fix: (fixer) => fixer.insertTextAfterRange([lineStart, lineStart + 1], '\n'),
+          });
+        }
+      });
+    };
+
+    return {
+      FunctionDeclaration(node: AnyNode) {
+        const id = node['id'] as AnyNode | null;
+
+        if (id?.['name'] === 'generateMetadata') {
+          checkBody(node['body'] as AnyNode);
+        }
+      },
+    };
+  },
+};
+
+/** `{ type: 'language' }`: the options of a language's display name. */
+const isLanguageOptions = (node: AnyNode | undefined) =>
+  node?.type === 'ObjectExpression' &&
+  (node['properties'] as AnyNode[]).some((property) => {
+    const key = property['key'] as AnyNode | undefined;
+    const value = property['value'] as AnyNode | undefined;
+
+    return (
+      (key?.['name'] === 'type' || key?.['value'] === 'type') &&
+      value?.type === 'Literal' &&
+      value['value'] === 'language'
+    );
+  });
+
+const clientLanguageName = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        "A client component names a language through @jobber-space/i18n-next's languageName().",
+    },
+  },
+  create(context: Context) {
+    let client = false;
+
+    return {
+      Program(program: ProgramNode) {
+        client = program.body.some((statement) => statement.directive === 'use client');
+      },
+      CallExpression(node: AnyNode) {
+        const callee = node['callee'] as AnyNode;
+        const property =
+          callee.type === 'MemberExpression' ? (callee['property'] as AnyNode) : null;
+
+        if (
+          client &&
+          property?.['name'] === 'displayName' &&
+          (node['arguments'] as AnyNode[]).some(isLanguageOptions)
+        ) {
+          context.report({
+            node,
+            message:
+              "A language's name in a client component goes through languageName() of @jobber-space/i18n-next/language-name (or the app's hook over it): Safari writes «Румынский», Node and Chrome «румынский», so a name from format.displayName doesn't hydrate in Safari.",
+          });
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'jobber-space' },
   rules: {
@@ -635,5 +840,8 @@ export default {
     'no-mixed-parts': noMixedParts,
     'icon-size-token': iconSizeToken,
     'card-size': cardSize,
+    'one-translator': oneTranslator,
+    'metadata-shape': metadataShape,
+    'client-language-name': clientLanguageName,
   },
 };
