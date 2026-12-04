@@ -1,5 +1,28 @@
 # @jobber-space/form
 
+## 0.0.6
+
+### Patch Changes
+
+- e99afb4: `Combobox` needs less markup for what it usually is, the old markup still working. A `ComboboxInput` alone is a single combobox's whole field: its frame, the chevron (`showTrigger`, on) and the clear button (`showClear`), named by `triggerLabel` and `clearLabel` (English by default); among chips it adds the buttons asked for; in a `ComboboxInputGroup` (an icon over the input, buttons of one's own) it stays bare. A `ComboboxItem` brings its check (`indicator={false}` leaves it out; a `ComboboxItemIndicator` among its children still takes its place). `ComboboxList` takes `children` as `(item, index) => …` over the root's `items`, filtered by what is typed. `ComboboxChip` takes `removeLabel`, which adds its remove button. `ComboboxContent`'s `anchor` takes a ref too. `ComboboxField` uses these.
+- 5fcb4d7: The date pickers lean on ui-sdk's DatePicker where they had their own: `DatePicker`, `DateRangePicker` and `DateTimePicker` take ui-sdk's form props (`name`, `required`, `form`; a range's `startName` and `endName`) and its `controller` (`createDatePickerController`, now from `@jobber-space/components/date-picker`), and their open state is ui-sdk's. A typed date the picker refuses (half-typed, no such day, past `min`/`max`) sets the input's validity to its reason, so it holds a plain form's submit as ui-sdk's own refusals do. `onValueChange` gets, after the value, its details: why it changed and the event. `DateTimePicker`'s `name` submits the whole moment (`2026-11-01T09:30`). `DateField` and `DateTimeField` put `required` on the picker. `DatePickerProps`, `DateRangePickerProps` and `DateTimePickerProps` are exported.
+- 74632ac: The date and time parts take their defaults from the locale, as ui-sdk does, not from one app's: `en` is no longer turned into `en-GB`, so plain English is American (`MM/DD/YYYY`, the week from Sunday, a 12-hour clock). An app that wants day before month passes `en-GB`. The calendar's first day of the week is the locale's (`weekStartsOn` still sets it), and `DateTimePicker`'s clock is the locale's (`hourCycle` on `DateTimePickerTime` sets it). `LocaleProvider` (`@jobber-space/components/locale`) gives the parts below it their locale, put once in the root layout with the request's: the server renders in it and the browser hydrates the same. A part's own `locale` still wins; without either, the page's `lang` once the page is interactive, English on the server. `locale` is now optional on `Calendar`, `DatePicker`, `DateRangePicker`, `DateTimePicker`, `DateField` and `DateTimeField`, and `DateInput`, `TimeInput`, `NumberInput`, `Slider`, `Meter`, `Progress` and `PhoneInput` read the provider too. The calendar's `labels` are optional, English by default, each overridable. `calendarLocale` (`@jobber-space/components/calendar`) and the form's `englishCalendarLabels` are gone. Comments and examples lose the words of the app the kit came from (ticket ids, the prototype, `t('…')`, other languages' text). `@jobber-space/oxlint-plugin` gets `jobber-space/no-restricted-text` (text a project keeps out of its files, by pattern; off unless configured), which keeps the kit's public packages free of them.
+- Updated dependencies [f90dfc2]
+- Updated dependencies [32cf18c]
+- Updated dependencies [9f07239]
+- Updated dependencies [9b257f0]
+- Updated dependencies [bd1eba1]
+- Updated dependencies [e99afb4]
+- Updated dependencies [5fcb4d7]
+- Updated dependencies [6fa6b23]
+- Updated dependencies [f883ae5]
+- Updated dependencies [af6581e]
+- Updated dependencies [74632ac]
+- Updated dependencies [88d36b0]
+- Updated dependencies [f32662c]
+- Updated dependencies [7e1d0af]
+  - @jobber-space/components@0.0.6
+
 ## 0.0.5
 
 ### Patch Changes
