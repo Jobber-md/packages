@@ -4,7 +4,7 @@ import type { CompiledMessage, FormatOptions } from 'icu-minify/format';
 /*
  * Formatting a compiled message with icu-minify's runtime (about 1 KB): the same in the
  * browser (./page-translator.ts) and on the server (./catalog-translator.ts). No ICU
- * parser here: the messages come compiled (scripts/compile-messages.mjs, or the server's
+ * parser here: the messages come compiled (scripts/compiler.mjs, or the server's
  * translator on first use).
  */
 
@@ -25,7 +25,7 @@ function cached<T>(kind: string, args: unknown[], make: () => T): T {
  * of intl-messageformat (`IntlMessageFormat.formats`), which next-intl formats with, so a
  * text comes out the same in the browser and here. icu-minify knows none of its own, and
  * its production build formats a style it doesn't find as the default, without a word:
- * scripts/compile-messages.mjs refuses any other style name.
+ * scripts/compiler.mjs refuses any other style name.
  */
 export const namedStyles = {
   number: {

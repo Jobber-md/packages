@@ -1,0 +1,207 @@
+/*
+ * withI18n (src/plugin.ts) on an app made in a temporary folder: two languages, a namespace of
+ * texts, the app's two files. What Next gets back, and what the compiler wrote as it did.
+ *
+ * Run: pnpm --filter @jobber-space/i18n-next test (part of `pnpm check`).
+ */
+
+import assert from 'node:assert/strict';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, test } from 'node:test';
+
+import { watchMessages } from '@jobber-space/i18n/compiler';
+
+import { withI18n } from '../dist/plugin.js';
+
+const BUILD = 'phase-production-build';
+const context = { defaultConfig: {} };
+const folders: string[] = [];
+
+after(() => {
+  for (const folder of folders) {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+/** An app with `settings` of "i18n", texts in en and ro, and its src/i18n/ files unless `bare`. */
+function makeApp(
+  settings: Record<string, unknown> = {
+    locales: ['en', 'ro'],
+    messages: 'messages',
+    catalog: '.i18n',
+  },
+  { bare = false } = {},
+): string {
+  // Its real path, as the compiler gives it (macOS's tmpdir is a link).
+  const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'i18n-next-plugin-')));
+
+  folders.push(root);
+  writeFileSync(
+    path.join(root, 'package.json'),
+    JSON.stringify({ name: 'example-app', private: true, i18n: settings }),
+  );
+
+  for (const [locale, title] of [
+    ['en', 'Hello {name}'],
+    ['ro', 'Salut {name}'],
+  ] as const) {
+    mkdirSync(path.join(root, 'messages', locale), { recursive: true });
+    writeFileSync(path.join(root, 'messages', locale, 'home.json'), JSON.stringify({ title }));
+  }
+
+  if (!bare) {
+    mkdirSync(path.join(root, 'src/i18n'), { recursive: true });
+    writeFileSync(path.join(root, 'src/i18n/locales.ts'), 'export default {};\n');
+    writeFileSync(path.join(root, 'src/i18n/request.ts'), 'export default {};\n');
+  }
+
+  return root;
+}
+
+const RULE = '*.{js,jsx,mjs,ts,tsx}';
+
+test('a build compiles the texts and gives the aliases, the loader and the rest of the config', async () => {
+  const root = makeApp();
+  const config = await withI18n({ reactCompiler: true }, { root })(BUILD, context);
+
+  assert.equal(config.reactCompiler, true);
+  assert.deepEqual(config.turbopack?.resolveAlias, {
+    '@jobber-space/i18n-next/locales-config': './src/i18n/locales.ts',
+    '@jobber-space/i18n-next/request-config': './src/i18n/request.ts',
+  });
+  assert.deepEqual(config.turbopack?.rules?.[RULE], {
+    loaders: [
+      {
+        loader: '@jobber-space/i18n/loader',
+        options: { sources: [{ directory: path.join(root, '.i18n') }] },
+      },
+    ],
+  });
+  assert.equal(config.transpilePackages, undefined);
+  assert.deepEqual(JSON.parse(readFileSync(path.join(root, '.i18n/keys.json'), 'utf8')), {
+    keys: ['home.title'],
+    groups: ['home'],
+  });
+  assert.match(readFileSync(path.join(root, 'src/generated/values.ts'), 'utf8'), /'home\.title'/);
+});
+
+test("a config that is a function of the phase is called with Next's arguments", async () => {
+  const root = makeApp();
+  const calls: unknown[] = [];
+  const config = await withI18n(
+    (phase, given) => {
+      calls.push([phase, given]);
+
+      return { poweredByHeader: false };
+    },
+    { root },
+  )(BUILD, context);
+
+  assert.deepEqual(calls, [[BUILD, context]]);
+  assert.equal(config.poweredByHeader, false);
+});
+
+test("the app's own loaders keep their place, the i18n loader runs first (last in the list)", async () => {
+  const root = makeApp();
+  const config = await withI18n(
+    { turbopack: { rules: { [RULE]: ['some-loader'], '*.css': ['css-loader'] } } },
+    { root },
+  )(BUILD, context);
+  const rule = config.turbopack?.rules?.[RULE];
+
+  assert.ok(Array.isArray(rule));
+  assert.equal(rule[0], 'some-loader');
+  assert.equal((rule[1] as { loader: string }).loader, '@jobber-space/i18n/loader');
+  assert.deepEqual(config.turbopack?.rules?.['*.css'], ['css-loader']);
+});
+
+test('an i18n loader the app names itself, or a rule with conditions, is an error', async () => {
+  const root = makeApp();
+
+  await assert.rejects(
+    withI18n(
+      { turbopack: { rules: { [RULE]: { loaders: ['@jobber-space/i18n/loader'] } } } },
+      { root },
+    )(BUILD, context),
+    /has @jobber-space\/i18n\/loader already/,
+  );
+  await assert.rejects(
+    withI18n(
+      { turbopack: { rules: { [RULE]: { loaders: ['x'], condition: 'browser' } } } },
+      { root },
+    )(BUILD, context),
+    /has conditions or a type/,
+  );
+});
+
+test('a missing file of the app is an error naming it, unless the app gives the alias itself', async () => {
+  const root = makeApp(undefined, { bare: true });
+
+  await assert.rejects(withI18n({}, { root })(BUILD, context), /no src\/i18n\/locales\.ts/);
+
+  const aliased = {
+    turbopack: {
+      resolveAlias: {
+        '@jobber-space/i18n-next/locales-config': './locales.ts',
+        '@jobber-space/i18n-next/request-config': './request.ts',
+      },
+    },
+  };
+  const config = await withI18n(aliased, { root })(BUILD, context);
+
+  assert.deepEqual(config.turbopack?.resolveAlias, aliased.turbopack.resolveAlias);
+});
+
+test('a package without a catalog is no app', async () => {
+  const root = makeApp({ locales: ['en', 'ro'], messages: 'messages' });
+
+  await assert.rejects(withI18n({}, { root })(BUILD, context), /has no "catalog"/);
+});
+
+test('a problem in the texts fails the build, as `i18n-messages` did', async () => {
+  const root = makeApp();
+
+  writeFileSync(path.join(root, 'messages/ro/home.json'), JSON.stringify({ title: 'Salut' }));
+
+  await assert.rejects(withI18n({}, { root })(BUILD, context), /ICU arguments differ/);
+  assert.equal(existsSync(path.join(root, '.i18n/keys.json')), false);
+});
+
+test('the watcher of `next dev` compiles again when a text changes', async () => {
+  const root = makeApp();
+  const catalog = path.join(root, '.i18n/catalogs/en.json');
+  const stop = watchMessages({ root }, { compiled: () => {} });
+
+  try {
+    assert.match(readFileSync(catalog, 'utf8'), /Hello \{name\}/);
+
+    // One file, so the texts are right at every moment the watcher may run.
+    writeFileSync(
+      path.join(root, 'messages/en/home.json'),
+      JSON.stringify({ title: 'Hi there {name}' }),
+    );
+
+    // The watcher waits 100 ms after the last change; a loaded machine may take longer.
+    for (
+      let waited = 0;
+      !readFileSync(catalog, 'utf8').includes('Hi there') && waited < 10_000;
+      waited += 50
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+
+    assert.match(readFileSync(catalog, 'utf8'), /Hi there \{name\}/);
+  } finally {
+    stop();
+  }
+});

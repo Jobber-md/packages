@@ -6,8 +6,10 @@ them).
 
 - **No React, no Next, no texts and no languages of its own** (lint keeps the first two out). The languages are the
   project's, `locales` of `"i18n"` in package.json; the examples use any.
-- **`scripts/compile-messages.mjs`** runs with no build, in the folder of the package whose texts it compiles: the
-  workspace's root and the installed packages are found from there, never from the engine's own place.
+- **`scripts/compiler.mjs`** runs with no build, for the folder of the package whose texts it compiles: the workspace's
+  root and the installed packages are found from there, never from the engine's own place. `i18n-messages`
+  (`scripts/compile-messages.mjs`) is its command line, `withI18n` of `@jobber-space/i18n-next` its other caller:
+  `./compiler` is public, its types `scripts/compiler.d.mts`.
 - **`loader.cjs`** runs in the bundler on every module of an app. A key's registration stays a pure call, or a page
   carries the texts of code it doesn't run.
 - **A change to what `i18n-messages` writes** changes the files of every project that uses it: say so in the changeset.
