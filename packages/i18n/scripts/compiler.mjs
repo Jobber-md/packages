@@ -1397,14 +1397,16 @@ export function watchMessages(
     }
   };
 
-  rerun();
-
+  // It watches before the first run, so that a text saved while that run reads the files compiles
+  // again; after it, such a change was lost until the next one.
   const watchers = directories.map((folder) =>
     watch(folder, { recursive: true }, () => {
       clearTimeout(timer);
       timer = setTimeout(rerun, 100);
     }),
   );
+
+  rerun();
 
   return () => {
     clearTimeout(timer);
