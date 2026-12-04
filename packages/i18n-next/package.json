@@ -13,7 +13,11 @@
     "url": "git+https://github.com/Jobber-md/web-kit.git",
     "directory": "packages/i18n-next"
   },
+  "bin": {
+    "i18n-messages": "./bin/i18n-messages.mjs"
+  },
   "files": [
+    "bin",
     "dist",
     "NOTICE.md",
     "src"
@@ -21,6 +25,10 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./client": {
       "types": "./dist/client.d.ts",
       "react-server": "./dist/client.react-server.js",

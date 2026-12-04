@@ -19,7 +19,8 @@
 // The locales are the project's: `"locales": ["de", "fr"]`, the default one first, in the
 // package.json of the owner itself, of a package it depends on, or of the workspace's root. A
 // package others depend on for them re-exports the engine (`export * from '@jobber-space/i18n'`):
-// the keys of an owner that doesn't depend on the engine itself are added through it.
+// the keys of an owner that doesn't depend on the engine itself are added through it. So does
+// @jobber-space/i18n-next, for an owner that depends on it alone.
 //
 // A namespace comes from one owner only.
 //
@@ -58,6 +59,12 @@ import compile from 'icu-minify/compile';
 const engineName = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ).name;
+
+/**
+ * The package of a Next app's side, which re-exports the engine: the keys of an owner that depends
+ * on it and not on the engine are added through it, as the engine's own name doesn't resolve there.
+ */
+const nextName = `${engineName}-next`;
 
 /*
  * The workspace (useWorkspace): the folder a call runs for (the owner's, or any of the
@@ -310,11 +317,14 @@ function dependenciesOf(start) {
   return found;
 }
 
-/** Whether a package lists the engine among its own dependencies, so its name resolves there. */
-const dependsOnEngine = ({ manifest }) =>
+/** Whether a package lists `name` among its own dependencies, so the name resolves there. */
+const dependsOn = ({ manifest }, name) =>
   [manifest.dependencies, manifest.devDependencies, manifest.peerDependencies].some(
-    (listed) => listed?.[engineName] !== undefined,
+    (listed) => listed?.[name] !== undefined,
   );
+
+/** Whether a package lists the engine among its own dependencies. */
+const dependsOnEngine = (candidate) => dependsOn(candidate, engineName);
 
 /**
  * The project's locales for `owner`: its own, or those of a package it depends on and of the
@@ -350,10 +360,16 @@ function localesOf(owner, dependencies) {
     );
   }
 
-  // The keys are added where the owner can name the module: the engine, or what stands for it.
+  // The keys are added where the owner can name the module: the engine, a package of the project
+  // that stands for it, or @jobber-space/i18n-next, which re-exports it for the packages of an app
+  // that depend on it alone. A package that names the locales itself takes another's place for
+  // none of its keys, as it may be what stands for the engine.
   const [standing] = namesLocales(owner) || dependsOnEngine(owner) ? [] : shared;
+  const module =
+    standing?.manifest.name ??
+    (!dependsOnEngine(owner) && dependsOn(owner, nextName) ? nextName : engineName);
 
-  return { named, module: standing?.manifest.name ?? engineName };
+  return { named, module };
 }
 
 /**
