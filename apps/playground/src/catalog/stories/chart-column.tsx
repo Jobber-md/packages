@@ -35,6 +35,7 @@ import { defineStory } from '../story';
 const controls = {
   days: options(['14', '7', '30']),
   series: options(['2', '1', '3']),
+  change: boolean(),
   points: boolean(true),
 };
 
@@ -73,17 +74,25 @@ export const chartColumnStory = defineStory({
   module: '@jobber-space/components/chart-column',
   imports: 'ChartColumn, ChartColumnGroup, ChartColumns',
   controls,
-  render: ({ days: dayCount, series: seriesCount, points }) => {
+  render: ({ days: dayCount, series: seriesCount, change, points }) => {
     const days = allDays.slice(0, Number(dayCount));
     const series = allSeries.slice(0, Number(seriesCount));
-    const highest = Math.max(...days.flatMap((day) => series.map((line) => day[line.key])));
-    const { max, ticks } = valueTicks(highest, { integer: true });
-    const valueOf = (day: (typeof allDays)[number], key: SeriesKey) => day[key];
+    // The counts, or their change from the day before: some under 0, hanging from the zero line.
+    const valueOf = (day: (typeof allDays)[number], key: SeriesKey) => {
+      const before = allDays[allDays.indexOf(day) - 1];
+
+      return change ? day[key] - (before ?? day)[key] : day[key];
+    };
+    const all = days.flatMap((day) => series.map((line) => valueOf(day, line.key)));
+    const { max, min, ticks } = valueTicks(Math.max(...all), {
+      min: Math.min(...all),
+      integer: true,
+    });
 
     return (
       <Chart className="w-full max-w-2xl">
         <ChartHeader>
-          <ChartTitle>Calls by day</ChartTitle>
+          <ChartTitle>{change ? 'Calls, change from the day before' : 'Calls by day'}</ChartTitle>
         </ChartHeader>
         <ChartLegend>
           {series.map((line) => (
@@ -93,7 +102,7 @@ export const chartColumnStory = defineStory({
             </ChartLegendItem>
           ))}
         </ChartLegend>
-        <ChartPlot max={max} count={days.length} className="h-56">
+        <ChartPlot max={max} min={min} count={days.length} className="h-56">
           <ChartAxisY>
             {ticks.map((tick) => (
               <ChartAxisYTick key={tick} value={tick}>
@@ -162,5 +171,5 @@ export const chartColumnStory = defineStory({
     );
   },
   code: (values) =>
-    `const { max, ticks } = valueTicks(highest, { integer: true });\n\n<ChartPlot max={max} count={days.length} className="h-56">\n  <ChartAxisY>…</ChartAxisY>\n  <ChartPlotArea>\n    <ChartGrid>{ticks.map((tick) => <ChartGridLine key={tick} value={tick} />)}</ChartGrid>\n    <ChartColumns>\n      {days.map((day, index) => (\n        <ChartColumnGroup key={day.date} index={index}>\n          <ChartColumn value={day.dialled} color={chartSeriesColor(0)} />${values.series === '1' ? '' : '\n          <ChartColumn value={day.reached} color="var(--bg-success)" />'}\n        </ChartColumnGroup>\n      ))}\n    </ChartColumns>${values.points ? '\n    <ChartPoints aria-label="Calls by day">\n      <ChartPoint>\n        <ChartPointTrigger index={0} aria-label="Nov 1" highlight="band">\n          <ChartPointMark value={64} />\n        </ChartPointTrigger>\n        <ChartPointTooltip>…</ChartPointTooltip>\n      </ChartPoint>\n      …\n    </ChartPoints>' : ''}\n  </ChartPlotArea>\n  <ChartAxisX>…</ChartAxisX>\n</ChartPlot>`,
+    `const { max, min, ticks } = valueTicks(highest, { ${values.change ? 'min: lowest, ' : ''}integer: true });\n\n<ChartPlot max={max}${values.change ? ' min={min}' : ''} count={days.length} className="h-56">\n  <ChartAxisY>…</ChartAxisY>\n  <ChartPlotArea>\n    <ChartGrid>{ticks.map((tick) => <ChartGridLine key={tick} value={tick} />)}</ChartGrid>\n    <ChartColumns>\n      {days.map((day, index) => (\n        <ChartColumnGroup key={day.date} index={index}>\n          <ChartColumn value={day.dialled} color={chartSeriesColor(0)} />${values.series === '1' ? '' : '\n          <ChartColumn value={day.reached} color="var(--bg-success)" />'}\n        </ChartColumnGroup>\n      ))}\n    </ChartColumns>${values.points ? '\n    <ChartPoints aria-label="Calls by day">\n      <ChartPoint>\n        <ChartPointTrigger index={0} aria-label="Nov 1" highlight="band">\n          <ChartPointMark value={64} />\n        </ChartPointTrigger>\n        <ChartPointTooltip>…</ChartPointTooltip>\n      </ChartPoint>\n      …\n    </ChartPoints>' : ''}\n  </ChartPlotArea>\n  <ChartAxisX>…</ChartAxisX>\n</ChartPlot>`,
 });
