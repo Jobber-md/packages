@@ -7,6 +7,7 @@ import {
   popupBodyViewport,
   popupDescription,
   popupTitle,
+  sheetPresentation,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
@@ -60,6 +61,11 @@ export const dialogStyles = tv({
       inPlacePopup,
       modalMotion,
       nestedDialogMotion,
+      sheetPresentation,
+      // As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes.
+      'data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0',
+      // Its scroller has the dialog's padding already: the sheet adds the home bar's room alone.
+      'data-[presentation=sheet]:px-0 data-[presentation=sheet]:pt-0',
     ],
     // What DialogContent puts the children in: it scrolls, header and actions with it,
     // unless there is a body.

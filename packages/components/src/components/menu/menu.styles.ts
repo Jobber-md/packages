@@ -5,26 +5,19 @@ import {
   listGroupLabel,
   listItem,
   popupSurface,
+  sheetPresentation,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 const checkIndicator = 'absolute end-2 flex size-icon-md items-center justify-center';
 
-/** The same surface as a sheet. */
+/** The same surface as a sheet (`sheetPresentation`), with the menu's own rows. */
 const sheet = [
-  'data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:min-w-0',
-  'data-[presentation=sheet]:max-h-sheet data-[presentation=sheet]:border-0 data-[presentation=sheet]:shadow-sheet',
-  'data-[presentation=sheet]:rounded-t-xl data-[presentation=sheet]:rounded-b-none',
-  // The bottom padding keeps the last row clear of the phone's home indicator.
-  'data-[presentation=sheet]:px-4 data-[presentation=sheet]:pt-4 data-[presentation=sheet]:pb-[max(env(safe-area-inset-bottom),--spacing(4))]',
-  'data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:opacity-100',
-  'data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:opacity-100',
+  sheetPresentation,
   'data-[presentation=sheet]:[&_[role^=menuitem]]:min-h-tap',
   // A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem.
   'data-[presentation=sheet]:[&_[role^=menuitem]]:max-w-none',
   'data-[presentation=sheet]:[&_[role=separator]]:-mx-4',
-  // What the page dims to behind the sheet.
-  '[--sheet-backdrop:var(--backdrop)]',
 ];
 
 // An item disabled with its reason (`disabledReason`) on a second line: not faded, so

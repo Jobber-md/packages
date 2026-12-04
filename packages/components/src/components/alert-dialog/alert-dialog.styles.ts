@@ -5,6 +5,7 @@ import {
   modalMotion,
   popupDescription,
   popupTitle,
+  sheetPresentation,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
@@ -39,6 +40,9 @@ export const alertDialogStyles = tv({
       inPlacePopup,
       modalMotion,
       nestedAlertMotion,
+      sheetPresentation,
+      // As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes.
+      'data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0',
     ],
     // The title and its description; what follows sets its own distance (a form's mt-5).
     header: 'flex flex-col gap-1',

@@ -9,6 +9,7 @@ import {
   listItem,
   listSeparator,
   popupSurface,
+  sheetPresentation,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
@@ -60,6 +61,7 @@ export const selectStyles = tv({
       anchoredOutOfFlow,
       anchoredMotion,
       'flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
+      sheetPresentation,
     ],
     list: 'min-h-0 overflow-y-auto outline-none',
     // A search over the list: the content's full width, a line under it, and it stays put
