@@ -2,6 +2,7 @@ import {
   anchoredMotion,
   anchoredOutOfFlow,
   control,
+  controlText,
   fieldLabel,
   inPlacePopup,
   listGroupLabel,
@@ -61,11 +62,25 @@ export const selectStyles = tv({
       'flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
     ],
     list: 'min-h-0 overflow-y-auto outline-none',
+    // A search over the list: the content's full width, a line under it, and it stays put
+    // while the list under it scrolls.
+    search: [
+      '-mx-(--ui-popup-p) -mt-(--ui-popup-p) mb-(--ui-popup-p) flex shrink-0 items-center gap-2 border-b border-neutral px-3',
+      "[&>svg]:shrink-0 [&>svg]:text-neutral-subtle [&>svg:not([class*='size-'])]:size-icon-sm",
+    ],
+    searchInput: [
+      controlText,
+      'h-control-md min-w-0 flex-1 bg-transparent text-neutral outline-none placeholder:text-neutral-subtle',
+    ],
+    // A live region, always in the page: it takes room only while it has something to say.
+    empty: 'text-center text-sm text-neutral-muted data-empty:px-3 data-empty:py-6',
     // Text, then the count, then room for the check at the end. On a phone a row is a tap target.
     item: [listItem, 'gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap'],
     itemText: 'truncate',
     itemCount: 'ms-auto font-normal text-neutral-muted tabular-nums',
     // Selection shows instantly: the popup closes on select, so motion here is never seen.
+    // A picture before the text (a flag, a logo), apart from the text the search reads.
+    itemIcon: "-me-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-icon-md",
     itemIndicator: 'absolute end-2 flex size-icon-md items-center justify-center',
     groupLabel: listGroupLabel,
     separator: listSeparator,

@@ -34,6 +34,7 @@ import { emptyStory } from './stories/empty';
 import { fieldStory } from './stories/field';
 import { fieldsetStory } from './stories/fieldset';
 import { fileDropzoneStory } from './stories/file-dropzone';
+import { flagStory } from './stories/flag';
 import { formStory } from './stories/form';
 import { hoverCardStory } from './stories/hover-card';
 import { iconButtonStory } from './stories/icon-button';
@@ -52,6 +53,7 @@ import { numberInputStory } from './stories/number-input';
 import { otpInputStory } from './stories/otp-input';
 import { paginationStory } from './stories/pagination';
 import { passwordInputStory } from './stories/password-input';
+import { phoneInputStory } from './stories/phone-input';
 import { popoverStory } from './stories/popover';
 import { progressStory } from './stories/progress';
 import { progressRingStory } from './stories/progress-ring';
@@ -111,6 +113,7 @@ export const stories: readonly StoryEntry[] = [
   textEditorStory,
   createTextEditorStory,
   passwordInputStory,
+  phoneInputStory,
   numberInputStory,
   otpInputStory,
   selectStory,
@@ -143,6 +146,7 @@ export const stories: readonly StoryEntry[] = [
   statusStory,
   avatarStory,
   iconTileStory,
+  flagStory,
   separatorStory,
   progressRingStory,
   // Data

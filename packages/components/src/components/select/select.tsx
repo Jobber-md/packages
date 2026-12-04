@@ -2,7 +2,7 @@
 
 import type { PartProps } from '@ui-sdk/react/primitive';
 import * as Sdk from '@ui-sdk/react/select';
-import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
+import { CheckIcon, SearchIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -270,6 +270,35 @@ export function SelectList({ className, ...props }: Loose<ComponentProps<typeof 
 }
 
 /**
+ * A search field over the list, at the top of SelectContent and before a SelectList: typing
+ * narrows the items by their labels and `keywords` (the root's `items`), groups with none
+ * left hide, and the arrow keys move through what is left while focus stays here. Closing
+ * the list empties it. Give it an `aria-label` ("Search countries") and a placeholder.
+ */
+export function SelectInput({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectInput>> & { 'aria-label': string }) {
+  return (
+    <div data-slot="select-search" className={styles.search()}>
+      <SearchIcon aria-hidden />
+      <Sdk.SelectInput
+        className={mergeClass(styles.searchInput(), className)}
+        {...defined(props)}
+      />
+    </div>
+  );
+}
+
+/** What the list says while the search matches nothing: "No countries found." */
+export function SelectEmpty({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.SelectEmpty>>) {
+  return <Sdk.SelectEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />;
+}
+
+/**
  * How many rows the option leaves (variant Е of the lists): grey, before the
  * check. SelectItem renders it from `count`; use it directly in a custom item.
  */
@@ -289,6 +318,11 @@ export type SelectItemProps<T = string> = Omit<
     children?: ReactNode;
     /** The option's count, shown grey before the check: a filter's rows, or the total on "All …". */
     count?: ReactNode;
+    /**
+     * A picture before the text (a flag, a logo): apart from it, so the name, the typing and
+     * the search read the text alone.
+     */
+    icon?: ReactNode;
   };
 
 /**
@@ -299,6 +333,7 @@ export function SelectItem<T = string>({
   className,
   children,
   count,
+  icon,
   label,
   value,
   ...props
@@ -313,6 +348,7 @@ export function SelectItem<T = string>({
       {...(text !== undefined && { label: text })}
       {...props}
     >
+      {icon ? <Sdk.SelectItemIcon className={styles.itemIcon()}>{icon}</Sdk.SelectItemIcon> : null}
       <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
       <Sdk.SelectItemIndicator className={styles.itemIndicator()}>
