@@ -1,0 +1,75 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
+
+import { sidebar } from '../dist/components/sidebar/sidebar.core.js';
+
+test('left as it is, the sidebar is the icon strip on a tablet and open above', () => {
+  const desktop = sidebar({});
+  const tablet = sidebar({ tablet: true });
+
+  try {
+    assert.equal(partState(desktop.part('root', {})).collapsed, false);
+    assert.equal(partAttrs(desktop.part('trigger', {}))['aria-expanded'], 'true');
+    assert.equal(partState(tablet.part('root', {})).collapsed, true);
+    assert.equal(partAttrs(tablet.part('trigger', {}))['aria-expanded'], 'false');
+  } finally {
+    desktop.destroy();
+    tablet.destroy();
+  }
+});
+
+test('on a phone the trigger opens and closes the drawer, each change with why', () => {
+  const changes = [];
+  const phone = sidebar({
+    mobile: true,
+    onDrawerOpenChange: (open, details) => changes.push({ open, reason: details.reason }),
+  });
+
+  try {
+    assert.equal(partAttrs(phone.part('trigger', {}))['aria-expanded'], 'false');
+    phone.api.toggle({ reason: 'trigger-press' });
+    assert.equal(phone.api.isDrawerOpen(), true);
+    assert.equal(partAttrs(phone.part('trigger', {}))['aria-expanded'], 'true');
+    assert.equal(phone.api.setDrawerOpen(false, { reason: 'item-press' }), true);
+    assert.equal(phone.api.setDrawerOpen(false), false);
+    assert.deepEqual(changes, [
+      { open: true, reason: 'trigger-press' },
+      { open: false, reason: 'item-press' },
+    ]);
+
+    // A phone has no icon strip.
+    assert.equal(phone.api.setCollapsed(true), false);
+  } finally {
+    phone.destroy();
+  }
+});
+
+test('a wider screen has no drawer to open', () => {
+  const desktop = sidebar({});
+
+  try {
+    assert.equal(desktop.api.setDrawerOpen(true), false);
+    assert.equal(desktop.api.isDrawerOpen(), false);
+  } finally {
+    desktop.destroy();
+  }
+});
+
+test('the drawer follows the page that holds it', () => {
+  const phone = sidebar({ mobile: true, drawerOpen: false });
+
+  try {
+    phone.setOptions({ mobile: true, drawerOpen: true });
+    assert.equal(phone.api.isDrawerOpen(), true);
+  } finally {
+    phone.destroy();
+  }
+});
+
+test('it renders on the server without the browser', () => {
+  const html = checkServer(sidebar, {}, '<root as="nav"></root><trigger as="button"></trigger>');
+
+  assert.match(html, /aria-expanded="true"/);
+});
