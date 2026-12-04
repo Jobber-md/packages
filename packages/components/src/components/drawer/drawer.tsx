@@ -1,8 +1,11 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/drawer';
+import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { IconButton } from '#/components/icon-button/icon-button.js';
+import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import {
   ScrollArea,
   ScrollAreaScrollbar,
@@ -11,7 +14,7 @@ import {
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
+import { cn, mergeClass } from '#/utils/cn.js';
 
 import { drawerStyles } from './drawer.styles.js';
 
@@ -145,5 +148,46 @@ export function DrawerDescription({
       className={mergeClass(styles.description(), className)}
       {...defined(props)}
     />
+  );
+}
+
+/** The title and description, one block at the sheet's top. */
+export function DrawerHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="drawer-header" className={cn(styles.header(), className)} {...props} />;
+}
+
+/** The actions, at the sheet's end: the main one last, on the right (on top on a phone). */
+export function DrawerFooter({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="drawer-footer" className={cn(styles.footer(), className)} {...props} />;
+}
+
+export type DrawerCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
+  /** What the × is called for a screen reader: "Close" by default. */
+  'aria-label'?: string | undefined;
+};
+
+/**
+ * The × in the sheet's top end corner, which closes it. Write it last in the content: it
+ * sits in the corner, and the focus goes to what comes first.
+ */
+export function DrawerCloseButton({
+  'aria-label': label = 'Close',
+  className,
+  ...props
+}: DrawerCloseButtonProps) {
+  return (
+    <Sdk.DrawerClose
+      data-close-button=""
+      render={
+        <IconButton
+          size="sm"
+          {...props}
+          aria-label={label}
+          className={mergeClass(styles.close(), className)}
+        />
+      }
+    >
+      <XIcon aria-hidden />
+    </Sdk.DrawerClose>
   );
 }

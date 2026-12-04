@@ -296,6 +296,21 @@ export const popupTitle = 'text-heading-3 text-neutral';
 
 export const popupDescription = 'text-md text-neutral-muted';
 
+/**
+ * An overlay's title and description, one block at its top (Dialog, AlertDialog, Drawer,
+ * Popover). Beside a close button, written before or after it, it leaves the button's room.
+ */
+export const popupHeader = [
+  'flex flex-col gap-1',
+  'has-[~[data-close-button]]:pe-10 [[data-close-button]~&]:pe-10',
+];
+
+/** An overlay's actions: side by side at the end, stacked on a phone with the main one (last) on top. */
+export const popupFooter = 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-end';
+
+/** The × of an overlay, in its top end corner over its padding (the overlay is its containing block). */
+export const popupClose = 'absolute end-(--ui-close-inset) top-(--ui-close-inset)';
+
 export const fieldLabel = 'text-sm font-medium text-neutral data-disabled:opacity-disabled';
 
 /**

@@ -2,8 +2,11 @@ import { Button } from '@jobber-space/components/button';
 import {
   Popover,
   PopoverClose,
+  PopoverCloseButton,
   PopoverContent,
   PopoverDescription,
+  PopoverFooter,
+  PopoverHeader,
   PopoverTitle,
   PopoverTrigger,
 } from '@jobber-space/components/popover';
@@ -15,6 +18,7 @@ const controls = {
   side: options(['bottom', 'top', 'left', 'right']),
   align: options(['center', 'start', 'end']),
   close: boolean(true),
+  closeButton: boolean(),
   title: text('Recommended materials'),
 };
 
@@ -26,26 +30,29 @@ export const popoverStory = defineStory({
     'A panel against its button: more about something, or a few controls, without leaving the page',
   module: '@jobber-space/components/popover',
   imports:
-    'Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger',
+    'Popover, PopoverClose, PopoverCloseButton, PopoverContent, PopoverDescription, PopoverFooter, PopoverHeader, PopoverTitle, PopoverTrigger',
   controls,
-  render: ({ side, align, close, title }) => (
+  render: ({ side, align, close, closeButton, title }) => (
     <Popover>
       <PopoverTrigger render={<Button variant="outline" tone="neutral" />}>
         Before the retake
       </PopoverTrigger>
-      <PopoverContent side={side} align={align} className="flex w-64 flex-col gap-1">
-        <PopoverTitle>{title}</PopoverTitle>
-        <PopoverDescription>
-          Read chapter 3 of the call script before the retake.
-        </PopoverDescription>
+      <PopoverContent side={side} align={align} className="w-64">
+        <PopoverHeader>
+          <PopoverTitle>{title}</PopoverTitle>
+          <PopoverDescription>
+            Read chapter 3 of the call script before the retake.
+          </PopoverDescription>
+        </PopoverHeader>
         {close && (
-          <PopoverClose render={<Button size="sm" className="mt-3 self-end" />}>
-            Got it
-          </PopoverClose>
+          <PopoverFooter>
+            <PopoverClose render={<Button size="sm" />}>Got it</PopoverClose>
+          </PopoverFooter>
         )}
+        {closeButton && <PopoverCloseButton />}
       </PopoverContent>
     </Popover>
   ),
   code: (values) =>
-    `<Popover>\n  <PopoverTrigger render={<Button variant="outline" tone="neutral" />}>Before the retake</PopoverTrigger>\n  <PopoverContent${attributes(controls, values, ['side', 'align'])}>\n    <PopoverTitle>${values.title}</PopoverTitle>\n    <PopoverDescription>Read chapter 3 of the call script before the retake.</PopoverDescription>${values.close ? '\n    <PopoverClose render={<Button size="sm" />}>Got it</PopoverClose>' : ''}\n  </PopoverContent>\n</Popover>`,
+    `<Popover>\n  <PopoverTrigger render={<Button variant="outline" tone="neutral" />}>Before the retake</PopoverTrigger>\n  <PopoverContent${attributes(controls, values, ['side', 'align'])}>\n    <PopoverHeader>\n      <PopoverTitle>${values.title}</PopoverTitle>\n      <PopoverDescription>Read chapter 3 of the call script before the retake.</PopoverDescription>\n    </PopoverHeader>${values.close ? '\n    <PopoverFooter>\n      <PopoverClose render={<Button size="sm" />}>Got it</PopoverClose>\n    </PopoverFooter>' : ''}${values.closeButton ? '\n    <PopoverCloseButton />' : ''}\n  </PopoverContent>\n</Popover>`,
 });

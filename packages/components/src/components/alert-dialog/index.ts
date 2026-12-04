@@ -11,5 +11,11 @@ export {
   AlertDialogTrigger,
   createAlertDialogController,
   createConfirm,
+  AlertDialogCancel,
 } from './alert-dialog.js';
-export type { AlertDialogController, Confirm, AlertDialogActionProps } from './alert-dialog.js';
+export type {
+  AlertDialogController,
+  Confirm,
+  AlertDialogActionProps,
+  AlertDialogCancelProps,
+} from './alert-dialog.js';

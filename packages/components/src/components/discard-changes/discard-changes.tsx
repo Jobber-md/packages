@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogClose,
+  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -14,7 +14,6 @@ import {
   createConfirm,
 } from '#/components/alert-dialog/alert-dialog.js';
 import type { Confirm } from '#/components/alert-dialog/alert-dialog.js';
-import { Button } from '#/components/button/button.js';
 import type { DialogOpenChangeDetails } from '#/components/dialog/dialog.js';
 
 import { leavingLink } from './discard-changes.core.js';
@@ -212,9 +211,7 @@ export function DiscardChangesDialog({
           <AlertDialogDescription>{words.description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogClose render={<Button variant="outline" tone="neutral" />}>
-            {words.keepLabel}
-          </AlertDialogClose>
+          <AlertDialogCancel>{words.keepLabel}</AlertDialogCancel>
           <AlertDialogAction tone="danger" data-agent-confirm="Throws away the unsaved changes">
             {words.discardLabel}
           </AlertDialogAction>

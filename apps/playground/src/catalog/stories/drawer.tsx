@@ -3,8 +3,11 @@ import {
   Drawer,
   DrawerBody,
   DrawerClose,
+  DrawerCloseButton,
   DrawerContent,
   DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
 } from '@jobber-space/components/drawer';
@@ -16,6 +19,7 @@ const controls = {
   side: options(['bottom', 'right', 'left', 'top']),
   body: options(['short', 'long list']),
   description: boolean(true),
+  closeButton: boolean(true),
   title: text('Calls on 12 November'),
 };
 
@@ -28,18 +32,18 @@ export const drawerStory = defineStory({
   about: 'A sheet from an edge of the screen: it follows the finger and closes on a swipe',
   module: '@jobber-space/components/drawer',
   imports:
-    'Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle, DrawerTrigger',
+    'Drawer, DrawerBody, DrawerClose, DrawerCloseButton, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger',
   controls,
-  render: ({ side, body, description, title }) => (
+  render: ({ side, body, description, closeButton, title }) => (
     <Drawer side={side}>
       <DrawerTrigger render={<Button variant="outline" tone="neutral" />}>
         Open the drawer
       </DrawerTrigger>
       <DrawerContent>
-        <div className="flex flex-col gap-1">
+        <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>
           {description && <DrawerDescription>{calls.length} calls to review.</DrawerDescription>}
-        </div>
+        </DrawerHeader>
         {body === 'long list' ? (
           <DrawerBody>
             <ul className="flex flex-col">
@@ -59,13 +63,14 @@ export const drawerStory = defineStory({
             Three calls scored below 70%: listen to them before Friday’s session.
           </p>
         )}
-        <div className="flex justify-end gap-2">
+        <DrawerFooter>
           <DrawerClose render={<Button variant="outline" tone="neutral" />}>Close</DrawerClose>
           <DrawerClose render={<Button />}>Done</DrawerClose>
-        </div>
+        </DrawerFooter>
+        {closeButton && <DrawerCloseButton />}
       </DrawerContent>
     </Drawer>
   ),
   code: (values) =>
-    `<Drawer${attributes(controls, values, ['side'])}>\n  <DrawerTrigger render={<Button variant="outline" tone="neutral" />}>Open the drawer</DrawerTrigger>\n  <DrawerContent>\n    <div className="flex flex-col gap-1">\n      <DrawerTitle>${values.title}</DrawerTitle>${values.description ? '\n      <DrawerDescription>40 calls to review.</DrawerDescription>' : ''}\n    </div>\n    ${values.body === 'long list' ? '<DrawerBody>…</DrawerBody>' : '<p>…</p>'}\n    <div className="flex justify-end gap-2">\n      <DrawerClose render={<Button variant="outline" tone="neutral" />}>Close</DrawerClose>\n      <DrawerClose render={<Button />}>Done</DrawerClose>\n    </div>\n  </DrawerContent>\n</Drawer>`,
+    `<Drawer${attributes(controls, values, ['side'])}>\n  <DrawerTrigger render={<Button variant="outline" tone="neutral" />}>Open the drawer</DrawerTrigger>\n  <DrawerContent>\n    <DrawerHeader>\n      <DrawerTitle>${values.title}</DrawerTitle>${values.description ? '\n      <DrawerDescription>40 calls to review.</DrawerDescription>' : ''}\n    </DrawerHeader>\n    ${values.body === 'long list' ? '<DrawerBody>…</DrawerBody>' : '<p>…</p>'}\n    <DrawerFooter>\n      <DrawerClose render={<Button variant="outline" tone="neutral" />}>Close</DrawerClose>\n      <DrawerClose render={<Button />}>Done</DrawerClose>\n    </DrawerFooter>${values.closeButton ? '\n    <DrawerCloseButton />' : ''}\n  </DrawerContent>\n</Drawer>`,
 });

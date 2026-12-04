@@ -5,7 +5,10 @@ import {
   modalMotion,
   popupBody,
   popupBodyViewport,
+  popupClose,
   popupDescription,
+  popupFooter,
+  popupHeader,
   popupTitle,
   sheetPresentation,
 } from '#/styles/recipes.js';
@@ -74,7 +77,7 @@ export const dialogStyles = tv({
       withBody,
     ],
     // The title and its description; what follows sets its own distance (a form's mt-5).
-    header: 'flex flex-col gap-1',
+    header: popupHeader,
     title: popupTitle,
     description: popupDescription,
     // The popup's sides.
@@ -82,6 +85,8 @@ export const dialogStyles = tv({
     bodyViewport: popupBodyViewport,
     // The actions, at the end: side by side on the right, stacked on a phone with
     // the main one (last in the markup) on top.
-    footer: 'mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+    footer: ['mt-6', popupFooter],
+    // 12px from the corner: within the dialog's 24px padding, beside the title's first line.
+    close: [popupClose, '[--ui-close-inset:--spacing(3)]'],
   },
 });

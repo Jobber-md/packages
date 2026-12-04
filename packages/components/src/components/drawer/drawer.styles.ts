@@ -2,7 +2,10 @@ import {
   inPlacePopup,
   popupBody,
   popupBodyViewport,
+  popupClose,
   popupDescription,
+  popupFooter,
+  popupHeader,
   popupTitle,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
@@ -83,8 +86,13 @@ export const drawerStyles = tv({
       'pb-[max(env(safe-area-inset-bottom),var(--ui-drawer-p))]',
       withBody,
     ],
+    header: popupHeader,
     title: popupTitle,
     description: popupDescription,
+    // At the sheet's end however short its content: the column's last row.
+    footer: ['mt-auto', popupFooter],
+    // 8px from the corner, within the sheet's 16px padding.
+    close: [popupClose, '[--ui-close-inset:--spacing(2)]'],
     // The scroller's sides, so the body bleeds to the sheet's edges; 16px outside one.
     body: [popupBody, '[--popup-gutter:var(--ui-drawer-p,--spacing(4))]'],
     bodyViewport: popupBodyViewport,

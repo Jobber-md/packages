@@ -31,7 +31,8 @@ export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;
  *
  * On ui-sdk: the backdrop and the content sit in the browser's top layer, in place, without
  * a portal or a viewport; the rest of the page is inert while it's open. Opening focuses
- * the first AlertDialogClose (our Cancel); an outside press never closes it, Escape does.
+ * the first AlertDialogClose (the AlertDialogCancel); an outside press never closes it,
+ * Escape does.
  * Each part sets the same `data-slot` as ours would (`alert-dialog-content`, …).
  *
  * A question asked from a handler (a row's menu item, a form's submit) is a confirm:
@@ -110,6 +111,30 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>
   );
 }
 
+export type AlertDialogCancelProps = Omit<
+  Loose<ComponentProps<typeof Sdk.AlertDialogClose>>,
+  'value' | 'action'
+>;
+
+/**
+ * The declining answer, an outline button: "Cancel" unless given its text. It comes before
+ * the AlertDialogAction, and closes the dialog with nothing done (a confirm resolves `false`).
+ */
+export function AlertDialogCancel({
+  className,
+  children = 'Cancel',
+  ...props
+}: AlertDialogCancelProps) {
+  return (
+    <Sdk.AlertDialogClose
+      className={mergeClass(buttonStyles({ variant: 'outline', tone: 'neutral' }), className)}
+      {...defined(props)}
+    >
+      {children}
+    </Sdk.AlertDialogClose>
+  );
+}
+
 /** What an action rejects with when it failed and has said so itself: nothing to report. */
 const declined = Symbol('declined');
 
@@ -132,8 +157,8 @@ export interface AlertDialogActionProps extends Omit<
 }
 
 /**
- * The agreeing answer, `value="confirm"`, as a solid button: Cancel (an AlertDialogClose)
- * comes before it, so it takes the focus.
+ * The agreeing answer, `value="confirm"`, as a solid button: AlertDialogCancel comes
+ * before it, so it takes the focus.
  *
  * What asks a person to confirm asks an agent too: the button carries `data-agent-confirm`,
  * so ui-sdk's agent bridge refuses to press it ("Needs a person") unless the person allowed

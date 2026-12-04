@@ -10,5 +10,8 @@ export {
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
+  DrawerCloseButton,
+  DrawerFooter,
+  DrawerHeader,
 } from './drawer.js';
-export type { DrawerController, DrawerSide } from './drawer.js';
+export type { DrawerController, DrawerSide, DrawerCloseButtonProps } from './drawer.js';
