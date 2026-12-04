@@ -42,8 +42,9 @@ function arc(from: number, to: number, length: number, gap: number) {
  * between them (a skill's levels); `mark` notches a value on it (the pass mark); `preview`
  * draws what the next step would fill in a light tone while a `group/ring` around it is
  * hovered or holds the keyboard's focus. Its content (an icon, the
- * number) sits in the middle. With `aria-label` the ring is an image of that name for screen
- * readers; without one it is hidden from them, for when the text beside it says the same.
+ * number) sits in the middle. With `aria-label` the ring is a meter of that name for screen
+ * readers, its value and range said with it ("Greeting, 3 of 5"); without one it is hidden
+ * from them, for when the text beside it says the same.
  */
 export function ProgressRing({
   value,
@@ -107,7 +108,15 @@ export function ProgressRing({
         fill="none"
         strokeWidth={stroke}
         className={styles.svg()}
-        {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+        {...(label
+          ? {
+              role: 'meter',
+              'aria-label': label,
+              'aria-valuenow': Math.min(Math.max(value, 0), max),
+              'aria-valuemin': 0,
+              'aria-valuemax': max,
+            }
+          : { 'aria-hidden': true })}
       >
         {pieces > 1 ? (
           ends.map((piece, index) => circle(`track-${index}`, piece, styles.track()))

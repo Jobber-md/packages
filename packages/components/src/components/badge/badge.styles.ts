@@ -20,6 +20,9 @@ export const badgeStyles = tv({
   base: [
     'inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-md whitespace-nowrap tabular-nums',
     '[&_svg]:size-icon-xs [&_svg]:shrink-0',
+    // A badge that is a link or a button (`render`): the keyboard's ring, a pointer, and a tap
+    // within 44px on a touch screen.
+    'focus-ring [&:is(a,button)]:tap-target [&:is(a,button)]:relative [&:is(a,button)]:cursor-pointer',
   ],
   variants: {
     tone: {

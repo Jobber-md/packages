@@ -20,7 +20,11 @@ export const avatarSizeStyles = tv({
 export const avatarStyles = tv({
   slots: {
     // Relative: ui-sdk keeps the image, while it loads, as an absolute 1px box inside.
-    root: 'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-subtle-pressed align-middle text-neutral select-none',
+    root: [
+      'relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-subtle-pressed align-middle text-neutral select-none',
+      // An avatar that is a link or a button (a profile, a menu): the keyboard's ring, a pointer.
+      'focus-ring [&:is(a,button)]:cursor-pointer',
+    ],
     // Fades in once loaded, over the fallback's colour: until then ui-sdk gives it an
     // inline `opacity: 0` (with data-loading-status="loading"), which it drops on load.
     image: 'size-full object-cover transition-opacity duration-normal ease-out',

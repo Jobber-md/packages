@@ -99,6 +99,15 @@ function initialState(options: ImageViewerOptions) {
 
 type ImageViewerState = ReturnType<typeof initialState>;
 
+/*
+ * A button at rest at an end (the first image's Previous, the zoom at its limit): disabled for
+ * a screen reader and to the eye, yet still focusable, so a press that brings it to the end
+ * doesn't drop the focus to the page. Its press does nothing there.
+ */
+function resting(atEnd: boolean) {
+  return atEnd ? { 'aria-disabled': 'true', 'data-disabled': '' } : {};
+}
+
 /* What is left of a step's rounding, so a zoom back to 1 counts as not zoomed. */
 const epsilon = 0.001;
 
@@ -407,7 +416,7 @@ export const imageViewer = definePrimitive({
       present: (state) => state.count > 1,
       attrs: (state) => ({
         type: 'button',
-        disabled: state.loop || state.index > 0 ? undefined : '',
+        ...resting(!(state.loop || state.index > 0)),
       }),
       press: ({ api }, event) => api.previous({ reason: 'trigger-press', ...(event && { event }) }),
     }),
@@ -415,7 +424,7 @@ export const imageViewer = definePrimitive({
       present: (state) => state.count > 1,
       attrs: (state) => ({
         type: 'button',
-        disabled: state.loop || state.index < state.count - 1 ? undefined : '',
+        ...resting(!(state.loop || state.index < state.count - 1)),
       }),
       press: ({ api }, event) => api.next({ reason: 'trigger-press', ...(event && { event }) }),
     }),
@@ -423,13 +432,13 @@ export const imageViewer = definePrimitive({
       present: (state) => state.maxZoom > 1,
       attrs: (state) => ({
         type: 'button',
-        disabled: state.zoom < state.maxZoom - epsilon ? undefined : '',
+        ...resting(state.zoom >= state.maxZoom - epsilon),
       }),
       press: ({ api }) => api.zoomIn(),
     }),
     zoomOut: slot({
       present: (state) => state.maxZoom > 1,
-      attrs: (state) => ({ type: 'button', disabled: state.zoomed ? undefined : '' }),
+      attrs: (state) => ({ type: 'button', ...resting(!state.zoomed) }),
       press: ({ api }) => api.zoomOut(),
     }),
     // Where it is in the group, shown and said on every step.

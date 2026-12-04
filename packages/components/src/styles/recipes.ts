@@ -216,6 +216,10 @@ export const listItem = [
   'data-highlighted:bg-neutral-subtle active:bg-neutral-subtle-pressed',
   'data-disabled:pointer-events-none data-disabled:opacity-disabled',
   "[&_svg:not([class*='size-'])]:size-icon-md [&_svg]:shrink-0 [&_svg]:text-neutral-subtle",
+  // What matched the search (ui-sdk's <mark> in an ItemText): bolder, not the browser's yellow.
+  '[&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit',
+  // An item's shortcut hint (a MenuItem's `shortcut`): at the row's end, small and quiet.
+  '[&_[data-slot$=shortcut]]:ms-auto [&_[data-slot$=shortcut]]:ps-4 [&_[data-slot$=shortcut]]:text-xs [&_[data-slot$=shortcut]]:text-neutral-muted',
 ];
 
 export const listGroupLabel = 'px-2 py-1.5 text-xs font-medium text-neutral-subtle';

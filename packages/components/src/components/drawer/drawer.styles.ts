@@ -52,6 +52,11 @@ const withBody = 'has-[>[data-drawer-body],>*>[data-drawer-body]]:overflow-hidde
  */
 export const drawerStyles = tv({
   slots: {
+    // The grab bar: a short pill at the sheet's top, a tap within 44px on a touch screen.
+    handle: [
+      'relative mx-auto my-2 block h-1.5 w-10 shrink-0 rounded-full bg-neutral-subtle-pressed',
+      'tap-target cursor-grab focus-ring active:cursor-grabbing',
+    ],
     // The size spelled out: rendered in place, it may be a grid's child that sets
     // `justify-self` on its children, which would shrink it to nothing.
     backdrop: 'fixed inset-0 z-50 size-full bg-backdrop backdrop-blur-xs',

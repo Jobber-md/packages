@@ -236,18 +236,27 @@ export function ComboboxTrigger({
 }
 
 export interface ComboboxClearProps extends Loose<ComponentProps<typeof Sdk.ComboboxClear>> {
-  /** It has only an icon, so this is all a screen reader gets ("Clear department"). */
-  'aria-label': string;
+  /**
+   * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by
+   * default; better the field's own ("Clear department").
+   */
+  'aria-label'?: string | undefined;
 }
 
 /**
  * Empties the input and chooses nothing, keeping focus in the input; shown while there's
  * something to clear. Put it before the ComboboxTrigger: the chevron stays at the end.
  */
-export function ComboboxClear({ className, children, ...props }: ComboboxClearProps) {
+export function ComboboxClear({
+  className,
+  children,
+  'aria-label': label = 'Clear',
+  ...props
+}: ComboboxClearProps) {
   return (
     <Sdk.ComboboxClear
-      title={props['aria-label']}
+      aria-label={label}
+      title={label}
       className={mergeClass(styles.clear({ inChips: use(InChipsContext) }), className)}
       {...defined(props)}
     >

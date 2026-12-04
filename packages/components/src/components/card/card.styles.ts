@@ -2,7 +2,8 @@ import { tv } from '#/utils/tv.js';
 
 export const cardStyles = tv({
   slots: {
-    root: 'flex flex-col text-neutral',
+    // A card that is a link (`render={<Link />}`) shows the keyboard's ring around it.
+    root: 'flex flex-col text-neutral focus-ring',
     // A column of title and description; with a CardAction, a grid with the action at the end of
     // the first row, beside the title and its description.
     header: [

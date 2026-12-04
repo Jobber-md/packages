@@ -100,18 +100,27 @@ export function AutocompleteTrigger({
 export interface AutocompleteClearProps extends Loose<
   ComponentProps<typeof Sdk.AutocompleteClear>
 > {
-  /** It has only an icon, so this is all a screen reader gets ("Clear search"). */
-  'aria-label': string;
+  /**
+   * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by
+   * default; better the field's own ("Clear search").
+   */
+  'aria-label'?: string | undefined;
 }
 
 /**
  * Empties the field; shown while there's text. Put it before the AutocompleteTrigger: the
  * chevron stays at the end.
  */
-export function AutocompleteClear({ className, children, ...props }: AutocompleteClearProps) {
+export function AutocompleteClear({
+  className,
+  children,
+  'aria-label': label = 'Clear',
+  ...props
+}: AutocompleteClearProps) {
   return (
     <Sdk.AutocompleteClear
-      title={props['aria-label']}
+      aria-label={label}
+      title={label}
       className={mergeClass(styles.clear(), className)}
       {...defined(props)}
     >

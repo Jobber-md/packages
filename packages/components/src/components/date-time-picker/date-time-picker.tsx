@@ -20,6 +20,7 @@ import {
   PickerRoot,
   PickerTrigger,
   useControllableState,
+  usePicker,
 } from '#/components/date-picker/picker.js';
 import type {
   PickerCalendarProps,
@@ -244,17 +245,27 @@ export type DateTimePickerTimeProps = Omit<
  * locale's clock (`hourCycle` sets 12 or 24). Type
  * the digits (it moves on to the minutes after the hour), or step with ↑ ↓, Page Up / Down
  * and Home / End; the phone opens its number pad. The segments are named by the locale
- * ("hour", "Stunde"); name the whole with `aria-label`. It sits in a Field of its own, so the
+ * ("hour", "Stunde"); the whole is "Time" unless named with `aria-label`. It sits in a Field of its own, so the
  * Field around the picker labels the day's text field, its one control.
  */
-export function DateTimePickerTime({ className, onBlur, ...props }: DateTimePickerTimeProps) {
+export function DateTimePickerTime({
+  className,
+  onBlur,
+  'aria-label': label = 'Time',
+  ...props
+}: DateTimePickerTimeProps) {
   const { value, time, setTime, setTimeIncomplete, locale } = useDateTimePicker();
   const styles = dateTimePickerStyles();
+  // The day's state is the time's too: a disabled or read-only picker leaves neither editable.
+  const { disabled, readOnly } = usePicker();
 
   return (
     <SdkField.Field className="contents">
       <Sdk.TimeInput
+        aria-label={label}
         locale={locale}
+        disabled={disabled}
+        readOnly={readOnly}
         value={time}
         onValueChange={(next, details) => {
           // `null` while a segment is emptied: the time stays until it is whole again.

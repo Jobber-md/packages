@@ -300,7 +300,7 @@ function SidebarTriggerButton({
 // ---------------------------------------------------------------- sidebar
 
 export interface SidebarProps extends ComponentProps<'nav'> {
-  /** Accessible name of the mobile navigation drawer. */
+  /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
 }
 
@@ -334,7 +334,12 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
  * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */
-export function Sidebar({ className, children, drawerLabel, ...props }: SidebarProps) {
+export function Sidebar({
+  className,
+  children,
+  drawerLabel = 'Navigation',
+  ...props
+}: SidebarProps) {
   const { handle } = useSidebarContext();
   const { mobile } = useWidth();
   const mobileOpen = useDrawerOpen(handle);
