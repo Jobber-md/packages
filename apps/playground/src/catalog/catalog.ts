@@ -9,6 +9,7 @@ import { breadcrumbStory } from './stories/breadcrumb';
 import { buttonStory } from './stories/button';
 import { calendarStory } from './stories/calendar';
 import { cardStory } from './stories/card';
+import { carouselStory } from './stories/carousel';
 import { chartBarStory } from './stories/chart-bar';
 import { chartLineStory } from './stories/chart-line';
 import { checkboxStory } from './stories/checkbox';
@@ -175,6 +176,7 @@ export const stories: readonly StoryEntry[] = [
   accordionStory,
   collapsibleStory,
   scrollAreaStory,
+  carouselStory,
   scrollFadeStory,
   linkOverlayStory,
   sortableStory,
