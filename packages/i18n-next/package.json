@@ -20,7 +20,8 @@
     "bin",
     "dist",
     "NOTICE.md",
-    "src"
+    "src",
+    "!src/**/*.check.ts"
   ],
   "type": "module",
   "sideEffects": false,
