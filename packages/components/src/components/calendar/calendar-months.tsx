@@ -9,7 +9,7 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { calendarStyles } from './calendar.styles.js';
 
-/** The calendar's accessible names, in the app's language: ui-sdk's own are English. */
+/** The calendar's accessible names: English by default, each the app's own in another language. */
 export interface CalendarLabels {
   /** "Previous month" */
   previous: string;
@@ -21,15 +21,23 @@ export interface CalendarLabels {
   year: string;
 }
 
+/** The calendar's names in English, which `labels` overrides one by one. */
+const englishLabels: CalendarLabels = {
+  previous: 'Previous month',
+  next: 'Next month',
+  month: 'Month',
+  year: 'Year',
+};
+
 export type CalendarMonthFormat = 'long' | 'short' | 'narrow';
 
 export interface CalendarMonthsProps extends VariantProps<typeof calendarStyles> {
   /** How many months show, as the calendar's (or the date picker's) own `months`. */
   months: number;
-  /** The `Intl` locale (`calendarLocale`): the month names under the selects. */
+  /** The `Intl` locale: the month names under the selects. */
   language: string;
   monthFormat: CalendarMonthFormat;
-  labels: CalendarLabels;
+  labels?: Partial<CalendarLabels> | undefined;
   caption: 'selects' | 'label';
   marked: readonly string[];
 }
@@ -45,11 +53,12 @@ export function CalendarMonths({
   months,
   language,
   monthFormat,
-  labels,
+  labels: given,
   caption,
   marked,
   size,
 }: CalendarMonthsProps) {
+  const labels = { ...englishLabels, ...given };
   const styles = calendarStyles({ size });
   const markedDays = new Set(marked);
   const names = monthNames(language, monthFormat);

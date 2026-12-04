@@ -15,7 +15,7 @@ export interface DataListProps extends ComponentProps<'dl'>, VariantProps<typeof
  * ```tsx
  * <DataList size="lg">
  *   <DataListItem>
- *     <DataListItemLabel>{t('department')}</DataListItemLabel>
+ *     <DataListItemLabel>Department</DataListItemLabel>
  *     <DataListItemValue>{department}</DataListItemValue>
  *   </DataListItem>
  * </DataList>

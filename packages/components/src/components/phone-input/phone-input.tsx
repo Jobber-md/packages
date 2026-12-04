@@ -4,7 +4,7 @@ import { Field as SdkField } from '@ui-sdk/react/field';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as SdkSelect from '@ui-sdk/react/select';
 import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
-import { useId, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
@@ -21,6 +21,7 @@ import {
 } from '#/components/select/select.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { usePageLocale } from '#/utils/page-locale.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
@@ -47,11 +48,6 @@ const asData = (country: PhoneCountry) => ({
   label: country.name,
   keywords: [country.code, country.dial, country.dial.slice(1)],
 });
-
-/* The page's language once it is interactive, English on the server and while it hydrates. */
-const noSubscription = () => () => {};
-const pageLanguage = () => document.documentElement.lang || 'en';
-const serverLanguage = () => 'en';
 
 type InputProps = Loose<ComponentProps<typeof InputGroupInput>>;
 
@@ -82,7 +78,7 @@ export type PhoneInputProps = Omit<
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;
-  /** The country button's name, from the chosen country's: "Country: Moldova" by default. */
+  /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
   countryLabel?: ((name: string | undefined) => string) | undefined;
   /** The search field's name and placeholder: "Search countries" by default. */
   searchLabel?: string | undefined;
@@ -162,8 +158,7 @@ export function PhoneInput({
     onInvalidChange,
     controller,
   });
-  const language = useSyncExternalStore(noSubscription, pageLanguage, serverLanguage);
-  const names = locale ?? language;
+  const names = usePageLocale(locale);
   const allowedKey = allowed?.join(',');
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);

@@ -29,7 +29,7 @@ export const selectStyles = tv({
       control,
       'inline-flex cursor-default items-center justify-between gap-2 text-start',
       'data-open:border-focus',
-      // A tap within 44px on a touch screen (UX-18): a list's filter or its page size.
+      // A tap within 44px on a touch screen: a list's filter or its page size.
       'tap-target relative',
     ],
     value: 'truncate data-placeholder:text-neutral-muted',

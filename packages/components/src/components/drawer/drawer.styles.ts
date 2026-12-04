@@ -36,7 +36,7 @@ const side = {
 const withBody = 'has-[>[data-drawer-body],>*>[data-drawer-body]]:overflow-hidden';
 
 /**
- * The prototype's `.sheet`: from the bottom (the default) up to --sheet-max tall,
+ * A sheet: from the bottom (the default) up to --sheet-max tall,
  * or from a side the window's height and a panel's width. The free edge takes
  * the sheet's radius; the side on the screen's edge stays square.
  *
@@ -56,7 +56,7 @@ export const drawerStyles = tv({
     // `justify-self` on its children, which would shrink it to nothing.
     backdrop: 'fixed inset-0 z-50 size-full bg-backdrop backdrop-blur-xs',
     // The sheet: ui-sdk's DrawerContent. No border: the shadow and the scrim set it off the
-    // page, as in the prototype. It doesn't scroll: what is taller than the sheet scrolls in
+    // page. It doesn't scroll: what is taller than the sheet scrolls in
     // the scroller, or in the body when there is one.
     popup: [
       'relative flex flex-col bg-surface-overlay text-neutral shadow-sheet outline-none',

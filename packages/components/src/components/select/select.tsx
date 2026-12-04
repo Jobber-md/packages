@@ -82,7 +82,7 @@ type AnySelectProps = Sdk.SelectProps<unknown, boolean>;
  *
  * ```tsx
  * <Select items={items} value={status} onValueChange={setStatus}>
- *   <SelectTrigger aria-label={t('status')}>
+ *   <SelectTrigger aria-label="Status">
  *     <SelectValue />
  *     <SelectIcon />
  *   </SelectTrigger>
@@ -198,17 +198,17 @@ export function SelectIcon({ className, children, ...props }: ComponentProps<'sp
  * A filter's trigger and its clear button, side by side in one frame (a button
  * can't hold another). Size it as you would the trigger:
  *
- *   <Select items={[{ value: null, label: t('all-statuses') }, …]} value={status} onValueChange={setStatus}>
+ *   <Select items={[{ value: null, label: 'All statuses' }, …]} value={status} onValueChange={setStatus}>
  *     <SelectTriggerGroup className="w-48">
- *       <SelectTrigger aria-label={t('status')}>
+ *       <SelectTrigger aria-label="Status">
  *         <SelectValue />
  *         <SelectIcon />
  *       </SelectTrigger>
- *       {status ? <SelectClear aria-label={t('clear')} /> : null}
+ *       {status ? <SelectClear aria-label="Clear" /> : null}
  *     </SelectTriggerGroup>
  *     <SelectContent>
- *       <SelectItem value={null} count={total}>{t('all-statuses')}</SelectItem>
- *       <SelectItem value="draft" count={9}>{t('draft')}</SelectItem>
+ *       <SelectItem value={null} count={total}>All statuses</SelectItem>
+ *       <SelectItem value="draft" count={9}>Draft</SelectItem>
  *     </SelectContent>
  *   </Select>
  */
@@ -300,7 +300,7 @@ export function SelectEmpty({
 }
 
 /**
- * How many rows the option leaves (variant Е of the lists): grey, before the
+ * How many rows the option leaves: grey, before the
  * check. SelectItem renders it from `count`; use it directly in a custom item.
  */
 export function SelectItemCount({ className, ...props }: ComponentProps<'span'>) {

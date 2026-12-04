@@ -22,7 +22,7 @@ export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
  * flag keeps the empty frame.
  *
  * ```tsx
- * <Flag code="MD" /> Moldova
+ * <Flag code="PT" /> Portugal
  * ```
  */
 export function Flag({ code, className, ...props }: FlagProps) {

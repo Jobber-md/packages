@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import base from '../../oxlint.config.ts';
+import base, { publicTextRule } from '../../oxlint.config.ts';
 
 export default defineConfig({
   ...base,
@@ -9,5 +9,7 @@ export default defineConfig({
   rules: {
     ...base.rules,
     'react/react-in-jsx-scope': 'off',
+    // A public package: no app's words in it (the root config's publicTextRule).
+    'jobber-space/no-restricted-text': publicTextRule,
   },
 });

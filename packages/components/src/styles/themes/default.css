@@ -9,8 +9,8 @@
 :root {
   /*
    * The company's colour; every coloured role is computed from it. By default a neutral slate,
-   * no company's: a company sets its own in «Бренд и цвет», an app over the core
-   * in its own stylesheet.
+   * no company's: an app sets its own
+   * (a company's brand colour) in its own stylesheet or on <html>.
    */
   --seed-brand: #64748b;
   --seed-ok: #1f8a4c;

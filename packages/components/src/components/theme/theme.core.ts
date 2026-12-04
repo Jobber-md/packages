@@ -27,8 +27,8 @@ function pauseTransitions() {
  * and keeps it current, other tabs included (localStorage's `storage` event). No provider:
  * nothing in React re-renders for it, the page below never renders again.
  *
- * Kept in localStorage under `theme`, with the values @wrksz/themes and our own setTheme
- * wrote there, so the choices saved before survive. Not a cookie: a cookie storage reads
+ * Kept in localStorage under `theme`, with the values a theme library
+ * (`light`, `dark`, `system`) writes there too, so the choices saved before survive. Not a cookie: a cookie storage reads
  * `document.cookie` for its first render in the browser while the static shell was
  * rendered with the default, and the server reads no cookie for a static shell anyway.
  */

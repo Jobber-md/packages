@@ -53,9 +53,9 @@ type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
  *
  * ```tsx
  * <Combobox items={options} value={id} onValueChange={setId}>
- *   <ComboboxInput aria-label={t('skill')} showClear clearLabel={t('clear')} />
+ *   <ComboboxInput aria-label="Skill" showClear clearLabel="Clear" />
  *   <ComboboxContent>
- *     <ComboboxEmpty>{t('none')}</ComboboxEmpty>
+ *     <ComboboxEmpty>No results.</ComboboxEmpty>
  *     <ComboboxList>
  *       {(option: Option) => (
  *         <ComboboxItem key={option.value} value={option.value} label={option.label}>
@@ -71,13 +71,13 @@ type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
  *     <ComboboxValue>
  *       {(state) =>
  *         (state.value as string[]).map((id, index) => (
- *           <ComboboxChip key={id} value={id} removeLabel={t('remove', { name: state.labels[index] })}>
+ *           <ComboboxChip key={id} value={id} removeLabel={`Remove ${state.labels[index]}`}>
  *             {state.labels[index]}
  *           </ComboboxChip>
  *         ))
  *       }
  *     </ComboboxValue>
- *     <ComboboxInput aria-label={t('skills')} />
+ *     <ComboboxInput aria-label="Skills" />
  *   </ComboboxChips>
  *   <ComboboxContent>…</ComboboxContent>
  * </Combobox>

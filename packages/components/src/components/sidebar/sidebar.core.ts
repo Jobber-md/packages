@@ -48,8 +48,8 @@ export const sidebarPreference = createPreference({
 export type SidebarPreferenceValue = 'auto' | 'open' | 'closed';
 
 /**
- * Whether the sidebar's header had tabs the last time it showed (web's zones, for whoever
- * manages something): `data-zones="shown"` on <html>, set before the first paint by the same
+ * Whether the sidebar's header had tabs the last time it showed (an app's own tabs
+ * there): `data-zones="shown"` on <html>, set before the first paint by the same
  * script as sidebarPreference. A skeleton of the menu, rendered before the visitor is known,
  * keeps their place by it (`in-data-[zones=shown]:`), so the menu doesn't come a row lower
  * than its skeleton. After a change of rights or of the person signed in, one skeleton is wrong.

@@ -24,10 +24,10 @@ const styles = autocompleteStyles();
  * ```tsx
  * <Autocomplete items={departments}>
  *   <AutocompleteInputGroup>
- *     <AutocompleteInput aria-label={t('department')} />
+ *     <AutocompleteInput aria-label="Department" />
  *   </AutocompleteInputGroup>
  *   <AutocompleteContent>
- *     <AutocompleteEmpty>{t('none')}</AutocompleteEmpty>
+ *     <AutocompleteEmpty>No results.</AutocompleteEmpty>
  *     <AutocompleteList>
  *       {departments.map((name) => (
  *         <AutocompleteItem key={name} value={name}>{name}</AutocompleteItem>

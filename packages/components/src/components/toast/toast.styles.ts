@@ -64,7 +64,7 @@ export const toastStyles = tv({
       // A phone: the screen's width less its 16px gutters. Wider: a column of 360px in the
       // window's middle. Not the right corner: a page's own actions (Edit, Publish, delete) sit
       // there just under the header, and so do the bell's and the avatar's menus, which ui-sdk
-      // keeps under the toasts; a toast there took the click meant for them (QA of 2026-11-24).
+      // keeps under the toasts; a toast there would take the click meant for them.
       // ui-sdk's own centring (left 50%, translate -50%) gives way to these margins, which hold
       // on a phone too.
       'right-safe-4 left-safe-4 w-auto translate-none',
@@ -73,8 +73,8 @@ export const toastStyles = tv({
       'h-(--toast-front-height) data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--gap))]',
       // It takes a new height 260ms late (a sheet's duration, held with reduced motion too, as
       // it moves nothing): a toast that has just left is inert, and a press aimed at it, its ×
-      // or Undo, lands on the region instead of the page's button that was under it (QA of
-      // 2026-11-24: a late press on × opened "Delete the assignment?").
+      // or Undo, lands on the region instead of the page's button that was under it (a late press
+      // on × would open that button's dialog).
       '[transition:opacity_var(--transition-duration-normal)_var(--ease-out),visibility_var(--transition-duration-normal)_var(--ease-out),height_0s_linear_260ms]',
       // Always in sight, an open menu or popover included: ui-sdk keeps
       // the region above every popup opened after it, and a toast that covers a menu's item is

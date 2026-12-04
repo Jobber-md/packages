@@ -14,7 +14,7 @@ type SchemeColors = { light: string; dark: string };
 
 /** The tops of the apps' pages, as themes/default.css has them. */
 export const themeColors = {
-  /** --surface-page: the web app's page, grey in both zones. */
+  /** --surface-page: a page's background, grey in both schemes. */
   page: { light: '#f4f4f4', dark: '#181818' },
 } as const satisfies Record<string, SchemeColors>;
 

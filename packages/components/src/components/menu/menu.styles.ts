@@ -39,7 +39,7 @@ const reasonedTone =
   'data-disabled:has-data-[slot=menu-item-reason]:text-neutral-muted data-disabled:has-data-[slot=menu-item-reason]:[&_svg]:text-neutral-subtle';
 
 /**
- * The prototype's `.menu-popup` and `.menu-item`: a raised panel with 8px of
+ * A raised panel with 8px of
  * room inside, 32px rows. A radio or checkbox item shows its check at the end
  * of the row (the language menu); the item keeps room for it so the label never
  * runs under the check.

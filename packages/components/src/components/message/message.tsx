@@ -25,7 +25,7 @@ export type MessageProps = MessagePartProps<'div'> &
  * <ol aria-label="Transcript" className="flex flex-col gap-1">
  *   <Message render={<li />}>
  *     <MessageHeader>Agent</MessageHeader>
- *     <MessageBubble tone="primary">Good morning, this is the clinic.</MessageBubble>
+ *     <MessageBubble tone="primary">Good morning, how can I help?</MessageBubble>
  *   </Message>
  *   <Message align="end" render={<li />}>
  *     <MessageHeader>Ana</MessageHeader>

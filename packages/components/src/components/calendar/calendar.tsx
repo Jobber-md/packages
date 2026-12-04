@@ -5,10 +5,10 @@ import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
 import { mergeClass } from '#/utils/cn.js';
+import { usePageLocale } from '#/utils/page-locale.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
 
-import { calendarLocale } from './calendar-locale.js';
 import { CalendarMonths } from './calendar-months.js';
 import type { CalendarLabels } from './calendar-months.js';
 import { CalendarSkeleton } from './calendar-skeleton.js';
@@ -18,9 +18,13 @@ export type { CalendarLabels } from './calendar-months.js';
 
 export type CalendarProps = Omit<ComponentProps<typeof Sdk.Calendar>, 'children' | 'locale'> &
   VariantProps<typeof calendarStyles> & {
-    /** The app's language (`ro`, `ru`, `en`): month and day names, labels for screen readers. */
-    locale: string;
-    labels: CalendarLabels;
+    /**
+     * The language of the month and day names and of the first day of the week (`en-GB`,
+     * `de`); the page's `lang` by default, English on the server.
+     */
+    locale?: string | undefined;
+    /** The buttons' and selects' names: English by default, each the app's own in another language. */
+    labels?: Partial<CalendarLabels> | undefined;
     /**
      * The first month's caption: the month and the year as selects (default), or
      * its name. The other months show their names.
@@ -31,8 +35,8 @@ export type CalendarProps = Omit<ComponentProps<typeof Sdk.Calendar>, 'children'
   };
 
 /**
- * A month grid on ui-sdk, in the theme's colours. The week starts on Monday; the
- * month and the year are selects, and without `min` / `max` the years run ten
+ * A month grid on ui-sdk, in the theme's colours. The week starts on the locale's first
+ * day (`weekStartsOn` sets it); the month and the year are selects, and without `min` / `max` the years run ten
  * back and ten ahead of this one.
  *
  * It takes ui-sdk's calendar options as they are (`mode`, `value`,
@@ -56,14 +60,14 @@ export function Calendar({
   max,
   today: todayProp,
   timeZone,
-  weekStartsOn = 1,
+  weekStartsOn,
   showOutsideDays = true,
   monthFormat = 'short',
   weekdayFormat = 'short',
   ...props
 }: CalendarProps) {
   const styles = calendarStyles({ size });
-  const language = calendarLocale(locale);
+  const language = usePageLocale(locale);
   const browserToday = useToday(timeZone);
   const today = todayProp ?? browserToday;
   const year = today === null ? null : Number(today.slice(0, 4));
@@ -99,7 +103,7 @@ export function Calendar({
     <Sdk.Calendar
       locale={language}
       months={months}
-      weekStartsOn={weekStartsOn}
+      {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
       showOutsideDays={showOutsideDays}
       monthFormat={monthFormat}
       weekdayFormat={weekdayFormat}

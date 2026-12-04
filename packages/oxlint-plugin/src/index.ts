@@ -55,6 +55,11 @@
  * `export { Button }`, never `export { Button, type ButtonProps }`. `oxlint --fix` splits the
  * statement in two (the formatter lays them out); one with a comment inside is left to the hand.
  *
+ * jobber-space/no-restricted-text: text a project keeps out of its sources, by pattern, with
+ * the message to show: `{ patterns: [{ pattern: '[\\u0400-\\u04FF]', message: '…' }] }`. It reads
+ * the whole file (comments, strings, JSX text). Off unless configured; the kit keeps its
+ * public packages free of an app's words with it (ticket ids, another language's text).
+ *
  * The rules of a Next.js app on @jobber-space/i18n-next, which `@jobber-space/oxlint-plugin/next`
  * turns on (not in `recommended`):
  *
@@ -92,10 +97,20 @@ interface Fixer {
   insertTextAfterRange(range: [number, number], text: string): unknown;
   replaceTextRange(range: [number, number], text: string): unknown;
 }
+interface Location {
+  line: number;
+  column: number;
+}
 interface Context {
   filename: string;
+  options?: unknown[];
   sourceCode: { text: string };
-  report(descriptor: { node: Node; message: string; fix?: (fixer: Fixer) => unknown }): void;
+  report(descriptor: {
+    node: Node;
+    message: string;
+    loc?: { start: Location; end: Location };
+    fix?: (fixer: Fixer) => unknown;
+  }): void;
 }
 
 // An arbitrary value `[…]` holding a hex colour or a colour function.
@@ -300,6 +315,62 @@ const separateTypeExports = {
             ? {}
             : { fix: (fixer: Fixer) => fixer.replaceTextRange([node.start, node.end], split) }),
         });
+      },
+    };
+  },
+};
+
+interface RestrictedPattern {
+  pattern: string;
+  flags?: string;
+  message: string;
+}
+
+/* The line and column (from 1 and 0) of an index in a text. */
+function locationOf(text: string, index: number): Location {
+  const before = text.slice(0, index);
+  const line = before.split('\n').length;
+
+  return { line, column: index - (before.lastIndexOf('\n') + 1) };
+}
+
+const noRestrictedText = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Disallow text matching the configured patterns anywhere in a file.' },
+    schema: [
+      {
+        type: 'object',
+        properties: { patterns: { type: 'array' } },
+        additionalProperties: false,
+      },
+    ],
+  },
+  create(context: Context) {
+    const option = (context.options?.[0] ?? {}) as { patterns?: RestrictedPattern[] };
+    const patterns = (option.patterns ?? []).map((entry) => ({
+      expression: new RegExp(entry.pattern, `${(entry.flags ?? '').replace('g', '')}g`),
+      message: entry.message,
+    }));
+
+    return {
+      Program(program: ProgramNode) {
+        const { text } = context.sourceCode;
+
+        for (const { expression, message: said } of patterns) {
+          for (const match of text.matchAll(expression)) {
+            const start = match.index;
+
+            context.report({
+              node: program,
+              message: `${said} ("${match[0]}")`,
+              loc: {
+                start: locationOf(text, start),
+                end: locationOf(text, start + match[0].length),
+              },
+            });
+          }
+        }
       },
     };
   },
@@ -908,6 +979,7 @@ export default {
     'icon-size-token': iconSizeToken,
     'card-size': cardSize,
     'separate-type-exports': separateTypeExports,
+    'no-restricted-text': noRestrictedText,
     'one-translator': oneTranslator,
     'metadata-shape': metadataShape,
     'client-language-name': clientLanguageName,

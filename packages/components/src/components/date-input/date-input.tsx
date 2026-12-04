@@ -3,7 +3,6 @@
 import * as Sdk from '@ui-sdk/react/date-input';
 import type { ComponentProps } from 'react';
 
-import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
@@ -34,15 +33,15 @@ export type DateInputProps = Loose<SdkDateInputProps>;
  *
  * ```tsx
  * <Field>
- *   <FieldLabel>{t('start')}</FieldLabel>
+ *   <FieldLabel>Start date</FieldLabel>
  *   <DateInput name="start" defaultValue="2026-11-02" min="2026-01-01" />
- *   <FieldError match="customError">{t('start-invalid')}</FieldError>
+ *   <FieldError match="customError">Enter a start date.</FieldError>
  * </Field>
  * ```
  *
  * The value is an ISO date (`'2026-11-02'`; with `granularity="minute"` a local date and
  * time, `'2026-11-02T14:30'`), `null` until every part holds something. The language is
- * `locale` (`en` is `en-GB`, day before month, as the calendar): pass the page's, so the server
+ * `locale` (`en-GB` for day before month in English): pass the page's, so the server
  * renders the parts in its order too; without one, ui-sdk takes the page's `lang` once it is
  * interactive. An empty part reads as "Empty", or a segment's `emptyText`.
  * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
@@ -52,7 +51,7 @@ export function DateInput({ locale, className, children, ...props }: DateInputPr
   return (
     <Sdk.DateInput
       {...defined(props)}
-      {...(locale ? { locale: calendarLocale(locale) } : {})}
+      {...(locale ? { locale } : {})}
       className={mergeClass(styles.root(), className)}
     >
       {children ??

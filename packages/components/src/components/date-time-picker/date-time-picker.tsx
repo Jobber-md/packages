@@ -7,7 +7,6 @@ import type { TimeInputValueChangeReason } from '@ui-sdk/react/time-input';
 import { createContext, use, useMemo, useState } from 'react';
 import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 
-import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { formatDate } from '#/components/date-picker/date-picker.js';
 import {
   chooseDateLabel,
@@ -32,6 +31,7 @@ import type {
   PickerValueDetails,
 } from '#/components/date-picker/picker.js';
 import { mergeClass } from '#/utils/cn.js';
+import { usePageLocale } from '#/utils/page-locale.js';
 
 import { dateTimePickerStyles } from './date-time-picker.styles.js';
 
@@ -82,29 +82,32 @@ export interface DateTimePickerProps extends Omit<
   defaultTime?: string;
   /** The first month shown on opening; else the chosen day's, else today's. */
   defaultMonth?: string | undefined;
-  /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
-  locale: string;
+  /**
+   * The language of the format to type and of the calendar (`en-GB`, `de`): its order of day
+   * and month and its first day of the week. The page's `lang` by default, English on the server.
+   */
+  locale?: string | undefined;
   children?: ReactNode;
 }
 
 /**
- * A day and a time (24h, to the minute), both typed in one box, the day also chosen in a
+ * A day and a time (to the minute, on the locale's clock), both typed in one box, the day also chosen in a
  * calendar from the button at its end. The day is ui-sdk's DatePicker (its text field),
  * the time ui-sdk's time input beside it:
  *
  * ```tsx
  * <Field invalid={…}>
- *   <FieldLabel>{t('due')}</FieldLabel>
+ *   <FieldLabel>Due</FieldLabel>
  *   <DateTimePicker value={at} onValueChange={setAt} locale={locale} onErrorChange={…}>
  *     <DateTimePickerGroup>
  *       <DateTimePickerInput />
- *       <DateTimePickerTime aria-label={t('time')} />
+ *       <DateTimePickerTime aria-label="Time" />
  *       <DateTimePickerTrigger />
  *     </DateTimePickerGroup>
  *     <DateTimePickerContent>
  *       <DateTimePickerCalendar labels={calendarLabels} />
  *       <DateTimePickerFooter>
- *         <DateTimePickerClear>{t('clear')}</DateTimePickerClear>
+ *         <DateTimePickerClear>Clear</DateTimePickerClear>
  *       </DateTimePickerFooter>
  *     </DateTimePickerContent>
  *   </DateTimePicker>
@@ -122,12 +125,13 @@ export function DateTimePicker({
   defaultValue = null,
   onValueChange,
   defaultTime = '00:00',
-  locale,
+  locale: given,
   name,
   form,
   children,
   ...props
 }: DateTimePickerProps) {
+  const locale = usePageLocale(given);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [typedTime, setTypedTime] = useState<string | null>(null);
   const [timeIncomplete, setTimeIncomplete] = useState(false);
@@ -190,7 +194,7 @@ export function DateTimePickerInput({ className, ...props }: DateTimePickerInput
 
 export type DateTimePickerTriggerProps = PickerTriggerProps;
 
-/** The calendar button at the box's end, named "Choose date, 30 oct. 2026, 14:30". */
+/** The calendar button at the box's end, named "Choose date, 30 Oct 2026, 14:30". */
 export function DateTimePickerTrigger(props: DateTimePickerTriggerProps) {
   const { value, locale } = useDateTimePicker();
   return <PickerTrigger label={chooseDateLabel(formatDateTime(value, locale))} {...props} />;
@@ -229,7 +233,6 @@ export type DateTimePickerTimeProps = Omit<
   | 'defaultValue'
   | 'onValueChange'
   | 'locale'
-  | 'hourCycle'
   | 'granularity'
   | 'name'
   | 'form'
@@ -237,10 +240,11 @@ export type DateTimePickerTimeProps = Omit<
 >;
 
 /**
- * The time, 24h, in the box after the day: hours and minutes, ui-sdk's time input. Type
+ * The time in the box after the day: hours and minutes, ui-sdk's time input, on the
+ * locale's clock (`hourCycle` sets 12 or 24). Type
  * the digits (it moves on to the minutes after the hour), or step with ↑ ↓, Page Up / Down
  * and Home / End; the phone opens its number pad. The segments are named by the locale
- * ("oră", "час"); name the whole with `aria-label`. It sits in a Field of its own, so the
+ * ("hour", "Stunde"); name the whole with `aria-label`. It sits in a Field of its own, so the
  * Field around the picker labels the day's text field, its one control.
  */
 export function DateTimePickerTime({ className, onBlur, ...props }: DateTimePickerTimeProps) {
@@ -250,8 +254,7 @@ export function DateTimePickerTime({ className, onBlur, ...props }: DateTimePick
   return (
     <SdkField.Field className="contents">
       <Sdk.TimeInput
-        locale={calendarLocale(locale)}
-        hourCycle={24}
+        locale={locale}
         value={time}
         onValueChange={(next, details) => {
           // `null` while a segment is emptied: the time stays until it is whole again.
@@ -302,7 +305,7 @@ function timeOf(value: string): string {
 }
 
 /**
- * `30 oct. 2026, 14:30` (the locale's medium date, 24h time), for `'2026-10-30T14:30'`;
+ * `30 Oct 2026, 14:30` (the locale's medium date, the time as kept), for `'2026-10-30T14:30'`;
  * `null` for none.
  */
 export function formatDateTime(value: string | null, locale: string): string | null {

@@ -48,8 +48,11 @@ export interface DateRangePickerProps extends PickerOptions {
   onValueChange?: ((value: DateRange | null, details: PickerValueDetails) => void) | undefined;
   /** The first month shown on opening; else the start's, else today's. */
   defaultMonth?: string | undefined;
-  /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
-  locale: string;
+  /**
+   * The language of the format to type and of the calendar (`en-GB`, `de`): its order of day
+   * and month and its first day of the week. The page's `lang` by default, English on the server.
+   */
+  locale?: string | undefined;
   children?: ReactNode;
 }
 
@@ -60,9 +63,9 @@ export interface DateRangePickerProps extends PickerOptions {
  * ```tsx
  * <DateRangePicker value={range} onValueChange={setRange} locale={locale} months={2}>
  *   <DateRangePickerGroup>
- *     <DateRangePickerInput aria-label={t('from')} />
+ *     <DateRangePickerInput aria-label="From" />
  *     <DateRangePickerDash />
- *     <DateRangePickerInput end aria-label={t('to')} />
+ *     <DateRangePickerInput end aria-label="To" />
  *     <DateRangePickerTrigger />
  *   </DateRangePickerGroup>
  *   <DateRangePickerError />
@@ -176,8 +179,8 @@ export function DateRangePickerCalendar(props: DateRangePickerCalendarProps) {
  * Ready periods beside the calendar ("Last 7 days", "This month"), one click each:
  *
  *   <DateRangePickerContent className="flex max-sm:flex-col">
- *     <DateRangePickerPresets aria-label={t('presets')}>
- *       <DateRangePickerPreset value={week}>{t('7d')}</DateRangePickerPreset>
+ *     <DateRangePickerPresets aria-label="Presets">
+ *       <DateRangePickerPreset value={week}>Last 7 days</DateRangePickerPreset>
  *       <DateRangePickerPresetSeparator />
  *       …
  *     </DateRangePickerPresets>
@@ -255,7 +258,7 @@ export function DateRangePickerClear(props: ComponentProps<typeof PickerClear>) 
   return <PickerClear {...props} />;
 }
 
-/** `30 oct. 2026 – 5 nov. 2026`; one day when both ends are the same; `null` for none. */
+/** `30 Oct 2026 – 5 Nov 2026`; one day when both ends are the same; `null` for none. */
 export function formatDateRange(value: DateRange | null, locale: string): string | null {
   if (!value) {
     return null;

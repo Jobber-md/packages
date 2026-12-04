@@ -1,9 +1,9 @@
 import { tv } from '#/utils/tv.js';
 
 /**
- * Two looks. `segmented` (the default): the prototype's view switch (`.asg-views`), a
- * quiet track with the chosen segment raised on it. `line`: the page's own tabs
- * (`page-tabs.tsx`), labels on a line with a 2px underline in the current-state colour
+ * Two looks. `segmented` (the default): a view switch, a
+ * quiet track with the chosen segment raised on it. `line`: a page's own tabs,
+ * labels on a line with a 2px underline in the current-state colour
  * under the chosen one; a count after a label stays muted in either state.
  */
 export const tabsStyles = tv({
@@ -15,7 +15,7 @@ export const tabsStyles = tv({
     ],
     tab: [
       'relative z-1 inline-flex h-control-md items-center justify-center gap-2 rounded-sm px-control-md text-xs font-medium whitespace-nowrap text-neutral-muted',
-      // A tap within 44px on a touch screen (UX-18): a short label ("Все") stays easy to hit.
+      // A tap within 44px on a touch screen : a short label ("All") stays easy to hit.
       'tap-target',
       'transition-colors duration-fast ease-out hover:text-neutral',
       'data-selected:text-neutral',
@@ -30,7 +30,7 @@ export const tabsStyles = tv({
       'absolute top-0 left-0 -z-1 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-sm bg-surface shadow-raised transition-[translate,width,height] duration-normal ease-in-out motion-reduce:transition-none',
       'data-[activation-direction=none]:transition-none',
     ],
-    // How many behind a tab ("Ответы 12"): the label's type, quieter, and the same in either state.
+    // How many behind a tab ("Answers 12"): the label's type, quieter, and the same in either state.
     tabCount: 'text-neutral-muted tabular-nums',
     // The line under page tabs, with room at its end for something about the whole page.
     bar: 'flex items-end justify-between gap-4 border-b border-neutral',

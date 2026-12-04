@@ -106,9 +106,9 @@ function newToast(
  * it's closed, so no call sets `duration` for one.
  *
  * ```tsx
- * toast.success(t('saved'));
+ * toast.success('Saved');
  * toast.error(t(`errors.${codeKey(result.code)}`), { description: file.name });
- * const id = toast.loading(t('importing'));  then  toast.update(id, { type: 'success', title });
+ * const id = toast.loading('Importing…');  then  toast.update(id, { type: 'success', title });
  * ```
  *
  * A region of our own: `ToastRegion` with the parts, as `Toaster` builds it. Each part sets
