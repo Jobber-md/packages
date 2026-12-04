@@ -22,24 +22,25 @@ export interface RequestTimeZone {
 /** An app's i18n for its server code: what `@jobber-space/i18n-next/server` reads. */
 export interface RequestConfig {
   /**
-   * The request's locale: `locale` from next/root-params, the root param of app/[locale],
-   * whose types Next generates per app (.next/types/root-params.d.ts), so the package can't
-   * import it itself. A Server Action can't read it (next/root-params throws there):
-   * `actionLocale` stands in then.
+   * The request's locale: by default `locale` from next/root-params, the root param of
+   * app/[locale], which the package requires. A Server Action can't read it (next/root-params
+   * throws there): `actionLocale` stands in then.
    */
-  locale: () => Promise<string>;
+  locale?: () => Promise<string>;
   /**
-   * The locale where `locale` can't be read, a Server Action: the one the app's proxy put on
-   * the request (`x-locale`, `localeHeader` of ./routing), so `getTranslations()` works in actions too.
-   * Nothing (`null`) lets `locale`'s error go on.
+   * The locale where `locale` can't be read, a Server Action: by default the one the app's proxy
+   * put on the request (`x-locale`, `localeHeader` of ./routing), so `getTranslations()` works in
+   * actions too. Nothing (`null`) lets `locale`'s error go on.
    */
   actionLocale?: () => Promise<string | null>;
   timeZone: RequestTimeZone;
   /**
-   * The app's translator over its own catalog (`translatorFor` of `@jobber-space/i18n/translator`, the
-   * app's `.i18n/catalogs/`): the engine holds no texts, so `getTranslations()` takes them here.
+   * The app's translator over its own catalog: the engine holds no texts, so `getTranslations()`
+   * takes them here. By default `translatorFor` of `@jobber-space/i18n/translator` over the app's
+   * `.i18n/catalogs/`, every locale's, which `withI18n` gives the package; an app gives its own
+   * only to translate otherwise.
    */
-  translator: CreateTranslator<Locale>;
+  translator?: CreateTranslator<Locale>;
 }
 
 /**

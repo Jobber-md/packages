@@ -11,7 +11,7 @@ import { compileMessages, describeOwner, watchMessages } from '@jobber-space/i18
  * The app's next.config.ts, `export default withI18n(config)`: its texts compiled as the config
  * loads, which `next build`, `next typegen` and `next dev` all do, so the app's scripts don't run
  * `i18n-messages`; in `next dev`, again on every change of them. And what the app's config would
- * otherwise say itself: the aliases to its two files, the loader over its catalog, and the
+ * otherwise say itself: the aliases to its two files and its catalog, the loader over it, and the
  * installed packages whose texts it shows in `transpilePackages`. Node only: Next loads the
  * config in its own process, never in a page.
  */
@@ -21,7 +21,10 @@ export interface I18nOptions {
   locales?: string;
   /** The request's locale, zones and translator, `defineRequestConfig`: `./src/i18n/request.ts` by default. */
   request?: string;
-  /** The packages of the project that stand for the engine, re-exporting it (the loader's `packages`). */
+  /**
+   * The packages of the project that stand for the engine, re-exporting it (the loader's
+   * `packages`), besides this one, which withI18n names itself.
+   */
   packages?: string[];
   /** The app's folder: the current one by default, where Next runs. */
   root?: string;
@@ -48,6 +51,12 @@ const LOADER = '@jobber-space/i18n/loader';
 const LOCALES_CONFIG = '@jobber-space/i18n-next/locales-config';
 
 const REQUEST_CONFIG = '@jobber-space/i18n-next/request-config';
+
+const CATALOGS = '@jobber-space/i18n-next/catalogs';
+
+// This package's name: the loader imports the registry by it (./registry.ts) in a package that
+// depends on this one and not on the engine itself.
+const PACKAGE = '@jobber-space/i18n-next';
 
 // The modules of an app as its config names them: the loader looks into each for keys.
 const MODULES = '*.{js,jsx,mjs,ts,tsx}';
@@ -95,7 +104,12 @@ export function withI18n(
   };
 }
 
-/** A file of the app as Turbopack's aliases take it: relative to the app, `./src/…`. */
+/** A path of the app as Turbopack's aliases take it: relative to the app, `./src/…`. */
+function aliasPath(root: string, absolute: string): string {
+  return `./${path.relative(root, absolute).split(path.sep).join('/')}`;
+}
+
+/** A file of the app that must be there, as Turbopack's aliases take it. */
 function appFile(root: string, file: string, option: string): string {
   const absolute = path.resolve(root, file);
 
@@ -105,7 +119,7 @@ function appFile(root: string, file: string, option: string): string {
     );
   }
 
-  return `./${path.relative(root, absolute).split(path.sep).join('/')}`;
+  return aliasPath(root, absolute);
 }
 
 function isLoaderItem(item: unknown): item is LoaderItem {
@@ -166,7 +180,7 @@ function withTexts(
     loader: LOADER,
     options: {
       sources: [{ directory: catalog }],
-      ...(options.packages && { packages: options.packages }),
+      packages: [...new Set([PACKAGE, ...(options.packages ?? [])])],
     },
   };
   const transpiled = [...new Set([...(config.transpilePackages ?? []), ...transpilePackages])];
@@ -186,6 +200,9 @@ function withTexts(
         ...(!aliases?.[REQUEST_CONFIG] && {
           [REQUEST_CONFIG]: appFile(root, options.request ?? './src/i18n/request.ts', 'request'),
         }),
+        // The server's default translator reads the app's catalog by this name (./catalogs.ts).
+        // Not checked: in `next dev` a first compile that failed hasn't written it yet.
+        [CATALOGS]: aliasPath(root, path.join(catalog, 'catalogs', 'index.mjs')),
         ...aliases,
       },
       rules: withLoader(config.turbopack?.rules, loader),

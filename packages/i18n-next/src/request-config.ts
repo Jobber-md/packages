@@ -12,13 +12,11 @@ const missing = (): never => {
 };
 
 const config: RequestConfig = {
-  locale: async () => missing(),
   timeZone: {
     get fallback(): string {
       return missing();
     },
   },
-  translator: () => missing(),
 };
 
 export default config;

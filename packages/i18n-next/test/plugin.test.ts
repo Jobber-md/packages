@@ -78,12 +78,16 @@ test('a build compiles the texts and gives the aliases, the loader and the rest 
   assert.deepEqual(config.turbopack?.resolveAlias, {
     '@jobber-space/i18n-next/locales-config': './src/i18n/locales.ts',
     '@jobber-space/i18n-next/request-config': './src/i18n/request.ts',
+    '@jobber-space/i18n-next/catalogs': './.i18n/catalogs/index.mjs',
   });
   assert.deepEqual(config.turbopack?.rules?.[RULE], {
     loaders: [
       {
         loader: '@jobber-space/i18n/loader',
-        options: { sources: [{ directory: path.join(root, '.i18n') }] },
+        options: {
+          sources: [{ directory: path.join(root, '.i18n') }],
+          packages: ['@jobber-space/i18n-next'],
+        },
       },
     ],
   });
@@ -159,7 +163,39 @@ test('a missing file of the app is an error naming it, unless the app gives the 
   };
   const config = await withI18n(aliased, { root })(BUILD, context);
 
-  assert.deepEqual(config.turbopack?.resolveAlias, aliased.turbopack.resolveAlias);
+  assert.deepEqual(config.turbopack?.resolveAlias, {
+    ...aliased.turbopack.resolveAlias,
+    '@jobber-space/i18n-next/catalogs': './.i18n/catalogs/index.mjs',
+  });
+});
+
+test("the catalog the server translates with by default is every locale's, under its code", async () => {
+  const root = makeApp();
+
+  await withI18n({}, { root })(BUILD, context);
+
+  // As Turbopack and Node load it: JSON imported with its type.
+  const { default: catalogs } = (await import(path.join(root, '.i18n/catalogs/index.mjs'))) as {
+    default: unknown;
+  };
+
+  assert.deepEqual(catalogs, {
+    en: { home: { title: 'Hello {name}' } },
+    ro: { home: { title: 'Salut {name}' } },
+  });
+});
+
+test("the app's packages that stand for the engine come after this one", async () => {
+  const root = makeApp();
+  const config = await withI18n(
+    {},
+    { root, packages: ['@example/i18n', '@jobber-space/i18n-next'] },
+  )(BUILD, context);
+  const rule = config.turbopack?.rules?.[RULE] as {
+    loaders: { options: { packages: string[] } }[];
+  };
+
+  assert.deepEqual(rule.loaders[0]?.options.packages, ['@jobber-space/i18n-next', '@example/i18n']);
 });
 
 test('a package without a catalog is no app', async () => {

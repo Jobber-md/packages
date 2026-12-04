@@ -23,9 +23,9 @@ type ParamName<Key> = Key extends `[...${infer Name}`
     : Key;
 
 /** A template's params: `[testId]` a value, `[...slug]` a list, `[[...slug]]` an optional list. */
-type PathParams<Pathname> = Pathname extends `${string}[${string}`
+type PathParams<Template> = Template extends `${string}[${string}`
   ? {
-      [Key in ReadFrom<Pathname>[number] as ParamName<Key>]: Key extends `[...${string}`
+      [Key in ReadFrom<Template>[number] as ParamName<Key>]: Key extends `[...${string}`
         ? ParamValue[] | undefined
         : Key extends `...${string}`
           ? ParamValue[]
@@ -38,20 +38,55 @@ type QueryValue = string | number | boolean | bigint | null | undefined;
 /** A link's query: `{ page: 2, status: ['DRAFT', 'PUBLISHED'] }`. */
 type QueryParams = Record<string, QueryValue | readonly QueryValue[]>;
 
-type HrefOf<Pathname, Other> = Pathname extends `${string}[[...${string}`
-  ? Pathname | ({ pathname: Pathname; params?: PathParams<Pathname> } & Other)
-  : Pathname extends `${string}[${string}`
-    ? { pathname: Pathname; params: PathParams<Pathname> } & Other
-    : Pathname | ({ pathname: Pathname } & Other);
+type HrefOf<Template, Other> = Template extends `${string}[[...${string}`
+  ? Template | ({ pathname: Template; params?: PathParams<Template> } & Other)
+  : Template extends `${string}[${string}`
+    ? { pathname: Template; params: PathParams<Template> } & Other
+    : Template | ({ pathname: Template } & Other);
 
-/** Where a redirect or router call can go: a page without params, or one with params and query. */
-export type Href<Pathname extends string> = HrefOf<Pathname, { query?: QueryParams }>;
+/** A route of Next's `AppRoutes` without its locale: `/[locale]/orders` is `/orders`, `/[locale]` is `/`. */
+type WithoutLocale<Route extends string> = Route extends '/[locale]'
+  ? '/'
+  : Route extends `/[locale]${infer Rest extends `/${string}`}`
+    ? Rest
+    : Route;
+
+/**
+ * The app's pages from Next's `AppRoutes` (`.next/types/routes.d.ts`), as its links name them:
+ * without `/[locale]`, and without a catch-all `[...rest]`, the page that answers an address no
+ * other page has, which no link goes to. An optional catch-all, `[[...slug]]`, stays. A route
+ * already without its locale is taken as it is.
+ */
+export type Pathname<Routes extends string> = Routes extends `${string}/[...${string}`
+  ? never
+  : WithoutLocale<Routes>;
+
+/** The app's pages without params: an href that is the page's pathname alone. */
+export type StaticPathname<Routes extends string> = Exclude<
+  Pathname<Routes>,
+  `${string}[${string}`
+>;
+
+declare const localPathBrand: unique symbol;
+
+/**
+ * A path of this site that `localPath()` checked (a sign-in's `?next=`): an href of any of the
+ * app's links, redirects and router calls, though it isn't one of its templates.
+ */
+export type LocalPath = string & { readonly [localPathBrand]: true };
+
+/**
+ * Where a redirect or router call can go: a page without params, one with params and query, or a
+ * checked local path. `Routes` is Next's `AppRoutes`, or the pages already without their locale.
+ */
+export type Href<Routes extends string> =
+  | HrefOf<Pathname<Routes>, { query?: QueryParams }>
+  | LocalPath;
 
 /** Where a link can go: an Href, and a fragment (`#item-analysis`). */
-export type LinkHref<Pathname extends string> = HrefOf<
-  Pathname,
-  { query?: QueryParams; hash?: string }
->;
+export type LinkHref<Routes extends string> =
+  | HrefOf<Pathname<Routes>, { query?: QueryParams; hash?: string }>
+  | LocalPath;
 
 /** Any href at run time: a string, or a template with its params and query. */
 export type AnyHref =
@@ -159,6 +194,89 @@ function templatePath(href: AnyHref): string {
  */
 export function localizedPath({ href, locale }: { href: AnyHref; locale: Locale }): string {
   return withPrefix(templatePath(href), locale);
+}
+
+/** What `localPath()` refuses besides the rest: paths of the app's own (`/admin`, a RegExp). */
+export interface LocalPathOptions {
+  /**
+   * A string is a path and all below it (`/admin` is `/admin` and `/admin/users`, not
+   * `/administration`); a RegExp is tested on the path, decoded.
+   */
+  except?: readonly (string | RegExp)[];
+}
+
+// The origin a path is resolved against: any will do, a path that leaves it isn't local.
+const ORIGIN = 'http://local.invalid';
+
+// Next's own addresses, never a page to go back to.
+const RESERVED = ['api', '_next'];
+
+/** Whether `value` has a C0 control character or DEL, which a browser drops from a URL or stops at. */
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index++) {
+    const code = value.charCodeAt(index);
+
+    if (code < 0x20 || code === 0x7f) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/** Whether `path` is `prefix` or below it, segment by segment. */
+function isUnder(path: string, prefix: string): boolean {
+  const base = prefix.endsWith('/') ? prefix.slice(0, -1) : prefix;
+
+  return path === base || path.startsWith(`${base}/`);
+}
+
+/**
+ * A path a request names to go to later (a sign-in's `?next=`), if it is safe to: a path of
+ * this site, which starts with one `/` and stays on this origin once resolved (`//evil.com`,
+ * `/\evil.com` and `/<TAB>/evil.com` don't: a browser reads them as another host), isn't Next's
+ * own (`/api`, `/_next`) nor one of `except`, carries no locale (the redirect adds the one it
+ * goes to) and no `[` (it would be read as a template). The path comes back resolved, as a browser
+ * would go to it; `undefined` when it isn't safe.
+ */
+export function checkLocalPath(
+  value: unknown,
+  locales: readonly string[],
+  { except = [] }: LocalPathOptions = {},
+): LocalPath | undefined {
+  // A control character or a backslash is read differently by a browser and by a server.
+  if (
+    typeof value !== 'string' ||
+    !value.startsWith('/') ||
+    value.startsWith('//') ||
+    hasControlCharacter(value) ||
+    /[\\[]|%5b/i.test(value)
+  ) {
+    return undefined;
+  }
+
+  let url: URL;
+  let path: string;
+
+  try {
+    url = new URL(value, ORIGIN);
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    return undefined;
+  }
+
+  const first = (path.split('/')[1] ?? '').toLowerCase();
+  const refused =
+    url.origin !== ORIGIN ||
+    path.startsWith('//') ||
+    path.includes('\\') ||
+    RESERVED.includes(first) ||
+    locales.some((locale) => locale.toLowerCase() === first) ||
+    except.some((pattern) =>
+      typeof pattern === 'string' ? isUnder(path, pattern) : new RegExp(pattern).test(path),
+    );
+
+  return refused ? undefined : (`${url.pathname}${url.search}${url.hash}` as LocalPath);
 }
 
 /**
