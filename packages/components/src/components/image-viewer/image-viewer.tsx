@@ -159,7 +159,7 @@ export function ImageViewer({
   nextLabel = 'Next image',
   zoomInLabel = 'Zoom in',
   zoomOutLabel = 'Zoom out',
-  counter = (index, count) => `${String(index + 1)} of ${String(count)}`,
+  counter = (shown, count) => `${String(shown + 1)} of ${String(count)}`,
   zoomMessage,
   controller,
   viewer,

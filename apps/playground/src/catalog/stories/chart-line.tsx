@@ -27,7 +27,7 @@ import {
   chartSeriesColor,
   PERCENT_TICKS,
 } from '@jobber-space/components/chart';
-import { ChartDot, ChartLine } from '@jobber-space/components/chart-line';
+import { ChartLine } from '@jobber-space/components/chart-line';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';
@@ -63,7 +63,7 @@ export const chartLineStory = defineStory({
   about:
     'A line through a value per category inside a chart’s plot, broken where one is missing; ChartPoints make it reachable',
   module: '@jobber-space/components/chart-line',
-  imports: 'ChartDot, ChartLine',
+  imports: 'ChartLine',
   controls,
   render: ({ series: count, gaps, dots, points }) => {
     const series = allSeries.slice(0, Number(count));
@@ -83,7 +83,7 @@ export const chartLineStory = defineStory({
             </ChartLegendItem>
           ))}
         </ChartLegend>
-        <ChartPlot className="h-56">
+        <ChartPlot count={days.length} className="h-56">
           <ChartAxisY>
             {PERCENT_TICKS.map((tick) => (
               <ChartAxisYTick key={tick} value={tick}>
@@ -102,29 +102,14 @@ export const chartLineStory = defineStory({
                 key={line.key}
                 values={days.map((_, index) => valueOf(index, line.key))}
                 color={line.paint}
+                dots={dots}
               />
             ))}
-            {dots &&
-              days.flatMap((day, index) =>
-                series.map((line) => {
-                  const value = valueOf(index, line.key);
-
-                  return value === null ? null : (
-                    <ChartDot
-                      key={`${day.day}:${line.key}`}
-                      index={index}
-                      count={days.length}
-                      value={value}
-                      color={line.paint}
-                    />
-                  );
-                }),
-              )}
             {points && (
               <ChartPoints aria-label="Trend by day">
                 {days.map((day, index) => (
                   <ChartPoint key={day.day}>
-                    <ChartPointTrigger index={index} count={days.length} aria-label={day.day}>
+                    <ChartPointTrigger index={index} aria-label={day.day}>
                       {series.map((line) => {
                         const value = valueOf(index, line.key);
 
@@ -163,6 +148,9 @@ export const chartLineStory = defineStory({
       </Chart>
     );
   },
-  code: (values) =>
-    `<ChartPlotArea>\n  <ChartGrid>…</ChartGrid>\n  <ChartLine values={[57, 62, ${values.gaps ? 'null' : '48'}, 71, …]} color={chartSeriesColor(0)} />${values.series === '2' ? '\n  <ChartLine values={[69, 74, …]} color="var(--bg-success)" />' : ''}${values.dots ? '\n  {values.map((value, index) =>\n    value === null ? null : (\n      <ChartDot key={index} index={index} count={values.length} value={value} color={chartSeriesColor(0)} />\n    ),\n  )}' : ''}${values.points ? '\n  <ChartPoints aria-label="Trend by day">\n    <ChartPoint>\n      <ChartPointTrigger index={0} count={26} aria-label="Oct 6">\n        <ChartPointDot value={57} color={chartSeriesColor(0)} />\n      </ChartPointTrigger>\n      <ChartPointTooltip>…</ChartPointTooltip>\n    </ChartPoint>\n    …\n  </ChartPoints>' : ''}\n</ChartPlotArea>`,
+  code: (values) => {
+    const dots = values.dots ? ' dots' : '';
+
+    return `<ChartPlot count={days.length} className="h-56">\n  <ChartAxisY>…</ChartAxisY>\n  <ChartPlotArea>\n    <ChartGrid>…</ChartGrid>\n    <ChartLine values={[57, 62, ${values.gaps ? 'null' : '48'}, 71, …]} color={chartSeriesColor(0)}${dots} />${values.series === '2' ? `\n    <ChartLine values={[69, 74, …]} color="var(--bg-success)"${dots} />` : ''}${values.points ? '\n    <ChartPoints aria-label="Trend by day">\n      <ChartPoint>\n        <ChartPointTrigger index={0} aria-label="Oct 6">\n          <ChartPointDot value={57} color={chartSeriesColor(0)} />\n        </ChartPointTrigger>\n        <ChartPointTooltip>…</ChartPointTooltip>\n      </ChartPoint>\n      …\n    </ChartPoints>' : ''}\n  </ChartPlotArea>\n  <ChartAxisX>…</ChartAxisX>\n</ChartPlot>`;
+  },
 });

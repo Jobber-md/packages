@@ -66,7 +66,8 @@ export const chartBarStory = defineStory({
             <ChartBarTrack>
               <ChartBarFill
                 value={row.score}
-                className={index === rows.length - 1 ? 'bg-success' : undefined}
+                // The best row in the role that means it.
+                color={index === rows.length - 1 ? 'var(--bg-success)' : undefined}
               />
               {mark && <ChartBarMark value={80} />}
             </ChartBarTrack>

@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { valuePosition } from '#/components/chart/chart.core.js';
+import { categoryVars, VALUE_BOTTOM, valueVars } from '#/components/chart/chart.core.js';
 import { cn } from '#/utils/cn.js';
 
 import { chartColumnStyles } from './chart-column.styles.js';
@@ -8,10 +8,11 @@ import { chartColumnStyles } from './chart-column.styles.js';
 const styles = chartColumnStyles();
 
 /*
- * The room on each side of a band, as a share of it: the groups stand apart. In the band's
- * place, not its padding, which in percent would be the whole plot's width.
+ * The room on each side of a band, 14% of it: the groups stand apart. In the band's place,
+ * not its padding, which in percent would be the whole plot's width.
  */
-const BAND_ROOM = 0.14;
+const GROUP_START = 'calc((var(--ui-chart-i) + 0.14) / var(--chart-count, 1) * 100%)';
+const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
 
 /**
  * A column chart's marks, inside ChartPlotArea (@jobber-space/components/chart): a group of
@@ -23,27 +24,30 @@ const BAND_ROOM = 0.14;
  * ```tsx
  * const { max, ticks } = valueTicks(highest, { integer: true });
  *
- * <ChartPlotArea>
- *   <ChartGrid>{ticks → <ChartGridLine value={tick} max={max} />}</ChartGrid>
- *   <ChartColumns>
- *     {days → (
- *       <ChartColumnGroup index={i} count={days.length}>
- *         <ChartColumn value={day.dialled} max={max} color={chartSeriesColor(0)} />
- *         <ChartColumn value={day.reached} max={max} color="var(--bg-success)" />
- *       </ChartColumnGroup>
- *     )}
- *   </ChartColumns>
- *   <ChartPoints aria-label="Calls by day">
- *     {days → (
- *       <ChartPoint>
- *         <ChartPointTrigger index={i} count={days.length} aria-label="Oct 18" highlight="band">
- *           <ChartPointMark value={Math.max(day.dialled, day.reached)} max={max} />
- *         </ChartPointTrigger>
- *         <ChartPointTooltip>…</ChartPointTooltip>
- *       </ChartPoint>
- *     )}
- *   </ChartPoints>
- * </ChartPlotArea>
+ * <ChartPlot max={max} count={days.length} className="h-70">
+ *   …
+ *   <ChartPlotArea>
+ *     <ChartGrid>{ticks → <ChartGridLine value={tick} />}</ChartGrid>
+ *     <ChartColumns>
+ *       {days → (
+ *         <ChartColumnGroup index={i}>
+ *           <ChartColumn value={day.dialled} color={chartSeriesColor(0)} />
+ *           <ChartColumn value={day.reached} color="var(--bg-success)" />
+ *         </ChartColumnGroup>
+ *       )}
+ *     </ChartColumns>
+ *     <ChartPoints aria-label="Calls by day">
+ *       {days → (
+ *         <ChartPoint>
+ *           <ChartPointTrigger index={i} aria-label="Oct 18" highlight="band">
+ *             <ChartPointMark value={Math.max(day.dialled, day.reached)} />
+ *           </ChartPointTrigger>
+ *           <ChartPointTooltip>…</ChartPointTooltip>
+ *         </ChartPoint>
+ *       )}
+ *     </ChartPoints>
+ *   </ChartPlotArea>
+ * </ChartPlot>
  * ```
  */
 export function ChartColumns({ className, ...props }: ComponentProps<'div'>) {
@@ -58,9 +62,10 @@ export function ChartColumns({ className, ...props }: ComponentProps<'div'>) {
 }
 
 export interface ChartColumnGroupProps extends ComponentProps<'div'> {
-  /** Which of `count` categories, from 0: the band's place and width, as ChartPointTrigger's. */
+  /** Which category, from 0: the band's place and width, as ChartPointTrigger's. */
   index: number;
-  count: number;
+  /** How many categories, when not the plot's (ChartPlot's `count`). */
+  count?: number | undefined;
 }
 
 /** A category's band: its columns side by side, in the order of the series. */
@@ -71,15 +76,14 @@ export function ChartColumnGroup({
   style,
   ...props
 }: ChartColumnGroupProps) {
-  const band = 100 / Math.max(count, 1);
-
   return (
     <div
       data-slot="chart-column-group"
       className={cn(styles.group(), className)}
       style={{
-        left: `${(index + BAND_ROOM) * band}%`,
-        width: `${(1 - 2 * BAND_ROOM) * band}%`,
+        ...categoryVars(index, count),
+        insetInlineStart: GROUP_START,
+        width: GROUP_WIDTH,
         ...style,
       }}
       {...props}
@@ -90,9 +94,9 @@ export function ChartColumnGroup({
 export interface ChartColumnProps extends Omit<ComponentProps<'div'>, 'color'> {
   /** The value, from `min` up: a count, a sum. */
   value: number;
-  /** The y axis's range: 0–100 by default; `valueTicks(highest).max` for counts. */
-  max?: number;
-  min?: number;
+  /** The y axis's range, when not the plot's (ChartPlot's `max`, `min`): 0–100 by default. */
+  max?: number | undefined;
+  min?: number | undefined;
   /** The series' paint: `chartSeriesColor(index)` or a role, `var(--bg-success)`. */
   color: string;
 }
@@ -107,14 +111,13 @@ export function ChartColumn({
   style,
   ...props
 }: ChartColumnProps) {
-  const height = valuePosition(value, max, min);
-
   return (
     <div
       data-slot="chart-column"
       className={cn(styles.column(), className)}
       style={{
-        height: `${height}%`,
+        ...valueVars(value, max, min),
+        height: VALUE_BOTTOM,
         // A value too small to draw still differs from none.
         minHeight: value > (min ?? 0) ? 1 : 0,
         backgroundColor: color,
