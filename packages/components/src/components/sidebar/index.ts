@@ -1,4 +1,9 @@
 export {
+  createSidebarController,
+  type SidebarController,
+  type SidebarDrawerOpenReason,
+} from './sidebar.core.js';
+export {
   Sidebar,
   SidebarBrand,
   type SidebarBrandProps,
@@ -18,6 +23,7 @@ export {
   SidebarMenuSubPanel,
   SidebarNav,
   SidebarProvider,
+  type SidebarProviderProps,
   SidebarTrigger,
   type SidebarTriggerProps,
   useSidebar,

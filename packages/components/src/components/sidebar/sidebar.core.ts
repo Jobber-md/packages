@@ -1,6 +1,7 @@
 import {
   bindPanel,
   createChange,
+  createController,
   createLocalStorage,
   createPreference,
   createRovingFocus,
@@ -90,6 +91,180 @@ export function sidebarNextValue(
 
   return collapse ? 'closed' : 'open';
 }
+
+/** What a page or an agent can do with the sidebar: fold it to its icons, open the phone's drawer. */
+export interface SidebarController {
+  /** Folds or unfolds it from a tablet up, opens or closes the drawer on a phone, as the trigger does. */
+  toggle: () => void;
+  /** The icon strip, from a tablet up; false on a phone, which has none. */
+  setCollapsed: (collapsed: boolean) => boolean;
+  /** The phone's drawer; false on a wider screen, which has none. */
+  setDrawerOpen: (open: boolean) => boolean;
+  isCollapsed: () => boolean;
+  isDrawerOpen: () => boolean;
+}
+
+/** A handle for SidebarProvider's `controller`: create it once, outside a render. */
+export function createSidebarController() {
+  return createController<SidebarController>();
+}
+
+/** Why the drawer opened or closed: the trigger, the shortcut, an item chosen, the drawer itself, code. */
+export type SidebarDrawerOpenReason =
+  | 'trigger-press'
+  | 'keyboard'
+  | 'item-press'
+  | 'dismiss'
+  | 'imperative';
+
+export interface SidebarOptions {
+  /** A phone: the drawer instead of the sidebar. React tells it the width, as sidebarNav's. */
+  mobile?: boolean | undefined;
+  /** Below 64rem, where `auto` is the strip. */
+  tablet?: boolean | undefined;
+  drawerOpen?: boolean | undefined;
+  defaultDrawerOpen?: boolean | undefined;
+  onDrawerOpenChange?:
+    | ((open: boolean, details: ChangeDetails<SidebarDrawerOpenReason>) => void)
+    | undefined;
+  controller?: SidebarController | undefined;
+}
+
+function initialSidebarState(options: SidebarOptions) {
+  const width = { mobile: options.mobile ?? false, tablet: options.tablet ?? false };
+  const sidebar = sidebarPreference.initialState;
+
+  return {
+    ...width,
+    sidebar,
+    drawerOpen: options.drawerOpen ?? options.defaultDrawerOpen ?? false,
+    /** The icon strip shows: the preference at this width. */
+    collapsed: sidebarCollapsed(sidebar.value, width),
+  };
+}
+
+type SidebarState = ReturnType<typeof initialSidebarState>;
+
+type DrawerDetails = { reason: SidebarDrawerOpenReason; event?: Event };
+
+/* What the preference's follow returns before it starts. */
+const nothingToStop = () => {};
+
+function createSidebarApi(context: PrimitiveContext<SidebarOptions, SidebarState, string>) {
+  const { store } = context;
+  const change = createChange(context);
+  // The preference is followed while a part is in the page: the sidebar or its trigger.
+  let followers = 0;
+  let unfollow = nothingToStop;
+
+  // The strip follows the preference and the width, whichever changes.
+  context.onDestroy(
+    store.subscribe(() => {
+      const state = store.get();
+      const collapsed = sidebarCollapsed(state.sidebar.value, state);
+
+      if (collapsed !== state.collapsed) {
+        store.set({ collapsed });
+      }
+    }),
+  );
+
+  const setDrawerOpen = (open: boolean, details: DrawerDetails = { reason: 'imperative' }) => {
+    const state = store.get();
+
+    if (!state.mobile || open === state.drawerOpen) {
+      return false;
+    }
+
+    return change('drawerOpen', open, details);
+  };
+
+  const setCollapsed = (collapsed: boolean) => {
+    const state = store.get();
+
+    if (state.mobile) {
+      return false;
+    }
+
+    sidebarPreference.set(sidebarNextValue(collapsed, state));
+
+    return true;
+  };
+
+  return {
+    toggle: (details: DrawerDetails = { reason: 'imperative' }) => {
+      const state = store.get();
+
+      if (state.mobile) {
+        setDrawerOpen(!state.drawerOpen, details);
+      } else {
+        setCollapsed(!state.collapsed);
+      }
+    },
+    setCollapsed,
+    setDrawerOpen,
+    isCollapsed: () => store.get().collapsed,
+    isDrawerOpen: () => store.get().drawerOpen,
+    /** A part came into the page: the preference is followed until the last one leaves. */
+    follow() {
+      followers += 1;
+
+      if (followers === 1) {
+        unfollow = sidebarPreference.follow(store, 'sidebar');
+      }
+
+      return () => {
+        followers -= 1;
+
+        if (followers === 0) {
+          unfollow();
+        }
+      };
+    },
+  };
+}
+
+/**
+ * The sidebar as a whole, without React: folded to its icons from a tablet up (sidebarPreference,
+ * on <html>), the phone's drawer open or closed, and the trigger that does either. Its api is what
+ * a controller (`createSidebarController`) and an agent call: `toggle`, `setCollapsed`,
+ * `setDrawerOpen`. The width is React's to tell (`mobile`, `tablet`), as sidebarNav's is; its
+ * menu is sidebarNav.
+ */
+export const sidebar = definePrimitive({
+  name: 'sidebar',
+  options: {
+    mobile: 'boolean',
+    tablet: 'boolean',
+    drawerOpen: 'boolean',
+    defaultDrawerOpen: 'boolean',
+    onDrawerOpenChange: 'callback',
+    controller: 'value',
+  },
+  controlled: ['drawerOpen'],
+  state: initialSidebarState,
+  sync: (options) => ({
+    mobile: options.mobile ?? false,
+    tablet: options.tablet ?? false,
+    ...(options.drawerOpen === undefined ? {} : { drawerOpen: options.drawerOpen }),
+  }),
+  api: createSidebarApi,
+  agent: { actions: ['toggle', 'setCollapsed', 'setDrawerOpen'] },
+  slots: (slot) => ({
+    // The <nav>: beside the page, or in the phone's drawer.
+    root: slot<object, { collapsed: boolean }>({
+      state: (state) => ({ collapsed: state.collapsed }),
+      bind: (_el, { api }) => api.follow(),
+    }),
+    // The header's button: whether what it opens shows, the drawer or the labels.
+    trigger: slot({
+      attrs: (state) => ({
+        'aria-expanded': String(state.mobile ? state.drawerOpen : !state.collapsed),
+      }),
+      bind: (_el, { api }) => api.follow(),
+    }),
+  }),
+});
 
 /** Why sub-items opened or closed: the chevron, or the arrow keys. */
 export type SidebarNavExpandedChangeReason = 'trigger-press' | 'list-navigation';

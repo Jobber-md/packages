@@ -3,7 +3,7 @@
 import type { PreferenceLike } from '@ui-sdk/core';
 import { Preferences, usePreference } from '@ui-sdk/react/preferences';
 import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import type { PartProps } from '@ui-sdk/react/primitive';
+import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
 import { ChevronRightIcon, PanelLeftIcon } from 'lucide-react';
 import {
@@ -11,13 +11,12 @@ import {
   lazy,
   Suspense,
   use,
-  useCallback,
   useEffect,
   useMemo,
   useState,
   useSyncExternalStore,
 } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
 import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
@@ -33,14 +32,19 @@ import { cn, mergeClass } from '#/utils/cn.js';
 
 import {
   MOBILE_QUERY,
+  sidebar,
   sidebarCollapsed,
   sidebarNav,
-  sidebarNextValue,
   sidebarPreference,
   sidebarZonesPreference,
   TABLET_QUERY,
 } from './sidebar.core.js';
-import type { SidebarNavItemProps, SidebarNavOptions } from './sidebar.core.js';
+import type {
+  SidebarController,
+  SidebarNavItemProps,
+  SidebarNavOptions,
+  SidebarOptions,
+} from './sidebar.core.js';
 import { sidebarStyles } from './sidebar.styles.js';
 
 /*
@@ -110,52 +114,22 @@ function useCollapsed(screen: Width) {
 }
 
 /*
- * The phone's drawer open or closed: a store of SidebarProvider's, read by what shows it (the
- * drawer, the trigger). In the provider's value it would render every reader again, each menu
- * item among them, and a value that changed while boundaries still stream would throw them away.
+ * The phone's drawer open or closed is the sidebar primitive's (sidebar.core.ts), read by what
+ * shows it (the drawer) from its store. In the provider's value it would render every reader
+ * again, each menu item among them, and a value that changed while boundaries still stream
+ * would throw them away.
  */
-interface DrawerOpen {
-  get: () => boolean;
-  set: (open: boolean) => void;
-  subscribe: (listener: () => void) => () => void;
-}
-
-function createDrawerOpen(): DrawerOpen {
-  let open = false;
-  const listeners = new Set<() => void>();
-
-  return {
-    get: () => open,
-    set: (next) => {
-      if (next === open) {
-        return;
-      }
-
-      open = next;
-
-      for (const listener of listeners) {
-        listener();
-      }
-    },
-    subscribe: (listener) => {
-      listeners.add(listener);
-
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-}
+type SidebarHandle = PrimitiveHandle<typeof sidebar>;
 
 /** The phone's drawer is open. Closed on the server. */
-function useDrawerOpen(drawer: DrawerOpen) {
-  return useSyncExternalStore(drawer.subscribe, drawer.get, () => false);
+function useDrawerOpen(handle: SidebarHandle) {
+  return useSyncExternalStore(handle.instance.subscribe, handle.api.isDrawerOpen, () => false);
 }
 
 /** What never changes after the first render: a provider's value that did would re-render the page. */
 interface SidebarContextValue {
-  drawer: DrawerOpen;
-  toggle: () => void;
+  /** The sidebar primitive: the same object for the provider's life. */
+  handle: SidebarHandle;
   /** The keys that toggle it, for the trigger's tooltip. */
   shortcut: string;
 }
@@ -203,43 +177,43 @@ const styles = sidebarStyles();
 // identity changes.
 const PREFERENCES: readonly PreferenceLike[] = [sidebarPreference, sidebarZonesPreference];
 
-export interface SidebarProviderProps {
+export interface SidebarProviderProps extends Pick<SidebarOptions, 'onDrawerOpenChange'> {
   children: ReactNode;
   /** The keys that toggle the sidebar, as `useShortcut` takes them; Cmd+B / Ctrl+B by default. */
   toggleShortcut?: string;
   /** What they do, in the page's language, for a list of the shortcuts (`shortcuts.list()`). */
   toggleDescription?: string;
+  /**
+   * Folds the sidebar or opens the phone's drawer from code (`createSidebarController`):
+   * `toggle`, `setCollapsed`, `setDrawerOpen`, as an agent does through ui-sdk's bridge.
+   */
+  controller?: SidebarController | undefined;
 }
 
 export function SidebarProvider({
   children,
   toggleShortcut = 'mod+b',
   toggleDescription,
+  onDrawerOpenChange,
+  controller,
 }: SidebarProviderProps) {
-  const [drawer] = useState(createDrawerOpen);
-
-  // Collapses/expands the sidebar from a tablet up, opens/closes the drawer on a phone.
-  const toggle = useCallback(() => {
-    const screen = readWidth();
-
-    if (screen.mobile) {
-      drawer.set(!drawer.get());
-
-      return;
-    }
-
-    const collapse = !sidebarCollapsed(sidebarPreference.get().value, screen);
-
-    sidebarPreference.set(sidebarNextValue(collapse, screen));
-  }, [drawer]);
+  const screen = useWidth();
+  const handle = usePrimitive(sidebar, {
+    mobile: screen.mobile,
+    tablet: screen.tablet,
+    onDrawerOpenChange,
+    controller,
+  });
 
   // A page shortcut: paused while a modal is open (the command menu, the phone's drawer).
-  useShortcut(toggleShortcut, toggle, toggleDescription ? { description: toggleDescription } : {});
-
-  const value = useMemo(
-    () => ({ drawer, toggle, shortcut: toggleShortcut }),
-    [drawer, toggle, toggleShortcut],
+  // Collapses/expands the sidebar from a tablet up, opens/closes the drawer on a phone.
+  useShortcut(
+    toggleShortcut,
+    () => handle.api.toggle({ reason: 'keyboard' }),
+    toggleDescription ? { description: toggleDescription } : {},
   );
+
+  const value = useMemo(() => ({ handle, shortcut: toggleShortcut }), [handle, toggleShortcut]);
 
   return (
     <SidebarContext value={value}>
@@ -276,37 +250,50 @@ export function SidebarTrigger({
   children,
   ...props
 }: SidebarTriggerProps) {
-  const { drawer, toggle, shortcut } = useSidebarContext();
-  const { isMobile, collapsed } = useSidebar();
-  const mobileOpen = useDrawerOpen(drawer);
+  const { handle, shortcut } = useSidebarContext();
   const hint = useShortcutHint(shortcut);
 
   return (
     <Tooltip type="label">
       <TooltipTrigger
         render={
-          <IconButton
+          <SidebarTriggerButton
+            handle={handle}
             aria-label={label}
             aria-keyshortcuts={hint.ariaKeyshortcuts}
-            aria-expanded={isMobile ? mobileOpen : !collapsed}
             className={mergeClass(styles.trigger(), className)}
             onClick={(event, details) => {
               onClick?.(event, details);
 
               if (!event.defaultPrevented) {
-                toggle();
+                handle.api.toggle({ reason: 'trigger-press', event: event.nativeEvent });
               }
             }}
             {...props}
           >
             {children ?? <PanelLeftIcon />}
-          </IconButton>
+          </SidebarTriggerButton>
         }
       />
       <TooltipContent>
         {label} <KbdShortcut shortcut={shortcut} aria-hidden />
       </TooltipContent>
     </Tooltip>
+  );
+}
+
+/* The trigger's button, the primitive's part: its `aria-expanded` follows the drawer or the labels. */
+function SidebarTriggerButton({
+  handle,
+  children,
+  ...props
+}: IconButtonProps & { handle: SidebarHandle }) {
+  return usePart(
+    handle,
+    'trigger',
+    {},
+    { render: <IconButton {...props}>{children}</IconButton> },
+    'button',
   );
 }
 
@@ -348,9 +335,9 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */
 export function Sidebar({ className, children, drawerLabel, ...props }: SidebarProps) {
-  const { drawer } = useSidebarContext();
+  const { handle } = useSidebarContext();
   const { mobile } = useWidth();
-  const mobileOpen = useDrawerOpen(drawer);
+  const mobileOpen = useDrawerOpen(handle);
 
   if (mobile) {
     // Nothing while its chunk comes: the drawer is closed then, and a press on the trigger in
@@ -359,23 +346,35 @@ export function Sidebar({ className, children, drawerLabel, ...props }: SidebarP
       <Suspense>
         <SidebarDrawer
           open={mobileOpen}
-          onOpenChange={drawer.set}
+          onOpenChange={(open) => handle.api.setDrawerOpen(open, { reason: 'dismiss' })}
           aria-label={drawerLabel}
           className={styles.mobilePopup()}
         >
-          <nav data-slot="sidebar" className={cn(styles.mobileSidebar(), className)} {...props}>
+          <SidebarNavElement
+            handle={handle}
+            className={cn(styles.mobileSidebar(), className)}
+            {...props}
+          >
             {children}
-          </nav>
+          </SidebarNavElement>
         </SidebarDrawer>
       </Suspense>
     );
   }
 
   return (
-    <nav data-slot="sidebar" className={cn(styles.sidebar(), className)} {...props}>
+    <SidebarNavElement handle={handle} className={cn(styles.sidebar(), className)} {...props}>
       {children}
-    </nav>
+    </SidebarNavElement>
   );
+}
+
+/* The <nav>, the primitive's root (`data-slot="sidebar"`): beside the page or in the drawer. */
+function SidebarNavElement({
+  handle,
+  ...props
+}: Omit<ComponentProps<'nav'>, 'className'> & { handle: SidebarHandle; className: string }) {
+  return usePart(handle, 'root', {}, { render: <nav {...props} /> }, 'nav');
 }
 
 export function SidebarHeader({ className, ...props }: ComponentProps<'div'>) {
@@ -598,18 +597,23 @@ export interface SidebarMenuButtonProps extends Omit<PartProps<'button'>, 'value
   tooltip?: ReactNode;
 }
 
+/* An item chosen: the phone's drawer closes, the page it opens shows. */
+function closeDrawer(handle: SidebarHandle, event: ReactMouseEvent) {
+  handle.api.setDrawerOpen(false, { reason: 'item-press', event: event.nativeEvent });
+}
+
 /**
  * An item: an icon and an SidebarMenuLabel. Pass `render={<Link href="…" />}` to make it
  * a link. Choosing it closes the mobile drawer. Inside an SidebarMenuSub it is the parent.
  */
 export function SidebarMenuButton({ value, tooltip, className, ...props }: SidebarMenuButtonProps) {
-  const { drawer } = useSidebarContext();
+  const { handle } = useSidebarContext();
   const tip = use(TipContext);
   const sub = use(SubContext);
 
   // Choosing it closes the phone's drawer (on a computer it is closed anyway). The caller's
   // onClick runs first; its preventDefault() keeps the drawer open.
-  const own = { onClick: () => drawer.set(false) };
+  const own = { onClick: (event: ReactMouseEvent) => closeDrawer(handle, event) };
 
   const item = (
     <SidebarNavItem
@@ -812,11 +816,11 @@ export interface SidebarMenuSubButtonProps extends Omit<PartProps<'button'>, 'va
 
 /** A sub-item: its label (an icon too, if any). `render={<Link href="…" />}`; closes the drawer. */
 export function SidebarMenuSubButton({ value, className, ...props }: SidebarMenuSubButtonProps) {
-  const { drawer } = useSidebarContext();
+  const { handle } = useSidebarContext();
   const parent = useSub('SidebarMenuSubButton');
   const place = use(PlaceContext);
 
-  const own = { onClick: () => drawer.set(false) };
+  const own = { onClick: (event: ReactMouseEvent) => closeDrawer(handle, event) };
 
   // The flyout repeats the list's entries: its own keys, the same pages.
   return (
