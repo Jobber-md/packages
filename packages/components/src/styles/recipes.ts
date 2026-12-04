@@ -23,6 +23,9 @@ export const control = [
   'hover:border-control-hover focus-visible:border-focus focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-focus',
   'data-invalid:border-danger data-invalid:focus-visible:outline-danger-focus',
   'disabled:cursor-not-allowed disabled:opacity-disabled data-disabled:cursor-not-allowed data-disabled:opacity-disabled',
+  // Read-only (ui-sdk's `data-readonly`): seen, not changed, so it looks still: a muted fill,
+  // no darker border under the pointer.
+  'data-readonly:bg-surface-muted data-readonly:hover:border-control',
 ];
 
 /**
@@ -36,7 +39,12 @@ export const controlGroup = [
   'transition-[border-color] duration-fast ease-out hover:border-control-hover',
   'focus-within:border-focus focus-within:outline-solid focus-within:outline-1 focus-within:outline-focus',
   'data-invalid:border-danger data-invalid:focus-within:outline-danger-focus',
+  // Red as a control in it is: a Field's error, or the control's own (`aria-invalid`).
+  'has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:focus-within:outline-danger-focus',
   'data-disabled:cursor-not-allowed data-disabled:opacity-disabled',
+  // Read-only, as a `control` is: by its own `data-readonly` or a control's in it.
+  'data-readonly:bg-surface-muted has-data-readonly:bg-surface-muted',
+  'data-readonly:hover:border-control has-data-readonly:hover:border-control',
 ];
 
 /**
@@ -197,6 +205,27 @@ export const dialogFrame = [
   '[--ui-dialog-r:var(--dialog-radius,theme(--radius-xl))] rounded-(--ui-dialog-r)',
   '[--ui-dialog-p:var(--dialog-padding,calc(--spacing(6)*var(--density)))]',
   '[--dialog-inner-radius:max(0px,calc(var(--ui-dialog-r)-var(--ui-dialog-p)))]',
+];
+
+/**
+ * A popup presented as a bottom sheet (`presentation="sheet"`, or `"auto"` on a small touch
+ * screen): the screen's width, up to --max-height-sheet tall, its top corners rounded
+ * (--sheet-radius where a project sets one, --radius-xl otherwise), clear of the home bar, with
+ * no border and the sheet's shadow. ui-sdk slides it up: the popup's own scale and fade stay
+ * off. Its items take a tap's height. On the content of every popup with `presentation`:
+ * menus, selects, comboboxes, autocompletes, date pickers, popovers, dialogs.
+ */
+export const sheetPresentation = [
+  '[--ui-sheet-r:var(--sheet-radius,theme(--radius-xl))]',
+  'data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:min-w-0',
+  'data-[presentation=sheet]:max-h-sheet data-[presentation=sheet]:border-0 data-[presentation=sheet]:shadow-sheet',
+  'data-[presentation=sheet]:rounded-t-(--ui-sheet-r) data-[presentation=sheet]:rounded-b-none',
+  'data-[presentation=sheet]:px-4 data-[presentation=sheet]:pt-4 data-[presentation=sheet]:pb-[max(env(safe-area-inset-bottom),--spacing(4))]',
+  'data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:opacity-100',
+  'data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:opacity-100',
+  'data-[presentation=sheet]:[&_[data-slot$=-item]]:min-h-tap',
+  // What the page dims to behind the sheet.
+  '[--sheet-backdrop:var(--backdrop)]',
 ];
 
 /** Dimmed layer behind modals; fades with the popup so both read as one surface. */

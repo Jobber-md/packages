@@ -11,6 +11,7 @@ import {
   overlayInput,
   overlayTrigger,
   popupSurface,
+  sheetPresentation,
 } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
@@ -33,6 +34,7 @@ export const autocompleteStyles = tv({
       anchoredOutOfFlow,
       anchoredMotion,
       'max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))]',
+      sheetPresentation,
     ],
     status: 'px-2 py-1.5 text-sm text-neutral-muted',
     empty: 'px-2 py-6 text-center text-md text-neutral-muted empty:hidden',
