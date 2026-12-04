@@ -14,11 +14,11 @@ export const audioPlayerStory = defineStory({
   about:
     "A recording's player: a waveform to seek over, play, skips, the time, the speed and the volume",
   module: '@jobber-space/components/audio-player',
-  imports: 'AudioPlayer, type AudioPlayerHandle',
+  imports: 'AudioPlayer, createAudioPlayerController',
   controls,
   render: ({ waveform, skipSeconds }) => (
     <AudioPlayerDemo waveform={waveform} skipSeconds={Number(skipSeconds)} />
   ),
   code: (values) =>
-    `const player = useRef<AudioPlayerHandle>(null);\n\n<AudioPlayer src={recording} ref={player} onTimeChange={setAt}${values.waveform ? '' : ' waveform={false}'}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.current?.seekAndPlay(line.start)}>…</button>`,
+    `const [player] = useState(() => createAudioPlayerController());\n\n<AudioPlayer src={recording} controller={player} onTimeChange={setAt}${values.waveform ? '' : ' waveform={false}'}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.seekAndPlay(line.start)}>…</button>`,
 });
