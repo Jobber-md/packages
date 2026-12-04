@@ -8,6 +8,7 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { comboboxStyles } from './combobox.styles.js';
@@ -151,7 +152,7 @@ export function ComboboxAddon({ align = 'start', className, ...props }: Combobox
   );
 }
 
-export type ComboboxInputProps = Loose<ComponentProps<typeof Sdk.ComboboxInput>> & {
+export type ComboboxInputProps = Loose<Omit<ComponentProps<typeof Sdk.ComboboxInput>, 'size'>> & {
   /**
    * The chevron that opens the list, after the input: on by default for a single combobox
    * (whose ComboboxInput brings its frame), off among chips. Ignored in a ComboboxInputGroup,
@@ -164,6 +165,8 @@ export type ComboboxInputProps = Loose<ComponentProps<typeof Sdk.ComboboxInput>>
   triggerLabel?: string | undefined;
   /** The clear button's name and tooltip: "Clear" by default. */
   clearLabel?: string | undefined;
+  /** The field's height alone: sm 32, md 36 (the default), lg 40 px. Among chips, ComboboxChips' `size`. */
+  size?: ControlSize | undefined;
 };
 
 /**
@@ -178,13 +181,14 @@ export function ComboboxInput({
   showClear = false,
   triggerLabel = 'Show options',
   clearLabel = 'Clear',
+  size,
   ...props
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
   const input = (
     <Sdk.ComboboxInput
-      className={mergeClass(styles.input({ inChips }), className)}
+      className={mergeClass(styles.input({ inChips, size }), className)}
       {...defined(props)}
     />
   );
@@ -454,12 +458,16 @@ export function ComboboxCreate({
  * after the input, and lie over its end.
  */
 export function ComboboxChips({
+  size,
   className,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxChips>>) {
+}: Loose<ComponentProps<typeof Sdk.ComboboxChips>> & { size?: ControlSize | undefined }) {
   return (
     <InChipsContext value>
-      <Sdk.ComboboxChips className={mergeClass(styles.chips(), className)} {...defined(props)} />
+      <Sdk.ComboboxChips
+        className={mergeClass(styles.chips({ size }), className)}
+        {...defined(props)}
+      />
     </InChipsContext>
   );
 }

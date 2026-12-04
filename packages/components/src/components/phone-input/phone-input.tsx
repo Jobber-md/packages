@@ -22,6 +22,8 @@ import {
 } from '#/components/select/select.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
+import { mergeClass } from '#/utils/cn.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
@@ -53,7 +55,7 @@ type InputProps = Loose<ComponentProps<typeof InputGroupInput>>;
 
 export type PhoneInputProps = Omit<
   InputProps,
-  'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'type' | 'className'
+  'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'type' | 'className' | 'size'
 > & {
   /** The number as E.164 (`+37369123456`), `''` while blank. Pass it to control the input. */
   value?: string | undefined;
@@ -76,6 +78,8 @@ export type PhoneInputProps = Omit<
    * typed in again: the form may say so. The input is `aria-invalid` meanwhile.
    */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
+  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  size?: ControlSize | undefined;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;
   /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
@@ -138,6 +142,7 @@ export function PhoneInput({
   locale,
   onInvalidChange,
   controller,
+  size,
   className,
   name,
   form,
@@ -259,7 +264,7 @@ export function PhoneInput({
     'root',
     {},
     {
-      render: <InputGroup className={className} />,
+      render: <InputGroup className={mergeClass(styles.root({ size }), className)} />,
       children: (state: { country: string | undefined; value: string }) => parts(state),
     },
     'div',

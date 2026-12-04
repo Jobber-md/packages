@@ -7,6 +7,7 @@ import type { ComponentProps } from 'react';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { numberInputStyles } from './number-input.styles.js';
@@ -66,9 +67,16 @@ export function NumberInputScrubArea({ className, ...props }: Loose<SdkScrubArea
 
 type SdkGroupProps = ComponentProps<typeof Sdk.NumberInputGroup>;
 
-export function NumberInputGroup({ className, ...props }: Loose<SdkGroupProps>) {
+export function NumberInputGroup({
+  size,
+  className,
+  ...props
+}: Loose<SdkGroupProps> & { size?: ControlSize | undefined }) {
   return (
-    <Sdk.NumberInputGroup {...defined(props)} className={mergeClass(styles.group(), className)} />
+    <Sdk.NumberInputGroup
+      {...defined(props)}
+      className={mergeClass(styles.group({ size }), className)}
+    />
   );
 }
 

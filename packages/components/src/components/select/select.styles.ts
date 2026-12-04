@@ -2,6 +2,7 @@ import {
   anchoredMotion,
   anchoredOutOfFlow,
   control,
+  controlSize,
   controlText,
   fieldLabel,
   inPlacePopup,
@@ -87,4 +88,13 @@ export const selectStyles = tv({
     groupLabel: listGroupLabel,
     separator: listSeparator,
   },
+  variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { trigger: controlSize.sm },
+      md: { trigger: controlSize.md },
+      lg: { trigger: controlSize.lg },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

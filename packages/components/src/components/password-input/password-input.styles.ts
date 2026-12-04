@@ -1,5 +1,5 @@
 import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
-import { control } from '#/styles/recipes.js';
+import { control, controlSize } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -18,4 +18,13 @@ export const passwordInputStyles = tv({
     // Under the input while Caps Lock is on and it has focus (the root's `data-capslock`).
     capsLock: 'hidden text-sm text-warning [[data-capslock]~&]:block',
   },
+  variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { root: controlSize.sm },
+      md: { root: controlSize.md },
+      lg: { root: controlSize.lg },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

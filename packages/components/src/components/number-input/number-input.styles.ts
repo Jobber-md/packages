@@ -1,4 +1,4 @@
-import { controlGroup, groupButton, groupInput } from '#/styles/recipes.js';
+import { controlGroup, controlSize, groupButton, groupInput } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -26,4 +26,13 @@ export const numberInputStyles = tv({
     decrement: [stepButton, 'border-e'],
     increment: [stepButton, 'border-s'],
   },
+  variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { group: controlSize.sm },
+      md: { group: controlSize.md },
+      lg: { group: controlSize.lg },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

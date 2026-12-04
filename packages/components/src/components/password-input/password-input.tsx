@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { passwordInputStyles } from './password-input.styles.js';
@@ -37,8 +38,17 @@ type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
  * </Field>
  * ```
  */
-export function PasswordInput({ className, ...props }: Loose<SdkPasswordInputProps>) {
-  return <Sdk.PasswordInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function PasswordInput({
+  size,
+  className,
+  ...props
+}: Loose<SdkPasswordInputProps> & { size?: ControlSize | undefined }) {
+  return (
+    <Sdk.PasswordInput
+      {...defined(props)}
+      className={mergeClass(styles.root({ size }), className)}
+    />
+  );
 }
 
 type SdkControlProps = ComponentProps<typeof Sdk.PasswordInputControl>;

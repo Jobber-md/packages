@@ -6,11 +6,13 @@ import {
   NumberInputIncrement,
   NumberInputControl,
 } from '@jobber-space/components/number-input';
+import { numberInputStyles } from '@jobber-space/components/number-input/styles';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(numberInputStyles, ['size']),
   step: options(['5', '1', '0.5']),
   disabled: boolean(),
   invalid: boolean(),
@@ -26,11 +28,11 @@ export const numberInputStory = defineStory({
     'NumberInput, NumberInputDecrement, NumberInputGroup, NumberInputIncrement, NumberInputControl',
   controls,
   compact: 'disabled',
-  render: ({ step, disabled, invalid }) => (
+  render: ({ size, step, disabled, invalid }) => (
     <Field invalid={invalid} disabled={disabled} className="w-40">
       <FieldLabel>Pass threshold</FieldLabel>
       <NumberInput defaultValue={70} min={0} max={100} step={Number(step)} disabled={disabled}>
-        <NumberInputGroup>
+        <NumberInputGroup size={size}>
           <NumberInputDecrement />
           <NumberInputControl />
           <NumberInputIncrement />
@@ -39,5 +41,5 @@ export const numberInputStory = defineStory({
     </Field>
   ),
   code: (values) =>
-    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>Pass threshold</FieldLabel>\n  <NumberInput value={threshold} onValueChange={setThreshold} min={0} max={100} step={${values.step}}${attributes(controls, values, ['disabled'])}>\n    <NumberInputGroup>\n      <NumberInputDecrement />\n      <NumberInputControl />\n      <NumberInputIncrement />\n    </NumberInputGroup>\n  </NumberInput>\n</Field>`,
+    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>Pass threshold</FieldLabel>\n  <NumberInput value={threshold} onValueChange={setThreshold} min={0} max={100} step={${values.step}}${attributes(controls, values, ['disabled'])}>\n    <NumberInputGroup${attributes(controls, values, ['size'])}>\n      <NumberInputDecrement />\n      <NumberInputControl />\n      <NumberInputIncrement />\n    </NumberInputGroup>\n  </NumberInput>\n</Field>`,
 });

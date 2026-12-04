@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { autocompleteStyles } from './autocomplete.styles.js';
@@ -73,11 +74,17 @@ export function AutocompleteInputGroup({ className, ...props }: ComponentProps<'
 }
 
 export function AutocompleteInput({
+  size,
   className,
   ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteInput>>) {
+}: Loose<Omit<ComponentProps<typeof Sdk.AutocompleteInput>, 'size'>> & {
+  size?: ControlSize | undefined;
+}) {
   return (
-    <Sdk.AutocompleteInput className={mergeClass(styles.input(), className)} {...defined(props)} />
+    <Sdk.AutocompleteInput
+      className={mergeClass(styles.input({ size }), className)}
+      {...defined(props)}
+    />
   );
 }
 

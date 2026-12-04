@@ -1,4 +1,4 @@
-import { controlGroup, controlText } from '#/styles/recipes.js';
+import { controlGroup, controlSize, controlText } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -22,4 +22,13 @@ export const dateInputStyles = tv({
       'data-[type=literal]:w-auto data-[type=literal]:px-0 data-[type=literal]:text-neutral-muted',
     ],
   },
+  variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { root: controlSize.sm },
+      md: { root: controlSize.md },
+      lg: { root: controlSize.lg },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

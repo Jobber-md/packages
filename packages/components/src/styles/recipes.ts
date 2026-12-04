@@ -13,11 +13,32 @@
 export const controlText = 'text-md max-md:text-lg';
 
 /**
+ * A control's height: --ui-control-h, the control's own size (`controlSize`) or one set on an
+ * element around it (an InputGroup's, a date picker's box), 36px by --density otherwise.
+ */
+const controlHeight = 'h-[var(--ui-control-h,var(--height-control-md))]';
+
+/**
+ * The size of a control or of a group of them, sm 32, md 36, lg 40 px by --density, as a
+ * button's: it sets --ui-control-h, which the controls in it read, so a size on a group sizes
+ * its fields too. The `size` variant of every text field, select trigger and field box.
+ */
+export const controlSize = {
+  sm: '[--ui-control-h:var(--height-control-sm)]',
+  md: '[--ui-control-h:var(--height-control-md)]',
+  lg: '[--ui-control-h:var(--height-control-lg)]',
+} as const;
+
+/** A control's or a field box's size: sm, md (the default) or lg. */
+export type ControlSize = keyof typeof controlSize;
+
+/**
  * Text inputs and select-like triggers: the control border (Lc 45), darker under
  * the pointer; focused, the border and a 1px outline in the focus colour make 2px.
  */
 export const control = [
-  'h-control-md w-full min-w-0 rounded-md border border-control bg-surface px-3 text-neutral',
+  controlHeight,
+  'w-full min-w-0 rounded-md border border-control bg-surface px-3 text-neutral',
   controlText,
   'placeholder:text-neutral-subtle outline-none transition-[border-color] duration-fast ease-out',
   'hover:border-control-hover focus-visible:border-focus focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-focus',
@@ -34,7 +55,8 @@ export const control = [
  * field's edges. What fills the field's ends rounds its own corners (`groupEdge`).
  */
 export const controlGroup = [
-  'flex h-control-md w-full min-w-0 items-center rounded-md border border-control bg-surface',
+  controlHeight,
+  'flex w-full min-w-0 items-center rounded-md border border-control bg-surface',
   controlText,
   'transition-[border-color] duration-fast ease-out hover:border-control-hover',
   'focus-within:border-focus focus-within:outline-solid focus-within:outline-1 focus-within:outline-focus',

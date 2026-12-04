@@ -12,11 +12,13 @@ import {
   SelectTriggerGroup,
   SelectValue,
 } from '@jobber-space/components/select';
+import { selectStyles } from '@jobber-space/components/select/styles';
 
-import { attributes, boolean } from '../controls';
+import { attributes, boolean, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(selectStyles, ['size']),
   chosen: boolean(true),
   clear: boolean(),
   counts: boolean(),
@@ -44,7 +46,7 @@ export const selectStory = defineStory({
   imports:
     'Select, SelectClear, SelectContent, SelectEmpty, SelectIcon, SelectInput, SelectItem, SelectList, SelectTrigger, SelectTriggerGroup, SelectValue',
   controls,
-  render: ({ chosen, clear, counts, search, disabled, invalid }) => {
+  render: ({ size, chosen, clear, counts, search, disabled, invalid }) => {
     const options = departments.map((department) => (
       <SelectItem
         key={department.value}
@@ -56,7 +58,7 @@ export const selectStory = defineStory({
     ));
 
     const trigger = (
-      <SelectTrigger className={clear ? undefined : 'w-56'}>
+      <SelectTrigger size={size} className={clear ? undefined : 'w-56'}>
         <SelectValue placeholder="Choose a department" />
         <SelectIcon />
       </SelectTrigger>
@@ -96,12 +98,13 @@ export const selectStory = defineStory({
     );
   },
   code: (values) => {
-    const trigger = `<SelectTrigger>\n      <SelectValue placeholder="Choose a department" />\n      <SelectIcon />\n    </SelectTrigger>`;
+    const size = attributes(controls, values, ['size']);
+    const trigger = `<SelectTrigger${size}>\n      <SelectValue placeholder="Choose a department" />\n      <SelectIcon />\n    </SelectTrigger>`;
 
     const group = values.clear
       ? `<SelectTriggerGroup className="w-56">\n    ${trigger.replaceAll('\n', '\n  ')}\n    <SelectClear aria-label="Clear department" />\n  </SelectTriggerGroup>`
       : trigger
-          .replace('<SelectTrigger>', '<SelectTrigger className="w-56">')
+          .replace(`<SelectTrigger${size}>`, `<SelectTrigger className="w-56"${size}>`)
           .replaceAll('\n  ', '\n');
 
     return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;

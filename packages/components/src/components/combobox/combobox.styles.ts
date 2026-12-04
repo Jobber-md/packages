@@ -2,6 +2,7 @@ import {
   anchoredMotion,
   anchoredOutOfFlow,
   controlGroup,
+  controlSize,
   fieldLabel,
   groupInput,
   inPlacePopup,
@@ -63,7 +64,9 @@ export const comboboxStyles = tv({
     chips: [
       controlGroup,
       chipsState,
-      'relative h-auto min-h-control-md flex-wrap gap-1 py-1 ps-1',
+      'relative h-auto min-h-[var(--ui-control-h,var(--height-control-md))] flex-wrap gap-1 ps-1',
+      // 4px over and under the rows, less in a small frame, so one row of chips keeps its height.
+      'py-[min(--spacing(1),calc((var(--ui-control-h,var(--height-control-md))-var(--spacing)*6-2px)/2))]',
       'pe-[calc(--spacing(1)+var(--clear,0px)+var(--trigger,0px))]',
       'has-[>[data-slot=combobox-trigger]]:[--trigger:--spacing(8)]',
       'has-[>[data-slot=combobox-clear]]:[--clear:--spacing(8)]',
@@ -93,6 +96,12 @@ export const comboboxStyles = tv({
     ],
   },
   variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { input: controlSize.sm, chips: controlSize.sm },
+      md: { input: controlSize.md, chips: controlSize.md },
+      lg: { input: controlSize.lg, chips: controlSize.lg },
+    },
     // Among the chips (ComboboxChips says so): the input takes the rest of the line at chip
     // height, bare, and the buttons lie over the chips' end inside their border.
     inChips: {
@@ -104,5 +113,5 @@ export const comboboxStyles = tv({
       },
     },
   },
-  defaultVariants: { inChips: false },
+  defaultVariants: { size: 'md', inChips: false },
 });

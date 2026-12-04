@@ -7,6 +7,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import type { ClassName } from '#/utils/cn.js';
 
@@ -144,11 +145,15 @@ export function SelectLabel({
 }
 
 export function SelectTrigger({
+  size,
   className,
   ...props
-}: Loose<ComponentProps<typeof Sdk.SelectTrigger>>) {
+}: Loose<ComponentProps<typeof Sdk.SelectTrigger>> & { size?: ControlSize | undefined }) {
   return (
-    <Sdk.SelectTrigger className={mergeClass(styles.trigger(), className)} {...defined(props)} />
+    <Sdk.SelectTrigger
+      className={mergeClass(styles.trigger({ size }), className)}
+      {...defined(props)}
+    />
   );
 }
 

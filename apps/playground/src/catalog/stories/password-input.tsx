@@ -5,11 +5,13 @@ import {
   PasswordInputControl,
   PasswordInputToggle,
 } from '@jobber-space/components/password-input';
+import { passwordInputStyles } from '@jobber-space/components/password-input/styles';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(passwordInputStyles, ['size']),
   autoComplete: options(['current-password', 'new-password']),
   capsLock: boolean(true),
   disabled: boolean(),
@@ -24,13 +26,18 @@ export const passwordInputStory = defineStory({
   module: '@jobber-space/components/password-input',
   imports: 'PasswordInput, PasswordInputCapsLock, PasswordInputControl, PasswordInputToggle',
   controls,
-  render: ({ autoComplete, capsLock, disabled, invalid }) => {
+  render: ({ size, autoComplete, capsLock, disabled, invalid }) => {
     const setting = autoComplete === 'new-password';
 
     return (
       <Field invalid={invalid} disabled={disabled} className="w-72">
         <FieldLabel>{setting ? 'New password' : 'Password'}</FieldLabel>
-        <PasswordInput autoComplete={autoComplete} defaultValue="hotline-2026" disabled={disabled}>
+        <PasswordInput
+          size={size}
+          autoComplete={autoComplete}
+          defaultValue="hotline-2026"
+          disabled={disabled}
+        >
           <PasswordInputControl placeholder={setting ? 'At least 10 characters' : undefined} />
           <PasswordInputToggle />
         </PasswordInput>
@@ -40,5 +47,5 @@ export const passwordInputStory = defineStory({
     );
   },
   code: (values) =>
-    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>${values.autoComplete === 'new-password' ? 'New password' : 'Password'}</FieldLabel>\n  <PasswordInput value={password} onValueChange={setPassword}${attributes(controls, values, ['autoComplete', 'disabled'])}>\n    <PasswordInputControl />\n    <PasswordInputToggle />\n  </PasswordInput>${values.capsLock ? '\n  <PasswordInputCapsLock />' : ''}\n</Field>`,
+    `<Field${attributes(controls, values, ['disabled', 'invalid'])}>\n  <FieldLabel>${values.autoComplete === 'new-password' ? 'New password' : 'Password'}</FieldLabel>\n  <PasswordInput value={password} onValueChange={setPassword}${attributes(controls, values, ['size', 'autoComplete', 'disabled'])}>\n    <PasswordInputControl />\n    <PasswordInputToggle />\n  </PasswordInput>${values.capsLock ? '\n  <PasswordInputCapsLock />' : ''}\n</Field>`,
 });
