@@ -1,5 +1,13 @@
 # @jobber-space/components
 
+## 0.0.4
+
+### Patch Changes
+
+- 6a6310c: `Carousel` (`@jobber-space/components/carousel`): slides a view at a time on ui-sdk's Carousel, which scroll natively and snap, so a finger, a trackpad and the wheel page them and a mouse drags them. `CarouselPrevious`, `CarouselNext`, `CarouselIndicators` (dots) and `CarouselPlayToggle` sit over the slides or in a row under them (`controls`); `effect="scale"` shrinks and dims slides as they leave; `loop`, `slidesPerPage`, vertical slides and rotation are ui-sdk's. How many slides show is `--carousel-per-view` on the root. Its texts are English props.
+- 8e5c4ef: `ImageViewer` and `ImageViewerTrigger` (`@jobber-space/components/image-viewer`): images that open over the whole screen from their thumbnails, on ui-sdk's dialog. The image grows out of its thumbnail and shrinks back into it; arrows, ← → and a swipe step through a group with a counter; the zoom is ui-sdk's canvas viewport (buttons, + − 0, Ctrl or ⌘ with the wheel, a pinch, a double click). Its texts are English props.
+- 862028c: Dependencies updated: `@ui-sdk/core` and `@ui-sdk/react` 0.1.0-beta.24 and `lucide-react` 1.87.0 (components and editor), `@babel/parser` 8.1.5 (i18n). lucide-react stays an exact version: an app on another one gets a second copy of the icons it uses.
+
 ## 0.0.3
 
 No changes in this release.
