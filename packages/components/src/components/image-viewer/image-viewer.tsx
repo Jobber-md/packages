@@ -48,9 +48,11 @@ export interface ImageViewerImage {
   /**
    * Its own size in pixels, or any two numbers in its proportions: the viewer lays it out
    * from them before it has loaded, so it doesn't jump and grows from its thumbnail exactly.
+   * Unknown (a person's upload), leave them out: the viewer takes the proportions of the
+   * thumbnail's picture, else the image's own once it has loaded.
    */
-  width: number;
-  height: number;
+  width?: number | undefined;
+  height?: number | undefined;
   /** Shown under it in the viewer. */
   caption?: ReactNode;
 }
@@ -137,7 +139,7 @@ const thumbnailOf = (group: string, index: number) =>
  *
  * Opened from elsewhere: `controller={dialog}` and `dialog.open({ payload: 2 })`, the payload
  * being the image's index. Each image takes its `width` and `height`, or numbers in its
- * proportions.
+ * proportions; without them the viewer finds its proportions itself.
  *
  * Its primitive (image-viewer.core.ts, `imageViewer`) does the steps, the keys, the swipe and
  * the zoom without React, and is what `viewer` (`createImageViewerController`) and an agent
@@ -548,6 +550,8 @@ function ImageViewerPicture({
   const imageRef = useRef<HTMLImageElement>(null);
   const fitRef = useRef<HTMLDivElement>(null);
   const image = images[index];
+  // Its proportions when given; without them the viewer finds them (sizeImage) on the element.
+  const ratio = image?.width && image.height ? image.width / image.height : null;
 
   // The image on show, for where focus goes back to when it closes.
   useLayoutEffect(() => {
@@ -567,6 +571,12 @@ function ImageViewerPicture({
     }
 
     const thumbnail = thumbnailOf(group, index);
+
+    // No size given: the thumbnail's picture, already in the page, has the proportions.
+    if (ratio === null) {
+      sizeImage(element, thumbnail?.querySelector('img') ?? null);
+    }
+
     const place = () => placeFlight(element, fit, zoomed ? null : thumbnail);
     const view = element.ownerDocument.defaultView;
 
@@ -587,7 +597,7 @@ function ImageViewerPicture({
       cancelAnimationFrame(frame);
       view?.removeEventListener('resize', place);
     };
-  }, [group, index, zoomed]);
+  }, [group, index, zoomed, ratio]);
 
   return (
     <div ref={fitRef} className={styles.fit()}>
@@ -599,18 +609,49 @@ function ImageViewerPicture({
           {...(image.srcSet && { srcSet: image.srcSet })}
           {...(image.sizes && { sizes: image.sizes })}
           alt={image.alt}
-          width={image.width}
-          height={image.height}
+          {...(image.width && image.height && { width: image.width, height: image.height })}
           decoding="async"
+          data-sizing={ratio === null ? '' : undefined}
           className={styles.image()}
-          style={{ '--ui-image-viewer-ratio': image.width / image.height } as CSSProperties}
-          onLoad={(event) =>
-            event.currentTarget.style.removeProperty('--ui-image-viewer-placeholder')
-          }
+          style={(ratio === null ? {} : { '--ui-image-viewer-ratio': ratio }) as CSSProperties}
+          onLoad={(event) => {
+            const loaded = event.currentTarget;
+
+            loaded.style.removeProperty('--ui-image-viewer-placeholder');
+
+            // Still without proportions: the image's own, now that it has them, and the
+            // flight back measured again for its new box.
+            if (ratio === null && sizeImage(loaded, loaded) && fitRef.current) {
+              placeFlight(loaded, fitRef.current, zoomed ? null : thumbnailOf(group, index));
+            }
+          }}
         />
       )}
     </div>
   );
+}
+
+/*
+ * Gives an image without a size the proportions of `picture` (its thumbnail's, or itself once
+ * loaded) and shows it: in the DOM, as the flight's place is, not in React's state. Whether
+ * it had any to give.
+ */
+function sizeImage(image: HTMLImageElement, picture: HTMLImageElement | null) {
+  if (!image.hasAttribute('data-sizing')) {
+    return false;
+  }
+
+  if (!picture || picture.naturalWidth === 0 || picture.naturalHeight === 0) {
+    return false;
+  }
+
+  image.style.setProperty(
+    '--ui-image-viewer-ratio',
+    String(picture.naturalWidth / picture.naturalHeight),
+  );
+  image.removeAttribute('data-sizing');
+
+  return true;
 }
 
 /* The `<img>`, the primitive's: its direction of travel, and the press on it that doesn't close. */

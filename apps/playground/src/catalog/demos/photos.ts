@@ -25,7 +25,8 @@ function scene(width: number, height: number, sky: [string, string], ground: str
 }
 
 /** Five invented scenes, for the image viewer's and the carousel's pages. */
-export const photos: ImageViewerImage[] = [
+/** Invented photos with their sizes, which the carousel's images need too. */
+export const photos: (ImageViewerImage & { width: number; height: number })[] = [
   {
     src: scene(1600, 1000, ['#f8b26a', '#fde2c4'], '#5b3a62', '#fff4d6'),
     alt: 'Hills at sunrise under an orange sky',

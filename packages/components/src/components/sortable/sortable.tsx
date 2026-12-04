@@ -1,14 +1,21 @@
 'use client';
 
+import type { ChangeDetails } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { GripVerticalIcon } from 'lucide-react';
-import { createContext, use, useId } from 'react';
+import { createContext, use, useId, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 
 import { mergeClass } from '#/utils/cn.js';
 
 import { sortable } from './sortable.core.js';
-import type { SortableOptions, SortablePartProps } from './sortable.core.js';
+import type {
+  SortableOptions,
+  SortablePartProps,
+  SortableReason,
+  SortableValue,
+} from './sortable.core.js';
 import { sortableStyles } from './sortable.styles.js';
 
 const styles = sortableStyles();
@@ -140,5 +147,90 @@ export function SortableHandle({
       children: children ?? <GripVerticalIcon aria-hidden />,
     },
     'button',
+  );
+}
+
+/** The group a SortableList's items are in, for `move(key, SORTABLE_LIST, index)`. */
+export const SORTABLE_LIST = 'list';
+
+export interface SortableListProps
+  extends
+    Omit<
+      SortableOptions,
+      'value' | 'defaultValue' | 'onValueChange' | 'onDraftChange' | 'groupLabel'
+    >,
+    Omit<PartProps<'div'>, 'defaultValue' | 'children'> {
+  /** The items' keys, in order. Leave it out for a list that keeps its order itself. */
+  value?: readonly string[] | undefined;
+  defaultValue?: readonly string[] | undefined;
+  /** Once an item is put down somewhere new. */
+  onValueChange?: ((value: string[], details: ChangeDetails<SortableReason>) => void) | undefined;
+  /** How to move an item with the keys, as Sortable's `hint`. */
+  hint?: string | undefined;
+  /** The items, in the order as it shows: while one moves, the others make room for it. */
+  children: (keys: readonly string[]) => ReactNode;
+}
+
+/**
+ * One list put in order, without the groups and the draft of Sortable's: the order as it
+ * shows comes to the children, and the new one to `onValueChange` once an item is down.
+ * Its props (`render={<ol />}`, `className`) are the list's.
+ *
+ * ```tsx
+ * <SortableList value={steps} onValueChange={setSteps} label={titleOf} render={<ol />}>
+ *   {(keys) =>
+ *     keys.map((key) => (
+ *       <SortableItem key={key} value={key} render={<li />}>
+ *         <SortableHandle value={key} aria-label={`Move: ${titleOf(key)}`} />
+ *         {titleOf(key)}
+ *       </SortableItem>
+ *     ))
+ *   }
+ * </SortableList>
+ * ```
+ *
+ * A controller moves an item in it with `move(key, SORTABLE_LIST, index)`.
+ */
+export function SortableList({
+  value,
+  defaultValue = [],
+  onValueChange,
+  disabled,
+  label,
+  message,
+  controller,
+  hint,
+  children,
+  ...props
+}: SortableListProps) {
+  const [own, setOwn] = useState<readonly string[]>(defaultValue);
+  const [draft, setDraft] = useState<SortableValue | null>(null);
+  const keys = value ?? own;
+  const shown = draft?.[SORTABLE_LIST] ?? keys;
+  // The same object while the order stays: a new one would be a new value to the primitive.
+  const lists = useMemo(() => ({ [SORTABLE_LIST]: [...keys] }), [keys]);
+
+  return (
+    <Sortable
+      value={lists}
+      onValueChange={(next, details) => {
+        const order = next[SORTABLE_LIST] ?? [];
+
+        setOwn(order);
+        onValueChange?.(order, details);
+      }}
+      onDraftChange={setDraft}
+      disabled={disabled}
+      label={label}
+      message={message}
+      controller={controller}
+      hint={hint}
+      // The list is the group; the root around it lays out nothing.
+      className="contents"
+    >
+      <SortableGroup value={SORTABLE_LIST} {...props}>
+        {children(shown)}
+      </SortableGroup>
+    </Sortable>
   );
 }

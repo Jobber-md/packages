@@ -88,10 +88,12 @@ export const imageViewerStyles = tv({
     ],
     // As large as fits, in its own proportions (`--ui-image-viewer-ratio`), from its width and
     // height: no jump when it loads, and the flight knows where it lands. The thumbnail shows
-    // under it until then (`--ui-image-viewer-placeholder`).
+    // under it until then (`--ui-image-viewer-placeholder`). Without them, its proportions come
+    // from the thumbnail's picture or its own once loaded; until then it isn't shown.
     image: [
-      'block aspect-(--ui-image-viewer-ratio) h-auto max-w-none',
-      'w-[min(100cqw,calc(100cqh*var(--ui-image-viewer-ratio)))]',
+      'block aspect-(--ui-image-viewer-ratio,1) h-auto max-w-none',
+      'w-[min(100cqw,calc(100cqh*var(--ui-image-viewer-ratio,1)))]',
+      'data-sizing:opacity-0',
       'bg-(image:--ui-image-viewer-placeholder) bg-cover bg-center',
       'pointer-events-auto select-none [-webkit-user-drag:none]',
       flight,

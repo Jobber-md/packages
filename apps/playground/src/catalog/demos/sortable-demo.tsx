@@ -8,6 +8,7 @@ import {
   SortableGroup,
   SortableHandle,
   SortableItem,
+  SortableList,
 } from '@jobber-space/components/sortable';
 import type { SortableValue } from '@jobber-space/components/sortable';
 
@@ -21,8 +22,40 @@ const titles: Record<string, string> = {
   close: 'Closing the call',
 };
 
+/** Steps put in order: in days (groups), or in one list. */
+export function SortableDemo({ disabled, mode }: { disabled: boolean; mode: 'groups' | 'list' }) {
+  return mode === 'list' ? <ListDemo disabled={disabled} /> : <GroupsDemo disabled={disabled} />;
+}
+
+/** One list: the order kept by the list itself, the steps as an ordered list. */
+function ListDemo({ disabled }: { disabled: boolean }) {
+  return (
+    <SortableList
+      defaultValue={Object.keys(titles)}
+      disabled={disabled}
+      label={(key) => titles[key]}
+      render={<ol />}
+      className="flex w-96 max-w-full flex-col gap-1"
+    >
+      {(keys) =>
+        keys.map((key) => (
+          <SortableItem
+            key={key}
+            value={key}
+            render={<li />}
+            className="flex items-center gap-2 bg-neutral-subtle px-2 py-1.5 text-md text-neutral"
+          >
+            <SortableHandle value={key} aria-label={`Move: ${titles[key]}`} />
+            {titles[key]}
+          </SortableItem>
+        ))
+      }
+    </SortableList>
+  );
+}
+
 /** A course's steps in days: drag a handle, or Space and the arrows on it. */
-export function SortableDemo({ disabled }: { disabled: boolean }) {
+function GroupsDemo({ disabled }: { disabled: boolean }) {
   const [value, setValue] = useState<SortableValue>({
     day1: ['greet', 'script'],
     day2: ['crm', 'escalate', 'close'],
