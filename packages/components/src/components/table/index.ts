@@ -10,3 +10,4 @@ export {
   TableHeader,
   TableRow,
 } from './table.js';
+export type { TableProps, TableHeadProps, TableCellProps } from './table.js';

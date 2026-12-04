@@ -4,7 +4,10 @@ import * as Sdk from '@ui-sdk/react/progress';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/components/locale/locale.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
+import type { VariantProps } from '#/utils/tv.js';
 
 import { progressStyles } from './progress.styles.js';
 
@@ -15,32 +18,57 @@ const styles = progressStyles();
  * ProgressValue, in `locale` or the LocaleProvider's: the same in the server's markup and the
  * browser's. Without either, English on the server and the page's language once interactive,
  * so a ProgressValue on screen would change after hydration ("66 %" in French).
+ *
+ * `tone` colours the fill, as a Badge's tone does (primary by default).
  */
-export function Progress({ className, locale, ...props }: ComponentProps<typeof Sdk.Progress>) {
+export type ProgressProps = Loose<ComponentProps<typeof Sdk.Progress>> &
+  Pick<VariantProps<typeof progressStyles>, 'tone'>;
+
+export function Progress({ tone, className, locale, ...props }: ProgressProps) {
   return (
     <Sdk.Progress
-      className={mergeClass(styles.root(), className)}
-      {...props}
+      className={mergeClass(styles.root({ tone }), className)}
+      {...defined(props)}
       locale={useLocale(locale)}
     />
   );
 }
 
-export function ProgressLabel({ className, ...props }: ComponentProps<typeof Sdk.ProgressLabel>) {
-  return <Sdk.ProgressLabel className={mergeClass(styles.label(), className)} {...props} />;
+export function ProgressLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.ProgressLabel>>) {
+  return (
+    <Sdk.ProgressLabel {...defined(props)} className={mergeClass(styles.label(), className)} />
+  );
 }
 
-export function ProgressValue({ className, ...props }: ComponentProps<typeof Sdk.ProgressValue>) {
-  return <Sdk.ProgressValue className={mergeClass(styles.value(), className)} {...props} />;
+export function ProgressValue({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.ProgressValue>>) {
+  return (
+    <Sdk.ProgressValue {...defined(props)} className={mergeClass(styles.value(), className)} />
+  );
 }
 
-export function ProgressTrack({ className, ...props }: ComponentProps<typeof Sdk.ProgressTrack>) {
-  return <Sdk.ProgressTrack className={mergeClass(styles.track(), className)} {...props} />;
+export function ProgressTrack({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.ProgressTrack>>) {
+  return (
+    <Sdk.ProgressTrack {...defined(props)} className={mergeClass(styles.track(), className)} />
+  );
 }
 
 export function ProgressIndicator({
   className,
   ...props
-}: ComponentProps<typeof Sdk.ProgressIndicator>) {
-  return <Sdk.ProgressIndicator className={mergeClass(styles.indicator(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.ProgressIndicator>>) {
+  return (
+    <Sdk.ProgressIndicator
+      {...defined(props)}
+      className={mergeClass(styles.indicator(), className)}
+    />
+  );
 }

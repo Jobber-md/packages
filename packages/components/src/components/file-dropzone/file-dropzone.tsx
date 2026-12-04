@@ -9,6 +9,10 @@ import { cn } from '#/utils/cn.js';
 
 import { fileDropzoneStyles } from './file-dropzone.styles.js';
 
+// Its controller, ui-sdk's: opens the file chooser or sets the files from outside.
+export { createFileInputController } from '@ui-sdk/react/file-input';
+export type { FileInputController } from '@ui-sdk/react/file-input';
+
 const styles = fileDropzoneStyles();
 
 /**

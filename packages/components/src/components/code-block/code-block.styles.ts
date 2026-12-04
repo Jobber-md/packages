@@ -34,10 +34,14 @@ export const codeBlockStyles = tv({
       'flex items-center gap-2 border-t border-inherit px-3 py-1.5 font-sans text-sm text-neutral-muted',
   },
   variants: {
-    /** `danger` for an error's text (a failed request's response). */
+    /** `danger` for an error's text (a failed request's response); the others as an Alert's. */
     tone: {
       neutral: { root: 'border-neutral bg-surface-muted text-neutral' },
+      primary: { root: 'border-primary bg-primary-subtle text-primary' },
+      success: { root: 'border-success bg-success-subtle text-success' },
+      warning: { root: 'border-warning bg-warning-subtle text-warning' },
       danger: { root: 'border-danger bg-danger-subtle text-danger' },
+      info: { root: 'border-info bg-info-subtle text-info' },
     },
     /** Where the text stops and scrolls: none (all of it), 9, 16 or 24 rem. */
     maxHeight: {

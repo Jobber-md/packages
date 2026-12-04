@@ -24,6 +24,7 @@ export const alertStyles = tv({
   variants: {
     tone: {
       neutral: { root: 'bg-neutral-subtle text-neutral-muted' },
+      primary: { root: 'bg-primary-subtle text-primary' },
       info: { root: 'bg-info-subtle text-info' },
       success: { root: 'bg-success-subtle text-success' },
       warning: { root: 'bg-warning-subtle text-warning' },

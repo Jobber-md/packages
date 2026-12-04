@@ -10,6 +10,10 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { inputStyles } from './input.styles.js';
 
+// Its controller, ui-sdk's: sets the value or focuses it from outside.
+export { createInputController } from '@ui-sdk/react/input';
+export type { InputController } from '@ui-sdk/react/input';
+
 type SdkInputProps = ComponentProps<typeof Sdk.Input>;
 
 export type InputProps = Loose<Omit<SdkInputProps, 'size'>> & {

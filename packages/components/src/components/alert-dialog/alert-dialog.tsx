@@ -5,6 +5,8 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { buttonStyles } from '#/components/button/button.styles.js';
 import { Spinner } from '#/components/spinner/spinner.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
@@ -38,16 +40,19 @@ export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;
  * resolves `true` when AlertDialogAction (`value="confirm"`) closes it. The work itself
  * goes in AlertDialogAction's `action`: the dialog waits for it and stays on a failure.
  */
-export function AlertDialog(props: ComponentProps<typeof Sdk.AlertDialog>) {
-  return <Sdk.AlertDialog {...props} />;
+export function AlertDialog(props: Loose<ComponentProps<typeof Sdk.AlertDialog>>) {
+  return <Sdk.AlertDialog {...defined(props)} />;
 }
 
 export function AlertDialogBackdrop({
   className,
   ...props
-}: ComponentProps<typeof Sdk.AlertDialogBackdrop>) {
+}: Loose<ComponentProps<typeof Sdk.AlertDialogBackdrop>>) {
   return (
-    <Sdk.AlertDialogBackdrop className={mergeClass(styles.backdrop(), className)} {...props} />
+    <Sdk.AlertDialogBackdrop
+      className={mergeClass(styles.backdrop(), className)}
+      {...defined(props)}
+    />
   );
 }
 
@@ -64,7 +69,7 @@ export function AlertDialogContent<Payload = unknown>({
       <AlertDialogBackdrop />
       <Sdk.AlertDialogContent<Payload>
         className={mergeClass(styles.content(), className)}
-        {...props}
+        {...defined(props)}
       />
     </>
   );
@@ -80,18 +85,20 @@ export function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>
 export function AlertDialogTitle({
   className,
   ...props
-}: ComponentProps<typeof Sdk.AlertDialogTitle>) {
-  return <Sdk.AlertDialogTitle className={mergeClass(styles.title(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.AlertDialogTitle>>) {
+  return (
+    <Sdk.AlertDialogTitle className={mergeClass(styles.title(), className)} {...defined(props)} />
+  );
 }
 
 export function AlertDialogDescription({
   className,
   ...props
-}: ComponentProps<typeof Sdk.AlertDialogDescription>) {
+}: Loose<ComponentProps<typeof Sdk.AlertDialogDescription>>) {
   return (
     <Sdk.AlertDialogDescription
       className={mergeClass(styles.description(), className)}
-      {...props}
+      {...defined(props)}
     />
   );
 }
@@ -107,7 +114,7 @@ export function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>
 const declined = Symbol('declined');
 
 export interface AlertDialogActionProps extends Omit<
-  ComponentProps<typeof Sdk.AlertDialogClose>,
+  Loose<ComponentProps<typeof Sdk.AlertDialogClose>>,
   'value' | 'action' | 'children'
 > {
   /** Primary by default; `danger` for what deletes, archives or takes something away. */
@@ -159,7 +166,7 @@ export function AlertDialogAction({
       data-agent-confirm=""
       className={mergeClass(buttonStyles({ tone }), className)}
       {...(run && { action: run })}
-      {...props}
+      {...defined(props)}
     >
       {(state) => (
         <>

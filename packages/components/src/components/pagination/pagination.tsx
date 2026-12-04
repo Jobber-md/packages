@@ -13,6 +13,7 @@ import { paginationStyles } from './pagination.styles.js';
 const styles = paginationStyles();
 
 export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
+export type { PaginationController } from '@ui-sdk/react/pagination';
 
 /**
  * Give it an `aria-label` naming what is paged.

@@ -5,13 +5,15 @@ import {
   MeterTrack,
   MeterValue,
 } from '@jobber-space/components/meter';
+import { meterStyles } from '@jobber-space/components/meter/styles';
 
 import { playgroundLocale } from '#/lib/locale';
 
-import { boolean, options, text } from '../controls';
+import { attributes, boolean, options, text, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(meterStyles, ['tone']),
   value: options(['72', '25', '100']),
   label: text('Score'),
   showValue: boolean(true),
@@ -25,8 +27,8 @@ export const meterStory = defineStory({
   module: '@jobber-space/components/meter',
   imports: 'Meter, MeterIndicator, MeterLabel, MeterTrack, MeterValue',
   controls,
-  render: ({ value, label, showValue }) => (
-    <Meter value={Number(value)} locale={playgroundLocale} className="w-72">
+  render: ({ tone, value, label, showValue }) => (
+    <Meter tone={tone} value={Number(value)} locale={playgroundLocale} className="w-72">
       <MeterLabel>{label}</MeterLabel>
       {showValue && <MeterValue />}
       <MeterTrack>
@@ -35,5 +37,5 @@ export const meterStory = defineStory({
     </Meter>
   ),
   code: (values) =>
-    `<Meter value={${values.value}} locale={locale}>\n  <MeterLabel>${values.label}</MeterLabel>${values.showValue ? '\n  <MeterValue />' : ''}\n  <MeterTrack>\n    <MeterIndicator />\n  </MeterTrack>\n</Meter>`,
+    `<Meter value={${values.value}} locale={locale}${attributes(controls, values, ['tone'])}>\n  <MeterLabel>${values.label}</MeterLabel>${values.showValue ? '\n  <MeterValue />' : ''}\n  <MeterTrack>\n    <MeterIndicator />\n  </MeterTrack>\n</Meter>`,
 });

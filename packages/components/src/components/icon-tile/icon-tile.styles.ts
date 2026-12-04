@@ -28,6 +28,7 @@ export const iconTileStyles = tv({
       warning: 'border-warning text-warning',
       danger: 'border-danger text-danger',
       success: 'border-success text-success',
+      info: 'border-info text-info',
     },
   },
   compoundVariants: [
@@ -55,6 +56,11 @@ export const iconTileStyles = tv({
       variant: 'solid',
       tone: 'success',
       class: 'bg-success text-on-success',
+    },
+    {
+      variant: 'solid',
+      tone: 'info',
+      class: 'bg-info text-on-info',
     },
   ],
   defaultVariants: {

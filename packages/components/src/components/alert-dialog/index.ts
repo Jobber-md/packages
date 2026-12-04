@@ -12,4 +12,4 @@ export {
   createAlertDialogController,
   createConfirm,
 } from './alert-dialog.js';
-export type { AlertDialogController, Confirm } from './alert-dialog.js';
+export type { AlertDialogController, Confirm, AlertDialogActionProps } from './alert-dialog.js';

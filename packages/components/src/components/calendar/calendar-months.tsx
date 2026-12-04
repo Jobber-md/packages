@@ -6,8 +6,12 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react
 
 import { repeat } from '#/utils/repeat.js';
 import type { VariantProps } from '#/utils/tv.js';
+import { variantCache } from '#/utils/variant-cache.js';
 
 import { calendarStyles } from './calendar.styles.js';
+
+// One look per size, made once: its slots are read all over a month's grid.
+const lookOf = variantCache(calendarStyles);
 
 /** The calendar's accessible names: English by default, each the app's own in another language. */
 export interface CalendarLabels {
@@ -59,7 +63,7 @@ export function CalendarMonths({
   size,
 }: CalendarMonthsProps) {
   const labels = { ...englishLabels, ...given };
-  const styles = calendarStyles({ size });
+  const styles = lookOf({ size });
   const markedDays = new Set(marked);
   const names = monthNames(language, monthFormat);
 

@@ -11,4 +11,4 @@ export {
   DrawerTitle,
   DrawerTrigger,
 } from './drawer.js';
-export type { DrawerController } from './drawer.js';
+export type { DrawerController, DrawerSide } from './drawer.js';

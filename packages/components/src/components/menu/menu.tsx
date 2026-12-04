@@ -5,6 +5,8 @@ import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
@@ -71,8 +73,8 @@ export type { MenuController } from '@ui-sdk/react/menu';
  * In place, the menu is inside whatever holds its trigger: that element's descendant
  * selectors reach it, and its events bubble through it (popups.md).
  */
-export function Menu(props: ComponentProps<typeof Sdk.Menu>) {
-  return <Sdk.Menu {...props} />;
+export function Menu(props: Loose<ComponentProps<typeof Sdk.Menu>>) {
+  return <Sdk.Menu {...defined(props)} />;
 }
 
 /**
@@ -90,13 +92,13 @@ export function MenuContent<Payload = unknown>({
       className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...props}
+      {...defined(props)}
     />
   );
 }
 
 export interface MenuItemProps extends Omit<
-  ComponentProps<typeof Sdk.MenuItem>,
+  Loose<ComponentProps<typeof Sdk.MenuItem>>,
   'onClick' | 'onSelect' | 'destructive' | 'disabled' | 'className'
 > {
   /** `danger` for what ends or removes something ("Sign out", "Delete"): ui-sdk's `destructive`. */
@@ -152,7 +154,7 @@ export function MenuItem({
       {...(disabled !== undefined && { disabled })}
       {...(reason && { 'aria-describedby': reasonId })}
       {...(onClick && { onSelect: reportingFailures(onClick) })}
-      {...props}
+      {...defined(props)}
     >
       {typeof children === 'function' ? (
         (state: Parameters<typeof children>[0]) => (
@@ -197,23 +199,46 @@ export function MenuSheetTitle({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-export function MenuSeparator({ className, ...props }: ComponentProps<typeof Sdk.MenuSeparator>) {
-  return <Sdk.MenuSeparator className={mergeClass(styles.separator(), className)} {...props} />;
+export function MenuSeparator({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.MenuSeparator>>) {
+  return (
+    <Sdk.MenuSeparator className={mergeClass(styles.separator(), className)} {...defined(props)} />
+  );
 }
 
-export function MenuGroupLabel({ className, ...props }: ComponentProps<typeof Sdk.MenuGroupLabel>) {
-  return <Sdk.MenuGroupLabel className={mergeClass(styles.groupLabel(), className)} {...props} />;
+export function MenuGroupLabel({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.MenuGroupLabel>>) {
+  return (
+    <Sdk.MenuGroupLabel
+      className={mergeClass(styles.groupLabel(), className)}
+      {...defined(props)}
+    />
+  );
 }
 
-export function MenuRadioItem({ className, ...props }: ComponentProps<typeof Sdk.MenuRadioItem>) {
-  return <Sdk.MenuRadioItem className={mergeClass(styles.checkItem(), className)} {...props} />;
+export function MenuRadioItem({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.MenuRadioItem>>) {
+  return (
+    <Sdk.MenuRadioItem className={mergeClass(styles.checkItem(), className)} {...defined(props)} />
+  );
 }
 
 export function MenuCheckboxItem({
   className,
   ...props
-}: ComponentProps<typeof Sdk.MenuCheckboxItem>) {
-  return <Sdk.MenuCheckboxItem className={mergeClass(styles.checkItem(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.MenuCheckboxItem>>) {
+  return (
+    <Sdk.MenuCheckboxItem
+      className={mergeClass(styles.checkItem(), className)}
+      {...defined(props)}
+    />
+  );
 }
 
 /** The check at the end of a radio or checkbox item, while it's checked. */
@@ -221,9 +246,12 @@ export function MenuItemIndicator({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.MenuItemIndicator>) {
+}: Loose<ComponentProps<typeof Sdk.MenuItemIndicator>>) {
   return (
-    <Sdk.MenuItemIndicator className={mergeClass(styles.itemIndicator(), className)} {...props}>
+    <Sdk.MenuItemIndicator
+      className={mergeClass(styles.itemIndicator(), className)}
+      {...defined(props)}
+    >
       {children ?? <CheckIcon className="size-icon-sm" aria-hidden />}
     </Sdk.MenuItemIndicator>
   );
@@ -238,9 +266,12 @@ export function MenuSubmenuTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.MenuSubTrigger>) {
+}: Loose<ComponentProps<typeof Sdk.MenuSubTrigger>>) {
   return (
-    <Sdk.MenuSubTrigger className={mergeClass(styles.submenuTrigger(), className)} {...props}>
+    <Sdk.MenuSubTrigger
+      className={mergeClass(styles.submenuTrigger(), className)}
+      {...defined(props)}
+    >
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
@@ -263,7 +294,7 @@ export function MenuSubmenuContent<Payload = unknown>({
       className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...props}
+      {...defined(props)}
     />
   );
 }

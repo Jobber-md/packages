@@ -27,7 +27,7 @@ export function Radio({ appearance = 'check', className, ...props }: RadioProps)
     <Sdk.Radio
       {...defined(props)}
       data-appearance={appearance}
-      className={mergeClass(radioStyles({ appearance }).root(), className)}
+      className={mergeClass(styles.root({ appearance }), className)}
     />
   );
 }

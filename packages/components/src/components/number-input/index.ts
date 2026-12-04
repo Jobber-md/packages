@@ -8,4 +8,4 @@ export {
   NumberInputScrubArea,
   NumberInputScrubAreaCursor,
 } from './number-input.js';
-export type { NumberInputController } from './number-input.js';
+export type { NumberInputController, NumberInputProps } from './number-input.js';

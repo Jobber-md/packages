@@ -8,6 +8,8 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { fieldStyles } from './field.styles.js';
 
+const styles = fieldStyles();
+
 export interface FieldSkeletonProps
   extends ComponentProps<'div'>, VariantProps<typeof controlSizeStyles> {
   /** Reserve the description line under the control. */
@@ -22,12 +24,7 @@ export function FieldSkeleton({
   ...props
 }: FieldSkeletonProps) {
   return (
-    <div
-      data-slot="field-skeleton"
-      aria-hidden
-      className={cn(fieldStyles().root(), className)}
-      {...props}
-    >
+    <div data-slot="field-skeleton" aria-hidden className={cn(styles.root(), className)} {...props}>
       <TextSkeleton size="sm" className="w-24" />
       <ControlSkeleton size={size} />
       {description ? <TextSkeleton size="sm" className="w-48" /> : null}

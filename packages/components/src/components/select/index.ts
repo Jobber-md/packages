@@ -18,4 +18,10 @@ export {
   SelectTriggerGroup,
   SelectValue,
 } from './select.js';
-export type { SelectController } from './select.js';
+export type {
+  SelectController,
+  SelectProps,
+  SelectValueProps,
+  SelectClearProps,
+  SelectItemProps,
+} from './select.js';

@@ -7,4 +7,4 @@ export {
   SliderTrack,
   SliderValue,
 } from './slider.js';
-export type { SliderController } from './slider.js';
+export type { SliderController, SliderProps } from './slider.js';

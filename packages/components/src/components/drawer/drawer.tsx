@@ -9,6 +9,8 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { drawerStyles } from './drawer.styles.js';
@@ -40,16 +42,26 @@ export {
 export type { DrawerController, DrawerSide } from '@ui-sdk/react/drawer';
 
 /** Dims the page; the drawer sets its opacity as the sheet moves. */
-export function DrawerBackdrop({ className, ...props }: ComponentProps<typeof Sdk.DrawerBackdrop>) {
-  return <Sdk.DrawerBackdrop className={mergeClass(styles.backdrop(), className)} {...props} />;
+export function DrawerBackdrop({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DrawerBackdrop>>) {
+  return (
+    <Sdk.DrawerBackdrop className={mergeClass(styles.backdrop(), className)} {...defined(props)} />
+  );
 }
 
 /**
  * The sheet itself, without the body: for a layout of its own (the app shell's menu),
  * next to a DrawerBackdrop.
  */
-export function DrawerPopup({ className, ...props }: ComponentProps<typeof Sdk.DrawerContent>) {
-  return <Sdk.DrawerContent className={mergeClass(styles.popup(), className)} {...props} />;
+export function DrawerPopup({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
+  return (
+    <Sdk.DrawerContent className={mergeClass(styles.popup(), className)} {...defined(props)} />
+  );
 }
 
 /**
@@ -57,7 +69,10 @@ export function DrawerPopup({ className, ...props }: ComponentProps<typeof Sdk.D
  * the children go in the scroller, a column 16px apart, which scrolls them whole, or keeps the
  * title and actions in view when they have a `DrawerBody`.
  */
-export function DrawerContent({ children, ...props }: ComponentProps<typeof Sdk.DrawerContent>) {
+export function DrawerContent({
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
   return (
     <>
       <DrawerBackdrop />
@@ -104,25 +119,31 @@ export function DrawerHandle({
   className,
   'aria-label': label = 'Resize',
   ...props
-}: ComponentProps<typeof Sdk.DrawerHandle>) {
+}: Loose<ComponentProps<typeof Sdk.DrawerHandle>>) {
   return (
     <Sdk.DrawerHandle
       aria-label={label}
       className={mergeClass(styles.handle(), className)}
-      {...props}
+      {...defined(props)}
     />
   );
 }
 
-export function DrawerTitle({ className, ...props }: ComponentProps<typeof Sdk.DrawerTitle>) {
-  return <Sdk.DrawerTitle className={mergeClass(styles.title(), className)} {...props} />;
+export function DrawerTitle({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DrawerTitle>>) {
+  return <Sdk.DrawerTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
 }
 
 export function DrawerDescription({
   className,
   ...props
-}: ComponentProps<typeof Sdk.DrawerDescription>) {
+}: Loose<ComponentProps<typeof Sdk.DrawerDescription>>) {
   return (
-    <Sdk.DrawerDescription className={mergeClass(styles.description(), className)} {...props} />
+    <Sdk.DrawerDescription
+      className={mergeClass(styles.description(), className)}
+      {...defined(props)}
+    />
   );
 }

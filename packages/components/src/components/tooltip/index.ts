@@ -5,4 +5,4 @@ export {
   TooltipContent,
   TooltipTrigger,
 } from './tooltip.js';
-export type { TooltipController } from './tooltip.js';
+export type { TooltipController, TooltipProps } from './tooltip.js';

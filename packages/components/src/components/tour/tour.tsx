@@ -121,7 +121,7 @@ export function Tour({ children, ...options }: TourProps) {
 /** The popup's props: a div's, and where an anchored step stands beside its element. */
 export type TourContentProps = Loose<PartProps<'div', TourContentState>> &
   Pick<
-    ComponentProps<typeof Sdk.PopoverContent>,
+    Loose<ComponentProps<typeof Sdk.PopoverContent>>,
     'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'
   >;
 
@@ -224,17 +224,20 @@ export function TourProgress({ className, ...props }: ComponentProps<'p'>) {
 }
 
 /** Names the step, an `h2`. */
-export function TourTitle({ className, ...props }: ComponentProps<typeof Sdk.PopoverTitle>) {
-  return <Sdk.PopoverTitle className={mergeClass(styles.title(), className)} {...props} />;
+export function TourTitle({ className, ...props }: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
+  return <Sdk.PopoverTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
 }
 
 /** Describes the step, a `p`. */
 export function TourDescription({
   className,
   ...props
-}: ComponentProps<typeof Sdk.PopoverDescription>) {
+}: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
   return (
-    <Sdk.PopoverDescription className={mergeClass(styles.description(), className)} {...props} />
+    <Sdk.PopoverDescription
+      className={mergeClass(styles.description(), className)}
+      {...defined(props)}
+    />
   );
 }
 
@@ -253,7 +256,9 @@ export function TourActions({ className, ...props }: ComponentProps<'div'>) {
  */
 export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
-    <Sdk.PopoverClose render={<Button variant="ghost" tone="neutral" size="sm" {...props} />}>
+    <Sdk.PopoverClose
+      render={<Button variant="ghost" tone="neutral" size="sm" {...defined(props)} />}
+    >
       {children}
     </Sdk.PopoverClose>
   );

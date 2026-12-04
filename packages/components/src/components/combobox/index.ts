@@ -30,4 +30,8 @@ export type {
   ComboboxController,
   ComboboxInputProps,
   ComboboxListProps,
+  ComboboxProps,
+  ComboboxClearProps,
+  ComboboxItemProps,
+  ComboboxChipProps,
 } from './combobox.js';

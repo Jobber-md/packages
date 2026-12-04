@@ -11,3 +11,4 @@ export {
   ToastRegion,
   ToastTitle,
 } from './toast.js';
+export type { ToastData, ToastOptions, ToastType } from './toast.js';

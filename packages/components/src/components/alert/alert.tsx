@@ -30,9 +30,7 @@ export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof a
  * ```
  */
 export function Alert({ tone, className, ...props }: AlertProps) {
-  return (
-    <div data-slot="alert" className={cn(alertStyles({ tone }).root(), className)} {...props} />
-  );
+  return <div data-slot="alert" className={cn(styles.root({ tone }), className)} {...props} />;
 }
 
 export function AlertBody({ className, ...props }: ComponentProps<'div'>) {

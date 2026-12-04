@@ -4,11 +4,17 @@ import * as Sdk from '@ui-sdk/react/tabs';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
 import { variantCache } from '#/utils/variant-cache.js';
 
 import { tabsStyles } from './tabs.styles.js';
+
+// Its controller, ui-sdk's: selects a tab from outside.
+export { createTabsController } from '@ui-sdk/react/tabs';
+export type { TabsController } from '@ui-sdk/react/tabs';
 
 /** One look's styles, made once and kept, so the root's re-render doesn't re-render its parts. */
 const lookOf = variantCache(tabsStyles);
@@ -53,7 +59,7 @@ export function Tabs<Value extends string = string>({
 
   return (
     <TabsLookContext value={styles}>
-      <Sdk.Tabs<Value> className={mergeClass(styles.root(), className)} {...props} />
+      <Sdk.Tabs<Value> className={mergeClass(styles.root(), className)} {...defined(props)} />
     </TabsLookContext>
   );
 }
@@ -67,16 +73,22 @@ export type TabsListName = { 'aria-label': string } | { 'aria-labelledby': strin
 export function TabsList({
   className,
   ...props
-}: ComponentProps<typeof Sdk.TabsList> & TabsListName) {
+}: Loose<ComponentProps<typeof Sdk.TabsList>> & TabsListName) {
   const styles = useTabsStyles();
 
-  return <Sdk.TabsList className={mergeClass(styles.list(), className)} {...props} />;
+  // The name is one of the list's own props: `defined` takes them as the part's.
+  return (
+    <Sdk.TabsList
+      className={mergeClass(styles.list(), className)}
+      {...defined<ComponentProps<typeof Sdk.TabsList>>(props)}
+    />
+  );
 }
 
-export function TabsTab({ className, ...props }: ComponentProps<typeof Sdk.TabsTab>) {
+export function TabsTab({ className, ...props }: Loose<ComponentProps<typeof Sdk.TabsTab>>) {
   const styles = useTabsStyles();
 
-  return <Sdk.TabsTab className={mergeClass(styles.tab(), className)} {...props} />;
+  return <Sdk.TabsTab className={mergeClass(styles.tab(), className)} {...defined(props)} />;
 }
 
 /** The line under the tabs, holding the list and, optionally, a TabsEnd. */
@@ -103,14 +115,19 @@ export function TabsTabCount({ className, ...props }: ComponentProps<'span'>) {
 }
 
 /** Follows the selected tab, from the `--active-tab-*` variables ui-sdk measures. */
-export function TabsIndicator({ className, ...props }: ComponentProps<typeof Sdk.TabsIndicator>) {
+export function TabsIndicator({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.TabsIndicator>>) {
   const styles = useTabsStyles();
 
-  return <Sdk.TabsIndicator className={mergeClass(styles.indicator(), className)} {...props} />;
+  return (
+    <Sdk.TabsIndicator className={mergeClass(styles.indicator(), className)} {...defined(props)} />
+  );
 }
 
-export function TabsPanel({ className, ...props }: ComponentProps<typeof Sdk.TabsPanel>) {
+export function TabsPanel({ className, ...props }: Loose<ComponentProps<typeof Sdk.TabsPanel>>) {
   const styles = useTabsStyles();
 
-  return <Sdk.TabsPanel className={mergeClass(styles.panel(), className)} {...props} />;
+  return <Sdk.TabsPanel className={mergeClass(styles.panel(), className)} {...defined(props)} />;
 }

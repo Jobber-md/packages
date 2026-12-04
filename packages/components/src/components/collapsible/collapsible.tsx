@@ -3,6 +3,8 @@
 import * as Sdk from '@ui-sdk/react/collapsible';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { collapsibleStyles } from './collapsible.styles.js';
@@ -25,21 +27,31 @@ export type { CollapsibleController } from '@ui-sdk/react/collapsible';
  * </Collapsible>
  * ```
  */
-export function Collapsible({ className, ...props }: ComponentProps<typeof Sdk.Collapsible>) {
-  return <Sdk.Collapsible className={mergeClass(styles.root(), className)} {...props} />;
+export function Collapsible({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.Collapsible>>) {
+  return <Sdk.Collapsible className={mergeClass(styles.root(), className)} {...defined(props)} />;
 }
 
 export function CollapsibleTrigger({
   className,
   ...props
-}: ComponentProps<typeof Sdk.CollapsibleTrigger>) {
-  return <Sdk.CollapsibleTrigger className={mergeClass(styles.trigger(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.CollapsibleTrigger>>) {
+  return (
+    <Sdk.CollapsibleTrigger
+      className={mergeClass(styles.trigger(), className)}
+      {...defined(props)}
+    />
+  );
 }
 
 /** Padding goes on a child: the panel's height is measured. */
 export function CollapsiblePanel({
   className,
   ...props
-}: ComponentProps<typeof Sdk.CollapsiblePanel>) {
-  return <Sdk.CollapsiblePanel className={mergeClass(styles.panel(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.CollapsiblePanel>>) {
+  return (
+    <Sdk.CollapsiblePanel className={mergeClass(styles.panel(), className)} {...defined(props)} />
+  );
 }

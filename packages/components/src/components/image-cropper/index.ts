@@ -11,4 +11,15 @@ export {
   ImageCropperViewport,
   ImageCropperZoom,
 } from './image-cropper.js';
-export type { ImageCrop, ImageCropperController } from './image-cropper.js';
+export type {
+  ImageCrop,
+  ImageCropperController,
+  ImageCropperProps,
+  ImageCropperHandleProps,
+  CropImageOptions,
+  ImageCropperCropChangeDetails,
+  ImageCropperCropCommitDetails,
+  ImageCropperHandlePosition,
+  ImageCropperMode,
+  ImageCropperShape,
+} from './image-cropper.js';

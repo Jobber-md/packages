@@ -3,6 +3,7 @@
 import * as Sdk from '@ui-sdk/react/tooltip';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { tooltipStyles } from './tooltip.styles.js';
@@ -68,7 +69,7 @@ export function TooltipContent<Payload = unknown>({
       className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...props}
+      {...defined(props)}
     />
   );
 }

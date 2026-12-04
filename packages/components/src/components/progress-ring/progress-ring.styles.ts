@@ -24,6 +24,7 @@ export const progressRingStyles = tv({
       success: { indicator: 'text-success' },
       warning: { indicator: 'text-warning' },
       danger: { indicator: 'text-danger' },
+      info: { indicator: 'text-info' },
       neutral: { indicator: 'text-neutral-muted' },
     },
   },

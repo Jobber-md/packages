@@ -7,4 +7,6 @@ export {
   TabsPanel,
   TabsTab,
   TabsTabCount,
+  createTabsController,
 } from './tabs.js';
+export type { TabsController, TabsListName } from './tabs.js';

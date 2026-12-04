@@ -34,6 +34,8 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
+const styles = datePickerStyles();
+
 /** A closed range of days, both ends included, as ISO dates: `'2026-11-01'`. */
 export interface DateRange {
   start: string;
@@ -202,7 +204,7 @@ export function DateRangePickerPresets({ className, ...props }: ComponentProps<'
   return (
     <fieldset
       data-slot="date-range-picker-presets"
-      className={cn(datePickerStyles().presets(), className)}
+      className={cn(styles.presets(), className)}
       {...props}
     />
   );
@@ -233,7 +235,7 @@ export function DateRangePickerPreset({
     <Sdk.DatePickerPreset
       {...defined(props)}
       value={range}
-      className={mergeClass(datePickerStyles().preset(), className)}
+      className={mergeClass(styles.preset(), className)}
     >
       {(state) => (
         <>
@@ -250,7 +252,7 @@ export function DateRangePickerPresetSeparator({ className, ...props }: Componen
   return (
     <hr
       data-slot="date-range-picker-preset-separator"
-      className={cn(datePickerStyles().separator(), className)}
+      className={cn(styles.separator(), className)}
       {...props}
     />
   );
