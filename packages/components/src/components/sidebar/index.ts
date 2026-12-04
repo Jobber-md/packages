@@ -21,7 +21,6 @@ export {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-  useSidebarZonesHint,
 } from './sidebar.js';
 export type {
   SidebarBrandProps,

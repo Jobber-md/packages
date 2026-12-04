@@ -1,6 +1,6 @@
 /*
  * What moves with the sidebar as it folds into the icon strip (`sidebar-collapsed:`, theme.css),
- * for the sidebar's own parts and for what an app puts in it (its brand, the zones' tabs).
+ * for the sidebar's own parts and for what an app puts in it (its brand, tabs of its own).
  *
  * `sidebar-glide`: the sidebar's clock, the one its width moves on: quick off the mark, no stop
  * at the end. Name what moves beside it: `transition-[translate] sidebar-glide`.

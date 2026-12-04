@@ -5,17 +5,8 @@ import { Preferences, usePreference } from '@ui-sdk/react/preferences';
 import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
-import { ChevronRightIcon, PanelLeftIcon } from 'lucide-react';
-import {
-  createContext,
-  lazy,
-  Suspense,
-  use,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from 'react';
+import { ChevronRightIcon, PanelLeftIcon, PanelRightIcon } from 'lucide-react';
+import { createContext, lazy, Suspense, use, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
@@ -36,7 +27,6 @@ import {
   sidebarCollapsed,
   sidebarNav,
   sidebarPreference,
-  sidebarZonesPreference,
   TABLET_QUERY,
 } from './sidebar.core.js';
 import type {
@@ -110,7 +100,12 @@ function useWidth() {
  * throw away every boundary still streaming below it.
  */
 function useCollapsed(screen: Width) {
-  return sidebarCollapsed(usePreference(sidebarPreference).value, screen);
+  const { collapsible } = useSidebarContext();
+
+  return sidebarCollapsed(usePreference(sidebarPreference).value, {
+    ...screen,
+    fixed: collapsible === 'none',
+  });
 }
 
 /*
@@ -132,6 +127,10 @@ interface SidebarContextValue {
   handle: SidebarHandle;
   /** The keys that toggle it, for the trigger's tooltip. */
   shortcut: string;
+  /** The edge of the page it stands at: the writing's start or end. */
+  side: 'start' | 'end';
+  /** Whether it folds to its icons from a tablet up (`icon`) or always shows its labels (`none`). */
+  collapsible: 'icon' | 'none';
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -159,23 +158,13 @@ export function useSidebar(): { isMobile: boolean; collapsed: boolean } {
   return { isMobile: screen.mobile, collapsed };
 }
 
-/**
- * Tells the next page's skeleton whether the sidebar's header shows tabs: call it where
- * the menu decides, with `true` while they show. Kept in localStorage (sidebarZonesPreference).
- */
-export function useSidebarZonesHint(shown: boolean) {
-  useEffect(() => {
-    sidebarZonesPreference.set(shown ? 'shown' : 'hidden');
-  }, [shown]);
-}
-
 const styles = sidebarStyles();
 
 // ---------------------------------------------------------------- provider
 
 // One list for every render: <Preferences> applies the attributes again whenever the list's
 // identity changes.
-const PREFERENCES: readonly PreferenceLike[] = [sidebarPreference, sidebarZonesPreference];
+const PREFERENCES: readonly PreferenceLike[] = [sidebarPreference];
 
 export interface SidebarProviderProps extends Pick<SidebarOptions, 'onDrawerOpenChange'> {
   children: ReactNode;
@@ -188,6 +177,17 @@ export interface SidebarProviderProps extends Pick<SidebarOptions, 'onDrawerOpen
    * `toggle`, `setCollapsed`, `setDrawerOpen`, as an agent does through ui-sdk's bridge.
    */
   controller?: SidebarController | undefined;
+  /**
+   * The edge of the page the sidebar stands at, the writing's `start` (the default: the left
+   * in English, the right in Arabic) or `end`; the phone's drawer comes from it.
+   */
+  side?: 'start' | 'end' | undefined;
+  /**
+   * `icon` (the default): it folds to its icons from a tablet up, by the trigger, the keys or
+   * the width (`auto` below 64rem). `none`: it always shows its labels, and the trigger is
+   * the phone's alone.
+   */
+  collapsible?: 'icon' | 'none' | undefined;
 }
 
 export function SidebarProvider({
@@ -196,11 +196,14 @@ export function SidebarProvider({
   toggleDescription,
   onDrawerOpenChange,
   controller,
+  side = 'start',
+  collapsible = 'icon',
 }: SidebarProviderProps) {
   const screen = useWidth();
   const handle = usePrimitive(sidebar, {
     mobile: screen.mobile,
     tablet: screen.tablet,
+    fixed: collapsible === 'none',
     onDrawerOpenChange,
     controller,
   });
@@ -213,7 +216,10 @@ export function SidebarProvider({
     toggleDescription ? { description: toggleDescription } : {},
   );
 
-  const value = useMemo(() => ({ handle, shortcut: toggleShortcut }), [handle, toggleShortcut]);
+  const value = useMemo(
+    () => ({ handle, shortcut: toggleShortcut, side, collapsible }),
+    [handle, toggleShortcut, side, collapsible],
+  );
 
   return (
     <SidebarContext value={value}>
@@ -250,7 +256,7 @@ export function SidebarTrigger({
   children,
   ...props
 }: SidebarTriggerProps) {
-  const { handle, shortcut } = useSidebarContext();
+  const { handle, shortcut, side, collapsible } = useSidebarContext();
   const hint = useShortcutHint(shortcut);
 
   return (
@@ -261,7 +267,8 @@ export function SidebarTrigger({
             handle={handle}
             aria-label={label}
             aria-keyshortcuts={hint.ariaKeyshortcuts}
-            className={mergeClass(styles.trigger(), className)}
+            // A sidebar that doesn't fold has the phone's drawer alone to open.
+            className={mergeClass(styles.trigger({ collapsible }), className)}
             onClick={(event, details) => {
               onClick?.(event, details);
 
@@ -271,7 +278,12 @@ export function SidebarTrigger({
             }}
             {...props}
           >
-            {children ?? <PanelLeftIcon />}
+            {children ??
+              (side === 'end' ? (
+                <PanelRightIcon className="rtl:-scale-x-100" />
+              ) : (
+                <PanelLeftIcon className="rtl:-scale-x-100" />
+              ))}
           </SidebarTriggerButton>
         }
       />
@@ -302,6 +314,11 @@ function SidebarTriggerButton({
 export interface SidebarProps extends ComponentProps<'nav'> {
   /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
+  /**
+   * `floating` (the default): a framed, raised panel 8px off the page's edges, for a grey page.
+   * `flush`: against the page's edge, set off by a line, for a page of the surface's colour.
+   */
+  variant?: 'floating' | 'flush' | undefined;
 }
 
 /**
@@ -325,7 +342,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * the state is a preference kept in localStorage (sidebarPreference), which SidebarProvider
  * puts on <html> before the first paint, so a reload keeps it without the server reading it.
  * Left as it is, it is the icon strip on a tablet (below `lg`) and open above.
- * Below `md` the sidebar is a drawer from the left (sidebar-drawer.tsx, loaded on a phone only).
+ * Below `md` the sidebar is a drawer from its side (sidebar-drawer.tsx, loaded on a phone only).
  * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.core.ts), its
  * parts at the end of this file.
  *
@@ -338,9 +355,10 @@ export function Sidebar({
   className,
   children,
   drawerLabel = 'Navigation',
+  variant = 'floating',
   ...props
 }: SidebarProps) {
-  const { handle } = useSidebarContext();
+  const { handle, side, collapsible } = useSidebarContext();
   const { mobile } = useWidth();
   const mobileOpen = useDrawerOpen(handle);
 
@@ -353,10 +371,12 @@ export function Sidebar({
           open={mobileOpen}
           onOpenChange={(open) => handle.api.setDrawerOpen(open, { reason: 'dismiss' })}
           aria-label={drawerLabel}
+          side={side}
           className={styles.mobilePopup()}
         >
           <SidebarNavElement
             handle={handle}
+            data-side={side}
             className={cn(styles.mobileSidebar(), className)}
             {...props}
           >
@@ -368,7 +388,13 @@ export function Sidebar({
   }
 
   return (
-    <SidebarNavElement handle={handle} className={cn(styles.sidebar(), className)} {...props}>
+    <SidebarNavElement
+      handle={handle}
+      data-side={side}
+      data-collapsible={collapsible}
+      className={cn(styles.sidebar({ variant, side }), className)}
+      {...props}
+    >
       {children}
     </SidebarNavElement>
   );
@@ -519,6 +545,7 @@ export function SidebarNav({
   className,
   ...props
 }: SidebarNavProps) {
+  const { side, collapsible } = useSidebarContext();
   const screen = useWidth();
   const collapsed = useCollapsed(screen);
   const [tip] = useState(() => createTooltipController<ReactNode>());
@@ -529,6 +556,7 @@ export function SidebarNav({
     onExpandedChange,
     drawer: screen.mobile,
     tablet: screen.tablet,
+    fixed: collapsible === 'none',
   });
 
   const root = usePart(
@@ -550,7 +578,10 @@ export function SidebarNav({
     <TipContext value={tip}>
       {root}
       <Tooltip controller={tip} disabled={!collapsed}>
-        <TooltipContent<ReactNode> side="right" sideOffset={10}>
+        <TooltipContent<ReactNode>
+          side={side === 'end' ? 'inline-start' : 'inline-end'}
+          sideOffset={10}
+        >
           {({ payload }) => payload}
         </TooltipContent>
       </Tooltip>

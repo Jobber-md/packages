@@ -47,33 +47,21 @@ export const sidebarPreference = createPreference({
 
 export type SidebarPreferenceValue = 'auto' | 'open' | 'closed';
 
-/**
- * Whether the sidebar's header had tabs the last time it showed (an app's own tabs
- * there): `data-zones="shown"` on <html>, set before the first paint by the same
- * script as sidebarPreference. A skeleton of the menu, rendered before the visitor is known,
- * keeps their place by it (`in-data-[zones=shown]:`), so the menu doesn't come a row lower
- * than its skeleton. After a change of rights or of the person signed in, one skeleton is wrong.
- */
-export const sidebarZonesPreference = createPreference({
-  values: ['hidden', 'shown'],
-  defaultValue: 'hidden',
-  attribute: 'data-zones',
-  global: true,
-  storage: createLocalStorage('sidebar-zones'),
-});
-
 /** The phone: the drawer instead of the sidebar (`md`). */
 export const MOBILE_QUERY = '(width < 48rem)';
 
 /** A tablet and up to `lg`: `auto` is the icon strip there (theme.css has the same width). */
 export const TABLET_QUERY = '(width < 64rem)';
 
-/** The icon strip shows: the preference at this width, never on a phone. */
+/**
+ * The icon strip shows: the preference at this width, never on a phone, nor on a sidebar that
+ * doesn't collapse (`fixed`, SidebarProvider's `collapsible="none"`).
+ */
 export function sidebarCollapsed(
   value: SidebarPreferenceValue,
-  width: { mobile: boolean; tablet: boolean },
+  width: { mobile: boolean; tablet: boolean; fixed?: boolean | undefined },
 ) {
-  if (width.mobile) {
+  if (width.mobile || width.fixed) {
     return false;
   }
 
@@ -122,6 +110,8 @@ export interface SidebarOptions {
   mobile?: boolean | undefined;
   /** Below 64rem, where `auto` is the strip. */
   tablet?: boolean | undefined;
+  /** Never the icon strip: SidebarProvider's `collapsible="none"`. */
+  fixed?: boolean | undefined;
   drawerOpen?: boolean | undefined;
   defaultDrawerOpen?: boolean | undefined;
   onDrawerOpenChange?:
@@ -131,7 +121,11 @@ export interface SidebarOptions {
 }
 
 function initialSidebarState(options: SidebarOptions) {
-  const width = { mobile: options.mobile ?? false, tablet: options.tablet ?? false };
+  const width = {
+    mobile: options.mobile ?? false,
+    tablet: options.tablet ?? false,
+    fixed: options.fixed ?? false,
+  };
   const sidebar = sidebarPreference.initialState;
 
   return {
@@ -182,7 +176,7 @@ function createSidebarApi(context: PrimitiveContext<SidebarOptions, SidebarState
   const setCollapsed = (collapsed: boolean) => {
     const state = store.get();
 
-    if (state.mobile) {
+    if (state.mobile || state.fixed) {
       return false;
     }
 
@@ -236,6 +230,7 @@ export const sidebar = definePrimitive({
   options: {
     mobile: 'boolean',
     tablet: 'boolean',
+    fixed: 'boolean',
     drawerOpen: 'boolean',
     defaultDrawerOpen: 'boolean',
     onDrawerOpenChange: 'callback',
@@ -246,6 +241,7 @@ export const sidebar = definePrimitive({
   sync: (options) => ({
     mobile: options.mobile ?? false,
     tablet: options.tablet ?? false,
+    fixed: options.fixed ?? false,
     ...(options.drawerOpen === undefined ? {} : { drawerOpen: options.drawerOpen }),
   }),
   api: createSidebarApi,
@@ -282,6 +278,8 @@ export interface SidebarNavOptions {
   drawer?: boolean | undefined;
   /** Below 64rem, where `auto` is the strip. */
   tablet?: boolean | undefined;
+  /** Never the icon strip: SidebarProvider's `collapsible="none"`. */
+  fixed?: boolean | undefined;
 }
 
 /** What an item says about itself; the menu's parts pass it. */
@@ -311,6 +309,7 @@ function initialState(options: SidebarNavOptions) {
     exiting: [] as string[],
     drawer: options.drawer ?? false,
     tablet: options.tablet ?? false,
+    fixed: options.fixed ?? false,
     sidebar: sidebarPreference.initialState,
     /** The roving tab stop. */
     focused: null as string | null,
@@ -325,7 +324,11 @@ type SidebarNavState = ReturnType<typeof initialState>;
 
 /** The icon strip: the sidebar closed (or `auto` on a tablet), and not the drawer. */
 function inStrip(state: SidebarNavState) {
-  return sidebarCollapsed(state.sidebar.value, { mobile: state.drawer, tablet: state.tablet });
+  return sidebarCollapsed(state.sidebar.value, {
+    mobile: state.drawer,
+    tablet: state.tablet,
+    fixed: state.fixed,
+  });
 }
 
 function isOpen(state: SidebarNavState, key: string) {
@@ -386,8 +389,15 @@ function placeFlyout(sub: HTMLElement) {
   const lowest = window.innerHeight - flyout.offsetHeight - FLYOUT_MARGIN;
   const top = Math.max(FLYOUT_MARGIN, Math.min(row.top - FLYOUT_INSET, lowest));
 
+  // Toward the page: the right of a sidebar at the start of a left-to-right page, the left
+  // of one at its end, and the other way round in a right-to-left one.
+  const rtl = getComputedStyle(sub).direction === 'rtl';
+  const end = sub.closest('[data-slot=sidebar]')?.getAttribute('data-side') === 'end';
+  const left =
+    rtl === end ? row.right + FLYOUT_OFFSET : row.left - FLYOUT_OFFSET - flyout.offsetWidth;
+
   sub.style.setProperty('--sidebar-flyout-top', `${top}px`);
-  sub.style.setProperty('--sidebar-flyout-left', `${row.right + FLYOUT_OFFSET}px`);
+  sub.style.setProperty('--sidebar-flyout-left', `${left}px`);
 }
 
 /** The menu's api: the tree's keys, its tab stop, and the lists that open and close. */
@@ -737,6 +747,7 @@ export const sidebarNav = definePrimitive({
     onExpandedChange: 'callback',
     drawer: 'boolean',
     tablet: 'boolean',
+    fixed: 'boolean',
   },
   controlled: ['expanded'],
   state: initialState,
@@ -744,6 +755,7 @@ export const sidebarNav = definePrimitive({
     current: options.current ?? null,
     drawer: options.drawer ?? false,
     tablet: options.tablet ?? false,
+    fixed: options.fixed ?? false,
     ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
   }),
   api: createApi,

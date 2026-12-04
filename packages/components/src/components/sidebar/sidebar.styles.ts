@@ -38,18 +38,13 @@ export const sidebarStyles = tv({
     // The width is what collapses, the drawer's curve: quick off the mark, no stop at the end.
     // It is a layout animation on purpose: the page has to follow the edge, and its
     // `@container` keeps that work inside the content (under 1ms a frame on a 50-row list).
-    // A floating panel on the app's grey page, from the tablet up: 8px off the page's edges,
-    // framed and raised. The frame's 1px comes off the padding (11px), so everything inside
+    // From the tablet up. Its frame's 1px comes off the padding (11px), so everything inside
     // keeps the sizes of a 12px padding: the icons stay centred in the strip, the labels and
-    // the company's name keep their widths.
+    // the company's name keep their widths. The look and the side are variants (below).
     sidebar: [
       sizes,
       'peer/sidebar hidden w-sidebar shrink-0 flex-col gap-2 overflow-hidden',
-      'p-[calc(var(--ui-sidebar-p)-1px)]',
-      // A white panel on the grey page. What a project may set: --sidebar-radius (--radius-lg
-      // otherwise); its padding is --sidebar-padding (sizes, above).
-      'm-2 me-0 border border-neutral bg-surface shadow-raised',
-      'rounded-(--ui-sidebar-r) [--ui-sidebar-r:var(--sidebar-radius,theme(--radius-lg))]',
+      'border bg-surface p-[calc(var(--ui-sidebar-p)-1px)]',
       'sidebar-glide transition-[width]',
       'sidebar-collapsed:w-(--sidebar-width-collapsed)',
       'md:flex',
@@ -65,7 +60,7 @@ export const sidebarStyles = tv({
     ],
     brandMark: [
       'flex size-(--sidebar-row-height) shrink-0 *:size-full',
-      'sidebar-glide transition-[translate] sidebar-collapsed:-translate-x-[5px]',
+      'sidebar-glide transition-[translate] sidebar-collapsed:-translate-x-[5px] sidebar-collapsed:rtl:translate-x-[5px]',
     ],
     brandName: 'sidebar-fade min-w-0 flex-1 overflow-hidden',
     // As wide as in the open sidebar, so the edge clips the name instead of shortening it:
@@ -76,14 +71,14 @@ export const sidebarStyles = tv({
       'text-md font-medium text-neutral *:truncate',
     ],
     // The pages scroll; the bar shows under the pointer, and not at all in the strip.
-    // It bleeds over the sidebar's padding, so the bar runs along its edge. Its right padding
-    // and the bar's 8px make the sidebar's padding the company and the zones' tabs have, so the
+    // It bleeds over the sidebar's padding, so the bar runs along its edge. Its end padding
+    // and the bar's 8px make the sidebar's padding the brand and an app's header have, so the
     // items end level with them. In the strip there is no bar: it is all padding.
     // overflow-y-scroll: Safari keeps no room for a bar on a list that doesn't scroll.
     sidebarContent: [
       '-mx-(--ui-sidebar-p) flex min-h-0 scrollbar-hover flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto px-(--ui-sidebar-p) pt-2',
-      'supports-[selector(::-webkit-scrollbar)]:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:pr-[calc(var(--ui-sidebar-p)-0.5rem)]',
-      'sidebar-collapsed:scrollbar-none sidebar-collapsed:supports-[selector(::-webkit-scrollbar)]:pr-(--ui-sidebar-p)',
+      'supports-[selector(::-webkit-scrollbar)]:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:pe-[calc(var(--ui-sidebar-p)-0.5rem)]',
+      'sidebar-collapsed:scrollbar-none sidebar-collapsed:supports-[selector(::-webkit-scrollbar)]:pe-(--ui-sidebar-p)',
     ],
     // The secondary links, at the bottom and quieter.
     sidebarFooter:
@@ -105,7 +100,7 @@ export const sidebarStyles = tv({
     menu: 'flex flex-col gap-px',
     menuItem: 'relative',
     menuButton: [
-      'group/menu-button flex h-(--sidebar-row-height) w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-(--sidebar-item-padding) text-left text-sm text-neutral',
+      'group/menu-button flex h-(--sidebar-row-height) w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-(--sidebar-item-padding) text-start text-sm text-neutral',
       '[&_svg]:size-icon-md [&_svg]:shrink-0 [&_svg]:text-neutral-muted',
       'transition-colors duration-fast ease-out',
       // On the sidebar's panel (or the drawer), the content's colours: a row's hover, a chip's rest.
@@ -125,7 +120,7 @@ export const sidebarStyles = tv({
       'sidebar-fade',
     ],
     menuBadge: [
-      'min-w-icon-lg ml-auto inline-flex h-5 shrink-0 items-center justify-center rounded-full bg-surface-muted px-1 text-xs font-medium text-neutral tabular-nums',
+      'min-w-icon-lg ms-auto inline-flex h-5 shrink-0 items-center justify-center rounded-full bg-surface-muted px-1 text-xs font-medium text-neutral tabular-nums',
       'sidebar-fade',
     ],
     // An item with sub-items (SidebarMenuSub): the parent's row, its chevron, the nested
@@ -167,7 +162,7 @@ export const sidebarStyles = tv({
     ],
     menuSubItem: 'relative',
     menuSubButton: [
-      'flex h-control-md w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-left text-sm text-neutral-muted',
+      'flex h-control-md w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-start text-sm text-neutral-muted',
       '[&_svg]:size-icon-sm [&_svg]:shrink-0',
       'transition-colors duration-fast ease-out',
       'hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed',
@@ -179,13 +174,14 @@ export const sidebarStyles = tv({
     menuFlyoutLabel: 'px-2 pt-1 pb-1.5 text-xs font-medium text-neutral-subtle',
     // The icon strip's flyout: the parent and its sub-items beside the icon, on hover or
     // focus, instead of the plain tooltip. Fixed, so the strip's overflow doesn't clip it;
-    // SidebarMenuSub puts its place in --sidebar-flyout-top and -left. A group of the
-    // menu's tree after the parent: → on the icon goes into it. The `before` bridges the gap
-    // to the icon, so the pointer can cross it. Not there outside the strip.
+    // SidebarMenuSub puts its place in --sidebar-flyout-top and -left, toward the page on either
+    // side and in either writing. A group of the menu's tree after the parent: → on the icon
+    // goes into it. The `before` bridges the gap to the icon, on both sides, so the pointer can
+    // cross it. Not there outside the strip.
     menuFlyout: [
       popupSurface,
       'fixed top-(--sidebar-flyout-top,0) left-(--sidebar-flyout-left,0) z-50 hidden min-w-48 flex-col gap-px p-2',
-      'before:absolute before:inset-y-0 before:-start-3 before:w-3',
+      'before:absolute before:-inset-x-3 before:inset-y-0',
       // Hidden, it waits for the fade before going invisible; shown, it is visible at once
       // (no visibility in the transition), so a Tab right after the focus reaches it.
       'invisible scale-98 opacity-0 transition-[opacity,scale,visibility] duration-fast ease-out motion-reduce:transition-none',
@@ -198,12 +194,14 @@ export const sidebarStyles = tv({
     ],
     // The page's header holds it (each app's AppShellHeader).
     trigger: 'shrink-0',
-    // The drawer slides and follows the swipe by itself (side="left"); only its size and
-    // look change here. Same variant as the drawer's own width, so this one wins the merge.
+    // The drawer slides and follows the swipe by itself (`side`: start or end, which ui-sdk
+    // turns into an edge); only its size and look change here.
+    // Same variants as the drawer's own width, so these win the merge.
     mobilePopup: [
       sizes,
       'overflow-hidden bg-surface',
       'data-[side=left]:w-sidebar data-[side=left]:max-w-[calc(100vw-3rem)]',
+      'data-[side=right]:w-sidebar data-[side=right]:max-w-[calc(100vw-3rem)]',
     ],
     // The sizes again: an app sets its row's height on this <nav> (its <Sidebar>), and what
     // derives from it has to be computed here.
@@ -213,4 +211,38 @@ export const sidebarStyles = tv({
       'pt-[max(var(--ui-sidebar-p),env(safe-area-inset-top))] pb-[max(var(--ui-sidebar-p),env(safe-area-inset-bottom))]',
     ],
   },
+  variants: {
+    /**
+     * `floating`: a white panel on the grey page, framed and raised, 8px off its edges.
+     * `flush`: against the page's edge, a line between it and the page. What a project may
+     * set: --sidebar-radius (--radius-lg otherwise), the floating panel's.
+     */
+    variant: {
+      floating: {
+        sidebar: [
+          'm-2 border-neutral shadow-raised',
+          'rounded-(--ui-sidebar-r) [--ui-sidebar-r:var(--sidebar-radius,theme(--radius-lg))]',
+        ],
+      },
+      flush: { sidebar: 'border-transparent' },
+    },
+    /** The edge of the page it stands at: the writing's start or end. */
+    side: {
+      start: {},
+      end: {},
+    },
+    /** `none`: it never folds, so the trigger is the phone's drawer's alone. */
+    collapsible: {
+      icon: {},
+      none: { trigger: 'md:hidden' },
+    },
+  },
+  compoundVariants: [
+    // The floating panel keeps no margin toward the page beside it: the page has its own.
+    { variant: 'floating', side: 'start', class: { sidebar: 'me-0' } },
+    { variant: 'floating', side: 'end', class: { sidebar: 'ms-0' } },
+    { variant: 'flush', side: 'start', class: { sidebar: 'border-e-neutral' } },
+    { variant: 'flush', side: 'end', class: { sidebar: 'border-s-neutral' } },
+  ],
+  defaultVariants: { variant: 'floating', side: 'start', collapsible: 'icon' },
 });
