@@ -1,6 +1,7 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/file-input';
+import type { FileInputChange, FileRejection } from '@ui-sdk/react/file-input';
 import { useRef } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -11,7 +12,12 @@ import { fileDropzoneStyles } from './file-dropzone.styles.js';
 
 // Its controller, ui-sdk's: opens the file chooser or sets the files from outside.
 export { createFileInputController } from '@ui-sdk/react/file-input';
-export type { FileInputController } from '@ui-sdk/react/file-input';
+export type {
+  FileInputChange,
+  FileInputController,
+  FileRejection,
+  FileRejectionReason,
+} from '@ui-sdk/react/file-input';
 
 const styles = fileDropzoneStyles();
 
@@ -22,15 +28,44 @@ const styles = fileDropzoneStyles();
  */
 const NO_FILES: File[] = [];
 
-export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' | 'children'> {
-  /** The chosen, dropped or pasted files; called with at least one. */
-  onFiles: (files: File[]) => void;
+/** What came with a choice besides the files taken: the ones refused, each with why. */
+export interface FileDropzoneDetails {
   /**
-   * File types the picker offers (`input.accept`). A dropped file of another type still
-   * reaches `onFiles`, for the caller to say why it doesn't take it.
+   * The files that failed a rule, with every reason: `file-type` (not in `accept`),
+   * `file-too-large` / `file-too-small` (`maxSize`, `minSize`), `too-many-files` (`maxFiles`,
+   * or more than one without `multiple`), or what `validate` returned.
    */
+  rejected: FileRejection[];
+}
+
+export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' | 'children'> {
+  /**
+   * A choice, drop or paste: the files that passed the rules, and in `details.rejected` those
+   * that didn't, for the caller to say why. Called once per choice, with at least one file in
+   * either.
+   */
+  onFiles: (files: File[], details: FileDropzoneDetails) => void;
+  /** The file types it takes (`image/*`, `.pdf`), which the picker offers too. */
   accept?: string | undefined;
   multiple?: boolean | undefined;
+  /** The most files it takes at a time; the rest are refused (`too-many-files`). */
+  maxFiles?: number | undefined;
+  /** The largest file it takes, in bytes (`file-too-large`). */
+  maxSize?: number | undefined;
+  /** The smallest file it takes, in bytes (`file-too-small`). */
+  minSize?: number | undefined;
+  /**
+   * A rule of one's own: return a reason (`'duplicate'`) to refuse the file, nothing to take
+   * it. `batch.accepted` holds the files of the same choice taken before it.
+   */
+  validate?:
+    | ((file: File, batch: { accepted: readonly File[] }) => string | null | undefined | void)
+    | undefined;
+  /**
+   * What a screen reader hears after a choice; nothing by default, since the caller's list
+   * or message says what was taken.
+   */
+  announcement?: ((change: FileInputChange) => string | null | undefined) | undefined;
   disabled?: boolean | undefined;
   /** Marks the zone as an invalid field (a red border). */
   invalid?: boolean | undefined;
@@ -41,13 +76,22 @@ export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' 
 
 /**
  * A zone to drop files on or click to choose them, on ui-sdk's file input. No upload: it
- * hands the chosen files to `onFiles`, the caller checks and sends them. The whole zone is
+ * hands the files to `onFiles`, those that passed its rules (`accept`, `maxSize`,
+ * `maxFiles`, `validate`) and those refused, each with why; the caller sends them. The whole zone is
  * the button that opens the picker, so a click anywhere opens it and keyboard focus shows
  * on the zone; files dropped on it, or pasted while it has focus, arrive the same way, and
  * a file dropped beside it doesn't open in the browser.
  *
  * ```tsx
- * <FileDropzone accept="application/pdf" multiple onFiles={add}>
+ * <FileDropzone
+ *   accept="application/pdf"
+ *   multiple
+ *   maxSize={10 * 1024 * 1024}
+ *   onFiles={(files, { rejected }) => {
+ *     add(files);
+ *     if (rejected.length > 0) toast({ type: 'error', title: `${rejected.length} not taken` });
+ *   }}
+ * >
  *   <FileDropzoneIcon><UploadIcon /></FileDropzoneIcon>
  *   <FileDropzoneTitle>
  *     Drop files here or <FileDropzoneAction>choose</FileDropzoneAction>
@@ -63,6 +107,11 @@ export function FileDropzone({
   onFiles,
   accept,
   multiple,
+  maxFiles,
+  maxSize,
+  minSize,
+  validate,
+  announcement = () => null,
   disabled,
   invalid,
   'aria-labelledby': labelledBy,
@@ -70,44 +119,45 @@ export function FileDropzone({
   children,
   ...props
 }: FileDropzoneProps) {
-  const pending = useRef<File[]>([]);
+  const pending = useRef<{ files: File[]; rejected: FileRejection[] } | null>(null);
 
   // ui-sdk reports a drop's accepted files and its rejected ones in two calls, one
   // after the other: they go to the caller together.
-  const take = (files: readonly File[]) => {
-    if (pending.current.length === 0) {
+  const take = (files: readonly File[], rejected: readonly FileRejection[]) => {
+    if (!pending.current) {
+      pending.current = { files: [], rejected: [] };
+
       queueMicrotask(() => {
-        const taken = pending.current;
-        pending.current = [];
-        onFiles(taken);
+        const batch = pending.current;
+        pending.current = null;
+
+        if (batch) {
+          onFiles(batch.files, { rejected: batch.rejected });
+        }
       });
     }
 
-    pending.current.push(...files);
+    pending.current.files.push(...files);
+    pending.current.rejected.push(...rejected);
   };
 
   return (
     <Sdk.FileInput
-      {...defined({ accept, multiple, disabled })}
+      {...defined({ accept, multiple, maxFiles, maxSize, minSize, validate, disabled })}
       value={NO_FILES}
       onValueChange={(_, details) => {
         details.cancel();
 
         if (details.added.length > 0) {
-          take(details.added);
+          take(details.added, []);
         }
       }}
       onReject={(rejected) => {
-        // Of another type: the caller explains. More than a single zone takes are dropped.
-        const typed = rejected.filter((entry) => entry.reasons.includes('file-type'));
-
-        if (typed.length > 0) {
-          take(typed.map((entry) => entry.file));
+        if (rejected.length > 0) {
+          take([], rejected);
         }
       }}
-      // ui-sdk's own announcement is English ("1 file accepted."); the caller's list of
-      // files says what was taken.
-      announcement={() => null}
+      announcement={announcement}
     >
       <Sdk.FileInputDropzone
         data-invalid={invalid || undefined}

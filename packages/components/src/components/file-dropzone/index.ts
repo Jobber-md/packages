@@ -6,4 +6,11 @@ export {
   FileDropzoneTitle,
   createFileInputController,
 } from './file-dropzone.js';
-export type { FileInputController, FileDropzoneProps } from './file-dropzone.js';
+export type {
+  FileInputController,
+  FileDropzoneProps,
+  FileDropzoneDetails,
+  FileRejection,
+  FileRejectionReason,
+  FileInputChange,
+} from './file-dropzone.js';

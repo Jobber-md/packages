@@ -85,6 +85,11 @@ export const selectStyles = tv({
     // A picture before the text (a flag, a logo), apart from the text the search reads.
     itemIcon: "-me-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-icon-md",
     itemIndicator: 'absolute end-2 flex size-icon-md items-center justify-center',
+    // "Select all": a row like the items, its mark a check or, for some, a dash; a line under it.
+    selectAll: [listItem, 'gap-4 pe-8 font-medium whitespace-nowrap max-md:min-h-tap'],
+    // While results load or fail: a quiet line at the list's end. Idle, only a screen reader's.
+    status: 'text-sm text-neutral-muted data-loading:px-2 data-loading:py-1.5',
+    statusText: 'block px-2 py-1.5',
     groupLabel: listGroupLabel,
     separator: listSeparator,
   },

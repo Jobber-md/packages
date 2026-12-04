@@ -2,11 +2,14 @@ import { LayoutGridIcon, ListIcon, TableIcon } from 'lucide-react';
 
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
+import { toggleGroupStyles } from '@jobber-space/components/toggle-group/styles';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(toggleGroupStyles, ['variant']),
+  multiple: boolean(),
   orientation: options(['horizontal', 'vertical']),
   icons: boolean(),
   disabled: boolean(),
@@ -22,13 +25,17 @@ export const toggleGroupStory = defineStory({
   slug: 'toggle-group',
   name: 'ToggleGroup',
   category: 'actions',
-  about: 'A segmented control: toggles side by side, one of them always chosen',
+  about: 'Toggles that belong together: a segmented control, or a row of toggle buttons',
   module: '@jobber-space/components/toggle-group',
   imports: 'ToggleGroup',
   controls,
   compact: 'orientation',
-  render: ({ orientation, icons, disabled }) => (
+  render: ({ variant, multiple, orientation, icons, disabled }) => (
     <ToggleGroup
+      // A new mode starts over: defaultValue is read once.
+      key={`${variant}-${multiple}`}
+      variant={variant}
+      multiple={multiple}
       aria-label="View"
       defaultValue={['list']}
       orientation={orientation}
@@ -48,6 +55,6 @@ export const toggleGroupStory = defineStory({
         : `  <Toggle value="${value}">${label}</Toggle>`,
     );
 
-    return `<ToggleGroup aria-label="View" defaultValue={['list']}${attributes(controls, values, ['orientation', 'disabled'])}>\n${toggles.join('\n')}\n</ToggleGroup>`;
+    return `<ToggleGroup aria-label="View" defaultValue={['list']}${attributes(controls, values, ['variant', 'multiple', 'orientation', 'disabled'])}>\n${toggles.join('\n')}\n</ToggleGroup>`;
   },
 });

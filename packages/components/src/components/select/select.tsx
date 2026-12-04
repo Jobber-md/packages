@@ -2,7 +2,7 @@
 
 import type { PartProps } from '@ui-sdk/react/primitive';
 import * as Sdk from '@ui-sdk/react/select';
-import { CheckIcon, SearchIcon, ChevronDownIcon, XIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon, MinusIcon, SearchIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -375,6 +375,80 @@ export function SelectItem<T = string>({
       </Sdk.SelectItemIndicator>
     </Sdk.SelectItem>
   );
+}
+
+export type SelectSelectAllProps = Omit<
+  Loose<ComponentProps<typeof Sdk.SelectSelectAll>>,
+  'children'
+> & {
+  /** Its text: "Select all" unless given. */
+  children?: ReactNode;
+};
+
+/**
+ * For a `multiple` select: chooses every enabled item, or clears them all once they are. Its
+ * mark is a check when all are chosen, a dash when some are. In a SelectGroup it covers that
+ * group's items; otherwise every item. A SelectSeparator after it sets it apart.
+ */
+export function SelectSelectAll({
+  className,
+  children = 'Select all',
+  ...props
+}: SelectSelectAllProps) {
+  return (
+    <Sdk.SelectSelectAll className={mergeClass(styles.selectAll(), className)} {...defined(props)}>
+      {(state) => (
+        <>
+          <span className={styles.itemText()}>{children}</span>
+          <span aria-hidden className={styles.itemIndicator()}>
+            {state.checked ? <CheckIcon className="size-icon-sm" /> : null}
+            {state.indeterminate ? <MinusIcon className="size-icon-sm" /> : null}
+          </span>
+        </>
+      )}
+    </Sdk.SelectSelectAll>
+  );
+}
+
+export type SelectStatusProps = Omit<Loose<ComponentProps<typeof Sdk.SelectStatus>>, 'children'> & {
+  /** What it says while results load: "Loading…" by default. */
+  loadingText?: string | undefined;
+  /** What it says when they failed to load: "Couldn't load the options." by default. */
+  errorText?: string | undefined;
+  /** What a screen reader hears of how many show, once typing pauses: "3 results" by default. */
+  resultsText?: ((count: number) => string) | undefined;
+};
+
+/**
+ * The list's state at its end, for options that load (`useAsyncOptions`): "Loading…" while
+ * they do, the error when they fail. Otherwise only a screen reader hears it: how many
+ * results show. With it, Select stops saying the counts through the page's own live region.
+ */
+export function SelectStatus({
+  className,
+  loadingText = 'Loading…',
+  errorText = "Couldn't load the options.",
+  resultsText = englishResults,
+  ...props
+}: SelectStatusProps) {
+  return (
+    <Sdk.SelectStatus className={mergeClass(styles.status(), className)} {...defined(props)}>
+      {(state) =>
+        state.loading ? (
+          loadingText
+        ) : state.status === 'error' ? (
+          <span className={styles.statusText()}>{errorText}</span>
+        ) : (
+          <span className="sr-only">{resultsText(state.count)}</span>
+        )
+      }
+    </Sdk.SelectStatus>
+  );
+}
+
+/** "No results", "1 result", "3 results". */
+function englishResults(count: number) {
+  return count === 0 ? 'No results' : count === 1 ? '1 result' : `${count} results`;
 }
 
 export { SelectGroup } from '@ui-sdk/react/select';
