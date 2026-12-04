@@ -71,13 +71,28 @@ function invent(): Blob {
   return new Blob([header, samples], { type: 'audio/wav' });
 }
 
+/*
+ * The waveform as a server would hand it over, computed once: 80 bars from 0 to 1. Invented
+ * here, a swell per line, so the file isn't read a second time.
+ */
+const peaks = Array.from({ length: 80 }, (_, bar) => {
+  const at = (bar / 80) * 27;
+  const line = lines.find((entry) => at >= entry.start && at < entry.end);
+
+  return line ? 0.35 + 0.65 * Math.abs(Math.sin(at * 3.1)) : 0.04;
+});
+
 /** A call's recording beside its transcript: a line plays from its time, the one said is ringed. */
 export function AudioPlayerDemo({
   waveform,
   skipSeconds,
+  size,
+  appearance,
 }: {
-  waveform: boolean;
+  waveform: 'file' | 'given' | 'none';
   skipSeconds: number;
+  size: 'full' | 'compact';
+  appearance: 'card' | 'bare';
 }) {
   const [recording] = useState(invent);
   const [at, setAt] = useState(0);
@@ -89,8 +104,10 @@ export function AudioPlayerDemo({
         src={recording}
         controller={player}
         onTimeChange={setAt}
-        waveform={waveform}
+        waveform={waveform === 'given' ? peaks : waveform === 'file'}
         skipSeconds={skipSeconds}
+        size={size}
+        appearance={appearance}
       />
       <ol aria-label="Transcript" className="flex flex-col gap-1">
         {lines.map((line, index) => {

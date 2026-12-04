@@ -4,7 +4,15 @@ import * as Sdk from '@ui-sdk/react/dialog';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
-import { createContext, use, useId, useLayoutEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
@@ -72,8 +80,21 @@ export interface ImageViewerProps extends DialogPropsTaken, ImageViewerTexts {
   images: readonly ImageViewerImage[];
   /** The thumbnails, each a `ImageViewerTrigger`, laid out as the page needs. */
   children?: ReactNode;
+  /**
+   * The image on show while it is open, when the page holds it (an address that names it):
+   * with `onIndexChange`. Left out, it opens on the thumbnail pressed and steps by itself.
+   */
+  index?: number | undefined;
   /** After each step to another image, with why: an arrow, a key, a swipe, code or an agent. */
   onIndexChange?: ImageViewerOptions['onIndexChange'];
+  /**
+   * Buttons of the app's own in the bar, before the zoom (download, share, delete), for the
+   * image on show: `(index) => <IconButton aria-label="Download" … />`. Its own handlers;
+   * the viewer stays open unless one closes it.
+   */
+  actions?: ((index: number) => ReactNode) | undefined;
+  /** The viewer's colours: `dark` (the default, a photo's dark room) or `light`. */
+  colorScheme?: 'dark' | 'light' | undefined;
   /**
    * Steps and zooms the open viewer from code (`createImageViewerController`): `show`,
    * `next`, `previous`, `first`, `last`, `zoomIn`, `zoomOut`, `resetZoom`. The dialog's own
@@ -126,7 +147,10 @@ const thumbnailOf = (group: string, index: number) =>
 export function ImageViewer({
   images,
   children,
+  index,
   onIndexChange,
+  actions,
+  colorScheme = 'dark',
   loop = false,
   maxZoom = 4,
   label = 'Image viewer',
@@ -154,12 +178,12 @@ export function ImageViewer({
         <Sdk.DialogBackdrop
           className={styles.backdrop()}
           data-seed-scope=""
-          data-color-scheme="dark"
+          data-color-scheme={colorScheme}
         />
         <Sdk.DialogContent
           className={styles.popup()}
           data-seed-scope=""
-          data-color-scheme="dark"
+          data-color-scheme={colorScheme}
           initialFocus="content"
           finalFocus={() => thumbnailOf(group, shownRef.current)}
         >
@@ -170,7 +194,9 @@ export function ImageViewer({
               group={group}
               shownRef={shownRef}
               close={(event) => dialog.close({ reason: 'outside-press', event })}
+              index={index}
               onIndexChange={onIndexChange}
+              actions={actions}
               viewer={viewer}
               loop={loop}
               maxZoom={maxZoom}
@@ -228,7 +254,9 @@ interface ImageViewerContentProps {
   group: string;
   shownRef: RefObject<number>;
   close: (event: Event) => void;
+  index: number | undefined;
   onIndexChange: ImageViewerOptions['onIndexChange'];
+  actions: ((index: number) => ReactNode) | undefined;
   viewer: ImageViewerController | undefined;
   loop: boolean;
   maxZoom: number;
@@ -312,7 +340,9 @@ function ImageViewerContent({
   group,
   shownRef,
   close,
+  index,
   onIndexChange,
+  actions,
   viewer,
   loop,
   maxZoom,
@@ -320,6 +350,7 @@ function ImageViewerContent({
 }: ImageViewerContentProps) {
   const handle = usePrimitive(imageViewer, {
     images,
+    index,
     defaultIndex: start,
     onIndexChange,
     loop,
@@ -335,6 +366,7 @@ function ImageViewerContent({
       <div className={styles.bar()}>
         <ImageViewerCounter handle={handle} counter={texts.counter} />
         <div className={styles.actions()}>
+          {actions ? <ImageViewerActions handle={handle} actions={actions} /> : null}
           <ImageViewerButton
             handle={handle}
             slot="zoomOut"
@@ -382,6 +414,23 @@ function ImageViewerContent({
       <ImageViewerCaption handle={handle} images={images} />
     </>
   );
+}
+
+/* The app's own buttons, for the image on show: they follow each step. */
+function ImageViewerActions({
+  handle,
+  actions,
+}: {
+  handle: Handle;
+  actions: (index: number) => ReactNode;
+}) {
+  const shown = useSyncExternalStore(
+    handle.instance.subscribe,
+    handle.api.getIndex,
+    handle.api.getIndex,
+  );
+
+  return actions(shown);
 }
 
 /* "2 of 5", said on every step; nothing with one image. */
