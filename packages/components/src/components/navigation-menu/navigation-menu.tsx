@@ -4,6 +4,8 @@ import * as Sdk from '@ui-sdk/react/navigation-menu';
 import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
 
@@ -40,14 +42,18 @@ export function NavigationMenu<T extends string = string>({
   className,
   ...props
 }: ComponentProps<typeof Sdk.NavigationMenu<T>>) {
-  return <Sdk.NavigationMenu<T> className={mergeClass(styles.root(), className)} {...props} />;
+  return (
+    <Sdk.NavigationMenu<T> className={mergeClass(styles.root(), className)} {...defined(props)} />
+  );
 }
 
 export function NavigationMenuList({
   className,
   ...props
-}: ComponentProps<typeof Sdk.NavigationMenuList>) {
-  return <Sdk.NavigationMenuList className={mergeClass(styles.list(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuList>>) {
+  return (
+    <Sdk.NavigationMenuList className={mergeClass(styles.list(), className)} {...defined(props)} />
+  );
 }
 
 export function NavigationMenuTrigger({
@@ -55,11 +61,11 @@ export function NavigationMenuTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.NavigationMenuTrigger> & { variant?: Variant }) {
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuTrigger>> & { variant?: Variant }) {
   return (
     <Sdk.NavigationMenuTrigger
-      className={mergeClass(navigationMenuStyles({ variant }).trigger(), className)}
-      {...props}
+      className={mergeClass(styles.trigger({ variant }), className)}
+      {...defined(props)}
     >
       {(state) => (
         <>
@@ -77,9 +83,12 @@ export function NavigationMenuTrigger({
 export function NavigationMenuContent({
   className,
   ...props
-}: ComponentProps<typeof Sdk.NavigationMenuContent>) {
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuContent>>) {
   return (
-    <Sdk.NavigationMenuContent className={mergeClass(styles.content(), className)} {...props} />
+    <Sdk.NavigationMenuContent
+      className={mergeClass(styles.content(), className)}
+      {...defined(props)}
+    />
   );
 }
 
@@ -87,11 +96,11 @@ export function NavigationMenuLink({
   variant,
   className,
   ...props
-}: ComponentProps<typeof Sdk.NavigationMenuLink> & { variant?: Variant }) {
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuLink>> & { variant?: Variant }) {
   return (
     <Sdk.NavigationMenuLink
-      className={mergeClass(navigationMenuStyles({ variant }).link(), className)}
-      {...props}
+      className={mergeClass(styles.link({ variant }), className)}
+      {...defined(props)}
     />
   );
 }
@@ -102,13 +111,13 @@ export function NavigationMenuViewport({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Sdk.NavigationMenuViewport>) {
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuViewport>>) {
   return (
     <Sdk.NavigationMenuViewport
       className={mergeClass(styles.viewport(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...props}
+      {...defined(props)}
     />
   );
 }

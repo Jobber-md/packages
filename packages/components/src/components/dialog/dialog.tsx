@@ -9,6 +9,8 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { dialogStyles } from './dialog.styles.js';
@@ -18,15 +20,8 @@ const styles = dialogStyles();
 export { createDialogController, DialogClose, DialogTrigger } from '@ui-sdk/react/dialog';
 export type { DialogController, DialogOpenChangeDetails } from '@ui-sdk/react/dialog';
 
-type SdkDialogProps = ComponentProps<typeof Sdk.Dialog>;
-
 /**
- * The root. ui-sdk's options don't take an explicit `undefined` under
- * `exactOptionalPropertyTypes` (an upstream type issue), and a dialog that may be opened from
- * elsewhere passes on a `controller` it may not have: this one takes it and sets it only
- * when there is one.
- *
- * On ui-sdk: the backdrop and the dialog sit in the browser's top layer, in place, without
+ * The root, on ui-sdk: the backdrop and the dialog sit in the browser's top layer, in place, without
  * a portal or a viewport; the rest of the page is inert while it's open. A dialog opened
  * inside another (the discard-changes prompt, an alert dialog) joins its stack: Escape and
  * an outside press close the topmost one only. Each part sets its own `data-slot`
@@ -47,23 +42,30 @@ type SdkDialogProps = ComponentProps<typeof Sdk.Dialog>;
  * Opened from elsewhere (a menu item): `const [dialog] = useState(() => createDialogController())`,
  * `<Dialog controller={dialog}>` and `dialog.open()`, or `<DialogTrigger controller={dialog}>`.
  */
-export function Dialog({
-  controller,
-  ...props
-}: Omit<SdkDialogProps, 'controller'> & { controller?: SdkDialogProps['controller'] | undefined }) {
-  return <Sdk.Dialog {...props} {...(controller ? { controller } : {})} />;
+export function Dialog(props: Loose<ComponentProps<typeof Sdk.Dialog>>) {
+  return <Sdk.Dialog {...defined(props)} />;
 }
 
-export function DialogBackdrop({ className, ...props }: ComponentProps<typeof Sdk.DialogBackdrop>) {
-  return <Sdk.DialogBackdrop className={mergeClass(styles.backdrop(), className)} {...props} />;
+export function DialogBackdrop({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DialogBackdrop>>) {
+  return (
+    <Sdk.DialogBackdrop className={mergeClass(styles.backdrop(), className)} {...defined(props)} />
+  );
 }
 
 /**
  * The dialog itself, without the body: for a layout of its own (a window whose parts
  * scroll, the command menu), next to a DialogBackdrop.
  */
-export function DialogPopup({ className, ...props }: ComponentProps<typeof Sdk.DialogContent>) {
-  return <Sdk.DialogContent className={mergeClass(styles.popup(), className)} {...props} />;
+export function DialogPopup({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DialogContent>>) {
+  return (
+    <Sdk.DialogContent className={mergeClass(styles.popup(), className)} {...defined(props)} />
+  );
 }
 
 /**
@@ -71,7 +73,10 @@ export function DialogPopup({ className, ...props }: ComponentProps<typeof Sdk.D
  * (`max-w-xl`); the children go in the scroller, which scrolls them whole, or keeps the header
  * and footer in view when they have a `DialogBody`.
  */
-export function DialogContent({ children, ...props }: ComponentProps<typeof Sdk.DialogContent>) {
+export function DialogContent({
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DialogContent>>) {
   return (
     <>
       <DialogBackdrop />
@@ -97,16 +102,22 @@ export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
   return <div data-slot="dialog-header" className={cn(styles.header(), className)} {...props} />;
 }
 
-export function DialogTitle({ className, ...props }: ComponentProps<typeof Sdk.DialogTitle>) {
-  return <Sdk.DialogTitle className={mergeClass(styles.title(), className)} {...props} />;
+export function DialogTitle({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.DialogTitle>>) {
+  return <Sdk.DialogTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
 }
 
 export function DialogDescription({
   className,
   ...props
-}: ComponentProps<typeof Sdk.DialogDescription>) {
+}: Loose<ComponentProps<typeof Sdk.DialogDescription>>) {
   return (
-    <Sdk.DialogDescription className={mergeClass(styles.description(), className)} {...props} />
+    <Sdk.DialogDescription
+      className={mergeClass(styles.description(), className)}
+      {...defined(props)}
+    />
   );
 }
 

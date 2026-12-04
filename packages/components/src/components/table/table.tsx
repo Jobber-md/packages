@@ -39,7 +39,7 @@ export function Table({ layout, className, ...props }: TableProps) {
       <table
         data-slot="table"
         data-layout={layout ?? 'table'}
-        className={cn(tableStyles({ layout }).table(), className)}
+        className={cn(styles.table({ layout }), className)}
         {...props}
       />
     </div>
@@ -73,7 +73,7 @@ export function TableHead({ kind, className, scope = 'col', ...props }: TableHea
       data-slot="table-head"
       data-kind={kind ?? 'default'}
       scope={scope}
-      className={cn(tableStyles({ kind }).head(), className)}
+      className={cn(styles.head({ kind }), className)}
       {...props}
     />
   );
@@ -92,7 +92,7 @@ export function TableCell({ kind, className, ...props }: TableCellProps) {
     <td
       data-slot="table-cell"
       data-kind={kind ?? 'default'}
-      className={cn(tableStyles({ kind }).cell(), className)}
+      className={cn(styles.cell({ kind }), className)}
       {...props}
     />
   );

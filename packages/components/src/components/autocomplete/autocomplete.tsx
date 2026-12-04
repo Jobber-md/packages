@@ -38,8 +38,8 @@ const styles = autocompleteStyles();
  * </Autocomplete>
  * ```
  */
-export function Autocomplete(props: ComponentProps<typeof Sdk.Autocomplete>) {
-  return <Sdk.Autocomplete {...props} />;
+export function Autocomplete(props: Loose<ComponentProps<typeof Sdk.Autocomplete>>) {
+  return <Sdk.Autocomplete {...defined(props)} />;
 }
 
 export {
@@ -105,7 +105,7 @@ export function AutocompleteTrigger({
 }
 
 export interface AutocompleteClearProps extends Loose<
-  ComponentProps<typeof Sdk.AutocompleteClear>
+  Loose<ComponentProps<typeof Sdk.AutocompleteClear>>
 > {
   /**
    * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by

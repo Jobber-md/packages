@@ -68,7 +68,7 @@ export function Card({ appearance, align, size, divided, className, render, ...p
   return renderElement(
     'section',
     mergeProps({ 'data-slot': 'card' }, props, {
-      className: mergeClass(cardStyles({ appearance, align, size, divided }).root(), className),
+      className: mergeClass(styles.root({ appearance, align, size, divided }), className),
     }),
     render,
   );
@@ -95,7 +95,7 @@ export function CardTitle({ level = 3, size, className, render, ...props }: Card
   return renderElement(
     `h${level}`,
     mergeProps({ 'data-slot': 'card-title' }, props, {
-      className: mergeClass(cardStyles({ heading: size }).title(), className),
+      className: mergeClass(styles.title({ heading: size }), className),
     }),
     render,
   );

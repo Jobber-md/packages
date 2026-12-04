@@ -34,6 +34,10 @@ import { datePickerStyles } from './date-picker.styles.js';
 
 const styles = datePickerStyles();
 
+const popover = popoverStyles();
+
+const calendar = calendarStyles();
+
 /**
  * A value that is controlled when `value` is given and kept here otherwise: a
  * DateTimePicker's, which joins ui-sdk's day and its time input's time into one.
@@ -745,7 +749,7 @@ export function PickerContent({
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
-      className={mergeClass(cn(popoverStyles().content(), styles.popup()), className)}
+      className={mergeClass(cn(popover.content(), styles.popup()), className)}
     />
   );
 }
@@ -775,7 +779,7 @@ export function PickerCalendar({
   const { months, language, monthFormat } = usePicker();
 
   return (
-    <div data-slot={dataSlot} className={cn(calendarStyles({ size }).root(), className)}>
+    <div data-slot={dataSlot} className={cn(calendar.root({ size }), className)}>
       <CalendarMonths
         months={months}
         language={language}

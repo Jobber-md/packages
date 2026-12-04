@@ -36,6 +36,8 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { dateTimePickerStyles } from './date-time-picker.styles.js';
 
+const styles = dateTimePickerStyles();
+
 interface DateTimePickerContextValue {
   value: string | null;
   /** The value's time, `'09:30'`, or the one typed while there is no day yet; `null` for none. */
@@ -255,7 +257,6 @@ export function DateTimePickerTime({
   ...props
 }: DateTimePickerTimeProps) {
   const { value, time, setTime, setTimeIncomplete, locale } = useDateTimePicker();
-  const styles = dateTimePickerStyles();
   // The day's state is the time's too: a disabled or read-only picker leaves neither editable.
   const { disabled, readOnly } = usePicker();
 

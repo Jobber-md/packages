@@ -1,4 +1,4 @@
-import { fieldLabel } from '#/styles/recipes.js';
+import { fieldLabel, gaugeFill, gaugeTone } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 export const progressStyles = tv({
@@ -13,9 +13,22 @@ export const progressStyles = tv({
     // Indeterminate (value null) gets no width from ui-sdk: a 40% bar slides
     // across the track; with reduced motion the full track pulses instead.
     indicator: [
-      'h-full rounded-full bg-primary transition-[width] duration-slow ease-linear',
+      gaugeFill,
+      'h-full rounded-full transition-[width] duration-slow ease-linear',
       'data-indeterminate:w-2/5 data-indeterminate:animate-progress-indeterminate',
       'motion-reduce:data-indeterminate:w-full motion-reduce:data-indeterminate:animate-pulse',
     ],
   },
+  variants: {
+    /** The fill's colour, as a Badge's: `success` for a goal met, `danger` past a limit. */
+    tone: {
+      neutral: { root: gaugeTone.neutral },
+      primary: { root: gaugeTone.primary },
+      success: { root: gaugeTone.success },
+      warning: { root: gaugeTone.warning },
+      danger: { root: gaugeTone.danger },
+      info: { root: gaugeTone.info },
+    },
+  },
+  defaultVariants: { tone: 'primary' },
 });

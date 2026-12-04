@@ -3,6 +3,8 @@
 import * as Sdk from '@ui-sdk/react/separator';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { separatorStyles } from './separator.styles.js';
@@ -12,12 +14,12 @@ export function Separator({
   orientation = 'horizontal',
   className,
   ...props
-}: ComponentProps<typeof Sdk.Separator>) {
+}: Loose<ComponentProps<typeof Sdk.Separator>>) {
   return (
     <Sdk.Separator
       orientation={orientation}
       className={mergeClass(separatorStyles({ orientation }), className)}
-      {...props}
+      {...defined(props)}
     />
   );
 }

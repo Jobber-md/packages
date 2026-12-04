@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+const components = new URL('../dist/components/', import.meta.url).pathname;
+
+/*
+ * Files that share pieces between a component's parts or load lazily, never imported by an
+ * app: what they export is the kit's own.
+ */
+const internalFiles = new Set([
+  'calendar/calendar-months.d.ts',
+  'chart/chart-colors.d.ts',
+  'date-input/segment-render.d.ts',
+  'date-picker/picker.d.ts',
+  'sidebar/sidebar-drawer.d.ts',
+  'tour/tour-motion.d.ts',
+]);
+
+// Names a part exports for a sibling part of the kit alone.
+const internalNames = new Set(['toggle/ToggleSegmentContext']);
+
+/** The names a declaration file exports, values and types alike. */
+function exportedNames(path) {
+  const source = readFileSync(path, 'utf8')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^\s*\/\/.*$/gm, '');
+
+  const names = new Set();
+
+  for (const match of source.matchAll(
+    /^export (?:declare )?(?:function|const|let|class|interface|type|enum)\s+([\w$]+)/gm,
+  )) {
+    names.add(match[1]);
+  }
+
+  for (const match of source.matchAll(/^export (?:type )?\{([^}]*)\}/gm)) {
+    for (const part of match[1].split(',')) {
+      const name = part
+        .trim()
+        .replace(/^type\s+/, '')
+        .split(/\s+as\s+/)
+        .pop();
+
+      if (name) {
+        names.add(name);
+      }
+    }
+  }
+
+  return names;
+}
+
+test("a component's index exports all its files export: parts, props, types, controllers", () => {
+  const missing = [];
+
+  for (const component of readdirSync(components)) {
+    const index = join(components, component, 'index.d.ts');
+
+    if (!existsSync(index)) {
+      continue;
+    }
+
+    const offered = exportedNames(index);
+
+    for (const file of readdirSync(join(components, component))) {
+      const relative = `${component}/${file}`;
+
+      if (
+        !file.endsWith('.d.ts') ||
+        file === 'index.d.ts' ||
+        /\.(styles|core)\.d\.ts$/.test(file) ||
+        internalFiles.has(relative)
+      ) {
+        continue;
+      }
+
+      for (const name of exportedNames(join(components, component, file))) {
+        if (!offered.has(name) && !internalNames.has(`${component}/${name}`)) {
+          missing.push(`${relative}: ${name}`);
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(missing, []);
+});

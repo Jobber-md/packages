@@ -22,7 +22,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   package (a component's and `utils/index.ts`) names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
-  as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). A recipe (`<component>.styles.ts`) stays out of the apps: no
+  as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
+  component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
+  the files that share pieces between parts (`date-picker/picker.tsx`): `test/exports.test.mjs` holds it. A recipe (`<component>.styles.ts`) stays out of the apps: no
   index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
   `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
@@ -77,6 +79,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **A pressable part smaller than 44px** takes `relative tap-target` in its recipe (`styles/utilities/tap-target.css`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
+- **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
+  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:

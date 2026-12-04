@@ -5,6 +5,8 @@ import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/components/locale/locale.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
@@ -14,9 +16,18 @@ import type { CalendarLabels } from './calendar-months.js';
 import { CalendarSkeleton } from './calendar-skeleton.js';
 import { calendarStyles } from './calendar.styles.js';
 
+const styles = calendarStyles();
+
+// Its controller, ui-sdk's: sets the value, the month shown or the focused day from outside.
+export { createCalendarController } from '@ui-sdk/react/calendar';
+export type { CalendarController } from '@ui-sdk/react/calendar';
+
 export type { CalendarLabels } from './calendar-months.js';
 
-export type CalendarProps = Omit<ComponentProps<typeof Sdk.Calendar>, 'children' | 'locale'> &
+export type CalendarProps = Omit<
+  Loose<ComponentProps<typeof Sdk.Calendar>>,
+  'children' | 'locale'
+> &
   VariantProps<typeof calendarStyles> & {
     /**
      * The language of the month and day names and of the first day of the week (`en-GB`,
@@ -66,7 +77,6 @@ export function Calendar({
   weekdayFormat = 'short',
   ...props
 }: CalendarProps) {
-  const styles = calendarStyles({ size });
   const language = useLocale(locale);
   const browserToday = useToday(timeZone);
   const today = todayProp ?? browserToday;
@@ -107,9 +117,9 @@ export function Calendar({
       showOutsideDays={showOutsideDays}
       monthFormat={monthFormat}
       weekdayFormat={weekdayFormat}
-      className={mergeClass(styles.root(), className)}
+      className={mergeClass(styles.root({ size }), className)}
       {...known}
-      {...props}
+      {...defined(props)}
     >
       <CalendarMonths
         months={months}

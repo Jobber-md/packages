@@ -5,6 +5,8 @@ import * as SdkDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
 import { DialogBackdrop, DialogPopup } from '#/components/dialog/dialog.js';
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { commandStyles } from './command.styles.js';
@@ -100,8 +102,8 @@ export function CommandTitle({
  * typing pauses (`announcement`, ui-sdk's "3 results" by default) when no CommandStatus is
  * rendered, and `pendingAnnouncement` while a command's action runs.
  */
-export function Command({ className, ...props }: ComponentProps<typeof Sdk.Command>) {
-  return <Sdk.Command className={mergeClass(styles.root(), className)} {...props} />;
+export function Command({ className, ...props }: Loose<ComponentProps<typeof Sdk.Command>>) {
+  return <Sdk.Command className={mergeClass(styles.root(), className)} {...defined(props)} />;
 }
 
 /** The field's row at the top: an icon, then `CommandInput`. */
@@ -115,8 +117,11 @@ export function CommandInputGroup({ className, ...props }: ComponentProps<'div'>
   );
 }
 
-export function CommandInput({ className, ...props }: ComponentProps<typeof Sdk.CommandInput>) {
-  return <Sdk.CommandInput className={mergeClass(styles.input(), className)} {...props} />;
+export function CommandInput({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandInput>>) {
+  return <Sdk.CommandInput className={mergeClass(styles.input(), className)} {...defined(props)} />;
 }
 
 /** What scrolls under the field: the status, the empty text and the list. */
@@ -129,31 +134,48 @@ export function CommandBody({ className, ...props }: ComponentProps<'div'>) {
  * read by screen readers ("5 results"), usually a function of its state. Rendered, it
  * takes the place of Command's `announcement`. Hidden while empty.
  */
-export function CommandStatus({ className, ...props }: ComponentProps<typeof Sdk.CommandStatus>) {
-  return <Sdk.CommandStatus className={mergeClass(styles.status(), className)} {...props} />;
+export function CommandStatus({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandStatus>>) {
+  return (
+    <Sdk.CommandStatus className={mergeClass(styles.status(), className)} {...defined(props)} />
+  );
 }
 
 /** Shown while nothing is found. */
-export function CommandEmpty({ className, ...props }: ComponentProps<typeof Sdk.CommandEmpty>) {
-  return <Sdk.CommandEmpty className={mergeClass(styles.empty(), className)} {...props} />;
+export function CommandEmpty({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandEmpty>>) {
+  return <Sdk.CommandEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />;
 }
 
 /** The listbox: groups and commands, mapped from the data at the call site. */
-export function CommandList({ className, ...props }: ComponentProps<typeof Sdk.CommandList>) {
-  return <Sdk.CommandList className={mergeClass(styles.list(), className)} {...props} />;
+export function CommandList({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandList>>) {
+  return <Sdk.CommandList className={mergeClass(styles.list(), className)} {...defined(props)} />;
 }
 
 /** A group of commands; it hides while none of them matches the search. */
-export function CommandGroup({ className, ...props }: ComponentProps<typeof Sdk.CommandGroup>) {
-  return <Sdk.CommandGroup className={mergeClass(styles.group(), className)} {...props} />;
+export function CommandGroup({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandGroup>>) {
+  return <Sdk.CommandGroup className={mergeClass(styles.group(), className)} {...defined(props)} />;
 }
 
 export function CommandGroupLabel({
   className,
   ...props
-}: ComponentProps<typeof Sdk.CommandGroupLabel>) {
+}: Loose<ComponentProps<typeof Sdk.CommandGroupLabel>>) {
   return (
-    <Sdk.CommandGroupLabel className={mergeClass(styles.groupLabel(), className)} {...props} />
+    <Sdk.CommandGroupLabel
+      className={mergeClass(styles.groupLabel(), className)}
+      {...defined(props)}
+    />
   );
 }
 
@@ -162,16 +184,21 @@ export function CommandGroupLabel({
  * `value` identifies it, `label` is what the search matches when the content isn't plain
  * text, `onSelect` (or Command's `onAction`) runs it on a click, Enter or its shortcut.
  */
-export function CommandItem({ className, ...props }: ComponentProps<typeof Sdk.CommandItem>) {
-  return <Sdk.CommandItem className={mergeClass(styles.item(), className)} {...props} />;
+export function CommandItem({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.CommandItem>>) {
+  return <Sdk.CommandItem className={mergeClass(styles.item(), className)} {...defined(props)} />;
 }
 
 /** The command's name, with what the search matched marked. */
 export function CommandItemText({
   className,
   ...props
-}: ComponentProps<typeof Sdk.CommandItemText>) {
-  return <Sdk.CommandItemText className={mergeClass(styles.itemText(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.CommandItemText>>) {
+  return (
+    <Sdk.CommandItemText className={mergeClass(styles.itemText(), className)} {...defined(props)} />
+  );
 }
 
 /** Where the result is or what it is, after its name: a section, a status. */

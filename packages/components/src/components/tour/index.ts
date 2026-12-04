@@ -12,4 +12,6 @@ export {
   TourSpotlight,
   TourTitle,
 } from './tour.js';
+export type { TourButtonProps, TourProps, TourContentProps } from './tour.js';
 export { useTourAnchor } from './use-tour-anchor.js';
+export type { TourAnchorStatus, TourAnchor, UseTourAnchorOptions } from './use-tour-anchor.js';

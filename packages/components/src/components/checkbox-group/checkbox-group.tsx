@@ -9,6 +9,10 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { checkboxGroupStyles } from './checkbox-group.styles.js';
 
+// Its controller, ui-sdk's: sets the checked values from outside.
+export { createCheckboxGroupController } from '@ui-sdk/react/checkbox';
+export type { CheckboxGroupController } from '@ui-sdk/react/checkbox';
+
 type SdkCheckboxGroupProps = ComponentProps<typeof Sdk.CheckboxGroup>;
 
 /**

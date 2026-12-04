@@ -9,6 +9,10 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { textareaStyles } from './textarea.styles.js';
 
+// Its controller, ui-sdk's: sets the value or focuses it from outside.
+export { createInputController } from '@ui-sdk/react/textarea';
+export type { InputController } from '@ui-sdk/react/textarea';
+
 type SdkTextareaProps = ComponentProps<typeof Sdk.Textarea>;
 
 export type TextareaProps = Loose<SdkTextareaProps>;

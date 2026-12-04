@@ -4,9 +4,14 @@ import * as Sdk from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { ToggleSegmentContext } from '#/components/toggle/toggle.js';
+import { defined } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { toggleGroupStyles } from './toggle-group.styles.js';
+
+// Its controller, ui-sdk's: sets the pressed values from outside.
+export { createToggleGroupController } from '@ui-sdk/react/toggle';
+export type { ToggleGroupController } from '@ui-sdk/react/toggle';
 
 /**
  * A segmented control on ui-sdk: the Toggles inside take the segment look. One choice,
@@ -24,7 +29,7 @@ export function ToggleGroup<Value extends string = string>({
       <Sdk.ToggleGroup<Value>
         deselectable={deselectable}
         className={mergeClass(toggleGroupStyles(), className)}
-        {...props}
+        {...defined(props)}
       />
     </ToggleSegmentContext>
   );

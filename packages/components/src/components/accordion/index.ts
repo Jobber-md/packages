@@ -4,4 +4,6 @@ export {
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
+  createAccordionController,
 } from './accordion.js';
+export type { AccordionController } from './accordion.js';

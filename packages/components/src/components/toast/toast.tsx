@@ -12,6 +12,8 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { toastStyles } from './toast.styles.js';
@@ -164,7 +166,7 @@ export function ToastRegion({
   align = 'center',
   'aria-label': label = 'Messages',
   ...props
-}: ComponentProps<typeof Sdk.ToastRegion>) {
+}: Loose<ComponentProps<typeof Sdk.ToastRegion>>) {
   return (
     <Sdk.ToastRegion
       toaster={toaster}
@@ -172,7 +174,7 @@ export function ToastRegion({
       align={align}
       className={mergeClass(styles.region(), className)}
       aria-label={label}
-      {...props}
+      {...defined(props)}
     />
   );
 }
@@ -219,8 +221,8 @@ export function Toaster({
 }
 
 /** One toast. Swipe it up, or press Escape on it, to dismiss it. */
-export function Toast({ className, ...props }: ComponentProps<typeof Sdk.Toast>) {
-  return <Sdk.Toast className={mergeClass(styles.root(), className)} {...props} />;
+export function Toast({ className, ...props }: Loose<ComponentProps<typeof Sdk.Toast>>) {
+  return <Sdk.Toast className={mergeClass(styles.root(), className)} {...defined(props)} />;
 }
 
 /** The toast's row: icon, body, action and close button. Hidden behind the newest toast. */
@@ -270,17 +272,20 @@ export function ToastBody({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /** The toast's title; without children, the toast's own. */
-export function ToastTitle({ className, ...props }: ComponentProps<typeof Sdk.ToastTitle>) {
-  return <Sdk.ToastTitle className={mergeClass(styles.title(), className)} {...props} />;
+export function ToastTitle({ className, ...props }: Loose<ComponentProps<typeof Sdk.ToastTitle>>) {
+  return <Sdk.ToastTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
 }
 
 /** The toast's description; without children, the toast's own, or nothing. */
 export function ToastDescription({
   className,
   ...props
-}: ComponentProps<typeof Sdk.ToastDescription>) {
+}: Loose<ComponentProps<typeof Sdk.ToastDescription>>) {
   return (
-    <Sdk.ToastDescription className={mergeClass(styles.description(), className)} {...props} />
+    <Sdk.ToastDescription
+      className={mergeClass(styles.description(), className)}
+      {...defined(props)}
+    />
   );
 }
 
@@ -288,8 +293,11 @@ export function ToastDescription({
  * The toast's action, like Undo; without children, its label, and nothing for a toast
  * without one. A Promise from its handler keeps the toast open and the button pending.
  */
-export function ToastAction({ className, ...props }: ComponentProps<typeof Sdk.ToastAction>) {
-  return <Sdk.ToastAction className={mergeClass(styles.action(), className)} {...props} />;
+export function ToastAction({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.ToastAction>>) {
+  return <Sdk.ToastAction className={mergeClass(styles.action(), className)} {...defined(props)} />;
 }
 
 /** Dismisses the toast; a cross unless given children. Needs an `aria-label` then. */
@@ -297,9 +305,9 @@ export function ToastClose({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.ToastClose>) {
+}: Loose<ComponentProps<typeof Sdk.ToastClose>>) {
   return (
-    <Sdk.ToastClose className={mergeClass(styles.close(), className)} {...props}>
+    <Sdk.ToastClose className={mergeClass(styles.close(), className)} {...defined(props)}>
       {children ?? <XIcon aria-hidden className="size-icon-sm" />}
     </Sdk.ToastClose>
   );

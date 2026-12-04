@@ -9,6 +9,10 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { radioGroupStyles } from './radio-group.styles.js';
 
+// Its controller, ui-sdk's: sets the value from outside.
+export { createRadioGroupController } from '@ui-sdk/react/radio';
+export type { RadioGroupController } from '@ui-sdk/react/radio';
+
 type SdkRadioGroupProps = ComponentProps<typeof Sdk.RadioGroup>;
 
 /**

@@ -3,6 +3,7 @@
 import * as Sdk from '@ui-sdk/react/hover-card';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { hoverCardStyles } from './hover-card.styles.js';
@@ -47,7 +48,7 @@ export function HoverCardContent<Payload = unknown>({
       className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...props}
+      {...defined(props)}
     />
   );
 }

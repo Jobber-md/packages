@@ -4,9 +4,15 @@ import * as Sdk from '@ui-sdk/react/accordion';
 import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { defined } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { accordionStyles } from './accordion.styles.js';
+
+// Its controller, ui-sdk's: opens and closes its items from outside.
+export { createAccordionController } from '@ui-sdk/react/accordion';
+export type { AccordionController } from '@ui-sdk/react/accordion';
 
 const styles = accordionStyles();
 
@@ -29,27 +35,34 @@ export function Accordion<Value extends string = string>({
   className,
   ...props
 }: ComponentProps<typeof Sdk.Accordion<Value>>) {
-  return <Sdk.Accordion<Value> className={mergeClass(styles.root(), className)} {...props} />;
+  return (
+    <Sdk.Accordion<Value> className={mergeClass(styles.root(), className)} {...defined(props)} />
+  );
 }
 
-export function AccordionItem({ className, ...props }: ComponentProps<typeof Sdk.AccordionItem>) {
-  return <Sdk.AccordionItem className={mergeClass(styles.item(), className)} {...props} />;
+export function AccordionItem({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.AccordionItem>>) {
+  return <Sdk.AccordionItem className={mergeClass(styles.item(), className)} {...defined(props)} />;
 }
 
 export function AccordionHeader({
   className,
   ...props
-}: ComponentProps<typeof Sdk.AccordionHeader>) {
-  return <Sdk.AccordionHeader className={mergeClass(styles.header(), className)} {...props} />;
+}: Loose<ComponentProps<typeof Sdk.AccordionHeader>>) {
+  return (
+    <Sdk.AccordionHeader className={mergeClass(styles.header(), className)} {...defined(props)} />
+  );
 }
 
 export function AccordionTrigger({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.AccordionTrigger>) {
+}: Loose<ComponentProps<typeof Sdk.AccordionTrigger>>) {
   return (
-    <Sdk.AccordionTrigger className={mergeClass(styles.trigger(), className)} {...props}>
+    <Sdk.AccordionTrigger className={mergeClass(styles.trigger(), className)} {...defined(props)}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
@@ -64,9 +77,9 @@ export function AccordionPanel({
   className,
   children,
   ...props
-}: ComponentProps<typeof Sdk.AccordionPanel>) {
+}: Loose<ComponentProps<typeof Sdk.AccordionPanel>>) {
   return (
-    <Sdk.AccordionPanel className={mergeClass(styles.panel(), className)} {...props}>
+    <Sdk.AccordionPanel className={mergeClass(styles.panel(), className)} {...defined(props)}>
       {(state) => (
         <div className={styles.content()}>
           {typeof children === 'function' ? children(state) : children}

@@ -163,7 +163,7 @@ function ours(state: Sdk.SelectValueState): Sdk.SelectValueState {
 }
 
 export interface SelectValueProps extends Loose<
-  Omit<ComponentProps<typeof Sdk.SelectValue>, 'children'>
+  Omit<Loose<ComponentProps<typeof Sdk.SelectValue>>, 'children'>
 > {
   /**
    * The chosen label by default; or a function of the state (`value`, `label`, `labels`,
@@ -352,7 +352,7 @@ export function SelectItem<T = string>({
       className={mergeClass(styles.item(), className)}
       value={toSdk(value)}
       {...(text !== undefined && { label: text })}
-      {...props}
+      {...defined(props)}
     >
       {icon ? <Sdk.SelectItemIcon className={styles.itemIcon()}>{icon}</Sdk.SelectItemIcon> : null}
       <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>

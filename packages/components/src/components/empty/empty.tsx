@@ -5,6 +5,8 @@ import type { VariantProps } from '#/utils/tv.js';
 
 import { emptyStyles } from './empty.styles.js';
 
+const styles = emptyStyles();
+
 export interface EmptyProps extends ComponentProps<'div'>, VariantProps<typeof emptyStyles> {}
 
 /**
@@ -46,7 +48,7 @@ export function Empty({ size, layout, appearance, fill, className, ...props }: E
       data-slot="empty"
       data-size={size ?? 'section'}
       data-layout={layout ?? 'centered'}
-      className={cn(emptyStyles({ size, layout, appearance, fill }).root(), className)}
+      className={cn(styles.root({ size, layout, appearance, fill }), className)}
       {...props}
     />
   );
@@ -57,13 +59,11 @@ export function Empty({ size, layout, appearance, fill, className, ...props }: E
  * the error page. Never an HTTP code ("404", "403"): people don't read them.
  */
 export function EmptyCode({ className, ...props }: ComponentProps<'p'>) {
-  return <p data-slot="empty-code" className={cn(emptyStyles().code(), className)} {...props} />;
+  return <p data-slot="empty-code" className={cn(styles.code(), className)} {...props} />;
 }
 
 export function EmptyHeader({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="empty-header" className={cn(emptyStyles().header(), className)} {...props} />
-  );
+  return <div data-slot="empty-header" className={cn(styles.header(), className)} {...props} />;
 }
 
 export interface EmptyTitleProps extends ComponentProps<'h3'> {
@@ -73,23 +73,15 @@ export interface EmptyTitleProps extends ComponentProps<'h3'> {
 
 export function EmptyTitle({ level = 3, className, ...props }: EmptyTitleProps) {
   const Heading = `h${level}` as const;
-  return (
-    <Heading data-slot="empty-title" className={cn(emptyStyles().title(), className)} {...props} />
-  );
+  return <Heading data-slot="empty-title" className={cn(styles.title(), className)} {...props} />;
 }
 
 export function EmptyDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
-    <p
-      data-slot="empty-description"
-      className={cn(emptyStyles().description(), className)}
-      {...props}
-    />
+    <p data-slot="empty-description" className={cn(styles.description(), className)} {...props} />
   );
 }
 
 export function EmptyActions({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="empty-actions" className={cn(emptyStyles().actions(), className)} {...props} />
-  );
+  return <div data-slot="empty-actions" className={cn(styles.actions(), className)} {...props} />;
 }

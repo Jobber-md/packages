@@ -23,4 +23,14 @@ export {
   useSidebar,
   useSidebarZonesHint,
 } from './sidebar.js';
-export type { SidebarBrandProps, SidebarProviderProps, SidebarTriggerProps } from './sidebar.js';
+export type {
+  SidebarBrandProps,
+  SidebarProviderProps,
+  SidebarTriggerProps,
+  SidebarProps,
+  SidebarNavProps,
+  SidebarMenuButtonProps,
+  SidebarMenuSubProps,
+  SidebarMenuSubItemProps,
+  SidebarMenuSubButtonProps,
+} from './sidebar.js';

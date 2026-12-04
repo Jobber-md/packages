@@ -69,7 +69,7 @@ export function Field({ orientation, className, ...props }: FieldProps) {
     <Sdk.Field
       {...defined(props)}
       data-orientation={orientation ?? 'vertical'}
-      className={mergeClass(fieldStyles({ orientation }).root(), className)}
+      className={mergeClass(styles.root({ orientation }), className)}
     />
   );
 }

@@ -182,6 +182,7 @@
   --border-color-danger: var(--border-danger);
   --border-color-success: var(--border-success);
   --border-color-warning: var(--border-warning);
+  --border-color-info: var(--border-info);
   --border-color-surface: var(--surface);
 
   /*
@@ -701,6 +702,7 @@
   --border-danger: var(--bg-danger);
   --border-success: var(--bg-success);
   --border-warning: var(--bg-warning);
+  --border-info: var(--bg-info);
   --focus: var(--text-primary);
 
   /* The brand panel (knowledge base, learning's «Continue» card): a deep shade of the brand, white on it. */

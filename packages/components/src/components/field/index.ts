@@ -20,5 +20,7 @@ export type {
   FieldState,
   RenderProp,
   ValidityKey,
+  FieldControlProps,
 } from './field.js';
 export { FieldSkeleton } from './field-skeleton.js';
+export type { FieldSkeletonProps } from './field-skeleton.js';

@@ -17,4 +17,4 @@ export {
   AutocompleteTrigger,
   createAutocompleteController,
 } from './autocomplete.js';
-export type { AutocompleteController } from './autocomplete.js';
+export type { AutocompleteController, AutocompleteClearProps } from './autocomplete.js';
