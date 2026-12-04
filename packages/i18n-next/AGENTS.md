@@ -5,18 +5,20 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
 
 - **The app gives what is its own,** by two files its `next.config.ts` aliases: its languages
   (`./locales-config`, `defineLocales`) and its request's zones (`./request-config`, `defineRequestConfig`), with the
-  locale, the action's locale and the translator only to override the defaults (`next/root-params`, `x-locale`, the
-  app's catalog by a third alias, `./catalogs`). The package holds no language, no zone, no text; its stand-ins throw
-  outside an app's build.
-- **Only Next's public modules.** `next/link`, `next/navigation`, `next/server`, `next/headers`, `next/root-params`
-  (Next writes it per app, from `node_modules` too), `next/constants.js` (with its
+  locale, the action's locale and the translator only to override the defaults (the root param, `x-locale`, the app's
+  catalog), which `withI18n` aliases too (`./root-locale`, `./catalogs`). The package holds no language, no zone, no
+  text; its stand-ins throw outside an app's build.
+- **No root param by name in the package.** Turbopack fails a build that imports one the app lacks: `withI18n` writes
+  the module that reads it (`.i18n/root-locale.mjs`) only when it finds the app's folder, `[locale]` or `localeParam`.
+- **Only Next's public modules.** `next/link`, `next/navigation`, `next/server`, `next/headers`, `next/constants.js` (with its
   extension: Node loads the plugin itself, and Next has no `exports` map); a type Next doesn't export is derived
   from what it does (`navigation-client.ts`), never imported from `next/dist`.
 - **`./client` has two builds,** `client.ts` and `client.react-server.ts` (the `react-server` condition), with the same
   names and types: `client-exports.check.ts` fails the type check when they differ.
 - **The hrefs are types of Next's `AppRoutes`** (`Pathname`, `src/navigation-types.check.ts`), and `localPath` is a
   pure function with a table (`checkLocalPath`, `test/local-path.test.ts`): it decides where a sign-in sends someone.
-- **The routing is a pure function with a table** (`locale-routing.ts`, `test/locale-routing.test.ts`). Its path
+- **The routing is a pure function with a table** (`locale-routing.ts`, `test/locale-routing.test.ts`), one for each
+  `localePrefix` (`always`, `as-needed`); the links follow the same setting (`app-path.ts`). Its path
   sanitizing is next-intl's, copied (`NOTICE.md`): it keeps a sign-in's `?next=` on this origin. A change to a rule
   changes where people land; change the table with it.
 - **`./server` imports `server-only`.** What a client component may import never reaches it.

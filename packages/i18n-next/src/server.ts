@@ -3,9 +3,6 @@
 import 'server-only';
 
 import { headers } from 'next/headers';
-// The root param of app/[locale]. Next writes this module for each app, from node_modules too;
-// an app without a `[locale]` root fails its build on this import, as the package requires one.
-import { locale as rootLocale } from 'next/root-params';
 import { cache } from 'react';
 
 // The app's catalog, every locale's (./catalogs.ts): withI18n aliases this name to its
@@ -13,6 +10,8 @@ import { cache } from 'react';
 import catalogs from '@jobber-space/i18n-next/catalogs';
 // The app's own src/i18n/request.ts: its next.config.ts aliases this name to it (./request-config.ts).
 import config from '@jobber-space/i18n-next/request-config';
+// The root param of the app's pages, by the module withI18n writes for it (./root-locale.ts).
+import rootLocale from '@jobber-space/i18n-next/root-locale';
 import { createFormatter } from '@jobber-space/i18n/formatter';
 import type { Formatter } from '@jobber-space/i18n/formatter';
 import { translatorFor } from '@jobber-space/i18n/translator';
@@ -42,7 +41,7 @@ export const getLocale = cache(async (): Promise<Locale> => {
 /** The root param, else (a Server Action) what the app's `actionLocale` finds. */
 async function requestLocale(): Promise<string> {
   try {
-    return await (config.locale ?? rootParamLocale)();
+    return await (config.locale ?? rootLocale)();
   } catch (error) {
     const passed = await (config.actionLocale ?? headerLocale)();
 
@@ -53,12 +52,6 @@ async function requestLocale(): Promise<string> {
     throw error;
   }
 }
-
-/**
- * The root param of app/[locale]. next/root-params has no types of its own until Next writes the
- * app's (.next/types/root-params.d.ts), so the package says what it returns.
- */
-const rootParamLocale = rootLocale as () => Promise<string>;
 
 /** The locale the app's proxy put on the request (./routing.ts): a Server Action's. */
 async function headerLocale(): Promise<string | null> {

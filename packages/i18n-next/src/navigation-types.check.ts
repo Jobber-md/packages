@@ -19,6 +19,17 @@ true satisfies Same<
 
 true satisfies Same<StaticPathname<AppRoutes>, '/' | '/orders'>;
 
+// A root param of another name, `app/[lang]`.
+true satisfies Same<
+  Pathname<'/[lang]' | '/[lang]/orders/[orderId]' | '/[lang]/[...rest]', 'lang'>,
+  '/' | '/orders/[orderId]'
+>;
+
+'/' satisfies Href<'/[lang]' | '/[lang]/orders', 'lang'>;
+
+// @ts-expect-error The root param is named: `[lang]` isn't `[locale]`.
+'/' satisfies Href<'/[lang]' | '/[lang]/orders'>;
+
 // Pages already without their locale are taken as they are.
 true satisfies Same<Pathname<'/' | '/orders'>, '/' | '/orders'>;
 

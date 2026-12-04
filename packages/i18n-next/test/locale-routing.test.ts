@@ -356,3 +356,125 @@ for (const { why, request, route } of table) {
     assert.deepEqual(routeLocale({ pathname, search, ...rest }, routing), route);
   });
 }
+
+/*
+ * `localePrefix: 'as-needed'`: the default locale's addresses have no prefix. The proxy rewrites
+ * them to the folder of the locale, and the default locale's prefix redirects to the address
+ * without it, the cookie with it.
+ */
+const asNeeded = { ...routing, localePrefix: 'as-needed' } as const;
+
+const asNeededTable: Row[] = [
+  {
+    why: 'the root, nothing to go by: the default locale, rewritten, its cookie set',
+    request: { url: '/', cookie: undefined, acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'rewrite', url: '/ro', locale: 'ro', cookie: 'ro' },
+  },
+  {
+    why: 'a page of the default locale, its cookie already set',
+    request: {
+      url: '/orders?page=2',
+      cookie: 'ro',
+      acceptLanguage: 'ru',
+      secFetchDest: 'document',
+    },
+    route: { action: 'rewrite', url: '/ro/orders?page=2', locale: 'ro' },
+  },
+  {
+    why: "the router's request sets no cookie",
+    request: { url: '/orders', cookie: undefined, acceptLanguage: null, secFetchDest: 'empty' },
+    route: { action: 'rewrite', url: '/ro/orders', locale: 'ro' },
+  },
+  {
+    why: 'another locale in the cookie: a redirect to its prefix',
+    request: { url: '/orders', cookie: 'ru', acceptLanguage: 'ro', secFetchDest: 'document' },
+    route: { action: 'redirect', url: '/ru/orders', locale: 'ru' },
+  },
+  {
+    why: 'another locale in Accept-Language, no cookie: a redirect to its prefix',
+    request: {
+      url: '/orders?x=1',
+      cookie: undefined,
+      acceptLanguage: 'en',
+      secFetchDest: 'document',
+    },
+    route: { action: 'redirect', url: '/en/orders?x=1', locale: 'en' },
+  },
+  {
+    why: "the default locale's prefix: the address without it, with its cookie",
+    request: {
+      url: '/ro/orders?x=1',
+      cookie: 'ru',
+      acceptLanguage: null,
+      secFetchDest: 'document',
+    },
+    route: { action: 'redirect', url: '/orders?x=1', locale: 'ro', cookie: 'ro' },
+  },
+  {
+    why: "the default locale's prefix alone is the root",
+    request: { url: '/ro', cookie: 'ro', acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'redirect', url: '/', locale: 'ro' },
+  },
+  {
+    why: "the default locale's prefix in capitals",
+    request: {
+      url: '/RO/orders',
+      cookie: undefined,
+      acceptLanguage: null,
+      secFetchDest: 'document',
+    },
+    route: { action: 'redirect', url: '/orders', locale: 'ro', cookie: 'ro' },
+  },
+  {
+    why: "another locale's prefix in capitals keeps its prefix",
+    request: {
+      url: '/RU/orders',
+      cookie: undefined,
+      acceptLanguage: null,
+      secFetchDest: 'document',
+    },
+    route: { action: 'redirect', url: '/ru/orders', locale: 'ru' },
+  },
+  {
+    why: "another locale's page, as with `always`",
+    request: { url: '/ru/orders', cookie: 'ro', acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'next', url: '/ru/orders', locale: 'ru', cookie: 'ru' },
+  },
+  {
+    why: 'a prefix and two slashes stay on this origin',
+    request: { url: '/ro//evil.com', cookie: 'ro', acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'redirect', url: '/evil.com', locale: 'ro' },
+  },
+  {
+    why: 'two slashes without a prefix are rewritten on this origin',
+    request: { url: '//evil.com', cookie: 'ro', acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'rewrite', url: '/ro/evil.com', locale: 'ro' },
+  },
+  {
+    why: 'a backslash stays encoded',
+    request: {
+      url: '/ro/%5Cevil.com',
+      cookie: 'ro',
+      acceptLanguage: null,
+      secFetchDest: 'document',
+    },
+    route: { action: 'redirect', url: '/%5Cevil.com', locale: 'ro' },
+  },
+  {
+    why: "a path that can't be decoded goes on to Next",
+    request: { url: '/%', cookie: undefined, acceptLanguage: null, secFetchDest: 'document' },
+    route: { action: 'next', url: '/%', locale: null },
+  },
+];
+
+for (const { why, request, route } of asNeededTable) {
+  const { url, ...rest } = request;
+  const query = url.indexOf('?');
+
+  const pathname = query === -1 ? url : url.slice(0, query);
+  const search = query === -1 ? '' : url.slice(query);
+
+  test(`as-needed: ${url} — ${why}`, () => {
+    assert.deepEqual(routeLocale({ pathname, search, ...rest }, asNeeded), route);
+  });
+}

@@ -1,9 +1,10 @@
 import { redirect as nextRedirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { localizedPath } from './app-path.js';
 import { locales } from './locales-of-app.js';
 import type { Locale } from './locales-of-app.js';
-import { checkLocalPath, localizedPath } from './localized-path.js';
+import { checkLocalPath } from './localized-path.js';
 import type { AnyHref, Href, LinkHref, LocalPath, LocalPathOptions } from './localized-path.js';
 import { Link, useRouter } from './navigation-client.js';
 import type { LinkProps, Router } from './navigation-client.js';
@@ -17,7 +18,8 @@ import type { LinkProps, Router } from './navigation-client.js';
  * Next's generated routes, so that a wrong address or a missing param fails its type check.
  */
 
-export { isLocalizable, localeCookie, localizedPath } from './localized-path.js';
+export { localizedPath } from './app-path.js';
+export { isLocalizable, localeCookie } from './localized-path.js';
 export type {
   AnyHref,
   Href,
@@ -47,21 +49,29 @@ export function localPath(value: unknown, options?: LocalPathOptions): LocalPath
   return checkLocalPath(value, locales, options);
 }
 
-/** The navigation of an app whose routes are `Routes`: the same functions, their hrefs typed. */
-export interface Navigation<Routes extends string> {
-  Link: (props: LinkProps<LinkHref<Routes>>) => ReactNode;
-  useRouter: () => Router<Href<Routes>>;
+/**
+ * The navigation of an app whose routes are `Routes`, its locale the root param `Param`: the same
+ * functions, their hrefs typed.
+ */
+export interface Navigation<Routes extends string, Param extends string = 'locale'> {
+  Link: (props: LinkProps<LinkHref<Routes, Param>>) => ReactNode;
+  useRouter: () => Router<Href<Routes, Param>>;
   redirect: (
-    args: { href: Href<Routes>; locale: Locale },
+    args: { href: Href<Routes, Param>; locale: Locale },
     type?: Parameters<typeof nextRedirect>[1],
   ) => never;
 }
 
 /**
  * The navigation bound to the app's pages: `Routes` is Next's `AppRoutes`, whose `/[locale]` and
- * catch-all `[...rest]` the hrefs leave out (`Pathname`), or the pages already without them. Only
- * the types change: `Link` stays the client module's own, so a server component renders it as one.
+ * catch-all `[...rest]` the hrefs leave out (`Pathname`), or the pages already without them.
+ * `Param` is the root param of the locale when the app's folder isn't `[locale]`:
+ * `createNavigation<AppRoutes, 'lang'>()`. Only the types change: `Link` stays the client
+ * module's own, so a server component renders it as one.
  */
-export function createNavigation<Routes extends string>(): Navigation<Routes> {
-  return { Link, useRouter, redirect } as Navigation<Routes>;
+export function createNavigation<
+  Routes extends string,
+  Param extends string = 'locale',
+>(): Navigation<Routes, Param> {
+  return { Link, useRouter, redirect } as Navigation<Routes, Param>;
 }
