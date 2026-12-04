@@ -46,12 +46,12 @@ test('the steps stop at either end, the arrows disabled there', () => {
 
   try {
     assert.equal(viewer.api.previous(), false);
-    assert.equal(partAttrs(viewer.part('previous', {})).disabled, '');
+    assert.equal(partAttrs(viewer.part('previous', {}))['aria-disabled'], 'true');
     assert.equal(viewer.api.next(), true);
     assert.equal(viewer.api.last(), true);
     assert.equal(index(), 2);
     assert.equal(viewer.api.next(), false);
-    assert.equal(partAttrs(viewer.part('next', {})).disabled, '');
+    assert.equal(partAttrs(viewer.part('next', {}))['aria-disabled'], 'true');
     assert.equal(viewer.api.first({ reason: 'keyboard' }), true);
     assert.deepEqual(changes, [
       { index: 1, reason: 'imperative' },
@@ -71,7 +71,7 @@ test('with loop, next on the last goes to the first, and back', () => {
     assert.equal(index(), 0);
     assert.equal(viewer.api.previous(), true);
     assert.equal(index(), 2);
-    assert.equal(partAttrs(viewer.part('previous', {})).disabled, undefined);
+    assert.equal(partAttrs(viewer.part('previous', {}))['aria-disabled'], undefined);
   } finally {
     viewer.destroy();
   }
@@ -133,8 +133,8 @@ test('zoom out rests until it is zoomed in', () => {
   const { viewer } = open();
 
   try {
-    assert.equal(partAttrs(viewer.part('zoomOut', {})).disabled, '');
-    assert.equal(partAttrs(viewer.part('zoomIn', {})).disabled, undefined);
+    assert.equal(partAttrs(viewer.part('zoomOut', {}))['aria-disabled'], 'true');
+    assert.equal(partAttrs(viewer.part('zoomIn', {}))['aria-disabled'], undefined);
     assert.equal(partAttrs(viewer.part('root', {})).role, 'group');
   } finally {
     viewer.destroy();

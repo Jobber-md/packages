@@ -251,7 +251,7 @@ export function TourActions({ className, ...props }: ComponentProps<'div'>) {
  * Closes the tour before its end: it counts as dismissed. Also Esc. It is the popover's
  * Close, which a focus trap needs so that a touch screen reader can leave the step.
  */
-export function TourSkip({ children, ...props }: TourButtonProps) {
+export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
     <Sdk.PopoverClose render={<Button variant="ghost" tone="neutral" size="sm" {...props} />}>
       {children}
@@ -259,8 +259,8 @@ export function TourSkip({ children, ...props }: TourButtonProps) {
   );
 }
 
-/** The step before; not on the first one. Also ←. */
-export function TourBack({ children, ...props }: TourButtonProps) {
+/** The step before ("Back" by default); not on the first one. Also ←. */
+export function TourBack({ children = 'Back', ...props }: TourButtonProps) {
   return (
     <parts.Back render={<Button variant="outline" tone="neutral" size="sm" {...props} />}>
       {children}
@@ -268,7 +268,10 @@ export function TourBack({ children, ...props }: TourButtonProps) {
   );
 }
 
-/** The next step; on the last one it ends the tour as completed. Also →. Takes the focus. */
-export function TourNext({ children, ...props }: TourButtonProps) {
+/**
+ * The next step ("Next" by default; the last one's is the caller's, "Done"); on the last one it
+ * ends the tour as completed. Also →. Takes the focus.
+ */
+export function TourNext({ children = 'Next', ...props }: TourButtonProps) {
   return <parts.Next render={<Button size="sm" {...props} />}>{children}</parts.Next>;
 }

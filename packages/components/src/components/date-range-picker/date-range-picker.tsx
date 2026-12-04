@@ -141,8 +141,16 @@ export type DateRangePickerInputProps = PickerInputProps & {
  * (`aria-label`), as wide as a date: the two share the box.
  */
 export function DateRangePickerInput({ className, ...props }: DateRangePickerInputProps) {
+  // The end's field has no label of its own: the Field's names the start. "End date" unless
+  // the caller names it.
+  const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
+
   return (
-    <PickerInput className={mergeClass('w-[calc(10ch+1rem)] flex-none', className)} {...props} />
+    <PickerInput
+      {...(props.end && !named ? { 'aria-label': 'End date' } : {})}
+      className={mergeClass('w-[calc(10ch+1rem)] flex-none', className)}
+      {...props}
+    />
   );
 }
 

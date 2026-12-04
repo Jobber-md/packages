@@ -110,6 +110,8 @@ interface PickerContextValue {
   months: number;
   monthFormat: CalendarMonthFormat;
   disabled: boolean;
+  /** The value can be seen but not changed: a DateTimePicker's time follows it. */
+  readOnly: boolean;
   /** Opens or closes the popup, through ui-sdk's controller. */
   setOpen: (open: boolean) => void;
   /** The format to type, `DD/MM/YYYY`, and a date in it, `31/12/2026`. */
@@ -343,6 +345,7 @@ export function PickerRoot({
             months={months}
             monthFormat={monthFormat}
             disabled={state.disabled}
+            readOnly={state.readOnly}
             setOpen={setOpen}
             check={check}
             own={own}
@@ -381,6 +384,7 @@ function PickerContextProvider({
   months,
   monthFormat,
   disabled,
+  readOnly,
   setOpen,
   check,
   own,
@@ -419,6 +423,7 @@ function PickerContextProvider({
       months,
       monthFormat,
       disabled,
+      readOnly,
       setOpen,
       format,
       check,
@@ -434,6 +439,7 @@ function PickerContextProvider({
       months,
       monthFormat,
       disabled,
+      readOnly,
       setOpen,
       format,
       check,
@@ -685,10 +691,11 @@ export function PickerFooter({
   return <div data-slot={dataSlot} className={cn(styles.footer(), className)} {...props} />;
 }
 
-/** A small ghost button that empties the value and closes the popup. */
+/** A small ghost button that empties the value and closes the popup: "Clear" unless given its text. */
 export function PickerClear({
   className,
   onClick,
+  children = 'Clear',
   ...props
 }: Loose<ComponentProps<typeof Sdk.DatePickerClear>>) {
   const { setOpen } = usePicker();
@@ -704,7 +711,9 @@ export function PickerClear({
         buttonStyles({ variant: 'ghost', tone: 'neutral', size: 'sm' }),
         className,
       )}
-    />
+    >
+      {children}
+    </Sdk.DatePickerClear>
   );
 }
 

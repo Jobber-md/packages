@@ -69,7 +69,10 @@ export function PaginationLink({
   );
 }
 
-/** Back and Next take their label as children: a chevron beside it, the label hidden on a phone. */
+/**
+ * Back and Next take their label as children ("Previous" and "Next" by default): a chevron
+ * beside it, the label hidden on a phone, where it still names the link.
+ */
 export type PaginationStepProps = Loose<
   Omit<ComponentProps<typeof Sdk.PaginationPrevious>, 'children'>
 > & {
@@ -79,7 +82,11 @@ export type PaginationStepProps = Loose<
 const stepClass = cn(styles.link(), styles.step());
 
 /** "Back": a chevron before its label. */
-export function PaginationPrevious({ className, children, ...props }: PaginationStepProps) {
+export function PaginationPrevious({
+  className,
+  children = 'Previous',
+  ...props
+}: PaginationStepProps) {
   return (
     <Sdk.PaginationPrevious {...defined(props)} className={mergeClass(stepClass, className)}>
       <ChevronLeftIcon aria-hidden />
@@ -89,7 +96,7 @@ export function PaginationPrevious({ className, children, ...props }: Pagination
 }
 
 /** "Next": its label, then a chevron. */
-export function PaginationNext({ className, children, ...props }: PaginationStepProps) {
+export function PaginationNext({ className, children = 'Next', ...props }: PaginationStepProps) {
   return (
     <Sdk.PaginationNext {...defined(props)} className={mergeClass(stepClass, className)}>
       <span className="max-sm:sr-only">{children}</span>

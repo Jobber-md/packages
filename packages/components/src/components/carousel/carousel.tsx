@@ -29,6 +29,9 @@ const lookOf = variantCache(carouselStyles);
 
 const CarouselLookContext = createContext(lookOf());
 
+/* Whether a step pages several slides (`slidesPerPage` other than 1): the arrows' names say "page". */
+const ByPageContext = createContext(false);
+
 /* Previous, Next and the play button: a small round icon button, on a picture or beside cards. */
 const control = iconButtonStyles({
   variant: 'outline',
@@ -78,10 +81,12 @@ export function Carousel({ controls, effect, className, ...props }: CarouselProp
 
   return (
     <CarouselLookContext value={look}>
-      <Sdk.Carousel
-        {...defined<SdkCarouselProps>(props)}
-        className={mergeClass(look.root(), className)}
-      />
+      <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
+        <Sdk.Carousel
+          {...defined<SdkCarouselProps>(props)}
+          className={mergeClass(look.root(), className)}
+        />
+      </ByPageContext>
     </CarouselLookContext>
   );
 }
@@ -148,10 +153,11 @@ type SdkPreviousProps = ComponentProps<typeof Sdk.CarouselPrevious>;
 export function CarouselPrevious({
   className,
   children,
-  'aria-label': label = 'Previous slide',
+  'aria-label': given,
   ...props
 }: Loose<SdkPreviousProps>) {
   const look = use(CarouselLookContext);
+  const label = given ?? (use(ByPageContext) ? 'Previous page' : 'Previous slide');
 
   return (
     <Sdk.CarouselPrevious
@@ -164,14 +170,15 @@ export function CarouselPrevious({
   );
 }
 
-/** The next page, as CarouselPrevious: "Next slide" by default. */
+/** The next page, as CarouselPrevious: "Next slide" by default, "Next page" by pages. */
 export function CarouselNext({
   className,
   children,
-  'aria-label': label = 'Next slide',
+  'aria-label': given,
   ...props
 }: Loose<ComponentProps<typeof Sdk.CarouselNext>>) {
   const look = use(CarouselLookContext);
+  const label = given ?? (use(ByPageContext) ? 'Next page' : 'Next slide');
 
   return (
     <Sdk.CarouselNext

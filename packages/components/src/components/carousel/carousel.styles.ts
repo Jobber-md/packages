@@ -52,6 +52,9 @@ export const carouselStyles = tv({
     arrow: [
       // Up and down when the slides go that way.
       'group-data-[orientation=vertical]/carousel:[&_svg]:rotate-90',
+      // Mirrored right to left, where Previous is on the right; an up or down chevron, being
+      // symmetric, stays as it is.
+      'rtl:[&_svg]:-scale-x-100',
     ],
     previous: '',
     next: '',

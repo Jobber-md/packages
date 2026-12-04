@@ -35,7 +35,6 @@ export {
    */
   Drawer,
   DrawerClose,
-  DrawerHandle,
   DrawerTrigger,
 } from '@ui-sdk/react/drawer';
 export type { DrawerController, DrawerSide } from '@ui-sdk/react/drawer';
@@ -94,6 +93,24 @@ export function DrawerBody({ className, children, ...props }: ComponentProps<typ
         <ScrollAreaThumb />
       </ScrollAreaScrollbar>
     </ScrollArea>
+  );
+}
+
+/**
+ * The grab bar at the sheet's top edge: a press moves it to its next snap point, ↑ ↓, Home and
+ * End choose one. A button named "Resize" unless given an `aria-label`.
+ */
+export function DrawerHandle({
+  className,
+  'aria-label': label = 'Resize',
+  ...props
+}: ComponentProps<typeof Sdk.DrawerHandle>) {
+  return (
+    <Sdk.DrawerHandle
+      aria-label={label}
+      className={mergeClass(styles.handle(), className)}
+      {...props}
+    />
   );
 }
 
