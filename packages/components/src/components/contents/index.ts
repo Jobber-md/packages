@@ -1,8 +1,2 @@
-export {
-  Contents,
-  ContentsLink,
-  type ContentsLinkProps,
-  type ContentsName,
-  type ContentsProps,
-  ContentsTitle,
-} from './contents.js';
+export { Contents, ContentsLink, ContentsTitle } from './contents.js';
+export type { ContentsLinkProps, ContentsName, ContentsProps } from './contents.js';

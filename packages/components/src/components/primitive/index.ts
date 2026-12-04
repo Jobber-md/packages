@@ -11,4 +11,5 @@
  *     );
  *   }
  */
-export { mergeProps, type PartProps, renderElement } from '@ui-sdk/react/primitive';
+export { mergeProps, renderElement } from '@ui-sdk/react/primitive';
+export type { PartProps } from '@ui-sdk/react/primitive';

@@ -1,1 +1,2 @@
-export { ChartDot, type ChartDotProps, ChartLine, type ChartLineProps } from './chart-line.js';
+export { ChartDot, ChartLine } from './chart-line.js';
+export type { ChartDotProps, ChartLineProps } from './chart-line.js';

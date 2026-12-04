@@ -50,6 +50,11 @@
  * strings in `className`, through cn() and conditions, and a constant of the same file the
  * className names (`const panel = 'gap-4 p-5'`).
  *
+ * jobber-space/separate-type-exports: types are exported apart from what the code runs, as they
+ * are imported (`import/consistent-type-specifier-style`): `export type { ButtonProps }` beside
+ * `export { Button }`, never `export { Button, type ButtonProps }`. `oxlint --fix` splits the
+ * statement in two (the formatter lays them out); one with a comment inside is left to the hand.
+ *
  * The rules of a Next.js app on @jobber-space/i18n-next, which `@jobber-space/oxlint-plugin/next`
  * turns on (not in `recommended`):
  *
@@ -85,6 +90,7 @@ interface ProgramNode extends Node {
 }
 interface Fixer {
   insertTextAfterRange(range: [number, number], text: string): unknown;
+  replaceTextRange(range: [number, number], text: string): unknown;
 }
 interface Context {
   filename: string;
@@ -233,6 +239,67 @@ const blankLineAfterDirective = {
             fix: (fixer) => fixer.insertTextAfterRange([lineEnd, lineEnd + 1], '\n'),
           });
         }
+      },
+    };
+  },
+};
+
+interface ExportSpecifierNode extends StatementNode {
+  exportKind?: 'type' | 'value';
+}
+interface ExportNamedNode extends StatementNode {
+  exportKind?: 'type' | 'value';
+  declaration?: Node | null;
+  specifiers: ExportSpecifierNode[];
+  source?: StatementNode | null;
+}
+
+const separateTypeExports = {
+  meta: {
+    type: 'suggestion',
+    fixable: 'code',
+    docs: {
+      description: 'Require types to be exported with `export type { … }`, apart from values.',
+    },
+  },
+  create(context: Context) {
+    return {
+      ExportNamedDeclaration(node: ExportNamedNode) {
+        if (node.exportKind === 'type' || node.declaration) {
+          return;
+        }
+
+        const types = node.specifiers.filter((specifier) => specifier.exportKind === 'type');
+
+        if (types.length === 0) {
+          return;
+        }
+
+        const { text } = context.sourceCode;
+        const statement = text.slice(node.start, node.end);
+        const values = node.specifiers.filter((specifier) => specifier.exportKind !== 'type');
+        // What a specifier says without its `type`: `type B as C` is `B as C`.
+        const names = (list: ExportSpecifierNode[]) =>
+          list.map((specifier) =>
+            text.slice(specifier.start, specifier.end).replace(/^type\s+/, ''),
+          );
+        const from = node.source ? ` from ${text.slice(node.source.start, node.source.end)}` : '';
+        const end = statement.trimEnd().endsWith(';') ? ';' : '';
+        const split = [
+          ...(values.length > 0 ? [`export { ${names(values).join(', ')} }${from}${end}`] : []),
+          `export type { ${names(types).join(', ')} }${from}${end}`,
+        ].join('\n');
+        // A comment between the names would be lost: that statement is split by hand.
+        const commented = /\/\/|\/\*/.test(statement);
+
+        context.report({
+          node,
+          message:
+            'Export types apart from values: `export type { … }` beside `export { … }`, not `export { a, type B }`.',
+          ...(commented
+            ? {}
+            : { fix: (fixer: Fixer) => fixer.replaceTextRange([node.start, node.end], split) }),
+        });
       },
     };
   },
@@ -840,6 +907,7 @@ export default {
     'no-mixed-parts': noMixedParts,
     'icon-size-token': iconSizeToken,
     'card-size': cardSize,
+    'separate-type-exports': separateTypeExports,
     'one-translator': oneTranslator,
     'metadata-shape': metadataShape,
     'client-language-name': clientLanguageName,

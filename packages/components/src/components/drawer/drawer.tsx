@@ -35,11 +35,10 @@ export {
    */
   Drawer,
   DrawerClose,
-  type DrawerController,
   DrawerHandle,
-  type DrawerSide,
   DrawerTrigger,
 } from '@ui-sdk/react/drawer';
+export type { DrawerController, DrawerSide } from '@ui-sdk/react/drawer';
 
 /** Dims the page; the drawer sets its opacity as the sheet moves. */
 export function DrawerBackdrop({ className, ...props }: ComponentProps<typeof Sdk.DrawerBackdrop>) {

@@ -7,5 +7,5 @@ export {
   NumberInputControl,
   NumberInputScrubArea,
   NumberInputScrubAreaCursor,
-  type NumberInputController,
 } from './number-input.js';
+export type { NumberInputController } from './number-input.js';

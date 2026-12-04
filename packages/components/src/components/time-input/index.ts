@@ -1,6 +1,2 @@
-export {
-  createTimeInputController,
-  TimeInput,
-  type TimeInputController,
-  TimeInputSegment,
-} from './time-input.js';
+export { createTimeInputController, TimeInput, TimeInputSegment } from './time-input.js';
+export type { TimeInputController } from './time-input.js';

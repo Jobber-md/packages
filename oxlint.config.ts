@@ -23,13 +23,6 @@ export default defineConfig({
   jsPlugins: [new URL('./packages/oxlint-plugin/src/index.ts', import.meta.url).pathname],
   rules: {
     ...lintBase.rules,
-    // Types and values from one module are two imports, `import type { X }` and `import { y }`,
-    // never `import { type X, y }`: what only TypeScript reads is apart from what the code runs.
-    'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
-    'typescript/consistent-type-imports': [
-      'error',
-      { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
-    ],
     ...recommended,
     // `window.__uiAgent`, ui-sdk's agent bridge.
     'no-underscore-dangle': ['warn', { allow: ['__uiAgent'] }],

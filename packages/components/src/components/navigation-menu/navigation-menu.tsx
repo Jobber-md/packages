@@ -13,11 +13,8 @@ type Variant = VariantProps<typeof navigationMenuStyles>['variant'];
 
 const styles = navigationMenuStyles();
 
-export {
-  createNavigationMenuController,
-  type NavigationMenuController,
-  NavigationMenuItem,
-} from '@ui-sdk/react/navigation-menu';
+export { createNavigationMenuController, NavigationMenuItem } from '@ui-sdk/react/navigation-menu';
+export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
 
 /**
  * On ui-sdk: a <nav> of links and of triggers that show groups of links. Every open

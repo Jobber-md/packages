@@ -4,14 +4,13 @@ export {
   ColorPickerAreaCanvas,
   ColorPickerAreaThumb,
   ColorPickerChannelInput,
-  type ColorPickerController,
   ColorPickerEyeDropper,
   ColorPickerInput,
   ColorPickerSlider,
   ColorPickerSliderThumb,
-  type ColorPickerSpace,
   ColorPickerSwatch,
   ColorPickerSwatches,
   ColorPickerSwatchItem,
   createColorPickerController,
 } from './color-picker.js';
+export type { ColorPickerController, ColorPickerSpace } from './color-picker.js';

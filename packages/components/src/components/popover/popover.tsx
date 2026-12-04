@@ -28,9 +28,9 @@ export {
   Popover,
   PopoverArrow,
   PopoverClose,
-  type PopoverController,
   PopoverTrigger,
 } from '@ui-sdk/react/popover';
+export type { PopoverController } from '@ui-sdk/react/popover';
 
 /**
  * The popup: 8px off the trigger, 8px clear of the viewport edges. Placement props

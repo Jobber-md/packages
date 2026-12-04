@@ -12,11 +12,8 @@ import { colorPickerStyles } from './color-picker.styles.js';
 
 const styles = colorPickerStyles();
 
-export {
-  type ColorPickerController,
-  type ColorPickerSpace,
-  createColorPickerController,
-} from '@ui-sdk/react/color-picker';
+export { createColorPickerController } from '@ui-sdk/react/color-picker';
+export type { ColorPickerController, ColorPickerSpace } from '@ui-sdk/react/color-picker';
 
 type SdkColorPickerProps = ComponentProps<typeof Sdk.ColorPicker>;
 

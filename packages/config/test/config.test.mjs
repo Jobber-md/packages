@@ -39,6 +39,16 @@ test('oxlint: the base, the plugin resolved, its recommended rules on', () => {
   assert.equal(oxlint.jsPlugins.length, 1);
   assert.ok(oxlint.jsPlugins[0].includes('oxlint-plugin'));
   assert.equal(oxlint.rules.curly[0], 'error');
+  // Types are imported apart from values, in every project.
+  assert.deepEqual(oxlint.rules['import/consistent-type-specifier-style'], [
+    'error',
+    'prefer-top-level',
+  ]);
+  assert.equal(
+    oxlint.rules['typescript/consistent-type-imports'][1].fixStyle,
+    'separate-type-imports',
+  );
+  assert.equal(oxlint.rules['jobber-space/separate-type-exports'], 'error');
   assert.ok(Object.keys(oxlint.rules).some((rule) => rule.startsWith('jobber-space/')));
   assert.ok(!Object.keys(lintBase.rules).some((rule) => rule.startsWith('jobber-space/')));
 });

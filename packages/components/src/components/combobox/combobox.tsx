@@ -102,9 +102,9 @@ export {
   ComboboxGroup,
   ComboboxItemText,
   ComboboxValue,
-  type ComboboxController,
   createComboboxController,
 } from '@ui-sdk/react/combobox';
+export type { ComboboxController } from '@ui-sdk/react/combobox';
 
 export function ComboboxLabel({
   className,

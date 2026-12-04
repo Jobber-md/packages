@@ -14,9 +14,9 @@ const styles = numberInputStyles();
 
 export {
   createNumberInputController,
-  type NumberInputController,
   NumberInputScrubAreaCursor,
 } from '@ui-sdk/react/number-input';
+export type { NumberInputController } from '@ui-sdk/react/number-input';
 
 type SdkNumberInputProps = ComponentProps<typeof Sdk.NumberInput>;
 

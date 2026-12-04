@@ -11,11 +11,8 @@ import { otpInputStyles } from './otp-input.styles.js';
 
 const styles = otpInputStyles();
 
-export {
-  createOTPInputController,
-  type OTPInputController,
-  type OTPInputPattern,
-} from '@ui-sdk/react/otp-input';
+export { createOTPInputController } from '@ui-sdk/react/otp-input';
+export type { OTPInputController, OTPInputPattern } from '@ui-sdk/react/otp-input';
 
 type SdkOTPInputProps = ComponentProps<typeof Sdk.OTPInput>;
 

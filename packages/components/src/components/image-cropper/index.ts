@@ -1,9 +1,7 @@
 export {
   createImageCropperController,
   cropImage,
-  type ImageCrop,
   ImageCropper,
-  type ImageCropperController,
   ImageCropperFlip,
   ImageCropperGrid,
   ImageCropperHandle,
@@ -13,3 +11,4 @@ export {
   ImageCropperViewport,
   ImageCropperZoom,
 } from './image-cropper.js';
+export type { ImageCrop, ImageCropperController } from './image-cropper.js';

@@ -11,7 +11,8 @@ import { switchStyles } from './switch.styles.js';
 
 const styles = switchStyles();
 
-export { createSwitchController, type SwitchController } from '@ui-sdk/react/switch';
+export { createSwitchController } from '@ui-sdk/react/switch';
+export type { SwitchController } from '@ui-sdk/react/switch';
 
 type SdkSwitchProps = ComponentProps<typeof Sdk.Switch>;
 

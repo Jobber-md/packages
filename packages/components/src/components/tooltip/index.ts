@@ -3,6 +3,6 @@ export {
   Tooltip,
   TooltipArrow,
   TooltipContent,
-  type TooltipController,
   TooltipTrigger,
 } from './tooltip.js';
+export type { TooltipController } from './tooltip.js';

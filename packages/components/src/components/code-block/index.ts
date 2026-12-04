@@ -2,9 +2,8 @@ export {
   CodeBlock,
   CodeBlockActions,
   CodeBlockContent,
-  type CodeBlockContentProps,
   CodeBlockFooter,
   CodeBlockHeader,
-  type CodeBlockProps,
   CodeBlockTitle,
 } from './code-block.js';
+export type { CodeBlockContentProps, CodeBlockProps } from './code-block.js';

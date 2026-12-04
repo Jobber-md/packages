@@ -1,1 +1,2 @@
-export { Textarea, type TextareaProps } from './textarea.js';
+export { Textarea } from './textarea.js';
+export type { TextareaProps } from './textarea.js';

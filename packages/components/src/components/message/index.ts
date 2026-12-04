@@ -1,8 +1,2 @@
-export {
-  Message,
-  MessageBubble,
-  type MessageBubbleProps,
-  MessageFooter,
-  MessageHeader,
-  type MessageProps,
-} from './message.js';
+export { Message, MessageBubble, MessageFooter, MessageHeader } from './message.js';
+export type { MessageBubbleProps, MessageProps } from './message.js';

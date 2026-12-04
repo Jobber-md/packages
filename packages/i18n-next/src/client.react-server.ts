@@ -17,7 +17,8 @@ import { getFallbackTimeZone, getFormatter, getLocale, getNow } from './server.j
  * components get ./client.ts.
  */
 
-export { type ClientTranslator, clientTranslator } from './client-translator.js';
+export { clientTranslator } from './client-translator.js';
+export type { ClientTranslator } from './client-translator.js';
 export { LocaleProvider } from './locale-context.js';
 
 export function useLocale(): Locale {

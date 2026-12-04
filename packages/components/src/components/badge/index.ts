@@ -1,2 +1,4 @@
-export { Badge, type BadgeProps } from './badge.js';
-export { BadgeSkeleton, type BadgeSkeletonProps } from './badge-skeleton.js';
+export { Badge } from './badge.js';
+export type { BadgeProps } from './badge.js';
+export { BadgeSkeleton } from './badge-skeleton.js';
+export type { BadgeSkeletonProps } from './badge-skeleton.js';

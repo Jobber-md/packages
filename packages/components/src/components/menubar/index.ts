@@ -1,1 +1,2 @@
-export { createMenubarController, Menubar, type MenubarController } from './menubar.js';
+export { createMenubarController, Menubar } from './menubar.js';
+export type { MenubarController } from './menubar.js';

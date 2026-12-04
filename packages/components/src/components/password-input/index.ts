@@ -3,6 +3,6 @@ export {
   PasswordInput,
   PasswordInputCapsLock,
   PasswordInputControl,
-  type PasswordInputController,
   PasswordInputToggle,
 } from './password-input.js';
+export type { PasswordInputController } from './password-input.js';

@@ -3,6 +3,6 @@ export {
   HoverCard,
   HoverCardArrow,
   HoverCardContent,
-  type HoverCardController,
   HoverCardTrigger,
 } from './hover-card.js';
+export type { HoverCardController } from './hover-card.js';

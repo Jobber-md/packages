@@ -21,13 +21,8 @@ import type { Locale } from './locales-of-app.js';
  */
 
 export { localeCookieName, localeHeader } from './locale-names.js';
-export {
-  detectLocale,
-  type LocaleRequest,
-  type LocaleRoute,
-  type LocaleRouting,
-  routeLocale,
-} from './locale-routing.js';
+export { detectLocale, routeLocale } from './locale-routing.js';
+export type { LocaleRequest, LocaleRoute, LocaleRouting } from './locale-routing.js';
 
 /** The request's answer: the redirect to its locale, or its page in the locale of its address. */
 export function routeRequestLocale(request: NextRequest): LocaleRoute<Locale> {

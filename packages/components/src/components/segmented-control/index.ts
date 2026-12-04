@@ -1,7 +1,7 @@
 export {
   createSegmentedControlController,
   SegmentedControl,
-  type SegmentedControlController,
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from './segmented-control.js';
+export type { SegmentedControlController } from './segmented-control.js';

@@ -10,9 +10,9 @@
  *
  * A failure the loader throws is `status: 'error'` with the thrown value in `error`.
  */
-export {
-  type AsyncOptionsContext,
-  type AsyncOptionsOptions,
-  type AsyncOptionsStatus,
-  useAsyncOptions,
+export { useAsyncOptions } from '@ui-sdk/react/async-options';
+export type {
+  AsyncOptionsContext,
+  AsyncOptionsOptions,
+  AsyncOptionsStatus,
 } from '@ui-sdk/react/async-options';

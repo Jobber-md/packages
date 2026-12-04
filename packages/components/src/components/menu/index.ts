@@ -5,7 +5,6 @@ export {
   MenuCheckboxItemIndicator,
   MenuContent,
   MenuContextTrigger,
-  type MenuController,
   MenuGroup,
   MenuGroupLabel,
   MenuItem,
@@ -21,3 +20,4 @@ export {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from './menu.js';
+export type { MenuController } from './menu.js';

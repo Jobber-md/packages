@@ -14,14 +14,14 @@ import { variantCache } from '#/utils/variant-cache.js';
 import { carouselStyles } from './carousel.styles.js';
 import type { CarouselStyles } from './carousel.styles.js';
 
-export {
-  type CarouselAlign,
-  type CarouselController,
-  type CarouselOrientation,
-  type CarouselPageChangeReason,
-  type CarouselPlayingChangeReason,
-  type CarouselSlidesPerPage,
-  createCarouselController,
+export { createCarouselController } from '@ui-sdk/react/carousel';
+export type {
+  CarouselAlign,
+  CarouselController,
+  CarouselOrientation,
+  CarouselPageChangeReason,
+  CarouselPlayingChangeReason,
+  CarouselSlidesPerPage,
 } from '@ui-sdk/react/carousel';
 
 /** One look's styles, made once and kept, so the root's re-render doesn't re-render its parts. */

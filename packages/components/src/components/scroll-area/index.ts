@@ -2,9 +2,9 @@ export {
   createScrollAreaController,
   ScrollArea,
   ScrollAreaContent,
-  type ScrollAreaController,
   ScrollAreaCorner,
   ScrollAreaScrollbar,
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from './scroll-area.js';
+export type { ScrollAreaController } from './scroll-area.js';

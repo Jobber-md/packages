@@ -1,1 +1,2 @@
-export { createSwitchController, Switch, type SwitchController, SwitchThumb } from './switch.js';
+export { createSwitchController, Switch, SwitchThumb } from './switch.js';
+export type { SwitchController } from './switch.js';

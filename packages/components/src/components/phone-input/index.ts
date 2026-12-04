@@ -1,6 +1,4 @@
-export {
-  createPhoneInputController,
-  type PhoneInputController,
-  type PhoneInputValueReason,
-} from './phone-input.core.js';
-export { PhoneInput, type PhoneInputProps } from './phone-input.js';
+export { createPhoneInputController } from './phone-input.core.js';
+export type { PhoneInputController, PhoneInputValueReason } from './phone-input.core.js';
+export { PhoneInput } from './phone-input.js';
+export type { PhoneInputProps } from './phone-input.js';

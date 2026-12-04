@@ -133,7 +133,8 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
   );
 }
 
-export { createSelectController, SelectArrow, type SelectController } from '@ui-sdk/react/select';
+export { createSelectController, SelectArrow } from '@ui-sdk/react/select';
+export type { SelectController } from '@ui-sdk/react/select';
 
 export function SelectLabel({
   className,

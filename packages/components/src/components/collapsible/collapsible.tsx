@@ -9,7 +9,8 @@ import { collapsibleStyles } from './collapsible.styles.js';
 
 const styles = collapsibleStyles();
 
-export { createCollapsibleController, type CollapsibleController } from '@ui-sdk/react/collapsible';
+export { createCollapsibleController } from '@ui-sdk/react/collapsible';
+export type { CollapsibleController } from '@ui-sdk/react/collapsible';
 
 /**
  * On ui-sdk: the same three parts. The trigger and the panel carry `data-open` or

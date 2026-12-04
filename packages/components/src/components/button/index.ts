@@ -1,2 +1,4 @@
-export { Button, type ButtonProps } from './button.js';
-export { ButtonSkeleton, type ButtonSkeletonProps } from './button-skeleton.js';
+export { Button } from './button.js';
+export type { ButtonProps } from './button.js';
+export { ButtonSkeleton } from './button-skeleton.js';
+export type { ButtonSkeletonProps } from './button-skeleton.js';
