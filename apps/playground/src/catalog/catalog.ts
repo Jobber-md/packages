@@ -53,6 +53,7 @@ import { kbdStory } from './stories/kbd';
 import { linkOverlayStory } from './stories/link-overlay';
 import { menuStory } from './stories/menu';
 import { menubarStory } from './stories/menubar';
+import { messageStory } from './stories/message';
 import { meterStory } from './stories/meter';
 import { navigationMenuStory } from './stories/navigation-menu';
 import { numberInputStory } from './stories/number-input';
@@ -158,6 +159,7 @@ export const stories: readonly StoryEntry[] = [
   iconTileStory,
   codeBlockStory,
   audioPlayerStory,
+  messageStory,
   flagStory,
   separatorStory,
   progressRingStory,
