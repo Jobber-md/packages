@@ -1,8 +1,11 @@
-import { boolean, options } from '../controls';
+import { phoneInputStyles } from '@jobber-space/components/phone-input/styles';
+
+import { boolean, options, variantsOf } from '../controls';
 import { PhoneInputDemo } from '../demos/phone-input-demo';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(phoneInputStyles, ['size']),
   defaultCountry: options(['MD', 'US', 'DE', 'none']),
   suggested: boolean(true),
   limited: boolean(false),
@@ -18,8 +21,9 @@ export const phoneInputStory = defineStory({
   module: '@jobber-space/components/phone-input',
   imports: 'PhoneInput',
   controls,
-  render: ({ defaultCountry, suggested, limited, disabled }) => (
+  render: ({ size, defaultCountry, suggested, limited, disabled }) => (
     <PhoneInputDemo
+      size={size}
       defaultCountry={defaultCountry}
       suggested={suggested}
       limited={limited}
@@ -31,6 +35,7 @@ export const phoneInputStory = defineStory({
       'value={phone}',
       'onValueChange={setPhone}',
       'onInvalidChange={setInvalid}',
+      values.size === 'md' ? '' : `size="${values.size}"`,
       values.defaultCountry === 'none' ? '' : `defaultCountry="${values.defaultCountry}"`,
       values.suggested ? "suggested={['RO', 'UA', 'DE']}" : '',
       values.limited ? "countries={['MD', 'RO', 'UA', 'DE', 'FR', 'US']}" : '',

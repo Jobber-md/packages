@@ -1,6 +1,7 @@
 import {
   anchoredMotion,
   anchoredOutOfFlow,
+  controlSize,
   fieldLabel,
   inPlacePopup,
   listGroupLabel,
@@ -43,4 +44,13 @@ export const autocompleteStyles = tv({
     groupLabel: listGroupLabel,
     item: [listItem, 'max-md:min-h-tap'],
   },
+  variants: {
+    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    size: {
+      sm: { input: controlSize.sm },
+      md: { input: controlSize.md },
+      lg: { input: controlSize.lg },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

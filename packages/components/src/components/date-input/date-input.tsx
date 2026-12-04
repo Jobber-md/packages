@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { dateInputStyles } from './date-input.styles.js';
@@ -23,7 +24,10 @@ const styles = dateInputStyles();
 
 type SdkDateInputProps = ComponentProps<typeof Sdk.DateInput>;
 
-export type DateInputProps = Loose<SdkDateInputProps>;
+export type DateInputProps = Loose<SdkDateInputProps> & {
+  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  size?: ControlSize | undefined;
+};
 
 /**
  * The box with every part; `children` as a function of the state renders them yourself.
@@ -48,14 +52,14 @@ export type DateInputProps = Loose<SdkDateInputProps>;
  * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
  * a FieldError for them takes the app's text with `match="customError"`.
  */
-export function DateInput({ locale, className, children, ...props }: DateInputProps) {
+export function DateInput({ locale, size, className, children, ...props }: DateInputProps) {
   const language = useLocale(locale);
 
   return (
     <Sdk.DateInput
       {...defined(props)}
       locale={language}
-      className={mergeClass(styles.root(), className)}
+      className={mergeClass(styles.root({ size }), className)}
     >
       {children ??
         (({ segments }) =>

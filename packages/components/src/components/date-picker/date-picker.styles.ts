@@ -1,4 +1,4 @@
-import { controlGroup, groupButton, groupInput } from '#/styles/recipes.js';
+import { controlGroup, controlSize, groupButton, groupInput } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -42,9 +42,9 @@ export const datePickerStyles = tv({
   },
   variants: {
     size: {
-      sm: { group: 'h-control-sm' },
-      md: { group: 'h-control-md' },
-      lg: { group: 'h-control-lg' },
+      sm: { group: controlSize.sm },
+      md: { group: controlSize.md },
+      lg: { group: controlSize.lg },
     },
   },
   defaultVariants: { size: 'md' },

@@ -1,11 +1,13 @@
 import { DateInput } from '@jobber-space/components/date-input';
+import { dateInputStyles } from '@jobber-space/components/date-input/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   granularity: options(['day', 'minute']),
+  ...variantsOf(dateInputStyles, ['size']),
   filled: boolean(true),
   weekdays: boolean(),
   disabled: boolean(),
@@ -22,12 +24,13 @@ export const dateInputStory = defineStory({
   module: '@jobber-space/components/date-input',
   imports: 'DateInput',
   controls,
-  render: ({ granularity, filled, weekdays, disabled, readOnly }) => (
+  render: ({ granularity, size, filled, weekdays, disabled, readOnly }) => (
     <Field className="w-56">
       <FieldLabel>{granularity === 'day' ? 'Start date' : 'Departure'}</FieldLabel>
       <DateInput
         key={`${granularity}-${filled}`}
         granularity={granularity}
+        size={size}
         disabled={disabled}
         readOnly={readOnly}
         {...(filled && { defaultValue: samples[granularity] })}
@@ -36,5 +39,5 @@ export const dateInputStory = defineStory({
     </Field>
   ),
   code: (values) =>
-    `<Field>\n  <FieldLabel>${values.granularity === 'day' ? 'Start date' : 'Departure'}</FieldLabel>\n  <DateInput${attributes(controls, values, ['granularity'])}${values.filled ? ` defaultValue="${samples[values.granularity]}"` : ''}${values.weekdays ? ' unavailable={{ weekday: [0, 6] }}' : ''}${attributes(controls, values, ['disabled', 'readOnly'])} />\n</Field>`,
+    `<Field>\n  <FieldLabel>${values.granularity === 'day' ? 'Start date' : 'Departure'}</FieldLabel>\n  <DateInput${attributes(controls, values, ['granularity', 'size'])}${values.filled ? ` defaultValue="${samples[values.granularity]}"` : ''}${values.weekdays ? ' unavailable={{ weekday: [0, 6] }}' : ''}${attributes(controls, values, ['disabled', 'readOnly'])} />\n</Field>`,
 });

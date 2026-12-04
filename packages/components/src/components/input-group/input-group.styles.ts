@@ -1,4 +1,4 @@
-import { controlGroup, groupButton, groupInput } from '#/styles/recipes.js';
+import { controlGroup, controlSize, groupButton, groupInput } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -36,8 +36,10 @@ export const inputGroupStyles = tv({
         ],
       },
     },
-    // The control's height (the default), or a page's own large search: 44 px, 48 px from md.
+    // A control's height, small (32 px) or the default (36), or a page's own large search: 44 px,
+    // 48 px from md.
     size: {
+      sm: { root: controlSize.sm },
       md: {},
       lg: { root: 'h-11 rounded-lg md:h-12', input: 'text-lg' },
     },

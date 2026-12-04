@@ -5,19 +5,23 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { inputStyles } from './input.styles.js';
 
 type SdkInputProps = ComponentProps<typeof Sdk.Input>;
 
-export type InputProps = Loose<SdkInputProps>;
+export type InputProps = Loose<Omit<SdkInputProps, 'size'>> & {
+  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  size?: ControlSize | undefined;
+};
 
 /**
  * On ui-sdk: a native `<input>`, wired to the Field it's in (its label, description, error
  * and `aria-invalid`; `data-invalid` for the styles). `value` and `onValueChange(value,
  * details)` control it; a native `onChange` still works. Its `data-slot` is `input`.
  */
-export function Input({ className, ...props }: InputProps) {
-  return <Sdk.Input {...defined(props)} className={mergeClass(inputStyles(), className)} />;
+export function Input({ size, className, ...props }: InputProps) {
+  return <Sdk.Input {...defined(props)} className={mergeClass(inputStyles({ size }), className)} />;
 }
