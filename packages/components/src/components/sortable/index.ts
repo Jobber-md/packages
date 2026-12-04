@@ -5,5 +5,12 @@ export type {
   SortableController,
 } from './sortable.core.js';
 export { createSortableController } from './sortable.core.js';
-export { Sortable, SortableGroup, SortableHandle, SortableItem } from './sortable.js';
-export type { SortableProps } from './sortable.js';
+export {
+  Sortable,
+  SortableGroup,
+  SortableHandle,
+  SortableItem,
+  SORTABLE_LIST,
+  SortableList,
+} from './sortable.js';
+export type { SortableProps, SortableListProps } from './sortable.js';

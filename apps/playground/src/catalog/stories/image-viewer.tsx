@@ -13,6 +13,7 @@ const controls = {
   loop: boolean(false),
   zoom: boolean(true),
   captions: boolean(true),
+  sizes: boolean(true),
   download: boolean(),
   colorScheme: options(['dark', 'light']),
 };
@@ -25,10 +26,14 @@ export const imageViewerStory = defineStory({
   module: '@jobber-space/components/image-viewer',
   imports: 'ImageViewer, ImageViewerTrigger, type ImageViewerImage',
   controls,
-  render: ({ images, loop, zoom, captions, download, colorScheme }) => {
-    const shown = (images === 'single' ? photos.slice(0, 1) : photos).map((photo) =>
-      captions ? photo : { ...photo, caption: undefined },
-    );
+  render: ({ images, loop, zoom, captions, sizes, download, colorScheme }) => {
+    const sources = images === 'single' ? photos.slice(0, 1) : photos;
+    // Without their sizes, as a person's uploads come: the viewer finds the proportions.
+    const shown = sources.map((photo) => ({
+      ...photo,
+      ...(captions ? {} : { caption: undefined }),
+      ...(sizes ? {} : { width: undefined, height: undefined }),
+    }));
 
     return (
       <ImageViewer
@@ -54,7 +59,7 @@ export const imageViewerStory = defineStory({
         })}
       >
         <div className="grid w-full max-w-xl grid-cols-3 gap-2 sm:grid-cols-5">
-          {shown.map((photo, index) => (
+          {sources.map((photo, index) => (
             <ImageViewerTrigger key={photo.alt} index={index} className="aspect-square">
               {/* A data URL, which next/image passes through as it is. */}
               <Image
