@@ -1,0 +1,14 @@
+import { tv } from '#/utils/tv.js';
+
+/**
+ * A column chart's marks inside ChartPlotArea: a band per category, its columns side by
+ * side at the bottom of it, one per series. The groups stand apart (chart-column.tsx keeps
+ * room on both sides of each band); the columns of a group touch but for a hairline.
+ */
+export const chartColumnStyles = tv({
+  slots: {
+    columns: 'pointer-events-none absolute inset-0',
+    group: 'absolute inset-y-0 flex items-end justify-center gap-px',
+    column: 'max-w-10 min-w-px flex-1 rounded-t-sm',
+  },
+});

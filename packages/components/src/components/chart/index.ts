@@ -22,11 +22,12 @@ export {
   ChartTooltipTitle,
   ChartTooltipValue,
 } from './chart.js';
-export { PERCENT_TICKS } from './chart.core.js';
+export { PERCENT_TICKS, valueTicks } from './chart.core.js';
 export { chartSequentialColor, chartSeriesColor } from './chart-colors.js';
 export {
   ChartPoint,
   ChartPointDot,
+  ChartPointMark,
   ChartPoints,
   ChartPointTooltip,
   ChartPointTrigger,

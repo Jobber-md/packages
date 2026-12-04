@@ -8,6 +8,39 @@
 /** The ticks of a 0–100 % axis. */
 export const PERCENT_TICKS = [0, 20, 40, 60, 80, 100] as const;
 
+/**
+ * The ticks of an axis that counts from 0 up to at least `max`: as near `count` steps as a
+ * step of 1, 2, 2.5 or 5 times a power of ten gives (`integer` leaves out 2.5 and steps under 1, for counts of
+ * calls), and the axis's top, the last tick. A `max` of 0 or less still gets an axis, 0–1.
+ *
+ * ```ts
+ * valueTicks(37) // { max: 40, ticks: [0, 10, 20, 30, 40] }
+ * ```
+ */
+export function valueTicks(max: number, { count = 4, integer = false } = {}) {
+  const top = Number.isFinite(max) && max > 0 ? max : 1;
+  const rough = top / Math.max(count, 1);
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const candidates = (integer ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map((factor) =>
+    integer ? Math.max(1, Math.round(factor * power)) : factor * power,
+  );
+  // The step whose number of steps up to the top comes nearest `count`; the smaller on a tie.
+  const step = candidates.reduce((best, candidate) =>
+    Math.abs(Math.ceil(top / candidate - 1e-9) - count) <
+    Math.abs(Math.ceil(top / best - 1e-9) - count)
+      ? candidate
+      : best,
+  );
+  const last = Math.ceil(top / step - 1e-9) * step;
+  // Rounded to the step's own decimals: 0.1 + 0.2 isn't 0.3 in floating point.
+  const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
+  const ticks = Array.from({ length: Math.round(last / step) + 1 }, (_, index) =>
+    Number((index * step).toFixed(decimals)),
+  );
+
+  return { max: Number(last.toFixed(decimals)), ticks };
+}
+
 /** The middle of the `index`-th of `count` categories, in percent of the plot's width. */
 export function categoryPosition(index: number, count: number) {
   return ((index + 0.5) / Math.max(count, 1)) * 100;

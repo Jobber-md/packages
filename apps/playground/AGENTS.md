@@ -34,7 +34,7 @@ component with its props as controls, and a page for the theme. It has no build,
   server page (`generateStaticParams`), so a story file that imports `useState` or another hook breaks the compile;
   a story renders its demo with the controls' values. Kit components and plain `onClick` closures are fine in a story.
 - Every kit component has a page except the plumbing (`dev-agent`, `preferences`, `primitive`, `theme`,
-  `shortcuts`, `async-options`) and `chart`, whose parts are on `chart-line`'s and `chart-bar`'s pages.
+  `shortcuts`, `async-options`) and `chart`, whose parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
