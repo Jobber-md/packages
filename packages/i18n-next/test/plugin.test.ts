@@ -198,6 +198,61 @@ test("the app's packages that stand for the engine come after this one", async (
   assert.deepEqual(rule.loaders[0]?.options.packages, ['@jobber-space/i18n-next', '@example/i18n']);
 });
 
+test("the server's default locale reads the root param the app's pages are under", async () => {
+  const root = makeApp();
+
+  mkdirSync(path.join(root, 'src/app/[locale]'), { recursive: true });
+
+  const config = await withI18n({}, { root })(BUILD, context);
+
+  assert.equal(
+    config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'],
+    './.i18n/root-locale.mjs',
+  );
+  assert.match(
+    readFileSync(path.join(root, '.i18n/root-locale.mjs'), 'utf8'),
+    /export \{ locale as default \} from 'next\/root-params';/,
+  );
+});
+
+test('a root param of another name, in a route group, is `localeParam`', async () => {
+  const root = makeApp();
+
+  mkdirSync(path.join(root, 'app/(site)/[lang]'), { recursive: true });
+
+  const config = await withI18n({}, { root, localeParam: 'lang' })(BUILD, context);
+
+  assert.equal(
+    config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'],
+    './.i18n/root-locale.mjs',
+  );
+  assert.match(
+    readFileSync(path.join(root, '.i18n/root-locale.mjs'), 'utf8'),
+    /export \{ lang as default \} from 'next\/root-params';/,
+  );
+});
+
+test('without the folder, nothing imports a root param the app lacks', async () => {
+  const root = makeApp();
+
+  // Pages under [lang], `localeParam` not given: the app gives its own `locale`.
+  mkdirSync(path.join(root, 'app/[lang]'), { recursive: true });
+
+  const config = await withI18n({}, { root })(BUILD, context);
+
+  assert.equal(config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'], undefined);
+  assert.equal(existsSync(path.join(root, '.i18n/root-locale.mjs')), false);
+});
+
+test('a `localeParam` that is no name is an error', async () => {
+  const root = makeApp();
+
+  await assert.rejects(
+    withI18n({}, { root, localeParam: "x } from 'y'; //" })(BUILD, context),
+    /is the name of a root param/,
+  );
+});
+
 test('a package without a catalog is no app', async () => {
   const root = makeApp({ locales: ['en', 'ro'], messages: 'messages' });
 

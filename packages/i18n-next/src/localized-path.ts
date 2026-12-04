@@ -44,26 +44,30 @@ type HrefOf<Template, Other> = Template extends `${string}[[...${string}`
     ? { pathname: Template; params: PathParams<Template> } & Other
     : Template | ({ pathname: Template } & Other);
 
-/** A route of Next's `AppRoutes` without its locale: `/[locale]/orders` is `/orders`, `/[locale]` is `/`. */
-type WithoutLocale<Route extends string> = Route extends '/[locale]'
+/**
+ * A route of Next's `AppRoutes` without its locale, the root param `Param`: `/[locale]/orders` is
+ * `/orders`, `/[locale]` is `/`.
+ */
+type WithoutLocale<Route extends string, Param extends string> = Route extends `/[${Param}]`
   ? '/'
-  : Route extends `/[locale]${infer Rest extends `/${string}`}`
+  : Route extends `/[${Param}]${infer Rest extends `/${string}`}`
     ? Rest
     : Route;
 
 /**
  * The app's pages from Next's `AppRoutes` (`.next/types/routes.d.ts`), as its links name them:
- * without `/[locale]`, and without a catch-all `[...rest]`, the page that answers an address no
- * other page has, which no link goes to. An optional catch-all, `[[...slug]]`, stays. A route
- * already without its locale is taken as it is.
+ * without the locale's root param (`/[locale]`, or `Param`'s), and without a catch-all
+ * `[...rest]`, the page that answers an address no other page has, which no link goes to. An
+ * optional catch-all, `[[...slug]]`, stays. A route already without its locale is taken as it is.
  */
-export type Pathname<Routes extends string> = Routes extends `${string}/[...${string}`
-  ? never
-  : WithoutLocale<Routes>;
+export type Pathname<
+  Routes extends string,
+  Param extends string = 'locale',
+> = Routes extends `${string}/[...${string}` ? never : WithoutLocale<Routes, Param>;
 
 /** The app's pages without params: an href that is the page's pathname alone. */
-export type StaticPathname<Routes extends string> = Exclude<
-  Pathname<Routes>,
+export type StaticPathname<Routes extends string, Param extends string = 'locale'> = Exclude<
+  Pathname<Routes, Param>,
   `${string}[${string}`
 >;
 
@@ -77,15 +81,16 @@ export type LocalPath = string & { readonly [localPathBrand]: true };
 
 /**
  * Where a redirect or router call can go: a page without params, one with params and query, or a
- * checked local path. `Routes` is Next's `AppRoutes`, or the pages already without their locale.
+ * checked local path. `Routes` is Next's `AppRoutes`, or the pages already without their locale;
+ * `Param`, the root param of the locale, `locale` by default.
  */
-export type Href<Routes extends string> =
-  | HrefOf<Pathname<Routes>, { query?: QueryParams }>
+export type Href<Routes extends string, Param extends string = 'locale'> =
+  | HrefOf<Pathname<Routes, Param>, { query?: QueryParams }>
   | LocalPath;
 
 /** Where a link can go: an Href, and a fragment (`#item-analysis`). */
-export type LinkHref<Routes extends string> =
-  | HrefOf<Pathname<Routes>, { query?: QueryParams; hash?: string }>
+export type LinkHref<Routes extends string, Param extends string = 'locale'> =
+  | HrefOf<Pathname<Routes, Param>, { query?: QueryParams; hash?: string }>
   | LocalPath;
 
 /** Any href at run time: a string, or a template with its params and query. */

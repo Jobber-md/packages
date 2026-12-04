@@ -5,11 +5,12 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
 
 - **The app gives what is its own,** by two files its `next.config.ts` aliases: its languages
   (`./locales-config`, `defineLocales`) and its request's zones (`./request-config`, `defineRequestConfig`), with the
-  locale, the action's locale and the translator only to override the defaults (`next/root-params`, `x-locale`, the
-  app's catalog by a third alias, `./catalogs`). The package holds no language, no zone, no text; its stand-ins throw
-  outside an app's build.
-- **Only Next's public modules.** `next/link`, `next/navigation`, `next/server`, `next/headers`, `next/root-params`
-  (Next writes it per app, from `node_modules` too), `next/constants.js` (with its
+  locale, the action's locale and the translator only to override the defaults (the root param, `x-locale`, the app's
+  catalog), which `withI18n` aliases too (`./root-locale`, `./catalogs`). The package holds no language, no zone, no
+  text; its stand-ins throw outside an app's build.
+- **No root param by name in the package.** Turbopack fails a build that imports one the app lacks: `withI18n` writes
+  the module that reads it (`.i18n/root-locale.mjs`) only when it finds the app's folder, `[locale]` or `localeParam`.
+- **Only Next's public modules.** `next/link`, `next/navigation`, `next/server`, `next/headers`, `next/constants.js` (with its
   extension: Node loads the plugin itself, and Next has no `exports` map); a type Next doesn't export is derived
   from what it does (`navigation-client.ts`), never imported from `next/dist`.
 - **`./client` has two builds,** `client.ts` and `client.react-server.ts` (the `react-server` condition), with the same
