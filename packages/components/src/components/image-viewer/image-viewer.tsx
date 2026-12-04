@@ -22,17 +22,17 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
-import { lightboxZoom } from './lightbox.core.js';
-import { lightboxStyles } from './lightbox.styles.js';
+import { imageViewerZoom } from './image-viewer.core.js';
+import { imageViewerStyles } from './image-viewer.styles.js';
 
-const styles = lightboxStyles();
+const styles = imageViewerStyles();
 
-/** An image the lightbox shows, at full size. */
-export interface LightboxImage {
+/** An image the viewer shows, at full size. */
+export interface ImageViewerImage {
   src: string;
   srcSet?: string | undefined;
   sizes?: string | undefined;
-  /** What it shows, for a screen reader; the lightbox has no other name for it. */
+  /** What it shows, for a screen reader; the viewer has no other name for it. */
   alt: string;
   /**
    * Its own size in pixels, or any two numbers in its proportions: the viewer lays it out
@@ -51,7 +51,7 @@ type DialogPropsTaken = Loose<
 > & { controller?: SdkDialogProps['controller'] | undefined };
 
 /** What the viewer says: English by default, the app's own words in another language. */
-interface LightboxTexts {
+interface ImageViewerTexts {
   /** The viewer's name, for a screen reader. */
   label?: string | undefined;
   closeLabel?: string | undefined;
@@ -65,9 +65,9 @@ interface LightboxTexts {
   zoomMessage?: ((zoom: number) => string) | undefined;
 }
 
-export interface LightboxProps extends DialogPropsTaken, LightboxTexts {
-  images: readonly LightboxImage[];
-  /** The thumbnails, each a `LightboxTrigger`, laid out as the page needs. */
+export interface ImageViewerProps extends DialogPropsTaken, ImageViewerTexts {
+  images: readonly ImageViewerImage[];
+  /** The thumbnails, each a `ImageViewerTrigger`, laid out as the page needs. */
   children?: ReactNode;
   /** After each step to another image. */
   onIndexChange?: ((index: number) => void) | undefined;
@@ -78,38 +78,38 @@ export interface LightboxProps extends DialogPropsTaken, LightboxTexts {
 }
 
 /* The group's id, the same for its life, which the viewer finds the thumbnails by. */
-const LightboxGroup = createContext<string | null>(null);
+const ImageViewerGroup = createContext<string | null>(null);
 
 const thumbnailOf = (group: string, index: number) =>
   document.querySelector<HTMLElement>(
-    `[data-lightbox="${CSS.escape(group)}"][data-lightbox-index="${String(index)}"]`,
+    `[data-image-viewer="${CSS.escape(group)}"][data-image-viewer-index="${String(index)}"]`,
   );
 
 /**
  * Images that open over the whole screen from their thumbnails, on ui-sdk's dialog: the image
  * grows out of the thumbnail pressed, and shrinks back into the one of the image shown when it
  * closes. With several, the arrows and ← → (Home, End) step through them, a swipe too, and a
- * counter says where it is; the zoom is ui-sdk's canvas viewport (lightbox.core.ts): the
+ * counter says where it is; the zoom is ui-sdk's canvas viewport (image-viewer.core.ts): the
  * buttons, + − 0, Ctrl or ⌘ with the wheel, a pinch, a double click, and a drag pans.
  *
  * It closes with Escape, the close button or a press beside the image, and focus returns to
  * the thumbnail of the image shown. Under reduced motion it opens and closes at once.
  *
  * ```tsx
- * <Lightbox images={photos}>
+ * <ImageViewer images={photos}>
  *   {photos.map((photo, index) => (
- *     <LightboxTrigger key={photo.src} index={index} className="aspect-square">
+ *     <ImageViewerTrigger key={photo.src} index={index} className="aspect-square">
  *       <img src={photo.thumbnail} alt={photo.alt} />
- *     </LightboxTrigger>
+ *     </ImageViewerTrigger>
  *   ))}
- * </Lightbox>
+ * </ImageViewer>
  * ```
  *
  * Opened from elsewhere: `controller={dialog}` and `dialog.open({ payload: 2 })`, the payload
  * being the image's index. Each image takes its `width` and `height`, or numbers in its
  * proportions.
  */
-export function Lightbox({
+export function ImageViewer({
   images,
   children,
   onIndexChange,
@@ -125,7 +125,7 @@ export function Lightbox({
   zoomMessage,
   controller,
   ...props
-}: LightboxProps) {
+}: ImageViewerProps) {
   const group = useId();
   const [own] = useState(() => Sdk.createDialogController());
   const dialog = controller ?? own;
@@ -133,7 +133,7 @@ export function Lightbox({
   const shownRef = useRef(0);
 
   return (
-    <LightboxGroup value={group}>
+    <ImageViewerGroup value={group}>
       <Sdk.Dialog {...defined(props)} controller={dialog}>
         {children}
         <Sdk.DialogBackdrop
@@ -149,7 +149,7 @@ export function Lightbox({
           finalFocus={() => thumbnailOf(group, shownRef.current)}
         >
           {(state) => (
-            <LightboxViewer
+            <ImageViewerContent
               images={images}
               start={typeof state.payload === 'number' ? state.payload : 0}
               group={group}
@@ -172,11 +172,11 @@ export function Lightbox({
           )}
         </Sdk.DialogContent>
       </Sdk.Dialog>
-    </LightboxGroup>
+    </ImageViewerGroup>
   );
 }
 
-export type LightboxTriggerProps = Loose<
+export type ImageViewerTriggerProps = Loose<
   Omit<ComponentProps<typeof Sdk.DialogTrigger>, 'payload'>
 > & {
   /** Which of the `images` it opens. */
@@ -188,26 +188,26 @@ export type LightboxTriggerProps = Loose<
  * cropped to it, and whose `alt` names it. Give it its size (`className="aspect-square"`,
  * `size-24`); the image grows out of its box.
  */
-export function LightboxTrigger({ index, className, ...props }: LightboxTriggerProps) {
-  const group = use(LightboxGroup);
+export function ImageViewerTrigger({ index, className, ...props }: ImageViewerTriggerProps) {
+  const group = use(ImageViewerGroup);
 
   if (group === null) {
-    throw new Error('LightboxTrigger goes inside a Lightbox.');
+    throw new Error('ImageViewerTrigger goes inside a ImageViewer.');
   }
 
   return (
     <Sdk.DialogTrigger
       {...defined(props)}
       payload={index}
-      data-lightbox={group}
-      data-lightbox-index={index}
+      data-image-viewer={group}
+      data-image-viewer-index={index}
       className={mergeClass(styles.trigger(), className)}
     />
   );
 }
 
-interface LightboxViewerProps {
-  images: readonly LightboxImage[];
+interface ImageViewerContentProps {
+  images: readonly ImageViewerImage[];
   start: number;
   group: string;
   shownRef: RefObject<number>;
@@ -216,8 +216,8 @@ interface LightboxViewerProps {
   loop: boolean;
   maxZoom: number;
   texts: {
-    [Key in Exclude<keyof LightboxTexts, 'zoomMessage'>]-?: NonNullable<LightboxTexts[Key]>;
-  } & Pick<LightboxTexts, 'zoomMessage'>;
+    [Key in Exclude<keyof ImageViewerTexts, 'zoomMessage'>]-?: NonNullable<ImageViewerTexts[Key]>;
+  } & Pick<ImageViewerTexts, 'zoomMessage'>;
 }
 
 type Direction = 'next' | 'previous';
@@ -232,10 +232,10 @@ const swipeDistance = 48;
 const panStep = 48;
 
 const flightProperties = [
-  '--ui-lightbox-from-translate',
-  '--ui-lightbox-from-scale',
-  '--ui-lightbox-from-clip',
-  '--ui-lightbox-from-opacity',
+  '--ui-image-viewer-from-translate',
+  '--ui-image-viewer-from-scale',
+  '--ui-image-viewer-from-clip',
+  '--ui-image-viewer-from-opacity',
 ];
 
 /*
@@ -276,13 +276,13 @@ function placeFlight(image: HTMLImageElement, fit: HTMLElement, thumbnail: HTMLE
   const insetY = (height - from.height / scale) / 2;
   const radius = Number.parseFloat(getComputedStyle(thumbnail).borderTopLeftRadius) || 0;
 
-  style.setProperty('--ui-lightbox-from-translate', `${String(x)}px ${String(y)}px`);
-  style.setProperty('--ui-lightbox-from-scale', String(scale));
+  style.setProperty('--ui-image-viewer-from-translate', `${String(x)}px ${String(y)}px`);
+  style.setProperty('--ui-image-viewer-from-scale', String(scale));
   style.setProperty(
-    '--ui-lightbox-from-clip',
+    '--ui-image-viewer-from-clip',
     `inset(${String(insetY)}px ${String(insetX)}px round ${String(radius / scale)}px)`,
   );
-  style.setProperty('--ui-lightbox-from-opacity', '1');
+  style.setProperty('--ui-image-viewer-from-opacity', '1');
 }
 
 /*
@@ -293,14 +293,14 @@ function placePlaceholder(image: HTMLImageElement, thumbnail: HTMLElement | null
   const source = thumbnail?.querySelector('img')?.currentSrc;
 
   if (source && !(image.complete && image.naturalWidth > 0)) {
-    image.style.setProperty('--ui-lightbox-placeholder', `url(${JSON.stringify(source)})`);
+    image.style.setProperty('--ui-image-viewer-placeholder', `url(${JSON.stringify(source)})`);
   } else {
-    image.style.removeProperty('--ui-lightbox-placeholder');
+    image.style.removeProperty('--ui-image-viewer-placeholder');
   }
 }
 
 /* The viewer, mounted while the dialog is open: the image on show, its zoom and the steps. */
-function LightboxViewer({
+function ImageViewerContent({
   images,
   start,
   group,
@@ -310,7 +310,7 @@ function LightboxViewer({
   loop,
   maxZoom,
   texts,
-}: LightboxViewerProps) {
+}: ImageViewerContentProps) {
   const count = images.length;
   const [index, setIndex] = useState(() => Math.min(Math.max(0, start), Math.max(0, count - 1)));
   const [direction, setDirection] = useState<Direction | undefined>(undefined);
@@ -319,7 +319,7 @@ function LightboxViewer({
   const fitRef = useRef<HTMLDivElement>(null);
   const press = useRef<{ x: number; y: number; onImage: boolean } | null>(null);
 
-  const stage = usePrimitive(lightboxZoom, {
+  const stage = usePrimitive(imageViewerZoom, {
     maxZoom,
     zoomMessage: texts.zoomMessage,
     onZoomChange: setZoom,
@@ -500,7 +500,7 @@ function LightboxViewer({
       }
     },
     children: (
-      <LightboxWorld>
+      <ImageViewerWorld>
         <div ref={fitRef} className={styles.fit()}>
           {image && (
             <img
@@ -516,14 +516,14 @@ function LightboxViewer({
               decoding="async"
               data-direction={direction}
               className={styles.image()}
-              style={{ '--ui-lightbox-ratio': image.width / image.height } as CSSProperties}
+              style={{ '--ui-image-viewer-ratio': image.width / image.height } as CSSProperties}
               onLoad={(event) =>
-                event.currentTarget.style.removeProperty('--ui-lightbox-placeholder')
+                event.currentTarget.style.removeProperty('--ui-image-viewer-placeholder')
               }
             />
           )}
         </div>
-      </LightboxWorld>
+      </ImageViewerWorld>
     ),
   };
 
@@ -593,6 +593,6 @@ function LightboxViewer({
 }
 
 /* What the zoom moves: its transform is written straight to it as the image pans. */
-function LightboxWorld(props: PartProps<'div'>) {
-  return usePart(lightboxZoom, 'world', {}, { ...props, className: styles.world() }, 'div');
+function ImageViewerWorld(props: PartProps<'div'>) {
+  return usePart(imageViewerZoom, 'world', {}, { ...props, className: styles.world() }, 'div');
 }
