@@ -5,9 +5,14 @@ name: Release
 # changeset left (that pull request has just been merged), publishes to npm the versions it
 # doesn't have yet and tags them.
 #
+# By hand (Actions → Release → Run workflow, on a branch), a snapshot instead: the branch's pending
+# changesets published as `<next version>-dev-<date and time>` under the dist-tag `dev`, so an app
+# can try a change before it is merged and released. `latest` stays the release's.
+#
 # npm trusts this workflow by OIDC (trusted publishing, set on each package's page on npmjs.com:
 # repository Jobber-md/web-kit, workflow release.yml): no npm token, and every version carries
-# its provenance.
+# its provenance. The snapshot is a job of this workflow for that reason: npm trusts the file,
+# whatever branch it runs on, and a workflow of its own would have to be trusted package by package.
 #
 # The pull request is opened with GITHUB_TOKEN, and GitHub runs no workflow on a pull request
 # that token opens: "Version packages" has no CI run. It changes only versions and CHANGELOGs,
@@ -15,9 +20,11 @@ name: Release
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
-  group: release
+  # A snapshot doesn't wait for a release, nor for a snapshot of another branch.
+  group: ${{ github.event_name == 'push' && 'release' || format('snapshot-{0}', github.ref) }}
   cancel-in-progress: false
 
 permissions:
@@ -29,6 +36,7 @@ permissions:
 jobs:
   release:
     name: Version or publish
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,3 +60,48 @@ jobs:
           # Here and not in the packages' publishConfig, so an owner's first publish from a laptop
           # (README, "The first release") isn't refused for having no CI to attest.
           NPM_CONFIG_PROVENANCE: 'true'
+
+  snapshot:
+    name: Snapshot
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    # Nothing goes back to the repository: the versions live in this run's checkout alone.
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://registry.npmjs.org
+      - name: Fail without a changeset
+        run: |
+          if ! find .changeset -name '*.md' ! -name README.md | grep -q .; then
+            echo "::error::No changeset on ${GITHUB_REF_NAME}: a snapshot publishes the pending changesets, and there are none."
+            exit 1
+          fi
+      - run: pnpm install --frozen-lockfile --filter './packages/*'
+      # The versions the changesets would give, `0.0.7-dev-20261204150559` (`snapshot` of
+      # .changeset/config.json), in package.json and the CHANGELOGs of this checkout; the packages
+      # without a changeset keep theirs, which npm has already.
+      - run: pnpm changeset version --snapshot dev
+      # Builds, then publishes the versions npm doesn't have: the snapshots alone. No git tag: a
+      # snapshot is no release. A dependency on another package of the kit is written as that
+      # package's snapshot (`workspace:*` at publish).
+      - name: Publish under the dist-tag dev
+        run: |
+          # The step's default shell has no pipefail: `tee` would hide a failed publish.
+          set -o pipefail
+          pnpm build
+          pnpm changeset publish --tag dev --no-git-tag | tee publish.log
+          {
+            echo "### Snapshot of \`${GITHUB_REF_NAME}\` (dist-tag \`dev\`)"
+            echo
+            grep -oE '@jobber-space/[a-z0-9-]+@[0-9][^ ]*-dev-[0-9]+' publish.log | sort -u | sed 's/.*/- `&`/'
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          NPM_CONFIG_PROVENANCE: 'true'
+          # Plain lines for the summary: CI turns the output's colours on.
+          NO_COLOR: '1'

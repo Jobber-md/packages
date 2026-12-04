@@ -24,7 +24,8 @@ read the one of the part you change.
   as README's "Preparing a release" says (it has no CI run of its own). An agent asked to prepare a release runs those
   checks and reports them; the merge stays the person's.
 - **Publishing is CI's alone** (`.github/workflows/release.yml`): trusted publishing with provenance, no npm token. No
-  one runs `npm publish` from a laptop.
+  one runs `npm publish` from a laptop. A snapshot of a branch (README, "A snapshot") is the same workflow, run by a
+  person: an agent may suggest one, never run it.
 
 ## Before a commit
 
