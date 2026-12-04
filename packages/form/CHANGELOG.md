@@ -1,5 +1,15 @@
 # @jobber-space/form
 
+## 0.0.5
+
+### Patch Changes
+
+- 448c543: New fields under `@jobber-space/form/fields/`: `CheckboxField`, `SwitchField` and `TextareaField`; `ComboboxField`, one value or, with `multiple`, several as chips; `DateField` (`'2026-11-01'`) and `DateTimeField` (wall time, `'2026-11-01T09:30'`), whose half-typed day shows its reason and holds the submit; `PhoneField` (E.164), which holds the submit on a number its country has none like. `subField(field, key)` gives a group of fields the paths under one field's. A control's own refusal (`useControlIssue`) with a `message` and no `text` now shows: comparing `text` alone dropped it.
+- 1a9af50: `useFormDialog` (`@jobber-space/form/use-form-dialog`): a form of `useForm` in a dialog. Closing the dialog with changes asks "Discard changes?" first, whichever way it closes (`useDiscardGuard` of `@jobber-space/components/discard-changes`), a successful submit that closes it doesn't, and once it has closed the form goes back to its starting point (or to `defaults`, the record being edited), so the next opening is clean.
+- Updated dependencies [9bd3296]
+- Updated dependencies [ea1b1d8]
+  - @jobber-space/components@0.0.5
+
 ## 0.0.4
 
 ### Patch Changes

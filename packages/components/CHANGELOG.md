@@ -1,5 +1,12 @@
 # @jobber-space/components
 
+## 0.0.5
+
+### Patch Changes
+
+- 9bd3296: `@jobber-space/components/discard-changes`: asking before unsaved changes are lost, on the alert dialog's `createConfirm`. `useDiscardGuard(changed)` wraps a dialog's `onOpenChange`: with changes, Escape, a press outside, Cancel and the close button ask "Discard changes?" first, as a dialog stacked over the form. `useLeaveGuard(changed, { stays })` holds back a link to another page of the app until "Leave this page?" is answered, then follows it. Both ask with the browser's own question before a reload. `DiscardChangesDialog` is the question, its texts English props.
+- ea1b1d8: `PhoneInput` (`@jobber-space/components/phone-input`): a phone number with its country on libphonenumber-js. The value is E.164, what shows is the national number grouped as its country writes it, with a mobile number of the country as the placeholder; the country is picked from a searchable list (by name, code or calling code) or read off a typed or pasted `+…`; a key that would make the number too long is refused, and leaving it with a number its country has none like marks it invalid (`onInvalidChange`). `Flag` (`@jobber-space/components/flag`): a country's flag from country-flag-icons, loaded in one chunk the first time a page shows one. `Select` gains `SelectInput` and `SelectEmpty` (a search over the list) and an `icon` on `SelectItem`; an `InputGroup` turns red with its input's `aria-invalid`.
+
 ## 0.0.4
 
 ### Patch Changes
