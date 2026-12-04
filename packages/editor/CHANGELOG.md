@@ -1,5 +1,26 @@
 # @jobber-space/editor
 
+## 0.0.6
+
+### Patch Changes
+
+- 88d36b0: Types are imported and exported apart from values. `@jobber-space/oxlint-plugin` gets `jobber-space/separate-type-exports` (in `recommended`): `export type { ButtonProps }` beside `export { Button }`, never `export { Button, type ButtonProps }`. `@jobber-space/config`'s base now holds the imports the same way, for every project (`import/consistent-type-specifier-style`, `typescript/consistent-type-imports` with separate type imports), as the kit did on its own. A project on these versions runs `oxlint --fix` once: both rules fix themselves, except an export with a comment among its names, which is split by hand. The kit's packages split their own exports; what they export is unchanged.
+- Updated dependencies [f90dfc2]
+- Updated dependencies [32cf18c]
+- Updated dependencies [9f07239]
+- Updated dependencies [9b257f0]
+- Updated dependencies [bd1eba1]
+- Updated dependencies [e99afb4]
+- Updated dependencies [5fcb4d7]
+- Updated dependencies [6fa6b23]
+- Updated dependencies [f883ae5]
+- Updated dependencies [af6581e]
+- Updated dependencies [74632ac]
+- Updated dependencies [88d36b0]
+- Updated dependencies [f32662c]
+- Updated dependencies [7e1d0af]
+  - @jobber-space/components@0.0.6
+
 ## 0.0.5
 
 ### Patch Changes
