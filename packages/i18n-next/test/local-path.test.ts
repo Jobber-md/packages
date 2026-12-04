@@ -81,3 +81,25 @@ test('a checked path goes to its page in a locale', () => {
   assert.equal(localizedPath({ href: path, locale: 'ru' }), '/ru/orders/a1?tab=items');
   assert.equal(localizedPath({ href: checkLocalPath('/', locales) ?? '', locale: 'en' }), '/en');
 });
+
+test("with `as-needed`, the default locale's address has no prefix", () => {
+  const prefixing = { localePrefix: 'as-needed', defaultLocale: 'ro' } as const;
+
+  assert.equal(localizedPath({ href: '/orders', locale: 'ro' }, prefixing), '/orders');
+  assert.equal(localizedPath({ href: '/', locale: 'ro' }, prefixing), '/');
+  assert.equal(localizedPath({ href: '/orders', locale: 'ru' }, prefixing), '/ru/orders');
+  assert.equal(
+    localizedPath(
+      {
+        href: { pathname: '/orders/[orderId]', params: { orderId: 'a1' }, query: { tab: 'x' } },
+        locale: 'ro',
+      },
+      prefixing,
+    ),
+    '/orders/a1?tab=x',
+  );
+  assert.equal(
+    localizedPath({ href: 'https://example.com/x', locale: 'ru' }, prefixing),
+    'https://example.com/x',
+  );
+});

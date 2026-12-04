@@ -21,6 +21,13 @@
 // oxlint-disable-next-line typescript/no-empty-object-type -- filled by the app's declaration.
 export interface Register {}
 
+/**
+ * How an address writes its locale: `always`, every locale's address with its prefix
+ * (`/en/orders`, `/ro/orders`); `as-needed`, the default locale's without one (`/orders`,
+ * `/ro/orders`), as next-intl's `localePrefix`.
+ */
+export type LocalePrefix = 'always' | 'as-needed';
+
 /** One of the app's languages. */
 export type Locale = Register extends { locales: readonly (infer L extends string)[] } ? L : string;
 
@@ -34,6 +41,8 @@ export interface LocalesConfig<L extends string = Locale> {
    * unlike English ("in Romanian"): `languageName` keeps it so in them.
    */
   lowercaseLanguageNames?: readonly NoInfer<L>[];
+  /** Whether the default locale's addresses carry its prefix: `always` by default. */
+  localePrefix?: LocalePrefix;
 }
 
 /** The app's languages, their literal types kept for `Register`. */

@@ -1,15 +1,20 @@
 /*
- * The locale of a request and what the app's proxy.ts answers for it. Every page's address
- * carries its locale, the default one's included (next-intl's `localePrefix: 'always'`):
- * `/en/orders`, `/ro/orders`. A pure function of the request, no Next import: ./routing.ts turns
- * its answer into a NextResponse, and test/locale-routing.test.ts holds it to a table.
+ * The locale of a request and what the app's proxy.ts answers for it. By default every page's
+ * address carries its locale, the default one's included (next-intl's `localePrefix: 'always'`):
+ * `/en/orders`, `/ro/orders`. With `localePrefix: 'as-needed'`, the default locale's address has
+ * none: `/orders`, `/ro/orders`. A pure function of the request, no Next import: ./routing.ts
+ * turns its answer into a NextResponse, and test/locale-routing.test.ts holds it to a table.
  *
  * - A prefix written as the locale is (`/ro/orders`): the page, in that locale.
  * - A prefix in another case (`/RO/orders`): a redirect to the locale's own (`/ro/orders`).
- * - No prefix (an old bookmark, a shared link, the manifest's `/`): one redirect to
- *   `/<locale><path><query>`, the locale from a known one in the NEXT_LOCALE cookie, then
- *   `Accept-Language`, then the default. Links inside the app always carry their locale, so the
- *   router's requests never get here but from such an address.
+ * - No prefix (an old bookmark, a shared link, the manifest's `/`): the locale from a known one in
+ *   the NEXT_LOCALE cookie, then `Accept-Language`, then the default, and one redirect to
+ *   `/<locale><path><query>`. Links inside the app always carry their locale, so the router's
+ *   requests never get here but from such an address.
+ * - With `as-needed`, an address without a prefix whose locale is the default one is its page:
+ *   the proxy rewrites it to `/<default><path>`, the folder of the app's pages. The default
+ *   locale's prefix (`/en/orders`) redirects to the address without it, and its cookie goes with
+ *   the redirect, or the cookie of another locale would send the next request away from it.
  * - The cookie follows the locale of a page opened as a document.
  *
  * The decoding and sanitizing of the path are next-intl 4.15.3's, copied verbatim, as are the
@@ -21,10 +26,14 @@
 import { match } from '@formatjs/intl-localematcher';
 import Negotiator from 'negotiator';
 
+import type { LocalePrefix } from './locales.js';
+
 /** The UI locales, in their order, and the one an address without a prefix falls back to. */
 export interface LocaleRouting<L extends string> {
   locales: readonly L[];
   defaultLocale: L;
+  /** Whether the default locale's addresses carry its prefix: `always` by default. */
+  localePrefix?: LocalePrefix;
 }
 
 export interface LocaleRequest {
@@ -41,9 +50,12 @@ export interface LocaleRequest {
 }
 
 export interface LocaleRoute<L extends string> {
-  /** `redirect` (307) to `url`; `next`, the address is the page's, with `localeHeader` set. */
-  action: 'redirect' | 'next';
-  /** The path and query to redirect to; for `next`, the request's own. */
+  /**
+   * `redirect` (307) to `url`; `next`, the address is the page's; `rewrite`, the page is at `url`
+   * (`as-needed`'s default locale, `/orders` at `/en/orders`). The page gets `localeHeader`.
+   */
+  action: 'redirect' | 'next' | 'rewrite';
+  /** The path and query to redirect or rewrite to; for `next`, the request's own. */
   url: string;
   /**
    * The address's locale, or the one a redirect leads to; `null` for a path that can't be
@@ -81,37 +93,56 @@ export function routeLocale<L extends string>(
   const unprefixedPathname = getNormalizedPathname(externalPathname, routing.locales);
   const pathnameMatch = getPathnameMatch(externalPathname, routing.locales);
 
-  const redirect = (url: string, locale: L): LocaleRoute<L> => {
-    const target = new URL(url, BASE);
-
-    target.pathname = normalizeTrailingSlash(target.pathname);
-
-    return { action: 'redirect', url: `${target.pathname}${target.search}`, locale };
-  };
-
-  if (!pathnameMatch) {
-    const locale = detectLocale(request, routing);
-
-    return redirect(formatPathname(unprefixedPathname, `/${locale}`, search), locale);
-  }
-
-  if (!pathnameMatch.exact) {
-    // `/RU/tests`: the prefix written as the locale is.
-    return redirect(
-      formatPathname(unprefixedPathname, pathnameMatch.prefix, search),
-      pathnameMatch.locale,
-    );
-  }
-
-  const { locale } = pathnameMatch;
-  const route: LocaleRoute<L> = { action: 'next', url: `${pathname}${search}`, locale };
-
   // On documents only: the router's prefetches and revalidations, `Sec-Fetch-Dest: empty`,
   // may ask for the locale just switched away from (Next 16.3 and later), and a switch by a
   // client-side navigation writes the cookie in the browser.
   const isDocument = request.secFetchDest === null || request.secFetchDest === 'document';
+  const withCookie = (route: LocaleRoute<L>, locale: L): LocaleRoute<L> =>
+    isDocument && request.cookie !== locale ? { ...route, cookie: locale } : route;
 
-  return isDocument && request.cookie !== locale ? { ...route, cookie: locale } : route;
+  const to = (action: 'redirect' | 'rewrite', url: string, locale: L): LocaleRoute<L> => {
+    const target = new URL(url, BASE);
+
+    target.pathname = normalizeTrailingSlash(target.pathname);
+
+    return { action, url: `${target.pathname}${target.search}`, locale };
+  };
+
+  const asNeeded = routing.localePrefix === 'as-needed';
+  // The prefix an address of `locale` is written with: none for the default one with `as-needed`.
+  const prefixOf = (locale: L): string | undefined =>
+    asNeeded && locale === routing.defaultLocale ? undefined : `/${locale}`;
+
+  if (!pathnameMatch) {
+    const locale = detectLocale(request, routing);
+
+    if (prefixOf(locale) === undefined) {
+      // The default locale's own address: its page is in the folder of the locale.
+      return withCookie(
+        to('rewrite', formatPathname(unprefixedPathname, `/${locale}`, search), locale),
+        locale,
+      );
+    }
+
+    return to('redirect', formatPathname(unprefixedPathname, `/${locale}`, search), locale);
+  }
+
+  const { locale } = pathnameMatch;
+
+  if (!pathnameMatch.exact || prefixOf(locale) === undefined) {
+    // `/RU/tests`: the prefix written as the locale is. `/en/tests` with `as-needed`, the
+    // default locale: the address without it, and the cookie, or another locale's would send
+    // the next request away from it.
+    const route = to(
+      'redirect',
+      formatPathname(unprefixedPathname, prefixOf(locale), search),
+      locale,
+    );
+
+    return prefixOf(locale) === undefined ? withCookie(route, locale) : route;
+  }
+
+  return withCookie({ action: 'next', url: `${pathname}${search}`, locale }, locale);
 }
 
 /**

@@ -1,5 +1,5 @@
 import { localeCookieName } from './locale-names.js';
-import type { Locale } from './locales-of-app.js';
+import type { Locale, LocalePrefix } from './locales.js';
 
 /*
  * The addresses of the app's links, redirects and router calls: a page's template from the
@@ -169,9 +169,21 @@ function search(query: QueryParams): string {
   return `?${params.toString()}`;
 }
 
-/** The locale's prefix, every locale's: `/ro/tests`, `/ru/tests`. */
-function withPrefix(path: string, locale: Locale): string {
-  if (!isLocalizable(path)) {
+/**
+ * How the app's addresses write their locale (`defineLocales`): with `as-needed`, the default
+ * locale's address has no prefix. Without it, every locale's has one.
+ */
+export interface LocalePrefixing {
+  localePrefix: LocalePrefix;
+  defaultLocale: string;
+}
+
+/** The locale's prefix, every locale's (`/ro/tests`, `/ru/tests`), but the default one's with `as-needed`. */
+function withPrefix(path: string, locale: Locale, prefixing: LocalePrefixing | undefined): string {
+  if (
+    !isLocalizable(path) ||
+    (prefixing?.localePrefix === 'as-needed' && locale === prefixing.defaultLocale)
+  ) {
     return path;
   }
 
@@ -195,10 +207,14 @@ function templatePath(href: AnyHref): string {
 
 /**
  * An href's address in `locale`: `{ pathname: '/tests/[testId]', params, query }` in ru is
- * `/ru/tests/0b5c…?tab=results`, in ro `/ro/tests/0b5c…?tab=results`.
+ * `/ru/tests/0b5c…?tab=results`, in ro `/ro/tests/0b5c…?tab=results`; in the default locale with
+ * `as-needed` (`prefixing`), `/tests/0b5c…?tab=results`.
  */
-export function localizedPath({ href, locale }: { href: AnyHref; locale: Locale }): string {
-  return withPrefix(templatePath(href), locale);
+export function localizedPath(
+  { href, locale }: { href: AnyHref; locale: Locale },
+  prefixing?: LocalePrefixing,
+): string {
+  return withPrefix(templatePath(href), locale, prefixing);
 }
 
 /** What `localPath()` refuses besides the rest: paths of the app's own (`/admin`, a RegExp). */
