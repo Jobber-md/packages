@@ -581,10 +581,62 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     }
   }
 
+  /** The parents of sub-items, by their `value` and what they say: what an agent opens and closes. */
+  function branches() {
+    const found: { value: string; label: string }[] = [];
+
+    for (const part of context.parts()) {
+      const props = part.props as SidebarNavItemProps;
+
+      if (part.slot === 'item' && props.branch && props.place !== 'flyout') {
+        const el = context.element('item', part.key);
+
+        found.push({ value: part.key, label: (el && labelOf(el)) || part.key });
+      }
+    }
+
+    return found;
+  }
+
+  /** A parent named by its `value` or its label, as an agent names it; an error lists them. */
+  function branchOf(name: string) {
+    const all = branches();
+    const wanted = name.trim().toLowerCase();
+    const match = all.find(
+      (branch) => branch.value === name || branch.label.trim().toLowerCase() === wanted,
+    );
+
+    if (!match) {
+      throw new Error(
+        `No section "${name}" with sub-items. Its sections: ${all.map((branch) => branch.label).join(', ')}.`,
+      );
+    }
+
+    return match.value;
+  }
+
+  /** An agent's open or close of a parent's sub-items; false when it already was. */
+  function setOpen(name: string, open: boolean) {
+    const key = branchOf(name);
+
+    if (store.get().expanded.includes(key) === open) {
+      return false;
+    }
+
+    setExpanded(key, open, 'trigger-press');
+
+    return true;
+  }
+
   return {
     roving,
     isOpen,
     expandedOf,
+    branches,
+    /** Opens a parent's sub-items, named by its `value` or its label. */
+    expand: (name: string) => setOpen(name, true),
+    /** Closes a parent's sub-items, named by its `value` or its label. */
+    collapse: (name: string) => setOpen(name, false),
     isCurrent,
     inStrip,
     toggle: (key: string, event?: Event) =>
@@ -695,6 +747,9 @@ export const sidebarNav = definePrimitive({
     ...(options.expanded === undefined ? {} : { expanded: options.expanded }),
   }),
   api: createApi,
+  // An agent opens and closes the sections with sub-items by name; the links it follows itself.
+  // The bridge lists the items from the page (the tree's), so no `items` here.
+  agent: { actions: ['expand', 'collapse'] },
   slots: (slot) => ({
     root: slot({
       role: 'tree',
