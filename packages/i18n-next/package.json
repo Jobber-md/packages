@@ -42,6 +42,10 @@
       "types": "./dist/catalogs.d.ts",
       "default": "./dist/catalogs.js"
     },
+    "./root-locale": {
+      "types": "./dist/root-locale.d.ts",
+      "default": "./dist/root-locale.js"
+    },
     "./locales": {
       "types": "./dist/locales.d.ts",
       "default": "./dist/locales.js"

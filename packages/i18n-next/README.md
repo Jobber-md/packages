@@ -54,12 +54,20 @@ The rest has defaults, which an app overrides only to do otherwise:
 
 | Option         | By default                                                                                                |
 | -------------- | --------------------------------------------------------------------------------------------------------- |
-| `locale`       | `locale` of `next/root-params`, the root param of `app/[locale]`                                          |
+| `locale`       | the root param of the app's pages, `locale` of `next/root-params` for `app/[locale]`                      |
 | `actionLocale` | in a Server Action, which can't read the root param: the locale the proxy put on the request (`x-locale`) |
 | `translator`   | `translatorFor` of `@jobber-space/i18n/translator` over the app's catalog, every locale's                 |
 
-The package reads `next/root-params` itself, so the app's pages are under `app/[locale]`: without that root param, the
-build fails on the import.
+The pages are under `app/[locale]` (or `src/app/[locale]`, or a route group's `app/(site)/[locale]`). A folder of
+another name is `withI18n`'s `localeParam`, `[lang]` is `localeParam: 'lang'`. Turbopack fails a build that imports a
+root param the app doesn't have, so `withI18n` writes the module that reads it (`.i18n/root-locale.mjs`) only when it
+finds the folder. Without it, an app gives its own `locale`:
+
+```ts
+import { lang } from 'next/root-params';
+
+export default defineRequestConfig({ locale: lang, timeZone: { fallback: 'Europe/Bucharest' } });
+```
 
 **3. The config,** `next.config.ts`:
 
@@ -81,15 +89,17 @@ It also gives the config what it would otherwise say itself:
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | the aliases to the app's two files          | `turbopack.resolveAlias`, `./src/i18n/locales.ts` and `./src/i18n/request.ts`                  |
 | the alias to the app's catalog              | `turbopack.resolveAlias`, `.i18n/catalogs/index.mjs`, for the default translator               |
+| the alias to the app's root param           | `turbopack.resolveAlias`, `.i18n/root-locale.mjs`, for the default locale                      |
 | the loader over the app's catalog           | `@jobber-space/i18n/loader` in `turbopack.rules['*.{js,jsx,mjs,ts,tsx}']`, after the app's own |
 | the installed packages whose texts it shows | `transpilePackages`                                                                            |
 
-| Option     | What                                                                                         |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| `locales`  | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default                      |
-| `request`  | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default                |
-| `packages` | the project's packages that stand for the engine, besides this one (the loader's `packages`) |
-| `root`     | the app's folder, the current one by default                                                 |
+| Option        | What                                                                                         |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `locales`     | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default                      |
+| `request`     | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default                |
+| `localeParam` | the root param that holds the locale, the folder of the app's pages: `locale` by default     |
+| `packages`    | the project's packages that stand for the engine, besides this one (the loader's `packages`) |
+| `root`        | the app's folder, the current one by default                                                 |
 
 An alias the config gives itself wins. A config that still names `@jobber-space/i18n/loader` fails: the loader would run
 twice. The app's package.json names its catalog (`"i18n": { "catalog": ".i18n" }`, `@jobber-space/i18n`'s README).
@@ -133,7 +143,8 @@ export const { Link, useRouter, redirect } = createNavigation<AppRoutes>();
 The hrefs leave out `/[locale]` (the navigation adds the page's locale) and a catch-all `[...rest]`, the page that
 answers an address no other page has; an optional catch-all, `[[...slug]]`, stays. A static page is its pathname,
 `href="/orders"`; a page with params is an object, `{ pathname: '/orders/[orderId]', params: { orderId } }`, with
-`query` and, for a link, `hash`. The types an app names are the same functions of `AppRoutes`:
+`query` and, for a link, `hash`. Pages under another folder name it: `createNavigation<AppRoutes, 'lang'>()`, and the
+same second parameter in the types. The types an app names are the same functions of `AppRoutes`:
 
 | Type                        | What                                                                      |
 | --------------------------- | ------------------------------------------------------------------------- |

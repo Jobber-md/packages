@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { NextConfig } from 'next';
@@ -11,7 +11,7 @@ import { compileMessages, describeOwner, watchMessages } from '@jobber-space/i18
  * The app's next.config.ts, `export default withI18n(config)`: its texts compiled as the config
  * loads, which `next build`, `next typegen` and `next dev` all do, so the app's scripts don't run
  * `i18n-messages`; in `next dev`, again on every change of them. And what the app's config would
- * otherwise say itself: the aliases to its two files and its catalog, the loader over it, and the
+ * otherwise say itself: the aliases to its two files, its catalog and its root param, the loader over the catalog, and the
  * installed packages whose texts it shows in `transpilePackages`. Node only: Next loads the
  * config in its own process, never in a page.
  */
@@ -21,6 +21,11 @@ export interface I18nOptions {
   locales?: string;
   /** The request's locale, zones and translator, `defineRequestConfig`: `./src/i18n/request.ts` by default. */
   request?: string;
+  /**
+   * The root param that holds the locale, the folder of the app's pages: `locale` by default,
+   * `app/[locale]`. withI18n reads it for the server's default `locale`.
+   */
+  localeParam?: string;
   /**
    * The packages of the project that stand for the engine, re-exporting it (the loader's
    * `packages`), besides this one, which withI18n names itself.
@@ -53,6 +58,8 @@ const LOCALES_CONFIG = '@jobber-space/i18n-next/locales-config';
 const REQUEST_CONFIG = '@jobber-space/i18n-next/request-config';
 
 const CATALOGS = '@jobber-space/i18n-next/catalogs';
+
+const ROOT_LOCALE = '@jobber-space/i18n-next/root-locale';
 
 // This package's name: the loader imports the registry by it (./registry.ts) in a package that
 // depends on this one and not on the engine itself.
@@ -166,6 +173,50 @@ function withLoader(rules: Rules | undefined, loader: LoaderItem): Rules {
   return { ...rules, [MODULES]: Array.isArray(existing) ? items : { ...existing, loaders: items } };
 }
 
+/**
+ * Whether the app's pages are under the root param `param`: `app/[param]` or `src/app/[param]`,
+ * or the same inside a route group at the top, `app/(site)/[param]`.
+ */
+function hasRootParam(root: string, param: string): boolean {
+  const folder = `[${param}]`;
+
+  return ['app', 'src/app'].some((appDirectory) => {
+    const directory = path.join(root, appDirectory);
+
+    if (!existsSync(directory)) {
+      return false;
+    }
+
+    return readdirSync(directory, { withFileTypes: true }).some(
+      (entry) =>
+        entry.isDirectory() &&
+        (entry.name === folder ||
+          (/^\(.+\)$/.test(entry.name) && existsSync(path.join(directory, entry.name, folder)))),
+    );
+  });
+}
+
+/**
+ * The module the server reads the root param by, in the app's catalog folder: Turbopack fails a
+ * build that imports a root param the app lacks, so it is written only for one the app has.
+ * Written again only when it changes, so `next dev` doesn't see a change on every load.
+ */
+function writeRootLocale(catalog: string, param: string): string {
+  const file = path.join(catalog, 'root-locale.mjs');
+  const source = [
+    "// Written by withI18n of @jobber-space/i18n-next: the app's root param of the locale; do not edit.",
+    `export { ${param} as default } from 'next/root-params';`,
+    '',
+  ].join('\n');
+
+  if (!existsSync(file) || readFileSync(file, 'utf8') !== source) {
+    mkdirSync(catalog, { recursive: true });
+    writeFileSync(file, source);
+  }
+
+  return file;
+}
+
 /** The config with the aliases, the loader and the packages to compile. */
 function withTexts(
   config: NextConfig,
@@ -185,6 +236,18 @@ function withTexts(
   };
   const transpiled = [...new Set([...(config.transpilePackages ?? []), ...transpilePackages])];
   const aliases = config.turbopack?.resolveAlias;
+  const param = options.localeParam ?? 'locale';
+
+  if (!/^[A-Za-z_$][\w$]*$/.test(param)) {
+    throw new Error(
+      `@jobber-space/i18n-next: withI18n's \`localeParam\` is the name of a root param, the folder [${param}]: a name JavaScript takes.`,
+    );
+  }
+
+  const rootLocale =
+    !aliases?.[ROOT_LOCALE] && hasRootParam(root, param)
+      ? aliasPath(root, writeRootLocale(catalog, param))
+      : undefined;
 
   return {
     ...config,
@@ -203,6 +266,9 @@ function withTexts(
         // The server's default translator reads the app's catalog by this name (./catalogs.ts).
         // Not checked: in `next dev` a first compile that failed hasn't written it yet.
         [CATALOGS]: aliasPath(root, path.join(catalog, 'catalogs', 'index.mjs')),
+        // The server's default locale (./root-locale.ts); without the folder, the package's
+        // stand-in, which an app that gives its own `locale` never calls.
+        ...(rootLocale && { [ROOT_LOCALE]: rootLocale }),
         ...aliases,
       },
       rules: withLoader(config.turbopack?.rules, loader),
