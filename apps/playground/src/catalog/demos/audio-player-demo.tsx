@@ -1,0 +1,115 @@
+'use client';
+
+import { useRef, useState } from 'react';
+
+import { AudioPlayer } from '@jobber-space/components/audio-player';
+import type { AudioPlayerHandle } from '@jobber-space/components/audio-player';
+import { cn } from '@jobber-space/components/utils';
+
+/* An invented call's lines: who speaks, from when, and what. */
+const lines = [
+  {
+    start: 0,
+    end: 5,
+    who: 'Agent',
+    text: 'Good morning, this is the clinic calling about your appointment.',
+  },
+  { start: 6, end: 10, who: 'Ana', text: 'Oh, hello. Is it still on Tuesday?' },
+  {
+    start: 11,
+    end: 17,
+    who: 'Agent',
+    text: 'Yes, Tuesday at nine. Shall I send the address by email?',
+  },
+  { start: 18, end: 22, who: 'Ana', text: 'Please do, ana@example.com. Thank you.' },
+  { start: 23, end: 26, who: 'Agent', text: 'Done. Have a good day.' },
+];
+
+/*
+ * A recording made in the browser, so the page needs no file: each line a murmur of tones
+ * whose loudness rises and falls like speech, a pause between lines, as a 16-bit WAV.
+ */
+function invent(): Blob {
+  const rate = 8000;
+  const seconds = 27;
+  const samples = new Int16Array(rate * seconds);
+
+  for (const [index, line] of lines.entries()) {
+    const pitch = line.who === 'Agent' ? 140 : 210;
+
+    for (let at = line.start * rate; at < line.end * rate; at += 1) {
+      const t = at / rate;
+      // Syllables: the loudness swells about four times a second, each line its own rhythm.
+      const syllables = Math.max(0, Math.sin(t * Math.PI * (3.6 + index * 0.3)));
+      const words = 0.55 + 0.45 * Math.sin(t * Math.PI * 0.9 + index);
+      const voice =
+        Math.sin(2 * Math.PI * pitch * t) * 0.6 +
+        Math.sin(2 * Math.PI * pitch * 2 * t) * 0.3 +
+        Math.sin(2 * Math.PI * pitch * 3 * t) * 0.1;
+
+      samples[at] = Math.round(voice * syllables * words * 0.5 * 32_767);
+    }
+  }
+
+  const header = new DataView(new ArrayBuffer(44));
+  const text = (offset: number, value: string) =>
+    [...value].forEach((char, i) => header.setUint8(offset + i, char.charCodeAt(0)));
+
+  text(0, 'RIFF');
+  header.setUint32(4, 36 + samples.byteLength, true);
+  text(8, 'WAVE');
+  text(12, 'fmt ');
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true);
+  header.setUint16(22, 1, true);
+  header.setUint32(24, rate, true);
+  header.setUint32(28, rate * 2, true);
+  header.setUint16(32, 2, true);
+  header.setUint16(34, 16, true);
+  text(36, 'data');
+  header.setUint32(40, samples.byteLength, true);
+
+  return new Blob([header, samples], { type: 'audio/wav' });
+}
+
+/** A call's recording beside its transcript: a line plays from its time, the one said shows. */
+export function AudioPlayerDemo({
+  waveform,
+  skipSeconds,
+}: {
+  waveform: boolean;
+  skipSeconds: number;
+}) {
+  const [recording] = useState(invent);
+  const [at, setAt] = useState(0);
+  const player = useRef<AudioPlayerHandle>(null);
+
+  return (
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <AudioPlayer
+        src={recording}
+        ref={player}
+        onTimeChange={setAt}
+        waveform={waveform}
+        skipSeconds={skipSeconds}
+      />
+      <ol className="flex flex-col gap-1 text-sm">
+        {lines.map((line) => (
+          <li key={line.start}>
+            <button
+              type="button"
+              onClick={() => player.current?.seekAndPlay(line.start)}
+              className={cn(
+                'w-full rounded-md px-2 py-1.5 text-start focus-ring hover:bg-neutral-subtle-hover',
+                at >= line.start && at < line.end + 1 && 'bg-primary-subtle',
+              )}
+            >
+              <span className="me-2 font-medium">{line.who}</span>
+              {line.text}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
