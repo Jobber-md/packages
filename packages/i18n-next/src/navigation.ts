@@ -1,9 +1,10 @@
 import { redirect as nextRedirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 
+import { localizedPath } from './app-path.js';
 import { locales } from './locales-of-app.js';
 import type { Locale } from './locales-of-app.js';
-import { checkLocalPath, localizedPath } from './localized-path.js';
+import { checkLocalPath } from './localized-path.js';
 import type { AnyHref, Href, LinkHref, LocalPath, LocalPathOptions } from './localized-path.js';
 import { Link, useRouter } from './navigation-client.js';
 import type { LinkProps, Router } from './navigation-client.js';
@@ -17,7 +18,8 @@ import type { LinkProps, Router } from './navigation-client.js';
  * Next's generated routes, so that a wrong address or a missing param fails its type check.
  */
 
-export { isLocalizable, localeCookie, localizedPath } from './localized-path.js';
+export { localizedPath } from './app-path.js';
+export { isLocalizable, localeCookie } from './localized-path.js';
 export type {
   AnyHref,
   Href,

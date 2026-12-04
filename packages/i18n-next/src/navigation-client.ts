@@ -5,9 +5,10 @@ import { usePathname, useRouter as useNextRouter } from 'next/navigation';
 import { createElement, useMemo } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { localizedPath } from './app-path.js';
 import { useLocale } from './client.js';
 import { isLocale } from './locales-of-app.js';
-import { isLocalizable, localeCookie, localizedPath } from './localized-path.js';
+import { isLocalizable, localeCookie } from './localized-path.js';
 import type { AnyHref } from './localized-path.js';
 
 /*

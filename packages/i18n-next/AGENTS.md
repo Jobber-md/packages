@@ -17,7 +17,8 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
   names and types: `client-exports.check.ts` fails the type check when they differ.
 - **The hrefs are types of Next's `AppRoutes`** (`Pathname`, `src/navigation-types.check.ts`), and `localPath` is a
   pure function with a table (`checkLocalPath`, `test/local-path.test.ts`): it decides where a sign-in sends someone.
-- **The routing is a pure function with a table** (`locale-routing.ts`, `test/locale-routing.test.ts`). Its path
+- **The routing is a pure function with a table** (`locale-routing.ts`, `test/locale-routing.test.ts`), one for each
+  `localePrefix` (`always`, `as-needed`); the links follow the same setting (`app-path.ts`). Its path
   sanitizing is next-intl's, copied (`NOTICE.md`): it keeps a sign-in's `?next=` on this origin. A change to a rule
   changes where people land; change the table with it.
 - **`./server` imports `server-only`.** What a client component may import never reaches it.

@@ -24,6 +24,8 @@ const config = defineLocales({
   defaultLocale: 'en',
   // The languages that write a language's name small mid-sentence («în română»).
   lowercaseLanguageNames: ['ro'],
+  // Optional: the default locale's addresses without a prefix, `/orders` and `/ro/orders`.
+  localePrefix: 'as-needed',
 });
 
 declare module '@jobber-space/i18n-next/locales' {
@@ -119,8 +121,8 @@ export function proxy(request: NextRequest) {
     return localeResponse(request, route);
   }
 
-  const { prefix, path } = splitLocale(request, route);
-  // … the app's own rules (sign-in, hosts) on `path`.
+  const { locale, prefix, path } = splitLocale(request, route);
+  // … the app's own rules (sign-in, hosts) on `path`; `${prefix}/sign-in` is a page's address.
 
   return localeResponse(request, route);
 }
@@ -128,6 +130,16 @@ export function proxy(request: NextRequest) {
 
 An address without a locale redirects once to `/<locale><path>`: the locale from the `NEXT_LOCALE` cookie, then
 `Accept-Language`, then the default. The cookie follows the locale of a page opened as a document.
+
+With `localePrefix: 'as-needed'` (`defineLocales`, as next-intl's), the default locale's addresses have no prefix:
+
+| Address      | The proxy's answer                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `/orders`    | the page `/<default>/orders` by a rewrite, when the locale found is the default one; else a redirect to `/<locale>/orders` |
+| `/en/orders` | a redirect to `/orders` for the default locale `en`, with its cookie; another locale's page as it is                       |
+
+Links, `redirect` and the router write the default locale's addresses without the prefix too, and `splitLocale` gives
+its `prefix` as `''`.
 
 **6. Navigation,** `src/i18n/navigation.ts`, bound once to the app's pages, Next's generated `AppRoutes`, so a wrong
 address or a missing param fails the type check:
