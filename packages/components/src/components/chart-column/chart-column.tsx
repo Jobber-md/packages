@@ -1,6 +1,11 @@
 import type { ComponentProps } from 'react';
 
-import { categoryVars, VALUE_BOTTOM, valueVars } from '#/components/chart/chart.core.js';
+import {
+  categoryVars,
+  COLUMN_BOTTOM,
+  COLUMN_HEIGHT,
+  valueVars,
+} from '#/components/chart/chart.core.js';
 import { cn } from '#/utils/cn.js';
 
 import { chartColumnStyles } from './chart-column.styles.js';
@@ -92,7 +97,7 @@ export function ChartColumnGroup({
 }
 
 export interface ChartColumnProps extends Omit<ComponentProps<'div'>, 'color'> {
-  /** The value, from `min` up: a count, a sum. */
+  /** The value, from the zero line up, or down under 0: a count, a sum, a change. */
   value: number;
   /** The y axis's range, when not the plot's (ChartPlot's `max`, `min`): 0–100 by default. */
   max?: number | undefined;
@@ -114,12 +119,15 @@ export function ChartColumn({
   return (
     <div
       data-slot="chart-column"
+      data-negative={value < 0 ? '' : undefined}
       className={cn(styles.column(), className)}
       style={{
         ...valueVars(value, max, min),
-        height: VALUE_BOTTOM,
+        // From the zero line: up for a value over 0, down for one under it.
+        bottom: COLUMN_BOTTOM,
+        height: COLUMN_HEIGHT,
         // A value too small to draw still differs from none.
-        minHeight: value > (min ?? 0) ? 1 : 0,
+        minHeight: value === 0 ? 0 : 1,
         backgroundColor: color,
         ...style,
       }}

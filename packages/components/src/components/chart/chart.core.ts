@@ -11,36 +11,45 @@ import type { CSSProperties } from 'react';
 export const PERCENT_TICKS = [0, 20, 40, 60, 80, 100] as const;
 
 /**
- * The ticks of an axis that counts from 0 up to at least `max`: as near `count` steps as a
- * step of 1, 2, 2.5 or 5 times a power of ten gives (`integer` leaves out 2.5 and steps under 1, for counts of
- * calls), and the axis's top, the last tick. A `max` of 0 or less still gets an axis, 0–1.
+ * The ticks of an axis from 0 (or from `min`, under 0) up to at least `max`: as near `count`
+ * steps as a step of 1, 2, 2.5 or 5 times a power of ten gives (`integer` leaves out 2.5 and
+ * steps under 1, for counts of things), 0 always one of them, and the axis's ends, the first
+ * and last ticks. A `max` of 0 or less with nothing under 0 still gets an axis, 0–1.
  *
  * ```ts
- * valueTicks(37) // { max: 40, ticks: [0, 10, 20, 30, 40] }
+ * valueTicks(37) // { max: 40, min: 0, ticks: [0, 10, 20, 30, 40] }
+ * valueTicks(37, { min: -12 }) // { max: 40, min: -20, ticks: [-20, 0, 20, 40] }
  * ```
  */
-export function valueTicks(max: number, { count = 4, integer = false } = {}) {
-  const top = Number.isFinite(max) && max > 0 ? max : 1;
-  const rough = top / Math.max(count, 1);
+export function valueTicks(
+  max: number,
+  { min = 0, count = 4, integer = false }: { min?: number; count?: number; integer?: boolean } = {},
+) {
+  const bottom = Number.isFinite(min) && min < 0 ? min : 0;
+  const top = Number.isFinite(max) && max > 0 ? max : bottom < 0 ? 0 : 1;
+  const rough = (top - bottom) / Math.max(count, 1);
   const power = 10 ** Math.floor(Math.log10(rough));
   const candidates = (integer ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]).map((factor) =>
     integer ? Math.max(1, Math.round(factor * power)) : factor * power,
   );
-  // The step whose number of steps up to the top comes nearest `count`; the smaller on a tie.
+  // The steps a candidate makes from 0 up to the top and down to the bottom.
+  const stepsOf = (step: number) => Math.ceil(top / step - 1e-9) + Math.ceil(-bottom / step - 1e-9);
+  // The step whose number of steps comes nearest `count`; the smaller on a tie.
   const step = candidates.reduce((best, candidate) =>
-    Math.abs(Math.ceil(top / candidate - 1e-9) - count) <
-    Math.abs(Math.ceil(top / best - 1e-9) - count)
-      ? candidate
-      : best,
+    Math.abs(stepsOf(candidate) - count) < Math.abs(stepsOf(best) - count) ? candidate : best,
   );
+  const first = -Math.ceil(-bottom / step - 1e-9) * step;
   const last = Math.ceil(top / step - 1e-9) * step;
   // Rounded to the step's own decimals: 0.1 + 0.2 isn't 0.3 in floating point.
   const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
-  const ticks = Array.from({ length: Math.round(last / step) + 1 }, (_, index) =>
-    Number((index * step).toFixed(decimals)),
+  const ticks = Array.from(
+    { length: Math.round((last - first) / step) + 1 },
+    (_, index) =>
+      // `+ 0` turns -0 into 0.
+      Number((first + index * step).toFixed(decimals)) + 0,
   );
 
-  return { max: Number(last.toFixed(decimals)), ticks };
+  return { max: Number(last.toFixed(decimals)), min: Number(first.toFixed(decimals)) + 0, ticks };
 }
 
 /** The middle of the `index`-th of `count` categories, in percent of the plot's width. */
@@ -118,6 +127,14 @@ export function categoryLabelClasses(index: number, count: number) {
 /** Where `value` is between the range's ends, 0 to 1, in CSS. */
 const VALUE_SHARE =
   'clamp(0, (var(--ui-chart-v) - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
+
+/** Where 0 is between the range's ends, 0 to 1: the line a column stands on, or hangs from. */
+const ZERO_SHARE =
+  'clamp(0, (0 - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
+
+/** A column's foot, the lower of its value and 0, and its length, between them. */
+export const COLUMN_BOTTOM = `calc(min(${VALUE_SHARE}, ${ZERO_SHARE}) * 100%)`;
+export const COLUMN_HEIGHT = `calc(max(${VALUE_SHARE} - ${ZERO_SHARE}, ${ZERO_SHARE} - ${VALUE_SHARE}) * 100%)`;
 
 /** A value's height from the plot's bottom, and its distance from the top. */
 export const VALUE_BOTTOM = `calc(${VALUE_SHARE} * 100%)`;
