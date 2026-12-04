@@ -7,6 +7,7 @@ import { defineStory } from '../story';
 const controls = {
   ...variantsOf(buttonStyles, ['variant', 'tone', 'size']),
   disabled: boolean(),
+  slow: boolean(),
   label: text('Save changes'),
 };
 
@@ -19,11 +20,18 @@ export const buttonStory = defineStory({
   imports: 'Button',
   controls,
   compact: 'variant',
-  render: ({ variant, tone, size, disabled, label }) => (
-    <Button variant={variant} tone={tone} size={size} disabled={disabled}>
+  render: ({ variant, tone, size, disabled, slow, label }) => (
+    <Button
+      variant={variant}
+      tone={tone}
+      size={size}
+      disabled={disabled}
+      // A save that takes two seconds: the button waits for its promise, with a spinner.
+      {...(slow && { onClick: () => new Promise<void>((done) => setTimeout(done, 2000)) })}
+    >
       {label}
     </Button>
   ),
   code: (values) =>
-    `<Button${attributes(controls, values, ['variant', 'tone', 'size', 'disabled'])}>${values.label}</Button>`,
+    `<Button${attributes(controls, values, ['variant', 'tone', 'size', 'disabled'])}${values.slow ? ' onClick={save}' : ''}>${values.label}</Button>`,
 });

@@ -38,8 +38,9 @@ export const baseButtonStyles = tv({
     // Disabled and still focusable (`focusableWhenDisabled`, aria-disabled, as under a tooltip
     // that says why): it keeps the pointer, so its tooltip opens on hover; ui-sdk ignores the press.
     'aria-disabled:cursor-not-allowed data-disabled:not-aria-disabled:pointer-events-none',
-    // While an onClick's promise runs (ui-sdk's pending): looks the same, the cursor says it's busy.
-    'data-pending:cursor-progress',
+    // While an onClick's promise runs (ui-sdk's pending): the cursor says it's busy, and the
+    // spinner Button puts first stands in for a leading icon.
+    'data-pending:cursor-progress data-pending:[&>[data-slot=spinner]+svg]:hidden',
     // Icons inside get the medium icon size unless they set their own.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md",
     'focus-ring',

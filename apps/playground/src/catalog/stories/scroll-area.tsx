@@ -1,12 +1,13 @@
 import { Badge } from '@jobber-space/components/badge';
 import { ScrollArea, ScrollAreaContent } from '@jobber-space/components/scroll-area';
 
-import { attributes, options } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   axis: options(['vertical', 'horizontal', 'both']),
   type: options(['hover', 'scroll', 'auto', 'always']),
+  stickToEnd: boolean(),
 };
 
 const attempts = Array.from({ length: 12 }, (_, index) => ({
@@ -38,8 +39,11 @@ export const scrollAreaStory = defineStory({
   module: '@jobber-space/components/scroll-area',
   imports: 'ScrollArea, ScrollAreaContent',
   controls,
-  render: ({ axis, type }) => (
+  render: ({ axis, type, stickToEnd }) => (
     <ScrollArea
+      // A new stickiness starts over: the view starts at the end only on mount.
+      key={String(stickToEnd)}
+      stickToEnd={stickToEnd}
       orientation={axis}
       label={labels[axis]}
       type={type}
@@ -95,5 +99,5 @@ export const scrollAreaStory = defineStory({
     </ScrollArea>
   ),
   code: (values) =>
-    `<ScrollArea orientation="${values.axis}" label="${labels[values.axis]}"${attributes(controls, values, ['type'])} className="h-48 w-72">\n  <ScrollAreaContent>…</ScrollAreaContent>\n</ScrollArea>`,
+    `<ScrollArea orientation="${values.axis}" label="${labels[values.axis]}"${attributes(controls, values, ['type', 'stickToEnd'])} className="h-48 w-72">\n  <ScrollAreaContent>…</ScrollAreaContent>\n</ScrollArea>`,
 });
