@@ -3,8 +3,8 @@
 import * as Sdk from '@ui-sdk/react/combobox';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
-import { createContext, use } from 'react';
-import type { ComponentProps } from 'react';
+import { Children, createContext, isValidElement, use } from 'react';
+import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
@@ -34,6 +34,9 @@ export type ComboboxProps<T = string, Multiple extends boolean | undefined = fal
 /** Whether a part sits among a multiple combobox's chips, which are its frame. */
 const InChipsContext = createContext(false);
 
+/** Whether an input sits in a ComboboxInputGroup, which is its frame with the buttons. */
+const InGroupContext = createContext(false);
+
 /** Every form of the root's props at once, as the wrapper hands them on. */
 type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
 
@@ -50,13 +53,17 @@ type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
  *
  * ```tsx
  * <Combobox items={options} value={id} onValueChange={setId}>
- *   <ComboboxInputGroup>
- *     <ComboboxAddon><SearchIcon /></ComboboxAddon>
- *     <ComboboxInput aria-label={t('skill')} />
- *     <ComboboxClear aria-label={t('clear')} />
- *     <ComboboxTrigger aria-label={t('show')} />
- *   </ComboboxInputGroup>
- *   …
+ *   <ComboboxInput aria-label={t('skill')} showClear clearLabel={t('clear')} />
+ *   <ComboboxContent>
+ *     <ComboboxEmpty>{t('none')}</ComboboxEmpty>
+ *     <ComboboxList>
+ *       {(option: Option) => (
+ *         <ComboboxItem key={option.value} value={option.value} label={option.label}>
+ *           {option.label}
+ *         </ComboboxItem>
+ *       )}
+ *     </ComboboxList>
+ *   </ComboboxContent>
  * </Combobox>
  *
  * <Combobox multiple items={options} value={ids} onValueChange={setIds} maxSelected={5}>
@@ -64,28 +71,21 @@ type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
  *     <ComboboxValue>
  *       {(state) =>
  *         (state.value as string[]).map((id, index) => (
- *           <ComboboxChip key={id} value={id}>
+ *           <ComboboxChip key={id} value={id} removeLabel={t('remove', { name: state.labels[index] })}>
  *             {state.labels[index]}
- *             <ComboboxChipRemove aria-label={t('remove', { name: state.labels[index] })} />
  *           </ComboboxChip>
  *         ))
  *       }
  *     </ComboboxValue>
  *     <ComboboxInput aria-label={t('skills')} />
  *   </ComboboxChips>
- *   <ComboboxContent>
- *     <ComboboxEmpty>{t('none')}</ComboboxEmpty>
- *     <ComboboxList>
- *       {options.map((option) => (
- *         <ComboboxItem key={option.value} value={option.value} label={option.label}>
- *           <ComboboxItemIndicator />
- *           {option.label}
- *         </ComboboxItem>
- *       ))}
- *     </ComboboxList>
- *   </ComboboxContent>
+ *   <ComboboxContent>…</ComboboxContent>
  * </Combobox>
  * ```
+ *
+ * A ComboboxInput alone is the whole field: its frame, the chevron and, with `showClear`, the
+ * clear button. ComboboxInputGroup builds it by hand, for an icon over the input
+ * (ComboboxAddon) or buttons of one's own. Each item shows its check while chosen.
  *
  * The rendered items are filtered by what is typed: the ones that don't match are hidden.
  */
@@ -116,17 +116,21 @@ export function ComboboxLabel({
 }
 
 /**
- * A single combobox's field: the input is the frame, which ui-sdk places the list against, so
+ * A single combobox's field built by hand, for an icon over the input (ComboboxAddon) or
+ * buttons of one's own; a ComboboxInput alone brings its frame and buttons itself. The input
+ * is the frame, which ui-sdk places the list against, so
  * the icons (ComboboxAddon) and the clear and trigger buttons lie over its ends and it leaves
  * room for them. A multiple combobox's frame is its ComboboxChips instead.
  */
 export function ComboboxInputGroup({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="combobox-input-group"
-      className={cn(styles.inputGroup(), className)}
-      {...props}
-    />
+    <InGroupContext value>
+      <div
+        data-slot="combobox-input-group"
+        className={cn(styles.inputGroup(), className)}
+        {...props}
+      />
+    </InGroupContext>
   );
 }
 
@@ -147,15 +151,71 @@ export function ComboboxAddon({ align = 'start', className, ...props }: Combobox
   );
 }
 
+export type ComboboxInputProps = Loose<ComponentProps<typeof Sdk.ComboboxInput>> & {
+  /**
+   * The chevron that opens the list, after the input: on by default for a single combobox
+   * (whose ComboboxInput brings its frame), off among chips. Ignored in a ComboboxInputGroup,
+   * which has its own buttons.
+   */
+  showTrigger?: boolean | undefined;
+  /** The button that clears the choice and the text, shown while there is something to clear. */
+  showClear?: boolean | undefined;
+  /** The chevron's name for a screen reader: "Show options" by default. */
+  triggerLabel?: string | undefined;
+  /** The clear button's name and tooltip: "Clear" by default. */
+  clearLabel?: string | undefined;
+};
+
+/**
+ * The text field that filters the list. Alone, it is a single combobox's whole field: its
+ * frame, with the chevron (`showTrigger`, on) and the clear button (`showClear`) over its end.
+ * Among ComboboxChips it is bare, the buttons after it when asked; in a ComboboxInputGroup it
+ * is bare too, beside the buttons written there.
+ */
 export function ComboboxInput({
   className,
+  showTrigger,
+  showClear = false,
+  triggerLabel = 'Show options',
+  clearLabel = 'Clear',
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxInput>>) {
-  return (
+}: ComboboxInputProps) {
+  const inChips = use(InChipsContext);
+  const inGroup = use(InGroupContext);
+  const input = (
     <Sdk.ComboboxInput
-      className={mergeClass(styles.input({ inChips: use(InChipsContext) }), className)}
+      className={mergeClass(styles.input({ inChips }), className)}
       {...defined(props)}
     />
+  );
+
+  if (inGroup) {
+    return input;
+  }
+
+  // Among chips the buttons are asked for; alone the chevron is there unless turned off.
+  const trigger = showTrigger ?? !inChips;
+  const buttons = (
+    <>
+      {showClear ? <ComboboxClear aria-label={clearLabel} /> : null}
+      {trigger ? <ComboboxTrigger aria-label={triggerLabel} /> : null}
+    </>
+  );
+
+  if (inChips) {
+    return (
+      <>
+        {input}
+        {buttons}
+      </>
+    );
+  }
+
+  return (
+    <ComboboxInputGroup>
+      {input}
+      {buttons}
+    </ComboboxInputGroup>
   );
 }
 
@@ -196,6 +256,13 @@ export function ComboboxClear({ className, children, ...props }: ComboboxClearPr
   );
 }
 
+type SdkContentProps = ComponentProps<typeof Sdk.ComboboxContent>;
+
+export type ComboboxContentProps = Loose<Omit<SdkContentProps, 'anchor'>> & {
+  /** What it opens against instead of the frame: an element, a ref to one, a selector, a point. */
+  anchor?: SdkContentProps['anchor'] | RefObject<HTMLElement | null> | undefined;
+};
+
 /**
  * The popup: 4px off the frame (the input, or the chips), as wide, 8px clear of the
  * viewport edges. Placement props (side, align, sideOffset, anchor) and `className` go to it.
@@ -204,16 +271,30 @@ export function ComboboxContent({
   className,
   sideOffset = 4,
   collisionPadding = 8,
+  anchor,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxContent>>) {
+}: ComboboxContentProps) {
   return (
     <Sdk.ComboboxContent
       className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
+      {...(anchor === undefined ? {} : { anchor: isRef(anchor) ? boxOf(anchor) : anchor })}
     />
   );
+}
+
+/* A ref given as the anchor. */
+function isRef(anchor: unknown): anchor is RefObject<HTMLElement | null> {
+  return typeof anchor === 'object' && anchor !== null && 'current' in anchor;
+}
+
+/* The ref's element as ui-sdk measures it, on every check: the one the ref holds then. */
+function boxOf(ref: RefObject<HTMLElement | null>) {
+  return {
+    getBoundingClientRect: () => ref.current?.getBoundingClientRect() ?? new DOMRect(),
+  };
 }
 
 export function ComboboxStatus({
@@ -234,11 +315,32 @@ export function ComboboxEmpty({
   );
 }
 
-export function ComboboxList({
+type SdkListProps = ComponentProps<typeof Sdk.ComboboxList>;
+
+export type ComboboxListProps<Item = Sdk.ListData<unknown>[number]> = Loose<
+  Omit<SdkListProps, 'children'>
+> & {
+  /**
+   * The items, or a function that renders each of the list's items now (the root's `items`,
+   * filtered by what is typed): `(item, index) => <ComboboxItem … />`.
+   */
+  children?: ReactNode | ((item: Item, index: number) => ReactNode);
+};
+
+/** The options; with the root's `items`, `children` may render each: `(item) => …`. */
+export function ComboboxList<Item = Sdk.ListData<unknown>[number]>({
   className,
+  children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxList>>) {
-  return <Sdk.ComboboxList className={mergeClass(styles.list(), className)} {...defined(props)} />;
+}: ComboboxListProps<Item>) {
+  return (
+    <Sdk.ComboboxList className={mergeClass(styles.list(), className)} {...defined(props)}>
+      {typeof children === 'function'
+        ? (state) =>
+            (state.items as unknown as readonly Item[]).map((item, index) => children(item, index))
+        : children}
+    </Sdk.ComboboxList>
+  );
 }
 
 export function ComboboxSeparator({
@@ -269,10 +371,42 @@ export type ComboboxItemProps<T = string> = Loose<
   Omit<PartProps<'div', Sdk.ComboboxItemState>, Clashing> & Sdk.ComboboxItemProps<T>
 >;
 
-/** One option; give it `label` when its content isn't plain text, for filtering. */
-export function ComboboxItem<T = string>({ className, ...props }: ComboboxItemProps<T>) {
+/**
+ * One option; give it `label` when its content isn't plain text, for filtering. The check at
+ * its end while it's chosen comes with it (`indicator={false}` leaves it out); a
+ * ComboboxItemIndicator among its children takes its place.
+ */
+export function ComboboxItem<T = string>({
+  className,
+  indicator = true,
+  children,
+  ...props
+}: ComboboxItemProps<T> & { indicator?: boolean | undefined }) {
+  const own = indicator && !hasIndicator(children);
+
   return (
-    <Sdk.ComboboxItem<T> className={mergeClass(styles.item(), className)} {...defined(props)} />
+    <Sdk.ComboboxItem<T> className={mergeClass(styles.item(), className)} {...defined(props)}>
+      {typeof children === 'function' ? (
+        (state: Sdk.ComboboxItemState) => (
+          <>
+            {children(state)}
+            {indicator ? <ComboboxItemIndicator /> : null}
+          </>
+        )
+      ) : (
+        <>
+          {children}
+          {own ? <ComboboxItemIndicator /> : null}
+        </>
+      )}
+    </Sdk.ComboboxItem>
+  );
+}
+
+/* Whether the caller put the check in the item already, as before it came with it. */
+function hasIndicator(children: unknown) {
+  return Children.toArray(children as ReactNode).some(
+    (child) => isValidElement(child) && child.type === ComboboxItemIndicator,
   );
 }
 
@@ -325,10 +459,27 @@ export type ComboboxChipProps<T = string> = Loose<
   Omit<PartProps<'div', Sdk.ComboboxChipState>, Clashing> & Sdk.ComboboxChipProps<T>
 >;
 
-/** One chosen value, `value`; its label unless given children. */
-export function ComboboxChip<T = string>({ className, ...props }: ComboboxChipProps<T>) {
+/**
+ * One chosen value, `value`; its label unless given children. `removeLabel` ("Remove Sales",
+ * naming the value) adds its remove button after them.
+ */
+export function ComboboxChip<T = string>({
+  className,
+  removeLabel,
+  children,
+  ...props
+}: ComboboxChipProps<T> & { removeLabel?: string | undefined }) {
   return (
-    <Sdk.ComboboxChip<T> className={mergeClass(styles.chip(), className)} {...defined(props)} />
+    <Sdk.ComboboxChip<T> className={mergeClass(styles.chip(), className)} {...defined(props)}>
+      {removeLabel === undefined ? (
+        children
+      ) : (
+        <>
+          {children}
+          <ComboboxChipRemove aria-label={removeLabel} />
+        </>
+      )}
+    </Sdk.ComboboxChip>
   );
 }
 

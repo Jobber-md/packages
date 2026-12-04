@@ -6,17 +6,12 @@ import type { ReactNode } from 'react';
 import {
   Combobox,
   ComboboxChip,
-  ComboboxChipRemove,
   ComboboxChips,
-  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
-  ComboboxInputGroup,
   ComboboxItem,
-  ComboboxItemIndicator,
   ComboboxList,
-  ComboboxTrigger,
   ComboboxValue,
 } from '@jobber-space/components/combobox';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
@@ -97,7 +92,6 @@ function ComboboxFieldOf<V extends string>(props: ComboboxFieldProps<V>) {
             label={option.label}
             disabled={option.disabled}
           >
-            <ComboboxItemIndicator />
             {option.label}
           </ComboboxItem>
         ))}
@@ -129,20 +123,18 @@ function ComboboxFieldOf<V extends string>(props: ComboboxFieldProps<V>) {
                   const chosenLabel = state.labels[index] ?? chosen;
 
                   return (
-                    <ComboboxChip key={chosen} value={chosen}>
+                    <ComboboxChip
+                      key={chosen}
+                      value={chosen}
+                      removeLabel={(props.removeLabel ?? ((text) => `Remove ${text}`))(chosenLabel)}
+                    >
                       {chosenLabel}
-                      <ComboboxChipRemove
-                        aria-label={(props.removeLabel ?? ((text) => `Remove ${text}`))(
-                          chosenLabel,
-                        )}
-                      />
                     </ComboboxChip>
                   );
                 })
               }
             </ComboboxValue>
-            <ComboboxInput placeholder={placeholder} />
-            <ComboboxClear aria-label={clearLabel} />
+            <ComboboxInput placeholder={placeholder} showClear clearLabel={clearLabel} />
           </ComboboxChips>
           {list}
         </Combobox>
@@ -153,11 +145,12 @@ function ComboboxFieldOf<V extends string>(props: ComboboxFieldProps<V>) {
           onValueChange={(next) => onValueChange(next)}
           disabled={disabled}
         >
-          <ComboboxInputGroup>
-            <ComboboxInput placeholder={placeholder} />
-            <ComboboxClear aria-label={clearLabel} />
-            <ComboboxTrigger aria-label={props.showLabel ?? 'Show options'} />
-          </ComboboxInputGroup>
+          <ComboboxInput
+            placeholder={placeholder}
+            showClear
+            clearLabel={clearLabel}
+            triggerLabel={props.showLabel ?? 'Show options'}
+          />
           {list}
         </Combobox>
       )}
