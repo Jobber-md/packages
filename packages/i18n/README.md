@@ -70,7 +70,8 @@ it with `"generateLocales": true`: `i18n-messages` writes its `src/generated/loc
 A package may stand for the engine instead: it names the languages and re-exports the engine with
 `export * from '@jobber-space/i18n'` (and `./registry`, for the loader). The keys of its dependents that don't depend on
 the engine themselves are added through it. `export *` and nothing less, or TypeScript doesn't merge them. Where both
-name the languages, the lists have to be the same.
+name the languages, the lists have to be the same. [`@jobber-space/i18n-next`](../i18n-next) re-exports it the same
+way: the keys of a package that depends on it and not on the engine are added through it.
 
 ## Translating
 

@@ -178,6 +178,7 @@ redirect({ href: localPath(searchParams.next, { except: ['/sign-in'] }) ?? '/', 
 
 | Entry                                   | What                                                                                                                                                                                                                                            |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@jobber-space/i18n-next`               | the engine (`@jobber-space/i18n`): `m`, `codeKey`, `MessageValues` and the rest, for a package that depends on this one alone                                                                                                                   |
 | `@jobber-space/i18n-next/client`        | `LocaleProvider`, `useLocale`, `useTranslations` (`t(key, values)`, `t.rich`, `t.has`, `t.find`, `t.text`), `useFormatter` (suspends until the request's zone is known), `useConfigFormatter` (the fallback zone), `useNow`, `clientTranslator` |
 | `@jobber-space/i18n-next/server`        | `getLocale`, `getTranslations(locale?)`, `getFormatter`, `getTimeZone`, `getNow`, `createFormatter`                                                                                                                                             |
 | `@jobber-space/i18n-next/locales`       | `defineLocales`, `Register`, `Locale`                                                                                                                                                                                                           |
@@ -199,8 +200,21 @@ translator and every locale's catalog into the browser.
 
 `@jobber-space/i18n/loader` brings texts to the modules of a package that depends on the engine or on a package that
 stands for it, and `withI18n` names this one: a package that depends on `@jobber-space/i18n-next` alone gets its texts
-through `@jobber-space/i18n-next/registry`. A package that owns texts (`"messages"`) lists `@jobber-space/i18n` too:
-`i18n-messages` adds the types of its keys to the engine's.
+through `@jobber-space/i18n-next/registry`. One that owns texts (`"messages"`) doesn't list `@jobber-space/i18n` either:
+this package re-exports the engine (`export * from '@jobber-space/i18n'`), and `i18n-messages`, which it gives the
+package too, adds the types of its keys through it: `"typecheck": "i18n-messages && tsc --noEmit"`.
+
+```ts
+// src/generated/values.ts, which i18n-messages writes
+declare module '@jobber-space/i18n-next' {
+  interface MessageValues {
+    'cart.total': { count: number };
+  }
+}
+```
+
+Its code takes the engine's values by this name too: `import { m } from '@jobber-space/i18n-next'`. A package that
+lists the engine keeps adding its keys to `@jobber-space/i18n`.
 
 ## License
 
