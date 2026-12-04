@@ -3,8 +3,11 @@ import {
   Select,
   SelectClear,
   SelectContent,
+  SelectEmpty,
   SelectIcon,
+  SelectInput,
   SelectItem,
+  SelectList,
   SelectTrigger,
   SelectTriggerGroup,
   SelectValue,
@@ -17,6 +20,7 @@ const controls = {
   chosen: boolean(true),
   clear: boolean(),
   counts: boolean(),
+  search: boolean(),
   disabled: boolean(),
   invalid: boolean(),
 };
@@ -38,9 +42,19 @@ export const selectStory = defineStory({
   about: 'One choice from a list, behind a trigger that shows it',
   module: '@jobber-space/components/select',
   imports:
-    'Select, SelectClear, SelectContent, SelectIcon, SelectItem, SelectTrigger, SelectTriggerGroup, SelectValue',
+    'Select, SelectClear, SelectContent, SelectEmpty, SelectIcon, SelectInput, SelectItem, SelectList, SelectTrigger, SelectTriggerGroup, SelectValue',
   controls,
-  render: ({ chosen, clear, counts, disabled, invalid }) => {
+  render: ({ chosen, clear, counts, search, disabled, invalid }) => {
+    const options = departments.map((department) => (
+      <SelectItem
+        key={department.value}
+        value={department.value}
+        count={counts ? department.count : undefined}
+      >
+        {department.label}
+      </SelectItem>
+    ));
+
     const trigger = (
       <SelectTrigger className={clear ? undefined : 'w-56'}>
         <SelectValue placeholder="Choose a department" />
@@ -67,15 +81,15 @@ export const selectStory = defineStory({
             trigger
           )}
           <SelectContent>
-            {departments.map((department) => (
-              <SelectItem
-                key={department.value}
-                value={department.value}
-                count={counts ? department.count : undefined}
-              >
-                {department.label}
-              </SelectItem>
-            ))}
+            {search ? (
+              <>
+                <SelectInput aria-label="Search departments" placeholder="Search departments" />
+                <SelectEmpty>No departments found.</SelectEmpty>
+                <SelectList>{options}</SelectList>
+              </>
+            ) : (
+              options
+            )}
           </SelectContent>
         </Select>
       </Field>
@@ -90,6 +104,6 @@ export const selectStory = defineStory({
           .replace('<SelectTrigger>', '<SelectTrigger className="w-56">')
           .replaceAll('\n  ', '\n');
 
-    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …\n    </SelectContent>\n  </Select>\n</Field>`;
+    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;
   },
 });

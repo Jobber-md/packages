@@ -8,7 +8,12 @@ import { tv } from '#/utils/tv.js';
  */
 export const inputGroupStyles = tv({
   slots: {
-    root: controlGroup,
+    // Red as its input is: a Field's error, or a control's own (aria-invalid on the input).
+    root: [
+      controlGroup,
+      'has-[>[data-slot=input][aria-invalid=true]]:border-danger',
+      'has-[>[data-slot=input][aria-invalid=true]]:focus-within:outline-danger-focus',
+    ],
     // Beside the input, on whichever side it stands. Clicks reach the group, which focuses the input.
     // A unit reads as text (muted); an icon is a mark, one step quieter.
     addon: [
