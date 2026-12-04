@@ -12,6 +12,7 @@ import { calendarStory } from './stories/calendar';
 import { cardStory } from './stories/card';
 import { carouselStory } from './stories/carousel';
 import { chartBarStory } from './stories/chart-bar';
+import { chartColumnStory } from './stories/chart-column';
 import { chartLineStory } from './stories/chart-line';
 import { checkboxStory } from './stories/checkbox';
 import { checkboxGroupStory } from './stories/checkbox-group';
@@ -166,6 +167,7 @@ export const stories: readonly StoryEntry[] = [
   dataListStory,
   treeStory,
   chartLineStory,
+  chartColumnStory,
   chartBarStory,
   // Feedback
   alertStory,

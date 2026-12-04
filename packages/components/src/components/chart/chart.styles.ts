@@ -29,9 +29,10 @@ export const chartStyles = tv({
     point:
       'group/point absolute inset-y-0 cursor-default outline-none focus-visible:bg-neutral-subtle',
     pointCrosshair: [
-      'pointer-events-none absolute inset-y-0 left-1/2 w-px bg-control opacity-0',
+      'pointer-events-none absolute inset-y-0 opacity-0',
       'group-hover/point:opacity-100 group-focus/point:opacity-100',
     ],
+    pointMark: 'pointer-events-none absolute left-1/2 size-0',
     pointDot: [
       'pointer-events-none absolute left-1/2 size-2.5 -translate-1/2 rounded-full border-2 bg-surface opacity-0',
       'group-hover/point:opacity-100 group-focus/point:opacity-100',
@@ -48,5 +49,18 @@ export const chartStyles = tv({
     tooltipItem: 'flex items-center gap-2',
     tooltipLabel: 'min-w-0 flex-1 text-neutral-muted',
     tooltipValue: 'ms-auto ps-2 font-medium text-neutral tabular-nums',
+  },
+  variants: {
+    /**
+     * What a hovered or focused point shows across the plot: a line through its values
+     * (a line chart), or its whole band tinted (a column chart's group of columns).
+     */
+    highlight: {
+      line: { pointCrosshair: 'left-1/2 w-px bg-control' },
+      band: { pointCrosshair: 'inset-x-[6%] rounded-sm bg-neutral-subtle' },
+    },
+  },
+  defaultVariants: {
+    highlight: 'line',
   },
 });

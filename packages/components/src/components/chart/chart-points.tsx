@@ -70,6 +70,11 @@ export interface ChartPointTriggerProps extends Omit<
   ComponentProps<typeof SdkTooltip.TooltipTrigger>,
   'aria-label' | 'style' | 'render' | 'children'
 > {
+  /**
+   * What hovering or focusing it shows across the plot: a line through its values (`line`,
+   * a line chart), or its band tinted (`band`, a column chart).
+   */
+  highlight?: 'line' | 'band' | undefined;
   /** Which of `count` categories, from 0: the column's place and width. */
   index: number;
   count: number;
@@ -81,11 +86,13 @@ export interface ChartPointTriggerProps extends Omit<
 
 /**
  * The category's column, the whole plot's height: the toolbar's button and the tooltip's
- * trigger. It draws the line across the plot itself; its children are ChartPointDots.
+ * trigger. It draws the line across the plot (or tints its band) itself; its children are
+ * ChartPointDots, or a column chart's ChartPointMark.
  */
 export function ChartPointTrigger({
   index,
   count,
+  highlight,
   className,
   children,
   ...props
@@ -100,7 +107,11 @@ export function ChartPointTrigger({
       style={{ left: `${index * width}%`, width: `${width}%` }}
       {...props}
     >
-      <span data-slot="chart-point-crosshair" aria-hidden className={styles.pointCrosshair()} />
+      <span
+        data-slot="chart-point-crosshair"
+        aria-hidden
+        className={styles.pointCrosshair({ highlight })}
+      />
       {children}
     </SdkTooltip.TooltipTrigger>
   );
@@ -128,6 +139,29 @@ export function ChartPointDot({
 }
 
 /**
+ * Where the point's tooltip points, without a ring: a column chart's highest column top in
+ * the band. A line chart's ChartPointDots do this already.
+ */
+export function ChartPointMark({
+  value,
+  max,
+  min,
+  className,
+  style,
+  ...props
+}: ComponentProps<'span'> & { value: number; max?: number; min?: number }) {
+  return (
+    <span
+      data-slot="chart-point-mark"
+      aria-hidden
+      className={cn(styles.pointMark(), className)}
+      style={{ top: `${100 - valuePosition(value, max, min)}%`, ...style }}
+      {...props}
+    />
+  );
+}
+
+/**
  * Where a point's tooltip points: its column's highest value, so it sits just above the
  * line rather than over the chart's title; the column itself while it has none. Read on
  * every placement, so it follows the layout.
@@ -142,9 +176,9 @@ function useHighestValue() {
         return new DOMRect();
       }
 
-      const dots = [...column.querySelectorAll('[data-slot="chart-point-dot"]')].map((dot) =>
-        dot.getBoundingClientRect(),
-      );
+      const dots = [
+        ...column.querySelectorAll('[data-slot="chart-point-dot"], [data-slot="chart-point-mark"]'),
+      ].map((dot) => dot.getBoundingClientRect());
 
       return dots.reduce(
         (highest, dot) => (dot.top < highest.top ? dot : highest),
