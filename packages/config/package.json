@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/config",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Shared TypeScript, oxfmt and oxlint settings for projects built with web-kit: a strict tsconfig base, one formatting, and the lint rules with the kit's plugin.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/config#readme",
   "bugs": {
