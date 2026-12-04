@@ -18,6 +18,7 @@ import {
   DateRangePickerTrigger,
 } from '@jobber-space/components/date-range-picker';
 import type { DateRange } from '@jobber-space/components/date-range-picker';
+import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
 
@@ -30,7 +31,10 @@ const presets: { label: string; value: DateRange }[] = [
   { label: 'November 2026', value: { start: '2026-11-01', end: '2026-11-30' } },
 ];
 
-/** A range picker with its value shown under it, the presets beside the calendar when on. */
+/**
+ * A range picker with its value shown under it: as it draws itself in a Field, or with the
+ * presets beside the calendar, a layout of its own.
+ */
 export function DateRangePickerDemo({
   size,
   months,
@@ -55,6 +59,31 @@ export function DateRangePickerDemo({
     </>
   );
 
+  const shown = (
+    <code className="text-xs text-neutral-muted">
+      {range ? `${range.start}/${range.end}` : 'null'}
+    </code>
+  );
+
+  if (!withPresets) {
+    return (
+      <div className="flex w-72 flex-col gap-1.5">
+        <Field>
+          <FieldLabel>Period</FieldLabel>
+          <DateRangePicker
+            value={range}
+            onValueChange={setRange}
+            locale={playgroundLocale}
+            months={months}
+            size={size}
+            clearable={clear}
+          />
+        </Field>
+        {shown}
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-72 flex-col gap-1.5">
       <DateRangePicker
@@ -70,25 +99,19 @@ export function DateRangePickerDemo({
           <DateRangePickerTrigger />
         </DateRangePickerGroup>
         <DateRangePickerError />
-        {withPresets ? (
-          <DateRangePickerContent className="flex max-sm:flex-col">
-            <DateRangePickerPresets aria-label="Periods">
-              {presets.map((preset, index) => (
-                <Fragment key={preset.label}>
-                  {index === 2 && <DateRangePickerPresetSeparator />}
-                  <DateRangePickerPreset value={preset.value}>{preset.label}</DateRangePickerPreset>
-                </Fragment>
-              ))}
-            </DateRangePickerPresets>
-            <div>{calendar}</div>
-          </DateRangePickerContent>
-        ) : (
-          <DateRangePickerContent>{calendar}</DateRangePickerContent>
-        )}
+        <DateRangePickerContent className="flex max-sm:flex-col">
+          <DateRangePickerPresets aria-label="Periods">
+            {presets.map((preset, index) => (
+              <Fragment key={preset.label}>
+                {index === 2 && <DateRangePickerPresetSeparator />}
+                <DateRangePickerPreset value={preset.value}>{preset.label}</DateRangePickerPreset>
+              </Fragment>
+            ))}
+          </DateRangePickerPresets>
+          <div>{calendar}</div>
+        </DateRangePickerContent>
       </DateRangePicker>
-      <code className="text-xs text-neutral-muted">
-        {range ? `${range.start}/${range.end}` : 'null'}
-      </code>
+      {shown}
     </div>
   );
 }

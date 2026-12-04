@@ -25,6 +25,7 @@ import { useLocale } from '#/components/locale/locale.js';
 import { popoverStyles } from '#/components/popover/popover.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
@@ -791,4 +792,16 @@ export function PickerCalendar({
       />
     </div>
   );
+}
+
+/** What a picker given no children draws with: its box's height, its calendar's names, a Clear. */
+export interface PickerLayoutProps {
+  /** The box's height in the layout it draws: sm 32, md 36 (the default), lg 40 px. */
+  size?: ControlSize | undefined;
+  /** The names of its calendar's buttons and selects, in the layout it draws. */
+  calendarLabels?: Partial<CalendarLabels> | undefined;
+  /** A Clear button under the calendar, for a value that may stay empty. */
+  clearable?: boolean | undefined;
+  /** The Clear button's text: "Clear" unless given. */
+  clearText?: string | undefined;
 }

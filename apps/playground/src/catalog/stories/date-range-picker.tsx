@@ -24,11 +24,13 @@ export const dateRangePickerStory = defineStory({
     <DateRangePickerDemo size={size} months={Number(months)} presets={presets} clear={clear} />
   ),
   code: (values) => {
+    if (!values.presets) {
+      return `<Field>\n  <FieldLabel>Period</FieldLabel>\n  <DateRangePicker value={range} onValueChange={setRange} months={${values.months}}${attributes(controls, values, ['size'])}${values.clear ? ' clearable' : ''} />\n</Field>`;
+    }
+
     const calendar = `<DateRangePickerCalendar${attributes(controls, values, ['size'])} labels={calendarLabels} />${values.clear ? '\n<DateRangePickerFooter>\n  <DateRangePickerClear>Clear</DateRangePickerClear>\n</DateRangePickerFooter>' : ''}`;
 
-    const content = values.presets
-      ? `<DateRangePickerContent className="flex max-sm:flex-col">\n  <DateRangePickerPresets aria-label="Periods">\n    <DateRangePickerPreset value={{ start: '2026-11-16', end: '2026-11-20' }}>Onboarding week</DateRangePickerPreset>\n    …\n  </DateRangePickerPresets>\n  <div>\n${calendar.replaceAll(/^/gm, '    ')}\n  </div>\n</DateRangePickerContent>`
-      : `<DateRangePickerContent>\n${calendar.replaceAll(/^/gm, '  ')}\n</DateRangePickerContent>`;
+    const content = `<DateRangePickerContent className="flex max-sm:flex-col">\n  <DateRangePickerPresets aria-label="Periods">\n    <DateRangePickerPreset value={{ start: '2026-11-16', end: '2026-11-20' }}>Onboarding week</DateRangePickerPreset>\n    …\n  </DateRangePickerPresets>\n  <div>\n${calendar.replaceAll(/^/gm, '    ')}\n  </div>\n</DateRangePickerContent>`;
 
     return `<DateRangePicker value={range} onValueChange={setRange} locale={locale} months={${values.months}}>\n  <DateRangePickerGroup${attributes(controls, values, ['size'])}>\n    <DateRangePickerInput aria-label="From" />\n    <DateRangePickerDash />\n    <DateRangePickerInput end aria-label="To" />\n    <DateRangePickerTrigger />\n  </DateRangePickerGroup>\n  <DateRangePickerError />\n${content.replaceAll(/^/gm, '  ')}\n</DateRangePicker>`;
   },

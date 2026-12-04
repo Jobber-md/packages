@@ -27,6 +27,7 @@ import type {
   PickerContentProps,
   PickerGroupProps,
   PickerInputProps,
+  PickerLayoutProps,
   PickerOptions,
   PickerTriggerProps,
   PickerValueDetails,
@@ -63,10 +64,8 @@ export type DateTimePickerValueDetails =
   | PickerValueDetails
   | ChangeDetails<TimeInputValueChangeReason>;
 
-export interface DateTimePickerProps extends Omit<
-  PickerOptions,
-  'name' | 'form' | 'startName' | 'endName'
-> {
+export interface DateTimePickerProps
+  extends Omit<PickerOptions, 'name' | 'form' | 'startName' | 'endName'>, PickerLayoutProps {
   /**
    * The chosen moment, wall time to the minute: `'2026-11-01T09:30'`; `null` for none.
    * Leave unset for an uncontrolled picker.
@@ -96,7 +95,18 @@ export interface DateTimePickerProps extends Omit<
 /**
  * A day and a time (to the minute, on the locale's clock), both typed in one box, the day also chosen in a
  * calendar from the button at its end. The day is ui-sdk's DatePicker (its text field),
- * the time ui-sdk's time input beside it:
+ * the time ui-sdk's time input beside it. Without children it draws all of it: the box
+ * (`size`; the time named "Time"), why what is typed is refused under it, the calendar
+ * (`calendarLabels`) and, with `clearable`, a Clear:
+ *
+ * ```tsx
+ * <Field>
+ *   <FieldLabel>Due</FieldLabel>
+ *   <DateTimePicker value={at} onValueChange={setAt} />
+ * </Field>
+ * ```
+ *
+ * Children replace that layout, for one of one's own:
  *
  * ```tsx
  * <Field invalid={…}>
@@ -131,6 +141,10 @@ export function DateTimePicker({
   locale: given,
   name,
   form,
+  size,
+  calendarLabels,
+  clearable,
+  clearText,
   children,
   ...props
 }: DateTimePickerProps) {
@@ -173,7 +187,24 @@ export function DateTimePicker({
       >
         {/* The moment, day and time, as the form gets it; ui-sdk's own would hold the day alone. */}
         {name ? <input type="hidden" name={name} form={form} value={value ?? ''} /> : null}
-        {children}
+        {children ?? (
+          <>
+            <DateTimePickerGroup size={size}>
+              <DateTimePickerInput />
+              <DateTimePickerTime />
+              <DateTimePickerTrigger />
+            </DateTimePickerGroup>
+            <DateTimePickerError />
+            <DateTimePickerContent>
+              <DateTimePickerCalendar labels={calendarLabels} />
+              {clearable ? (
+                <DateTimePickerFooter>
+                  <DateTimePickerClear>{clearText}</DateTimePickerClear>
+                </DateTimePickerFooter>
+              ) : null}
+            </DateTimePickerContent>
+          </>
+        )}
       </PickerRoot>
     </DateTimePickerContext>
   );

@@ -26,6 +26,7 @@ import type {
   PickerContentProps,
   PickerGroupProps,
   PickerInputProps,
+  PickerLayoutProps,
   PickerOptions,
   PickerTriggerProps,
   PickerValueDetails,
@@ -42,7 +43,7 @@ export interface DateRange {
   end: string;
 }
 
-export interface DateRangePickerProps extends PickerOptions {
+export interface DateRangePickerProps extends PickerOptions, PickerLayoutProps {
   /** The chosen range; `null` for none. Leave unset for an uncontrolled picker. */
   value?: DateRange | null;
   defaultValue?: DateRange | null;
@@ -60,7 +61,18 @@ export interface DateRangePickerProps extends PickerOptions {
 
 /**
  * A range of days, typed in two fields or chosen with two clicks in a calendar that opens
- * from the button at their end, on ui-sdk's DatePicker in range mode:
+ * from the button at their end, on ui-sdk's DatePicker in range mode. Without children it
+ * draws all of it: the box (`size`; the end's field named "End date"), why a typed date is
+ * refused under it, the calendar (`calendarLabels`) and, with `clearable`, a Clear:
+ *
+ * ```tsx
+ * <Field>
+ *   <FieldLabel>Period</FieldLabel>
+ *   <DateRangePicker value={range} onValueChange={setRange} months={2} />
+ * </Field>
+ * ```
+ *
+ * Children replace that layout, for presets or names of one's own:
  *
  * ```tsx
  * <DateRangePicker value={range} onValueChange={setRange} locale={locale} months={2}>
@@ -89,6 +101,11 @@ export function DateRangePicker({
   value,
   defaultValue,
   onValueChange,
+  size,
+  calendarLabels,
+  clearable,
+  clearText,
+  children,
   ...props
 }: DateRangePickerProps) {
   // The same `[start, end]` while the ends stay: callers pass a new object each render.
@@ -104,7 +121,27 @@ export function DateRangePicker({
         onValueChange?.(Array.isArray(next) ? { start: next[0], end: next[1] } : null, details)
       }
       {...props}
-    />
+    >
+      {children ?? (
+        <>
+          <DateRangePickerGroup size={size}>
+            <DateRangePickerInput />
+            <DateRangePickerDash />
+            <DateRangePickerInput end />
+            <DateRangePickerTrigger />
+          </DateRangePickerGroup>
+          <DateRangePickerError />
+          <DateRangePickerContent>
+            <DateRangePickerCalendar labels={calendarLabels} />
+            {clearable ? (
+              <DateRangePickerFooter>
+                <DateRangePickerClear>{clearText}</DateRangePickerClear>
+              </DateRangePickerFooter>
+            ) : null}
+          </DateRangePickerContent>
+        </>
+      )}
+    </PickerRoot>
   );
 }
 

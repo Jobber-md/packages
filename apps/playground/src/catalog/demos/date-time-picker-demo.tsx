@@ -3,22 +3,10 @@
 import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
-import {
-  DateTimePicker,
-  DateTimePickerCalendar,
-  DateTimePickerClear,
-  DateTimePickerContent,
-  DateTimePickerError,
-  DateTimePickerFooter,
-  DateTimePickerGroup,
-  DateTimePickerInput,
-  DateTimePickerTime,
-  DateTimePickerTrigger,
-} from '@jobber-space/components/date-time-picker';
+import { DateTimePicker } from '@jobber-space/components/date-time-picker';
+import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
-
-import { calendarLabels } from './date-picker-demo';
 
 /** A day and a time in one box, with the value shown under it: wall time to the minute. */
 export function DateTimePickerDemo({
@@ -44,29 +32,19 @@ export function DateTimePickerDemo({
         setSubmitted(String(new FormData(event.currentTarget).get('at') ?? ''));
       }}
     >
-      <DateTimePicker
-        value={at}
-        onValueChange={setAt}
-        name="at"
-        locale={playgroundLocale}
-        {...(defaultTime && { defaultTime: '09:00' })}
-        {...(limited && { min: '2026-01-01', max: '2026-12-31' })}
-      >
-        <DateTimePickerGroup size={size}>
-          <DateTimePickerInput aria-label="Opens at" />
-          <DateTimePickerTime aria-label="Time" />
-          <DateTimePickerTrigger />
-        </DateTimePickerGroup>
-        <DateTimePickerError />
-        <DateTimePickerContent>
-          <DateTimePickerCalendar size={size} labels={calendarLabels} />
-          {clear && (
-            <DateTimePickerFooter>
-              <DateTimePickerClear>Clear</DateTimePickerClear>
-            </DateTimePickerFooter>
-          )}
-        </DateTimePickerContent>
-      </DateTimePicker>
+      <Field>
+        <FieldLabel>Opens at</FieldLabel>
+        <DateTimePicker
+          value={at}
+          onValueChange={setAt}
+          name="at"
+          locale={playgroundLocale}
+          size={size}
+          clearable={clear}
+          {...(defaultTime && { defaultTime: '09:00' })}
+          {...(limited && { min: '2026-01-01', max: '2026-12-31' })}
+        />
+      </Field>
       <code className="text-xs text-neutral-muted">{at ?? 'null'}</code>
       <div className="flex items-center gap-2">
         <Button type="submit" size="sm" variant="outline">
