@@ -14,6 +14,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                 |
 | [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                     |
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                       |
+| [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`)            |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 `components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every
