@@ -1,17 +1,12 @@
 import {
   Combobox,
   ComboboxChip,
-  ComboboxChipRemove,
   ComboboxChips,
-  ComboboxClear,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxInput,
-  ComboboxInputGroup,
   ComboboxItem,
-  ComboboxItemIndicator,
   ComboboxList,
-  ComboboxTrigger,
   ComboboxValue,
 } from '@jobber-space/components/combobox';
 import { Field, FieldLabel } from '@jobber-space/components/field';
@@ -35,17 +30,19 @@ const skills = [
   { value: 'crm', label: 'CRM notes' },
 ];
 
+type Skill = (typeof skills)[number];
+
 function list() {
   return (
     <ComboboxContent>
       <ComboboxEmpty>No skill found</ComboboxEmpty>
+      {/* Each of the list's items now: the root's `items`, filtered by what is typed. */}
       <ComboboxList>
-        {skills.map((skill) => (
+        {(skill: Skill) => (
           <ComboboxItem key={skill.value} value={skill.value} label={skill.label}>
-            <ComboboxItemIndicator />
             {skill.label}
           </ComboboxItem>
-        ))}
+        )}
       </ComboboxList>
     </ComboboxContent>
   );
@@ -58,7 +55,7 @@ export const comboboxStory = defineStory({
   about: 'A choice typed to filter a list: one value, or several as chips',
   module: '@jobber-space/components/combobox',
   imports:
-    'Combobox, ComboboxClear, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxList, ComboboxTrigger',
+    'Combobox, ComboboxChip, ComboboxChips, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList, ComboboxValue',
   controls,
   render: ({ multiple, clear, disabled, invalid }) => (
     <Field invalid={invalid} className="w-72">
@@ -69,25 +66,28 @@ export const comboboxStory = defineStory({
             <ComboboxValue>
               {(state) =>
                 (state.value as string[]).map((id, index) => (
-                  <ComboboxChip key={id} value={id}>
+                  <ComboboxChip
+                    key={id}
+                    value={id}
+                    removeLabel={`Remove ${state.labels[index] ?? ''}`}
+                  >
                     {state.labels[index]}
-                    <ComboboxChipRemove aria-label={`Remove ${state.labels[index] ?? ''}`} />
                   </ComboboxChip>
                 ))
               }
             </ComboboxValue>
-            <ComboboxInput placeholder="Add a skill" />
-            {clear && <ComboboxClear aria-label="Clear skills" />}
+            <ComboboxInput placeholder="Add a skill" showClear={clear} clearLabel="Clear skills" />
           </ComboboxChips>
           {list()}
         </Combobox>
       ) : (
         <Combobox items={skills} defaultValue="listening" disabled={disabled}>
-          <ComboboxInputGroup>
-            <ComboboxInput placeholder="Search skills" />
-            {clear && <ComboboxClear aria-label="Clear skill" />}
-            <ComboboxTrigger aria-label="Show skills" />
-          </ComboboxInputGroup>
+          <ComboboxInput
+            placeholder="Search skills"
+            showClear={clear}
+            clearLabel="Clear skill"
+            triggerLabel="Show skills"
+          />
           {list()}
         </Combobox>
       )}
@@ -95,14 +95,14 @@ export const comboboxStory = defineStory({
   ),
   code: (values) => {
     const items =
-      '  <ComboboxContent>\n    <ComboboxEmpty>No skill found</ComboboxEmpty>\n    <ComboboxList>\n      {skills.map((skill) => (\n        <ComboboxItem key={skill.value} value={skill.value} label={skill.label}>\n          <ComboboxItemIndicator />\n          {skill.label}\n        </ComboboxItem>\n      ))}\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>';
+      '  <ComboboxContent>\n    <ComboboxEmpty>No skill found</ComboboxEmpty>\n    <ComboboxList>\n      {(skill: Skill) => (\n        <ComboboxItem key={skill.value} value={skill.value} label={skill.label}>\n          {skill.label}\n        </ComboboxItem>\n      )}\n    </ComboboxList>\n  </ComboboxContent>\n</Combobox>';
 
     const disabled = attributes(controls, values, ['disabled']);
 
     if (values.multiple) {
-      return `<Combobox multiple items={skills} value={ids} onValueChange={setIds}${disabled}>\n  <ComboboxChips>\n    <ComboboxValue>\n      {(state) => state.value.map((id, index) => (\n        <ComboboxChip key={id} value={id}>\n          {state.labels[index]}\n          <ComboboxChipRemove aria-label={…} />\n        </ComboboxChip>\n      ))}\n    </ComboboxValue>\n    <ComboboxInput placeholder="Add a skill" />${values.clear ? '\n    <ComboboxClear aria-label="Clear skills" />' : ''}\n  </ComboboxChips>\n${items}`;
+      return `<Combobox multiple items={skills} value={ids} onValueChange={setIds}${disabled}>\n  <ComboboxChips>\n    <ComboboxValue>\n      {(state) => state.value.map((id, index) => (\n        <ComboboxChip key={id} value={id} removeLabel={…}>\n          {state.labels[index]}\n        </ComboboxChip>\n      ))}\n    </ComboboxValue>\n    <ComboboxInput placeholder="Add a skill"${values.clear ? ' showClear clearLabel="Clear skills"' : ''} />\n  </ComboboxChips>\n${items}`;
     }
 
-    return `<Combobox items={skills} value={id} onValueChange={setId}${disabled}>\n  <ComboboxInputGroup>\n    <ComboboxInput placeholder="Search skills" />${values.clear ? '\n    <ComboboxClear aria-label="Clear skill" />' : ''}\n    <ComboboxTrigger aria-label="Show skills" />\n  </ComboboxInputGroup>\n${items}`;
+    return `<Combobox items={skills} value={id} onValueChange={setId}${disabled}>\n  <ComboboxInput placeholder="Search skills"${values.clear ? ' showClear clearLabel="Clear skill"' : ''} triggerLabel="Show skills" />\n${items}`;
   },
 });
