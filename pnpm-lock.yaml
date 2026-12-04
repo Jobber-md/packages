@@ -513,11 +513,10 @@ importers:
         version: 7.1.0-beta
 
   packages/oxlint-plugin:
-    dependencies:
-      oxlint:
-        specifier: '>=1.95.0'
-        version: 1.96.0
     devDependencies:
+      oxlint:
+        specifier: 1.96.0
+        version: 1.96.0
       typescript:
         specifier: 'catalog:'
         version: 7.1.0-beta

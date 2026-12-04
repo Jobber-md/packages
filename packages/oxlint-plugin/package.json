@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/oxlint-plugin",
   "version": "0.0.3",
-  "description": "oxlint rules for apps built on @jobber-space/components: the theme's tokens and the components' parts.",
+  "description": "oxlint rules for apps built on @jobber-space/components: the theme's tokens and the components' parts, and a Next.js app on @jobber-space/i18n-next.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/web-kit/issues"
@@ -27,6 +27,10 @@
     "./recommended": {
       "types": "./dist/recommended.d.ts",
       "default": "./dist/recommended.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "default": "./dist/next.js"
     }
   },
   "publishConfig": {
@@ -36,9 +40,11 @@
     "build": "rm -rf dist && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "test": "node --test test/*.test.mjs"
   },
   "devDependencies": {
+    "oxlint": "1.96.0",
     "typescript": "catalog:"
   },
   "peerDependencies": {
