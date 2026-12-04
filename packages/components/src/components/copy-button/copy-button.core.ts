@@ -72,6 +72,7 @@ export const copyButton = definePrimitive({
   },
   state: initialState,
   api: createApi,
+  agent: { actions: ['copy'] },
   slots: (slot) => ({
     root: slot<object, { copied: boolean }>({
       state: (state) => ({ copied: state.copied }),

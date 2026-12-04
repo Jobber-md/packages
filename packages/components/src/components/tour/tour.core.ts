@@ -266,6 +266,8 @@ export const tour = definePrimitive({
       },
     };
   },
+  // An agent steps through it as a person does, or ends it; the app keeps the step.
+  agent: { actions: ['next', 'back', 'dismiss'] },
   slots: (slot) => ({
     root: slot<object, { open: boolean }>({
       state: (state) => ({ open: state.view !== null }),
