@@ -11,7 +11,11 @@ export const fileDropzoneStyles = tv({
       'transition-[background-color,border-color] duration-fast ease-out hover:border-control-hover hover:bg-neutral-subtle-hover',
       'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-focus-visible:outline-solid',
       'data-dragging:border-primary data-dragging:bg-primary-subtle',
+      // A drag it won't take (a type `accept` rules out, too many files): red, not the welcome.
+      'data-drag-reject:border-danger data-drag-reject:bg-danger-subtle',
+      // Invalid by its own `invalid` or by the Field around it (the trigger's aria-invalid).
       'data-invalid:border-danger data-invalid:has-focus-visible:outline-danger-focus',
+      'has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:has-focus-visible:outline-danger-focus',
       'data-disabled:pointer-events-none data-disabled:opacity-disabled',
     ],
     // The button that fills the zone: a click anywhere opens the picker. What a project may

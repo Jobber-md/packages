@@ -17,6 +17,8 @@ export {
   SelectTrigger,
   SelectTriggerGroup,
   SelectValue,
+  SelectSelectAll,
+  SelectStatus,
 } from './select.js';
 export type {
   SelectController,
@@ -25,4 +27,6 @@ export type {
   SelectClearProps,
   SelectItemProps,
   SelectTriggerProps,
+  SelectSelectAllProps,
+  SelectStatusProps,
 } from './select.js';

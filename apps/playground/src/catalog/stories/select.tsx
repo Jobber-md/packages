@@ -7,6 +7,9 @@ import {
   SelectInput,
   SelectItem,
   SelectList,
+  SelectSelectAll,
+  SelectSeparator,
+  SelectStatus,
   SelectTrigger,
   SelectTriggerGroup,
 } from '@jobber-space/components/select';
@@ -17,6 +20,7 @@ import { defineStory } from '../story';
 
 const controls = {
   ...variantsOf(selectStyles, ['size']),
+  multiple: boolean(),
   chosen: boolean(true),
   clear: boolean(),
   counts: boolean(),
@@ -42,10 +46,10 @@ export const selectStory = defineStory({
   about: 'One choice from a list, behind a trigger that shows it',
   module: '@jobber-space/components/select',
   imports:
-    'Select, SelectClear, SelectContent, SelectEmpty, SelectInput, SelectItem, SelectList, SelectTrigger, SelectTriggerGroup',
+    'Select, SelectClear, SelectContent, SelectEmpty, SelectInput, SelectItem, SelectList, SelectSelectAll, SelectSeparator, SelectStatus, SelectTrigger, SelectTriggerGroup',
   controls,
-  render: ({ size, chosen, clear, counts, search, disabled, invalid }) => {
-    const options = departments.map((department) => (
+  render: ({ size, multiple, chosen, clear, counts, search, disabled, invalid }) => {
+    const rows = departments.map((department) => (
       <SelectItem
         key={department.value}
         value={department.value}
@@ -54,6 +58,17 @@ export const selectStory = defineStory({
         {department.label}
       </SelectItem>
     ));
+
+    // Several at once: "Select all" first, set apart by a line.
+    const options = multiple ? (
+      <>
+        <SelectSelectAll />
+        <SelectSeparator />
+        {rows}
+      </>
+    ) : (
+      rows
+    );
 
     const trigger = (
       <SelectTrigger
@@ -67,11 +82,13 @@ export const selectStory = defineStory({
       <Field invalid={invalid} className="w-56">
         <FieldLabel>Department</FieldLabel>
         <Select
-          items={items}
-          defaultValue={chosen ? 'care' : null}
-          disabled={disabled}
           // A new default needs a new select: it is read once.
-          key={String(chosen)}
+          key={`${multiple}-${chosen}`}
+          items={items}
+          {...(multiple
+            ? { multiple: true as const, defaultValue: chosen ? ['care'] : [] }
+            : { defaultValue: chosen ? 'care' : null })}
+          disabled={disabled}
         >
           {clear ? (
             <SelectTriggerGroup className="w-56">
@@ -87,6 +104,7 @@ export const selectStory = defineStory({
                 <SelectInput aria-label="Search departments" placeholder="Search departments" />
                 <SelectEmpty>No departments found.</SelectEmpty>
                 <SelectList>{options}</SelectList>
+                <SelectStatus />
               </>
             ) : (
               options
@@ -106,6 +124,6 @@ export const selectStory = defineStory({
           .replace('<SelectTrigger', '<SelectTrigger className="w-56"')
           .replaceAll('\n  ', '\n');
 
-    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;
+    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.multiple ? ` multiple${values.chosen ? " defaultValue={['care']}" : ''}` : values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}${values.multiple ? '\n      <SelectSelectAll />\n      <SelectSeparator />' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>\n      <SelectStatus />' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;
   },
 });
