@@ -273,22 +273,32 @@ test('the watcher of `next dev` compiles again when a text changes', async () =>
   const catalog = path.join(root, '.i18n/catalogs/en.json');
   const stop = watchMessages({ root }, { compiled: () => {} });
 
-  try {
-    assert.match(readFileSync(catalog, 'utf8'), /Hello \{name\}/);
-
-    // One file, so the texts are right at every moment the watcher may run.
+  // One file, so the texts are right at every moment the watcher may run.
+  const change = () =>
     writeFileSync(
       path.join(root, 'messages/en/home.json'),
       JSON.stringify({ title: 'Hi there {name}' }),
     );
 
-    // The watcher waits 100 ms after the last change; a loaded machine may take longer.
+  try {
+    assert.match(readFileSync(catalog, 'utf8'), /Hello \{name\}/);
+    change();
+
+    // The watcher waits 100 ms after the last change; a loaded machine may take longer. On macOS,
+    // `fs.watch` starts its FSEvents stream on a thread of its own a moment after it returns, and
+    // says nothing when it does: a change made before then is never seen. So the test saves the
+    // same text again every second until the catalog has it, as a person would save the file
+    // again; one second leaves the watcher time to compile in between.
     for (
       let waited = 0;
       !readFileSync(catalog, 'utf8').includes('Hi there') && waited < 10_000;
       waited += 50
     ) {
       await new Promise((resolve) => setTimeout(resolve, 50));
+
+      if (waited % 1000 === 950) {
+        change();
+      }
     }
 
     assert.match(readFileSync(catalog, 'utf8'), /Hi there \{name\}/);
