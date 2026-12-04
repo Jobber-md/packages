@@ -1,4 +1,10 @@
-import { createChange, createTransfer, definePrimitive, transferMessage } from '@ui-sdk/core';
+import {
+  createChange,
+  createController,
+  createTransfer,
+  definePrimitive,
+  transferMessage,
+} from '@ui-sdk/core';
 import type {
   ChangeDetails,
   PrimitiveContext,
@@ -17,6 +23,17 @@ export type SortableMessage = TransferMessage;
 /** Why the order changed: a drag, the keys, or a call from code. */
 export type SortableReason = TransferReason;
 
+/** What a page or an agent can do with the lists: move an item, as the keys do. */
+export interface SortableController {
+  /** Puts the item `key` at `index` in `group`; false when it can't go there. */
+  move: (key: string, group: string, index: number) => boolean;
+}
+
+/** A handle for Sortable's `controller`: create it once, outside a render. */
+export function createSortableController() {
+  return createController<SortableController>();
+}
+
 export interface SortableOptions {
   value?: SortableValue | undefined;
   defaultValue?: SortableValue | undefined;
@@ -34,6 +51,8 @@ export interface SortableOptions {
   groupLabel?: ((group: string) => string | undefined) | undefined;
   /** What a screen reader hears at each step; ui-sdk's English by default. */
   message?: ((message: SortableMessage) => string) | undefined;
+  /** Moves an item from code (`createSortableController`), as an agent does through the bridge. */
+  controller?: SortableController | undefined;
 }
 
 /** A group, or an item, or its handle (its item's key): its key, unique. */
@@ -77,7 +96,10 @@ function createApi(context: PrimitiveContext<SortableOptions, SortableState, str
     }),
   );
 
-  return { transfer };
+  return {
+    transfer,
+    move: (key: string, group: string, index: number) => transfer.move(key, group, index),
+  };
 }
 
 /**
@@ -97,7 +119,8 @@ function createApi(context: PrimitiveContext<SortableOptions, SortableState, str
  * Escape, Tab      put it back (Tab then goes on)
  * ```
  *
- * Each step is said to a screen reader, in the app's words (`message`).
+ * Each step is said to a screen reader, in the app's words (`message`). A controller
+ * (`createSortableController`) and an agent move an item with `move(key, group, index)`.
  */
 export const sortable = definePrimitive({
   name: 'sortable',
@@ -110,11 +133,13 @@ export const sortable = definePrimitive({
     label: 'action',
     groupLabel: 'action',
     message: 'action',
+    controller: 'value',
   },
   controlled: ['value'],
   state: initialState,
   sync: (options: SortableOptions) => (options.value === undefined ? {} : { value: options.value }),
   api: createApi,
+  agent: { actions: ['move'] },
   slots: (slot) => ({
     root: slot({}),
     // Where its items are, so a drag finds the group it's over, an empty one too.
