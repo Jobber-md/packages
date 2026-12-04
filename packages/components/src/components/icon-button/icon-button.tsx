@@ -3,6 +3,7 @@
 import { Button as SdkButton } from '@ui-sdk/react/button';
 import type { ComponentProps } from 'react';
 
+import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
@@ -37,6 +38,7 @@ export function IconButton({
   rounded,
   className,
   onClick,
+  children,
   ...props
 }: IconButtonProps) {
   return (
@@ -44,6 +46,11 @@ export function IconButton({
       {...defined(props)}
       className={mergeClass(iconButtonStyles({ variant, tone, size, rounded }), className)}
       {...(onClick && { onClick: reportingFailures(onClick) })}
-    />
+    >
+      {/* While pending, a spinner in place of the icon; a function child lays itself out. */}
+      {typeof children === 'function'
+        ? children
+        : (state) => (state.pending ? <Spinner /> : children)}
+    </SdkButton>
   );
 }

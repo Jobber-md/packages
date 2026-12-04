@@ -20,5 +20,15 @@ export const scrollAreaStyles = tv({
     ],
     // The theme's scrollbar colour (Lc 53), the one native scrollbars use too.
     thumb: 'flex-1 rounded-full bg-control',
+    // Back to the end, at the bottom's middle over the content: in while the view is away from
+    // the end (ui-sdk's data-visible), and inert and gone otherwise.
+    scrollToEnd: [
+      'absolute bottom-3 left-1/2 z-10 flex size-control-md -translate-x-1/2 items-center justify-center rounded-full',
+      'border border-neutral bg-surface-overlay text-neutral shadow-raised focus-ring',
+      "[&_svg:not([class*='size-'])]:size-icon-md",
+      'pointer-events-none translate-y-2 opacity-0 transition-[opacity,translate] duration-fast ease-out',
+      'data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100',
+      'hover:bg-neutral-subtle-hover motion-reduce:transition-none',
+    ],
   },
 });
