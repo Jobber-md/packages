@@ -4,6 +4,7 @@ import * as Sdk from '@ui-sdk/react/number-input';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
@@ -27,8 +28,8 @@ export type NumberInputProps = Loose<SdkNumberInputProps>;
  * `onValueChange` runs as a typed number becomes valid and on every step, `onValueCommit`
  * once the typing (Enter, leaving it), a step or a scrub ends. A committed value is clamped
  * to `min`/`max` and snaps to the steps counted from `min` (from 0 without one). It formats
- * in `locale`; without one, ui-sdk takes the page's `lang` once the page is interactive and
- * English on the server. The step buttons are "Decrease" and "Increase" unless named. Its
+ * in `locale`, else the LocaleProvider's; without either, the page's `lang` once the page is
+ * interactive and English on the server. The step buttons are "Decrease" and "Increase" unless named. Its
  * parts' `data-slot` are `number-input`, `number-input-group`,
  * `number-input-control`, `number-input-decrement`…
  *
@@ -42,8 +43,14 @@ export type NumberInputProps = Loose<SdkNumberInputProps>;
  * </NumberInput>
  * ```
  */
-export function NumberInput({ className, ...props }: NumberInputProps) {
-  return <Sdk.NumberInput {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function NumberInput({ className, locale, ...props }: NumberInputProps) {
+  return (
+    <Sdk.NumberInput
+      {...defined(props)}
+      locale={useLocale(locale)}
+      className={mergeClass(styles.root(), className)}
+    />
+  );
 }
 
 type SdkScrubAreaProps = ComponentProps<typeof Sdk.NumberInputScrubArea>;

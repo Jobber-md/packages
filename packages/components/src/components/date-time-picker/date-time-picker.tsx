@@ -30,8 +30,8 @@ import type {
   PickerTriggerProps,
   PickerValueDetails,
 } from '#/components/date-picker/picker.js';
+import { useLocale } from '#/components/locale/locale.js';
 import { mergeClass } from '#/utils/cn.js';
-import { usePageLocale } from '#/utils/page-locale.js';
 
 import { dateTimePickerStyles } from './date-time-picker.styles.js';
 
@@ -84,7 +84,7 @@ export interface DateTimePickerProps extends Omit<
   defaultMonth?: string | undefined;
   /**
    * The language of the format to type and of the calendar (`en-GB`, `de`): its order of day
-   * and month and its first day of the week. The page's `lang` by default, English on the server.
+   * and month and its first day of the week. The LocaleProvider's by default, else the page's `lang`.
    */
   locale?: string | undefined;
   children?: ReactNode;
@@ -131,7 +131,7 @@ export function DateTimePicker({
   children,
   ...props
 }: DateTimePickerProps) {
-  const locale = usePageLocale(given);
+  const locale = useLocale(given);
   const [value, setValue] = useControllableState(valueProp, defaultValue, onValueChange);
   const [typedTime, setTypedTime] = useState<string | null>(null);
   const [timeIncomplete, setTimeIncomplete] = useState(false);

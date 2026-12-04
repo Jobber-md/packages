@@ -3,6 +3,7 @@
 import * as Sdk from '@ui-sdk/react/meter';
 import type { ComponentProps } from 'react';
 
+import { useLocale } from '#/components/locale/locale.js';
 import { mergeClass } from '#/utils/cn.js';
 
 import { meterStyles } from './meter.styles.js';
@@ -11,12 +12,17 @@ const styles = meterStyles();
 
 /**
  * On ui-sdk. The value reads as a percentage of `min`…`max` by default, for screen readers
- * and MeterValue, in English in the server's markup and in the page's language once
- * interactive. A MeterValue on screen takes the app's `locale` on the root, so its text
- * doesn't change after hydration.
+ * and MeterValue, in `locale` or the LocaleProvider's: the same in the server's markup and the
+ * browser's. Without either, English on the server and the page's language once interactive.
  */
-export function Meter({ className, ...props }: ComponentProps<typeof Sdk.Meter>) {
-  return <Sdk.Meter className={mergeClass(styles.root(), className)} {...props} />;
+export function Meter({ className, locale, ...props }: ComponentProps<typeof Sdk.Meter>) {
+  return (
+    <Sdk.Meter
+      className={mergeClass(styles.root(), className)}
+      {...props}
+      locale={useLocale(locale)}
+    />
+  );
 }
 
 export function MeterLabel({ className, ...props }: ComponentProps<typeof Sdk.MeterLabel>) {

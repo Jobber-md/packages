@@ -55,8 +55,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   people see (`PasswordInputCapsLock`'s children, a date picker's `errorText` and `exampleText`), a text with a
   number a function of it (`zoomMessage`, a list's `announcement`, so a language's plural forms are the app's). An app
   in another language passes its own where people see the text; a screen reader's stays English unless it passes one.
-  A number, date or time formats in `locale`, a prop: without one ui-sdk takes the page's `lang` once the page is
-  interactive, English on the server. No provider: nothing in the kit reads the app's language or texts from context.
+  A number, date or time formats in a locale: the part's `locale`, else the nearest `LocaleProvider`'s
+  (`@jobber-space/components/locale`, `useLocale()` in the part), else the page's `lang` once the page is interactive,
+  English on the server, as ui-sdk's own. That provider is the kit's one context for the app's language: its value is
+  the request's, set in the root layout and never changed after hydration, and it holds the locale alone. Texts never
+  come from context: a part's texts are its props.
 - **What a project may set:** a container's padding and radius are a public
   variable with the theme's default as its fallback, never a fixed class: `[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))] p-(--ui-card-p)`.
   The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an

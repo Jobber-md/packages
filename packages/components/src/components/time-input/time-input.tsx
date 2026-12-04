@@ -4,6 +4,7 @@ import * as Sdk from '@ui-sdk/react/time-input';
 import type { ComponentProps } from 'react';
 
 import { segmentRender } from '#/components/date-input/segment-render.js';
+import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
@@ -42,10 +43,12 @@ export type TimeInputProps = Loose<SdkTimeInputProps>;
  * message for a half-typed time is English (`customError`), as DateInput's.
  */
 export function TimeInput({ locale, className, children, ...props }: TimeInputProps) {
+  const language = useLocale(locale);
+
   return (
     <Sdk.TimeInput
       {...defined(props)}
-      {...(locale ? { locale } : {})}
+      locale={language}
       className={mergeClass(styles.root(), className)}
     >
       {children ??

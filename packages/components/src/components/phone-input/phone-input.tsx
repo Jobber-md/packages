@@ -9,6 +9,7 @@ import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroup, InputGroupInput } from '#/components/input-group/input-group.js';
+import { useLocale } from '#/components/locale/locale.js';
 import {
   Select,
   SelectContent,
@@ -21,7 +22,6 @@ import {
 } from '#/components/select/select.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { usePageLocale } from '#/utils/page-locale.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
@@ -69,7 +69,7 @@ export type PhoneInputProps = Omit<
   countries?: readonly string[] | undefined;
   /** The countries at the top of the list, after `defaultCountry`: the ones the app sees most. */
   suggested?: readonly string[] | undefined;
-  /** The language of the countries' names; the page's `lang` by default. */
+  /** The language of the countries' names; the LocaleProvider's by default, else the page's `lang`. */
   locale?: string | undefined;
   /**
    * When the input is left holding a number its country has none like, and again once it's
@@ -123,7 +123,8 @@ function PhoneInputNumber(props: InputProps) {
  * </Field>
  * ```
  *
- * The countries are named in the page's language (`Intl.DisplayNames`), or in `locale`. Its
+ * The countries are named in the locale's language (`Intl.DisplayNames`): `locale`, the
+ * LocaleProvider's, or the page's. Its
  * own texts are English, each a prop: the country button's name, the search, the empty list
  * and the two headings.
  */
@@ -158,7 +159,7 @@ export function PhoneInput({
     onInvalidChange,
     controller,
   });
-  const names = usePageLocale(locale);
+  const names = useLocale(locale);
   const allowedKey = allowed?.join(',');
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);

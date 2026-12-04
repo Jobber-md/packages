@@ -4,8 +4,8 @@ import * as Sdk from '@ui-sdk/react/calendar';
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
+import { useLocale } from '#/components/locale/locale.js';
 import { mergeClass } from '#/utils/cn.js';
-import { usePageLocale } from '#/utils/page-locale.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
 
@@ -20,7 +20,7 @@ export type CalendarProps = Omit<ComponentProps<typeof Sdk.Calendar>, 'children'
   VariantProps<typeof calendarStyles> & {
     /**
      * The language of the month and day names and of the first day of the week (`en-GB`,
-     * `de`); the page's `lang` by default, English on the server.
+     * `de`); the LocaleProvider's by default, else the page's `lang`.
      */
     locale?: string | undefined;
     /** The buttons' and selects' names: English by default, each the app's own in another language. */
@@ -67,7 +67,7 @@ export function Calendar({
   ...props
 }: CalendarProps) {
   const styles = calendarStyles({ size });
-  const language = usePageLocale(locale);
+  const language = useLocale(locale);
   const browserToday = useToday(timeZone);
   const today = todayProp ?? browserToday;
   const year = today === null ? null : Number(today.slice(0, 4));

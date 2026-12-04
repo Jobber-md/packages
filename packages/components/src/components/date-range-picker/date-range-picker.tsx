@@ -50,7 +50,7 @@ export interface DateRangePickerProps extends PickerOptions {
   defaultMonth?: string | undefined;
   /**
    * The language of the format to type and of the calendar (`en-GB`, `de`): its order of day
-   * and month and its first day of the week. The page's `lang` by default, English on the server.
+   * and month and its first day of the week. The LocaleProvider's by default, else the page's `lang`.
    */
   locale?: string | undefined;
   children?: ReactNode;

@@ -21,11 +21,11 @@ import { buttonStyles } from '#/components/button/button.styles.js';
 import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import { calendarStyles } from '#/components/calendar/calendar.styles.js';
+import { useLocale } from '#/components/locale/locale.js';
 import { popoverStyles } from '#/components/popover/popover.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
-import { usePageLocale } from '#/utils/page-locale.js';
 import { todayDate } from '#/utils/today-date.js';
 import type { VariantProps } from '#/utils/tv.js';
 
@@ -212,7 +212,7 @@ interface PickerRootProps extends PickerOptions {
   closeOnSelect?: boolean;
   /** The first month shown when the popup opens; else the chosen day's, else today's. */
   defaultMonth?: string | undefined;
-  /** The language of the format to type and of the calendar (`en-GB`, `de`); the page's `lang` by default. */
+  /** The language of the format to type and of the calendar (`en-GB`, `de`); the LocaleProvider's by default. */
   locale?: string | undefined;
   /** A refusal of a part beside the dates, shown when they have none: a DateTimePicker's time. */
   error?: DateFieldError | null;
@@ -257,7 +257,7 @@ export function PickerRoot({
 }: PickerRootProps) {
   const [refusals, setRefusals] = useState<Refusals>({ key: '', errors: NO_ERRORS });
   const groupRef = useRef<HTMLDivElement>(null);
-  const language = usePageLocale(locale);
+  const language = useLocale(locale);
   const { min, max, today, timeZone } = props;
 
   const monthToShow = (shown: SdkValue | undefined, now: string | null) => {

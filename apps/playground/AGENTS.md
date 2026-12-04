@@ -5,8 +5,9 @@ component with its props as controls, and a page for the theme. It has no build,
 
 - **Run:** `pnpm dev` at the root (the packages' watchers and this app), then http://localhost:3200.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
-  kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no provider, no
-  catalog and no text loader; a part that formats a date or a number gets `locale` from `src/lib/locale.ts` (`en`). The
+  kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
+  provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root
+  layout's `LocaleProvider`, `src/lib/locale.ts` (`en`), as an app's would. The
   playground's own texts are plain English strings.
 - **Only `@jobber-space/components`, `@jobber-space/form`, `@jobber-space/editor` and `@jobber-space/email-components`,** through their package names, as an app would. An
   app's own components stay out: what a page needs is either a kit component or written here on invented data
@@ -34,7 +35,7 @@ component with its props as controls, and a page for the theme. It has no build,
   server page (`generateStaticParams`), so a story file that imports `useState` or another hook breaks the compile;
   a story renders its demo with the controls' values. Kit components and plain `onClick` closures are fine in a story.
 - Every kit component has a page except the plumbing (`dev-agent`, `preferences`, `primitive`, `theme`,
-  `shortcuts`, `async-options`) and `chart`, whose parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
+  `shortcuts`, `async-options`, `locale`) and `chart`, whose parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
