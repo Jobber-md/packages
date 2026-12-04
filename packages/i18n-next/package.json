@@ -1,0 +1,92 @@
+{
+  "name": "@jobber-space/i18n-next",
+  "version": "0.0.0",
+  "description": "@jobber-space/i18n in a Next.js app: the locale in every address and its proxy, the provider and hooks of client components, the translator and formatter of server ones, typed links and redirects.",
+  "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/i18n-next#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/i18n-next"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "react-server": "./dist/client.react-server.js",
+      "default": "./dist/client.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./request": {
+      "types": "./dist/request.d.ts",
+      "default": "./dist/request.js"
+    },
+    "./request-config": {
+      "types": "./dist/request-config.d.ts",
+      "default": "./dist/request-config.js"
+    },
+    "./locales": {
+      "types": "./dist/locales.d.ts",
+      "default": "./dist/locales.js"
+    },
+    "./locales-config": {
+      "types": "./dist/locales-config.d.ts",
+      "default": "./dist/locales-config.js"
+    },
+    "./navigation": {
+      "types": "./dist/navigation.d.ts",
+      "default": "./dist/navigation.js"
+    },
+    "./language-name": {
+      "types": "./dist/language-name.d.ts",
+      "default": "./dist/language-name.js"
+    },
+    "./routing": {
+      "types": "./dist/routing.d.ts",
+      "default": "./dist/routing.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.ts",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@formatjs/intl-localematcher": "0.10.3",
+    "@jobber-space/i18n": "workspace:*",
+    "negotiator": "1.1.0",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@types/negotiator": "0.6.5",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "next": ">=16.4.0",
+    "react": "^19.2.0"
+  }
+}

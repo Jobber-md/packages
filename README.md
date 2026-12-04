@@ -13,6 +13,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                                |
 | [`@jobber-space/config`](packages/config)                       | Shared settings: a strict tsconfig base, oxfmt formatting, oxlint rules with the kit's plugin          |
 | [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                         |
+| [`@jobber-space/i18n-next`](packages/i18n-next)                 | `@jobber-space/i18n` in Next.js: routing by locale, hooks, server getters, typed links                 |
 | [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                             |
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                               |
 | [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`), lists (`/arrays`) |

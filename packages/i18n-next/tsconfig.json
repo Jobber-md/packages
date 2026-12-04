@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "lib": ["es2024", "dom"],
+    // Next's modules (next/link, next/navigation, next/server) are files without an `exports`
+    // map: only a bundler finds them by that name, and only an app's bundler loads this package.
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    // The app's own files, which its next.config.ts aliases these names to; here, the
+    // package's stand-ins.
+    "paths": {
+      "@jobber-space/i18n-next/request-config": ["./src/request-config.ts"],
+      "@jobber-space/i18n-next/locales-config": ["./src/locales-config.ts"]
+    }
+  },
+  "include": ["src"]
+}

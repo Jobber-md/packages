@@ -1,7 +1,7 @@
 # Changesets
 
 A pull request that changes a published package (`@jobber-space/components`, `@jobber-space/form`,
-`@jobber-space/editor`, `@jobber-space/oxlint-plugin`, `@jobber-space/i18n`, `@jobber-space/email-components`, `@jobber-space/password-strength`, `@jobber-space/config`, `@jobber-space/utils`) comes with a
+`@jobber-space/editor`, `@jobber-space/oxlint-plugin`, `@jobber-space/i18n`, `@jobber-space/email-components`, `@jobber-space/password-strength`, `@jobber-space/config`, `@jobber-space/i18n-next`, `@jobber-space/utils`) comes with a
 changeset: `pnpm changeset`, pick the packages, `patch` while the kit is on `0.0.x`, and one line of what changed for
 the apps that use it. It doesn't touch the version: a changeset is a file of its own, so pull requests open side by side
 never conflict over it. A change to the playground or the tooling alone needs none.
