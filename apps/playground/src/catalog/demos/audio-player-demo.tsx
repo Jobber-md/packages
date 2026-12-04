@@ -1,9 +1,8 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
-import { AudioPlayer } from '@jobber-space/components/audio-player';
-import type { AudioPlayerHandle } from '@jobber-space/components/audio-player';
+import { AudioPlayer, createAudioPlayerController } from '@jobber-space/components/audio-player';
 import { cn } from '@jobber-space/components/utils';
 
 /* An invented call's lines: who speaks, from when, and what. */
@@ -82,13 +81,13 @@ export function AudioPlayerDemo({
 }) {
   const [recording] = useState(invent);
   const [at, setAt] = useState(0);
-  const player = useRef<AudioPlayerHandle>(null);
+  const [player] = useState(() => createAudioPlayerController());
 
   return (
     <div className="flex w-full max-w-lg flex-col gap-3">
       <AudioPlayer
         src={recording}
-        ref={player}
+        controller={player}
         onTimeChange={setAt}
         waveform={waveform}
         skipSeconds={skipSeconds}
@@ -98,7 +97,7 @@ export function AudioPlayerDemo({
           <li key={line.start}>
             <button
               type="button"
-              onClick={() => player.current?.seekAndPlay(line.start)}
+              onClick={() => player.seekAndPlay(line.start)}
               className={cn(
                 'w-full rounded-md px-2 py-1.5 text-start focus-ring hover:bg-neutral-subtle-hover',
                 at >= line.start && at < line.end + 1 && 'bg-primary-subtle',

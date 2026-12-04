@@ -1,3 +1,5 @@
+import { createChange, createController, definePrimitive } from '@ui-sdk/core';
+import type { ChangeDetails, PrimitiveContext } from '@ui-sdk/core';
 import type { CountryCode } from 'libphonenumber-js/min';
 import {
   AsYouType,
@@ -12,9 +14,9 @@ import examples from 'libphonenumber-js/mobile/examples';
 
 /*
  * What PhoneInput does without React, on libphonenumber-js (MIT) and its smallest metadata
- * (`/min`, about 19 KB gzipped): a number grouped as its country writes it while it is typed,
- * the country read off a typed or pasted `+…`, and the E.164 the form keeps. phone-input.tsx
- * renders it.
+ * (`/min`, about 19 KB gzipped): its primitive (phoneInput, below), a number grouped as its
+ * country writes it while it is typed, the country read off a typed or pasted `+…`, and the
+ * E.164 the form keeps. phone-input.tsx renders it with the kit's select and input group.
  */
 
 export type { CountryCode };
@@ -198,3 +200,279 @@ export function caretAfterDigits(text: string, digits: number) {
 
   return position;
 }
+
+/* The countries a number may belong to, by their calling codes: no names, which the list's alone are. */
+function callingCountries(allowed: readonly string[] | undefined): PhoneCountry[] {
+  const only = allowed?.map((code) => code.toUpperCase());
+
+  return getCountries()
+    .filter((code) => !only || only.includes(code))
+    .map((code) => ({ code, name: code, dial: `+${getCountryCallingCode(code)}` }));
+}
+
+/** What a page or an agent can do with the input: set the number, or the country. */
+export interface PhoneInputController {
+  /** An E.164 (`'+37369123456'`), or `''` to clear it. */
+  setValue: (value: string) => boolean;
+  /** A country of the list (`'MD'`): the digits typed stay, grouped as it writes them. */
+  setCountry: (code: string) => boolean;
+  /** The number as E.164, `''` while blank. */
+  getValue: () => string;
+  getCountry: () => string | undefined;
+}
+
+/** A handle for the input's `controller`: create it once, outside a render. */
+export function createPhoneInputController() {
+  return createController<PhoneInputController>();
+}
+
+/** Why the number changed: typed, pasted, its country picked, or set from code or an agent. */
+export type PhoneInputValueReason = 'input' | 'paste' | 'item-press' | 'imperative';
+
+export interface PhoneInputOptions {
+  /** The number as E.164, `''` while blank. */
+  value?: string | undefined;
+  defaultValue?: string | undefined;
+  onValueChange?:
+    | ((value: string, details: ChangeDetails<PhoneInputValueReason>) => void)
+    | undefined;
+  /** The country of a blank input (`'MD'`). */
+  defaultCountry?: string | undefined;
+  /** The countries offered, and a pasted number may switch to; every one by default. */
+  countries?: readonly string[] | undefined;
+  /** When the input is left holding a number its country has none like, and again once it's typed in again. */
+  onInvalidChange?: ((invalid: boolean) => void) | undefined;
+  controller?: PhoneInputController | undefined;
+}
+
+function initialState(options: PhoneInputOptions) {
+  const countries = callingCountries(options.countries);
+  const fallback = countries.find(
+    (country) => country.code === countryCode(options.defaultCountry),
+  )?.code;
+  const value = options.value ?? options.defaultValue ?? '';
+  const entry = readValue(value, countries, fallback);
+
+  return {
+    value,
+    text: entry.text,
+    country: entry.country,
+    invalid: false,
+    /** Where the caret goes after the grouping moved the spaces: after this many digits. */
+    caret: null as number | null,
+  };
+}
+
+type PhoneInputState = ReturnType<typeof initialState>;
+
+function createApi(context: PrimitiveContext<PhoneInputOptions, PhoneInputState, string>) {
+  const { store } = context;
+  const change = createChange(context);
+  const countries = () => callingCountries(context.options().countries);
+  const fallback = () =>
+    countries().find((country) => country.code === countryCode(context.options().defaultCountry))
+      ?.code;
+  // The value this input wrote last: another one came from outside (a reset, a record).
+  let written = store.get().value;
+
+  const report = (invalid: boolean) => {
+    if (invalid !== store.get().invalid) {
+      store.set({ invalid });
+      context.options().onInvalidChange?.(invalid);
+    }
+  };
+
+  const commit = (
+    entry: PhoneEntry,
+    details: { reason: PhoneInputValueReason; event?: Event },
+    caret: number | null = null,
+  ) => {
+    const e164 = toE164(entry);
+
+    report(false);
+    written = e164;
+    store.set({ text: entry.text, country: entry.country, caret });
+    change('value', e164, details);
+  };
+
+  // A value from outside is read afresh; a default country that came late takes a blank input.
+  context.onDestroy(
+    store.subscribe(() => {
+      const state = store.get();
+
+      if (state.value !== written) {
+        written = state.value;
+        const entry = readValue(state.value, countries(), state.country ?? fallback());
+
+        store.set({ text: entry.text, country: entry.country });
+      }
+    }),
+  );
+
+  context.onOptions(() => {
+    const state = store.get();
+    const late = fallback();
+
+    if (!state.country && !state.text && late) {
+      store.set({ country: late });
+    }
+  });
+
+  return {
+    setValue: (value: string) => {
+      commit(readValue(value, countries(), store.get().country ?? fallback()), {
+        reason: 'imperative',
+      });
+
+      return true;
+    },
+    setCountry: (code: string, details?: { reason: PhoneInputValueReason; event?: Event }) => {
+      const country = countries().find((item) => item.code === code.toUpperCase())?.code;
+
+      if (!country) {
+        return false;
+      }
+
+      commit(
+        { country, text: formatTyped(country, digitsOf(store.get().text)) },
+        details ?? { reason: 'imperative' },
+      );
+
+      return true;
+    },
+    getValue: () => store.get().value,
+    getCountry: () => store.get().country as string | undefined,
+    /** What was typed: grouped as its country writes it, the caret kept after its digit. */
+    typed(raw: string, caretAt: number | null, event?: Event) {
+      const { text: previous, country } = store.get();
+      let next = withPlus(raw);
+
+      // Deleting only a separator deletes the digit before it instead.
+      if (raw.length < previous.length && digitsOf(raw) === digitsOf(previous)) {
+        next = withPlus(raw.slice(0, -1));
+      }
+
+      // Without a country, digits are a calling code being typed.
+      if (!country && next && !next.startsWith('+')) {
+        next = `+${next}`;
+      }
+
+      // More digits than any number of the country has: the key is refused, the text stays.
+      if (country && !next.startsWith('+') && tooLong(country, next)) {
+        store.set({
+          text: previous,
+          caret: caretAt === null ? null : digitsOf(previous.slice(0, caretAt)).length,
+        });
+
+        return;
+      }
+
+      const read = next.startsWith('+')
+        ? readInternational(next, countries(), country)
+        : { country, text: country ? formatTyped(country, next) : next };
+
+      if (!read) {
+        store.set({ text: previous });
+
+        return;
+      }
+
+      const caret =
+        caretAt === null || caretAt === raw.length ? null : digitsOf(raw.slice(0, caretAt)).length;
+
+      commit(read, { reason: 'input', ...(event && { event }) }, caret);
+    },
+    /** A pasted `+…` or `00…`: the country follows it. False when it's a national number, which types in as usual. */
+    pasted(text: string, event?: Event) {
+      const pasted = withPlus(text);
+
+      if (!pasted.startsWith('+')) {
+        return false;
+      }
+
+      const read = readInternational(pasted, countries(), store.get().country);
+
+      if (read) {
+        commit(read, { reason: 'paste', ...(event && { event }) });
+      }
+
+      return true;
+    },
+    /** Left with a number its country has none like: invalid until it's typed in again. */
+    left() {
+      const state = store.get();
+
+      report(
+        state.text !== '' && !isValidPhone(toE164({ country: state.country, text: state.text })),
+      );
+    },
+  };
+}
+
+/**
+ * A phone number with its country, without React: what is typed is grouped as its country
+ * writes it and kept as E.164, a pasted `+…` switches the country, a key that would make the
+ * number too long is refused, and leaving it with a number its country has none like marks it
+ * invalid. Its api is what a controller (`createPhoneInputController`) and an agent call:
+ * `setValue`, `setCountry`. phone-input.tsx renders its input in the kit's input group, beside
+ * a select of the countries.
+ */
+export const phoneInput = definePrimitive({
+  name: 'phone-input',
+  options: {
+    value: 'string',
+    defaultValue: 'string',
+    onValueChange: 'callback',
+    defaultCountry: 'string',
+    countries: 'list',
+    onInvalidChange: 'callback',
+    controller: 'value',
+  },
+  controlled: ['value'],
+  state: initialState,
+  sync: (options: PhoneInputOptions) =>
+    options.value === undefined ? {} : { value: options.value },
+  api: createApi,
+  agent: { actions: ['setValue', 'setCountry'] },
+  slots: (slot) => ({
+    root: slot<object, { country: string | undefined; invalid: boolean; value: string }>({
+      state: (state) => ({ country: state.country, invalid: state.invalid, value: state.value }),
+    }),
+    input: slot({
+      attrs: (state) => ({
+        type: 'tel',
+        inputmode: 'tel',
+        autocomplete: 'tel',
+        value: state.text,
+        'aria-invalid': state.invalid ? 'true' : undefined,
+      }),
+      on: {
+        input: (event, { api }) => {
+          const input = event.target as HTMLInputElement;
+
+          api.typed(input.value, input.selectionStart, event);
+        },
+        paste: (event, { api }) => {
+          const text = (event as ClipboardEvent).clipboardData?.getData('text') ?? '';
+
+          if (api.pasted(text, event)) {
+            event.preventDefault();
+          }
+        },
+        blur: (_event, { api }) => api.left(),
+      },
+      // The caret goes back after the same digit once the grouping moved the spaces.
+      bind: (el, { store }) =>
+        store.subscribe(() => {
+          const { caret, text } = store.get();
+
+          if (caret !== null) {
+            const position = caretAfterDigits(text, caret);
+
+            (el as HTMLInputElement).setSelectionRange(position, position);
+            store.set({ caret: null });
+          }
+        }),
+    }),
+  }),
+});

@@ -1,10 +1,11 @@
 'use client';
 
 import { Field as SdkField } from '@ui-sdk/react/field';
+import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as SdkSelect from '@ui-sdk/react/select';
 import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
-import { useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import type { ClipboardEvent, ComponentProps, FocusEvent } from 'react';
+import { useId, useMemo, useRef, useSyncExternalStore } from 'react';
+import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroup, InputGroupInput } from '#/components/input-group/input-group.js';
@@ -18,23 +19,11 @@ import {
   SelectItem,
   SelectList,
 } from '#/components/select/select.js';
+import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
-import {
-  caretAfterDigits,
-  countryCode,
-  digitsOf,
-  examplePhone,
-  formatTyped,
-  isValidPhone,
-  phoneCountries,
-  readInternational,
-  readValue,
-  toE164,
-  tooLong,
-  withPlus,
-} from './phone-input.core.js';
-import type { PhoneCountry, PhoneEntry } from './phone-input.core.js';
+import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
+import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
 import { phoneInputStyles } from './phone-input.styles.js';
 
 const styles = phoneInputStyles();
@@ -75,7 +64,9 @@ export type PhoneInputProps = Omit<
   /** The number it starts with, when uncontrolled. */
   defaultValue?: string | undefined;
   /** With the E.164 of what is typed, `''` while it is blank or its country still a `+…`. */
-  onValueChange?: ((value: string) => void) | undefined;
+  onValueChange?: PhoneInputOptions['onValueChange'];
+  /** Sets the number or the country from code (`createPhoneInputController`). */
+  controller?: PhoneInputOptions['controller'];
   /** The country of a blank input (`MD`); the first suggested one too. */
   defaultCountry?: string | undefined;
   /** The countries it offers, and a pasted number may switch to; every one by default. */
@@ -103,6 +94,20 @@ export type PhoneInputProps = Omit<
   allLabel?: string | undefined;
 };
 
+/*
+ * The number's field: the primitive's input, rendered as the kit's InputGroupInput (with the
+ * caller's props), so the Field around it labels it and its look stays the kit's.
+ */
+function PhoneInputNumber(props: InputProps) {
+  return usePart(
+    phoneInput,
+    'input',
+    {},
+    { render: <InputGroupInput {...defined(props)} /> },
+    'input',
+  );
+}
+
 /**
  * A phone number with its country, on libphonenumber-js: the value is E.164 (`+37369123456`),
  * what shows is the national number grouped as its country writes it (`069 123 456`), with a
@@ -111,6 +116,9 @@ export type PhoneInputProps = Omit<
  * or `00`; a key that would make the number longer than any of its country is refused, and
  * leaving the input with a number its country has none like marks it invalid
  * (`onInvalidChange`). `name` submits the E.164 in a hidden input.
+ *
+ * Its primitive (phone-input.core.ts, `phoneInput`) does all of it without React, and is what
+ * a controller (`createPhoneInputController`) and an agent call: `setValue`, `setCountry`.
  *
  * ```tsx
  * <Field>
@@ -132,12 +140,12 @@ export function PhoneInput({
   suggested,
   locale,
   onInvalidChange,
+  controller,
   className,
   name,
   form,
   disabled,
   placeholder,
-  onBlur,
   countryLabel = (country) => (country ? `Country: ${country}` : 'Country'),
   searchLabel = 'Search countries',
   emptyText = 'No countries found.',
@@ -145,141 +153,29 @@ export function PhoneInput({
   allLabel = 'All countries',
   ...props
 }: PhoneInputProps) {
+  const handle = usePrimitive(phoneInput, {
+    value,
+    defaultValue,
+    onValueChange,
+    defaultCountry,
+    countries: allowed,
+    onInvalidChange,
+    controller,
+  });
   const language = useSyncExternalStore(noSubscription, pageLanguage, serverLanguage);
   const names = locale ?? language;
   const allowedKey = allowed?.join(',');
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // Keyed by the list's codes, not the array: a list written inline isn't read again on
-  // every render.
+  // The list, by name in the page's language. Keyed by the list's codes, not the array: a list
+  // written inline isn't read again on every render.
   const countries = useMemo(
     () => phoneCountries(names, allowedKey?.split(',')),
     [names, allowedKey],
   );
 
   const fallback = countries.find((country) => country.code === countryCode(defaultCountry))?.code;
-  const [own, setOwn] = useState(defaultValue ?? '');
-  const current = value ?? own;
-  const [entry, setEntry] = useState<PhoneEntry>(() => readValue(current, countries, fallback));
-  const [synced, setSynced] = useState(current);
-  const [invalid, setInvalid] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const id = useId();
-  const caret = useRef<number | null>(null);
-
-  // A default country that arrives later (a profile read after the first render) takes a
-  // blank input.
-  if (!entry.country && fallback && !entry.text) {
-    setEntry({ country: fallback, text: '' });
-  }
-
-  // A value that didn't come from here (a form's reset, a record loaded) is read afresh.
-  if (current !== synced) {
-    setSynced(current);
-    setEntry(readValue(current, countries, entry.country ?? fallback));
-  }
-
-  function report(next: boolean) {
-    if (next !== invalid) {
-      setInvalid(next);
-      onInvalidChange?.(next);
-    }
-  }
-
-  function commit(next: PhoneEntry) {
-    const e164 = toE164(next);
-
-    report(false);
-    setEntry(next);
-    setSynced(e164);
-    setOwn(e164);
-    onValueChange?.(e164);
-  }
-
-  function change(raw: string) {
-    const previous = entry.text;
-    let next = withPlus(raw);
-
-    // Deleting only a separator deletes the digit before it instead.
-    if (raw.length < previous.length && digitsOf(raw) === digitsOf(previous)) {
-      next = withPlus(raw.slice(0, -1));
-    }
-
-    // Without a country, digits are a calling code being typed.
-    if (!entry.country && next && !next.startsWith('+')) {
-      next = `+${next}`;
-    }
-
-    if (entry.country && !next.startsWith('+') && tooLong(entry.country, next)) {
-      return;
-    }
-
-    const read = next.startsWith('+')
-      ? readInternational(next, countries, entry.country)
-      : { country: entry.country, text: entry.country ? formatTyped(entry.country, next) : next };
-
-    if (!read) {
-      return;
-    }
-
-    const input = inputRef.current;
-
-    if (input) {
-      const end = input.selectionStart ?? raw.length;
-
-      caret.current = end === raw.length ? null : digitsOf(raw.slice(0, end)).length;
-    }
-
-    commit(read);
-  }
-
-  function paste(event: ClipboardEvent<HTMLInputElement>) {
-    const pasted = withPlus(event.clipboardData.getData('text'));
-
-    if (!pasted.startsWith('+')) {
-      return;
-    }
-
-    event.preventDefault();
-
-    const read = readInternational(pasted, countries, entry.country);
-
-    if (read) {
-      commit(read);
-    }
-  }
-
-  function leave(event: FocusEvent<HTMLInputElement>) {
-    onBlur?.(event);
-    report(entry.text !== '' && !isValidPhone(toE164(entry)));
-  }
-
-  function choose(code: string | null) {
-    const country = countries.find((item) => item.code === code)?.code;
-
-    if (!country) {
-      return;
-    }
-
-    caret.current = null;
-    commit({ country, text: formatTyped(country, digitsOf(entry.text)) });
-    inputRef.current?.focus();
-  }
-
-  // The caret stays after the same digit when the grouping moves the spaces around it.
-  useLayoutEffect(() => {
-    const input = inputRef.current;
-
-    if (caret.current === null || !input) {
-      return;
-    }
-
-    const position = caretAfterDigits(entry.text, caret.current);
-
-    input.setSelectionRange(position, position);
-    caret.current = null;
-  }, [entry.text]);
-
-  const chosen = countries.find((country) => country.code === entry.country);
   const top = [fallback, ...(suggested ?? []).map(countryCode)]
     .filter((code, index, all) => code !== undefined && all.indexOf(code) === index)
     .map((code) => countries.find((country) => country.code === code))
@@ -294,9 +190,11 @@ export function PhoneInput({
         ]
       : countries.map(asData);
 
-  return (
-    <>
-      <InputGroup data-slot="phone-input" className={className}>
+  const parts = (state: { country: string | undefined; value: string }) => {
+    const chosen = countries.find((country) => country.code === state.country);
+
+    return (
+      <>
         {/*
           The country's own field: the Field the input is in takes the input alone, its label
           pointing at the number and its errors describing it; the button keeps its own name.
@@ -304,8 +202,12 @@ export function PhoneInput({
         <SdkField className="contents">
           <Select<string>
             items={items}
-            value={entry.country ?? null}
-            onValueChange={(code: string | null) => choose(code)}
+            value={state.country ?? null}
+            onValueChange={(code: string | null) => {
+              if (code && handle.api.setCountry(code, { reason: 'item-press' })) {
+                inputRef.current?.focus();
+              }
+            }}
             disabled={disabled}
           >
             <SdkSelect.SelectTrigger
@@ -345,22 +247,25 @@ export function PhoneInput({
             </SelectContent>
           </Select>
         </SdkField>
-        <InputGroupInput
-          ref={inputRef}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          value={entry.text}
-          placeholder={placeholder ?? examplePhone(entry.country)}
-          disabled={disabled}
+        <PhoneInputNumber
           {...props}
-          {...(invalid && { 'aria-invalid': true })}
-          onChange={(event) => change(event.currentTarget.value)}
-          onPaste={paste}
-          onBlur={leave}
+          ref={inputRef}
+          disabled={disabled}
+          placeholder={placeholder ?? examplePhone(chosen?.code)}
         />
-      </InputGroup>
-      {name ? <input type="hidden" name={name} form={form} value={toE164(entry)} /> : null}
-    </>
+        {name ? <input type="hidden" name={name} form={form} value={state.value} /> : null}
+      </>
+    );
+  };
+
+  return usePart(
+    handle,
+    'root',
+    {},
+    {
+      render: <InputGroup className={className} />,
+      children: (state: { country: string | undefined; value: string }) => parts(state),
+    },
+    'div',
   );
 }

@@ -49,7 +49,8 @@
     "dev": "node scripts/copy-styles.ts --watch & tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",
