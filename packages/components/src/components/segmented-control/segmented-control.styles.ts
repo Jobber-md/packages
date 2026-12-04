@@ -1,7 +1,7 @@
 import { tv } from '#/utils/tv.js';
 
 /**
- * The prototype's `.segmented`, as ToggleGroup draws it: a quiet track, 2px
+ * As ToggleGroup draws its segments: a quiet track, 2px
  * around and between its items, the checked one on the page's surface raised on it. Here
  * that surface is the indicator, which slides from item to item.
  *
@@ -23,7 +23,7 @@ export const segmentedControlStyles = tv({
     ],
     item: [
       'relative z-1 inline-flex flex-auto items-center justify-center rounded-sm text-center font-medium text-neutral-muted select-none',
-      // A tap within 44px on a touch screen (UX-18).
+      // A tap within 44px on a touch screen.
       'tap-target',
       'group-data-[orientation=vertical]/segmented-control:justify-start group-data-[orientation=vertical]/segmented-control:text-start',
       'transition-colors duration-fast ease-out hover:text-neutral data-checked:text-neutral',

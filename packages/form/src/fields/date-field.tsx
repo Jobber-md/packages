@@ -19,14 +19,13 @@ import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/
 
 import { useControlIssue, useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
-import { englishCalendarLabels } from './calendar-labels.js';
 
 interface DateFieldProps {
   /** A day, `'2026-11-01'`, or `null` for none. */
   field: FieldRef<string | null>;
   label: ReactNode;
-  /** The app's language: the format to type and the calendar's. */
-  locale: string;
+  /** The language of the format to type and of the calendar (`en-GB`); the page's `lang` by default. */
+  locale?: string;
   description?: ReactNode;
   /** The earliest and the latest day to choose, `'2026-01-01'`. */
   min?: string;
@@ -35,7 +34,7 @@ interface DateFieldProps {
   required?: boolean;
   disabled?: boolean;
   /** The calendar's buttons and selects: English by default. */
-  calendarLabels?: CalendarLabels;
+  calendarLabels?: Partial<CalendarLabels>;
   /** The calendar's button that empties an optional day: "Clear" by default. */
   clearLabel?: string;
   /** Why a typed day is refused: the picker's English by default. */
@@ -57,7 +56,7 @@ export const DateField = memo(function DateField({
   max,
   required,
   disabled,
-  calendarLabels = englishCalendarLabels,
+  calendarLabels,
   clearLabel = 'Clear',
   errorText,
 }: DateFieldProps) {

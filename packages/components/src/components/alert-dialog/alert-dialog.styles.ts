@@ -23,7 +23,7 @@ const nestedAlertMotion = [
   'data-nested-open:after:opacity-100',
 ];
 
-/** The same panel as `dialog` (the prototype's `.dialog`); see dialog.styles.ts. */
+/** The same panel as `dialog`; see dialog.styles.ts. */
 export const alertDialogStyles = tv({
   slots: {
     // The size spelled out: rendered in place, it may be a grid's child that sets

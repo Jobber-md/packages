@@ -50,7 +50,7 @@ import { sidebarStyles } from './sidebar.styles.js';
 /*
  * The phone's drawer, in a chunk of its own. On a computer the sidebar is a <nav> and never
  * renders it, yet the sheet (the drawer with its gestures and springs, 46 KB of script) came
- * with every page, and on 42 of the web app's 65 pages nothing else uses it: 15 KB gzip less
+ * with every page, where often nothing else uses it: about 15 KB gzip less
  * there. A phone asks for it right after hydration,
  * when Sidebar first renders it, while the drawer is still closed.
  */
@@ -160,7 +160,7 @@ export function useSidebar(): { isMobile: boolean; collapsed: boolean } {
 }
 
 /**
- * Tells the next page's skeleton whether the header shows tabs (web's zones): call it where
+ * Tells the next page's skeleton whether the sidebar's header shows tabs: call it where
  * the menu decides, with `true` while they show. Kept in localStorage (sidebarZonesPreference).
  */
 export function useSidebarZonesHint(shown: boolean) {
@@ -330,7 +330,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * parts at the end of this file.
  *
  * Only the markup and its behaviour; its styles stay here. The header's brand is SidebarBrand;
- * what else an app puts there (web's zones' tabs) it builds itself, as shadcn's sidebar leaves it: with
+ * what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar leaves it: with
  * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
  * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */

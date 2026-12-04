@@ -40,8 +40,8 @@ const unnamedMark = 'This needs a person.';
  * ui-sdk's agent bridge (`createAgent`) for our own QA and development agents, in `next dev`
  * only. Each app's src/lib/dev-agent.ts calls it, and
  * next.config.ts injects that file only in the dev server's phase, so a production build has
- * none of it: an operator's browser agent could otherwise take a test for them, and read
- * clients' scripts off the page. No WebMCP (`registerTools`): the tools go to no browser agent.
+ * none of it: a visitor's browser agent could otherwise act for them, and read the page's
+ * data through it. No WebMCP (`registerTools`): the tools go to no browser agent.
  *
  *   await __uiAgent.act({ steps: [{ ref: 'Email', action: 'setValue', args: ['a@b.md'] }] })
  *

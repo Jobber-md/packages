@@ -1,8 +1,8 @@
 import { tv } from '#/utils/tv.js';
 
 /*
- * `layout="cards"` (a management list, variant Е): below 48rem the table drops
- * its head and each row becomes a block, as in the prototype: the checkbox, the
+ * `layout="cards"` (a list of things to manage): below 48rem the table drops
+ * its head and each row becomes a block: the checkbox, the
  * name with the row's main fact under it, the ⋯ at the end. Cells say what they
  * hold with `kind`; on a phone only `check`, `name`, `fact` and `menu` show.
  */
@@ -35,7 +35,7 @@ export const tableStyles = tv({
       'relative border-b border-neutral transition-colors duration-fast ease-out hover:bg-neutral-subtle-hover',
       'data-[state=selected]:bg-primary-subtle data-[state=selected]:hover:bg-primary-subtle-hover',
     ],
-    // As the prototype's column headings: the label type, muted, on one line.
+    // Column headings: the label type, muted, on one line.
     head: [
       'h-10 px-3 text-start align-middle text-sm font-medium whitespace-nowrap text-neutral-muted',
       '[&:has([role=checkbox])]:w-11',
@@ -44,7 +44,7 @@ export const tableStyles = tv({
     caption: 'mt-3 text-sm text-neutral-muted',
     // A table in a frame: one border with the theme's roundness, the head's band
     // and the rows clipped to it, the outer columns a step further from the edge.
-    // Rows and the head are 56px, as the prototype's lists (a 32px ⋯ and 12px around it).
+    // Rows and the head are 56px (a 32px ⋯ and 12px around it).
     frame: [
       'flex flex-col overflow-hidden border border-neutral bg-surface',
       // What a project may set: --table-radius (--radius-lg otherwise) and --table-padding,

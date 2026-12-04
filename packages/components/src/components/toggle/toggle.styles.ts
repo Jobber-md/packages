@@ -2,13 +2,13 @@ import { tv } from '#/utils/tv.js';
 
 /**
  * On its own a toggle is a ghost button that stays tinted while pressed. Inside a
- * ToggleGroup it is a segment of the prototype's `.segmented`: the group is the
+ * ToggleGroup it is a segment: the group is the
  * quiet track, the chosen segment the page's surface raised on it.
  */
 export const toggleStyles = tv({
   base: [
     'inline-flex items-center justify-center gap-2',
-    // A tap within 44px on a touch screen (UX-18).
+    // A tap within 44px on a touch screen.
     'tap-target relative',
     "[&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md",
     // Colours ease on hover and press; it also shrinks slightly while held (the

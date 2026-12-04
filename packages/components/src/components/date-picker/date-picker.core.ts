@@ -6,7 +6,7 @@ export type DateTextError = 'incomplete' | 'invalid' | 'before-min' | 'after-max
 export type DateTextReading = { date: string | null } | { error: DateTextError };
 
 export interface DateTextRules {
-  /** The `Intl` locale the calendar reads (`ro`, `ru`, `en-GB`). */
+  /** The `Intl` locale the calendar reads (`en-GB`, `de`, `fr`). */
   language: string;
   min?: string | undefined;
   max?: string | undefined;
@@ -91,7 +91,7 @@ export function readDateText(text: string, rules: DateTextRules): DateTextReadin
   return { date };
 }
 
-/** The format to type and an example of it in a locale: `ZZ.LL.AAAA`, `31.12.2026`. */
+/** The format to type and an example of it in a locale: `TT.MM.JJJJ`, `31.12.2026` in German. */
 export function dateFormatOf(language: string): { placeholder: string; example: string } {
   const { placeholder, example } = datePattern(language);
 

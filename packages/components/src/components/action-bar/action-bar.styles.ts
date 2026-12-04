@@ -1,7 +1,7 @@
 import { tv } from '#/utils/tv.js';
 
 /**
- * The bar of chosen rows (variant Е of the lists, the prototype's `.bulk`). It is
+ * The bar of chosen rows (a list's bulk actions). It is
  * sticky to the bottom of the page's scrolling area: over the rows while the list
  * runs past the window, in its own place under the pages once the list ends, so
  * it never covers the last row and needs no spacer. Centred in the page's column,

@@ -16,7 +16,7 @@ export interface StatusProps extends ComponentProps<'span'>, VariantProps<typeof
  * children, next to its indicator; no hooks, so server components render it:
  *
  * ```tsx
- * <Status tone="success"><StatusIndicator />{t('published')}</Status>
+ * <Status tone="success"><StatusIndicator />Published</Status>
  * ```
  *
  * The indicator takes `tone` and `size` from the Status around it. On its own (a row's

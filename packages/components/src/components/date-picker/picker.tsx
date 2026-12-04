@@ -18,10 +18,10 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState }
 import type { ComponentProps, ReactNode, Ref, RefObject } from 'react';
 
 import { buttonStyles } from '#/components/button/button.styles.js';
-import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import { calendarStyles } from '#/components/calendar/calendar.styles.js';
+import { useLocale } from '#/components/locale/locale.js';
 import { popoverStyles } from '#/components/popover/popover.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
@@ -104,7 +104,7 @@ type End = 0 | 1;
 interface PickerContextValue {
   /** The root's value as ui-sdk holds it: a day, `[start, end]`, or `null`. */
   value: SdkValue;
-  /** The app's language (`ro`), and the `Intl` locale the calendar reads (`en-GB` for `en`). */
+  /** The locale the picker formats and reads dates in (`en-GB`, `de`), and the calendar's. */
   locale: string;
   language: string;
   months: number;
@@ -112,7 +112,7 @@ interface PickerContextValue {
   disabled: boolean;
   /** Opens or closes the popup, through ui-sdk's controller. */
   setOpen: (open: boolean) => void;
-  /** The format to type, `ZZ.LL.AAAA`, and a date in it, `31.12.2026`. */
+  /** The format to type, `DD/MM/YYYY`, and a date in it, `31/12/2026`. */
   format: { placeholder: string; example: string };
   /** Reads what was typed in a field on Enter or blur: false when it can't be taken, and why is shown. */
   check: (end: End, text: string) => boolean;
@@ -212,8 +212,8 @@ interface PickerRootProps extends PickerOptions {
   closeOnSelect?: boolean;
   /** The first month shown when the popup opens; else the chosen day's, else today's. */
   defaultMonth?: string | undefined;
-  /** The app's language (`ro`, `ru`, `en`). */
-  locale: string;
+  /** The language of the format to type and of the calendar (`en-GB`, `de`); the LocaleProvider's by default. */
+  locale?: string | undefined;
   /** A refusal of a part beside the dates, shown when they have none: a DateTimePicker's time. */
   error?: DateFieldError | null;
   children?: ReactNode;
@@ -249,7 +249,7 @@ export function PickerRoot({
   months = 1,
   monthFormat = 'short',
   weekdayFormat = 'short',
-  weekStartsOn = 1,
+  weekStartsOn,
   showOutsideDays = true,
   className,
   children,
@@ -257,7 +257,7 @@ export function PickerRoot({
 }: PickerRootProps) {
   const [refusals, setRefusals] = useState<Refusals>({ key: '', errors: NO_ERRORS });
   const groupRef = useRef<HTMLDivElement>(null);
-  const language = calendarLocale(locale);
+  const language = useLocale(locale);
   const { min, max, today, timeZone } = props;
 
   const monthToShow = (shown: SdkValue | undefined, now: string | null) => {
@@ -315,7 +315,7 @@ export function PickerRoot({
       months={months}
       monthFormat={monthFormat}
       weekdayFormat={weekdayFormat}
-      weekStartsOn={weekStartsOn}
+      {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
       showOutsideDays={showOutsideDays}
       closeOnSelect={closeOnSelect}
       month={month}
@@ -338,7 +338,7 @@ export function PickerRoot({
         return (
           <PickerContextProvider
             value={state.value}
-            locale={locale}
+            locale={language}
             language={language}
             months={months}
             monthFormat={monthFormat}
@@ -534,8 +534,8 @@ function listenOnGroup(element: HTMLDivElement) {
 export type PickerInputProps = Loose<Omit<ComponentProps<typeof Sdk.DatePickerInput>, 'end'>>;
 
 /**
- * The text field a date is typed in, in the format of the app's language (`21.11.2026`,
- * `21/11/2026` in English), shown as its placeholder (`ZZ.LL.AAAA`); ISO (`2026-11-21`),
+ * The text field a date is typed in, in the format of the picker's locale (`21.11.2026` in German,
+ * `21/11/2026` in British English), shown as its placeholder (`DD/MM/YYYY`); ISO (`2026-11-21`),
  * digits alone (`21112026`), a two-digit year and month names are read too. The phone
  * opens its number pad, with a key for the dots. Enter takes the date and, in a form,
  * submits it, as a text field does; a refused date stays and submits nothing.
@@ -742,7 +742,8 @@ export function PickerContent({
 }
 
 export interface PickerCalendarProps extends VariantProps<typeof calendarStyles> {
-  labels: CalendarLabels;
+  /** The buttons' and selects' names: English by default, each the app's own in another language. */
+  labels?: Partial<CalendarLabels> | undefined;
   /**
    * The first month's caption: the month and the year as selects (default), or its
    * name. The other months show their names.

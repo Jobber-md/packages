@@ -7,7 +7,7 @@
  * the browser's "Save page". Plain keys don't run while typing in a field, ones with
  * Command, Control or Option do (`allowInInput` for the rest).
  *
- *   useShortcut('mod+k', open, { when: () => !taking, description: t('search') });
+ *   useShortcut('mod+k', open, { when: () => !taking, description: 'Search' });
  *   const hint = useShortcutHint('mod+k'); // hint.text "⌘K" / "Ctrl+K", hint.ariaKeyshortcuts
  *   shortcuts.list(); // what can be pressed now, for a help screen
  */

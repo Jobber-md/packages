@@ -4,11 +4,12 @@ import { Field as SdkField } from '@ui-sdk/react/field';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as SdkSelect from '@ui-sdk/react/select';
 import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
-import { useId, useMemo, useRef, useSyncExternalStore } from 'react';
+import { useId, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroup, InputGroupInput } from '#/components/input-group/input-group.js';
+import { useLocale } from '#/components/locale/locale.js';
 import {
   Select,
   SelectContent,
@@ -48,11 +49,6 @@ const asData = (country: PhoneCountry) => ({
   keywords: [country.code, country.dial, country.dial.slice(1)],
 });
 
-/* The page's language once it is interactive, English on the server and while it hydrates. */
-const noSubscription = () => () => {};
-const pageLanguage = () => document.documentElement.lang || 'en';
-const serverLanguage = () => 'en';
-
 type InputProps = Loose<ComponentProps<typeof InputGroupInput>>;
 
 export type PhoneInputProps = Omit<
@@ -73,7 +69,7 @@ export type PhoneInputProps = Omit<
   countries?: readonly string[] | undefined;
   /** The countries at the top of the list, after `defaultCountry`: the ones the app sees most. */
   suggested?: readonly string[] | undefined;
-  /** The language of the countries' names; the page's `lang` by default. */
+  /** The language of the countries' names; the LocaleProvider's by default, else the page's `lang`. */
   locale?: string | undefined;
   /**
    * When the input is left holding a number its country has none like, and again once it's
@@ -82,7 +78,7 @@ export type PhoneInputProps = Omit<
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;
-  /** The country button's name, from the chosen country's: "Country: Moldova" by default. */
+  /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
   countryLabel?: ((name: string | undefined) => string) | undefined;
   /** The search field's name and placeholder: "Search countries" by default. */
   searchLabel?: string | undefined;
@@ -127,7 +123,8 @@ function PhoneInputNumber(props: InputProps) {
  * </Field>
  * ```
  *
- * The countries are named in the page's language (`Intl.DisplayNames`), or in `locale`. Its
+ * The countries are named in the locale's language (`Intl.DisplayNames`): `locale`, the
+ * LocaleProvider's, or the page's. Its
  * own texts are English, each a prop: the country button's name, the search, the empty list
  * and the two headings.
  */
@@ -162,8 +159,7 @@ export function PhoneInput({
     onInvalidChange,
     controller,
   });
-  const language = useSyncExternalStore(noSubscription, pageLanguage, serverLanguage);
-  const names = locale ?? language;
+  const names = useLocale(locale);
   const allowedKey = allowed?.join(',');
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);

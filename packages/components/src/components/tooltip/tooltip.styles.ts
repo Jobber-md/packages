@@ -2,7 +2,7 @@ import { inPlacePopup } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
- * The prototype's `.side-tip`: the inverse surface (dark on a light page, light on a
+ * The inverse surface (dark on a light page, light on a
  * dark one), a small radius, label type, no shadow.
  */
 export const tooltipStyles = tv({

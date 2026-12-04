@@ -25,13 +25,13 @@ export interface ActionBarProps extends ComponentProps<'section'> {
  *
  * ```tsx
  * {chosen.length > 0 ? (
- *   <ActionBar aria-label={t('chosen', { count })}>
- *     <ActionBarCount>{t('chosen', { count })}</ActionBarCount>
+ *   <ActionBar aria-label={`${count} chosen`}>
+ *     <ActionBarCount>{count} chosen</ActionBarCount>
  *     <ActionBarActions>
  *       <Button size="sm" variant="outline" tone="neutral">…</Button>
  *       <Button size="sm" tone="danger">…</Button>
  *     </ActionBarActions>
- *     <ActionBarClear aria-label={t('clear')} onClick={clear} />
+ *     <ActionBarClear aria-label="Clear" onClick={clear} />
  *   </ActionBar>
  * ) : null}
  * ```

@@ -3,8 +3,6 @@
 import { formatDate as formatIsoDate } from '@ui-sdk/core/date';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { calendarLocale } from '#/components/calendar/calendar-locale.js';
-
 import {
   chooseDateLabel,
   PickerCalendar,
@@ -42,8 +40,11 @@ export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endN
   onValueChange?: ((value: string | null, details: DatePickerValueDetails) => void) | undefined;
   /** The first month shown on opening; else the chosen day's, else today's. */
   defaultMonth?: string | undefined;
-  /** The app's language (`ro`, `ru`, `en`): the format to type and the calendar's. */
-  locale: string;
+  /**
+   * The language of the format to type and of the calendar (`en-GB`, `de`): its order of day
+   * and month and its first day of the week. The LocaleProvider's by default, else the page's `lang`.
+   */
+  locale?: string | undefined;
   children?: ReactNode;
 }
 
@@ -54,7 +55,7 @@ export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endN
  *
  * ```tsx
  * <Field invalid={…}>
- *   <FieldLabel>{t('start')}</FieldLabel>
+ *   <FieldLabel>Start date</FieldLabel>
  *   <DatePicker value={day} onValueChange={setDay} locale={locale} onErrorChange={…}>
  *     <DatePickerGroup>
  *       <DatePickerInput />
@@ -63,7 +64,7 @@ export interface DatePickerProps extends Omit<PickerOptions, 'startName' | 'endN
  *     <DatePickerContent>
  *       <DatePickerCalendar labels={calendarLabels} />
  *       <DatePickerFooter>
- *         <DatePickerClear>{t('clear')}</DatePickerClear>
+ *         <DatePickerClear>Clear</DatePickerClear>
  *       </DatePickerFooter>
  *     </DatePickerContent>
  *   </DatePicker>
@@ -115,7 +116,7 @@ export type DatePickerInputProps = PickerInputProps;
 
 /**
  * The text field: a Field's control (its label names it). The placeholder is the format
- * (`ZZ.LL.AAAA`) unless one is given.
+ * (`DD/MM/YYYY`) unless one is given.
  */
 export function DatePickerInput(props: DatePickerInputProps) {
   return <PickerInput {...props} />;
@@ -123,7 +124,7 @@ export function DatePickerInput(props: DatePickerInputProps) {
 
 export type DatePickerTriggerProps = PickerTriggerProps;
 
-/** The calendar button at the box's end, named "Choose date, 30 oct. 2026". */
+/** The calendar button at the box's end, named "Choose date, 30 Oct 2026". */
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
   return <PickerTrigger label={chooseDateLabel(useShownDate())} {...props} />;
 }
@@ -155,7 +156,7 @@ export function DatePickerClear(props: ComponentProps<typeof PickerClear>) {
   return <PickerClear {...props} />;
 }
 
-/** `30 oct. 2026` in the locale's medium format, for `'2026-10-30'`; `null` for no day. */
+/** `30 Oct 2026` in the locale's medium format, for `'2026-10-30'`; `null` for no day. */
 export function formatDate(value: string | null, locale: string): string | null {
-  return value ? formatIsoDate(value, calendarLocale(locale), { dateStyle: 'medium' }) : null;
+  return value ? formatIsoDate(value, locale, { dateStyle: 'medium' }) : null;
 }

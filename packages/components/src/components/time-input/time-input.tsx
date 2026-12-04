@@ -3,8 +3,8 @@
 import * as Sdk from '@ui-sdk/react/time-input';
 import type { ComponentProps } from 'react';
 
-import { calendarLocale } from '#/components/calendar/calendar-locale.js';
 import { segmentRender } from '#/components/date-input/segment-render.js';
+import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
@@ -27,12 +27,12 @@ export type TimeInputProps = Loose<SdkTimeInputProps>;
 /**
  * The box with every part; `children` as a function of the state renders them yourself.
  *
- * On ui-sdk: a time of day typed part by part, on the clock of the page's language (24 h
- * in ro, ru and en-GB; `hourCycle={12}` adds AM/PM). Works as DateInput does.
+ * On ui-sdk: a time of day typed part by part, on the clock of its locale (24 h in most,
+ * 12 h with AM/PM in American English; `hourCycle` sets it). Works as DateInput does.
  *
  * ```tsx
  * <Field>
- *   <FieldLabel>{t('opens')}</FieldLabel>
+ *   <FieldLabel>Opens at</FieldLabel>
  *   <TimeInput name="opens" defaultValue="09:00" min="08:00" max="20:00" />
  * </Field>
  * ```
@@ -43,10 +43,12 @@ export type TimeInputProps = Loose<SdkTimeInputProps>;
  * message for a half-typed time is English (`customError`), as DateInput's.
  */
 export function TimeInput({ locale, className, children, ...props }: TimeInputProps) {
+  const language = useLocale(locale);
+
   return (
     <Sdk.TimeInput
       {...defined(props)}
-      {...(locale ? { locale: calendarLocale(locale) } : {})}
+      locale={language}
       className={mergeClass(styles.root(), className)}
     >
       {children ??

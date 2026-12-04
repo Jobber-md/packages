@@ -23,7 +23,7 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
  * the menu an `aria-label`; `current` on a link marks the page you're on.
  *
  * ```tsx
- * <NavigationMenu aria-label={t('main')}>
+ * <NavigationMenu aria-label="Main">
  *   <NavigationMenuList>
  *     <NavigationMenuItem>
  *       <NavigationMenuTrigger>…</NavigationMenuTrigger>

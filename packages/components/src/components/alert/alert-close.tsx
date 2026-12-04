@@ -24,7 +24,7 @@ export type AlertCloseProps = Omit<IconButtonProps, 'aria-label' | 'children'> &
  *     <LightbulbIcon aria-hidden />
  *     <AlertBody><p>…</p></AlertBody>
  *     <AlertActions>
- *       <AlertClose aria-label={t('hint-dismiss')} onClick={dismiss} />
+ *       <AlertClose aria-label="Dismiss" onClick={dismiss} />
  *     </AlertActions>
  *   </Alert>
  */

@@ -30,7 +30,7 @@ export const emptyStyles = tv({
       'group-data-[layout=inline]/empty:max-w-none group-data-[layout=inline]/empty:min-w-0 group-data-[layout=inline]/empty:flex-1 group-data-[layout=inline]/empty:items-start group-data-[layout=inline]/empty:gap-0.5',
     ],
     title: [
-      // As the prototype's empty list: the section type, the description in body text.
+      // The section type, the description in body text.
       'text-lg font-semibold text-neutral',
       'group-data-[layout=inline]/empty:text-md group-data-[layout=inline]/empty:font-medium group-data-[size=page]/empty:text-heading-2',
     ],

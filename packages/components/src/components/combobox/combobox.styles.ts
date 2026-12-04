@@ -80,7 +80,7 @@ export const comboboxStyles = tv({
       'rounded-sm text-neutral-muted outline-none hover:text-neutral',
       "[&_svg:not([class*='size-'])]:size-icon-xs",
       /*
-       * On a touch screen (UX-18) a plain `tap-target` would cover the chip's label and its
+       * On a touch screen a plain `tap-target` would cover the chip's label and its
        * neighbours, so a tap on a name would remove it. Instead the × takes the chip's end at
        * full height, 32×32, and its hit area reaches into the 4px gaps around it (half the
        * gap between rows, the whole gap to the next chip): about 36×36, never over a label.

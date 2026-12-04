@@ -5,6 +5,7 @@ import * as Sdk from '@ui-sdk/react/slider';
 import type { SliderOptions, SliderState } from '@ui-sdk/react/slider';
 import type { ComponentProps } from 'react';
 
+import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
@@ -29,8 +30,8 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  * On ui-sdk. A single thumb is named by a FieldLabel in a Field around the slider (it can
  * stand inside the slider, beside a SliderValue), or by `aria-label` on the thumb; each
  * thumb of a range gets its own. Each thumb holds the native range input that takes focus.
- * Values format in `locale`; without one, ui-sdk takes the page's `lang` once the page is
- * interactive and English on the server.
+ * Values format in `locale`, else the LocaleProvider's; without either, the page's `lang` once the
+ * page is interactive and English on the server.
  * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…
  *
  * ```tsx
@@ -49,9 +50,16 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  */
 export function Slider<Value extends number | number[] = number | number[]>({
   className,
+  locale,
   ...props
 }: SliderProps<Value>) {
-  return <Sdk.Slider<Value> {...defined(props)} className={mergeClass(styles.root(), className)} />;
+  return (
+    <Sdk.Slider<Value>
+      {...defined(props)}
+      locale={useLocale(locale)}
+      className={mergeClass(styles.root(), className)}
+    />
+  );
 }
 
 type SdkValueProps = ComponentProps<typeof Sdk.SliderValue>;

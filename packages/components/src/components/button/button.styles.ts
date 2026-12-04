@@ -30,7 +30,7 @@ export const buttonSizeStyles = tv({
 export const baseButtonStyles = tv({
   base: [
     'inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none',
-    // On a touch screen a tap lands within 44px around it, however small it looks (UX-18).
+    // On a touch screen a tap lands within 44px around it, however small it looks.
     'tap-target relative',
     // Colours follow the pointer at once; the press is a slight shrink the user feels, not watches.
     'transition-[background-color,border-color,color,scale] duration-fast ease-out active:scale-press',

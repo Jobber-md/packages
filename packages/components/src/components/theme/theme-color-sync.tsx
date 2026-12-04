@@ -56,7 +56,7 @@ function writeThemeColor(property: string) {
  * values aren't enough): at hydration; whenever <Preferences> writes the theme on <html>
  * (`data-color-scheme`, the attribute the colours follow, so the colour read is the new one);
  * when the system's scheme changes under `system`; and once the document has loaded, since
- * the company's colour (OrganizationTheme) may stream in after the shell. Renders nothing.
+ * the company's colour may stream in after the shell. Renders nothing.
  */
 export function ThemeColorSync({ property }: { property: string }) {
   useEffect(() => {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
+import { LocaleProvider } from '@jobber-space/components/locale';
 import { themeColors, viewportThemeColor } from '@jobber-space/components/theme';
 import { Toaster } from '@jobber-space/components/toast';
 import { cn } from '@jobber-space/components/utils';
@@ -35,14 +36,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={cn(geistSans.variable, geistMono.variable)}
     >
       <body className="min-h-dvh font-sans text-md antialiased">
-        <PlaygroundPreferences>
-          <PlaygroundBar />
-          <div className="flex">
-            <PlaygroundNav />
-            <div className="min-w-0 flex-1">{children}</div>
-          </div>
-          <Toaster />
-        </PlaygroundPreferences>
+        {/* The kit's parts format dates and numbers in it, on the server too. */}
+        <LocaleProvider locale={playgroundLocale}>
+          <PlaygroundPreferences>
+            <PlaygroundBar />
+            <div className="flex">
+              <PlaygroundNav />
+              <div className="min-w-0 flex-1">{children}</div>
+            </div>
+            <Toaster />
+          </PlaygroundPreferences>
+        </LocaleProvider>
       </body>
     </html>
   );
