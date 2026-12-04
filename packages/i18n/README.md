@@ -50,6 +50,7 @@ every package of a workspace) checks them and writes:
 | `src/generated/mail-values.ts` | the same for letters, `MailMessageValues`                        |
 | `src/generated/locales.ts`     | `locales`, `Locale`, `defaultLocale`, `isLocale`                 |
 | `.i18n/catalogs/<locale>.json` | an app's whole catalog, for its server translator                |
+| `.i18n/catalogs/index.mjs`     | every locale's catalog under its code, `{ de, fr }`              |
 | `.i18n/keys/`, `.i18n/groups/` | the browser's texts, for the loader                              |
 
 None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
@@ -76,7 +77,8 @@ name the languages, the lists have to be the same.
 ```ts
 import { translatorFor } from '@jobber-space/i18n/translator';
 
-const createTranslator = translatorFor({ de, fr }); // .i18n/catalogs/<locale>.json
+// .i18n/catalogs/<locale>.json, or all of them: .i18n/catalogs/index.mjs.
+const createTranslator = translatorFor({ de, fr });
 createTranslator('fr')('home.title', { name: 'Ana' });
 ```
 

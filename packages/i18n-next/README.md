@@ -35,30 +35,31 @@ declare module '@jobber-space/i18n-next/locales' {
 export default config;
 ```
 
-**2. The request's locale, zones and translator,** `src/i18n/request.ts`:
+**2. The request's zones,** `src/i18n/request.ts`:
 
 ```ts
-import { headers } from 'next/headers';
-import { locale } from 'next/root-params';
-
 import { defineRequestConfig } from '@jobber-space/i18n-next/request';
-import { localeHeader } from '@jobber-space/i18n-next/routing';
-
-import { createTranslator } from './translator';
 
 export default defineRequestConfig({
-  locale,
-  // A Server Action can't read the root param: the proxy puts the locale on the request.
-  actionLocale: async () => (await headers()).get(localeHeader),
   timeZone: {
     // A constant: the static shells' zone, and the zone where perRequest gives none.
     fallback: 'Europe/Bucharest',
     // Optional: the zone of this request, such as the signed-in user's.
     perRequest: getUserTimeZone,
   },
-  translator: createTranslator,
 });
 ```
+
+The rest has defaults, which an app overrides only to do otherwise:
+
+| Option         | By default                                                                                                |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `locale`       | `locale` of `next/root-params`, the root param of `app/[locale]`                                          |
+| `actionLocale` | in a Server Action, which can't read the root param: the locale the proxy put on the request (`x-locale`) |
+| `translator`   | `translatorFor` of `@jobber-space/i18n/translator` over the app's catalog, every locale's                 |
+
+The package reads `next/root-params` itself, so the app's pages are under `app/[locale]`: without that root param, the
+build fails on the import.
 
 **3. The config,** `next.config.ts`:
 
@@ -79,15 +80,16 @@ It also gives the config what it would otherwise say itself:
 | What                                        | How                                                                                            |
 | ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | the aliases to the app's two files          | `turbopack.resolveAlias`, `./src/i18n/locales.ts` and `./src/i18n/request.ts`                  |
+| the alias to the app's catalog              | `turbopack.resolveAlias`, `.i18n/catalogs/index.mjs`, for the default translator               |
 | the loader over the app's catalog           | `@jobber-space/i18n/loader` in `turbopack.rules['*.{js,jsx,mjs,ts,tsx}']`, after the app's own |
 | the installed packages whose texts it shows | `transpilePackages`                                                                            |
 
-| Option     | What                                                                          |
-| ---------- | ----------------------------------------------------------------------------- |
-| `locales`  | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default       |
-| `request`  | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default |
-| `packages` | the project's packages that stand for the engine (the loader's `packages`)    |
-| `root`     | the app's folder, the current one by default                                  |
+| Option     | What                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| `locales`  | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default                      |
+| `request`  | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default                |
+| `packages` | the project's packages that stand for the engine, besides this one (the loader's `packages`) |
+| `root`     | the app's folder, the current one by default                                                 |
 
 An alias the config gives itself wins. A config that still names `@jobber-space/i18n/loader` fails: the loader would run
 twice. The app's package.json names its catalog (`"i18n": { "catalog": ".i18n" }`, `@jobber-space/i18n`'s README).
@@ -117,15 +119,36 @@ export function proxy(request: NextRequest) {
 An address without a locale redirects once to `/<locale><path>`: the locale from the `NEXT_LOCALE` cookie, then
 `Accept-Language`, then the default. The cookie follows the locale of a page opened as a document.
 
-**6. Navigation,** `src/i18n/navigation.ts`, bound once to the app's pages so a wrong address or a missing param fails
-the type check:
+**6. Navigation,** `src/i18n/navigation.ts`, bound once to the app's pages, Next's generated `AppRoutes`, so a wrong
+address or a missing param fails the type check:
 
 ```ts
 import { createNavigation } from '@jobber-space/i18n-next/navigation';
 
-// The app's pages without their `[locale]` segment, from Next's generated `AppRoutes`.
-export type Pathname = '/' | '/orders' | '/orders/[orderId]';
-export const { Link, useRouter, redirect } = createNavigation<Pathname>();
+import type { AppRoutes } from '../../.next/types/routes';
+
+export const { Link, useRouter, redirect } = createNavigation<AppRoutes>();
+```
+
+The hrefs leave out `/[locale]` (the navigation adds the page's locale) and a catch-all `[...rest]`, the page that
+answers an address no other page has; an optional catch-all, `[[...slug]]`, stays. A static page is its pathname,
+`href="/orders"`; a page with params is an object, `{ pathname: '/orders/[orderId]', params: { orderId } }`, with
+`query` and, for a link, `hash`. The types an app names are the same functions of `AppRoutes`:
+
+| Type                        | What                                                                      |
+| --------------------------- | ------------------------------------------------------------------------- |
+| `Pathname<AppRoutes>`       | the pages without their locale, `'/' \| '/orders' \| '/orders/[orderId]'` |
+| `StaticPathname<AppRoutes>` | those without params, an href as they are                                 |
+| `Href<AppRoutes>`           | where a redirect or the router goes                                       |
+| `LinkHref<AppRoutes>`       | where a link goes: an `Href` and a fragment                               |
+
+**A sign-in's `?next=`:** `localPath(value, { except })` gives the path back, resolved, if it is safe to go to, and
+`undefined` if not. It starts with one `/` and stays on this origin once resolved (`//evil.com`, `/\evil.com` and a TAB
+a browser drops don't), isn't Next's (`/api`, `/_next`) nor the app's `except` (a path and all below it, or a RegExp),
+and carries no locale and no `[`. Every href takes it, so the redirect goes to it in a locale:
+
+```ts
+redirect({ href: localPath(searchParams.next, { except: ['/sign-in'] }) ?? '/', locale });
 ```
 
 ## Entries
@@ -137,8 +160,9 @@ export const { Link, useRouter, redirect } = createNavigation<Pathname>();
 | `@jobber-space/i18n-next/locales`       | `defineLocales`, `Register`, `Locale`                                                                                                                                                                                                           |
 | `@jobber-space/i18n-next/request`       | `defineRequestConfig` and its types                                                                                                                                                                                                             |
 | `@jobber-space/i18n-next/routing`       | `routeRequestLocale`, `splitLocale`, `localeResponse`, `detectRequestLocale`; the pure `routeLocale` and `detectLocale`; `localeCookieName`, `localeHeader`                                                                                     |
-| `@jobber-space/i18n-next/navigation`    | `createNavigation<Pathname>()`, `Link`, `useRouter` (`options.locale` for a language switch), `redirect`, `useCurrentPath`, `localizedPath`, `localeCookie`, `Href`, `LinkHref`                                                                 |
+| `@jobber-space/i18n-next/navigation`    | `createNavigation<AppRoutes>()`, `Link`, `useRouter` (`options.locale` for a language switch), `redirect`, `useCurrentPath`, `localPath`, `localizedPath`, `localeCookie`, `Pathname`, `StaticPathname`, `Href`, `LinkHref`, `LocalPath`        |
 | `@jobber-space/i18n-next/plugin`        | `withI18n(config, options)`, for the app's `next.config.ts`: its texts compiled, the aliases and the loader added                                                                                                                               |
+| `@jobber-space/i18n-next/registry`      | the engine's registry (`@jobber-space/i18n/registry`), by which the loader brings texts to a package that depends on this one                                                                                                                   |
 | `@jobber-space/i18n-next/language-name` | `languageName(format, code, uiLocale)`: a language's name, the same on the server and in every browser                                                                                                                                          |
 
 A shared component without `'use client'` that a server component renders calls the same hooks: the `react-server`
@@ -150,9 +174,10 @@ translator and every locale's catalog into the browser.
 
 ## Texts in a package that uses this one
 
-`@jobber-space/i18n/loader` brings texts only to the modules of a package that lists `@jobber-space/i18n` among its
-dependencies. A package that names keys lists `@jobber-space/i18n` as well as `@jobber-space/i18n-next`; without it its
-texts silently disappear (`t()` shows the key).
+`@jobber-space/i18n/loader` brings texts to the modules of a package that depends on the engine or on a package that
+stands for it, and `withI18n` names this one: a package that depends on `@jobber-space/i18n-next` alone gets its texts
+through `@jobber-space/i18n-next/registry`. A package that owns texts (`"messages"`) lists `@jobber-space/i18n` too:
+`i18n-messages` adds the types of its keys to the engine's.
 
 ## License
 

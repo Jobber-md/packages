@@ -13,7 +13,8 @@
     // package's stand-ins.
     "paths": {
       "@jobber-space/i18n-next/request-config": ["./src/request-config.ts"],
-      "@jobber-space/i18n-next/locales-config": ["./src/locales-config.ts"]
+      "@jobber-space/i18n-next/locales-config": ["./src/locales-config.ts"],
+      "@jobber-space/i18n-next/catalogs": ["./src/catalogs.ts"]
     }
   },
   "include": ["src"]
