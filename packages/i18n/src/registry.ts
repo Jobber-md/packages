@@ -3,7 +3,7 @@ import type { CompiledMessage } from 'icu-minify/format';
 /*
  * The browser's texts. loader.cjs turns each key a
  * module names into a pure call, `message('test.title', texts)`, the texts imported from that
- * key's module (dist/keys/, scripts/compile-messages.mjs), and a prefix or a group into
+ * key's module (dist/keys/, scripts/compiler.mjs), and a prefix or a group into
  * `messages(group, value)`. The call registers the texts when the code that names the key
  * runs, and returns the key as it was; a bundler drops it, and the texts with it, when that
  * code isn't used. On the server the same calls run beside the components that name the keys.

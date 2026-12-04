@@ -55,6 +55,10 @@ every package of a workspace) checks them and writes:
 None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
 message that doesn't parse, arguments that differ between languages, and a plural case a language doesn't have.
 
+A Next app on [`@jobber-space/i18n-next`](../i18n-next) runs none of it: its `withI18n` compiles the app's texts as
+`next build`, `next typegen` and `next dev` load the config. A script of its own calls the same compiler,
+`@jobber-space/i18n/compiler`: `compileMessages({ root, workspace })`, `watchMessages(…)` and `describeOwner(root)`.
+
 An app's catalog joins the texts of every package it depends on that names `messages`, through every level, in the
 workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
 
@@ -84,10 +88,13 @@ createTranslator('fr')('home.title', { name: 'Ana' });
 | `/page-translator` | `pageTexts(locales)`, the browser's, over the texts the page's code names                                                                                                                                |
 | `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                  |
 | `/loader`          | the Turbopack loader                                                                                                                                                                                     |
+| `/compiler`        | `compileMessages`, `watchMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                                                |
 
 A key that doesn't exist, a value the text doesn't name and one it names and doesn't get fail the type check.
 
 ## The browser's texts
+
+`withI18n` of `@jobber-space/i18n-next` adds the loader; without it, an app's `next.config.ts` names it:
 
 ```ts
 // next.config.ts

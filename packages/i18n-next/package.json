@@ -57,6 +57,10 @@
     "./routing": {
       "types": "./dist/routing.d.ts",
       "default": "./dist/routing.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
     }
   },
   "publishConfig": {

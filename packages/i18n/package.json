@@ -51,6 +51,10 @@
     },
     "./loader": "./loader.cjs",
     "./compile-messages": "./scripts/compile-messages.mjs",
+    "./compiler": {
+      "types": "./scripts/compiler.d.mts",
+      "default": "./scripts/compiler.mjs"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {

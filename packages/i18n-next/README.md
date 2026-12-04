@@ -60,18 +60,37 @@ export default defineRequestConfig({
 });
 ```
 
-**3. The aliases,** in `next.config.ts`: the package reads both files by these names.
+**3. The config,** `next.config.ts`:
 
 ```ts
-turbopack: {
-  resolveAlias: {
-    '@jobber-space/i18n-next/locales-config': './src/i18n/locales.ts',
-    '@jobber-space/i18n-next/request-config': './src/i18n/request.ts',
-  },
-},
+import { withI18n } from '@jobber-space/i18n-next/plugin';
+
+export default withI18n(config);
 ```
 
-Without them the package's own stand-ins throw an error that names the missing alias.
+`withI18n` compiles the app's texts as Next loads the config: `next build` and `next typegen` fail on a problem in them,
+as `i18n-messages` did, and `next dev` compiles them again on every change, the app's own and those of the packages of
+its workspace it shows. The app's scripts no longer run `i18n-messages`: `"build": "next build"`,
+`"typecheck": "next typegen && tsc --noEmit"`. A package of the workspace that isn't a Next app (an API, a library)
+still runs it before its own `tsc`.
+
+It also gives the config what it would otherwise say itself:
+
+| What                                        | How                                                                                            |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| the aliases to the app's two files          | `turbopack.resolveAlias`, `./src/i18n/locales.ts` and `./src/i18n/request.ts`                  |
+| the loader over the app's catalog           | `@jobber-space/i18n/loader` in `turbopack.rules['*.{js,jsx,mjs,ts,tsx}']`, after the app's own |
+| the installed packages whose texts it shows | `transpilePackages`                                                                            |
+
+| Option     | What                                                                          |
+| ---------- | ----------------------------------------------------------------------------- |
+| `locales`  | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default       |
+| `request`  | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default |
+| `packages` | the project's packages that stand for the engine (the loader's `packages`)    |
+| `root`     | the app's folder, the current one by default                                  |
+
+An alias the config gives itself wins. A config that still names `@jobber-space/i18n/loader` fails: the loader would run
+twice. The app's package.json names its catalog (`"i18n": { "catalog": ".i18n" }`, `@jobber-space/i18n`'s README).
 
 **4. The root layout** of `app/[locale]` renders `LocaleProvider` from `@jobber-space/i18n-next/client` with `locale`,
 `timeZone` (the fallback zone) and, when the app reads one, `requestTimeZone` (the same reader's promise, not awaited).
@@ -119,6 +138,7 @@ export const { Link, useRouter, redirect } = createNavigation<Pathname>();
 | `@jobber-space/i18n-next/request`       | `defineRequestConfig` and its types                                                                                                                                                                                                             |
 | `@jobber-space/i18n-next/routing`       | `routeRequestLocale`, `splitLocale`, `localeResponse`, `detectRequestLocale`; the pure `routeLocale` and `detectLocale`; `localeCookieName`, `localeHeader`                                                                                     |
 | `@jobber-space/i18n-next/navigation`    | `createNavigation<Pathname>()`, `Link`, `useRouter` (`options.locale` for a language switch), `redirect`, `useCurrentPath`, `localizedPath`, `localeCookie`, `Href`, `LinkHref`                                                                 |
+| `@jobber-space/i18n-next/plugin`        | `withI18n(config, options)`, for the app's `next.config.ts`: its texts compiled, the aliases and the loader added                                                                                                                               |
 | `@jobber-space/i18n-next/language-name` | `languageName(format, code, uiLocale)`: a language's name, the same on the server and in every browser                                                                                                                                          |
 
 A shared component without `'use client'` that a server component renders calls the same hooks: the `react-server`
