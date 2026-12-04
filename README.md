@@ -106,7 +106,7 @@ pnpm check   # format, lint, build, typecheck, tests: what CI runs
 The playground (`apps/playground`) shows every component on invented data, a page each with its props as controls.
 
 A change to a package comes with a changeset (`pnpm changeset`, [.changeset/README.md](.changeset/README.md)). An app
-that uses the kit tries a change before it is released with `pnpm link`.
+that uses the kit tries a change before it is released with `pnpm link`, or with a snapshot (below, "A snapshot").
 
 ## Releasing
 
@@ -149,7 +149,7 @@ can't be taken back: what it brings is checked by hand before a person merges it
    `workspace:*` and `catalog:` became the released versions.
 
 4. **Try it where it's used.** The changed components in the playground (`pnpm dev`, http://localhost:3200), and in an
-   app that uses the kit, through `pnpm link` or the tarballs of `pnpm pack`, above all when ui-sdk's version moves
+   app that uses the kit, through `pnpm link`, the tarballs of `pnpm pack` or a snapshot, above all when ui-sdk's version moves
    or a component's props change.
 
 5. **Merge it** (a person), then check the release: the run of `release.yml` is green (`gh run list --workflow
@@ -159,6 +159,25 @@ can't be taken back: what it brings is checked by hand before a person merges it
 A publish that fails half-way is run again (`gh run rerun <id>`): it publishes only the versions npm doesn't have yet.
 A version that came out broken is never unpublished: the fix comes in a new pull request with its changeset, as the
 next `0.0.x`, and an owner of the npm organization may `npm deprecate` the broken one.
+
+### A snapshot
+
+A change is tried in an app before it is merged or released as a snapshot: the branch's pending changesets published as
+`<next version>-dev-<date and time>` under npm's dist-tag `dev`, by the same workflow, with provenance. `latest`, what
+an app gets without a version, stays the release's; a snapshot is no release, has no git tag and no CHANGELOG on `main`.
+
+```sh
+gh workflow run release.yml --ref <branch>
+gh run watch "$(gh run list --workflow release.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')"
+```
+
+Or Actions → Release → Run workflow, on the branch. The run's summary lists the versions, such as
+`@jobber-space/i18n-next@0.0.3-dev-20261204150559`: the packages with a changeset on the branch, and those of the
+`fixed` group with them. A package that depends on another of the kit depends on that one's snapshot, so the app takes
+them together. The app writes the exact versions in its catalog, and back to the released ones once the release is out.
+
+A branch without a changeset fails the run: there is nothing to publish. Like any version on npm, a snapshot can't be
+taken back, so a run is for a change worth trying in an app, not for every push.
 
 ### The first release
 
