@@ -16,8 +16,7 @@ const bubbleFrame = [
  */
 export const messageStyles = tv({
   slots: {
-    // Close together; a message that names its sender starts a new run, a little apart.
-    list: 'm-0 flex list-none flex-col gap-1 p-0',
+    // A message that names its sender starts a new run, a little apart from the one before.
     message: [
       'flex max-w-[85%] min-w-0 flex-col gap-0.5',
       '[&:has(>[data-slot=message-header]):not(:first-child)]:mt-2',

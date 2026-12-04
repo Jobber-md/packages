@@ -3,12 +3,7 @@
 import { useState } from 'react';
 
 import { AudioPlayer, createAudioPlayerController } from '@jobber-space/components/audio-player';
-import {
-  Message,
-  MessageBubble,
-  MessageHeader,
-  MessageList,
-} from '@jobber-space/components/message';
+import { Message, MessageBubble, MessageHeader } from '@jobber-space/components/message';
 
 /* An invented call's lines: who speaks, from when, and what. */
 const lines = [
@@ -97,12 +92,12 @@ export function AudioPlayerDemo({
         waveform={waveform}
         skipSeconds={skipSeconds}
       />
-      <MessageList aria-label="Transcript">
+      <ol aria-label="Transcript" className="flex flex-col gap-1">
         {lines.map((line, index) => {
           const agent = line.who === 'Agent';
 
           return (
-            <Message key={line.start} align={agent ? 'start' : 'end'}>
+            <Message key={line.start} align={agent ? 'start' : 'end'} render={<li />}>
               {/* As in a messenger: the speaker over the first line of a run. */}
               {lines[index - 1]?.who === line.who ? null : (
                 <MessageHeader>{line.who}</MessageHeader>
@@ -121,7 +116,7 @@ export function AudioPlayerDemo({
             </Message>
           );
         })}
-      </MessageList>
+      </ol>
     </div>
   );
 }

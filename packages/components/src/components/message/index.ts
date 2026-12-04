@@ -4,6 +4,5 @@ export {
   type MessageBubbleProps,
   MessageFooter,
   MessageHeader,
-  MessageList,
   type MessageProps,
 } from './message.js';

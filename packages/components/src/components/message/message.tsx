@@ -13,57 +13,47 @@ const styles = messageStyles();
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type MessagePartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
+export type MessageProps = MessagePartProps<'div'> &
+  Pick<VariantProps<typeof messageStyles>, 'align'>;
+
 /**
- * A conversation, line by line: a call's transcript, a chat, the replies of a test run. An
- * ordered list, its messages in the order they were said. No hooks, so server components
- * render it.
+ * A conversation, line by line: a call's transcript, a chat, the replies of a test run. The
+ * list around the messages is the app's, as it needs it (an `<ol>`, a scrolling column): a
+ * Message is a `<div>`, `render={<li />}` in a list. No hooks, so server components render it.
  *
  * ```tsx
- * <MessageList aria-label="Transcript">
- *   <Message>
+ * <ol aria-label="Transcript" className="flex flex-col gap-1">
+ *   <Message render={<li />}>
  *     <MessageHeader>Agent</MessageHeader>
  *     <MessageBubble tone="primary">Good morning, this is the clinic.</MessageBubble>
  *   </Message>
- *   <Message align="end">
+ *   <Message align="end" render={<li />}>
  *     <MessageHeader>Ana</MessageHeader>
  *     <MessageBubble>Is it still on Tuesday?</MessageBubble>
  *     <MessageFooter>0:06</MessageFooter>
  *   </Message>
- *   <Message align="center">
+ *   <Message align="center" render={<li />}>
  *     <MessageBubble tone="muted">The call was transferred.</MessageBubble>
  *   </Message>
- * </MessageList>
+ * </ol>
  * ```
  *
  * The other side's messages stand at the start, one's own at the end (`align="end"`), a note
- * of the system in the middle. Consecutive lines of one sender sit close, its name only over
- * the first (a message with a MessageHeader starts a new run, a little apart). A line that
- * does something is its bubble as a button, its text naming it, the one playing now `current`:
+ * of the system in the middle; in a column (`flex flex-col`) they take their side. Consecutive
+ * lines of one sender sit close, its name only over the first (a message with a MessageHeader
+ * starts a new run, a little apart). A line that does something is its bubble as a button,
+ * its text naming it, the one playing now `current`:
  *
  * ```tsx
  * <MessageBubble current={playing} render={(props) => <button type="button" {...props} onClick={…} />}>
  * ```
  *
  * A conversation that grows while it is read (a chat, a run) takes `aria-live="polite"` on
- * the list.
+ * its list.
  */
-export function MessageList({ className, render, ...props }: MessagePartProps<'ol'>) {
-  return renderElement(
-    'ol',
-    mergeProps({ 'data-slot': 'message-list' }, props, {
-      className: mergeClass(styles.list(), className),
-    }),
-    render,
-  );
-}
-
-export type MessageProps = MessagePartProps<'li'> &
-  Pick<VariantProps<typeof messageStyles>, 'align'>;
-
-/** One line of the conversation, in a MessageList: its sender, its bubble, its footer. */
 export function Message({ align, className, render, ...props }: MessageProps) {
   return renderElement(
-    'li',
+    'div',
     mergeProps({ 'data-slot': 'message', 'data-align': align ?? 'start' }, props, {
       className: mergeClass(styles.message({ align }), className),
     }),
