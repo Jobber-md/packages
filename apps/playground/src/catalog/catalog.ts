@@ -16,11 +16,13 @@ import { checkboxStory } from './stories/checkbox';
 import { checkboxGroupStory } from './stories/checkbox-group';
 import { chipStory } from './stories/chip';
 import { choiceCardStory } from './stories/choice-card';
+import { codeBlockStory } from './stories/code-block';
 import { collapsibleStory } from './stories/collapsible';
 import { colorPickerStory } from './stories/color-picker';
 import { comboboxStory } from './stories/combobox';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
+import { copyButtonStory } from './stories/copy-button';
 import { createTextEditorStory } from './stories/create-text-editor';
 import { dataListStory } from './stories/data-list';
 import { dateInputStory } from './stories/date-input';
@@ -101,6 +103,7 @@ export const stories: readonly StoryEntry[] = [
   // Actions
   buttonStory,
   iconButtonStory,
+  copyButtonStory,
   toggleStory,
   toggleGroupStory,
   toolbarStory,
@@ -151,6 +154,7 @@ export const stories: readonly StoryEntry[] = [
   statusStory,
   avatarStory,
   iconTileStory,
+  codeBlockStory,
   flagStory,
   separatorStory,
   progressRingStory,
