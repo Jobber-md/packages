@@ -45,9 +45,9 @@ export {
   AutocompleteArrow,
   AutocompleteGroup,
   AutocompleteItemText,
-  type AutocompleteController,
   createAutocompleteController,
 } from '@ui-sdk/react/autocomplete';
+export type { AutocompleteController } from '@ui-sdk/react/autocomplete';
 
 export function AutocompleteLabel({
   className,

@@ -5,7 +5,8 @@ export type {
   CreateTextViewOptions,
 } from './create-text-view.js';
 export { headings } from './headings-view.js';
-export { type ArticleHeading, articleHeadings } from './headings.js';
+export { articleHeadings } from './headings.js';
+export type { ArticleHeading } from './headings.js';
 export { media } from './media-view.js';
 export type { MediaViewProps } from './media-view.js';
 export { renderRichText, TextView } from './text-view.js';

@@ -49,6 +49,14 @@ export const lintBase = {
     // `import { type X } from …` leaves an empty import in the JS (verbatimModuleSyntax), which
     // brings the module along. Every name a type: `import type { X }`.
     'typescript/no-import-type-side-effects': 'error',
+    // Types and values from one module are two imports, `import type { X }` and `import { y }`,
+    // never `import { type X, y }`: what only TypeScript reads is apart from what the code runs.
+    // Exports the same way: `jobber-space/separate-type-exports` (@jobber-space/oxlint-plugin).
+    'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+    'typescript/consistent-type-imports': [
+      'error',
+      { prefer: 'type-imports', fixStyle: 'separate-type-imports' },
+    ],
   },
   ignorePatterns: [
     '.agents/**',

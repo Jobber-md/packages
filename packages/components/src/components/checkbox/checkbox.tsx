@@ -12,7 +12,8 @@ import { checkboxStyles } from './checkbox.styles.js';
 
 const styles = checkboxStyles();
 
-export { type CheckedState, createCheckboxController } from '@ui-sdk/react/checkbox';
+export { createCheckboxController } from '@ui-sdk/react/checkbox';
+export type { CheckedState } from '@ui-sdk/react/checkbox';
 
 type SdkCheckboxProps = ComponentProps<typeof Sdk.Checkbox>;
 

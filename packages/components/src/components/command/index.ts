@@ -2,7 +2,6 @@ export {
   Command,
   CommandBody,
   CommandContent,
-  type CommandController,
   CommandDialog,
   CommandEmpty,
   CommandFooter,
@@ -23,6 +22,7 @@ export {
   CommandTitle,
   createCommandController,
 } from './command.js';
+export type { CommandController } from './command.js';
 export {
   CommandTrigger,
   CommandTriggerPlaceholder,

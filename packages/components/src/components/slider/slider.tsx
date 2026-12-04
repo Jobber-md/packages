@@ -13,7 +13,8 @@ import { sliderStyles } from './slider.styles.js';
 
 const styles = sliderStyles();
 
-export { createSliderController, type SliderController } from '@ui-sdk/react/slider';
+export { createSliderController } from '@ui-sdk/react/slider';
+export type { SliderController } from '@ui-sdk/react/slider';
 
 type SdkSliderProps<Value extends number | number[]> = SliderOptions<Value> &
   Omit<PartProps<'div', SliderState>, 'defaultValue' | 'onChange' | 'onSelect'>;

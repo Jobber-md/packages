@@ -28,6 +28,8 @@ const recommended = {
   'jobber-space/icon-size-token': 'error',
   // A Card's padding and gap come from its `size`, never from p-* or gap-* by hand.
   'jobber-space/card-size': 'error',
+  // Types are exported apart from values: `export type { X }` beside `export { y }`.
+  'jobber-space/separate-type-exports': 'error',
 } as const;
 
 export default recommended;

@@ -48,10 +48,9 @@ export {
    */
   Tooltip,
   TooltipArrow,
-  type TooltipController,
-  type TooltipProps,
   TooltipTrigger,
 } from '@ui-sdk/react/tooltip';
+export type { TooltipController, TooltipProps } from '@ui-sdk/react/tooltip';
 
 /**
  * The tooltip: 6px off the trigger, 8px clear of the viewport edges. Placement props

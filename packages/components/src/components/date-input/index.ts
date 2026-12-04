@@ -1,7 +1,2 @@
-export {
-  createDateInputController,
-  DateInput,
-  type DateInputController,
-  type DateInputGranularity,
-  DateInputSegment,
-} from './date-input.js';
+export { createDateInputController, DateInput, DateInputSegment } from './date-input.js';
+export type { DateInputController, DateInputGranularity } from './date-input.js';

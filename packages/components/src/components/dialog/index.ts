@@ -5,12 +5,11 @@ export {
   DialogBody,
   DialogClose,
   DialogContent,
-  type DialogController,
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  type DialogOpenChangeDetails,
   DialogPopup,
   DialogTitle,
   DialogTrigger,
 } from './dialog.js';
+export type { DialogController, DialogOpenChangeDetails } from './dialog.js';

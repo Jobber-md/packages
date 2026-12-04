@@ -21,7 +21,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils` and `theme.css`. Every `index.ts` of the
   package (a component's and `utils/index.ts`) names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
-  out and a helper doesn't slip out with a part. A recipe (`<component>.styles.ts`) stays out of the apps: no
+  out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
+  as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). A recipe (`<component>.styles.ts`) stays out of the apps: no
   index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
   `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand

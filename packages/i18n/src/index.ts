@@ -8,7 +8,8 @@ export type {
   RelativeTimeFormatOptions,
 } from './formatter.js';
 
-export { capitalize, type LanguageNameFormatter, languageNameIn } from './language-name.js';
+export { capitalize, languageNameIn } from './language-name.js';
+export type { LanguageNameFormatter } from './language-name.js';
 
 export { hasLocale, preferredLocale } from './locales.js';
 
@@ -27,14 +28,8 @@ export interface MailMessageValues {}
 /** Any text's full key, so a key written anywhere is checked against the catalog. */
 export type MessagePath = MessageKey;
 
-export {
-  m,
-  type Message,
-  type MessageKey,
-  readMessage,
-  setMessageResolver,
-  type Tag,
-  type Translate,
-} from './m.js';
+export { m, readMessage, setMessageResolver } from './m.js';
+export type { Message, MessageKey, Tag, Translate } from './m.js';
 
-export { type CodeKey, codeKey, enumKey, issueValues, messageKey } from './codes.js';
+export { codeKey, enumKey, issueValues, messageKey } from './codes.js';
+export type { CodeKey } from './codes.js';

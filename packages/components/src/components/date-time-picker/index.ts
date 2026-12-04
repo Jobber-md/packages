@@ -1,7 +1,5 @@
 export {
   DateTimePicker,
-  type DateTimePickerProps,
-  type DateTimePickerValueDetails,
   DateTimePickerCalendar,
   DateTimePickerClear,
   DateTimePickerContent,
@@ -12,7 +10,6 @@ export {
   DateTimePickerTime,
   DateTimePickerTrigger,
 } from './date-time-picker.js';
-export {
-  DateTimePickerSkeleton,
-  type DateTimePickerSkeletonProps,
-} from './date-time-picker-skeleton.js';
+export type { DateTimePickerProps, DateTimePickerValueDetails } from './date-time-picker.js';
+export { DateTimePickerSkeleton } from './date-time-picker-skeleton.js';
+export type { DateTimePickerSkeletonProps } from './date-time-picker-skeleton.js';

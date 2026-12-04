@@ -3,7 +3,6 @@ export {
   AutocompleteArrow,
   AutocompleteClear,
   AutocompleteContent,
-  type AutocompleteController,
   AutocompleteEmpty,
   AutocompleteGroup,
   AutocompleteGroupLabel,
@@ -18,3 +17,4 @@ export {
   AutocompleteTrigger,
   createAutocompleteController,
 } from './autocomplete.js';
+export type { AutocompleteController } from './autocomplete.js';

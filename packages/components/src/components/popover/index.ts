@@ -4,8 +4,8 @@ export {
   PopoverArrow,
   PopoverClose,
   PopoverContent,
-  type PopoverController,
   PopoverDescription,
   PopoverTitle,
   PopoverTrigger,
 } from './popover.js';
+export type { PopoverController } from './popover.js';

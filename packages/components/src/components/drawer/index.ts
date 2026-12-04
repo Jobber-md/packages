@@ -5,10 +5,10 @@ export {
   DrawerBody,
   DrawerClose,
   DrawerContent,
-  type DrawerController,
   DrawerDescription,
   DrawerHandle,
   DrawerPopup,
   DrawerTitle,
   DrawerTrigger,
 } from './drawer.js';
+export type { DrawerController } from './drawer.js';

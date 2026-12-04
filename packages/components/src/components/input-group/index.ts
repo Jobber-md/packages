@@ -1,7 +1,2 @@
-export {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupButton,
-  InputGroupInput,
-  type InputGroupProps,
-} from './input-group.js';
+export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from './input-group.js';
+export type { InputGroupProps } from './input-group.js';

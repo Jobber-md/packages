@@ -14,10 +14,8 @@
 export {
   ariaKeyshortcuts,
   formatShortcut,
-  type ShortcutHandler,
-  type ShortcutInfo,
   shortcuts,
-  type UseShortcutOptions,
   useShortcut,
   useShortcutHint,
 } from '@ui-sdk/react/shortcuts';
+export type { ShortcutHandler, ShortcutInfo, UseShortcutOptions } from '@ui-sdk/react/shortcuts';

@@ -16,12 +16,12 @@ const styles = fieldStyles();
 // The types the parts' props name (their `className` and children may be functions of a
 // state, `render` takes a RenderProp): exported, so a package that wraps the parts can
 // declare its own types without reaching into ui-sdk (TS2883).
-export {
-  type FieldDescriptionState,
-  type FieldErrorState,
-  type FieldState,
-  useFieldControl,
-  type ValidityKey,
+export { useFieldControl } from '@ui-sdk/react/field';
+export type {
+  FieldDescriptionState,
+  FieldErrorState,
+  FieldState,
+  ValidityKey,
 } from '@ui-sdk/react/field';
 export type { RenderProp } from '@ui-sdk/react/primitive';
 

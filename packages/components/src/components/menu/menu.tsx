@@ -15,12 +15,12 @@ const styles = menuStyles();
 export {
   createMenuController,
   MenuContextTrigger,
-  type MenuController,
   MenuGroup,
   MenuRadioGroup,
   MenuSub as MenuSubmenu,
   MenuTrigger,
 } from '@ui-sdk/react/menu';
+export type { MenuController } from '@ui-sdk/react/menu';
 
 /**
  * The menu's root. A screen reader hears `pendingAnnouncement` (ui-sdk's "Loading" by

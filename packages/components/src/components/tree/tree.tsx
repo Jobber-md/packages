@@ -11,13 +11,8 @@ import { treeStyles } from './tree.styles.js';
 
 const styles = treeStyles();
 
-export {
-  createTreeController,
-  type TreeController,
-  TreeGroup,
-  type TreeItemData,
-  TreeItemIndicator,
-} from '@ui-sdk/react/tree';
+export { createTreeController, TreeGroup, TreeItemIndicator } from '@ui-sdk/react/tree';
+export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
 
 /**
  * A hierarchy with branches that open and close, on ui-sdk's Tree (the WAI-ARIA tree view):

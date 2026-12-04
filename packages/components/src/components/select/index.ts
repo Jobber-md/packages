@@ -5,7 +5,6 @@ export {
   SelectClear,
   SelectContent,
   SelectEmpty,
-  type SelectController,
   SelectGroup,
   SelectGroupLabel,
   SelectIcon,
@@ -19,3 +18,4 @@ export {
   SelectTriggerGroup,
   SelectValue,
 } from './select.js';
+export type { SelectController } from './select.js';

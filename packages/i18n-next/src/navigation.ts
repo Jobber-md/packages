@@ -16,21 +16,10 @@ import type { LinkProps, Router } from './navigation-client.js';
  * `createNavigation<Pathname>()`, so that a wrong address or a missing param fails its type check.
  */
 
-export {
-  type AnyHref,
-  type Href,
-  isLocalizable,
-  type LinkHref,
-  localeCookie,
-  localizedPath,
-} from './localized-path.js';
-export {
-  Link,
-  type LinkProps,
-  type Router,
-  useCurrentPath,
-  useRouter,
-} from './navigation-client.js';
+export { isLocalizable, localeCookie, localizedPath } from './localized-path.js';
+export type { AnyHref, Href, LinkHref } from './localized-path.js';
+export { Link, useCurrentPath, useRouter } from './navigation-client.js';
+export type { LinkProps, Router } from './navigation-client.js';
 
 /** next/navigation's redirect to an href in `locale` (a server component, an action, a client one). */
 export function redirect(

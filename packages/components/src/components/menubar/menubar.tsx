@@ -7,7 +7,8 @@ import { mergeClass } from '#/utils/cn.js';
 
 import { menubarStyles } from './menubar.styles.js';
 
-export { createMenubarController, type MenubarController } from '@ui-sdk/react/menubar';
+export { createMenubarController } from '@ui-sdk/react/menubar';
+export type { MenubarController } from '@ui-sdk/react/menubar';
 
 /**
  * On ui-sdk: a row of menus, one tab stop, arrow keys between the triggers and between

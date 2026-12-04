@@ -11,19 +11,22 @@ import { imageCropperStyles } from './image-cropper.styles.js';
 
 const styles = imageCropperStyles();
 
-export { cropImage, type CropImageOptions } from '@ui-sdk/react/image';
+export { cropImage } from '@ui-sdk/react/image';
+export type { CropImageOptions } from '@ui-sdk/react/image';
 
 export {
   createImageCropperController,
-  type ImageCrop,
-  type ImageCropperController,
-  type ImageCropperCropChangeDetails,
-  type ImageCropperCropCommitDetails,
   ImageCropperFlip,
-  type ImageCropperHandlePosition,
-  type ImageCropperMode,
   ImageCropperRotate,
-  type ImageCropperShape,
+} from '@ui-sdk/react/image-cropper';
+export type {
+  ImageCrop,
+  ImageCropperController,
+  ImageCropperCropChangeDetails,
+  ImageCropperCropCommitDetails,
+  ImageCropperHandlePosition,
+  ImageCropperMode,
+  ImageCropperShape,
 } from '@ui-sdk/react/image-cropper';
 
 export type ImageCropperProps = Loose<ComponentProps<typeof Sdk.ImageCropper>>;

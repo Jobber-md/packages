@@ -1,12 +1,8 @@
-export {
-  createSidebarController,
-  type SidebarController,
-  type SidebarDrawerOpenReason,
-} from './sidebar.core.js';
+export { createSidebarController } from './sidebar.core.js';
+export type { SidebarController, SidebarDrawerOpenReason } from './sidebar.core.js';
 export {
   Sidebar,
   SidebarBrand,
-  type SidebarBrandProps,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -23,9 +19,8 @@ export {
   SidebarMenuSubPanel,
   SidebarNav,
   SidebarProvider,
-  type SidebarProviderProps,
   SidebarTrigger,
-  type SidebarTriggerProps,
   useSidebar,
   useSidebarZonesHint,
 } from './sidebar.js';
+export type { SidebarBrandProps, SidebarProviderProps, SidebarTriggerProps } from './sidebar.js';

@@ -15,13 +15,8 @@ import { dialogStyles } from './dialog.styles.js';
 
 const styles = dialogStyles();
 
-export {
-  createDialogController,
-  DialogClose,
-  type DialogController,
-  type DialogOpenChangeDetails,
-  DialogTrigger,
-} from '@ui-sdk/react/dialog';
+export { createDialogController, DialogClose, DialogTrigger } from '@ui-sdk/react/dialog';
+export type { DialogController, DialogOpenChangeDetails } from '@ui-sdk/react/dialog';
 
 type SdkDialogProps = ComponentProps<typeof Sdk.Dialog>;
 

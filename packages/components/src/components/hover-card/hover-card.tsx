@@ -27,9 +27,9 @@ export {
    */
   HoverCard,
   HoverCardArrow,
-  type HoverCardController,
   HoverCardTrigger,
 } from '@ui-sdk/react/hover-card';
+export type { HoverCardController } from '@ui-sdk/react/hover-card';
 
 /**
  * The card: 8px off the link, 8px clear of the viewport edges. Placement props (side,

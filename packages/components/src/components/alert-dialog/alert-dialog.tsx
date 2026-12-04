@@ -14,11 +14,11 @@ const styles = alertDialogStyles();
 
 export {
   AlertDialogClose,
-  type AlertDialogController,
   AlertDialogTrigger,
   createAlertDialogController,
   createConfirm,
 } from '@ui-sdk/react/alert-dialog';
+export type { AlertDialogController } from '@ui-sdk/react/alert-dialog';
 
 /** What `createConfirm<Payload>()` returns: `confirm(payload)`, and its `controller`. */
 export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;

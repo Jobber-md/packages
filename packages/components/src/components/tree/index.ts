@@ -1,10 +1,9 @@
 export {
   createTreeController,
   Tree,
-  type TreeController,
   TreeGroup,
   TreeItem,
-  type TreeItemData,
   TreeItemIndicator,
   TreeItemLabel,
 } from './tree.js';
+export type { TreeController, TreeItemData } from './tree.js';

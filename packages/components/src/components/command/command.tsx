@@ -64,11 +64,11 @@ export { Dialog as CommandDialog } from '#/components/dialog/dialog.js';
 
 export {
   createCommandController,
-  type CommandController,
   CommandItemIcon,
   CommandPage,
   CommandShortcut,
 } from '@ui-sdk/react/command';
+export type { CommandController } from '@ui-sdk/react/command';
 
 /**
  * The dialog's backdrop and popup, near the top of the screen. The popup is ui-sdk's

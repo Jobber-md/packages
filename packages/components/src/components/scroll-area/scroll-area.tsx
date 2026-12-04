@@ -12,9 +12,9 @@ const styles = scrollAreaStyles();
 export {
   createScrollAreaController,
   ScrollAreaContent,
-  type ScrollAreaController,
   ScrollAreaCorner,
 } from '@ui-sdk/react/scroll-area';
+export type { ScrollAreaController } from '@ui-sdk/react/scroll-area';
 
 /**
  * On ui-sdk. The viewport is the native scroller; the scrollbars sit over its edges and

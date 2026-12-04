@@ -12,10 +12,8 @@ import { passwordInputStyles } from './password-input.styles.js';
 
 const styles = passwordInputStyles();
 
-export {
-  createPasswordInputController,
-  type PasswordInputController,
-} from '@ui-sdk/react/password-input';
+export { createPasswordInputController } from '@ui-sdk/react/password-input';
+export type { PasswordInputController } from '@ui-sdk/react/password-input';
 
 type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
 

@@ -1,1 +1,2 @@
-export { Status, StatusIndicator, type StatusIndicatorProps, type StatusProps } from './status.js';
+export { Status, StatusIndicator } from './status.js';
+export type { StatusIndicatorProps, StatusProps } from './status.js';
