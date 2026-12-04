@@ -11,5 +11,10 @@ export {
   DialogPopup,
   DialogTitle,
   DialogTrigger,
+  DialogCloseButton,
 } from './dialog.js';
-export type { DialogController, DialogOpenChangeDetails } from './dialog.js';
+export type {
+  DialogController,
+  DialogOpenChangeDetails,
+  DialogCloseButtonProps,
+} from './dialog.js';

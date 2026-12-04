@@ -2,7 +2,10 @@ import {
   anchoredMotion,
   anchoredOutOfFlow,
   inPlacePopup,
+  popupClose,
   popupDescription,
+  popupFooter,
+  popupHeader,
   popupSurface,
   popupTitle,
   sheetPresentation,
@@ -21,7 +24,11 @@ export const popoverStyles = tv({
       'max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))]',
       sheetPresentation,
     ],
+    header: popupHeader,
     title: popupTitle,
     description: popupDescription,
+    footer: ['mt-4', popupFooter],
+    // 8px from the corner, within the popover's 16px padding.
+    close: [popupClose, '[--ui-close-inset:--spacing(2)]'],
   },
 });

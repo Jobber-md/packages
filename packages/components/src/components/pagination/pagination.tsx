@@ -20,9 +20,16 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
  *
  * Page links on ui-sdk. The root holds the page and how many there are (`page` and
  * `pageCount`, or `total` and `pageSize`); with `getHref` every part is a link, and a
- * router's link goes in `render`. The list's children get the pages to show, `items`:
- * numbers, and `'ellipsis-start'` / `'ellipsis-end'` for the gaps, always as many
- * entries, so nothing moves under the pointer.
+ * router's link goes in `render`. Without children it draws its list: Previous, the pages
+ * with an ellipsis for each gap, Next.
+ *
+ * ```tsx
+ * <Pagination aria-label="Pages" page={page} pageCount={12} getHref={(to) => `?page=${to}`} />
+ * ```
+ *
+ * A list of one's own takes the pages to show as a function, `items`: numbers, and
+ * `'ellipsis-start'` / `'ellipsis-end'` for the gaps, always as many entries, so nothing
+ * moves under the pointer.
  *
  * ```tsx
  * <Pagination aria-label="Pages" page={page} pageCount={12} getHref={(to) => `?page=${to}`}>
@@ -47,16 +54,43 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
  * leaves the tab order. Functions don't cross from a server component: a server list
  * renders a client component of its own around it.
  */
-export function Pagination({ className, ...props }: Loose<ComponentProps<typeof Sdk.Pagination>>) {
-  return <Sdk.Pagination {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function Pagination({
+  className,
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.Pagination>>) {
+  return (
+    <Sdk.Pagination {...defined(props)} className={mergeClass(styles.root(), className)}>
+      {children ?? <PaginationList />}
+    </Sdk.Pagination>
+  );
 }
 
+/** The links in a row: without children Previous, the pages with their gaps, and Next. */
 export function PaginationList({
   className,
+  children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PaginationList>>) {
   return (
-    <Sdk.PaginationList {...defined(props)} className={mergeClass(styles.list(), className)} />
+    <Sdk.PaginationList {...defined(props)} className={mergeClass(styles.list(), className)}>
+      {children ??
+        (({ items }) => (
+          <>
+            <Sdk.PaginationItem>
+              <PaginationPrevious />
+            </Sdk.PaginationItem>
+            {items.map((item) => (
+              <Sdk.PaginationItem key={item}>
+                {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
+              </Sdk.PaginationItem>
+            ))}
+            <Sdk.PaginationItem>
+              <PaginationNext />
+            </Sdk.PaginationItem>
+          </>
+        ))}
+    </Sdk.PaginationList>
   );
 }
 

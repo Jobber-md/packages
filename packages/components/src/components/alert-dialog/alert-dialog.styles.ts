@@ -4,6 +4,8 @@ import {
   inPlacePopup,
   modalMotion,
   popupDescription,
+  popupFooter,
+  popupHeader,
   popupTitle,
   sheetPresentation,
 } from '#/styles/recipes.js';
@@ -45,11 +47,11 @@ export const alertDialogStyles = tv({
       'data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0',
     ],
     // The title and its description; what follows sets its own distance (a form's mt-5).
-    header: 'flex flex-col gap-1',
+    header: popupHeader,
     title: popupTitle,
     description: popupDescription,
     // The actions, at the end: side by side on the right, stacked on a phone with
     // the main one (last in the markup) on top.
-    footer: 'mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end',
+    footer: ['mt-6', popupFooter],
   },
 });
