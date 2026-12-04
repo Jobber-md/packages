@@ -1,0 +1,46 @@
+{
+  "name": "@jobber-space/utils",
+  "version": "0.0.0",
+  "description": "Small plain helpers, one topic per entry: calendar days as YYYY-MM-DD in any time zone (/dates), lists (/arrays). No dependencies.",
+  "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/utils#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/utils"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./arrays": {
+      "types": "./dist/arrays/index.d.ts",
+      "default": "./dist/arrays/index.js"
+    },
+    "./dates": {
+      "types": "./dist/dates/index.d.ts",
+      "default": "./dist/dates/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
