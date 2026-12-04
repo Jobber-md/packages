@@ -19,18 +19,26 @@ const styles = progressStyles();
  * browser's. Without either, English on the server and the page's language once interactive,
  * so a ProgressValue on screen would change after hydration ("66 %" in French).
  *
- * `tone` colours the fill, as a Badge's tone does (primary by default).
+ * `tone` colours the fill, as a Badge's tone does (primary by default). Without children it
+ * draws its track and fill, named by `aria-label`; with a ProgressLabel or a ProgressValue, give the
+ * ProgressTrack too.
  */
 export type ProgressProps = Loose<ComponentProps<typeof Sdk.Progress>> &
   Pick<VariantProps<typeof progressStyles>, 'tone'>;
 
-export function Progress({ tone, className, locale, ...props }: ProgressProps) {
+export function Progress({ tone, className, locale, children, ...props }: ProgressProps) {
   return (
     <Sdk.Progress
       className={mergeClass(styles.root({ tone }), className)}
       {...defined(props)}
       locale={useLocale(locale)}
-    />
+    >
+      {children ?? (
+        <ProgressTrack>
+          <ProgressIndicator />
+        </ProgressTrack>
+      )}
+    </Sdk.Progress>
   );
 }
 

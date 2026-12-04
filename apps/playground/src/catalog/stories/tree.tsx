@@ -1,4 +1,3 @@
-import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
@@ -50,13 +49,7 @@ function rows(items: TreeItemData[]): ReactNode {
   return items.map((item) => (
     <TreeItem key={item.value} value={item.value}>
       <TreeItemLabel>
-        {item.children ? (
-          <TreeItemIndicator>
-            <ChevronRightIcon aria-hidden />
-          </TreeItemIndicator>
-        ) : (
-          <span aria-hidden className="size-6 shrink-0" />
-        )}
+        {item.children ? <TreeItemIndicator /> : <span aria-hidden className="size-6 shrink-0" />}
         {item.label}
       </TreeItemLabel>
       {item.children ? <TreeGroup>{rows(item.children)}</TreeGroup> : null}
@@ -86,5 +79,5 @@ export const treeStory = defineStory({
     </Tree>
   ),
   code: (values) =>
-    `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])}>\n  <TreeItem value="company">\n    <TreeItemLabel>\n      <TreeItemIndicator>\n        <ChevronRightIcon aria-hidden />\n      </TreeItemIndicator>\n      Northwind Contact\n    </TreeItemLabel>\n    <TreeGroup>…</TreeGroup>\n  </TreeItem>\n</Tree>`,
+    `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])}>\n  <TreeItem value="company">\n    <TreeItemLabel>\n      <TreeItemIndicator />\n      Northwind Contact\n    </TreeItemLabel>\n    <TreeGroup>…</TreeGroup>\n  </TreeItem>\n</Tree>`,
 });

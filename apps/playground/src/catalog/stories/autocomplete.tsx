@@ -1,13 +1,10 @@
 import {
   Autocomplete,
-  AutocompleteClear,
   AutocompleteContent,
   AutocompleteEmpty,
   AutocompleteInput,
-  AutocompleteInputGroup,
   AutocompleteItem,
   AutocompleteList,
-  AutocompleteTrigger,
 } from '@jobber-space/components/autocomplete';
 import { autocompleteStyles } from '@jobber-space/components/autocomplete/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
@@ -38,17 +35,20 @@ export const autocompleteStory = defineStory({
   about: 'A text field that suggests values as it is typed; the value is the text',
   module: '@jobber-space/components/autocomplete',
   imports:
-    'Autocomplete, AutocompleteClear, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteInputGroup, AutocompleteItem, AutocompleteList, AutocompleteTrigger',
+    'Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteItem, AutocompleteList',
   controls,
   render: ({ size, trigger, clear, disabled }) => (
     <Field disabled={disabled} className="w-64">
       <FieldLabel>Campaign</FieldLabel>
       <Autocomplete items={campaigns} defaultValue="Retention calls" disabled={disabled}>
-        <AutocompleteInputGroup>
-          <AutocompleteInput size={size} placeholder="Type a campaign" />
-          {clear && <AutocompleteClear aria-label="Clear campaign" />}
-          {trigger && <AutocompleteTrigger aria-label="Show campaigns" />}
-        </AutocompleteInputGroup>
+        <AutocompleteInput
+          size={size}
+          placeholder="Type a campaign"
+          showClear={clear}
+          clearLabel="Clear campaign"
+          showTrigger={trigger}
+          triggerLabel="Show campaigns"
+        />
         <AutocompleteContent>
           <AutocompleteEmpty>No campaign found</AutocompleteEmpty>
           <AutocompleteList>
@@ -63,5 +63,5 @@ export const autocompleteStory = defineStory({
     </Field>
   ),
   code: (values) =>
-    `<Autocomplete items={campaigns} value={campaign} onValueChange={setCampaign}${values.disabled ? ' disabled' : ''}>\n  <AutocompleteInputGroup>\n    <AutocompleteInput${attributes(controls, values, ['size'])} placeholder="Type a campaign" />${values.clear ? '\n    <AutocompleteClear aria-label="Clear campaign" />' : ''}${values.trigger ? '\n    <AutocompleteTrigger aria-label="Show campaigns" />' : ''}\n  </AutocompleteInputGroup>\n  <AutocompleteContent>\n    <AutocompleteEmpty>No campaign found</AutocompleteEmpty>\n    <AutocompleteList>\n      {campaigns.map((campaign) => (\n        <AutocompleteItem key={campaign} value={campaign}>{campaign}</AutocompleteItem>\n      ))}\n    </AutocompleteList>\n  </AutocompleteContent>\n</Autocomplete>`,
+    `<Autocomplete items={campaigns} value={campaign} onValueChange={setCampaign}${values.disabled ? ' disabled' : ''}>\n  <AutocompleteInput${attributes(controls, values, ['size'])} placeholder="Type a campaign"${values.clear ? ' showClear clearLabel="Clear campaign"' : ''}${values.trigger ? ' showTrigger triggerLabel="Show campaigns"' : ''} />\n  <AutocompleteContent>\n    <AutocompleteEmpty>No campaign found</AutocompleteEmpty>\n    <AutocompleteList>\n      {campaigns.map((campaign) => (\n        <AutocompleteItem key={campaign} value={campaign}>{campaign}</AutocompleteItem>\n      ))}\n    </AutocompleteList>\n  </AutocompleteContent>\n</Autocomplete>`,
 });

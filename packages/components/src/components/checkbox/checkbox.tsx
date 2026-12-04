@@ -24,9 +24,15 @@ export type CheckboxProps = Loose<SdkCheckboxProps>;
  * `true`, `false` or `"indeterminate"` (a partly chosen group), and `onCheckedChange`
  * gets the same `CheckedState`; a press always makes it `true` or `false`. Its `data-slot`
  * is `checkbox`, the indicator's `checkbox-indicator`.
+ *
+ * Without children it draws its indicator (a tick, a dash); children replace it.
  */
-export function Checkbox({ className, ...props }: CheckboxProps) {
-  return <Sdk.Checkbox {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function Checkbox({ className, children, ...props }: CheckboxProps) {
+  return (
+    <Sdk.Checkbox {...defined(props)} className={mergeClass(styles.root(), className)}>
+      {children ?? <CheckboxIndicator />}
+    </Sdk.Checkbox>
+  );
 }
 
 type SdkIndicatorProps = ComponentProps<typeof Sdk.CheckboxIndicator>;

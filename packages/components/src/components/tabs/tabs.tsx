@@ -36,7 +36,6 @@ function useTabsStyles() {
  *   <TabsBar>
  *     <TabsList aria-label="Answers by status">
  *       <TabsTab value="answers">Answers<TabsTabCount>12</TabsTabCount></TabsTab>
- *       <TabsIndicator />
  *     </TabsList>
  *     <TabsEnd>{viewSwitch}</TabsEnd>
  *   </TabsBar>
@@ -70,10 +69,13 @@ export function Tabs<Value extends string = string>({
  */
 export type TabsListName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export function TabsList({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.TabsList>> & TabsListName) {
+export type TabsListProps = Loose<ComponentProps<typeof Sdk.TabsList>> &
+  TabsListName & {
+    /** The mark of the chosen tab (a line, a raised segment), after the tabs; `false` for none. */
+    indicator?: boolean | undefined;
+  };
+
+export function TabsList({ indicator = true, className, children, ...props }: TabsListProps) {
   const styles = useTabsStyles();
 
   // The name is one of the list's own props: `defined` takes them as the part's.
@@ -81,7 +83,14 @@ export function TabsList({
     <Sdk.TabsList
       className={mergeClass(styles.list(), className)}
       {...defined<ComponentProps<typeof Sdk.TabsList>>(props)}
-    />
+    >
+      {(state) => (
+        <>
+          {typeof children === 'function' ? children(state) : children}
+          {indicator ? <TabsIndicator /> : null}
+        </>
+      )}
+    </Sdk.TabsList>
   );
 }
 

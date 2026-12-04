@@ -6,4 +6,4 @@ export {
   AccordionTrigger,
   createAccordionController,
 } from './accordion.js';
-export type { AccordionController } from './accordion.js';
+export type { AccordionController, AccordionTriggerProps } from './accordion.js';

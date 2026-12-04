@@ -4,7 +4,7 @@ import { Button } from '@jobber-space/components/button';
 import { Field, FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
-import { Radio, RadioIndicator } from '@jobber-space/components/radio';
+import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { toast } from '@jobber-space/components/toast';
 import { NumberField } from '@jobber-space/form/fields/number-field';
@@ -130,9 +130,7 @@ export function UseFormDemo({ start, refuse }: { start: 'empty' | 'filled'; refu
                     key={option.value}
                     className="flex items-center gap-2 text-md text-neutral"
                   >
-                    <Radio value={option.value}>
-                      <RadioIndicator />
-                    </Radio>
+                    <Radio value={option.value} />
                     {option.label}
                   </label>
                 ))}

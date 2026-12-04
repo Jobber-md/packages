@@ -1,6 +1,5 @@
 import {
   Accordion,
-  AccordionHeader,
   AccordionItem,
   AccordionPanel,
   AccordionTrigger,
@@ -39,7 +38,7 @@ export const accordionStory = defineStory({
   category: 'layout',
   about: 'Questions that open one at a time, or several with multiple',
   module: '@jobber-space/components/accordion',
-  imports: 'Accordion, AccordionHeader, AccordionItem, AccordionPanel, AccordionTrigger',
+  imports: 'Accordion, AccordionItem, AccordionPanel, AccordionTrigger',
   controls,
   render: ({ open, multiple, disabled }) => (
     // A new key per first state: defaultValue is read once, on mount.
@@ -52,14 +51,12 @@ export const accordionStory = defineStory({
     >
       {questions.map((item) => (
         <AccordionItem key={item.value} value={item.value}>
-          <AccordionHeader>
-            <AccordionTrigger>{item.question}</AccordionTrigger>
-          </AccordionHeader>
+          <AccordionTrigger>{item.question}</AccordionTrigger>
           <AccordionPanel>{item.answer}</AccordionPanel>
         </AccordionItem>
       ))}
     </Accordion>
   ),
   code: (values) =>
-    `<Accordion${values.open ? ` defaultValue={['score']}` : ''}${attributes(controls, values, ['multiple', 'disabled'])}>\n  <AccordionItem value="score">\n    <AccordionHeader>\n      <AccordionTrigger>What is the passing score?</AccordionTrigger>\n    </AccordionHeader>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n  …\n</Accordion>`,
+    `<Accordion${values.open ? ` defaultValue={['score']}` : ''}${attributes(controls, values, ['multiple', 'disabled'])}>\n  <AccordionItem value="score">\n    <AccordionTrigger>What is the passing score?</AccordionTrigger>\n    <AccordionPanel>…</AccordionPanel>\n  </AccordionItem>\n  …\n</Accordion>`,
 });

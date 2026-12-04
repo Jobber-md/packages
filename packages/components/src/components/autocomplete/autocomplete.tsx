@@ -2,6 +2,7 @@
 
 import * as Sdk from '@ui-sdk/react/autocomplete';
 import { ChevronDownIcon, XIcon } from 'lucide-react';
+import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -24,9 +25,7 @@ const styles = autocompleteStyles();
  *
  * ```tsx
  * <Autocomplete items={departments}>
- *   <AutocompleteInputGroup>
- *     <AutocompleteInput aria-label="Department" />
- *   </AutocompleteInputGroup>
+ *   <AutocompleteInput aria-label="Department" showClear />
  *   <AutocompleteContent>
  *     <AutocompleteEmpty>No results.</AutocompleteEmpty>
  *     <AutocompleteList>
@@ -59,32 +58,72 @@ export function AutocompleteLabel({
   );
 }
 
+/** Set by AutocompleteInputGroup: an input inside it leaves the buttons to the group. */
+const InGroupContext = createContext(false);
+
 /**
  * Holds the input and the clear and trigger buttons, which lie over the input's end: the
- * input is the frame, since ui-sdk places the suggestions against it.
+ * input is the frame, since ui-sdk places the suggestions against it. For buttons of one's
+ * own; AutocompleteInput's `showClear` and `showTrigger` draw the usual ones without it.
  */
 export function AutocompleteInputGroup({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="autocomplete-input-group"
-      className={cn(styles.inputGroup(), className)}
-      {...props}
-    />
+    <InGroupContext value>
+      <div
+        data-slot="autocomplete-input-group"
+        className={cn(styles.inputGroup(), className)}
+        {...props}
+      />
+    </InGroupContext>
   );
 }
 
+export type AutocompleteInputProps = Loose<
+  Omit<ComponentProps<typeof Sdk.AutocompleteInput>, 'size'>
+> & {
+  size?: ControlSize | undefined;
+  /** The button that empties the field, over its end while there is text. */
+  showClear?: boolean | undefined;
+  /** The chevron that opens the suggestions, at the field's end. */
+  showTrigger?: boolean | undefined;
+  /** The clear button's name and tooltip: "Clear" by default. */
+  clearLabel?: string | undefined;
+  /** The chevron's name for a screen reader: "Show suggestions" by default. */
+  triggerLabel?: string | undefined;
+};
+
+/**
+ * The text field, the frame of the whole. With `showClear` or `showTrigger` it draws those
+ * buttons over its end; in an AutocompleteInputGroup it leaves them to the group.
+ */
 export function AutocompleteInput({
   size,
+  showClear = false,
+  showTrigger = false,
+  clearLabel = 'Clear',
+  triggerLabel = 'Show suggestions',
   className,
   ...props
-}: Loose<Omit<ComponentProps<typeof Sdk.AutocompleteInput>, 'size'>> & {
-  size?: ControlSize | undefined;
-}) {
-  return (
+}: AutocompleteInputProps) {
+  const inGroup = use(InGroupContext);
+
+  const input = (
     <Sdk.AutocompleteInput
       className={mergeClass(styles.input({ size }), className)}
       {...defined(props)}
     />
+  );
+
+  if (inGroup || (!showClear && !showTrigger)) {
+    return input;
+  }
+
+  return (
+    <AutocompleteInputGroup>
+      {input}
+      {showClear ? <AutocompleteClear aria-label={clearLabel} /> : null}
+      {showTrigger ? <AutocompleteTrigger aria-label={triggerLabel} /> : null}
+    </AutocompleteInputGroup>
   );
 }
 

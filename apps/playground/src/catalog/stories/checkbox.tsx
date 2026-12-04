@@ -1,4 +1,4 @@
-import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
+import { Checkbox } from '@jobber-space/components/checkbox';
 
 import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
@@ -28,7 +28,7 @@ export const checkboxStory = defineStory({
   category: 'inputs',
   about: 'A yes or no beside its label; a dash for a partly chosen group',
   module: '@jobber-space/components/checkbox',
-  imports: 'Checkbox, CheckboxIndicator',
+  imports: 'Checkbox',
   controls,
   compact: 'state',
   render: ({ state, disabled, invalid, label }) => (
@@ -39,12 +39,10 @@ export const checkboxStory = defineStory({
         defaultChecked={checkedOf[state]}
         disabled={disabled}
         aria-invalid={invalid || undefined}
-      >
-        <CheckboxIndicator />
-      </Checkbox>
+      />
       {label}
     </label>
   ),
   code: (values) =>
-    `<label>\n  <Checkbox${checkedCode[values.state]}${attributes(controls, values, ['disabled', 'invalid'], { invalid: 'aria-invalid' })}>\n    <CheckboxIndicator />\n  </Checkbox>\n  ${values.label}\n</label>`,
+    `<label>\n  <Checkbox${checkedCode[values.state]}${attributes(controls, values, ['disabled', 'invalid'], { invalid: 'aria-invalid' })} />\n  ${values.label}\n</label>`,
 });

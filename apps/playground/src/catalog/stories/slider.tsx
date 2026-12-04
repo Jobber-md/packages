@@ -13,9 +13,12 @@ import { defineStory } from '../story';
 
 const controls = {
   range: boolean(),
+  showValue: boolean(),
   step: options(['1', '5', '10']),
   disabled: boolean(),
 };
+
+const thumbLabels = ['Lowest score', 'Highest score'];
 
 export const sliderStory = defineStory({
   slug: 'slider',
@@ -25,33 +28,57 @@ export const sliderStory = defineStory({
   module: '@jobber-space/components/slider',
   imports: 'Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack, SliderValue',
   controls,
-  render: ({ range, step, disabled }) => (
-    <Field className="w-72">
-      {/* Keyed by the thumbs: defaultValue is read once. */}
-      <Slider
-        key={String(range)}
-        defaultValue={range ? [40, 80] : 70}
-        step={Number(step)}
-        disabled={disabled}
-      >
-        {range ? <FieldTitle>Score range</FieldTitle> : <FieldLabel>Pass threshold</FieldLabel>}
-        <SliderValue />
-        <SliderControl>
-          <SliderTrack>
-            <SliderIndicator />
-            {range ? (
-              <>
-                <SliderThumb aria-label="Lowest score" />
-                <SliderThumb aria-label="Highest score" />
-              </>
-            ) : (
-              <SliderThumb />
-            )}
-          </SliderTrack>
-        </SliderControl>
-      </Slider>
-    </Field>
-  ),
-  code: (values) =>
-    `<Field>\n  <Slider defaultValue={${values.range ? '[40, 80]' : '70'}}${values.step === '1' ? '' : ` step={${values.step}}`}${attributes(controls, values, ['disabled'])}>\n    ${values.range ? '<FieldTitle>Score range</FieldTitle>' : '<FieldLabel>Pass threshold</FieldLabel>'}\n    <SliderValue />\n    <SliderControl>\n      <SliderTrack>\n        <SliderIndicator />${values.range ? '\n        <SliderThumb aria-label="Lowest score" />\n        <SliderThumb aria-label="Highest score" />' : '\n        <SliderThumb />'}\n      </SliderTrack>\n    </SliderControl>\n  </Slider>\n</Field>`,
+  render: ({ range, showValue, step, disabled }) => {
+    const label = range ? (
+      <FieldTitle>Score range</FieldTitle>
+    ) : (
+      <FieldLabel>Pass threshold</FieldLabel>
+    );
+
+    return (
+      <Field className="w-72">
+        {showValue ? null : label}
+        {/* Keyed by the thumbs: defaultValue is read once. */}
+        <Slider
+          key={String(range)}
+          defaultValue={range ? [40, 80] : 70}
+          step={Number(step)}
+          disabled={disabled}
+          thumbLabels={range ? thumbLabels : undefined}
+        >
+          {showValue ? (
+            <>
+              {label}
+              <SliderValue />
+              <SliderControl>
+                <SliderTrack>
+                  <SliderIndicator />
+                  {range ? (
+                    <>
+                      <SliderThumb index={0} aria-label={thumbLabels[0]} />
+                      <SliderThumb index={1} aria-label={thumbLabels[1]} />
+                    </>
+                  ) : (
+                    <SliderThumb />
+                  )}
+                </SliderTrack>
+              </SliderControl>
+            </>
+          ) : undefined}
+        </Slider>
+      </Field>
+    );
+  },
+  code: (values) => {
+    const label = values.range
+      ? '<FieldTitle>Score range</FieldTitle>'
+      : '<FieldLabel>Pass threshold</FieldLabel>';
+    const root = `<Slider defaultValue={${values.range ? '[40, 80]' : '70'}}${values.step === '1' ? '' : ` step={${values.step}}`}${attributes(controls, values, ['disabled'])}`;
+
+    if (!values.showValue) {
+      return `<Field>\n  ${label}\n  ${root}${values.range ? " thumbLabels={['Lowest score', 'Highest score']}" : ''} />\n</Field>`;
+    }
+
+    return `<Field>\n  ${root}>\n    ${label}\n    <SliderValue />\n    <SliderControl>\n      <SliderTrack>\n        <SliderIndicator />${values.range ? '\n        <SliderThumb index={0} aria-label="Lowest score" />\n        <SliderThumb index={1} aria-label="Highest score" />' : '\n        <SliderThumb />'}\n      </SliderTrack>\n    </SliderControl>\n  </Slider>\n</Field>`;
+  },
 });

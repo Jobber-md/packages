@@ -23,6 +23,6 @@ export const otpInputStyles = tv({
       'data-fake-caret:after:h-6 data-fake-caret:after:w-px data-fake-caret:after:bg-neutral',
       'motion-safe:data-fake-caret:after:animate-caret-blink',
     ],
-    separator: 'flex text-neutral-subtle',
+    separator: "flex text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md",
   },
 });

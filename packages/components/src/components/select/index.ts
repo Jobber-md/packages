@@ -24,4 +24,5 @@ export type {
   SelectValueProps,
   SelectClearProps,
   SelectItemProps,
+  SelectTriggerProps,
 } from './select.js';

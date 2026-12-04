@@ -1,6 +1,7 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/tree';
+import { ChevronRightIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -11,7 +12,7 @@ import { treeStyles } from './tree.styles.js';
 
 const styles = treeStyles();
 
-export { createTreeController, TreeGroup, TreeItemIndicator } from '@ui-sdk/react/tree';
+export { createTreeController, TreeGroup } from '@ui-sdk/react/tree';
 export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
 
 /**
@@ -24,7 +25,7 @@ export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
  * <Tree aria-label="Structure" items={items} mode="none" onAction={open}>
  *   <TreeItem value="sales">
  *     <TreeItemLabel>
- *       <TreeItemIndicator><ChevronRightIcon aria-hidden /></TreeItemIndicator>
+ *       <TreeItemIndicator />
  *       Sales
  *     </TreeItemLabel>
  *     <TreeGroup>…</TreeGroup>
@@ -65,5 +66,17 @@ export function TreeItemLabel({
       {...defined<ComponentProps<typeof Sdk.TreeItemLabel>>(props)}
       className={mergeClass(styles.label(), className)}
     />
+  );
+}
+
+/** A branch's mark in its label, turned as it opens: a chevron unless given children. */
+export function TreeItemIndicator({
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.TreeItemIndicator>>) {
+  return (
+    <Sdk.TreeItemIndicator {...defined(props)}>
+      {children ?? <ChevronRightIcon aria-hidden />}
+    </Sdk.TreeItemIndicator>
   );
 }

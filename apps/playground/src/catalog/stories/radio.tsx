@@ -1,6 +1,6 @@
 import { MailIcon, MessageSquareIcon, PhoneIcon } from 'lucide-react';
 
-import { Radio, RadioIndicator } from '@jobber-space/components/radio';
+import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { radioStyles } from '@jobber-space/components/radio/styles';
 
@@ -25,7 +25,7 @@ export const radioStory = defineStory({
   about:
     'One choice in a RadioGroup: a dot beside its label, or a tile holding an icon or a swatch',
   module: '@jobber-space/components/radio',
-  imports: 'Radio, RadioIndicator',
+  imports: 'Radio',
   controls,
   compact: 'appearance',
   render: ({ appearance, disabled }) => (
@@ -48,9 +48,7 @@ export const radioStory = defineStory({
           </Radio>
         ) : (
           <label key={channel.value} className="flex items-center gap-2 text-md text-neutral">
-            <Radio value={channel.value} disabled={disabled}>
-              <RadioIndicator />
-            </Radio>
+            <Radio value={channel.value} disabled={disabled} />
             {channel.label}
           </label>
         ),
@@ -60,5 +58,5 @@ export const radioStory = defineStory({
   code: (values) =>
     values.appearance === 'tile'
       ? `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <Radio value="phone" appearance="tile"${attributes(controls, values, ['disabled'])} aria-label="Phone">\n    <PhoneIcon aria-hidden />\n  </Radio>\n  …\n</RadioGroup>`
-      : `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <label>\n    <Radio value="phone"${attributes(controls, values, ['disabled'])}>\n      <RadioIndicator />\n    </Radio>\n    Phone\n  </label>\n  …\n</RadioGroup>`,
+      : `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <label>\n    <Radio value="phone"${attributes(controls, values, ['disabled'])} />\n    Phone\n  </label>\n  …\n</RadioGroup>`,
 });

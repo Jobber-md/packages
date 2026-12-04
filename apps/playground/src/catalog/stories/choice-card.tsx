@@ -1,6 +1,6 @@
 import { FileTextIcon, PlayIcon, PresentationIcon } from 'lucide-react';
 
-import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
+import { Checkbox } from '@jobber-space/components/checkbox';
 import { CheckboxGroup } from '@jobber-space/components/checkbox-group';
 import {
   ChoiceCard,
@@ -8,7 +8,7 @@ import {
   ChoiceCardDescription,
   ChoiceCardTitle,
 } from '@jobber-space/components/choice-card';
-import { Radio, RadioIndicator } from '@jobber-space/components/radio';
+import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 
 import { boolean, options } from '../controls';
@@ -49,13 +49,9 @@ export const choiceCardStory = defineStory({
       <ChoiceCard key={kind.value}>
         {/* The last one shows a disabled option. */}
         {control === 'radio' ? (
-          <Radio value={kind.value} disabled={disabled && index === kinds.length - 1}>
-            <RadioIndicator />
-          </Radio>
+          <Radio value={kind.value} disabled={disabled && index === kinds.length - 1} />
         ) : (
-          <Checkbox value={kind.value} disabled={disabled && index === kinds.length - 1}>
-            <CheckboxIndicator />
-          </Checkbox>
+          <Checkbox value={kind.value} disabled={disabled && index === kinds.length - 1} />
         )}
         <ChoiceCardContent>
           <ChoiceCardTitle>
@@ -81,9 +77,7 @@ export const choiceCardStory = defineStory({
     const group = values.control === 'radio' ? 'RadioGroup' : 'CheckboxGroup';
     const value = values.control === 'radio' ? '"video"' : "{['video']}";
     const control =
-      values.control === 'radio'
-        ? '<Radio value="video">\n      <RadioIndicator />\n    </Radio>'
-        : '<Checkbox value="video">\n      <CheckboxIndicator />\n    </Checkbox>';
+      values.control === 'radio' ? '<Radio value="video" />' : '<Checkbox value="video" />';
 
     return `<${group} aria-label="Kind of material" defaultValue=${value}>\n  <ChoiceCard>\n    ${control}\n    <ChoiceCardContent>\n      <ChoiceCardTitle>${values.icons ? '\n        <PlayIcon aria-hidden />\n        Video\n      ' : 'Video'}</ChoiceCardTitle>\n      <ChoiceCardDescription>A recording with chapters.</ChoiceCardDescription>\n    </ChoiceCardContent>\n  </ChoiceCard>\n  …\n</${group}>`;
   },
