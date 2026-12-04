@@ -5,16 +5,16 @@ products and published for anyone to use under the MIT license.
 
 Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), another company.
 
-| Package                                                         | What it is                                                                                     |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme |
-| [`@jobber-space/form`](packages/form)                           | `useForm` on Standard Schema, and fields built from the components                             |
-| [`@jobber-space/editor`](packages/editor)                       | A rich text editor on Tiptap, its reader for the server and its schema                         |
-| [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                        |
-| [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                 |
-| [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                     |
-| [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                       |
-| [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`)            |
+| Package                                                         | What it is                                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme         |
+| [`@jobber-space/form`](packages/form)                           | `useForm` on Standard Schema, and fields built from the components                                     |
+| [`@jobber-space/editor`](packages/editor)                       | A rich text editor on Tiptap, its reader for the server and its schema                                 |
+| [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                                |
+| [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                         |
+| [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                             |
+| [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                               |
+| [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`), lists (`/arrays`) |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 `components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every

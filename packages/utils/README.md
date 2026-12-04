@@ -39,6 +39,18 @@ daysBetween(today, due); // 7
 The input is a valid `YYYY-MM-DD`: the functions don't check it. A time zone is an IANA name (`Europe/Chisinau`),
 as `Intl.DateTimeFormat` takes it.
 
+## `@jobber-space/utils/arrays`
+
+```ts
+import { repeat } from '@jobber-space/utils/arrays';
+
+repeat(3, (index) => <Skeleton key={index} />);
+```
+
+| Function                       | What it does                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `repeat(length, (index) => …)` | A list of `length` items, each made from its index: in place of `Array.from({ length }, …)`. A `RangeError` for a negative or fractional length. |
+
 ## License
 
 MIT
