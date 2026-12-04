@@ -3,16 +3,16 @@ import { tv } from '#/utils/tv.js';
 
 /*
  * What the viewer's own controls do while it opens and closes: they fade with the backdrop,
- * while the image flies. `group/lightbox` is the popup, which ui-sdk marks.
+ * while the image flies. `group/image-viewer` is the popup, which ui-sdk marks.
  */
 const controlsMotion = [
   'transition-opacity duration-slow ease-out',
-  'group-data-starting-style/lightbox:opacity-0 group-data-ending-style/lightbox:opacity-0',
+  'group-data-starting-style/image-viewer:opacity-0 group-data-ending-style/image-viewer:opacity-0',
 ];
 
 /*
- * The image grows out of its thumbnail and shrinks back into it: LightboxViewer measures both
- * and writes where it starts as `--ui-lightbox-from-*` (a FLIP), the cover crop and the
+ * The image grows out of its thumbnail and shrinks back into it: ImageViewerViewer measures both
+ * and writes where it starts as `--ui-image-viewer-from-*` (a FLIP), the cover crop and the
  * thumbnail's corners as a clip. Without a thumbnail to fly from (opened from code, a thumbnail
  * out of view, closing while zoomed in) the variables are unset, and it fades and scales a
  * little instead, as a dialog does. Under reduced motion none of it applies (the first frame
@@ -21,14 +21,14 @@ const controlsMotion = [
 const flight = [
   'transition-[translate,scale,clip-path,opacity] duration-slow ease-out',
   '[clip-path:inset(0)]',
-  'motion-safe:group-data-starting-style/lightbox:[translate:var(--ui-lightbox-from-translate,0_0)]',
-  'motion-safe:group-data-ending-style/lightbox:[translate:var(--ui-lightbox-from-translate,0_0)]',
-  'motion-safe:group-data-starting-style/lightbox:[scale:var(--ui-lightbox-from-scale,0.96)]',
-  'motion-safe:group-data-ending-style/lightbox:[scale:var(--ui-lightbox-from-scale,0.96)]',
-  'motion-safe:group-data-starting-style/lightbox:[clip-path:var(--ui-lightbox-from-clip,inset(0))]',
-  'motion-safe:group-data-ending-style/lightbox:[clip-path:var(--ui-lightbox-from-clip,inset(0))]',
-  'motion-safe:group-data-starting-style/lightbox:[opacity:var(--ui-lightbox-from-opacity,0)]',
-  'motion-safe:group-data-ending-style/lightbox:[opacity:var(--ui-lightbox-from-opacity,0)]',
+  'motion-safe:group-data-starting-style/image-viewer:[translate:var(--ui-image-viewer-from-translate,0_0)]',
+  'motion-safe:group-data-ending-style/image-viewer:[translate:var(--ui-image-viewer-from-translate,0_0)]',
+  'motion-safe:group-data-starting-style/image-viewer:[scale:var(--ui-image-viewer-from-scale,0.96)]',
+  'motion-safe:group-data-ending-style/image-viewer:[scale:var(--ui-image-viewer-from-scale,0.96)]',
+  'motion-safe:group-data-starting-style/image-viewer:[clip-path:var(--ui-image-viewer-from-clip,inset(0))]',
+  'motion-safe:group-data-ending-style/image-viewer:[clip-path:var(--ui-image-viewer-from-clip,inset(0))]',
+  'motion-safe:group-data-starting-style/image-viewer:[opacity:var(--ui-image-viewer-from-opacity,0)]',
+  'motion-safe:group-data-ending-style/image-viewer:[opacity:var(--ui-image-viewer-from-opacity,0)]',
 ];
 
 /*
@@ -42,17 +42,17 @@ const step = [
 ];
 
 /**
- * The lightbox: thumbnails that open an image over the whole screen. The viewer is dark
+ * The image viewer: thumbnails that open an image over the whole screen. The viewer is dark
  * whatever the page's scheme (`data-seed-scope` with `data-color-scheme="dark"` on its backdrop
  * and popup recomputes the theme's colours inside), as photos are best seen on black.
  */
-export const lightboxStyles = tv({
+export const imageViewerStyles = tv({
   slots: {
     // A thumbnail's button: the picture fills it and is cropped to it; its corners are a
     // variable a project may set, which the flight reads back.
     trigger: [
-      '[--ui-lightbox-thumbnail-r:var(--lightbox-thumbnail-radius,theme(--radius-md))]',
-      'relative block cursor-zoom-in overflow-hidden rounded-(--ui-lightbox-thumbnail-r) bg-surface-muted',
+      '[--ui-image-viewer-thumbnail-r:var(--image-viewer-thumbnail-radius,theme(--radius-md))]',
+      'relative block cursor-zoom-in overflow-hidden rounded-(--ui-image-viewer-thumbnail-r) bg-surface-muted',
       'focus-ring',
       '[&_img]:size-full [&_img]:object-cover',
       '[&_img]:transition-[scale] [&_img]:duration-normal [&_img]:ease-out hover:[&_img]:scale-103',
@@ -65,7 +65,7 @@ export const lightboxStyles = tv({
     // The whole screen, in the top layer: the bar, the stage and the caption in a column.
     // Clear of a phone's notch and home bar.
     popup: [
-      'group/lightbox fixed inset-0 z-50 flex size-full flex-col text-neutral outline-none',
+      'group/image-viewer fixed inset-0 z-50 flex size-full flex-col text-neutral outline-none',
       'p-safe',
       inPlacePopup,
     ],
@@ -86,13 +86,13 @@ export const lightboxStyles = tv({
       '[container-type:size] absolute inset-x-2 inset-y-0 flex items-center justify-center',
       'sm:inset-x-16',
     ],
-    // As large as fits, in its own proportions (`--ui-lightbox-ratio`), from its width and
+    // As large as fits, in its own proportions (`--ui-image-viewer-ratio`), from its width and
     // height: no jump when it loads, and the flight knows where it lands. The thumbnail shows
-    // under it until then (`--ui-lightbox-placeholder`).
+    // under it until then (`--ui-image-viewer-placeholder`).
     image: [
-      'block aspect-(--ui-lightbox-ratio) h-auto max-w-none',
-      'w-[min(100cqw,calc(100cqh*var(--ui-lightbox-ratio)))]',
-      'bg-(image:--ui-lightbox-placeholder) bg-cover bg-center',
+      'block aspect-(--ui-image-viewer-ratio) h-auto max-w-none',
+      'w-[min(100cqw,calc(100cqh*var(--ui-image-viewer-ratio)))]',
+      'bg-(image:--ui-image-viewer-placeholder) bg-cover bg-center',
       'pointer-events-auto select-none [-webkit-user-drag:none]',
       flight,
       step,

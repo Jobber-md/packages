@@ -1,7 +1,7 @@
 import Image from 'next/image';
 
-import { Lightbox, LightboxTrigger } from '@jobber-space/components/lightbox';
-import type { LightboxImage } from '@jobber-space/components/lightbox';
+import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
+import type { ImageViewerImage } from '@jobber-space/components/image-viewer';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';
@@ -37,7 +37,7 @@ function scene(width: number, height: number, sky: [string, string], ground: str
   )}`;
 }
 
-const photos: LightboxImage[] = [
+const photos: ImageViewerImage[] = [
   {
     src: scene(1600, 1000, ['#f8b26a', '#fde2c4'], '#5b3a62', '#fff4d6'),
     alt: 'Hills at sunrise under an orange sky',
@@ -75,13 +75,13 @@ const photos: LightboxImage[] = [
   },
 ];
 
-export const lightboxStory = defineStory({
-  slug: 'lightbox',
-  name: 'Lightbox',
+export const imageViewerStory = defineStory({
+  slug: 'image-viewer',
+  name: 'ImageViewer',
   category: 'overlays',
   about: 'Images that open over the whole screen from their thumbnails, step through and zoom in',
-  module: '@jobber-space/components/lightbox',
-  imports: 'Lightbox, LightboxTrigger, type LightboxImage',
+  module: '@jobber-space/components/image-viewer',
+  imports: 'ImageViewer, ImageViewerTrigger, type ImageViewerImage',
   controls,
   render: ({ images, loop, zoom, captions }) => {
     const shown = (images === 'single' ? photos.slice(0, 1) : photos).map((photo) =>
@@ -89,10 +89,10 @@ export const lightboxStory = defineStory({
     );
 
     return (
-      <Lightbox images={shown} loop={loop} maxZoom={zoom ? 4 : 1}>
+      <ImageViewer images={shown} loop={loop} maxZoom={zoom ? 4 : 1}>
         <div className="grid w-full max-w-xl grid-cols-3 gap-2 sm:grid-cols-5">
           {shown.map((photo, index) => (
-            <LightboxTrigger key={photo.alt} index={index} className="aspect-square">
+            <ImageViewerTrigger key={photo.alt} index={index} className="aspect-square">
               {/* A data URL, which next/image passes through as it is. */}
               <Image
                 src={photo.src}
@@ -101,12 +101,12 @@ export const lightboxStory = defineStory({
                 height={photo.height}
                 unoptimized
               />
-            </LightboxTrigger>
+            </ImageViewerTrigger>
           ))}
         </div>
-      </Lightbox>
+      </ImageViewer>
     );
   },
   code: (values) =>
-    `const photos: LightboxImage[] = [\n  { src: '/photos/sunrise.jpg', alt: 'Hills at sunrise under an orange sky', width: 1600, height: 1000${values.captions ? ", caption: 'Sunrise over the hills'" : ''} },\n  …\n];\n\n<Lightbox images={photos}${values.loop ? ' loop' : ''}${values.zoom ? '' : ' maxZoom={1}'}>\n  {photos.map((photo, index) => (\n    <LightboxTrigger key={photo.src} index={index} className="aspect-square">\n      <Image src={photo.thumbnail} alt={photo.alt} width={photo.width} height={photo.height} sizes="10rem" />\n    </LightboxTrigger>\n  ))}\n</Lightbox>`,
+    `const photos: ImageViewerImage[] = [\n  { src: '/photos/sunrise.jpg', alt: 'Hills at sunrise under an orange sky', width: 1600, height: 1000${values.captions ? ", caption: 'Sunrise over the hills'" : ''} },\n  …\n];\n\n<ImageViewer images={photos}${values.loop ? ' loop' : ''}${values.zoom ? '' : ' maxZoom={1}'}>\n  {photos.map((photo, index) => (\n    <ImageViewerTrigger key={photo.src} index={index} className="aspect-square">\n      <Image src={photo.thumbnail} alt={photo.alt} width={photo.width} height={photo.height} sizes="10rem" />\n    </ImageViewerTrigger>\n  ))}\n</ImageViewer>`,
 });
