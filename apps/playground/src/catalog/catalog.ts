@@ -28,6 +28,7 @@ import { datePickerStory } from './stories/date-picker';
 import { dateRangePickerStory } from './stories/date-range-picker';
 import { dateTimePickerStory } from './stories/date-time-picker';
 import { dialogStory } from './stories/dialog';
+import { discardChangesStory } from './stories/discard-changes';
 import { drawerStory } from './stories/drawer';
 import { emailLetterStory } from './stories/email-letter';
 import { emptyStory } from './stories/empty';
@@ -167,6 +168,7 @@ export const stories: readonly StoryEntry[] = [
   // Overlays
   dialogStory,
   alertDialogStory,
+  discardChangesStory,
   drawerStory,
   imageViewerStory,
   popoverStory,
