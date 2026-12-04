@@ -134,6 +134,49 @@ export interface FieldRef<Value> {
   readonly '~value'?: (value: Value) => Value;
 }
 
+/* The refs subField makes, one per path of a form, so a group's fields get the same ref each render. */
+const subRefs = new WeakMap<FormCore, Map<string, FieldRef<unknown>>>();
+
+/**
+ * A path under a field's, typed by its value, for a group of fields that takes one field of
+ * the form: `subField(field, 'start')` is `hours.start` of `form.field('hours')`, and
+ * `subField(field, 0)` the first item of a list. The same ref every time, as `form.field`'s.
+ *
+ * ```tsx
+ * function HoursFields({ field }: { field: FieldRef<Hours> }) {
+ *   return (
+ *     <>
+ *       <TextField field={subField(field, 'start')} label="Opens" />
+ *       <TextField field={subField(field, 'end')} label="Closes" />
+ *     </>
+ *   );
+ * }
+ *
+ * <HoursFields field={form.field('hours')} />
+ * ```
+ */
+export function subField<Value, Key extends keyof Value & (string | number)>(
+  field: FieldRef<Value>,
+  key: Key,
+): FieldRef<Value[Key]> {
+  const path = `${field.path}.${String(key)}`;
+  let refs = subRefs.get(field.core);
+
+  if (!refs) {
+    refs = new Map();
+    subRefs.set(field.core, refs);
+  }
+
+  let ref = refs.get(path);
+
+  if (!ref) {
+    ref = { path, core: field.core };
+    refs.set(path, ref);
+  }
+
+  return ref as FieldRef<Value[Key]>;
+}
+
 function read(values: unknown, path: string): unknown {
   return path
     .split('.')
@@ -356,7 +399,11 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       });
     },
     setControlIssue(path, issue) {
-      if (state.controls[path]?.text === issue?.text) {
+      const current = state.controls[path];
+
+      // The same refusal again changes nothing; a control's own has a `message` and often no
+      // `text`, so both are compared (comparing `text` alone dropped every such refusal).
+      if (current?.message === issue?.message && current?.text === issue?.text) {
         return;
       }
 

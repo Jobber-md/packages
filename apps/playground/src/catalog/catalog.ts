@@ -37,6 +37,7 @@ import { fieldsetStory } from './stories/fieldset';
 import { fileDropzoneStory } from './stories/file-dropzone';
 import { flagStory } from './stories/flag';
 import { formStory } from './stories/form';
+import { formFieldsStory } from './stories/form-fields';
 import { hoverCardStory } from './stories/hover-card';
 import { iconButtonStory } from './stories/icon-button';
 import { iconTileStory } from './stories/icon-tile';
@@ -135,6 +136,7 @@ export const stories: readonly StoryEntry[] = [
   formStory,
   useFormStory,
   useFormDialogStory,
+  formFieldsStory,
   fileDropzoneStory,
   imageCropperStory,
   // Dates
