@@ -41,6 +41,7 @@ import { imageCropperStory } from './stories/image-cropper';
 import { inputStory } from './stories/input';
 import { inputGroupStory } from './stories/input-group';
 import { kbdStory } from './stories/kbd';
+import { lightboxStory } from './stories/lightbox';
 import { linkOverlayStory } from './stories/link-overlay';
 import { menuStory } from './stories/menu';
 import { menubarStory } from './stories/menubar';
@@ -162,6 +163,7 @@ export const stories: readonly StoryEntry[] = [
   dialogStory,
   alertDialogStory,
   drawerStory,
+  lightboxStory,
   popoverStory,
   hoverCardStory,
   tooltipStory,
