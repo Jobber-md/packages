@@ -35,7 +35,28 @@ const pending = useFormStore(form, (state) => state.pending);
 ```
 
 Nothing is checked until the first submit, then the whole schema on every change; the first invalid field takes the
-focus. What `onSubmit` returns (`{ ok: false, text, fields }`) shows under the fields by dotted path. A form in a
+focus. What `onSubmit` returns (`{ ok: false, text, fields }`) shows under the fields by dotted path. A field that
+isn't on the screen (a closed section, another tab) keeps its refusal and shows it once it is; `onError(text, hidden)`
+gets the text whenever a refused field isn't on the screen, with the paths no field shows now, to open where they are.
+An API client that throws on a refusal takes `onThrow`, which makes the error a result; without it, or when it returns
+nothing, the error goes on to the caller.
+
+```tsx
+const form = useForm(ProfileSchema, {
+  defaults,
+  onSubmit: (values) => api.saveProfile(values),
+  onThrow: (error) => (error instanceof ApiError ? error.result : undefined),
+  onError: (text, hidden) => {
+    toast.error(text);
+
+    if (hidden.some((path) => path.startsWith('address.'))) {
+      setTab('address');
+    }
+  },
+});
+```
+
+A form in a
 dialog takes `useFormDialog` (`@jobber-space/form/use-form-dialog`): closing it with changes asks first, and the next
 opening starts clean.
 

@@ -63,8 +63,9 @@ export interface Issue {
 
 /**
  * What onSubmit returns: a Server Action's result as it is, or
- * nothing. Refused, its `fields` show under the fields on the screen, by
- * dotted path, and its `text` goes to `onError` when none of them has a field.
+ * nothing. Refused, its `fields` show under their fields by dotted path, a field that
+ * isn't on the screen yet (another tab) showing its own once it is, and its `text` goes
+ * to `onError` whenever one of them isn't on the screen now.
  */
 export type SubmitResult =
   | { ok: true }
@@ -340,8 +341,19 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
   onSubmit: (values: Output<Schema>, form: FormActions<Input<Schema>>) => Promise<Result | void>;
   /** The result was `ok`: close the dialog, say it's saved, refresh. */
   onSuccess?: (result: Extract<Result, { ok: true }>) => void | Promise<void>;
-  /** The refusal's text, when none of its fields is on the screen: `toast.error(text)`. */
-  onError?: (text: string) => void;
+  /**
+   * The refusal's text, when one of its fields isn't on the screen: `toast.error(text)`.
+   * `hidden` are the form's paths it refused that no field shows now (a closed section,
+   * another tab), to open where they are; each field shows its own once it's on the
+   * screen. Empty when the refusal names no field of the form.
+   */
+  onError?: (text: string, hidden: readonly string[]) => void;
+  /**
+   * What onSubmit's throw means, for an API client that throws on a refusal:
+   * `(error) => (error instanceof ApiError ? error.result : undefined)`. Its result goes on
+   * as onSubmit's would; nothing lets the error through, as without this option.
+   */
+  onThrow?: (error: unknown) => Result | void;
   /**
    * The form's field for a path of the request, when the request isn't shaped as the form
    * (`fileId` → `file`, `texts.ro.title` → `title`); `undefined` leaves it out.
@@ -469,6 +481,24 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   };
 
   /**
+   * onSubmit's result, or what onThrow makes of its throw. An error onThrow doesn't take
+   * goes on to the caller: swallowed, a failed save would look like nothing happened.
+   */
+  async function send(values: Output<Schema>): Promise<Result | void> {
+    try {
+      return await handlers.onSubmit(values, actions);
+    } catch (error) {
+      const result = handlers.onThrow?.(error);
+
+      if (!result) {
+        throw error;
+      }
+
+      return result;
+    }
+  }
+
+  /**
    * Checks the values and, valid, hands them to `onSubmit`, keeping the server's refusals.
    * False when an invalid field should take the focus. One at a time: a code that submits
    * itself and a click on its button would otherwise send it twice.
@@ -490,33 +520,46 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     set({ pending: true });
 
     try {
-      const outcome = await handlers.onSubmit(result.value, actions);
+      const outcome = await send(result.value);
 
-      if (!outcome) {
+      if (!outcome || outcome.ok) {
+        // Taken: what the server refused before no longer stands.
+        set({ refusals: {} });
+
+        if (outcome) {
+          await handlers.onSuccess?.(outcome as Extract<Result, { ok: true }>);
+        }
+
         return true;
       }
 
-      if (outcome.ok) {
-        await handlers.onSuccess?.(outcome as Extract<Result, { ok: true }>);
-
-        return true;
-      }
-
-      // The server's refusals under the fields this form shows; the rest is said by onError.
+      // Every refusal is kept by its path, so a field that isn't on the screen now (a closed
+      // section, another tab) shows its own once it is; what no field shows now goes to
+      // onError, or the person would see nothing of it.
       const refusals: Record<string, Issue[]> = {};
+      const hidden = new Set<string>();
+      let unshown = Object.keys(outcome.fields ?? {}).length === 0;
 
       for (const [path, texts] of Object.entries(outcome.fields ?? {})) {
         const at = handlers.fieldPath ? handlers.fieldPath(path) : path;
 
-        if (at !== undefined && shown.has(at)) {
-          (refusals[at] ??= []).push(...texts.map((text) => ({ message: text })));
+        if (at === undefined) {
+          unshown = true;
+
+          continue;
+        }
+
+        (refusals[at] ??= []).push(...texts.map((text) => ({ message: text })));
+
+        if (!shown.has(at)) {
+          hidden.add(at);
         }
       }
 
       set({ refusals });
 
-      if (Object.keys(refusals).length === 0) {
-        handlers.onError?.(outcome.text);
+      if (unshown || hidden.size > 0) {
+        handlers.onError?.(outcome.text, [...hidden]);
       }
 
       return false;
