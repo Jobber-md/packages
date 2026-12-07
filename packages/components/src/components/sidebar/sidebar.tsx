@@ -325,14 +325,14 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * The navigation. On mobile it renders into the drawer, always with labels.
  *
  * The sidebar: a panel of navigation beside the page; an item may have one
- * level of sub-items (SidebarMenuSub). The page beside it is each app's own AppShell, inside
- * the same SidebarProvider, which its header's SidebarTrigger needs too.
+ * level of sub-items (SidebarMenuSub). The page beside it is a SidebarInset, in the same row
+ * and inside the same SidebarProvider, which its header's SidebarTrigger needs too.
  *
  * ```
  * ┌ Sidebar ──┐
  * │ header    │   <SidebarProvider>
  * │ groups    │     <Sidebar>…</Sidebar>
- * │  items    │     …the app's page, with <SidebarTrigger /> in its header
+ * │  items    │     <SidebarInset>…the page, with <SidebarTrigger /> in its header</SidebarInset>
  * │ footer    │   </SidebarProvider>
  * └───────────┘
  * ```
@@ -397,6 +397,55 @@ export function Sidebar({
     >
       {children}
     </SidebarNavElement>
+  );
+}
+
+// ---------------------------------------------------------------- inset
+
+export interface SidebarInsetProps extends ComponentProps<'main'> {
+  /**
+   * `flush` (the default): the page fills the room the sidebar leaves, edge to edge, on the
+   * page's own colour. `inset`: from the tablet up, a framed, raised panel 8px off the
+   * window's edges and the sidebar's, rounded by --sidebar-inset-radius (--radius-lg
+   * otherwise); on a phone, where the sidebar is a drawer, it fills the screen.
+   */
+  variant?: 'flush' | 'inset' | undefined;
+}
+
+/**
+ * The page beside the sidebar, its `<main>`: it takes the room the sidebar leaves in the
+ * shell's row and follows it as it folds to its icons, scrolls itself while the sidebar stays,
+ * and comes first in the row beside a sidebar at the end. The row is the app's, as tall as
+ * the window; the sidebar and the inset are its children.
+ *
+ * ```tsx
+ * <SidebarProvider>
+ *   <div className="flex h-dvh bg-surface-page">
+ *     <Sidebar aria-label="Main">…</Sidebar>
+ *     <SidebarInset variant="inset">
+ *       <header>
+ *         <SidebarTrigger label="Toggle the menu" />
+ *       </header>
+ *       …
+ *     </SidebarInset>
+ *   </div>
+ * </SidebarProvider>
+ * ```
+ *
+ * `data-side` and `data-variant` on it say where the sidebar stands and how the page looks,
+ * for what an app's own page reads.
+ */
+export function SidebarInset({ variant = 'flush', className, ...props }: SidebarInsetProps) {
+  const { side } = useSidebarContext();
+
+  return (
+    <main
+      data-slot="sidebar-inset"
+      data-side={side}
+      data-variant={variant}
+      className={cn(styles.inset({ insetVariant: variant }), className)}
+      {...props}
+    />
   );
 }
 

@@ -5,7 +5,7 @@ import { SidebarDemo } from '../demos/sidebar-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(sidebarStyles, ['variant', 'side', 'collapsible']),
+  ...variantsOf(sidebarStyles, ['variant', 'side', 'collapsible', 'insetVariant']),
   subItems: boolean(true),
   badge: boolean(true),
   team: boolean(true),
@@ -20,13 +20,14 @@ export const sidebarStory = defineStory({
     'An app’s menu at the side: folds to its icons (the trigger, ⌘B), sub-items fly out of the strip; a drawer on a phone',
   module: '@jobber-space/components/sidebar',
   imports:
-    'Sidebar, SidebarBrand, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarMenuSubPanel, SidebarNav, SidebarProvider, SidebarTrigger',
+    'Sidebar, SidebarBrand, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuLabel, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarMenuSubPanel, SidebarNav, SidebarProvider, SidebarTrigger',
   controls,
-  render: ({ variant, side, collapsible, subItems, badge, team, footer }) => (
+  render: ({ variant, side, collapsible, insetVariant, subItems, badge, team, footer }) => (
     <SidebarDemo
       variant={variant}
       side={side}
       collapsible={collapsible}
+      inset={insetVariant}
       subItems={subItems}
       badge={badge}
       team={team}
@@ -46,6 +47,6 @@ export const sidebarStory = defineStory({
       ? `\n      <SidebarFooter>\n        <SidebarMenu>…Settings</SidebarMenu>\n      </SidebarFooter>`
       : '';
 
-    return `<SidebarProvider${attributes(controls, values, ['side', 'collapsible'])}>\n  <Sidebar aria-label="Main" drawerLabel="Main"${attributes(controls, values, ['variant'])}>\n    <SidebarHeader>\n      <SidebarBrand mark={<Logo />}>Training centre</SidebarBrand>\n    </SidebarHeader>\n    <SidebarNav current={current} expanded={expanded} onExpandedChange={setExpanded} aria-label="Main">\n      <SidebarContent>\n        <SidebarGroup>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton value="tests" tooltip="Tests" render={<Link href="/tests" />}>\n                <ClipboardCheckIcon aria-hidden />\n                <SidebarMenuLabel>Tests</SidebarMenuLabel>${values.badge ? '\n                <SidebarMenuBadge>4</SidebarMenuBadge>' : ''}\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n${library}\n          </SidebarMenu>\n        </SidebarGroup>${team}\n      </SidebarContent>${footer}\n    </SidebarNav>\n  </Sidebar>\n  <main>\n    <SidebarTrigger label="Toggle the menu" />\n    …\n  </main>\n</SidebarProvider>`;
+    return `<SidebarProvider${attributes(controls, values, ['side', 'collapsible'])}>\n  <Sidebar aria-label="Main" drawerLabel="Main"${attributes(controls, values, ['variant'])}>\n    <SidebarHeader>\n      <SidebarBrand mark={<Logo />}>Training centre</SidebarBrand>\n    </SidebarHeader>\n    <SidebarNav current={current} expanded={expanded} onExpandedChange={setExpanded} aria-label="Main">\n      <SidebarContent>\n        <SidebarGroup>\n          <SidebarMenu>\n            <SidebarMenuItem>\n              <SidebarMenuButton value="tests" tooltip="Tests" render={<Link href="/tests" />}>\n                <ClipboardCheckIcon aria-hidden />\n                <SidebarMenuLabel>Tests</SidebarMenuLabel>${values.badge ? '\n                <SidebarMenuBadge>4</SidebarMenuBadge>' : ''}\n              </SidebarMenuButton>\n            </SidebarMenuItem>\n${library}\n          </SidebarMenu>\n        </SidebarGroup>${team}\n      </SidebarContent>${footer}\n    </SidebarNav>\n  </Sidebar>\n  <SidebarInset${attributes(controls, values, ['insetVariant'], { insetVariant: 'variant' })}>\n    <SidebarTrigger label="Toggle the menu" />\n    …\n  </SidebarInset>\n</SidebarProvider>`;
   },
 });

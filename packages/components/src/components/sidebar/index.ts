@@ -8,6 +8,7 @@ export {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -25,6 +26,7 @@ export {
 export type {
   SidebarBrandProps,
   SidebarProviderProps,
+  SidebarInsetProps,
   SidebarTriggerProps,
   SidebarProps,
   SidebarNavProps,
