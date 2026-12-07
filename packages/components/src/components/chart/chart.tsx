@@ -7,7 +7,8 @@ import {
   categoryLabelClasses,
   categoryVars,
   plotVars,
-  VALUE_BOTTOM,
+  VALUE_AT,
+  valueAtVars,
   valueVars,
 } from './chart.core.js';
 import { chartStyles } from './chart.styles.js';
@@ -91,25 +92,47 @@ export function ChartLegendSwatch({
   );
 }
 
+/**
+ * Which way a plot's values run: up from the bottom (`vertical`: lines, columns) or across
+ * from the inline start (`horizontal`: bars, the categories down the y axis).
+ */
+export type ChartOrientation = 'vertical' | 'horizontal';
+
 export interface ChartPlotProps extends ComponentProps<'div'> {
-  /** The y axis's range, for every mark inside: 0–100 by default; `valueTicks(highest).max` for counts. */
+  /** The value axis's range, for every mark inside: 0–100 by default; `valueTicks(highest).max` for counts. */
   max?: number | undefined;
   min?: number | undefined;
-  /** How many categories along x, for every mark inside: the days, the attempts. */
+  /** How many categories, for every mark inside: the days, the attempts, the reasons. */
   count?: number | undefined;
+  /**
+   * Which way the values run: up (`vertical`, by default) or across (`horizontal`, bars).
+   * The marks, grid and points inside turn with it; the axes take what they show, ticks with
+   * a `value` or with an `index`, so a horizontal plot's y axis has the categories.
+   */
+  orientation?: ChartOrientation | undefined;
 }
 
 /**
  * The plot and its axes, as tall as its `className` says (`h-70`). Its width decides how
  * many x labels show: a container query, so the server's HTML is already right. Its range
  * and its number of categories go to the marks inside as CSS variables (`--chart-max`,
- * `--chart-min`, `--chart-count`); the y axis's labels are as wide as a project sets
- * (`--chart-axis-y-width`, 36px otherwise).
+ * `--chart-min`, `--chart-count`), its orientation as `data-orientation`; the y axis's labels
+ * are as wide as a project sets (`--chart-axis-y-width`; 36px otherwise, and up to 144px or
+ * 40% of the plot for a horizontal plot's categories).
  */
-export function ChartPlot({ max, min, count, className, style, ...props }: ChartPlotProps) {
+export function ChartPlot({
+  max,
+  min,
+  count,
+  orientation = 'vertical',
+  className,
+  style,
+  ...props
+}: ChartPlotProps) {
   return (
     <div
       data-slot="chart-plot"
+      data-orientation={orientation}
       className={cn(styles.plot(), className)}
       style={{ ...plotVars(max, min, count), ...style }}
       {...props}
@@ -124,12 +147,23 @@ export function ChartPlotArea({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-/** A value's place on the y axis: `value` between the plot's `min` and `max`, or the mark's own. */
+/** A value's place on the value axis: `value` between the plot's `min` and `max`, or the mark's own. */
 interface ValueProps {
   value: number;
   max?: number | undefined;
   min?: number | undefined;
 }
+
+/** A category's place on the category axis: the `index`-th of the plot's `count`, or its own. */
+interface CategoryProps {
+  index: number;
+  count?: number | undefined;
+}
+
+/** A tick is a value's, placed by `value`, or a category's, placed by `index`. */
+type TickProps =
+  | (ValueProps & { index?: never; count?: never })
+  | (CategoryProps & { value?: never; max?: never; min?: never });
 
 /** The y axis's labels, beside the plot. Visual only: the points say the values. */
 export function ChartAxisY({ className, ...props }: ComponentProps<'div'>) {
@@ -143,20 +177,37 @@ export function ChartAxisY({ className, ...props }: ComponentProps<'div'>) {
   );
 }
 
-/** A label of the y axis, centred on its value's height. */
+/**
+ * A label of the y axis, centred on its value's height (`value`), or a horizontal plot's
+ * category beside its band (`index`): two lines at most, cut with an ellipsis, so the point's
+ * tooltip has the whole of it.
+ */
 export function ChartAxisYTick({
   value,
   max,
   min,
+  index,
+  count,
   className,
   style,
   ...props
-}: ComponentProps<'span'> & ValueProps) {
+}: ComponentProps<'span'> & TickProps) {
+  if (index !== undefined) {
+    return (
+      <span
+        data-slot="chart-axis-y-tick"
+        className={cn(styles.axisYCategory(), className)}
+        style={{ ...categoryVars(index, count), top: CATEGORY_MIDDLE, ...style }}
+        {...props}
+      />
+    );
+  }
+
   return (
     <span
       data-slot="chart-axis-y-tick"
       className={cn(styles.axisYTick(), className)}
-      style={{ ...valueVars(value, max, min), bottom: VALUE_BOTTOM, ...style }}
+      style={{ ...valueVars(value ?? 0, max, min), bottom: VALUE_AT, ...style }}
       {...props}
     />
   );
@@ -175,16 +226,31 @@ export function ChartAxisX({ className, ...props }: ComponentProps<'div'>) {
 }
 
 /**
- * A category's label, under its point. With `count`, where they don't all fit, every second,
- * third… shows (worked out here, so it takes the number itself); its place is the plot's.
+ * A category's label, under its point (`index`). With `count`, where they don't all fit,
+ * every second, third… shows (worked out here, so it takes the number itself); its place is
+ * the plot's. Under a horizontal plot, a value's label (`value`), centred on its line.
  */
 export function ChartAxisXTick({
   index,
   count,
+  value,
+  max,
+  min,
   className,
   style,
   ...props
-}: ComponentProps<'span'> & { index: number; count?: number | undefined }) {
+}: ComponentProps<'span'> & TickProps) {
+  if (index === undefined) {
+    return (
+      <span
+        data-slot="chart-axis-x-tick"
+        className={cn(styles.axisXTick(), className)}
+        style={{ ...valueVars(value ?? 0, max, min), insetInlineStart: VALUE_AT, ...style }}
+        {...props}
+      />
+    );
+  }
+
   return (
     <span
       data-slot="chart-axis-x-tick"
@@ -199,7 +265,7 @@ export function ChartAxisXTick({
   );
 }
 
-/** The value lines across the plot, behind the marks. */
+/** The value lines across the plot, behind the marks: across a vertical plot, down a horizontal one. */
 export function ChartGrid({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div data-slot="chart-grid" aria-hidden className={cn(styles.grid(), className)} {...props} />
@@ -218,7 +284,7 @@ export function ChartGridLine({
     <div
       data-slot="chart-grid-line"
       className={cn(styles.gridLine(), className)}
-      style={{ ...valueVars(value, max, min), bottom: VALUE_BOTTOM, ...style }}
+      style={{ ...valueAtVars(value, max, min), ...style }}
       {...props}
     />
   );

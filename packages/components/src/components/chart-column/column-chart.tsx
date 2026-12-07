@@ -1,16 +1,21 @@
-import { ChartFrame, scaleOf, seriesOf, valueOf } from '#/components/chart/chart-data.js';
 import type { ChartRow, DataChartProps } from '#/components/chart/chart-data.js';
-import { ChartPointMark } from '#/components/chart/chart-points.js';
 
-import { ChartColumn, ChartColumnGroup, ChartColumns } from './chart-column.js';
+import { ColumnFrame } from './column-frame.js';
 
-export type ColumnChartProps<Row extends ChartRow> = DataChartProps<Row>;
+export interface ColumnChartProps<Row extends ChartRow> extends DataChartProps<Row> {
+  /**
+   * A row's series on each other, one column of their sum, those under 0 down from the zero
+   * line; side by side otherwise. The axis reaches the highest sum.
+   */
+  stacked?: boolean | undefined;
+}
 
 /**
- * A column chart from data: a group of columns per row, one per series side by side, from the
- * zero line up (or down, under 0), with its axes, grid, legend and the points a person
- * reaches, each band with its tooltip. The parts it is made of (@jobber-space/components/chart,
- * ChartColumn) are there for a chart of one's own.
+ * A column chart from data: a group of columns per row, one per series side by side (or
+ * `stacked`), from the zero line up (or down, under 0), with its axes, grid, legend and the
+ * points a person reaches, each band with its tooltip. The parts it is made of
+ * (@jobber-space/components/chart, ChartColumn) are there for a chart of one's own; BarChart
+ * (@jobber-space/components/chart-bar) is the same turned on its side.
  *
  * ```tsx
  * <ColumnChart
@@ -27,35 +32,5 @@ export type ColumnChartProps<Row extends ChartRow> = DataChartProps<Row>;
  * ```
  */
 export function ColumnChart<Row extends ChartRow>(props: ColumnChartProps<Row>) {
-  const lines = seriesOf(props.series);
-  const scale = scaleOf(props);
-
-  return (
-    <ChartFrame
-      {...props}
-      scale={scale}
-      highlight="band"
-      marks={
-        <ChartColumns>
-          {props.data.map((row, index) => (
-            // The rows are the categories in order: their place is their key.
-            // oxlint-disable-next-line react/no-array-index-key
-            <ChartColumnGroup key={index} index={index}>
-              {lines.map((line) => (
-                <ChartColumn
-                  key={line.key}
-                  value={valueOf(row, line.key) ?? 0}
-                  color={line.color}
-                />
-              ))}
-            </ChartColumnGroup>
-          ))}
-        </ChartColumns>
-      }
-      // The tooltip points at the band's highest column, or the zero line under it.
-      renderPoint={(row) => (
-        <ChartPointMark value={Math.max(0, ...lines.map((line) => valueOf(row, line.key) ?? 0))} />
-      )}
-    />
-  );
+  return <ColumnFrame {...props} orientation="vertical" />;
 }

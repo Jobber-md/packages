@@ -7,6 +7,7 @@ import { defineStory } from '../story';
 const controls = {
   series: options(['2', '1']),
   change: boolean(),
+  stacked: boolean(),
   points: boolean(true),
 };
 
@@ -38,7 +39,7 @@ export const columnChartStory = defineStory({
   module: '@jobber-space/components/chart-column',
   imports: 'ColumnChart',
   controls,
-  render: ({ series, change, points }) => (
+  render: ({ series, change, stacked, points }) => (
     <ColumnChart
       data={change ? changes : days}
       x="day"
@@ -50,6 +51,7 @@ export const columnChartStory = defineStory({
               reached: { label: 'Reached', color: 'var(--bg-success)' },
             }
       }
+      stacked={stacked}
       integer
       label="Calls by day"
       title={change ? 'Calls, change from the day before' : 'Calls by day'}
@@ -58,5 +60,5 @@ export const columnChartStory = defineStory({
     />
   ),
   code: (values) =>
-    `<ColumnChart\n  data={${values.change ? 'changes' : 'days'}}\n  x="day"\n  series={{\n    dialled: { label: 'Dialled', color: chartSeriesColor(0) },${values.series === '1' ? '' : "\n    reached: { label: 'Reached', color: 'var(--bg-success)' },"}\n  }}\n  integer\n  label="Calls by day"\n  title="Calls by day"${values.points ? '' : '\n  points={false}'}\n/>`,
+    `<ColumnChart\n  data={${values.change ? 'changes' : 'days'}}\n  x="day"\n  series={{\n    dialled: { label: 'Dialled', color: chartSeriesColor(0) },${values.series === '1' ? '' : "\n    reached: { label: 'Reached', color: 'var(--bg-success)' },"}\n  }}${values.stacked ? '\n  stacked' : ''}\n  integer\n  label="Calls by day"\n  title="Calls by day"${values.points ? '' : '\n  points={false}'}\n/>`,
 });
