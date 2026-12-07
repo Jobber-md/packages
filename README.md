@@ -23,6 +23,11 @@ The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other versio
 `components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every
 other package has a version of its own.
 
+A package depends on a range of what it brings, `^1.2.3`: an app dedupes it with its own copy and takes a fix without
+a release of the kit, while its lockfile still decides what it installs. A beta (ui-sdk's) stays exact, as a range
+would take the next one. A library that must be one copy in an app is a peer dependency: `@jobber-space/i18n` of
+`@jobber-space/i18n-next`, so two engines (two registries of texts) fail the install instead of losing texts.
+
 ## Using it
 
 ```sh

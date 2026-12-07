@@ -9,8 +9,11 @@ by Jobber Space SRL.
 pnpm add @jobber-space/i18n @jobber-space/i18n-next
 ```
 
-`next` (16.4 or later) and `react` (19.2 or later) are peers. The texts, `m()`, the translators and the formatter are
-`@jobber-space/i18n`'s; this package is their React and Next side.
+`next` (16.4 or later), `react` (19.2 or later) and `@jobber-space/i18n` (the version this one was released with) are
+peers. The texts, `m()`, the translators and the formatter are `@jobber-space/i18n`'s; this package is their React and
+Next side. The engine is a peer because an app has one: two copies keep two registries of texts, and a page loses the
+texts of one of them without an error. pnpm installs it with this package if the app doesn't name it, and a different
+version fails the install (`strictPeerDependencies`).
 
 ## Setting it up
 
@@ -207,8 +210,8 @@ translator and every locale's catalog into the browser.
 
 `@jobber-space/i18n/loader` brings texts to the modules of a package that depends on the engine or on a package that
 stands for it, and `withI18n` names this one: a package that depends on `@jobber-space/i18n-next` alone gets its texts
-through `@jobber-space/i18n-next/registry`. One that owns texts (`"messages"`) doesn't list `@jobber-space/i18n` either:
-this package re-exports the engine (`export * from '@jobber-space/i18n'`), and `i18n-messages`, which it gives the
+through `@jobber-space/i18n-next/registry`. One that owns texts (`"messages"`) doesn't list `@jobber-space/i18n` either
+(pnpm installs it as this package's peer): this package re-exports the engine (`export * from '@jobber-space/i18n'`), and `i18n-messages`, which it gives the
 package too, adds the types of its keys through it: `"typecheck": "i18n-messages && tsc --noEmit"`.
 
 ```ts

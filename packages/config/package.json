@@ -47,7 +47,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@jobber-space/oxlint-plugin": "workspace:*"
+    "@jobber-space/oxlint-plugin": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "catalog:",

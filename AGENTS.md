@@ -14,6 +14,14 @@ read the one of the part you change.
 - **Texts are English,** written where they're said, and a prop overrides each (`packages/components/AGENTS.md`,
   "Texts"). No i18n, no provider: `@jobber-space/i18n` and `@jobber-space/i18n-next` are for apps, and the other packages don't import them.
 
+## Dependencies
+
+- **What a package publishes depends on a range** (`^1.2.3`, in `dependencies` or the catalog); a prerelease stays
+  exact. `pnpm add` writes an exact version (`saveExact`), so a published dependency gets its `^` by hand.
+  devDependencies and the playground stay exact.
+- **A library that must be one copy in an app is a peer dependency,** never a dependency: module state (a registry, a
+  resolver) or a React context in two copies breaks quietly. `@jobber-space/i18n` is `@jobber-space/i18n-next`'s.
+
 ## Branches and releases
 
 - **Every branch starts from `main` and its PR goes into `main`. Only a person merges a PR.** An AI agent opens the PR,

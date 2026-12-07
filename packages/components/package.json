@@ -59,11 +59,11 @@
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.24",
     "@ui-sdk/react": "0.1.0-beta.24",
-    "cn": "0.5.2",
-    "country-flag-icons": "1.6.20",
-    "libphonenumber-js": "1.13.18",
+    "cn": "^0.5.2",
+    "country-flag-icons": "^1.6.20",
+    "libphonenumber-js": "^1.13.18",
     "lucide-react": "catalog:",
-    "tailwind-variants": "4.1.0"
+    "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {
     "@types/react": "catalog:",
