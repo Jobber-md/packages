@@ -22,7 +22,7 @@ export {
   ChartTooltipTitle,
   ChartTooltipValue,
 } from './chart.js';
-export type { ChartPlotProps } from './chart.js';
+export type { ChartOrientation, ChartPlotProps } from './chart.js';
 export { PERCENT_TICKS, valueTicks } from './chart.core.js';
 export { chartSequentialColor, chartSeriesColor } from './chart-colors.js';
 export {

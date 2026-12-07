@@ -6,6 +6,7 @@ import { audioPlayerStory } from './stories/audio-player';
 import { autocompleteStory } from './stories/autocomplete';
 import { avatarStory } from './stories/avatar';
 import { badgeStory } from './stories/badge';
+import { barChartStory } from './stories/bar-chart';
 import { breadcrumbStory } from './stories/breadcrumb';
 import { buttonStory } from './stories/button';
 import { calendarStory } from './stories/calendar';
@@ -172,6 +173,7 @@ export const stories: readonly StoryEntry[] = [
   treeStory,
   lineChartStory,
   columnChartStory,
+  barChartStory,
   chartLineStory,
   chartColumnStory,
   chartBarStory,

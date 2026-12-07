@@ -36,3 +36,18 @@ export const chartBarStyles = tv({
     skeletonNote: 'hidden @max-md/chart-bars:flex',
   },
 });
+
+/**
+ * BarChart's plot while it loads: a row per category, its label at the y axis's width and a
+ * bar, the rows as tall as the chart's (its height set by the skeleton), the room of the
+ * value axis under them.
+ */
+export const barChartSkeletonStyles = tv({
+  slots: {
+    root: 'flex h-(--ui-chart-height) w-full flex-col pt-2 pb-7',
+    row: 'flex min-h-0 flex-1 items-center gap-2',
+    label: 'flex w-[var(--chart-axis-y-width,min(--spacing(36),40%))] shrink-0',
+    track: 'flex-1',
+    bar: 'h-5 rounded-sm',
+  },
+});

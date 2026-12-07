@@ -7,7 +7,7 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
 
-import { BAND_START, BAND_WIDTH, categoryVars, VALUE_TOP, valueVars } from './chart.core.js';
+import { bandVars, valueAtVars } from './chart.core.js';
 import { chartStyles } from './chart.styles.js';
 
 const styles = chartStyles();
@@ -18,9 +18,10 @@ const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>
 /**
  * The toolbar over the plot; its `aria-label` names the chart's points.
  *
- * The points of a chart a person can reach: a column per category over the whole plot,
- * each a button of one toolbar (ui-sdk's: one tab stop, ← → between the points, Home and
- * End) with a tooltip of its own. Hovering a column or focusing it shows its tooltip, a
+ * The points of a chart a person can reach: a band per category over the whole plot, each a
+ * button of one toolbar (ui-sdk's: one tab stop, ← → between the points, Home and End) with
+ * a tooltip of its own. Over a horizontal plot, whose bands are rows, give it
+ * `orientation="vertical"`: ↑ ↓ move between them. Hovering a column or focusing it shows its tooltip, a
  * line across the plot and a ring on each of its values; a press keeps the tooltip open,
  * so a tap on a phone shows it too. The trigger is named by its category ("Oct 18") and
  * described by its tooltip, so a screen reader hears the values as the arrows move.
@@ -75,7 +76,7 @@ export interface ChartPointTriggerProps extends Omit<
    * a line chart), or its band tinted (`band`, a column chart).
    */
   highlight?: 'line' | 'band' | undefined;
-  /** Which category, from 0: the column's place; its width is the plot's `count`'s share. */
+  /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
   index: number;
   /** How many categories, when not the plot's (ChartPlot's `count`). */
   count?: number | undefined;
@@ -86,9 +87,10 @@ export interface ChartPointTriggerProps extends Omit<
 }
 
 /**
- * The category's column, the whole plot's height: the toolbar's button and the tooltip's
- * trigger. It draws the line across the plot (or tints its band) itself; its children are
- * ChartPointDots, or a column chart's ChartPointMark.
+ * The category's band, across the whole plot (a column, or a horizontal plot's row): the
+ * toolbar's button and the tooltip's trigger. It draws the line across the plot (or tints
+ * its band) itself; its children are ChartPointDots, or a column or bar chart's
+ * ChartPointMark.
  */
 export function ChartPointTrigger({
   index,
@@ -103,7 +105,7 @@ export function ChartPointTrigger({
       ref={use(TriggerContext) ?? undefined}
       render={<SdkToolbar.ToolbarButton />}
       className={mergeClass(styles.point(), className)}
-      style={{ ...categoryVars(index, count), insetInlineStart: BAND_START, width: BAND_WIDTH }}
+      style={bandVars(index, count)}
       {...props}
     >
       <span
@@ -136,7 +138,7 @@ export function ChartPointDot({
       data-slot="chart-point-dot"
       aria-hidden
       className={cn(styles.pointDot(), className)}
-      style={{ ...valueVars(value, max, min), top: VALUE_TOP, borderColor: color, ...style }}
+      style={{ ...valueAtVars(value, max, min), borderColor: color, ...style }}
       {...props}
     />
   );
@@ -144,7 +146,7 @@ export function ChartPointDot({
 
 /**
  * Where the point's tooltip points, without a ring: a column chart's highest column top in
- * the band. A line chart's ChartPointDots do this already.
+ * the band, or a bar chart's furthest bar end. A line chart's ChartPointDots do this already.
  */
 export function ChartPointMark({
   value,
@@ -163,7 +165,7 @@ export function ChartPointMark({
       data-slot="chart-point-mark"
       aria-hidden
       className={cn(styles.pointMark(), className)}
-      style={{ ...valueVars(value, max, min), top: VALUE_TOP, ...style }}
+      style={{ ...valueAtVars(value, max, min), ...style }}
       {...props}
     />
   );

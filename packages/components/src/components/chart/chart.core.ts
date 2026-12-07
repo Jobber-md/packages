@@ -122,25 +122,35 @@ export function categoryLabelClasses(index: number, count: number) {
  * value (`--ui-chart-v`) or category (`--ui-chart-i`): its place is computed by the browser,
  * on the server's markup as it is. A mark given its own `max`, `min` or `count` sets that
  * variable on itself, which wins for it. Without either, 0–100 and one category.
+ *
+ * The places below are lengths along an axis, not sides: a mark sets them as its own
+ * variables (`--ui-chart-at`, `--ui-chart-band-at`…), and its classes put them on the side
+ * the plot's orientation says, values up from the bottom of a vertical plot or across from
+ * the inline start of a horizontal one (chart.styles.ts).
  */
 
 /** Where `value` is between the range's ends, 0 to 1, in CSS. */
 const VALUE_SHARE =
   'clamp(0, (var(--ui-chart-v) - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
 
-/** Where 0 is between the range's ends, 0 to 1: the line a column stands on, or hangs from. */
-const ZERO_SHARE =
-  'clamp(0, (0 - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
+/**
+ * Where a column starts between the range's ends, 0 to 1: the zero line it stands on, or
+ * hangs from, or the end of the one under it in a stack (`--ui-chart-from`).
+ */
+const FROM_SHARE =
+  'clamp(0, (var(--ui-chart-from, 0) - var(--chart-min, 0)) / (var(--chart-max, 100) - var(--chart-min, 0)), 1)';
 
-/** A column's foot, the lower of its value and 0, and its length, between them. */
-export const COLUMN_BOTTOM = `calc(min(${VALUE_SHARE}, ${ZERO_SHARE}) * 100%)`;
-export const COLUMN_HEIGHT = `calc(max(${VALUE_SHARE} - ${ZERO_SHARE}, ${ZERO_SHARE} - ${VALUE_SHARE}) * 100%)`;
+/** A column's foot, the nearer of its two ends to the axis's start, and its length, between them. */
+export const COLUMN_START = `calc(min(${VALUE_SHARE}, ${FROM_SHARE}) * 100%)`;
+export const COLUMN_LENGTH = `calc(max(${VALUE_SHARE} - ${FROM_SHARE}, ${FROM_SHARE} - ${VALUE_SHARE}) * 100%)`;
 
-/** A value's height from the plot's bottom, and its distance from the top. */
-export const VALUE_BOTTOM = `calc(${VALUE_SHARE} * 100%)`;
+/** A value's distance from the value axis's start: from the bottom, or the inline start. */
+export const VALUE_AT = `calc(${VALUE_SHARE} * 100%)`;
+
+/** A value's distance from the top of a vertical plot. */
 export const VALUE_TOP = `calc(100% - ${VALUE_SHARE} * 100%)`;
 
-/** The middle of a category's band, its start, and the band's width, from the inline start. */
+/** The middle of a category's band, its start, and the band's width, from the category axis's start. */
 export const CATEGORY_MIDDLE = 'calc((var(--ui-chart-i) + 0.5) / var(--chart-count, 1) * 100%)';
 export const BAND_START = 'calc(var(--ui-chart-i) / var(--chart-count, 1) * 100%)';
 export const BAND_WIDTH = 'calc(100% / var(--chart-count, 1))';
@@ -160,6 +170,35 @@ export function categoryVars(index: number, count?: number): CSSProperties {
     '--ui-chart-i': index,
     ...(count === undefined ? {} : { '--chart-count': count }),
   } as CSSProperties;
+}
+
+/** A mark's value and its place along the value axis, which its classes put on the plot's side. */
+export function valueAtVars(value: number, max?: number, min?: number): CSSProperties {
+  return { ...valueVars(value, max, min), '--ui-chart-at': VALUE_AT } as CSSProperties;
+}
+
+/**
+ * A band's category and its place and width along the category axis, which its classes put
+ * on the plot's side: the whole band by default, or a share of it (a column chart's group).
+ */
+export function bandVars(
+  index: number,
+  count?: number,
+  { start = BAND_START, width = BAND_WIDTH }: { start?: string; width?: string } = {},
+): CSSProperties {
+  return {
+    ...categoryVars(index, count),
+    '--ui-chart-band-at': start,
+    '--ui-chart-band': width,
+  } as CSSProperties;
+}
+
+/**
+ * How tall a horizontal plot is for its rows, in CSS: room for each row's bars (`bars`, one
+ * per series side by side, or one stack) and a two-line label, and for the value axis under it.
+ */
+export function horizontalPlotHeight(rows: number, bars = 1) {
+  return `calc(${String(Math.max(rows, 1) * (4 + 5 * Math.max(bars, 1)) + 8)} * var(--spacing))`;
 }
 
 /** The plot's range and number of categories, for the marks inside it. */
