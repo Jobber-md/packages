@@ -1,3 +1,6 @@
 {
-  "extends": "./tsconfig.json"
+  "extends": "./tsconfig.json",
+  // The `*.check.tsx` files are type tests: `typecheck` runs them through tsconfig.json, and an
+  // app has no use for them, so they stay out of dist.
+  "exclude": ["src/**/*.check.tsx"]
 }

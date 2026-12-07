@@ -7,6 +7,7 @@ import { CheckboxField } from '@jobber-space/form/fields/checkbox-field';
 import { ComboboxField } from '@jobber-space/form/fields/combobox-field';
 import { DateField } from '@jobber-space/form/fields/date-field';
 import { DateTimeField } from '@jobber-space/form/fields/date-time-field';
+import { NumberField } from '@jobber-space/form/fields/number-field';
 import { PhoneField } from '@jobber-space/form/fields/phone-field';
 import { SwitchField } from '@jobber-space/form/fields/switch-field';
 import { TextareaField } from '@jobber-space/form/fields/textarea-field';
@@ -23,11 +24,15 @@ interface Period {
 interface Values {
   lead: string | null;
   skills: string[];
-  notes: string;
+  /** An optional text of an API: `null` while empty, never `''`. */
+  notes: string | null;
+  /** A number that is always there: emptied, the input brings it back. */
+  callers: number;
   period: Period;
   firstCall: string | null;
   phone: string;
-  notify: boolean;
+  /** Unset until chosen, as a value with a default in a schema. */
+  notify: boolean | undefined;
   consent: boolean;
 }
 
@@ -75,11 +80,12 @@ const skills = [
 const empty: Values = {
   lead: null,
   skills: [],
-  notes: '',
+  notes: null,
+  callers: 5,
   period: { from: null, to: null },
   firstCall: null,
   phone: '',
-  notify: true,
+  notify: undefined,
   consent: false,
 };
 
@@ -130,7 +136,9 @@ export function FormFieldsDemo() {
           field={form.field('notes')}
           label="Notes"
           placeholder="What the callers should know"
+          empty={null}
         />
+        <NumberField field={form.field('callers')} label="Callers" min={1} empty="keep" required />
         <PeriodFields field={form.field('period')} />
         <DateTimeField
           field={form.field('firstCall')}

@@ -7,10 +7,11 @@ import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
 import { useField } from '../use-form.js';
-import type { FieldRef } from '../use-form.js';
+import type { FieldRef, Writes } from '../use-form.js';
 
-interface CheckboxFieldProps {
-  field: FieldRef<boolean>;
+interface CheckboxFieldProps<V extends boolean | undefined> {
+  /** A yes or no, or `boolean | undefined` for one with a default in the schema: unset is unticked. */
+  field: FieldRef<V> & Writes<V, boolean>;
   /** Beside the box; pressing it ticks the box too. */
   label: ReactNode;
   /** Under the label, above its errors. */
@@ -23,20 +24,20 @@ interface CheckboxFieldProps {
  * field={form.field('consent')} label={…} />`. A choice of several is a SelectField or a
  * ComboboxField with `multiple`; a setting that takes effect is a SwitchField.
  */
-export const CheckboxField = memo(function CheckboxField({
+function CheckboxFieldOf<V extends boolean | undefined>({
   field,
   label,
   description,
   disabled,
-}: CheckboxFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+}: CheckboxFieldProps<V>) {
+  const { name, value, errors, onValueChange } = useField<V>(field);
 
   return (
     <Field name={name} invalid={errors.length > 0} disabled={disabled}>
       <div className="flex items-start gap-2.5">
         <Checkbox
-          checked={value}
-          onCheckedChange={(checked) => onValueChange(checked === true)}
+          checked={value ?? false}
+          onCheckedChange={(checked) => onValueChange((checked === true) as V)}
           className="mt-0.5"
         >
           <CheckboxIndicator />
@@ -49,4 +50,7 @@ export const CheckboxField = memo(function CheckboxField({
       <FieldErrors errors={errors} />
     </Field>
   );
-});
+}
+
+// memo() loses the generic: the cast puts it back, its props unchanged.
+export const CheckboxField = memo(CheckboxFieldOf) as typeof CheckboxFieldOf;

@@ -13,10 +13,11 @@ import {
 import { Switch, SwitchThumb } from '@jobber-space/components/switch';
 
 import { useField } from '../use-form.js';
-import type { FieldRef } from '../use-form.js';
+import type { FieldRef, Writes } from '../use-form.js';
 
-interface SwitchFieldProps {
-  field: FieldRef<boolean>;
+interface SwitchFieldProps<V extends boolean | undefined> {
+  /** On or off, or `boolean | undefined` for one with a default in the schema: unset is off. */
+  field: FieldRef<V> & Writes<V, boolean>;
   label: ReactNode;
   /** Under the label: what turning it on does. */
   description?: ReactNode;
@@ -27,13 +28,13 @@ interface SwitchFieldProps {
  * A setting of a form that is on or off: the words on the left, the switch on the right.
  * `<SwitchField field={form.field('notify')} label={…} description={…} />`
  */
-export const SwitchField = memo(function SwitchField({
+function SwitchFieldOf<V extends boolean | undefined>({
   field,
   label,
   description,
   disabled,
-}: SwitchFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+}: SwitchFieldProps<V>) {
+  const { name, value, errors, onValueChange } = useField<V>(field);
 
   return (
     // The switch's column as wide as the switch, so the words take the rest of the row.
@@ -48,10 +49,13 @@ export const SwitchField = memo(function SwitchField({
         <FieldLabel>{label}</FieldLabel>
         {description ? <FieldDescription>{description}</FieldDescription> : null}
       </FieldContent>
-      <Switch checked={value} onCheckedChange={(checked) => onValueChange(checked)}>
+      <Switch checked={value ?? false} onCheckedChange={(checked) => onValueChange(checked as V)}>
         <SwitchThumb />
       </Switch>
       <FieldErrors errors={errors} />
     </Field>
   );
-});
+}
+
+// memo() loses the generic: the cast puts it back, its props unchanged.
+export const SwitchField = memo(SwitchFieldOf) as typeof SwitchFieldOf;
