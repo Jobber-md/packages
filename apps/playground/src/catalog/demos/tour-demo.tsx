@@ -19,18 +19,16 @@ import {
   TourSkip,
   TourSpotlight,
   TourTitle,
-  useTourAnchor,
+  useTour,
 } from '@jobber-space/components/tour';
+import type { TourStep } from '@jobber-space/components/tour';
 import { cn } from '@jobber-space/components/utils';
 
 type Side = 'right' | 'bottom' | 'left' | 'top';
 
-interface TourDemoStep {
-  id: string;
+interface TourDemoStep extends TourStep {
   title: string;
   text: string;
-  /** Where the step's element is: none for the welcome, a centred step. */
-  target: string | null;
 }
 
 const allSteps: TourDemoStep[] = [
@@ -44,28 +42,28 @@ const allSteps: TourDemoStep[] = [
     id: 'tests',
     title: 'My tests',
     text: 'The tests your trainer assigned, with the due dates.',
-    target: 'playground-tour-tests',
+    target: '[data-tour="playground-tour-tests"]',
   },
   {
     id: 'search',
     title: 'Search',
     text: 'Pages, materials and people, from anywhere.',
-    target: 'playground-tour-search',
+    target: '[data-tour="playground-tour-search"]',
   },
   {
     id: 'avatar',
     title: 'Your menu',
     text: 'Your profile, the language and the theme. The tour can be replayed from here.',
-    target: 'playground-tour-avatar',
+    target: '[data-tour="playground-tour-avatar"]',
   },
 ];
 
 /**
- * A tour over a mock of the shell, inside the preview: the app keeps which step and whether
- * it's open; `useTourAnchor` finds each step's element by its `data-tour`. With `late` one
- * step's element is missing during the tour until 1.5 s after its step starts, as a block
- * streaming in: the step before stays on screen (`pending`) until it comes, or, on the first
- * step, nothing shows until then.
+ * A tour over a mock of the shell, inside the preview, from its steps as data (`useTour`):
+ * each step's element is found by its selector. With `late` one step's element is missing
+ * during the tour until 1.5 s after its step starts, as a block streaming in: the step before
+ * stays on screen (`pending`) until it comes, or, on the first step, nothing shows until then.
+ * `never`: the search's element never comes, and its step is skipped after 3 s.
  */
 export function TourDemo({
   welcome,
@@ -76,16 +74,14 @@ export function TourDemo({
   welcome: boolean;
   side: Side;
   layout: 'auto' | 'card';
-  late: 'none' | 'tests' | 'avatar';
+  late: 'none' | 'tests' | 'avatar' | 'never';
 }) {
-  const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
   const [outcome, setOutcome] = useState<string | null>(null);
   const [arrived, setArrived] = useState(false);
   const steps = welcome ? allSteps : allSteps.filter((step) => step.target);
-  const step = steps[Math.min(index, steps.length - 1)]!;
-  const anchor = useTourAnchor(open && step.target ? `[data-tour="${step.target}"]` : null);
-  const waiting = late !== 'none' && open && !arrived;
+  const tour = useTour(steps, { timeout: 3000, onClose: setOutcome });
+  const step = tour.step ?? steps[0]!;
+  const waiting = late !== 'none' && late !== 'never' && tour.open && !arrived;
   const due = waiting && step.id === late;
 
   useEffect(() => {
@@ -99,10 +95,9 @@ export function TourDemo({
   }, [due]);
 
   const start = () => {
-    setIndex(0);
     setOutcome(null);
     setArrived(false);
-    setOpen(true);
+    tour.start();
   };
 
   return (
@@ -133,7 +128,10 @@ export function TourDemo({
         </nav>
         <div className="flex flex-col gap-3 p-3">
           <div className="flex items-center justify-end gap-2">
-            <IconButton data-tour="playground-tour-search" aria-label="Search">
+            <IconButton
+              data-tour={late === 'never' ? undefined : 'playground-tour-search'}
+              aria-label="Search"
+            >
               <SearchIcon aria-hidden />
             </IconButton>
             {waiting && late === 'avatar' ? null : (
@@ -146,22 +144,9 @@ export function TourDemo({
         </div>
       </div>
 
-      <Tour
-        open={open}
-        pending={anchor.status === 'waiting'}
-        layout={layout}
-        modal={step.target === null}
-        step={index}
-        count={steps.length}
-        anchor={anchor.element}
-        onStepChange={setIndex}
-        onClose={(how) => {
-          setOutcome(how);
-          setOpen(false);
-        }}
-      >
+      <Tour {...tour.props} layout={layout}>
         <TourSpotlight />
-        <TourDemoStepContent step={step} index={index} count={steps.length} side={side} />
+        <TourDemoStepContent step={step} index={tour.index} count={tour.count} side={side} />
       </Tour>
     </div>
   );
