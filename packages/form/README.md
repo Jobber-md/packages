@@ -35,7 +35,21 @@ const pending = useFormStore(form, (state) => state.pending);
 ```
 
 Nothing is checked until the first submit, then the whole schema on every change; the first invalid field takes the
-focus. What `onSubmit` returns (`{ ok: false, text, fields }`) shows under the fields by dotted path. A field that
+focus. A form where the person should see a rule as they go (a sign-in, a new password) takes `validate`: `'change'`
+shows a field's errors once the person has changed it, `'blur'` once they have left it, and either checks the whole
+schema from the start; `'submit'` is the default. After a submit, every field shows its own.
+
+```tsx
+const form = useForm(NewPasswordSchema, { defaults, validate: 'blur', onSubmit });
+const valid = useFormStore(form, (state) => state.valid);
+```
+
+`valid` says the schema takes the values, no control holds text it refused and no refusal of the server still stands,
+whether the errors show yet or not: a wizard's "Next", a summary of what's left. The submit button stays enabled: one
+disabled until the form is valid doesn't tell the person why, and a screen reader may not reach it; a submit shows each
+field's error and takes the focus to the first.
+
+What `onSubmit` returns (`{ ok: false, text, fields }`) shows under the fields by dotted path. A field that
 isn't on the screen (a closed section, another tab) keeps its refusal and shows it once it is; `onError(text, hidden)`
 gets the text whenever a refused field isn't on the screen, with the paths no field shows now, to open where they are.
 An API client that throws on a refusal takes `onThrow`, which makes the error a result; without it, or when it returns

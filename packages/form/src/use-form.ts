@@ -11,8 +11,10 @@ import { focusFirstInvalid } from './focus.js';
  * A form on its schema (any Standard Schema; zod's are), without a form library, and without
  * a translator: an issue's message is already its text in the page's language,
  * written so by the schema's m() as it checks, by a Server Action or by the API (`text`).
- * Nothing is checked until the first submit, then the whole schema on every change, so rules
- * across fields stay current; the server's refusals stay on their field until it changes.
+ * The whole schema is checked on every change, so rules across fields stay current: from the
+ * first submit on by default (`validate: 'submit'`), or from the start, a field showing its
+ * errors once the person has changed it (`'change'`) or left it (`'blur'`). The server's
+ * refusals stay on their field until it changes.
  *
  * The state is a store outside React, and the form object is the same for the form's life:
  * a field subscribes to its own path through `form.field(path)` and `useField`, a part that
@@ -119,6 +121,8 @@ interface FormState {
   controls: Record<string, Issue>;
   /** The paths the person has left since the form started or was reset. */
   touched: Record<string, true>;
+  /** The paths the person has changed since the form started or was reset. */
+  edited: Record<string, true>;
   pending: boolean;
 }
 
@@ -129,8 +133,14 @@ export interface FormView<Values> {
   readonly pending: boolean;
   /** The values differ from the starting point (the defaults, or the last `reset(values)`). */
   readonly changed: boolean;
-  /** A submit was tried: the schema checks every change since. */
+  /** A submit was tried: every field shows its errors since. */
   readonly attempted: boolean;
+  /**
+   * The schema takes the values, no control holds text it refused and the server refused
+   * nothing still standing, whether the errors show yet or not: a wizard's "Next". Not a
+   * submit button's `disabled`: the submit is what tells the person what's wrong.
+   */
+  readonly valid: boolean;
 }
 
 /** The store a form's fields read and write, untyped: FieldRef carries the type. */
@@ -146,6 +156,8 @@ interface FormCore {
   setControlIssue: (path: string, issue: Issue | undefined) => void;
   /** A field of this path is on the screen until the returned call: it can show an error. */
   show: (path: string) => () => void;
+  /** Whether the schema's errors of a path show now, as the form's `validate` says. */
+  shows: (state: FormState, path: string) => boolean;
 }
 
 /**
@@ -209,6 +221,16 @@ export function subField<Value, Key extends keyof Value & (string | number)>(
   }
 
   return ref as FieldRef<Value[Key]>;
+}
+
+/**
+ * Whether a path, one under it or one over it is in a set of paths: a group's error shows
+ * once one of its fields is left, and a field's once its group is written whole.
+ */
+function related(paths: Record<string, true>, path: string) {
+  return Object.keys(paths).some(
+    (key) => key === path || key.startsWith(`${path}.`) || path.startsWith(`${key}.`),
+  );
 }
 
 /** Whether a path, or one under it, is in a set of paths: a group of fields is touched by any of its own. */
@@ -354,7 +376,7 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
       return [issueText(control)];
     }
 
-    return (state.issues[path] ?? []).map(issueText);
+    return core.shows(state, path) ? (state.issues[path] ?? []).map(issueText) : [];
   });
 
   const touched = useFormState(core, (state) => marked(state.touched, path));
@@ -421,6 +443,13 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
    * source of the schema's type (NoInfer), so a listener's arguments are typed by the schema.
    */
   onFieldChange?: NoInfer<FieldListeners<Input<Schema>>>;
+  /**
+   * When a field's errors show, read once: `'submit'` (the default) checks nothing until
+   * the first submit; `'change'` from the start, under a field the person has changed;
+   * `'blur'` from the start, under a field the person has left. After a submit, every
+   * field shows its own, and each change checks the whole schema again.
+   */
+  validate?: 'change' | 'blur' | 'submit';
 }
 
 /** The form: made once, outside any render, and the same object for the form's life. */
@@ -429,17 +458,23 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   id: string,
   options: FormOptions<Schema, Result>,
 ) {
-  const { defaults } = options;
+  const { defaults, validate: mode = 'submit' } = options;
   type Values = Input<Schema>;
+  /** The schema checks from the start, not from the first submit. */
+  const live = mode !== 'submit';
+  /** The schema's issues of these values, when the form checks them now. */
+  const check = (values: unknown, attempted: boolean) =>
+    attempted || live ? issuesByPath(validate(schema, values).issues) : {};
 
   let state: FormState = {
     values: defaults,
     initial: defaults,
     attempted: false,
-    issues: {},
+    issues: check(defaults, false),
     refusals: {},
     controls: {},
     touched: {},
+    edited: {},
     pending: false,
   };
 
@@ -472,10 +507,14 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       set({
         values,
         refusals,
-        ...(state.attempted && { issues: issuesByPath(validate(schema, values).issues) }),
+        ...((state.attempted || live) && { issues: check(values, state.attempted) }),
       });
     },
     change(path, next) {
+      if (!state.edited[path]) {
+        set({ edited: { ...state.edited, [path]: true } });
+      }
+
       core.setValue(path, next);
 
       const listener = (handlers.onFieldChange as Record<string, Listener> | undefined)?.[path];
@@ -513,6 +552,13 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         }
       };
     },
+    shows(current, path) {
+      if (current.attempted || mode === 'submit') {
+        return true;
+      }
+
+      return related(mode === 'change' ? current.edited : current.touched, path);
+    },
   };
 
   const actions: FormActions<Values> = {
@@ -526,14 +572,29 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         values: next,
         initial: next,
         attempted: false,
-        issues: {},
+        issues: check(next, false),
         refusals: {},
         controls: {},
         touched: {},
+        edited: {},
       }),
   };
 
-  /** The view a selector reads, one per state; `changed` is counted only when it's read. */
+  /**
+   * Whether nothing stands against the values. The issues are the state's once the form
+   * checks them; before, the schema checks them here, once per state and only when read.
+   */
+  const isValid = (current: FormState) => {
+    const issues = current.attempted || live ? current.issues : check(current.values, true);
+
+    return (
+      Object.keys(issues).length === 0 &&
+      Object.keys(current.controls).length === 0 &&
+      Object.values(current.refusals).every((refused) => refused.length === 0)
+    );
+  };
+
+  /** The view a selector reads, one per state; `changed` and `valid` are counted only when read. */
   const views = new WeakMap<FormState, FormView<Values>>();
 
   const view = (current: FormState): FormView<Values> => {
@@ -541,6 +602,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 
     if (!made) {
       let changed: boolean | undefined;
+      let valid: boolean | undefined;
 
       made = {
         values: current.values as Values,
@@ -550,6 +612,11 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
           changed ??= JSON.stringify(current.values) !== JSON.stringify(current.initial);
 
           return changed;
+        },
+        get valid() {
+          valid ??= isValid(current);
+
+          return valid;
         },
       };
       views.set(current, made);
