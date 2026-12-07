@@ -36,7 +36,8 @@
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
     "@standard-schema/spec": "1.1.0"
