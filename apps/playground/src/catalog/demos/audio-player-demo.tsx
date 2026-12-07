@@ -51,8 +51,13 @@ function invent(): Blob {
   }
 
   const header = new DataView(new ArrayBuffer(44));
-  const text = (offset: number, value: string) =>
-    [...value].forEach((char, i) => header.setUint8(offset + i, char.charCodeAt(0)));
+
+  // The header's tags (RIFF, WAVE, fmt, data) are ASCII: a byte per character.
+  const text = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i++) {
+      header.setUint8(offset + i, value.charCodeAt(i));
+    }
+  };
 
   text(0, 'RIFF');
   header.setUint32(4, 36 + samples.byteLength, true);

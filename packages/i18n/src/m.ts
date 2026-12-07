@@ -4,6 +4,8 @@ import type { MessageValues } from './index.js';
 export type Tag = (chunks: unknown[]) => unknown;
 
 /** Any text's full key: `errors.password-too-short`. */
+// An app's catalog fills MessageValues; in the kit it is empty, so the key is `never` here.
+// oxlint-disable-next-line typescript/no-redundant-type-constituents
 export type MessageKey = keyof MessageValues & string;
 
 /** What follows a key of a catalog's `Values`: its ICU values, or nothing for a text without any. */
@@ -79,7 +81,7 @@ const withoutValues = new Map<string, Message>();
  */
 export function m<K extends MessageKey>(key: K, ...[values]: ValuesArg<K>): Message<K> {
   if (values !== undefined) {
-    return newMessage(`${key}${valuesJson(values)}`) as Message<K>;
+    return newMessage(key + valuesJson(values)) as Message<K>;
   }
 
   let made = withoutValues.get(key);

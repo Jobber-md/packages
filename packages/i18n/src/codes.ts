@@ -83,6 +83,8 @@ export function messageKey(
   message: string | undefined,
   has: (key: MessagePath) => boolean,
 ): MessagePath | undefined {
+  // An app's catalog fills MessageValues; in the kit it is empty, so the key is `never` here.
+  // oxlint-disable-next-line typescript/no-redundant-type-constituents
   const key = readMessage(message)?.key as MessagePath | undefined;
 
   return key && has(key) ? key : undefined;

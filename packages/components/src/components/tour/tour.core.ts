@@ -337,7 +337,8 @@ export const tour = definePrimitive({
           }
 
           el.style.height = `${from}px`;
-          void el.offsetHeight;
+          // Reading the layout makes the browser take the start height before the end one.
+          el.getBoundingClientRect();
           el.style.height = `${to}px`;
 
           clearTimeout(timer);

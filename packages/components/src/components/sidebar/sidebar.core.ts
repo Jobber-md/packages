@@ -878,7 +878,7 @@ export const sidebarNav = definePrimitive({
           opening: () => part.api.opening(),
           reveal: () => {},
           trigger: () => part.api.item(part.key),
-          subscribe: part.store.subscribe,
+          subscribe: (listener) => part.store.subscribe(listener),
           settled: () => {},
           exited: () => part.api.exited(part.key),
         }),

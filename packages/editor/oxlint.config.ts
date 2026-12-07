@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import base, { recipeImportPatterns } from '../../oxlint.config.ts';
+import { kitBase as base, recipeImportPatterns } from '../../oxlint.config.ts';
 
 /** What a screen needs: React, the kit's components, Tiptap's React side, icons. */
 const screenLibraries = [

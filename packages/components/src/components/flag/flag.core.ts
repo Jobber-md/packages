@@ -29,7 +29,7 @@ function load() {
 }
 
 export const flagStore = {
-  subscribe(listener: () => void) {
+  subscribe: (listener: () => void) => {
     listeners.add(listener);
     load();
 

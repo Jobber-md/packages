@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import base from '../../oxlint.config.ts';
+import { kitBase as base } from '../../oxlint.config.ts';
 
 // React through createElement, no JSX: the package builds with tsc alone.
 export default defineConfig({

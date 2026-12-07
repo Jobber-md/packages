@@ -3,16 +3,7 @@ import type { Entry, HttpMethod } from './contract.js';
 import { fillPath, headerObject, joinHeaders, joinUrl, queryString } from './http.js';
 import { check, isSchema } from './schema.js';
 import type { Issue } from './schema.js';
-import type {
-  AnyContract,
-  At,
-  CallArgs,
-  Failure,
-  Invalid,
-  PathsOf,
-  Result,
-  Success,
-} from './types.js';
+import type { AnyContract, At, CallArgs, Failure, Invalid, PathsOf, Result } from './types.js';
 
 /*
  * The client of a contract, `@jobber-space/api-contract/client`:
@@ -104,7 +95,7 @@ export function createClient<C extends AnyContract, Provided extends string = ne
 
   const call =
     (method: HttpMethod) =>
-    async (path: string, input: LooseInput = {}): Promise<Success<never> | Failure> => {
+    async (path: string, input: LooseInput = {}): Promise<AnySuccess | Failure> => {
       const entry = options.validate && entryAt(options.validate, method, path);
       const headers = await joinHeaders(options.headers, input.headers);
 
@@ -162,7 +153,7 @@ export function createClient<C extends AnyContract, Provided extends string = ne
       }
 
       if (response.ok) {
-        return { ok: true, status: response.status, data: read.data } as Success<never>;
+        return { ok: true, status: response.status, data: read.data } as AnySuccess;
       }
 
       // Without the contract the statuses it declares aren't known here. A server that checks
@@ -193,6 +184,12 @@ export function createClient<C extends AnyContract, Provided extends string = ne
     href,
   } as unknown as Client<C, Provided>;
 }
+
+/*
+ * A success of any status and body, before the client is cast to the contract's types.
+ * `Success<never>` would be `never` itself: it maps over the statuses of `never`.
+ */
+type AnySuccess = { readonly ok: true; readonly status: number; readonly data: unknown };
 
 function entryAt(contract: AnyContract, method: HttpMethod, path: string): Entry {
   const entry = contract.operations[`${method} ${path}`];
@@ -284,7 +281,7 @@ async function byContract(
   read: Read,
   marks: { requestId?: string },
   failed: <F extends Failure>(failure: F) => Promise<F>,
-): Promise<Success<never> | Failure> {
+): Promise<AnySuccess | Failure> {
   const declared = entry.responses[status];
   const ok = status >= 200 && status < 300;
 
@@ -317,7 +314,7 @@ async function byContract(
   }
 
   if (ok) {
-    return { ok: true, status, data } as Success<never>;
+    return { ok: true, status, data } as AnySuccess;
   }
 
   return failed({
@@ -370,12 +367,4 @@ export function unwrap<R extends { readonly ok: boolean }>(
   throw new ApiError(result as unknown as Failure);
 }
 
-export type {
-  Failure,
-  Invalid,
-  NetworkFailure,
-  Refused,
-  Result,
-  Success,
-  Unexpected,
-} from './types.js';
+export type { Failure, Invalid, NetworkFailure, Refused, Result, Unexpected } from './types.js';

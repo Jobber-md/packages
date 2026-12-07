@@ -18,7 +18,7 @@ import {
 } from '@jobber-space/components/select';
 import { Switch, SwitchThumb } from '@jobber-space/components/switch';
 
-import type { Control, Controls } from '#/catalog/controls';
+import type { Control, ControlValue, Controls } from '#/catalog/controls';
 
 // A segmented control while its values fit the panel's width; a select past that.
 const segmentedFits = (options: readonly string[]) =>
@@ -32,8 +32,8 @@ function ControlField({
 }: {
   name: string;
   control: Control;
-  value: unknown;
-  onChange: (value: unknown) => void;
+  value: ControlValue | undefined;
+  onChange: (value: ControlValue) => void;
 }) {
   const id = useId();
 
@@ -118,8 +118,8 @@ export function WorkbenchControls({
   onChange,
 }: {
   controls: Controls;
-  values: Record<string, unknown>;
-  onChange: (name: string, value: unknown) => void;
+  values: Record<string, ControlValue | undefined>;
+  onChange: (name: string, value: ControlValue) => void;
 }) {
   return (
     <div className="flex flex-col gap-4">

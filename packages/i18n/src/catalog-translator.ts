@@ -11,26 +11,30 @@ import type { KeyArgs } from './m.js';
  * compiled with icu-minify the first time it is used.
  */
 
+/*
+ * Its functions are properties, not methods: a caller takes one off it (`messageKey(message,
+ * t.has)`), and a method's type says it may need its `this` (lint's unbound-method).
+ */
 export interface CatalogTranslator<Values> {
   /** A key with its values: `t('errors.password-too-short', { min: 8 })`. */
   <K extends keyof Values & string>(key: K, ...values: KeyArgs<Values, K>): string;
   /** Whether the catalog has a text under this key. */
-  has(key: string): boolean;
+  has: (key: string) => boolean;
   /**
    * A key known only as the code runs (an API code's text, a detail's): its text, or
    * `undefined` when the catalog has none. A key written in the code is checked by `t(key)`.
    */
-  find(key: string, values?: Record<string, unknown>): string | undefined;
+  find: (key: string, values?: Record<string, unknown>) => string | undefined;
   /**
    * A string that may be a message made by `m()` (a schema's issue, the API's `details`):
    * its text, or the string itself when it isn't one, such as zod's own "Invalid input".
    */
-  text(text: string): string;
+  text: (text: string) => string;
   /**
    * The message as written, ICU and all, for a client that fills it itself (an audit log's
    * entry); `undefined` when the catalog has no such key.
    */
-  template(key: string): string | undefined;
+  template: (key: string) => string | undefined;
 }
 
 function flatten(node: object, prefix: string, into: Map<string, string>): Map<string, string> {

@@ -765,26 +765,26 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     getValues: () => state.values as Values,
     setValue: actions.setValue,
     reset: actions.reset,
+    /*
+     * Field and Subscribe are arrow functions, not methods: `<form.Field>` takes the function off
+     * the form, and a method's type says it may need its `this` (lint's unbound-method).
+     */
     /** `<form.Field name="file">{(field) => …}</form.Field>`: a field of a layout of its own. */
-    Field<P extends Path<Values>>({
+    Field: <P extends Path<Values>>({
       name,
       children,
     }: {
       name: P;
       children: (field: FieldBinding<PathValue<Values, P>>) => ReactNode;
-    }) {
-      return children(useField(field(name)));
-    },
+    }) => children(useField(field(name))),
     /** `<form.Subscribe select={(values) => values.names}>{(names) => …}</form.Subscribe>` */
-    Subscribe<Selected>({
+    Subscribe: <Selected>({
       select,
       children,
     }: {
       select: (values: Values) => Selected;
       children: (selected: Selected) => ReactNode;
-    }) {
-      return children(useFormState(core, (current) => select(current.values as Values)));
-    },
+    }) => children(useFormState(core, (current) => select(current.values as Values))),
     /** The form element's: `<Form {...form.props}>`. */
     props: {
       id,

@@ -9,6 +9,7 @@ import { cn } from '@jobber-space/components/utils';
 
 import { findStory } from '#/catalog/catalog';
 import { initialValues, paramsFromValues, valuesFromParams } from '#/catalog/controls';
+import type { ControlValue } from '#/catalog/controls';
 import { categories } from '#/catalog/story';
 import type { StoryEntry } from '#/catalog/story';
 import { stageClass } from '#/home/story-preview';
@@ -22,8 +23,8 @@ function WorkbenchView({
   onChange,
 }: {
   story: StoryEntry;
-  values: Record<string, unknown>;
-  onChange?: (values: Record<string, unknown>) => void;
+  values: Record<string, ControlValue | undefined>;
+  onChange?: (values: Record<string, ControlValue | undefined>) => void;
 }) {
   const changed = paramsFromValues(story.controls, values) !== '';
 
@@ -97,11 +98,11 @@ function WorkbenchView({
  */
 function StatefulWorkbench({ story }: { story: StoryEntry }) {
   const params = useSearchParams();
-  const [values, setValues] = useState<Record<string, unknown>>(() =>
+  const [values, setValues] = useState<Record<string, ControlValue | undefined>>(() =>
     valuesFromParams(story.controls, params),
   );
 
-  const onChange = (next: Record<string, unknown>) => {
+  const onChange = (next: Record<string, ControlValue | undefined>) => {
     const query = paramsFromValues(story.controls, next);
 
     setValues(next);

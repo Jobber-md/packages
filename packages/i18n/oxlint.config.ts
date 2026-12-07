@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import base from '../../oxlint.config.ts';
+import { kitBase as base } from '../../oxlint.config.ts';
 
 const engineOnly = {
   group: ['react', 'react/*', 'react-dom', 'react-dom/*', 'next', 'next/*', '@jobber-space/*'],

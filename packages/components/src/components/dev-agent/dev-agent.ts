@@ -96,7 +96,9 @@ export function installDevAgent(): void {
 
       try {
         const result = await agent.act(input, options);
-        const confirm = refused;
+        // `allow` sets it while act() runs; TypeScript still sees the `undefined` assigned above,
+        // and would take `confirm` for `never` below.
+        const confirm = refused as string | undefined;
 
         if (!result.error || confirm === undefined) {
           return result;

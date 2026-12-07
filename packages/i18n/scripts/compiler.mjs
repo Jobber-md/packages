@@ -686,9 +686,17 @@ function argumentUses(nodes, uses = new Map()) {
   return uses;
 }
 
+/*
+ * The order `toSorted()` gives strings, by UTF-16 code unit, written out: lint can't tell these
+ * lists hold strings, and the order of what is written must not depend on the machine's locale.
+ */
+function byCodeUnit(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 /** How a message uses one argument or tag, `number | text`; `none` where it doesn't have it. */
 function useOf(uses, name) {
-  return uses.has(name) ? [...uses.get(name)].toSorted().join(' | ') : 'none';
+  return uses.has(name) ? [...uses.get(name)].toSorted(byCodeUnit).join(' | ') : 'none';
 }
 
 /**
@@ -912,7 +920,7 @@ function pluralProblems(locale, sourceNodes, targetNodes) {
 
   if (missingExact.size > 0) {
     problems.push(
-      `no exact plural case ${[...missingExact].toSorted().join(', ')}, which ${defaultLocale} has`,
+      `no exact plural case ${[...missingExact].toSorted(byCodeUnit).join(', ')}, which ${defaultLocale} has`,
     );
   }
 
@@ -982,7 +990,7 @@ function compareLocales({ namespaces, fileOf }, texts, compiled) {
       const expectedUses = argumentUses(expected);
       const actualUses = argumentUses(actual);
       const differing = [...new Set([...expectedUses.keys(), ...actualUses.keys()])]
-        .toSorted()
+        .toSorted(byCodeUnit)
         .filter((name) => useOf(expectedUses, name) !== useOf(actualUses, name))
         .map(
           (name) =>
@@ -1212,7 +1220,7 @@ function writeBrowserModules(byLocale) {
 
   writeIfChanged(
     path.join(catalogDirectory, 'keys.json'),
-    `${JSON.stringify({ keys, groups: [...groups.keys()].toSorted() })}\n`,
+    `${JSON.stringify({ keys, groups: [...groups.keys()].toSorted(byCodeUnit) })}\n`,
   );
 }
 

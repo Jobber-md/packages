@@ -38,7 +38,7 @@ read the one of the part you change.
 
 ## Before a commit
 
-- `pnpm format`, then `pnpm check` (format, lint, build, typecheck, tests), as CI does.
+- `pnpm format`, then `pnpm check` (format, build, lint, typecheck, tests), as CI does.
 - A component that changes is checked in the playground too (`pnpm dev`, http://localhost:3200).
 - Screenshots and recordings never go into git: they go in the PR's description.
 
