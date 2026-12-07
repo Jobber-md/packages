@@ -96,12 +96,12 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@formatjs/intl-localematcher": "0.10.3",
-    "@jobber-space/i18n": "workspace:*",
-    "negotiator": "1.1.0",
-    "server-only": "0.0.1"
+    "@formatjs/intl-localematcher": "^0.10.3",
+    "negotiator": "^1.1.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@jobber-space/i18n": "workspace:*",
     "@types/negotiator": "0.6.5",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
@@ -111,6 +111,7 @@
     "typescript": "catalog:"
   },
   "peerDependencies": {
+    "@jobber-space/i18n": "workspace:^",
     "next": ">=16.4.0",
     "react": "^19.2.0"
   }

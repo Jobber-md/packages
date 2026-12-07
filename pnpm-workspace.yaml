@@ -20,16 +20,23 @@ strictPeerDependencies: true
 lockfile:
   includeResolutionSettings: true
 
-# External versions are exact. One that two packages or more depend on lives here and they
-# depend on `catalog:`; one used by a single package stays in its package.json.
+# What the packages publish depends on a range, `^1.2.3`, so an app dedupes it with its own copy
+# and takes a fix without a release of the kit; its lockfile still decides what it installs. A
+# prerelease (ui-sdk's betas) stays exact: a range would take the next beta, which may break. A
+# library that must be one copy in an app (the i18n engine) is a peer dependency instead.
+# Everything else (devDependencies, the playground) is exact. One version that two packages or
+# more depend on lives here and they depend on `catalog:`; one used by a single package stays in
+# its package.json. `pnpm add` writes an exact version: a published dependency gets its `^` by hand.
 saveExact: true
 catalogPrune: true
 catalog:
-  '@standard-schema/spec': 1.1.0
+  # Published (api-contract, form): a range.
+  '@standard-schema/spec': ^1.1.0
   '@types/node': 26.6.11
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
-  lucide-react: 1.87.0
+  # Published (components, editor): a range.
+  lucide-react: ^1.87.0
   next: 16.5.0
   react: 19.3.1
   react-dom: 19.3.1

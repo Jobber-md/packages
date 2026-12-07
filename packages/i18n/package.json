@@ -73,8 +73,8 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@babel/parser": "8.1.5",
-    "icu-minify": "4.15.3"
+    "@babel/parser": "^8.1.5",
+    "icu-minify": "^4.15.3"
   },
   "devDependencies": {
     "@types/node": "catalog:",
