@@ -53,6 +53,99 @@ const formatters: FormatOptions['formatters'] = {
   getPluralRules: (...args) => cached('plural', args, () => new Intl.PluralRules(...args)),
 };
 
+/** How a compiled message takes each of its values: `plain` (`{name}`), or `typed` (a plural, a date, a tag…). */
+const argumentsCache = new WeakMap<object, Map<string, 'plain' | 'typed'>>();
+
+function argumentsOf(message: CompiledMessage): Map<string, 'plain' | 'typed'> {
+  if (typeof message === 'string') {
+    return new Map();
+  }
+
+  let found = argumentsCache.get(message);
+
+  if (found) {
+    return found;
+  }
+
+  const args = new Map<string, 'plain' | 'typed'>();
+
+  const walk = (branch: unknown): void => {
+    if (!Array.isArray(branch)) {
+      return;
+    }
+
+    for (const node of branch as unknown[]) {
+      if (!Array.isArray(node)) {
+        continue;
+      }
+
+      const [name, type, ...rest] = node as [string, unknown, ...unknown[]];
+
+      if (type === undefined) {
+        args.set(name, args.get(name) ?? 'plain');
+      } else if (typeof type !== 'number' || type === 0) {
+        // A tag, ["b", …chunks]: its chunks may hold arguments too.
+        args.set(name, 'typed');
+        walk([type, ...rest]);
+      } else {
+        args.set(name, 'typed');
+
+        // A select's or a plural's cases; a number's or a date's style is no branch.
+        if ((type === 1 || type === 2 || type === 3) && typeof rest[0] === 'object') {
+          for (const value of Object.values(rest[0] as object)) {
+            walk(typeof value === 'string' ? [] : Array.isArray(value) ? value : [value]);
+          }
+        }
+      }
+    }
+  };
+
+  walk(message);
+  found = args;
+  argumentsCache.set(message, found);
+
+  return found;
+}
+
+const reportedKeys = new Set<string>();
+
+/**
+ * The values to format a message with when some it names are missing (or `undefined`):
+ * icu-minify's development build throws without the key, its production build writes
+ * "undefined" without a word. Outside production an error naming the key and the values; in
+ * production one console.error per key, and the message as written where the values lack:
+ * a plain `{name}` stays `{name}`. `undefined` where that can't be done (a plural, a date, a
+ * tag without its value): the caller then writes the whole message as written.
+ */
+export function valuesFor(
+  key: string,
+  message: CompiledMessage,
+  values: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  const lacking = [...argumentsOf(message)].filter(([name]) => values[name] === undefined);
+
+  if (lacking.length === 0) {
+    return values;
+  }
+
+  const names = lacking.map(([name]) => name).join(', ');
+
+  if (process.env['NODE_ENV'] !== 'production') {
+    throw new Error(`i18n: "${key}" lacks a value for ${names}.`);
+  }
+
+  if (!reportedKeys.has(key)) {
+    reportedKeys.add(key);
+    console.error(`i18n: "${key}" lacks a value for ${names}; it is written as it is.`);
+  }
+
+  if (lacking.some(([, use]) => use === 'typed')) {
+    return undefined;
+  }
+
+  return { ...values, ...Object.fromEntries(lacking.map(([name]) => [name, `{${name}}`])) };
+}
+
 /** A compiled message's text in `locale`; tags give what their functions return, joined. */
 export function formatCompiled(
   message: CompiledMessage,
