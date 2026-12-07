@@ -3,12 +3,14 @@ import { Fragment } from 'react';
 
 import {
   Breadcrumb,
+  BreadcrumbEllipsis,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from '@jobber-space/components/breadcrumb';
+import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from '@jobber-space/components/menu';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';
@@ -17,6 +19,7 @@ const controls = {
   depth: options(['3', '2', '4']),
   long: boolean(),
   separator: options(['chevron', 'slash']),
+  collapse: boolean(),
 };
 
 const short = ['Knowledge base', 'Customer care', 'Scripts', 'Order intake'];
@@ -35,10 +38,13 @@ export const breadcrumbStory = defineStory({
   about: 'The path to the page: its ancestors as links, the page itself last; long names are cut',
   module: '@jobber-space/components/breadcrumb',
   imports:
-    'Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator',
+    'Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator',
   controls,
-  render: ({ depth, long: isLong, separator }) => {
-    const names = (isLong ? long : short).slice(-Number(depth));
+  render: ({ depth, long: isLong, separator, collapse }) => {
+    const all = (isLong ? long : short).slice(-Number(depth));
+    // Collapsed: the first page, the ones between in a menu, the last two.
+    const hidden = collapse && all.length > 3 ? all.slice(1, -2) : [];
+    const names = hidden.length > 0 ? [all[0] ?? '', '…', ...all.slice(-2)] : all;
     const last = names.length - 1;
 
     return (
@@ -52,7 +58,32 @@ export const breadcrumbStory = defineStory({
                 </BreadcrumbSeparator>
               )}
               <BreadcrumbItem>
-                {index === last ? (
+                {name === '…' ? (
+                  <Menu>
+                    <MenuTrigger
+                      aria-label="More pages"
+                      // A function, so the button visibly gets its name (and the linter sees it).
+                      render={(props) => (
+                        <BreadcrumbEllipsis
+                          render={<button type="button" aria-label="More pages" />}
+                          {...props}
+                        />
+                      )}
+                    />
+                    <MenuContent>
+                      {hidden.map((page) => (
+                        <MenuLinkItem
+                          key={page}
+                          // The item's text is the link's: the part puts it in.
+                          // oxlint-disable-next-line jsx-a11y/control-has-associated-label
+                          render={<a href={`?page=${encodeURIComponent(page)}`} />}
+                        >
+                          {page}
+                        </MenuLinkItem>
+                      ))}
+                    </MenuContent>
+                  </Menu>
+                ) : index === last ? (
                   <BreadcrumbPage>{name}</BreadcrumbPage>
                 ) : (
                   <BreadcrumbLink href="#">{name}</BreadcrumbLink>

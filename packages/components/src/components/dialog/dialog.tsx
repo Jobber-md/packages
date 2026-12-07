@@ -63,24 +63,26 @@ export function DialogBackdrop({
  * The dialog itself, without the body: for a layout of its own (a window whose parts
  * scroll, the command menu), next to a DialogBackdrop.
  */
-export function DialogPopup({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogContent>>) {
+export type DialogPopupProps = Loose<ComponentProps<typeof Sdk.DialogContent>> & {
+  /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | undefined;
+};
+
+export function DialogPopup({ size, className, ...props }: DialogPopupProps) {
   return (
-    <Sdk.DialogContent className={mergeClass(styles.popup(), className)} {...defined(props)} />
+    <Sdk.DialogContent
+      className={mergeClass(styles.popup({ size }), className)}
+      {...defined(props)}
+    />
   );
 }
 
 /**
  * Backdrop + popup + a scroller, for the usual dialog. Props and `className` go to the popup
- * (`max-w-xl`); the children go in the scroller, which scrolls them whole, or keeps the header
+ * (`size`, 32rem by default); the children go in the scroller, which scrolls them whole, or keeps the header
  * and footer in view when they have a `DialogBody`.
  */
-export function DialogContent({
-  children,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogContent>>) {
+export function DialogContent({ children, ...props }: DialogPopupProps) {
   return (
     <>
       <DialogBackdrop />

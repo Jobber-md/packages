@@ -3,6 +3,7 @@ import {
   dialogFrame,
   inPlacePopup,
   modalMotion,
+  modalWidth,
   popupBody,
   popupBodyViewport,
   popupClose,
@@ -58,7 +59,7 @@ export const dialogStyles = tv({
     // 16px clear of the screen's edges, a phone page's padding. It doesn't scroll: what is
     // taller than the screen scrolls in the scroller, or in the body when there is one.
     popup: [
-      'fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg flex-col',
+      'fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col',
       dialogFrame,
       'border border-neutral bg-surface-overlay text-neutral shadow-overlay outline-none',
       inPlacePopup,
@@ -89,4 +90,14 @@ export const dialogStyles = tv({
     // 12px from the corner: within the dialog's 24px padding, beside the title's first line.
     close: [popupClose, '[--ui-close-inset:--spacing(3)]'],
   },
+  variants: {
+    /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem; a sheet takes the screen's width. */
+    size: {
+      sm: { popup: modalWidth.sm },
+      md: { popup: modalWidth.md },
+      lg: { popup: modalWidth.lg },
+      xl: { popup: modalWidth.xl },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });

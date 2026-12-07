@@ -38,7 +38,7 @@ export const alertDialogStory = defineStory({
       <AlertDialogTrigger render={<Button variant="outline" tone="neutral" />}>
         Void the attempt
       </AlertDialogTrigger>
-      <AlertDialogContent className="max-w-sm">
+      <AlertDialogContent size="sm">
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description && (
@@ -57,5 +57,5 @@ export const alertDialogStory = defineStory({
     </AlertDialog>
   ),
   code: (values) =>
-    `<AlertDialog>\n  <AlertDialogTrigger render={<Button variant="outline" tone="neutral" />}>Void the attempt</AlertDialogTrigger>\n  <AlertDialogContent>\n    <AlertDialogHeader>\n      <AlertDialogTitle>${values.title}</AlertDialogTitle>${values.description ? '\n      <AlertDialogDescription>It won’t count towards the limit or the result.</AlertDialogDescription>' : ''}\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel />\n      <AlertDialogAction${attributes(controls, values, ['tone'])}${values.pending ? ' action={voidAttempt}' : ''}>Void</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>`,
+    `<AlertDialog>\n  <AlertDialogTrigger render={<Button variant="outline" tone="neutral" />}>Void the attempt</AlertDialogTrigger>\n  <AlertDialogContent size="sm">\n    <AlertDialogHeader>\n      <AlertDialogTitle>${values.title}</AlertDialogTitle>${values.description ? '\n      <AlertDialogDescription>It won’t count towards the limit or the result.</AlertDialogDescription>' : ''}\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel />\n      <AlertDialogAction${attributes(controls, values, ['tone'])}${values.pending ? ' action={voidAttempt}' : ''}>Void</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>`,
 });

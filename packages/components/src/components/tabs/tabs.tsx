@@ -49,12 +49,15 @@ function useTabsStyles() {
  */
 export function Tabs<Value extends string = string>({
   variant,
+  size,
   className,
   ...props
 }: ComponentProps<typeof Sdk.Tabs<Value>> & {
   variant?: VariantProps<typeof tabsStyles>['variant'];
+  /** The tabs' height and type: md (the default) or sm. */
+  size?: VariantProps<typeof tabsStyles>['size'];
 }) {
-  const styles = lookOf({ variant });
+  const styles = lookOf({ variant, size });
 
   return (
     <TabsLookContext value={styles}>

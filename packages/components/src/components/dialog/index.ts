@@ -17,4 +17,5 @@ export type {
   DialogController,
   DialogOpenChangeDetails,
   DialogCloseButtonProps,
+  DialogPopupProps,
 } from './dialog.js';

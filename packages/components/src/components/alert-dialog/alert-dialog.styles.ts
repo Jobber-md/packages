@@ -3,6 +3,7 @@ import {
   dialogFrame,
   inPlacePopup,
   modalMotion,
+  modalWidth,
   popupDescription,
   popupFooter,
   popupHeader,
@@ -35,7 +36,7 @@ export const alertDialogStyles = tv({
     // In the top layer, centred by `inset-0 m-auto` on its own height; scrolls when taller
     // than the screen, a page's phone padding clear of its edges.
     content: [
-      'fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg',
+      'fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)]',
       'overflow-y-auto overscroll-contain',
       dialogFrame,
       'border border-neutral bg-surface-overlay p-(--ui-dialog-p) text-neutral shadow-overlay outline-none',
@@ -54,4 +55,12 @@ export const alertDialogStyles = tv({
     // the main one (last in the markup) on top.
     footer: ['mt-6', popupFooter],
   },
+  variants: {
+    /** sm 24rem, for a short question with its answers side by side; md 32rem (the default). */
+    size: {
+      sm: { content: modalWidth.sm },
+      md: { content: modalWidth.md },
+    },
+  },
+  defaultVariants: { size: 'md' },
 });
