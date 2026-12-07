@@ -192,6 +192,16 @@ export const sidebarStyles = tv({
       'group-data-flyout-dismissed/menu-sub:invisible! group-data-flyout-dismissed/menu-sub:opacity-0!',
       '[&_[data-slot=sidebar-nav-item]]:text-md [&_[data-slot=sidebar-nav-item]]:text-neutral',
     ],
+    // The page beside the sidebar (SidebarInset), in the shell's row with it: the room the
+    // sidebar leaves. The sidebar is in the flow, so the page is as wide as it lets it be at
+    // every frame of its fold, with nothing to follow by hand. It scrolls itself, so the
+    // sidebar stays where it is while the page moves; `@container` keeps the work of its
+    // width changing inside it, and lets the page lay itself out by its own width (`@md:`),
+    // not the window's. Beside a sidebar at the end, it comes first in the row.
+    inset: [
+      '@container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto',
+      'data-[side=end]:order-first',
+    ],
     // The page's header holds it (each app's AppShellHeader).
     trigger: 'shrink-0',
     // The drawer slides and follows the swipe by itself (`side`: start or end, which ui-sdk
@@ -236,6 +246,22 @@ export const sidebarStyles = tv({
       icon: {},
       none: { trigger: 'md:hidden' },
     },
+    /**
+     * The page beside the sidebar (SidebarInset's `variant`). `flush`: it fills the room edge
+     * to edge, on the page's own colour. `inset`: from the tablet up, a framed, raised panel
+     * of the surface's colour, 8px off the window's edges and the sidebar's, whichever the
+     * sidebar's look; on a phone, where the sidebar is a drawer, the surface fills the screen.
+     * What a project may set: --sidebar-inset-radius (--radius-lg otherwise), the panel's.
+     */
+    insetVariant: {
+      flush: {},
+      inset: {
+        inset: [
+          'bg-surface [--ui-sidebar-inset-r:var(--sidebar-inset-radius,theme(--radius-lg))]',
+          'md:m-2 md:rounded-(--ui-sidebar-inset-r) md:border md:border-neutral md:shadow-raised',
+        ],
+      },
+    },
   },
   compoundVariants: [
     // The floating panel keeps no margin toward the page beside it: the page has its own.
@@ -244,5 +270,10 @@ export const sidebarStyles = tv({
     { variant: 'flush', side: 'start', class: { sidebar: 'border-e-neutral' } },
     { variant: 'flush', side: 'end', class: { sidebar: 'border-s-neutral' } },
   ],
-  defaultVariants: { variant: 'floating', side: 'start', collapsible: 'icon' },
+  defaultVariants: {
+    variant: 'floating',
+    side: 'start',
+    collapsible: 'icon',
+    insetVariant: 'flush',
+  },
 });
