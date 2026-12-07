@@ -43,6 +43,11 @@ export interface LocalesConfig<L extends string = Locale> {
   lowercaseLanguageNames?: readonly NoInfer<L>[];
   /** Whether the default locale's addresses carry its prefix: `always` by default. */
   localePrefix?: LocalePrefix;
+  /**
+   * How long, in seconds, the NEXT_LOCALE cookie keeps the language a person picked: a year by
+   * default; `'session'` for a cookie the browser drops when it closes.
+   */
+  localeCookieMaxAge?: number | 'session';
 }
 
 /** The app's languages, their literal types kept for `Register`. */

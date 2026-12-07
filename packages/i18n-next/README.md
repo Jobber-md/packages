@@ -29,6 +29,9 @@ const config = defineLocales({
   lowercaseLanguageNames: ['ro'],
   // Optional: the default locale's addresses without a prefix, `/orders` and `/ro/orders`.
   localePrefix: 'as-needed',
+  // Optional: how long the NEXT_LOCALE cookie keeps a picked language, in seconds (a year by
+  // default), or 'session'.
+  localeCookieMaxAge: 60 * 60 * 24 * 30,
 });
 
 declare module '@jobber-space/i18n-next/locales' {
@@ -139,7 +142,8 @@ export function proxy(request: NextRequest) {
 ```
 
 An address without a locale redirects once to `/<locale><path>`: the locale from the `NEXT_LOCALE` cookie, then
-`Accept-Language`, then the default. The cookie follows the locale of a page opened as a document.
+`Accept-Language`, then the default. The cookie follows the locale of a page opened as a document, and keeps it a
+year (`localeCookieMaxAge`), so a language picked once is still there after the browser closes.
 
 With `localePrefix: 'as-needed'` (`defineLocales`, as next-intl's), the default locale's addresses have no prefix:
 

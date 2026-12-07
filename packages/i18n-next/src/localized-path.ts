@@ -1,4 +1,4 @@
-import { localeCookieName } from './locale-names.js';
+import { defaultLocaleCookieMaxAge, localeCookieName } from './locale-names.js';
 import type { Locale, LocalePrefix } from './locales.js';
 
 /*
@@ -301,10 +301,16 @@ export function checkLocalPath(
 }
 
 /**
- * The locale's cookie, as the proxy writes and reads it (./routing.ts): a session cookie for the
- * whole site, `SameSite=Lax`. Written by a switch of the language in the browser, since the
- * router may answer the new address from its cache without asking the server.
+ * The locale's cookie, as the proxy writes and reads it (./routing.ts): for the whole site,
+ * `SameSite=Lax`, kept `maxAge` seconds (a year by default) or, with `'session'`, until the
+ * browser closes. Written by a switch of the language in the browser, since the router may
+ * answer the new address from its cache without asking the server.
  */
-export function localeCookie(locale: Locale): string {
-  return `${localeCookieName}=${locale};sameSite=lax;path=/;`;
+export function localeCookie(
+  locale: Locale,
+  maxAge: number | 'session' = defaultLocaleCookieMaxAge,
+): string {
+  const kept = maxAge === 'session' ? '' : `max-age=${maxAge};`;
+
+  return `${localeCookieName}=${locale};${kept}sameSite=lax;path=/;`;
 }

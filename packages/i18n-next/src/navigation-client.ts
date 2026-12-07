@@ -7,7 +7,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { localizedPath } from './app-path.js';
 import { useLocale } from './client.js';
-import { isLocale } from './locales-of-app.js';
+import { isLocale, localeCookieMaxAge } from './locales-of-app.js';
 import { isLocalizable, localeCookie } from './localized-path.js';
 import type { AnyHref } from './localized-path.js';
 
@@ -82,7 +82,7 @@ export function useRouter(): Router {
         const path = localizedPath({ href, locale });
 
         if (next !== undefined && next !== current && isLocale(next)) {
-          document.cookie = localeCookie(next);
+          document.cookie = localeCookie(next, localeCookieMaxAge);
         }
 
         if (Object.keys(rest).length > 0) {
