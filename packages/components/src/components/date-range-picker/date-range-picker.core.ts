@@ -1,4 +1,5 @@
 import type { ChangeDetails, ChangeSource } from '@ui-sdk/core';
+import { formatDateRange } from '@ui-sdk/core/date';
 
 /**
  * When a range chosen in the popup becomes the picker's value: on the calendar's second
@@ -45,4 +46,12 @@ function sourceOf(event: MouseEvent): ChangeSource {
   }
 
   return event.detail === 0 ? 'keyboard' : 'mouse';
+}
+
+/**
+ * A range as the button shows it, short and in the locale's own way of writing one: `16 – 20
+ * Nov 2026` in British English, `Nov 30 – Dec 2, 2026` in American, one day for one day.
+ */
+export function formatShortRange(start: string, end: string, locale: string): string {
+  return formatDateRange(start, end, locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }

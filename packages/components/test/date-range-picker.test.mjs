@@ -84,3 +84,65 @@ test('the calendar button is named by the value', () => {
 
   assert.match(html, /aria-label="Choose dates, 3 Nov 2026 – 9 Nov 2026"/);
 });
+
+const periods = [
+  { label: 'Onboarding week', value: { start: '2026-11-16', end: '2026-11-20' } },
+  { label: 'November 2026', value: { start: '2026-11-01', end: '2026-11-30' } },
+];
+
+/* The button the picker draws with `trigger="button"`, closed. */
+const button = (props) => {
+  const html = renderToStaticMarkup(
+    createElement(DateRangePicker, { trigger: 'button', locale: 'en-GB', ...props }),
+  );
+
+  return html.match(/<button[^>]*data-slot="date-picker-trigger"[\s\S]*?<\/button>/)?.[0] ?? '';
+};
+
+test('the button trigger draws no fields, and says "Any date" while nothing is chosen', () => {
+  const html = renderToStaticMarkup(
+    createElement(DateRangePicker, { trigger: 'button', locale: 'en-GB' }),
+  );
+
+  assert.doesNotMatch(html, /date-picker-input/);
+  assert.match(button({}), />Any date</);
+  assert.match(button({}), /aria-label="Choose dates"/);
+  assert.match(button({}), /data-placeholder=""/);
+  assert.match(button({ placeholder: 'Alle Daten' }), />Alle Daten</);
+});
+
+test("it shows the range in the locale's short way of writing one", () => {
+  const html = button({ defaultValue: week });
+
+  assert.match(html, />3–9 Nov 2026<|>3 – 9 Nov 2026</);
+  assert.match(html, /aria-label="Choose dates, 3( – |–)9 Nov 2026"/);
+  assert.doesNotMatch(html, / data-placeholder=""/);
+  assert.match(button({ defaultValue: week, locale: 'en-US' }), />Nov 3( – |–)9, 2026</);
+});
+
+test("it names a range by the root's preset it equals", () => {
+  const html = button({ presets: periods, defaultValue: periods[0].value });
+
+  assert.match(html, />Onboarding week</);
+  assert.match(html, /aria-label="Choose dates, Onboarding week"/);
+});
+
+test('the button commits on Apply unless `commit` says otherwise, and draws the presets', () => {
+  const open = (props) =>
+    renderToStaticMarkup(
+      createElement(DateRangePicker, {
+        trigger: 'button',
+        defaultOpen: true,
+        locale: 'en-GB',
+        ...props,
+      }),
+    );
+
+  assert.match(open({}), />Apply</);
+  assert.doesNotMatch(open({ commit: 'select' }), />Apply</);
+
+  const html = open({ presets: periods, presetsLabel: 'Periods' });
+
+  assert.match(html, /<fieldset data-slot="date-range-picker-presets"[^>]* aria-label="Periods"/);
+  assert.match(html, />November 2026</);
+});

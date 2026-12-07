@@ -41,6 +41,15 @@ export const datePickerStyles = tv({
       'max-sm:h-tap max-sm:text-lg [&_svg]:size-icon-sm [&_svg]:shrink-0',
     ],
     separator: 'my-1 shrink-0 border-t border-neutral',
+    // The popup with presets beside the calendar; above it on a narrow screen.
+    split: 'flex max-sm:flex-col',
+    // A range's one button, among a report's filters (DateRangePicker): its text as wide as
+    // it needs, cut short past the screen's width; the placeholder muted.
+    button: [
+      'max-w-full min-w-0 justify-start tabular-nums',
+      'data-open:bg-neutral-subtle-hover data-placeholder:text-neutral-muted',
+    ],
+    buttonText: 'min-w-0 truncate',
   },
   variants: {
     size: {

@@ -2,12 +2,13 @@
 
 import type { ChangeDetails } from '@ui-sdk/core';
 import * as Sdk from '@ui-sdk/react/date-picker';
-import { CheckIcon } from 'lucide-react';
+import { CalendarIcon, CheckIcon } from 'lucide-react';
 import { createContext, use, useMemo, useState } from 'react';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import type { ButtonProps } from '#/components/button/button.js';
+import { buttonStyles } from '#/components/button/button.styles.js';
 import { formatDate } from '#/components/date-picker/date-picker.js';
 import { datePickerStyles } from '#/components/date-picker/date-picker.styles.js';
 import {
@@ -37,9 +38,10 @@ import type {
 } from '#/components/date-picker/picker.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { ControlSize } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
-import { applyDetails, changeIsDraft } from './date-range-picker.core.js';
+import { applyDetails, changeIsDraft, formatShortRange } from './date-range-picker.core.js';
 import type { DateRangeCommit } from './date-range-picker.core.js';
 
 const styles = datePickerStyles();
@@ -51,6 +53,12 @@ export interface DateRange {
 }
 
 export type { DateRangeCommit } from './date-range-picker.core.js';
+
+/** A named period: "Last 7 days", "November 2026". */
+export interface DateRangePreset {
+  label: string;
+  value: DateRange;
+}
 
 /**
  * Why the range changed, as ui-sdk's DatePicker says it (a day pressed, a date typed, a
@@ -70,13 +78,29 @@ export interface DateRangePickerProps extends PickerOptions, PickerLayoutProps {
     | ((value: DateRange | null, details: DateRangePickerValueDetails) => void)
     | undefined;
   /**
-   * When a range chosen in the popup becomes the value. `select` (the default): on the
-   * calendar's second click, which closes the popup, as a field in a form wants. `apply`: the
-   * popup holds a draft, which Apply makes the value and Cancel, Escape or a press outside
-   * drop, so a page that reloads its data on a change (a report's filter) does it once. A
-   * date typed in the fields, Clear and a form's reset change the value at once either way.
+   * When a range chosen in the popup becomes the value. `select`: on the calendar's second
+   * click, which closes the popup, as a field in a form wants. `apply`: the popup holds a
+   * draft, which Apply makes the value and Cancel, Escape or a press outside drop, so a page
+   * that reloads its data on a change (a report's filter) does it once. A date typed in the
+   * fields, Clear and a form's reset change the value at once either way. `select` with the
+   * fields, `apply` with the button (`trigger`).
    */
   commit?: DateRangeCommit | undefined;
+  /**
+   * What opens the calendar in the layout it draws: the two fields to type in with the
+   * calendar button at their end (`fields`, the default), or one button that shows the range
+   * as text, or the name of the preset chosen (`button`), beside a report's other filters.
+   */
+  trigger?: 'fields' | 'button' | undefined;
+  /**
+   * Named periods, one click each: beside the calendar in the layout it draws, and the
+   * button names the range by the one it equals ("Last 7 days").
+   */
+  presets?: readonly DateRangePreset[] | undefined;
+  /** The presets' group as a screen reader names it, in the layout it draws: "Presets" unless given. */
+  presetsLabel?: string | undefined;
+  /** The button's text while no range is chosen, in the layout it draws: "Any date" unless given. */
+  placeholder?: string | undefined;
   /** The Apply button's text in the layout it draws with `commit="apply"`: "Apply" unless given. */
   applyText?: string | undefined;
   /** The Cancel button's text in the layout it draws with `commit="apply"`: "Cancel" unless given. */
@@ -102,6 +126,14 @@ export interface DateRangePickerProps extends PickerOptions, PickerLayoutProps {
  *   <FieldLabel>Period</FieldLabel>
  *   <DateRangePicker value={range} onValueChange={setRange} months={2} />
  * </Field>
+ * ```
+ *
+ * With `trigger="button"` it draws one button instead of the fields, for a report's filter
+ * bar: it shows the range in the page's locale ("16 – 20 Nov 2026"), the name of the preset
+ * it equals, or `placeholder` ("Any date"), and commits on Apply (`commit`):
+ *
+ * ```tsx
+ * <DateRangePicker trigger="button" presets={periods} value={range} onValueChange={setRange} />
  * ```
  *
  * Children replace that layout, for presets or names of one's own:
@@ -156,7 +188,11 @@ export function DateRangePicker({
   value,
   defaultValue,
   onValueChange,
-  commit = 'select',
+  trigger = 'fields',
+  commit = trigger === 'button' ? 'apply' : 'select',
+  presets,
+  presetsLabel = 'Presets',
+  placeholder,
   size,
   calendarLabels,
   clearable,
@@ -228,9 +264,32 @@ export function DateRangePicker({
     close(event);
   };
 
+  const selecting = useMemo(() => ({ apply: nothing, cancel: nothing, presets }), [presets]);
   // A new value each render with `commit="apply"`, whose Apply reads the draft; the same
-  // one otherwise, where nothing in it changes.
-  const context: RangeContextValue = drafting ? { applied, apply, cancel: close } : SELECTING;
+  // one otherwise, where Apply and Cancel do nothing.
+  const context: RangeContextValue = drafting
+    ? { applied, apply, cancel: close, presets }
+    : selecting;
+
+  const footer = drafting ? (
+    <DateRangePickerFooter>
+      <DateRangePickerDraft />
+      {clearable ? <DateRangePickerClear>{clearText}</DateRangePickerClear> : null}
+      <DateRangePickerCancel>{cancelText}</DateRangePickerCancel>
+      <DateRangePickerApply>{applyText}</DateRangePickerApply>
+    </DateRangePickerFooter>
+  ) : clearable ? (
+    <DateRangePickerFooter>
+      <DateRangePickerClear>{clearText}</DateRangePickerClear>
+    </DateRangePickerFooter>
+  ) : null;
+
+  const calendar = (
+    <>
+      <DateRangePickerCalendar labels={calendarLabels} />
+      {footer}
+    </>
+  );
 
   return (
     <RangeContext value={context}>
@@ -254,28 +313,33 @@ export function DateRangePicker({
       >
         {children ?? (
           <>
-            <DateRangePickerGroup size={size}>
-              <DateRangePickerInput />
-              <DateRangePickerDash />
-              <DateRangePickerInput end />
-              <DateRangePickerTrigger />
-            </DateRangePickerGroup>
-            <DateRangePickerError />
-            <DateRangePickerContent>
-              <DateRangePickerCalendar labels={calendarLabels} />
-              {drafting ? (
-                <DateRangePickerFooter>
-                  <DateRangePickerDraft />
-                  {clearable ? <DateRangePickerClear>{clearText}</DateRangePickerClear> : null}
-                  <DateRangePickerCancel>{cancelText}</DateRangePickerCancel>
-                  <DateRangePickerApply>{applyText}</DateRangePickerApply>
-                </DateRangePickerFooter>
-              ) : clearable ? (
-                <DateRangePickerFooter>
-                  <DateRangePickerClear>{clearText}</DateRangePickerClear>
-                </DateRangePickerFooter>
-              ) : null}
-            </DateRangePickerContent>
+            {trigger === 'button' ? (
+              <DateRangePickerButton size={size} placeholder={placeholder} />
+            ) : (
+              <>
+                <DateRangePickerGroup size={size}>
+                  <DateRangePickerInput />
+                  <DateRangePickerDash />
+                  <DateRangePickerInput end />
+                  <DateRangePickerTrigger />
+                </DateRangePickerGroup>
+                <DateRangePickerError />
+              </>
+            )}
+            {presets?.length ? (
+              <DateRangePickerContent className={styles.split()}>
+                <DateRangePickerPresets aria-label={presetsLabel}>
+                  {presets.map((preset) => (
+                    <DateRangePickerPreset key={preset.label} value={preset.value}>
+                      {preset.label}
+                    </DateRangePickerPreset>
+                  ))}
+                </DateRangePickerPresets>
+                <div>{calendar}</div>
+              </DateRangePickerContent>
+            ) : (
+              <DateRangePickerContent>{calendar}</DateRangePickerContent>
+            )}
           </>
         )}
       </PickerRoot>
@@ -293,14 +357,13 @@ interface RangeContextValue {
   applied?: SdkRange | null;
   apply: (event: MouseEvent) => void;
   cancel: (event: MouseEvent) => void;
+  /** The root's named periods, which the button names a range by. */
+  presets?: readonly DateRangePreset[] | undefined;
 }
 
 const nothing = () => {};
 
-/* What the parts read in a picker that commits on the second click: Apply and Cancel do nothing. */
-const SELECTING: RangeContextValue = { apply: nothing, cancel: nothing };
-
-const RangeContext = createContext<RangeContextValue>(SELECTING);
+const RangeContext = createContext<RangeContextValue>({ apply: nothing, cancel: nothing });
 
 function useRangeValue(value: DateRange | null | undefined): SdkRange | null | undefined {
   const given = value !== undefined;
@@ -318,12 +381,19 @@ function formatShown(value: SdkValue | undefined, locale: string) {
   return formatDateRange(Array.isArray(value) ? { start: value[0], end: value[1] } : null, locale);
 }
 
-/** The picker's range as the trigger shows it, or `null`: the value, never the draft. */
-function useShownRange() {
-  const { value, locale } = usePicker();
+/** The picker's value, never the draft: `[start, end]` or `null`. */
+function useAppliedRange(): SdkValue {
+  const { value } = usePicker();
   const { applied } = use(RangeContext);
 
-  return formatShown(applied === undefined ? value : applied, locale);
+  return applied === undefined ? value : applied;
+}
+
+/** The picker's range as the calendar button names it, or `null`. */
+function useShownRange() {
+  const { locale } = usePicker();
+
+  return formatShown(useAppliedRange(), locale);
 }
 
 export type DateRangePickerGroupProps = PickerGroupProps;
@@ -366,6 +436,61 @@ export type DateRangePickerTriggerProps = PickerTriggerProps;
 /** The calendar button at the box's end, named "Choose dates, 30 oct. – 5 nov. 2026". */
 export function DateRangePickerTrigger(props: DateRangePickerTriggerProps) {
   return <PickerTrigger label={chooseDatesLabel(useShownRange())} {...props} />;
+}
+
+export type DateRangePickerButtonProps = Loose<ComponentProps<typeof Sdk.DatePickerTrigger>> & {
+  /** Its height, as a Button's: sm 32, md 36 (the default), lg 40 px. */
+  size?: ControlSize | undefined;
+  /** Its text while no range is chosen: "Any date" unless given. */
+  placeholder?: string | undefined;
+};
+
+/**
+ * One button that opens the calendar, for a report's filter bar: an outline button, as the
+ * filters beside it, with a calendar and the range as text in the page's locale (`16 – 20
+ * Nov 2026`, from the LocaleProvider or `locale`), the name of the root's preset it equals,
+ * or `placeholder`. It shows the value, never the draft. A screen reader hears "Choose
+ * dates, 16 – 20 Nov 2026"; the caller's `aria-label` wins. The popup opens under it; focus
+ * goes into the calendar and comes back to it on closing. Children replace its icon and text.
+ */
+export function DateRangePickerButton({
+  size,
+  placeholder = 'Any date',
+  className,
+  children,
+  ...props
+}: DateRangePickerButtonProps) {
+  const { locale, groupRef } = usePicker();
+  const { presets } = use(RangeContext);
+  const value = useAppliedRange();
+  const range = Array.isArray(value) ? value : null;
+  const preset = range
+    ? presets?.find(({ value: { start, end } }) => start === range[0] && end === range[1])
+    : undefined;
+  const shown = preset?.label ?? (range ? formatShortRange(range[0], range[1], locale) : null);
+
+  return (
+    <Sdk.DatePickerTrigger
+      aria-label={chooseDatesLabel(shown)}
+      {...defined(props)}
+      // The popup lines up with it, as with the fields' box.
+      ref={(element: HTMLButtonElement | null) => {
+        groupRef.current = element;
+      }}
+      data-placeholder={shown === null ? '' : undefined}
+      className={mergeClass(
+        cn(buttonStyles({ variant: 'outline', tone: 'neutral', size }), styles.button()),
+        className,
+      )}
+    >
+      {children ?? (
+        <>
+          <CalendarIcon aria-hidden />
+          <span className={styles.buttonText()}>{shown ?? placeholder}</span>
+        </>
+      )}
+    </Sdk.DatePickerTrigger>
+  );
 }
 
 /** Why a typed date is refused, under the box. */

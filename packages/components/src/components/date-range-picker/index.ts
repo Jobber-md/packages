@@ -1,6 +1,7 @@
 export {
   DateRangePicker,
   DateRangePickerApply,
+  DateRangePickerButton,
   DateRangePickerCalendar,
   DateRangePickerCancel,
   DateRangePickerClear,
@@ -20,7 +21,9 @@ export {
 export type {
   DateRange,
   DateRangeCommit,
+  DateRangePreset,
   DateRangePickerProps,
+  DateRangePickerButtonProps,
   DateRangePickerValueDetails,
   DateRangePickerApplyProps,
   DateRangePickerCancelProps,

@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 
+import { Button } from '@jobber-space/components/button';
 import {
   DateRangePicker,
   DateRangePickerApply,
@@ -36,22 +37,26 @@ const presets: { label: string; value: DateRange }[] = [
 
 /**
  * A range picker with its value shown under it, and how many times it changed (a report
- * would reload as often): as it draws itself in a Field, or with the presets beside the
- * calendar, a layout of its own.
+ * would reload as often): as it draws itself in a Field, as a button in a bar of filters,
+ * or with the presets beside the calendar, a layout of its own.
  */
 export function DateRangePickerDemo({
   size,
+  trigger,
   months,
-  commit,
+  commit: given,
   presets: withPresets,
   clear,
 }: {
   size: 'sm' | 'md' | 'lg';
+  trigger: 'fields' | 'button';
   months: number;
-  commit: DateRangeCommit;
+  commit: DateRangeCommit | undefined;
   presets: boolean;
   clear: boolean;
 }) {
+  // The layout of its own below has the fields, which commit on the second click by default.
+  const commit = given ?? 'select';
   const [range, setRange] = useState<DateRange | null>(null);
   const [changes, setChanges] = useState(0);
 
@@ -85,6 +90,33 @@ export function DateRangePickerDemo({
     </code>
   );
 
+  if (trigger === 'button') {
+    return (
+      <div className="flex w-full max-w-xl flex-col gap-1.5">
+        <div className="flex flex-wrap gap-2">
+          <DateRangePicker
+            trigger="button"
+            value={range}
+            onValueChange={change}
+            locale={playgroundLocale}
+            months={months}
+            commit={given}
+            size={size}
+            clearable={clear}
+            {...(withPresets ? { presets } : {})}
+          />
+          <Button variant="outline" tone="neutral" size={size}>
+            Status: Any
+          </Button>
+          <Button variant="outline" tone="neutral" size={size}>
+            Owner: Anyone
+          </Button>
+        </div>
+        {shown}
+      </div>
+    );
+  }
+
   if (!withPresets) {
     return (
       <div className="flex w-72 flex-col gap-1.5">
@@ -95,7 +127,7 @@ export function DateRangePickerDemo({
             onValueChange={change}
             locale={playgroundLocale}
             months={months}
-            commit={commit}
+            commit={given}
             size={size}
             clearable={clear}
           />
