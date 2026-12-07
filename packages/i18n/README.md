@@ -92,6 +92,7 @@ createTranslator('fr')('home.title', { name: 'Ana' });
 | `/translator`      | `translatorFor`, the server's translator over an app's catalogs                                                                                                                                          |
 | `/mail-translator` | `mailTranslatorFor`, the letters'                                                                                                                                                                        |
 | `/page-translator` | `pageTexts(locales)`, the browser's, over the texts the page's code names                                                                                                                                |
+| `/node`            | `withLocale`, `currentLocale`, `fromCurrentLocale`: a locale per request on a Node server                                                                                                                |
 | `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                  |
 | `/loader`          | the Turbopack loader                                                                                                                                                                                     |
 | `/compiler`        | `compileMessages`, `watchMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                                                |
@@ -110,6 +111,80 @@ A plain argument takes a string, a number or a list: `t('setup.missing', { langu
 `ru, en и ro` in ru, written with `Intl.ListFormat` in the message's locale. A boolean goes to a select,
 `{active, select, true {Active} other {Inactive}}`, whose argument takes it as it is; in a plain argument it is an
 error, as no language reads "true" in a sentence.
+
+## A locale per request on Node
+
+`setMessageResolver` is one function for the whole process, and a server answers requests in several languages at
+once. `@jobber-space/i18n/node` keeps each request's locale through its `await`s and callbacks (`AsyncLocalStorage`),
+and makes the resolver that reads it, so zod's issues and the messages made by `m()` are written in the language of the
+request they belong to:
+
+```ts
+import { createServer } from 'node:http';
+
+import { m, preferredLocale, setMessageResolver } from '@jobber-space/i18n';
+import { fromCurrentLocale, withLocale } from '@jobber-space/i18n/node';
+import { translatorFor } from '@jobber-space/i18n/translator';
+
+import catalogs from '../.i18n/catalogs/index.mjs';
+import { defaultLocale, locales } from './generated/locales.ts';
+
+// Once, as the server starts.
+setMessageResolver(fromCurrentLocale(translatorFor(catalogs)));
+
+createServer((request, response) => {
+  const locale = preferredLocale(locales, request.headers['accept-language']) ?? defaultLocale;
+
+  void withLocale(locale, async () => {
+    const result = await signUp.safeParseAsync(await readBody(request));
+
+    // `issue.message` is the text in the request's language.
+    response.end(JSON.stringify(result.error?.issues ?? []));
+  });
+});
+```
+
+A framework with middleware wraps the rest of the chain in it, the same way:
+
+```ts
+export function localeMiddleware(request: Request, response: Response, next: () => void) {
+  withLocale(preferredLocale(locales, request.headers['accept-language']) ?? defaultLocale, next);
+}
+```
+
+Where the framework runs the handler after the middleware has returned (a hook that only reads the request, an
+interceptor), the handler's own call is what goes inside `withLocale`.
+
+`currentLocale()` is the request's locale, for code that needs it (`createTranslator(locale)` for a text that isn't a
+message). A nested `withLocale` wins inside itself. Outside any, a message stays its key and values, as with no resolver
+at all, never a language guessed for it: a script, a job and the server's start-up keep the key for whoever reads it,
+and a key the catalog lacks stays as it is too. `node:async_hooks` is imported by this entry alone, so a page that
+imports the engine never pulls it.
+
+## A package's own texts in Next and in Node
+
+A package that several apps use (a shared contract, its error texts) owns its texts the same way an app does: it names
+its folder, and writes its messages with `m()`, never with a translator it would have to be handed at every call.
+
+```json
+{ "name": "@acme/contracts", "i18n": { "messages": "messages" } }
+```
+
+```ts
+// @acme/contracts: messages/<locale>/errors.json has "email-taken".
+export const signUp = z.object({ email: z.email({ error: m('errors.email-taken') }) });
+```
+
+Every app that depends on it, in the workspace or from `node_modules`, joins its texts into its own catalog
+(`i18n-messages`, or `withI18n` in a Next app), and the app's resolver writes its messages:
+
+- **In the browser** of a Next app, `LocaleProvider` of `@jobber-space/i18n-next/client` sets the resolver, and the
+  loader brings the page the package's texts its code names.
+- **On a Node server,** the app sets `fromCurrentLocale(translatorFor(catalogs))` and wraps each request in
+  `withLocale`, as above.
+
+Where neither runs, a Next app's Server Action for one, the message stays its key and values, and the translator of
+that code writes it: `(await getTranslations()).text(issue.message)`.
 
 ## The browser's texts
 
