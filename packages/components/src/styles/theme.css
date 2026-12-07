@@ -122,6 +122,7 @@
   --text-color-inverse: var(--text-inverse);
   --text-color-primary: var(--text-primary);
   --text-color-primary-hover: var(--text-primary-hover);
+  --text-color-primary-pressed: var(--text-primary-pressed);
   --text-color-danger: var(--text-danger);
   --text-color-success: var(--text-success);
   --text-color-warning: var(--text-warning);
@@ -142,8 +143,10 @@
   --text-color-on-accent-coral: var(--text-on-accent-coral);
   --text-color-on-accent-rose: var(--text-on-accent-rose);
 
-  /* Solid fill: the main button, danger and the states; hover and press only where pressed */
+  /* Solid fill: the main button, danger and the states; each with its hover and press */
   --background-color-neutral: var(--bg-neutral);
+  --background-color-neutral-hover: var(--bg-neutral-hover);
+  --background-color-neutral-pressed: var(--bg-neutral-pressed);
   --background-color-primary: var(--bg-primary);
   --background-color-primary-hover: var(--bg-primary-hover);
   --background-color-primary-pressed: var(--bg-primary-pressed);
@@ -151,8 +154,14 @@
   --background-color-danger-hover: var(--bg-danger-hover);
   --background-color-danger-pressed: var(--bg-danger-pressed);
   --background-color-success: var(--bg-success);
+  --background-color-success-hover: var(--bg-success-hover);
+  --background-color-success-pressed: var(--bg-success-pressed);
   --background-color-warning: var(--bg-warning);
+  --background-color-warning-hover: var(--bg-warning-hover);
+  --background-color-warning-pressed: var(--bg-warning-pressed);
   --background-color-info: var(--bg-info);
+  --background-color-info-hover: var(--bg-info-hover);
+  --background-color-info-pressed: var(--bg-info-pressed);
 
   /* Subtle fill */
   --background-color-neutral-subtle: var(--bg-neutral-subtle);
@@ -162,10 +171,18 @@
   --background-color-primary-subtle-hover: var(--bg-primary-subtle-hover);
   --background-color-primary-subtle-pressed: var(--bg-primary-subtle-pressed);
   --background-color-danger-subtle: var(--bg-danger-subtle);
+  --background-color-danger-subtle-hover: var(--bg-danger-subtle-hover);
+  --background-color-danger-subtle-pressed: var(--bg-danger-subtle-pressed);
   --background-color-success-subtle: var(--bg-success-subtle);
+  --background-color-success-subtle-hover: var(--bg-success-subtle-hover);
+  --background-color-success-subtle-pressed: var(--bg-success-subtle-pressed);
   --background-color-warning-subtle: var(--bg-warning-subtle);
-  --background-color-highlight: var(--bg-highlight);
+  --background-color-warning-subtle-hover: var(--bg-warning-subtle-hover);
+  --background-color-warning-subtle-pressed: var(--bg-warning-subtle-pressed);
   --background-color-info-subtle: var(--bg-info-subtle);
+  --background-color-info-subtle-hover: var(--bg-info-subtle-hover);
+  --background-color-info-subtle-pressed: var(--bg-info-subtle-pressed);
+  --background-color-highlight: var(--bg-highlight);
 
   /* Categories, fixed in both themes: course covers, topic tiles; `-strong` for marks */
   --background-color-accent-teal: var(--bg-accent-teal);
@@ -184,6 +201,8 @@
 
   /* Border (divide-* reads it too): `neutral` divides (Lc 10), `control` outlines what takes input (Lc 45) */
   --border-color-neutral: var(--border-neutral);
+  --border-color-neutral-hover: var(--border-neutral-hover);
+  --border-color-neutral-pressed: var(--border-neutral-pressed);
   --border-color-control: var(--border-control);
   --border-color-control-hover: var(--border-control-hover);
   --border-color-focus: var(--focus);
@@ -646,18 +665,31 @@
   --bg-danger-pressed: color(from var(--bg-danger) srgb var(--_active));
   --text-on-danger: color(from var(--bg-danger) srgb var(--_on));
   --bg-success: color(from color(from var(--seed-ok) srgb var(--_lift-fill)) srgb var(--_fill));
+  --bg-success-hover: color(from var(--bg-success) srgb var(--_hover));
+  --bg-success-pressed: color(from var(--bg-success) srgb var(--_active));
   --text-on-success: color(from var(--bg-success) srgb var(--_on));
   --bg-warning: color(from color(from var(--seed-warn) srgb var(--_lift-fill)) srgb var(--_fill));
+  --bg-warning-hover: color(from var(--bg-warning) srgb var(--_hover));
+  --bg-warning-pressed: color(from var(--bg-warning) srgb var(--_active));
   --text-on-warning: color(from var(--bg-warning) srgb var(--_on));
   /* Info has a seed of its own: with the brand's, a red company's "in progress" would read as an error. */
   --bg-info: color(from color(from var(--seed-info) srgb var(--_lift-fill)) srgb var(--_fill));
+  --bg-info-hover: color(from var(--bg-info) srgb var(--_hover));
+  --bg-info-pressed: color(from var(--bg-info) srgb var(--_active));
   --text-on-info: color(from var(--bg-info) srgb var(--_on));
+  /*
+   * The grey fill is the muted text, and its label the surface: dark on light, light on dark,
+   * as --_dark-label says, so its hover and press move it the same way as the coloured ones.
+   */
   --bg-neutral: var(--text-neutral-muted);
+  --bg-neutral-hover: color(from var(--bg-neutral) srgb var(--_hover));
+  --bg-neutral-pressed: color(from var(--bg-neutral) srgb var(--_active));
   --text-on-neutral: var(--surface);
 
   /* Coloured text: Lc 75 on the page and on its own tint, in the seed's hue. */
   --text-primary: color(from color(from var(--seed-brand) srgb var(--_lift)) srgb var(--_text));
   --text-primary-hover: color(from var(--text-primary) srgb var(--_hover));
+  --text-primary-pressed: color(from var(--text-primary) srgb var(--_active));
   --text-danger: color(from color(from var(--seed-bad) srgb var(--_lift)) srgb var(--_text));
   --text-success: color(from color(from var(--seed-ok) srgb var(--_lift)) srgb var(--_text));
   --text-warning: color(from color(from var(--seed-warn) srgb var(--_lift)) srgb var(--_text));
@@ -680,9 +712,49 @@
     var(--surface)
   );
   --bg-danger-subtle: color-mix(in oklab, var(--seed-bad) var(--_tint), var(--surface));
+  --bg-danger-subtle-hover: color-mix(
+    in oklab,
+    var(--seed-bad) calc(var(--_tint) * 0.6),
+    var(--surface)
+  );
+  --bg-danger-subtle-pressed: color-mix(
+    in oklab,
+    var(--seed-bad) calc(var(--_tint) * 1.5),
+    var(--surface)
+  );
   --bg-success-subtle: color-mix(in oklab, var(--seed-ok) var(--_tint), var(--surface));
+  --bg-success-subtle-hover: color-mix(
+    in oklab,
+    var(--seed-ok) calc(var(--_tint) * 0.6),
+    var(--surface)
+  );
+  --bg-success-subtle-pressed: color-mix(
+    in oklab,
+    var(--seed-ok) calc(var(--_tint) * 1.5),
+    var(--surface)
+  );
   --bg-warning-subtle: color-mix(in oklab, var(--seed-warn) var(--_tint), var(--surface));
+  --bg-warning-subtle-hover: color-mix(
+    in oklab,
+    var(--seed-warn) calc(var(--_tint) * 0.6),
+    var(--surface)
+  );
+  --bg-warning-subtle-pressed: color-mix(
+    in oklab,
+    var(--seed-warn) calc(var(--_tint) * 1.5),
+    var(--surface)
+  );
   --bg-info-subtle: color-mix(in oklab, var(--seed-info) var(--_tint), var(--surface));
+  --bg-info-subtle-hover: color-mix(
+    in oklab,
+    var(--seed-info) calc(var(--_tint) * 0.6),
+    var(--surface)
+  );
+  --bg-info-subtle-pressed: color-mix(
+    in oklab,
+    var(--seed-info) calc(var(--_tint) * 1.5),
+    var(--surface)
+  );
 
   /*
    * The highlighter in an article (prose.css, `mark`): the warning's hue at three times its
