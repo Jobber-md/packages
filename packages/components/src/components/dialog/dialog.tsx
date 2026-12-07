@@ -65,8 +65,8 @@ export function DialogBackdrop({
  * scroll, the command menu), next to a DialogBackdrop.
  */
 export type DialogPopupProps = Loose<ComponentProps<typeof Sdk.DialogContent>> & {
-  /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem. */
-  size?: 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | undefined;
 };
 
 export function DialogPopup({ size, className, ...props }: DialogPopupProps) {

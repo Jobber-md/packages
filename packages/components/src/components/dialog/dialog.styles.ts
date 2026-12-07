@@ -91,12 +91,16 @@ export const dialogStyles = tv({
     close: [popupClose, '[--ui-close-inset:--spacing(3)]'],
   },
   variants: {
-    /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem; a sheet takes the screen's width. */
+    /**
+     * How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem
+     * (a table, a code sample); a sheet takes the screen's width.
+     */
     size: {
       sm: { popup: modalWidth.sm },
       md: { popup: modalWidth.md },
       lg: { popup: modalWidth.lg },
       xl: { popup: modalWidth.xl },
+      '2xl': { popup: modalWidth['2xl'] },
     },
   },
   defaultVariants: { size: 'md' },
