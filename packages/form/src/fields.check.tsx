@@ -2,6 +2,7 @@ import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 import { CheckboxField } from './fields/checkbox-field.js';
 import { NumberField } from './fields/number-field.js';
+import { SelectField } from './fields/select-field.js';
 import { SwitchField } from './fields/switch-field.js';
 import { TextField } from './fields/text-field.js';
 import { TextareaField } from './fields/textarea-field.js';
@@ -25,6 +26,11 @@ interface Values {
   consent: boolean;
   notify: boolean | undefined;
   strict: true;
+  weekday: 1 | 2 | 3 | null;
+  shift: number | undefined;
+  paid: boolean | null;
+  days: (1 | 2 | 3)[];
+  tags: readonly string[] | undefined;
 }
 
 declare const schema: StandardSchemaV1<Values>;
@@ -114,6 +120,64 @@ export function BooleanFields() {
       <SwitchField field={form.field('notify')} label="Notify" />
       {/* @ts-expect-error A switch turned off writes `false`. */}
       <SwitchField field={form.field('strict')} label="Strict" />
+    </>
+  );
+}
+
+const roles = [
+  { value: 'admin', label: 'Admin' },
+  { value: 'member', label: 'Member' },
+] as const;
+
+const weekdays = [
+  { value: 1, label: 'Monday' },
+  { value: 2, label: 'Tuesday' },
+  { value: 3, label: 'Wednesday' },
+] as const;
+
+const owner = [{ value: 'owner', label: 'Owner' }];
+const thursday = [{ value: 4, label: 'Thursday' }];
+const textDay = [{ value: '1', label: 'Monday' }];
+const hours = [{ value: 8, label: '8 hours' }];
+const tags = [{ value: 'vip', label: 'VIP' }];
+
+const answers = [
+  { value: true, label: 'Paid' },
+  { value: false, label: 'Unpaid' },
+];
+
+export function SelectFields() {
+  const form = useForm(schema, { defaults: {} as Values, onSubmit: async () => undefined });
+
+  return (
+    <>
+      <SelectField field={form.field('role')} label="Role" options={roles} />
+      <SelectField field={form.field('label')} label="Label" options={[]} emptyLabel="None" />
+      {/* @ts-expect-error The empty choice writes `null`, which `'admin' | 'member'` doesn't take. */}
+      <SelectField field={form.field('role')} label="Role" options={roles} emptyLabel="None" />
+      {/* @ts-expect-error Nor does `number | undefined`: unset isn't `null`. */}
+      <SelectField field={form.field('shift')} label="Shift" options={[]} emptyLabel="None" />
+      {/* @ts-expect-error An option the path doesn't take. */}
+      <SelectField field={form.field('role')} label="Role" options={owner} />
+
+      <SelectField field={form.field('weekday')} label="Day" options={weekdays} emptyLabel="Any" />
+      <SelectField field={form.field('shift')} label="Shift" options={hours} />
+      {/* @ts-expect-error A text isn't one of the numbers. */}
+      <SelectField field={form.field('weekday')} label="Day" options={textDay} />
+      <SelectField field={form.field('paid')} label="Paid" options={answers} emptyLabel="Either" />
+
+      <SelectField multiple field={form.field('days')} label="Days" options={weekdays} />
+      <SelectField multiple field={form.field('tags')} label="Tags" options={tags} />
+      {/* @ts-expect-error A list's options are its items: no `4` among the days. */}
+      <SelectField multiple field={form.field('days')} label="Days" options={thursday} />
+      {/* @ts-expect-error A path of one value can't take `multiple`. */}
+      <SelectField multiple field={form.field('weekday')} label="Day" options={weekdays} />
+      {/* @ts-expect-error A list can't do without it. */}
+      <SelectField field={form.field('days')} label="Days" options={weekdays} />
+      {/* @ts-expect-error A list has no empty choice: none chosen is the empty list. */}
+      <SelectField multiple field={form.field('days')} label="Days" options={[]} emptyLabel="-" />
+      {/* @ts-expect-error A number isn't a text. */}
+      <SelectField field={form.field('nickname')} label="Nickname" options={hours} />
     </>
   );
 }

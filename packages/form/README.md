@@ -106,7 +106,13 @@ until a number is typed, so Enter can't send a number the person no longer sees.
 `boolean | undefined`, a value with a default in the schema, unset showing as off. A path a field can't write to, a
 select's `'a' | 'b'` given to a text field, is a type error.
 
+A `SelectField` takes ids, numbers or yes and no (`string`, `number`, `boolean`), with `null` or unset for none, its
+options checked against the path's value; `emptyLabel` adds the choice of `null` where the path takes it. With
+`multiple` its path is a list of them; a path of one value can't take `multiple`, and a list can't do without it.
+
 ```tsx
+<SelectField field={form.field('weekday')} label="Day" options={weekdays} emptyLabel="Any day" />
+<SelectField multiple field={form.field('weekdays')} label="Days" options={weekdays} />
 <TextField field={form.field('nickname')} label="Nickname" empty={null} />
 <NumberField field={form.field('seats')} label="Seats" min={1} empty="keep" required />
 ```
