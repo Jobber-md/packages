@@ -2,11 +2,12 @@ import { Tabs, TabsList, TabsPanel, TabsTab, TabsTabCount } from '@jobber-space/
 import { tabsStyles } from '@jobber-space/components/tabs/styles';
 import { cn } from '@jobber-space/components/utils';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(tabsStyles, ['variant']),
+  ...variantsOf(tabsStyles, ['variant', 'size']),
+  orientation: options(['horizontal', 'vertical']),
   counts: boolean(),
 };
 
@@ -24,13 +25,21 @@ export const tabsStory = defineStory({
   module: '@jobber-space/components/tabs',
   imports: 'Tabs, TabsList, TabsPanel, TabsTab',
   controls,
-  render: ({ variant, counts }) => (
+  render: ({ variant, size, orientation, counts }) => (
     <Tabs
       variant={variant}
+      size={size}
+      orientation={orientation}
       defaultValue="assigned"
-      className={cn('w-96', variant === 'line' && 'border-b border-neutral')}
+      className={cn(
+        'w-96',
+        variant === 'line' && orientation === 'horizontal' && 'border-b border-neutral',
+      )}
     >
-      <TabsList aria-label="Tests by status" className={cn(variant === 'line' && '-mb-px')}>
+      <TabsList
+        aria-label="Tests by status"
+        className={cn(variant === 'line' && orientation === 'horizontal' && '-mb-px')}
+      >
         {tabs.map((tab) => (
           <TabsTab key={tab.value} value={tab.value}>
             {tab.label}
@@ -46,5 +55,5 @@ export const tabsStory = defineStory({
     </Tabs>
   ),
   code: (values) =>
-    `<Tabs${attributes(controls, values, ['variant'])} defaultValue="assigned">\n  <TabsList aria-label="Tests by status">\n    <TabsTab value="assigned">Assigned${values.counts ? '<TabsTabCount>3</TabsTabCount>' : ''}</TabsTab>\n    <TabsTab value="pending">Pending${values.counts ? '<TabsTabCount>1</TabsTabCount>' : ''}</TabsTab>\n  </TabsList>\n  <TabsPanel value="assigned">…</TabsPanel>\n</Tabs>`,
+    `<Tabs${attributes(controls, values, ['variant', 'size', 'orientation'])} defaultValue="assigned">\n  <TabsList aria-label="Tests by status">\n    <TabsTab value="assigned">Assigned${values.counts ? '<TabsTabCount>3</TabsTabCount>' : ''}</TabsTab>\n    <TabsTab value="pending">Pending${values.counts ? '<TabsTabCount>1</TabsTabCount>' : ''}</TabsTab>\n  </TabsList>\n  <TabsPanel value="assigned">…</TabsPanel>\n</Tabs>`,
 });

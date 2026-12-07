@@ -1,6 +1,6 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { ChevronRightIcon } from 'lucide-react';
+import { ChevronRightIcon, EllipsisIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { cn, mergeClass } from '#/utils/cn.js';
@@ -59,5 +59,34 @@ export function BreadcrumbSeparator({ className, children, ...props }: Component
     >
       {children ?? <ChevronRightIcon />}
     </li>
+  );
+}
+
+/**
+ * The pages left out of a long trail, in an item of its own: alone, a dot-dot-dot a screen
+ * reader skips (the links around it say where it is); as a menu's trigger that lists them, a
+ * button named by the trigger ("More pages"):
+ *
+ * ```tsx
+ * <BreadcrumbItem>
+ *   <Menu>
+ *     <MenuTrigger render={<BreadcrumbEllipsis render={<button type="button" />} />} aria-label="More pages" />
+ *     <MenuContent>…</MenuContent>
+ *   </Menu>
+ * </BreadcrumbItem>
+ * ```
+ */
+export function BreadcrumbEllipsis({ className, render, children, ...props }: PartProps<'span'>) {
+  return renderElement(
+    'span',
+    mergeProps(
+      { 'data-slot': 'breadcrumb-ellipsis', ...(render ? {} : { 'aria-hidden': true }) },
+      props,
+      {
+        className: mergeClass(styles.ellipsis(), className),
+        children: children ?? <EllipsisIcon aria-hidden />,
+      },
+    ),
+    render,
   );
 }

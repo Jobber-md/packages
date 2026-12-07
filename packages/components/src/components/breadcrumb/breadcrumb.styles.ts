@@ -9,6 +9,14 @@ export const breadcrumbStyles = tv({
       'focus-ring',
     ],
     page: 'truncate text-neutral',
-    separator: 'shrink-0 text-neutral-subtle [&_svg]:size-icon-sm',
+    // The chevron points the way the trail reads: mirrored right to left.
+    separator: 'shrink-0 text-neutral-subtle [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100',
+    // The pages left out of a long trail: a dot-dot-dot as tall as the text, or a menu's
+    // trigger that lists them (then a button, with its focus ring and a tap within 44px).
+    ellipsis: [
+      'relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm [&_svg]:size-icon-sm',
+      '[&:is(button)]:tap-target [&:is(button)]:transition-colors [&:is(button)]:hover:text-neutral',
+      'focus-ring',
+    ],
   },
 });

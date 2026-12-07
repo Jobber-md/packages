@@ -296,6 +296,14 @@ export const popupTitle = 'text-heading-3 text-neutral';
 
 export const popupDescription = 'text-md text-neutral-muted';
 
+/** A modal's widest, by its `size`: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem. */
+export const modalWidth = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+} as const;
+
 /**
  * An overlay's title and description, one block at its top (Dialog, AlertDialog, Drawer,
  * Popover). Beside a close button, written before or after it, it leaves the button's room.

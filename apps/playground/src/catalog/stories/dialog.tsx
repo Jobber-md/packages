@@ -11,13 +11,15 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@jobber-space/components/dialog';
+import { dialogStyles } from '@jobber-space/components/dialog/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 
-import { boolean, options, text } from '../controls';
+import { attributes, boolean, options, text, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
+  ...variantsOf(dialogStyles, ['size']),
   body: options(['form', 'long list']),
   description: boolean(true),
   closeButton: boolean(true),
@@ -35,12 +37,12 @@ export const dialogStory = defineStory({
   imports:
     'Dialog, DialogBody, DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger',
   controls,
-  render: ({ body, description, closeButton, title }) => (
+  render: ({ size, body, description, closeButton, title }) => (
     <Dialog>
       <DialogTrigger render={<Button variant="outline" tone="neutral" />}>
         Open the dialog
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent size={size}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && (
@@ -72,5 +74,5 @@ export const dialogStory = defineStory({
     </Dialog>
   ),
   code: (values) =>
-    `<Dialog>\n  <DialogTrigger render={<Button variant="outline" tone="neutral" />}>Open the dialog</DialogTrigger>\n  <DialogContent>\n    <DialogHeader>\n      <DialogTitle>${values.title}</DialogTitle>${values.description ? '\n      <DialogDescription>The new name shows in every list at once.</DialogDescription>' : ''}\n    </DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Save</DialogClose>\n    </DialogFooter>${values.closeButton ? '\n    <DialogCloseButton />' : ''}\n  </DialogContent>\n</Dialog>`,
+    `<Dialog>\n  <DialogTrigger render={<Button variant="outline" tone="neutral" />}>Open the dialog</DialogTrigger>\n  <DialogContent${attributes(controls, values, ['size'])}>\n    <DialogHeader>\n      <DialogTitle>${values.title}</DialogTitle>${values.description ? '\n      <DialogDescription>The new name shows in every list at once.</DialogDescription>' : ''}\n    </DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Save</DialogClose>\n    </DialogFooter>${values.closeButton ? '\n    <DialogCloseButton />' : ''}\n  </DialogContent>\n</Dialog>`,
 });

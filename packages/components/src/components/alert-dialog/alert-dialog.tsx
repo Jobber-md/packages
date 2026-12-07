@@ -62,14 +62,18 @@ export function AlertDialogBackdrop({
  * types `state.payload` when the children are a function of the state (a confirm's question).
  */
 export function AlertDialogContent<Payload = unknown>({
+  size,
   className,
   ...props
-}: ComponentProps<typeof Sdk.AlertDialogContent<Payload>>) {
+}: ComponentProps<typeof Sdk.AlertDialogContent<Payload>> & {
+  /** sm 24rem, for a short question with its answers side by side; md 32rem (the default). */
+  size?: 'sm' | 'md' | undefined;
+}) {
   return (
     <>
       <AlertDialogBackdrop />
       <Sdk.AlertDialogContent<Payload>
-        className={mergeClass(styles.content(), className)}
+        className={mergeClass(styles.content({ size }), className)}
         {...defined(props)}
       />
     </>
