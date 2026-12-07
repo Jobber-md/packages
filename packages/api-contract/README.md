@@ -26,6 +26,8 @@ import { contract, group, json, noBody } from '@jobber-space/api-contract';
 
 const Problem = z.object({ code: z.string() });
 const Flow = z.object({ id: z.string(), name: z.string() });
+// The params of every path with a `:flow`: a schema shared by their operations.
+const FlowParams = z.object({ flow: z.uuid() });
 
 export const flows = group({
   list: {
@@ -37,6 +39,7 @@ export const flows = group({
   publish: {
     method: 'POST',
     path: '/flows/:flow/publish',
+    params: FlowParams,
     headers: z.object({ 'x-tenant-id': z.string() }),
     body: z.object({ note: z.string().optional() }),
     responses: { 200: Flow, 409: z.object({ code: z.literal('conflict') }) },
@@ -49,8 +52,6 @@ export const api = contract({
   commonResponses: { 400: Problem, 401: Problem, 404: Problem, 500: Problem },
   // Headers every operation takes, lowercase.
   headers: z.object({ 'x-language': z.enum(['en', 'ro']) }),
-  // Params by name: every path's `:flow` is checked by it, unless its operation has `params`.
-  params: { flow: z.uuid() },
 });
 ```
 
@@ -60,7 +61,7 @@ An operation:
 | ----------- | --------------------------------------------------------------------------------------------------------- |
 | `method`    | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.                                                                |
 | `path`      | Absolute; a `:name` is a whole segment: `/flows/:flow`.                                                   |
-| `params`    | A schema of all the path's params; without it each by the contract's `params` of its name, else a string. |
+| `params`    | A schema of all the path's params; without it each is a string, as the path gives it.                     |
 | `query`     | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.    |
 | `headers`   | A schema of the operation's own headers, lowercase. The contract's `headers` are checked too.             |
 | `body`      | A schema of the JSON body, or `formData()` for an upload. One that takes `undefined` may be left out.     |

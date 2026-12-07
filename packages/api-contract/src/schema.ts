@@ -49,30 +49,6 @@ export async function check<S extends Schema>(
   return { ok: true, value: result.value as OutputOf<S> };
 }
 
-/**
- * The schemas of some of a value's fields, each checked on its own: the outputs over the value,
- * or every field's issues, each `path` beginning with the field's name.
- */
-export async function checkFields(
-  schemas: { readonly [name: string]: Schema },
-  value: Readonly<Record<string, unknown>>,
-): Promise<Checked<Record<string, unknown>>> {
-  const output: Record<string, unknown> = { ...value };
-  const issues: Issue[] = [];
-
-  for (const [name, schema] of Object.entries(schemas)) {
-    const checked = await check(schema, value[name]);
-
-    if (checked.ok) {
-      output[name] = checked.value;
-    } else {
-      issues.push(...checked.issues.map((issue) => ({ ...issue, path: [name, ...issue.path] })));
-    }
-  }
-
-  return issues.length > 0 ? { ok: false, issues } : { ok: true, value: output };
-}
-
 /** What an issue says, as plain data: no `input`, nothing JSON can't carry. */
 function plainIssue(issue: StandardSchemaV1.Issue): Issue {
   const path = (issue.path ?? []).map((segment) => {

@@ -74,7 +74,7 @@ export function jsonResponse(status, body, headers = {}) {
   });
 }
 
-/* A second contract: params by name, an optional body, a stream read once. */
+/* A second contract: an optional body, a stream read once. */
 
 export const Chat = z.object({ id: z.string(), title: z.string() });
 
@@ -83,6 +83,7 @@ export const chats = contract({
     close: {
       method: 'POST',
       path: '/chats/:chatId/close',
+      params: z.object({ chatId: z.uuid() }),
       body: z.object({ reason: z.string() }).optional(),
       responses: { 200: Chat },
     },
@@ -100,7 +101,6 @@ export const chats = contract({
     },
   },
   commonResponses: { 404: Problem },
-  params: { chatId: z.uuid(), page: z.literal('never-used') },
 });
 
 export const chatId = '6f9c1d2e-8b7a-4c3d-9e1f-2a3b4c5d6e7f';

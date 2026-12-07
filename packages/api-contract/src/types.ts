@@ -9,7 +9,6 @@ import type {
   Json,
   NoBody,
   Operation,
-  ParamSchemas,
   Responses,
 } from './contract.js';
 import type { InputOf, Issue, OutputOf, Schema } from './schema.js';
@@ -32,27 +31,25 @@ type AddressOf<O extends Operation> = `${O['method']} ${O['path']}`;
 type Over<Base, Override> = Omit<Base, keyof Override> & Override;
 
 /**
- * An operation as a contract sees it: its responses over the common ones, the contract's headers
- * beside its own, and the contract's schemas of params by name.
+ * An operation as a contract sees it: its responses over the common ones, and the contract's
+ * headers beside its own.
  */
 export interface Resolved<
   O extends Operation = Operation,
   R extends Responses = Responses,
   H = unknown,
-  P = unknown,
 > {
   readonly operation: O;
   readonly responses: R;
   readonly contractHeaders: H;
-  readonly contractParams: P;
 }
 
 /** A contract's operations by address: `Operations<typeof api>['POST /flows/:flow/publish']`. */
 export type Operations<C> =
-  C extends Contract<infer G, infer Common, infer H, infer P>
+  C extends Contract<infer G, infer Common, infer H>
     ? {
         [O in Extract<OperationsOf<G>, Operation> as AddressOf<O>]: O extends Operation
-          ? Resolved<O, Over<Common, O['responses']>, H, P>
+          ? Resolved<O, Over<Common, O['responses']>, H>
           : never;
       }
     : never;
@@ -181,18 +178,13 @@ type Part<Name extends string, Value> = Empty extends Value
     ? { readonly [K in Name]?: Value }
     : { readonly [K in Name]: Value };
 
-/** A param the contract names a schema for takes its input; any other, a string or a number. */
-type NamedParams<Names extends string, P> = {
-  readonly [K in Names]: K extends keyof P ? InputOf<P[K]> : string | number;
-};
-
 type ParamsPart<X extends Resolved> = X['operation'] extends {
   readonly params: infer S extends Schema;
 }
   ? Part<'params', Loose<InputOf<S>>>
   : [PathNames<X['operation']['path']>] extends [never]
     ? Empty
-    : { readonly params: NamedParams<PathNames<X['operation']['path']>, X['contractParams']> };
+    : { readonly params: { readonly [K in PathNames<X['operation']['path']>]: string | number } };
 
 type QueryPart<O extends Operation> = O extends { readonly query: infer S extends Schema }
   ? Part<'query', Loose<InputOf<S>>>
@@ -345,16 +337,11 @@ type MergedOutput<A, B> = [A, B] extends [undefined, undefined]
   ? undefined
   : Output<A, Empty> & Output<B, Empty>;
 
-/** The params a handler gets without an operation's schema: the contract's by name, else strings. */
-type NamedOutput<Names extends string, P> = {
-  readonly [K in Names]: K extends keyof P ? OutputOf<P[K]> : string;
-};
-
 /** What a handler gets once the request passed: each part's schema output. */
 export interface RequestOf<X extends Resolved> {
   readonly params: Output<
     X['operation']['params'],
-    NamedOutput<PathNames<X['operation']['path']>, X['contractParams']>
+    { readonly [K in PathNames<X['operation']['path']>]: string }
   >;
   readonly query: Output<X['operation']['query'], undefined>;
   readonly headers: MergedOutput<X['contractHeaders'], X['operation']['headers']>;
@@ -369,4 +356,4 @@ export type ResponseOf<X extends Resolved> = {
 }[keyof X['responses']];
 
 /** The contract's operations, for a function that takes any contract. */
-export type AnyContract = Contract<Group, Responses, Schema | undefined, ParamSchemas>;
+export type AnyContract = Contract<Group, Responses, Schema | undefined>;
