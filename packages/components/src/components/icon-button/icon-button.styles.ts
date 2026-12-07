@@ -6,6 +6,7 @@ const iconButtonSizes = {
   sm: 'size-control-sm',
   md: 'size-control-md',
   lg: 'size-control-lg',
+  xl: 'size-control-xl',
 };
 
 /** The corners: a text button's by default, `full` for a round one. */

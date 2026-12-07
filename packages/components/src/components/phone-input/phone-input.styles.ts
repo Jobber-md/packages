@@ -24,11 +24,12 @@ export const phoneInputStyles = tv({
     content: 'w-80 max-w-[calc(100vw-1rem)]',
   },
   variants: {
-    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
     size: {
       sm: { root: controlSize.sm },
       md: { root: controlSize.md },
       lg: { root: controlSize.lg },
+      xl: { root: controlSize.xl },
     },
   },
   defaultVariants: { size: 'md' },

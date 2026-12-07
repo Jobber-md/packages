@@ -2,13 +2,15 @@ import { ghost } from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
- * Height, padding and type per size (32 / 36 / 40, `--height-control-*`): the button and its
+ * Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`): the button and its
  * skeleton read the same values, and an icon button of that size is as tall.
  */
 const buttonSizes = {
   sm: 'h-control-sm text-sm gap-1.5 px-control-sm',
   md: 'h-control-md text-md gap-2 px-control-md',
   lg: 'h-control-lg text-md gap-2 px-control-lg',
+  // A page of one form (signing in): as tall as the tap target, beside xl fields.
+  xl: 'h-control-xl text-md gap-2 px-control-xl',
 };
 
 /** Only the size and shape of a button, e.g. for ButtonSkeleton. */

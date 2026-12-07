@@ -48,7 +48,7 @@ export const textSkeletonStyles = tv({
 export const controlSizeStyles = tv({
   base: 'w-full rounded-md',
   variants: {
-    size: { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg' },
+    size: { sm: 'h-control-sm', md: 'h-control-md', lg: 'h-control-lg', xl: 'h-control-xl' },
   },
   defaultVariants: { size: 'md' },
 });

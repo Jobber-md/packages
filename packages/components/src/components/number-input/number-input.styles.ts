@@ -27,11 +27,12 @@ export const numberInputStyles = tv({
     increment: [stepButton, 'border-s'],
   },
   variants: {
-    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
     size: {
       sm: { group: controlSize.sm },
       md: { group: controlSize.md },
       lg: { group: controlSize.lg },
+      xl: { group: controlSize.xl },
     },
   },
   defaultVariants: { size: 'md' },

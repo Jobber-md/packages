@@ -15,7 +15,7 @@ export function DateTimePickerDemo({
   limited,
   clear,
 }: {
-  size: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg' | 'xl';
   defaultTime: boolean;
   limited: boolean;
   clear: boolean;

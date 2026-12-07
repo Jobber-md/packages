@@ -23,7 +23,7 @@ export type { NumberInputController } from '@ui-sdk/react/number-input';
 type SdkNumberInputProps = ComponentProps<typeof Sdk.NumberInput>;
 
 export type NumberInputProps = Loose<SdkNumberInputProps> & {
-  /** The box's height when it draws its own (no children): sm, md, lg. */
+  /** The box's height when it draws its own (no children): sm, md, lg, xl. */
   size?: ControlSize | undefined;
 };
 

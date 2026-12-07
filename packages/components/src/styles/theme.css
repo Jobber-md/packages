@@ -230,19 +230,23 @@
 
   /*
    * Controls, all from --density (1 as designed, 0.875 compact, 1.125 roomy): at 1 they are 32,
-   * 36 and 40 px tall, 12, 14 and 16 px inside. Inline, so a part of the page sets its own
-   * density as it sets its own roundness. The tap target (--height-tap, 44 px) doesn't shrink.
-   * A square control (an icon button) is as tall as a control of its size.
+   * 36, 40 and 44 px tall, 12, 14, 16 and 18 px inside. xl is for a page of one form (signing in),
+   * as tall as the tap target. Inline, so a part of the page sets its own density as it sets its
+   * own roundness. The tap target (--height-tap, 44 px) doesn't shrink. A square control (an icon
+   * button) is as tall as a control of its size.
    */
   --height-control-sm: calc(2rem * var(--density));
   --height-control-md: calc(2.25rem * var(--density));
   --height-control-lg: calc(2.5rem * var(--density));
+  --height-control-xl: calc(2.75rem * var(--density));
   --size-control-sm: calc(2rem * var(--density));
   --size-control-md: calc(2.25rem * var(--density));
   --size-control-lg: calc(2.5rem * var(--density));
+  --size-control-xl: calc(2.75rem * var(--density));
   --padding-control-sm: calc(0.75rem * var(--density));
   --padding-control-md: calc(0.875rem * var(--density));
   --padding-control-lg: calc(1rem * var(--density));
+  --padding-control-xl: calc(1.125rem * var(--density));
 
   /*
    * Elevation, by how far a thing stands off the page: raised (a card on the grey

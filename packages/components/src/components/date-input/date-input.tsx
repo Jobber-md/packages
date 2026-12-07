@@ -25,7 +25,7 @@ const styles = dateInputStyles();
 type SdkDateInputProps = ComponentProps<typeof Sdk.DateInput>;
 
 export type DateInputProps = Loose<SdkDateInputProps> & {
-  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
   size?: ControlSize | undefined;
 };
 

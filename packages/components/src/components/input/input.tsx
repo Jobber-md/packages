@@ -17,7 +17,7 @@ export type { InputController } from '@ui-sdk/react/input';
 type SdkInputProps = ComponentProps<typeof Sdk.Input>;
 
 export type InputProps = Loose<Omit<SdkInputProps, 'size'>> & {
-  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
   size?: ControlSize | undefined;
 };
 
