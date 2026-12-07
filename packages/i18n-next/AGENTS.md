@@ -24,6 +24,8 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
 - **`.` is the engine, `export * from '@jobber-space/i18n'` and nothing else,** and `bin/i18n-messages.mjs` its command:
   a package that depends on this one alone names the engine by it, and the compiler adds that package's keys to it
   (`test/engine.test.ts`). `export *` and nothing less, or TypeScript doesn't merge the keys into the engine's.
+- **One message resolver per page** (the engine's `setMessageResolver`): a `LocaleProvider` adds its own through
+  `message-resolvers.ts` and the deepest one mounted wins, so a nested one never clears the root's. Nothing else sets it.
 - **`./server` imports `server-only`.** What a client component may import never reaches it.
 - **`./plugin` runs in Node as the app's config loads** (`withI18n`), never in a page: it imports the engine's compiler
   (`@jobber-space/i18n/compiler`), so the app's scripts don't run `i18n-messages`. `test/plugin.test.ts` holds what it

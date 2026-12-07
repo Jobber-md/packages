@@ -19,6 +19,7 @@ import { useRequestTimeZone } from './time-zone-context.js';
 export { clientTranslator } from './client-translator.js';
 export type { ClientTranslator } from './client-translator.js';
 export { LocaleProvider } from './locale-context.js';
+export { TimeZoneProvider } from './time-zone-context.js';
 
 /** The page's locale, the root param of app/[locale]. */
 export function useLocale(): Locale {
