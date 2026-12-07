@@ -78,6 +78,14 @@ export function NumberFields() {
       {/* @ts-expect-error `number | undefined` takes no `null`. */}
       <NumberField field={form.field('points')} label="Points" empty={null} />
       <NumberField field={form.field('count')} label="Count" empty="keep" />
+      <NumberField
+        field={form.field('count')}
+        label="Count"
+        empty="keep"
+        requiredText="Count them."
+      />
+      {/* @ts-expect-error A path that takes `null` is never erased into an error. */}
+      <NumberField field={form.field('limit')} label="Limit" requiredText="Enter a limit." />
       {/* @ts-expect-error A path of `number` alone has no none: it keeps its number. */}
       <NumberField field={form.field('count')} label="Count" />
       {/* @ts-expect-error A path of `number` alone takes no `null`. */}

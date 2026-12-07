@@ -391,6 +391,15 @@ export function useControlIssue<Value>(field: FieldRef<Value>): (issue: Issue | 
   return (issue) => core.setControlIssue(path, issue);
 }
 
+/**
+ * Whether a control's own refusal stands at a field's path: a field that shows what its
+ * control holds, not the value kept, while it refuses (a number erased over a path that
+ * must have one). A reset drops the refusal, and the field shows the value again.
+ */
+export function useControlRefused<Value>(field: FieldRef<Value>): boolean {
+  return useFormState(field.core, (state) => state.controls[field.path] !== undefined);
+}
+
 /** What useForm takes besides the schema. */
 export interface FormOptions<Schema extends StandardSchemaV1, Result extends SubmitResult> {
   defaults: Input<Schema>;
