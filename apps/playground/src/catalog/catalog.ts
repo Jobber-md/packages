@@ -23,6 +23,7 @@ import { collapsibleStory } from './stories/collapsible';
 import { colorPickerStory } from './stories/color-picker';
 import { columnChartStory } from './stories/column-chart';
 import { comboboxStory } from './stories/combobox';
+import { comboboxFieldStory } from './stories/combobox-field';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
 import { copyButtonStory } from './stories/copy-button';
@@ -129,6 +130,7 @@ export const stories: readonly StoryEntry[] = [
   otpInputStory,
   selectStory,
   comboboxStory,
+  comboboxFieldStory,
   autocompleteStory,
   checkboxStory,
   checkboxGroupStory,

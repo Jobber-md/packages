@@ -59,6 +59,10 @@ export const comboboxStyles = tv({
     // "Create «…»": a row like the items, busy while it saves.
     create: [listItem, 'data-pending:cursor-progress max-md:min-h-tap'],
     itemIndicator: 'absolute end-2 flex size-icon-md items-center justify-center',
+    // An option's text with its description under it: the row grows to hold both.
+    itemBody: 'flex min-w-0 flex-col py-1.5',
+    // Quiet and in the item's own weight while chosen; it wraps rather than widen the list.
+    itemDescription: 'text-sm font-normal whitespace-normal text-neutral-muted',
     // The frame of a multiple combobox: it grows to fit the rows the chips wrap onto, and
     // leaves room at its end for the buttons over it, as an `overlayGroup` does.
     chips: [

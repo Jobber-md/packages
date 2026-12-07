@@ -97,6 +97,23 @@ The fields, each its own module under `@jobber-space/form/fields/`: `text-field`
 as chips with `multiple`), `date-field`, `date-time-field` and `phone-field`. A group of fields under one path takes that
 path's field and hands `subField(field, 'start')` to each of its own.
 
+A `ComboboxField` takes ids or numbers, one (`null` for none) or with `multiple` a list of them as chips. Typing
+narrows its options by their labels and keywords; `filter` says how (`'startsWith'`, a function of an option and the
+text), or `false` for options a server searches: `onQueryChange` gets the text, and `loading` says "Loading…" at the
+list's end until the results come. Those options keep the chosen ones among them, which the field shows by their
+labels. Options that haven't come yet are `undefined`, a skeleton in the field's place, as in a `SelectField`.
+
+```tsx
+<ComboboxField
+  field={form.field('city')}
+  label="City"
+  options={cities.items}
+  filter={false}
+  loading={cities.status === 'loading'}
+  onQueryChange={cities.setQuery}
+/>
+```
+
 A field reads `null` and `undefined` as empty and writes only what its path takes, so an API's optional values need no
 mapping. A text field (`TextField`, `TextareaField`) takes `string`, `string | null` or `string | undefined`, and
 `empty` says what an emptied input stores: `''` by default, or the path's none. A `NumberField` takes `number | null`
