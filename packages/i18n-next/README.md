@@ -109,6 +109,13 @@ twice. The app's package.json names its catalog (`"i18n": { "catalog": ".i18n" }
 **4. The root layout** of `app/[locale]` renders `LocaleProvider` from `@jobber-space/i18n-next/client` with `locale`,
 `timeZone` (the fallback zone) and, when the app reads one, `requestTimeZone` (the same reader's promise, not awaited).
 
+A part of a page whose zone is its own (each company's, `/company/[company]`) wraps its subtree in `TimeZoneProvider`
+of `@jobber-space/i18n-next/client`, with the zone or its promise: `useFormatter()` below it writes dates in that zone,
+and the nearest provider wins. Server components keep the request's zone (`getFormatter()`); one that formats the
+segment's dates makes its own formatter, `createFormatter({ locale, timeZone })` of `./server`. A nested
+`LocaleProvider` is safe too: the deepest one writes the page's messages made by `m()`, and when it unmounts the one
+above it does again.
+
 **5. The proxy,** `src/proxy.ts`, with the app's own rules between the two calls:
 
 ```ts
@@ -176,18 +183,18 @@ redirect({ href: localPath(searchParams.next, { except: ['/sign-in'] }) ?? '/', 
 
 ## Entries
 
-| Entry                                   | What                                                                                                                                                                                                                                            |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@jobber-space/i18n-next`               | the engine (`@jobber-space/i18n`): `m`, `codeKey`, `MessageValues` and the rest, for a package that depends on this one alone                                                                                                                   |
-| `@jobber-space/i18n-next/client`        | `LocaleProvider`, `useLocale`, `useTranslations` (`t(key, values)`, `t.rich`, `t.has`, `t.find`, `t.text`), `useFormatter` (suspends until the request's zone is known), `useConfigFormatter` (the fallback zone), `useNow`, `clientTranslator` |
-| `@jobber-space/i18n-next/server`        | `getLocale`, `getTranslations(locale?)` (`t.template(key)` too), `getFormatter`, `getTimeZone`, `getNow`, `createFormatter`                                                                                                                     |
-| `@jobber-space/i18n-next/locales`       | `defineLocales`, `Register`, `Locale`                                                                                                                                                                                                           |
-| `@jobber-space/i18n-next/request`       | `defineRequestConfig` and its types                                                                                                                                                                                                             |
-| `@jobber-space/i18n-next/routing`       | `routeRequestLocale`, `splitLocale`, `localeResponse`, `detectRequestLocale`; the pure `routeLocale` and `detectLocale`; `localeCookieName`, `localeHeader`                                                                                     |
-| `@jobber-space/i18n-next/navigation`    | `createNavigation<AppRoutes>()`, `Link`, `useRouter` (`options.locale` for a language switch), `redirect`, `useCurrentPath`, `localPath`, `localizedPath`, `localeCookie`, `Pathname`, `StaticPathname`, `Href`, `LinkHref`, `LocalPath`        |
-| `@jobber-space/i18n-next/plugin`        | `withI18n(config, options)`, for the app's `next.config.ts`: its texts compiled, the aliases and the loader added                                                                                                                               |
-| `@jobber-space/i18n-next/registry`      | the engine's registry (`@jobber-space/i18n/registry`), by which the loader brings texts to a package that depends on this one                                                                                                                   |
-| `@jobber-space/i18n-next/language-name` | `languageName(format, code, uiLocale)`: a language's name, the same on the server and in every browser                                                                                                                                          |
+| Entry                                   | What                                                                                                                                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@jobber-space/i18n-next`               | the engine (`@jobber-space/i18n`): `m`, `codeKey`, `MessageValues` and the rest, for a package that depends on this one alone                                                                                                                                                          |
+| `@jobber-space/i18n-next/client`        | `LocaleProvider`, `TimeZoneProvider` (a subtree's zone), `useLocale`, `useTranslations` (`t(key, values)`, `t.rich`, `t.has`, `t.find`, `t.text`), `useFormatter` (suspends until the request's zone is known), `useConfigFormatter` (the fallback zone), `useNow`, `clientTranslator` |
+| `@jobber-space/i18n-next/server`        | `getLocale`, `getTranslations(locale?)` (`t.template(key)` too), `getFormatter`, `getTimeZone`, `getNow`, `createFormatter`                                                                                                                                                            |
+| `@jobber-space/i18n-next/locales`       | `defineLocales`, `Register`, `Locale`                                                                                                                                                                                                                                                  |
+| `@jobber-space/i18n-next/request`       | `defineRequestConfig` and its types                                                                                                                                                                                                                                                    |
+| `@jobber-space/i18n-next/routing`       | `routeRequestLocale`, `splitLocale`, `localeResponse`, `detectRequestLocale`; the pure `routeLocale` and `detectLocale`; `localeCookieName`, `localeHeader`                                                                                                                            |
+| `@jobber-space/i18n-next/navigation`    | `createNavigation<AppRoutes>()`, `Link`, `useRouter` (`options.locale` for a language switch), `redirect`, `useCurrentPath`, `localPath`, `localizedPath`, `localeCookie`, `Pathname`, `StaticPathname`, `Href`, `LinkHref`, `LocalPath`                                               |
+| `@jobber-space/i18n-next/plugin`        | `withI18n(config, options)`, for the app's `next.config.ts`: its texts compiled, the aliases and the loader added                                                                                                                                                                      |
+| `@jobber-space/i18n-next/registry`      | the engine's registry (`@jobber-space/i18n/registry`), by which the loader brings texts to a package that depends on this one                                                                                                                                                          |
+| `@jobber-space/i18n-next/language-name` | `languageName(format, code, uiLocale)`: a language's name, the same on the server and in every browser                                                                                                                                                                                 |
 
 A shared component without `'use client'` that a server component renders calls the same hooks: the `react-server`
 export condition gives it a build of `./client` that reads the request instead of a context. Both builds export the

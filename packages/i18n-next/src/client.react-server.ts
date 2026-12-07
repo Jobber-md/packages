@@ -20,6 +20,7 @@ import { getFallbackTimeZone, getFormatter, getLocale, getNow } from './server.j
 export { clientTranslator } from './client-translator.js';
 export type { ClientTranslator } from './client-translator.js';
 export { LocaleProvider } from './locale-context.js';
+export { TimeZoneProvider } from './time-zone-context.js';
 
 export function useLocale(): Locale {
   const locale = use(getLocale());

@@ -3,10 +3,9 @@
 import { createContext, createElement, use, useEffect } from 'react';
 import type { ReactNode } from 'react';
 
-import { setMessageResolver } from '@jobber-space/i18n';
-
 import { clientTranslator } from './client-translator.js';
 import type { Locale } from './locales-of-app.js';
+import { addMessageResolver } from './message-resolvers.js';
 import { TimeZoneProvider } from './time-zone-context.js';
 
 /*
@@ -19,6 +18,8 @@ import { TimeZoneProvider } from './time-zone-context.js';
 interface LocaleContextValue {
   locale: Locale;
   timeZone: string;
+  /** How many LocaleProviders are above this one: 0 for the root layout's. */
+  depth: number;
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
@@ -40,19 +41,21 @@ export function LocaleProvider({
   requestTimeZone?: Promise<string>;
   children: ReactNode;
 }): ReactNode {
-  // A schema's message checked in this page is its text in the page's language. In an effect, not in render: the server renders every request's page in one
-  // process, and checks run on the visitor's input, after hydration.
+  const depth = (use(LocaleContext)?.depth ?? -1) + 1;
+
+  // A schema's message checked in this page is its text in the page's language. In an effect,
+  // not in render: the server renders every request's page in one process, and checks run on
+  // the visitor's input, after hydration. A nested provider's unmount gives the way back to the
+  // one above it (./message-resolvers.ts).
   useEffect(() => {
     const t = clientTranslator(locale);
 
-    setMessageResolver((descriptor) => t.text(descriptor));
-
-    return () => setMessageResolver(undefined);
-  }, [locale]);
+    return addMessageResolver(depth, (descriptor) => t.text(descriptor));
+  }, [locale, depth]);
 
   return createElement(
     LocaleContext,
-    { value: { locale, timeZone } },
+    { value: { locale, timeZone, depth } },
     requestTimeZone
       ? createElement(TimeZoneProvider, { timeZone: requestTimeZone, children })
       : children,
