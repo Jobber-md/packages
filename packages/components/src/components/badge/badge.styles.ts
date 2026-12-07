@@ -36,6 +36,9 @@ export const badgeStyles = tv({
     appearance: {
       subtle: '',
       solid: '',
+      // A border and the tone's text on no fill: a plain attribute beside coloured badges, in a
+      // table row, that doesn't compete with them.
+      outline: 'border',
     },
     size: badgeSizes,
   },
@@ -52,6 +55,13 @@ export const badgeStyles = tv({
     { tone: 'success', appearance: 'solid', class: 'bg-success text-on-success' },
     { tone: 'warning', appearance: 'solid', class: 'bg-warning text-on-warning' },
     { tone: 'info', appearance: 'solid', class: 'bg-info text-on-info' },
+    // Neutral's own border would be a divider's (Lc 10); a control's edge reads as an outline.
+    { tone: 'neutral', appearance: 'outline', class: 'border-control text-neutral-muted' },
+    { tone: 'primary', appearance: 'outline', class: 'border-primary text-primary' },
+    { tone: 'danger', appearance: 'outline', class: 'border-danger text-danger' },
+    { tone: 'success', appearance: 'outline', class: 'border-success text-success' },
+    { tone: 'warning', appearance: 'outline', class: 'border-warning text-warning' },
+    { tone: 'info', appearance: 'outline', class: 'border-info text-info' },
   ],
   defaultVariants: {
     tone: 'neutral',
