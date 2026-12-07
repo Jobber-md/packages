@@ -18,13 +18,13 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   (`PopoverContent` around `Sdk.PopoverContent`). Parts without styles of ours are re-exported with
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Sdk.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
-- **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils` and `theme.css`. Every `index.ts` of the
+- **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils`, `@jobber-space/components/recipes` and `theme.css`. Every `index.ts` of the
   package (a component's and `utils/index.ts`) names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
-  the files that share pieces between parts (`date-picker/picker.tsx`): `test/exports.test.mjs` holds it. A recipe (`<component>.styles.ts`) stays out of the apps: no
+  the files that share pieces between parts (`date-picker/picker.tsx`): `test/exports.test.mjs` holds it. `recipes` (`src/recipes/index.ts`) offers a chosen few of `styles/recipes.ts`, the shared looks, for a piece of an app's own that no part is (a popup on a canvas): its names are public API, listed in `test/exports.test.mjs` and the README, so one added or gone is a decision, and the rest of `styles/recipes.ts` stays inside. An exact entry hides a component of the same name behind `./*`: no component is named `utils` or `recipes` (the same test). A recipe (`<component>.styles.ts`) stays out of the apps: no
   index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
   `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand

@@ -30,6 +30,10 @@
       "types": "./dist/utils/index.d.ts",
       "default": "./dist/utils/index.js"
     },
+    "./recipes": {
+      "types": "./dist/recipes/index.d.ts",
+      "default": "./dist/recipes/index.js"
+    },
     "./theme.css": "./dist/styles/theme.css",
     "./*/styles": {
       "types": "./dist/components/*/*.styles.d.ts",
