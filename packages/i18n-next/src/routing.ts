@@ -4,7 +4,7 @@ import type { NextRequest } from 'next/server';
 import { localeCookieName, localeHeader } from './locale-names.js';
 import { detectLocale, routeLocale } from './locale-routing.js';
 import type { LocaleRoute } from './locale-routing.js';
-import { defaultLocale, localePrefix, locales } from './locales-of-app.js';
+import { defaultLocale, localeCookieMaxAge, localePrefix, locales } from './locales-of-app.js';
 import type { Locale } from './locales-of-app.js';
 
 /*
@@ -107,9 +107,12 @@ export function localeResponse(request: NextRequest, route: LocaleRoute<Locale>)
   }
 
   if (route.cookie) {
-    // A session cookie for the whole site (the path is `/` by default), as the language
-    // switch writes it in the browser (./localized-path.ts's localeCookie).
-    response.cookies.set(localeCookieName, route.cookie, { sameSite: 'lax' });
+    // For the whole site (the path is `/` by default) and as long as the app says, as the
+    // language switch writes it in the browser (./localized-path.ts's localeCookie).
+    response.cookies.set(localeCookieName, route.cookie, {
+      sameSite: 'lax',
+      ...(localeCookieMaxAge === 'session' ? {} : { maxAge: localeCookieMaxAge }),
+    });
   }
 
   return response;
