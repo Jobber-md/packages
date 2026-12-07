@@ -387,15 +387,32 @@ export type ComboboxItemProps<T = string> = Loose<
 /**
  * One option; give it `label` when its content isn't plain text, for filtering. The check at
  * its end while it's chosen comes with it (`indicator={false}` leaves it out); a
- * ComboboxItemIndicator among its children takes its place.
+ * ComboboxItemIndicator among its children takes its place. `description` is a line under
+ * its text, which the input and the filtering don't read.
  */
 export function ComboboxItem<T = string>({
   className,
   indicator = true,
+  description,
   children,
   ...props
-}: ComboboxItemProps<T> & { indicator?: boolean | undefined }) {
+}: ComboboxItemProps<T> & {
+  indicator?: boolean | undefined;
+  /** A line under the text that says more of the option ("Can manage billing"). */
+  description?: ReactNode;
+}) {
   const own = indicator && !hasIndicator(children);
+  const content =
+    description === undefined || description === null || typeof children === 'function' ? (
+      children
+    ) : (
+      <span data-slot="combobox-item-body" className={styles.itemBody()}>
+        <span>{children}</span>
+        <span data-slot="combobox-item-description" className={styles.itemDescription()}>
+          {description}
+        </span>
+      </span>
+    );
 
   return (
     <Sdk.ComboboxItem<T> className={mergeClass(styles.item(), className)} {...defined(props)}>
@@ -408,7 +425,7 @@ export function ComboboxItem<T = string>({
         )
       ) : (
         <>
-          {children}
+          {content}
           {own ? <ComboboxItemIndicator /> : null}
         </>
       )}
