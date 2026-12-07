@@ -143,6 +143,11 @@ const tags = [{ value: 'vip', label: 'VIP' }];
 
 declare const loading: typeof weekdays | undefined;
 
+const detailed = [
+  { value: 'admin', label: 'Admin', description: 'Can manage billing' },
+  { value: 'member', label: 'Member', disabled: true },
+] as const;
+
 const answers = [
   { value: true, label: 'Paid' },
   { value: false, label: 'Unpaid' },
@@ -184,6 +189,7 @@ export function SelectFields() {
       <SelectField field={form.field('weekday')} label="Day" options={undefined} />
       <SelectField multiple field={form.field('days')} label="Days" options={loading} disabled />
       <SelectField field={form.field('role')} label="Role" options={roles} placeholder="Choose" />
+      <SelectField field={form.field('role')} label="Role" options={detailed} />
       {/* @ts-expect-error Options that load are said: `undefined`, never left out. */}
       <SelectField field={form.field('role')} label="Role" />
     </>

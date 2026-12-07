@@ -80,6 +80,10 @@ export const selectStyles = tv({
     // Text, then the count, then room for the check at the end. On a phone a row is a tap target.
     item: [listItem, 'gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap'],
     itemText: 'truncate',
+    // An option's text with its description under it: the row grows to hold both.
+    itemBody: 'flex min-w-0 flex-col py-1.5',
+    // Quiet and in the item's own weight while chosen; it wraps rather than widen the list.
+    itemDescription: 'text-sm font-normal whitespace-normal text-neutral-muted',
     itemCount: 'ms-auto font-normal text-neutral-muted tabular-nums',
     // Selection shows instantly: the popup closes on select, so motion here is never seen.
     // A picture before the text (a flag, a logo), apart from the text the search reads.

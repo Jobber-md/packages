@@ -24,17 +24,18 @@ const controls = {
   chosen: boolean(true),
   clear: boolean(),
   counts: boolean(),
+  descriptions: boolean(),
   search: boolean(),
   disabled: boolean(),
   invalid: boolean(),
 };
 
 const departments = [
-  { value: 'care', label: 'Customer care', count: 42 },
-  { value: 'sales', label: 'Sales', count: 18 },
-  { value: 'quality', label: 'Quality', count: 6 },
-  { value: 'training', label: 'Training', count: 4 },
-  { value: 'it', label: 'IT support', count: 9 },
+  { value: 'care', label: 'Customer care', count: 42, description: 'Calls and chats' },
+  { value: 'sales', label: 'Sales', count: 18, description: 'Offers and renewals' },
+  { value: 'quality', label: 'Quality', count: 6, description: 'Listens to the calls' },
+  { value: 'training', label: 'Training', count: 4, description: 'New callers' },
+  { value: 'it', label: 'IT support', count: 9, description: 'Phones and accounts' },
 ];
 
 const items = departments.map(({ value, label }) => ({ value, label }));
@@ -48,12 +49,13 @@ export const selectStory = defineStory({
   imports:
     'Select, SelectClear, SelectContent, SelectEmpty, SelectInput, SelectItem, SelectList, SelectSelectAll, SelectSeparator, SelectStatus, SelectTrigger, SelectTriggerGroup',
   controls,
-  render: ({ size, multiple, chosen, clear, counts, search, disabled, invalid }) => {
+  render: ({ size, multiple, chosen, clear, counts, descriptions, search, disabled, invalid }) => {
     const rows = departments.map((department) => (
       <SelectItem
         key={department.value}
         value={department.value}
         count={counts ? department.count : undefined}
+        description={descriptions ? department.description : undefined}
       >
         {department.label}
       </SelectItem>
@@ -124,6 +126,6 @@ export const selectStory = defineStory({
           .replace('<SelectTrigger', '<SelectTrigger className="w-56"')
           .replaceAll('\n  ', '\n');
 
-    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.multiple ? ` multiple${values.chosen ? " defaultValue={['care']}" : ''}` : values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}${values.multiple ? '\n      <SelectSelectAll />\n      <SelectSeparator />' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>\n      <SelectStatus />' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;
+    return `<Field${attributes(controls, values, ['invalid'])}>\n  <FieldLabel>Department</FieldLabel>\n  <Select items={departments}${values.multiple ? ` multiple${values.chosen ? " defaultValue={['care']}" : ''}` : values.chosen ? ' defaultValue="care"' : ''}${attributes(controls, values, ['disabled'])}>\n    ${group.replaceAll('\n', '\n  ')}\n    <SelectContent>${values.search ? '\n      <SelectInput aria-label="Search departments" placeholder="Search departments" />\n      <SelectEmpty>No departments found.</SelectEmpty>\n      <SelectList>' : ''}${values.multiple ? '\n      <SelectSelectAll />\n      <SelectSeparator />' : ''}\n      <SelectItem value="care"${values.counts ? ' count={42}' : ''}${values.descriptions ? ' description="Calls and chats"' : ''}>Customer care</SelectItem>\n      …${values.search ? '\n      </SelectList>\n      <SelectStatus />' : ''}\n    </SelectContent>\n  </Select>\n</Field>`;
   },
 });

@@ -110,6 +110,7 @@ A `SelectField` takes ids, numbers or yes and no (`string`, `number`, `boolean`)
 options checked against the path's value; `emptyLabel` adds the choice of `null` where the path takes it. With
 `multiple` its path is a list of them; a path of one value can't take `multiple`, and a list can't do without it.
 Options an app fetches are `undefined` until they come: a skeleton stands in for the select, and the value is kept.
+An option takes a `description`, a line under its label in the list, and `disabled`, shown but not to be chosen.
 
 ```tsx
 <SelectField field={form.field('weekday')} label="Day" options={weekdays} emptyLabel="Any day" />

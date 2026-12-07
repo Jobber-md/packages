@@ -10,6 +10,7 @@ const controls = {
   placeholder: text(''),
   loading: boolean(),
   disabled: boolean(),
+  details: boolean(),
 };
 
 const examples = {
@@ -58,9 +59,12 @@ export const selectFieldStory = defineStory({
       {...props}
     />
   ),
-  code: ({ value, multiple, emptyLabel, placeholder, loading, disabled }) => {
+  code: ({ value, multiple, emptyLabel, placeholder, loading, disabled, details }) => {
     const example = examples[value];
-    const options = loading ? `${example.options}.data` : example.options;
+    const name = details
+      ? `detailed${example.options[0]?.toUpperCase()}${example.options.slice(1)}`
+      : example.options;
+    const options = loading ? `${name}.data` : name;
 
     const attributes = [
       multiple ? 'multiple' : '',

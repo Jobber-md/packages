@@ -342,23 +342,32 @@ export type SelectItemProps<T = string> = Omit<
      * the search read the text alone.
      */
     icon?: ReactNode;
+    /**
+     * A line under the text that says more of the option ("Can manage billing"): not the
+     * trigger's label, nor what typing finds.
+     */
+    description?: ReactNode;
   };
 
 /**
- * One option: its label, its count when given and, when selected, a check mark at the end.
- * `value={null}` is the null option (see Select).
+ * One option: its label, its description under it and its count when given and, when
+ * selected, a check mark at the end. `value={null}` is the null option (see Select).
  */
 export function SelectItem<T = string>({
   className,
   children,
   count,
   icon,
+  description,
   label,
   value,
   ...props
 }: SelectItemProps<T>) {
   // The text the trigger shows and typing finds: not the count's digits beside it.
   const text = label ?? (typeof children === 'string' ? children : undefined);
+  const itemText = (
+    <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>
+  );
 
   return (
     <Sdk.SelectItem<unknown>
@@ -368,7 +377,16 @@ export function SelectItem<T = string>({
       {...defined(props)}
     >
       {icon ? <Sdk.SelectItemIcon className={styles.itemIcon()}>{icon}</Sdk.SelectItemIcon> : null}
-      <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>
+      {description === undefined || description === null ? (
+        itemText
+      ) : (
+        <span data-slot="select-item-body" className={styles.itemBody()}>
+          {itemText}
+          <span data-slot="select-item-description" className={styles.itemDescription()}>
+            {description}
+          </span>
+        </span>
+      )}
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
       <Sdk.SelectItemIndicator className={styles.itemIndicator()}>
         <CheckIcon aria-hidden className="size-icon-sm" />
