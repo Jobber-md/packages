@@ -17,6 +17,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/email-components`](packages/email-components)   | The parts of a letter: frame, card, button, code, logo, with inline styles                             |
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                               |
 | [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`), lists (`/arrays`) |
+| [`@jobber-space/api-contract`](packages/api-contract)           | An HTTP API described once: Standard Schema checks, responses by status, a typed client, a server core |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 `components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every
