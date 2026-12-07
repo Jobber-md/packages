@@ -81,10 +81,22 @@ const plans = [
   { value: 'team', label: 'Team' },
 ];
 
-/** `start`: what the form opens with. `refuse`: the server answers that the email is taken. */
-export function UseFormDemo({ start, refuse }: { start: 'empty' | 'filled'; refuse: boolean }) {
+/**
+ * `start`: what the form opens with. `validate`: when a field's errors show. `refuse`: the
+ * server answers that the email is taken.
+ */
+export function UseFormDemo({
+  start,
+  validate,
+  refuse,
+}: {
+  start: 'empty' | 'filled';
+  validate: 'submit' | 'change' | 'blur';
+  refuse: boolean;
+}) {
   const form = useForm(schema, {
     defaults: start === 'filled' ? filled : empty,
+    validate,
     onSubmit: async (): Promise<SubmitResult> =>
       refuse
         ? {
@@ -106,6 +118,7 @@ export function UseFormDemo({ start, refuse }: { start: 'empty' | 'filled'; refu
     },
   });
   const pending = useFormStore(form, (state) => state.pending);
+  const valid = useFormStore(form, (state) => state.valid);
 
   return (
     <Form {...form.props} className="w-80">
@@ -148,6 +161,10 @@ export function UseFormDemo({ start, refuse }: { start: 'empty' | 'filled'; refu
           </Field>
         )}
       </form.Field>
+      {/* `valid` says where the form stands; the button stays enabled, as the submit shows what's wrong. */}
+      <p className="text-sm text-neutral-muted">
+        {valid ? 'Ready to create.' : 'Some fields still need you.'}
+      </p>
       <Button {...form.submit} disabled={pending} className="self-start">
         Create account
       </Button>
