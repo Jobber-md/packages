@@ -13,7 +13,7 @@ export const badgeStory = defineStory({
   slug: 'badge',
   name: 'Badge',
   category: 'display',
-  about: 'A short status or count beside a title: subtle or solid, by tone',
+  about: 'A short status or count beside a title: subtle, solid or outline, by tone',
   module: '@jobber-space/components/badge',
   imports: 'Badge',
   controls,
