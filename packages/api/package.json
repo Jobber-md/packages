@@ -1,0 +1,59 @@
+{
+  "name": "@jobber-space/api",
+  "version": "0.0.0",
+  "description": "An HTTP API described a resource at a time: each operation's method and full path, Standard Schema checks, successes by status and errors by code with their texts; a server with the app's context, a typed client that never throws, and server-sent events.",
+  "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/api#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/web-kit/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "directory": "packages/api"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.check.ts"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./stream": {
+      "types": "./dist/stream.d.ts",
+      "default": "./dist/stream.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "dependencies": {
+    "@standard-schema/spec": "catalog:"
+  },
+  "devDependencies": {
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  }
+}
