@@ -146,6 +146,40 @@ export function valuesFor(
   return { ...values, ...Object.fromEntries(lacking.map(([name]) => [name, `{${name}}`])) };
 }
 
+/**
+ * The values as icu-minify takes them. A list (`readonly string[]`) is written in the message's
+ * locale, `ru, en и ro`: icu-minify would join it with commas. A boolean in a plain argument is
+ * an error in every build (icu-minify's development build throws, its production one writes
+ * "true"): no language reads "true" in a sentence, and a select says it in the reader's,
+ * `{active, select, true {…} other {…}}`, which takes a boolean as it is. A bigint is written
+ * by icu-minify itself, `String(value)`, the same as a number's digits without grouping.
+ */
+function valuesOf(
+  message: CompiledMessage,
+  locale: string,
+  values: Record<string, unknown>,
+): Record<string, unknown> {
+  let result = values;
+
+  for (const [name, value] of Object.entries(values)) {
+    if (Array.isArray(value)) {
+      const list = cached(
+        'list',
+        [locale],
+        () => new Intl.ListFormat(locale, { type: 'conjunction' }),
+      );
+
+      result = { ...result, [name]: list.format(value.map(String)) };
+    } else if (typeof value === 'boolean' && argumentsOf(message).get(name) === 'plain') {
+      throw new TypeError(
+        `i18n: {${name}} is a boolean, which no language reads as it is: write it with a select, {${name}, select, true {…} other {…}}.`,
+      );
+    }
+  }
+
+  return result;
+}
+
 /** A compiled message's text in `locale`; tags give what their functions return, joined. */
 export function formatCompiled(
   message: CompiledMessage,
@@ -165,7 +199,7 @@ export function formatParts(
   values: Record<string, unknown> = {},
   timeZone?: string,
 ): unknown {
-  return format(message, locale, values as never, {
+  return format(message, locale, valuesOf(message, locale, values) as never, {
     formats: namedStyles,
     formatters,
     ...(timeZone !== undefined && { timeZone }),

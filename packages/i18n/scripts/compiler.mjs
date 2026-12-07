@@ -594,7 +594,7 @@ function argumentTypes(nodes, args) {
     const [name, type, options] = node;
 
     if (type === undefined) {
-      add(name, 'string | number');
+      add(name, 'string | number | readonly string[]');
       continue;
     }
 
@@ -611,7 +611,11 @@ function argumentTypes(nodes, args) {
       add(name, 'Date');
     } else if (type === TYPE_SELECT) {
       const cases = Object.keys(options).filter((value) => value !== 'other');
-      const union = cases.map((value) => `'${value}'`).join(' | ');
+      // A select with a `true` or `false` case takes a boolean as it is: icu-minify matches its text.
+      const union = [
+        ...cases.map((value) => `'${value}'`),
+        ...(cases.includes('true') || cases.includes('false') ? ['boolean'] : []),
+      ].join(' | ');
 
       add(
         name,
