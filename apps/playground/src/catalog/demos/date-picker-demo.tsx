@@ -39,7 +39,11 @@ export function DatePickerDemo({
       // What a plain form submits: the picker's `name`, as ISO.
       onSubmit={(event) => {
         event.preventDefault();
-        setSubmitted(String(new FormData(event.currentTarget).get('due') ?? ''));
+
+        const value = new FormData(event.currentTarget).get('due');
+
+        // A field of text, never a file: anything else is nothing sent.
+        setSubmitted(typeof value === 'string' ? value : '');
       }}
     >
       <Field>

@@ -10,7 +10,7 @@
  */
 export function leavingLink(
   event: MouseEvent,
-  stays?: ((to: URL) => boolean) | undefined,
+  stays?: (to: URL) => boolean,
 ): HTMLAnchorElement | null {
   if (
     event.defaultPrevented ||

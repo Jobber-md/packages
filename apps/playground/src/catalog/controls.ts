@@ -30,6 +30,9 @@ export type Controls = Record<string, Control>;
 type ValueOf<C> =
   C extends OptionsControl<infer Value> ? Value : C extends BooleanControl ? boolean : string;
 
+/** A control's value: an option's or a text's string, or a boolean. */
+export type ControlValue = string | boolean;
+
 /** The values a story renders with, a key per control. */
 export type ControlValues<C extends Controls> = { [Key in keyof C]: ValueOf<C[Key]> };
 
@@ -64,7 +67,7 @@ export function variantsOf<R extends Recipe, const Key extends VariantKey<R>>(
   keys: readonly Key[],
 ): VariantControls<R, Key> {
   const variants = recipe.variants as Record<string, Record<string, unknown>>;
-  const defaults = recipe.defaultVariants as Record<string, unknown>;
+  const defaults = recipe.defaultVariants as Record<string, ControlValue | undefined>;
 
   const entries = keys.map((key): [string, Control] => {
     const values = Object.keys(variants[key] ?? {});
@@ -117,7 +120,7 @@ export function valuesFromParams<C extends Controls>(
   controls: C,
   params: URLSearchParams,
 ): ControlValues<C> {
-  const values: Record<string, unknown> = {};
+  const values: Record<string, ControlValue | undefined> = {};
 
   for (const [key, control] of Object.entries(controls)) {
     const param = params.get(key);
@@ -137,7 +140,10 @@ export function valuesFromParams<C extends Controls>(
 }
 
 /** The address's query for the values: only those that differ from the first ones. */
-export function paramsFromValues(controls: Controls, values: Record<string, unknown>): string {
+export function paramsFromValues(
+  controls: Controls,
+  values: Record<string, ControlValue | undefined>,
+): string {
   const params = new URLSearchParams();
 
   for (const [key, control] of Object.entries(controls)) {
@@ -157,7 +163,7 @@ export function paramsFromValues(controls: Controls, values: Record<string, unkn
  */
 export function attributes(
   controls: Controls,
-  values: Record<string, unknown>,
+  values: Record<string, ControlValue | undefined>,
   keys: readonly string[],
   names: Record<string, string> = {},
 ): string {

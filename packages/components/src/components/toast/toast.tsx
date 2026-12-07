@@ -120,11 +120,15 @@ export const toast: AppToaster = Object.assign(
   (message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) =>
     queue(newToast(message, options)),
   {
+    // ui-sdk's toaster declares these as methods, but each is a function of its own that never
+    // reads `this`: lint's unbound-method can't know that.
+    // oxlint-disable typescript/unbound-method
     success: queue.success,
     info: queue.info,
     warning: queue.warning,
     loading: queue.loading,
     dismiss: queue.dismiss,
+    // oxlint-enable typescript/unbound-method
     error: (message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) =>
       queue.error(newToast(message, options, 'error')),
     // A loading toast turned into an error stays too.

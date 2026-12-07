@@ -22,10 +22,11 @@ type Recipe = ((props?: never) => unknown) & {
  */
 export function variantCache<R extends Recipe>(recipe: R) {
   const cache = new Map<string, ReturnType<R>>();
-  const defaults = recipe.defaultVariants as Record<string, unknown>;
+  // A variant's value is its key in the recipe, a string, or a boolean for a true/false one.
+  const defaults = recipe.defaultVariants as Record<string, string | boolean | undefined>;
 
   return (props: VariantProps<R> = {} as VariantProps<R>): ReturnType<R> => {
-    const values = props as Record<string, unknown>;
+    const values = props as Record<string, string | boolean | undefined>;
     const key = recipe.variantKeys
       .map((name) => String(values[name] ?? defaults[name] ?? ''))
       .join(' ');

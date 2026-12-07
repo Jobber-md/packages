@@ -52,6 +52,6 @@ export function createLayout({ colors }: EmailTheme) {
       page,
     );
 
-    return `<!DOCTYPE html>${element('html', { lang, dir: 'ltr' }, [head, body])}`;
+    return `<!DOCTYPE html>${element('html', { lang, dir: 'ltr' }, [head, body]).toString()}`;
   };
 }

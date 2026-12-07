@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import base, { publicTextRule } from '../../oxlint.config.ts';
+import { kitBase as base, publicTextRule } from '../../oxlint.config.ts';
 
 export default defineConfig({
   ...base,

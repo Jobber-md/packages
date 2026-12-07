@@ -95,9 +95,14 @@ export function useRouter(): Router {
 
     return {
       ...router,
-      push: to(router.push),
-      replace: to(router.replace),
-      prefetch: to(router.prefetch),
+      // Next's router declares these as methods: each is called on it, not taken off it.
+      push: to((href, options?: Parameters<typeof router.push>[1]) => router.push(href, options)),
+      replace: to((href, options?: Parameters<typeof router.replace>[1]) =>
+        router.replace(href, options),
+      ),
+      prefetch: to((href, options?: Parameters<typeof router.prefetch>[1]) =>
+        router.prefetch(href, options),
+      ),
     };
   }, [current, router]);
 }

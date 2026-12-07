@@ -12,17 +12,18 @@ import { registeredText } from './registry.js';
  * `textParts`.
  */
 
+/* Its functions are properties, not methods, as CatalogTranslator's: a caller takes one off it. */
 export interface PageTranslator {
   /** A key written out, with exactly its values; a key built as the code runs, with any. */
   <K extends MessageKey>(key: K, ...values: KeyArgs<MessageValues, K>): string;
   /** A message made by `m()`, with its values. */
   (message: Message): string;
   /** Whether the page has the text: a key its code names, or one of a group it names. */
-  has(key: string): boolean;
+  has: (key: string) => boolean;
   /** A key built as the code runs: its text, or `undefined` when the page doesn't have it. */
-  find(key: string, values?: Record<string, unknown>): string | undefined;
+  find: (key: string, values?: Record<string, unknown>) => string | undefined;
   /** A string that may be a message made by `m()`: its text, else the string as it is. */
-  text(text: string): string;
+  text: (text: string) => string;
 }
 
 const reported = new Set<string>();

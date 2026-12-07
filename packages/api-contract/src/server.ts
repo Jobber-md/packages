@@ -201,11 +201,10 @@ export function compareRoutes(contract: AnyContract, served: readonly ServedRout
 /**
  * The query as a schema reads it: a key given once is a string, given again a list of strings.
  * A schema of a list field takes a single string too (`z.union([z.string(), z.array(z.string())])`
- * or a preprocess), since `?tag=a` is a list of one.
+ * or a preprocess), since `?tag=a` is a list of one. A query a framework has parsed already
+ * passes as it is, hence `unknown`.
  */
-export function queryObject(
-  query: IncomingRequest['query'],
-): Record<string, string | string[] | unknown> {
+export function queryObject(query: IncomingRequest['query']): Record<string, unknown> {
   if (!(query instanceof URLSearchParams)) {
     return { ...query };
   }

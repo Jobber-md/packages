@@ -106,7 +106,7 @@ Node 24 or later, and pnpm 12.
 ```sh
 pnpm install
 pnpm dev     # the packages' watchers and the playground, http://localhost:3200
-pnpm check   # format, lint, build, typecheck, tests: what CI runs
+pnpm check   # format, build, lint, typecheck, tests: what CI runs
 ```
 
 The playground (`apps/playground`) shows every component on invented data, a page each with its props as controls.

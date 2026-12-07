@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-import type { ControlValues, Controls } from './controls';
+import type { ControlValue, ControlValues, Controls } from './controls';
 
 export const categories = {
   actions: 'Actions',
@@ -46,9 +46,9 @@ export interface StoryEntry {
   module: string;
   imports: string;
   controls: Controls;
-  render: (values: Record<string, unknown>) => ReactNode;
-  code: (values: Record<string, unknown>) => string;
-  stage?: (values: Record<string, unknown>) => 'surface' | 'brand';
+  render: (values: Record<string, ControlValue | undefined>) => ReactNode;
+  code: (values: Record<string, ControlValue | undefined>) => string;
+  stage?: (values: Record<string, ControlValue | undefined>) => 'surface' | 'brand';
   compact?: string;
 }
 
