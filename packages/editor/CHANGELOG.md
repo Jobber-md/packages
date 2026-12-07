@@ -1,5 +1,45 @@
 # @jobber-space/editor
 
+## 0.0.7
+
+### Patch Changes
+
+- 1357f1a: What the packages bring is a range now, `^1.2.3`, not an exact version: `tailwind-variants`, `cn`, `country-flag-icons`, `libphonenumber-js` and `lucide-react` (components), every `@tiptap/*` (editor), `@standard-schema/spec` (form, api-contract), `@babel/parser` and `icu-minify` (i18n). An app dedupes them with its own copies and takes a fix without a release of the kit; its lockfile still decides what it installs. ui-sdk's betas stay exact. `@jobber-space/config` takes `@jobber-space/oxlint-plugin` as `workspace:^`, the same version while on `0.0.x`.
+- Updated dependencies [6c147fd]
+- Updated dependencies [0a335a4]
+- Updated dependencies [667e88b]
+- Updated dependencies [37d1128]
+- Updated dependencies [524dd4b]
+- Updated dependencies [bf82e38]
+- Updated dependencies [20c18d2]
+- Updated dependencies [9f0bde1]
+- Updated dependencies [ee0ec4e]
+- Updated dependencies [d1cf235]
+- Updated dependencies [729d3f3]
+- Updated dependencies [111bd45]
+- Updated dependencies [09c2b47]
+- Updated dependencies [1357f1a]
+- Updated dependencies [d24e2e1]
+- Updated dependencies [035d253]
+- Updated dependencies [358ee11]
+- Updated dependencies [f2aa5c0]
+- Updated dependencies [9123b33]
+- Updated dependencies [85d7ccf]
+- Updated dependencies [8de7d66]
+- Updated dependencies [7fb918a]
+- Updated dependencies [3b9ac4f]
+- Updated dependencies [7a1d558]
+- Updated dependencies [b1d07dc]
+- Updated dependencies [82fda74]
+- Updated dependencies [da1fee1]
+- Updated dependencies [dd785f8]
+- Updated dependencies [875d9aa]
+- Updated dependencies [ed1f9f3]
+- Updated dependencies [0622726]
+- Updated dependencies [504e2f6]
+- Updated dependencies [7d4672b]
+  - @jobber-space/components@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes

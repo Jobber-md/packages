@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/i18n-next",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "@jobber-space/i18n in a Next.js app: the locale in every address and its proxy, the provider and hooks of client components, the translator and formatter of server ones, typed links and redirects.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/i18n-next#readme",
   "bugs": {

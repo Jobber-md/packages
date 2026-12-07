@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/editor",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "A rich text editor for React on Tiptap, its reader for the server and its schema, with @jobber-space/components.",
   "homepage": "https://github.com/Jobber-md/web-kit#readme",
   "bugs": {

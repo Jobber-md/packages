@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/i18n",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "Texts in several languages: a compiler that checks them and types their keys, translators for the server, the browser and letters, a formatter over Intl, and a Turbopack loader that brings a page only the texts it names.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/i18n#readme",
   "bugs": {

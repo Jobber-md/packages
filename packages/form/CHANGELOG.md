@@ -1,5 +1,79 @@
 # @jobber-space/form
 
+## 0.0.7
+
+### Patch Changes
+
+- 1357f1a: What the packages bring is a range now, `^1.2.3`, not an exact version: `tailwind-variants`, `cn`, `country-flag-icons`, `libphonenumber-js` and `lucide-react` (components), every `@tiptap/*` (editor), `@standard-schema/spec` (form, api-contract), `@babel/parser` and `icu-minify` (i18n). An app dedupes them with its own copies and takes a fix without a release of the kit; its lockfile still decides what it installs. ui-sdk's betas stay exact. `@jobber-space/config` takes `@jobber-space/oxlint-plugin` as `workspace:^`, the same version while on `0.0.x`.
+- 358ee11: `ComboboxField` takes numbers besides ids, and its path follows the ref as a `SelectField`'s does (`V | null`, a list
+  with `multiple`, readonly or unset). It takes `filter` (`'contains'`, `'startsWith'`, a function of an option and the
+  text, or `false`), `onQueryChange` and `loading` ("Loading…" at the list's end, `loadingText`) for options a server
+  searches, and `options={undefined}` until they first come, a skeleton in the field's place. Options take a
+  `description`. `ComboboxItem` takes `description`, a line under its text that the input and the filtering don't read.
+- 0622726: `form.Field` and `form.Subscribe` are arrow functions, not methods: an app's type-aware lint (`unbound-method`) no longer flags `<form.Field>` and `<form.Subscribe>`.
+- 0f8ffd1: useForm: `onFieldChange` runs a listener by path when the person changes a field, never on `setValue` or `reset`. A
+  field's binding (`useField`, `<form.Field>`) has `touched`, `dirty` and `onBlur`; the kit's fields mark their `Field`
+  with `data-touched` and `data-dirty`, and `useFieldRoot` (`@jobber-space/form/field-root`) does it for an app's own
+  field, counting a blur once focus has left the whole field.
+- c0a5167: A group of fields that stands under different paths in different forms takes `FieldRefs<Values>`, a ref per key: `subFields(form.field('window'), ['days', 'from', 'to'])` over a path that holds more than the group edits, or a map of refs written out from anywhere in the form. Each ref keeps its value's type exactly. `subField` and a group of one path's ref work as before.
+- 6f8e5b6: Fields take the optional values of an API: `TextField` and `TextareaField` a path of `string | null` or
+  `string | undefined`, with `empty` for what an emptied input stores (`''` by default); `NumberField` `number | null`,
+  `number | undefined` (`empty={undefined}`) or `number` alone (`empty="keep"`: erased, it keeps the last number and
+  shows an error, `requiredText`, that holds the submit until a number is typed); `CheckboxField` and `SwitchField`
+  `boolean | undefined`. A field never writes what its path doesn't take: a select's values given to a text field are a
+  type error (`Writes<Value, Written>` in `use-form`).
+- 079485b: useForm: a server refusal for a field that isn't on the screen (a closed section, another tab) is kept and shows once
+  the field mounts, and `onError(text, hidden)` now runs whenever a refused field isn't on the screen, with the paths no
+  field shows. A save that goes through drops the refusals kept. `onThrow(error)` makes an error `onSubmit` throws a
+  result (an API client that throws on a refusal); without it, or when it returns nothing, the error goes on to the caller.
+- 9431d34: `SelectField` takes `placeholder` and `disabled`, and `options` that load: `undefined` until they come, a skeleton
+  stands in for the select (the field `aria-busy`, "Loading…" for a screen reader, `loadingText` to override it) and
+  the form keeps its value. `options` is said even then: `options={teams.data}`.
+- a964987: `SelectField` takes numbers and yes or no besides ids (`string | number | boolean`, with `null` or unset for none),
+  and `multiple` for a path that holds a list of them; a path of one value can't take `multiple`, and a list can't do
+  without it. `emptyLabel` is now a type error on a path that doesn't take `null`, which the empty choice writes.
+  `SelectFieldValue` is exported.
+- eb624dc: useForm: `validate: 'change' | 'blur' | 'submit'` checks the schema from the start, a field showing its errors once
+  the person has changed it or left it (`'submit'`, the default, waits for the first submit as before), and the form's
+  state has `valid`: the schema takes the values, no control holds refused text and no server refusal stands. The submit
+  button stays enabled: the submit is what says what's wrong.
+- 7fb918a: `SelectItem` takes `description`, a line under its text in the list that neither the trigger nor typing reads.
+  `SelectField`'s options take `description` and `disabled` (shown, skipped by the keyboard, not to be chosen).
+- Updated dependencies [6c147fd]
+- Updated dependencies [0a335a4]
+- Updated dependencies [667e88b]
+- Updated dependencies [37d1128]
+- Updated dependencies [524dd4b]
+- Updated dependencies [bf82e38]
+- Updated dependencies [20c18d2]
+- Updated dependencies [9f0bde1]
+- Updated dependencies [ee0ec4e]
+- Updated dependencies [d1cf235]
+- Updated dependencies [729d3f3]
+- Updated dependencies [111bd45]
+- Updated dependencies [09c2b47]
+- Updated dependencies [1357f1a]
+- Updated dependencies [d24e2e1]
+- Updated dependencies [035d253]
+- Updated dependencies [358ee11]
+- Updated dependencies [f2aa5c0]
+- Updated dependencies [9123b33]
+- Updated dependencies [85d7ccf]
+- Updated dependencies [8de7d66]
+- Updated dependencies [7fb918a]
+- Updated dependencies [3b9ac4f]
+- Updated dependencies [7a1d558]
+- Updated dependencies [b1d07dc]
+- Updated dependencies [82fda74]
+- Updated dependencies [da1fee1]
+- Updated dependencies [dd785f8]
+- Updated dependencies [875d9aa]
+- Updated dependencies [ed1f9f3]
+- Updated dependencies [0622726]
+- Updated dependencies [504e2f6]
+- Updated dependencies [7d4672b]
+  - @jobber-space/components@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes

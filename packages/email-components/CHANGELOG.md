@@ -1,5 +1,11 @@
 # @jobber-space/email-components
 
+## 0.0.4
+
+### Patch Changes
+
+- 0622726: Code that the kit's new type-aware lint flagged, written so its types say what it does (a store's `subscribe` as an arrow function, Next's router methods called on the router). Nothing changes for an app.
+
 ## 0.0.3
 
 ### Patch Changes

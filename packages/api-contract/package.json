@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/api-contract",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "An HTTP API described once: its operations with Standard Schema checks and responses by status, a typed client that never throws, server-sent events and a server core for any framework.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/api-contract#readme",
   "bugs": {
