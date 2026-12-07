@@ -129,8 +129,8 @@ interface PickerContextValue {
   message: string | null;
   /** The format to type as a screen reader hears it on the field. */
   example: string;
-  /** The field's box, which the popup lines up with. */
-  groupRef: RefObject<HTMLDivElement | null>;
+  /** The field's box, or a range's one button, which the popup lines up with. */
+  groupRef: RefObject<HTMLElement | null>;
 }
 
 const PickerContext = createContext<PickerContextValue | null>(null);
@@ -263,7 +263,7 @@ export function PickerRoot({
   ...props
 }: PickerRootProps) {
   const [refusals, setRefusals] = useState<Refusals>({ key: '', errors: NO_ERRORS });
-  const groupRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLElement>(null);
   const language = useLocale(locale);
   const { min, max, today, timeZone } = props;
 
