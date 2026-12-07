@@ -11,6 +11,7 @@ import {
   PasswordInputToggle,
 } from '@jobber-space/components/password-input';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
@@ -43,10 +44,11 @@ export const PasswordField = memo(function PasswordField({
   required,
   capsLockText,
 }: PasswordFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+  const { name, value, errors, onValueChange, ...status } = useField(field);
+  const root = useFieldRoot(status);
 
   return (
-    <Field name={name} invalid={errors.length > 0}>
+    <Field {...root} name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <PasswordInput
         value={value}

@@ -12,6 +12,7 @@ import {
   NumberInputControl,
 } from '@jobber-space/components/number-input';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
@@ -56,12 +57,13 @@ type NumberFieldProps<V extends NumberValue> = NumberFieldBase<V> & NumberEmpty<
  */
 function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
   const { field, label, description, min, max, placeholder, step = 1, required } = props;
-  const { name, value, errors, onValueChange } = useField<V>(field);
+  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
+  const root = useFieldRoot(status);
   // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
   const empty = 'empty' in props ? props.empty : null;
 
   return (
-    <Field name={name} invalid={errors.length > 0}>
+    <Field {...root} name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <NumberInput
         required={required}

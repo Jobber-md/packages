@@ -56,6 +56,24 @@ const form = useForm(ProfileSchema, {
 });
 ```
 
+`onFieldChange` runs when the person changes a field, by the path the field writes, and never on `setValue` or
+`reset`: a choice that clears another doesn't clear it when the form goes back to its defaults, and a listener that sets
+a value doesn't set itself off.
+
+```tsx
+const form = useForm(CampaignSchema, {
+  defaults,
+  onSubmit,
+  onFieldChange: { flow: (flow, form) => form.setValue('language', null) },
+});
+```
+
+Each field knows where it stands: `useField` and `<form.Field>` give `touched` (the person has left it, or a field under
+its path, since the form started or was reset) and `dirty` (its value differs from the starting point) beside `onBlur`.
+The kit's fields mark their `Field` with `data-touched` and `data-dirty` to style by. A field of an app's own hands
+`onBlur` to its control, or, made of several parts, spreads `useFieldRoot(binding)` (`@jobber-space/form/field-root`) on
+its `Field`: focus going from one of its parts to another, or into its popup, isn't leaving it.
+
 A form in a
 dialog takes `useFormDialog` (`@jobber-space/form/use-form-dialog`): closing it with changes asks first, and the next
 opening starts clean.

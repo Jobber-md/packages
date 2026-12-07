@@ -18,6 +18,7 @@ import {
 } from '@jobber-space/components/date-time-picker';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
+import { useFieldRoot } from '../field-root.js';
 import { useControlIssue, useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
@@ -69,11 +70,12 @@ export const DateTimeField = memo(function DateTimeField({
   clearLabel = 'Clear',
   errorText,
 }: DateTimeFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+  const { name, value, errors, onValueChange, ...status } = useField(field);
+  const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
 
   return (
-    <Field name={name} invalid={errors.length > 0} disabled={disabled}>
+    <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
       <FieldLabel>{label}</FieldLabel>
       <DateTimePicker
         value={value}

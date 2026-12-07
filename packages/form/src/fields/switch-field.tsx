@@ -12,6 +12,7 @@ import {
 } from '@jobber-space/components/field';
 import { Switch, SwitchThumb } from '@jobber-space/components/switch';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
@@ -34,11 +35,13 @@ function SwitchFieldOf<V extends boolean | undefined>({
   description,
   disabled,
 }: SwitchFieldProps<V>) {
-  const { name, value, errors, onValueChange } = useField<V>(field);
+  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
+  const root = useFieldRoot(status);
 
   return (
     // The switch's column as wide as the switch, so the words take the rest of the row.
     <Field
+      {...root}
       name={name}
       invalid={errors.length > 0}
       disabled={disabled}

@@ -16,6 +16,7 @@ import {
 } from '@jobber-space/components/combobox';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
@@ -79,7 +80,10 @@ function ComboboxFieldOf<V extends string>(props: ComboboxFieldProps<V>) {
     disabled,
   } = props;
 
-  const { name, value, errors, onValueChange } = useField(props.field as FieldRef<V | null | V[]>);
+  const { name, value, errors, onValueChange, ...status } = useField(
+    props.field as FieldRef<V | null | V[]>,
+  );
+  const root = useFieldRoot(status);
 
   const list = (
     <ComboboxContent>
@@ -106,7 +110,7 @@ function ComboboxFieldOf<V extends string>(props: ComboboxFieldProps<V>) {
   }));
 
   return (
-    <Field name={name} invalid={errors.length > 0} disabled={disabled}>
+    <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
       <FieldLabel>{label}</FieldLabel>
       {props.multiple ? (
         <Combobox<V, true>

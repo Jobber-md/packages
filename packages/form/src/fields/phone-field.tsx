@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/
 import { PhoneInput } from '@jobber-space/components/phone-input';
 import type { PhoneInputProps } from '@jobber-space/components/phone-input';
 
+import { useFieldRoot } from '../field-root.js';
 import { useControlIssue, useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
@@ -48,11 +49,12 @@ export const PhoneField = memo(function PhoneField({
   invalidText = 'Enter a phone number of this country.',
   ...props
 }: PhoneFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+  const { name, value, errors, onValueChange, ...status } = useField(field);
+  const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
 
   return (
-    <Field name={name} invalid={errors.length > 0} disabled={props.disabled}>
+    <Field {...root} name={name} invalid={errors.length > 0} disabled={props.disabled}>
       <FieldLabel>{label}</FieldLabel>
       <PhoneInput
         value={value}
