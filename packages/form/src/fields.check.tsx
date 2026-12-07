@@ -141,6 +141,8 @@ const textDay = [{ value: '1', label: 'Monday' }];
 const hours = [{ value: 8, label: '8 hours' }];
 const tags = [{ value: 'vip', label: 'VIP' }];
 
+declare const loading: typeof weekdays | undefined;
+
 const answers = [
   { value: true, label: 'Paid' },
   { value: false, label: 'Unpaid' },
@@ -178,6 +180,12 @@ export function SelectFields() {
       <SelectField multiple field={form.field('days')} label="Days" options={[]} emptyLabel="-" />
       {/* @ts-expect-error A number isn't a text. */}
       <SelectField field={form.field('nickname')} label="Nickname" options={hours} />
+
+      <SelectField field={form.field('weekday')} label="Day" options={undefined} />
+      <SelectField multiple field={form.field('days')} label="Days" options={loading} disabled />
+      <SelectField field={form.field('role')} label="Role" options={roles} placeholder="Choose" />
+      {/* @ts-expect-error Options that load are said: `undefined`, never left out. */}
+      <SelectField field={form.field('role')} label="Role" />
     </>
   );
 }
