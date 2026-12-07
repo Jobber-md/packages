@@ -1,9 +1,12 @@
 export {
   DateRangePicker,
+  DateRangePickerApply,
   DateRangePickerCalendar,
+  DateRangePickerCancel,
   DateRangePickerClear,
   DateRangePickerContent,
   DateRangePickerDash,
+  DateRangePickerDraft,
   DateRangePickerError,
   DateRangePickerFooter,
   DateRangePickerGroup,
@@ -16,7 +19,11 @@ export {
 } from './date-range-picker.js';
 export type {
   DateRange,
+  DateRangeCommit,
   DateRangePickerProps,
+  DateRangePickerValueDetails,
+  DateRangePickerApplyProps,
+  DateRangePickerCancelProps,
   DateRangePickerGroupProps,
   DateRangePickerInputProps,
   DateRangePickerTriggerProps,

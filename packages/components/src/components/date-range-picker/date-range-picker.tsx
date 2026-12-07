@@ -1,10 +1,13 @@
 'use client';
 
+import type { ChangeDetails } from '@ui-sdk/core';
 import * as Sdk from '@ui-sdk/react/date-picker';
 import { CheckIcon } from 'lucide-react';
-import { useMemo } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import { createContext, use, useMemo, useState } from 'react';
+import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 
+import { Button } from '#/components/button/button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 import { formatDate } from '#/components/date-picker/date-picker.js';
 import { datePickerStyles } from '#/components/date-picker/date-picker.styles.js';
 import {
@@ -30,10 +33,14 @@ import type {
   PickerOptions,
   PickerTriggerProps,
   PickerValueDetails,
+  SdkValue,
 } from '#/components/date-picker/picker.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { cn, mergeClass } from '#/utils/cn.js';
+
+import { applyDetails, changeIsDraft } from './date-range-picker.core.js';
+import type { DateRangeCommit } from './date-range-picker.core.js';
 
 const styles = datePickerStyles();
 
@@ -43,12 +50,37 @@ export interface DateRange {
   end: string;
 }
 
+export type { DateRangeCommit } from './date-range-picker.core.js';
+
+/**
+ * Why the range changed, as ui-sdk's DatePicker says it (a day pressed, a date typed, a
+ * preset, Clear…), or `apply-press`: Apply made the draft the value.
+ */
+export type DateRangePickerValueDetails = PickerValueDetails | ChangeDetails<'apply-press'>;
+
 export interface DateRangePickerProps extends PickerOptions, PickerLayoutProps {
   /** The chosen range; `null` for none. Leave unset for an uncontrolled picker. */
   value?: DateRange | null;
   defaultValue?: DateRange | null;
-  /** With why it changed: both ends pressed, typed (`input-commit`), a preset, cleared… */
-  onValueChange?: ((value: DateRange | null, details: PickerValueDetails) => void) | undefined;
+  /**
+   * With why it changed: both ends pressed, typed (`input-commit`), a preset, cleared, or
+   * Apply pressed (`apply-press`). `details.cancel()` on Apply keeps the draft in the popup.
+   */
+  onValueChange?:
+    | ((value: DateRange | null, details: DateRangePickerValueDetails) => void)
+    | undefined;
+  /**
+   * When a range chosen in the popup becomes the value. `select` (the default): on the
+   * calendar's second click, which closes the popup, as a field in a form wants. `apply`: the
+   * popup holds a draft, which Apply makes the value and Cancel, Escape or a press outside
+   * drop, so a page that reloads its data on a change (a report's filter) does it once. A
+   * date typed in the fields, Clear and a form's reset change the value at once either way.
+   */
+  commit?: DateRangeCommit | undefined;
+  /** The Apply button's text in the layout it draws with `commit="apply"`: "Apply" unless given. */
+  applyText?: string | undefined;
+  /** The Cancel button's text in the layout it draws with `commit="apply"`: "Cancel" unless given. */
+  cancelText?: string | undefined;
   /** The first month shown on opening; else the start's, else today's. */
   defaultMonth?: string | undefined;
   /**
@@ -96,56 +128,181 @@ export interface DateRangePickerProps extends PickerOptions, PickerLayoutProps {
  * it is always a whole range; emptying a field empties it. The calendar's options (`min`,
  * `max`, `months`, `minDays`, `maxDays`) go on the root. In a plain form, `startName` and
  * `endName` submit each end (or `name` both), `required` holds an empty submit.
+ *
+ * With `commit="apply"` the popup holds a draft: the second click and a preset only mark
+ * the range, and the popup's footer says it (to a screen reader too, as it changes) beside
+ * Cancel and Apply (`cancelText`, `applyText`), which Tab reaches after the calendar. Apply
+ * makes it the value, once, and closes; Cancel, Escape (once it has dropped a half-chosen
+ * range) and a press outside close and drop it. Focus goes back to the calendar button
+ * either way. The fields show the draft while the popup is open. In a layout of one's own,
+ * the footer's parts are `DateRangePickerDraft`, `DateRangePickerCancel` and
+ * `DateRangePickerApply`:
+ *
+ * ```tsx
+ * <DateRangePicker value={range} onValueChange={setRange} commit="apply">
+ *   …
+ *   <DateRangePickerContent>
+ *     <DateRangePickerCalendar labels={calendarLabels} />
+ *     <DateRangePickerFooter>
+ *       <DateRangePickerDraft />
+ *       <DateRangePickerCancel />
+ *       <DateRangePickerApply />
+ *     </DateRangePickerFooter>
+ *   </DateRangePickerContent>
+ * </DateRangePicker>
+ * ```
  */
 export function DateRangePicker({
   value,
   defaultValue,
   onValueChange,
+  commit = 'select',
   size,
   calendarLabels,
   clearable,
   clearText,
+  applyText,
+  cancelText,
+  controller: given,
+  onOpenChange,
   children,
   ...props
 }: DateRangePickerProps) {
   // The same `[start, end]` while the ends stay: callers pass a new object each render.
   const range = useRangeValue(value);
   const initial = useRangeValue(defaultValue);
+  // Apply and Cancel close the popup through it, and a change asks it whether it's open.
+  const [ownController] = useState(Sdk.createDatePickerController);
+  const controller = given ?? ownController;
+  // With `commit="apply"` ui-sdk shows the draft, so an uncontrolled value is kept here.
+  const [own, setOwn] = useState<SdkRange | null>(initial ?? null);
+  // `undefined` while there is none: the popup shows the value.
+  const [draft, setDraft] = useState<SdkRange | null | undefined>(undefined);
+  const drafting = commit === 'apply';
+  const applied = range === undefined ? own : range;
+
+  const emit = (next: SdkRange | null, details: DateRangePickerValueDetails) => {
+    onValueChange?.(next ? { start: next[0], end: next[1] } : null, details);
+  };
+
+  const change = (next: SdkValue, details: PickerValueDetails) => {
+    const whole: SdkRange | null = Array.isArray(next) ? [next[0], next[1]] : null;
+
+    if (!drafting) {
+      emit(whole, details);
+
+      return;
+    }
+
+    if (changeIsDraft(details.reason, controller.isOpen())) {
+      setDraft(whole);
+
+      return;
+    }
+
+    emit(whole, details);
+
+    if (!details.canceled) {
+      setOwn(whole);
+      setDraft(undefined);
+    }
+  };
+
+  const close = (event: MouseEvent) => {
+    controller.setOpen(false, { reason: 'close-press', event: event.nativeEvent });
+  };
+
+  const apply = (event: MouseEvent) => {
+    if (draft !== undefined && rangeKey(draft) !== rangeKey(applied)) {
+      const details = applyDetails(event.nativeEvent);
+
+      emit(draft, details);
+
+      if (details.canceled) {
+        return;
+      }
+
+      setOwn(draft);
+    }
+
+    close(event);
+  };
+
+  // A new value each render with `commit="apply"`, whose Apply reads the draft; the same
+  // one otherwise, where nothing in it changes.
+  const context: RangeContextValue = drafting ? { applied, apply, cancel: close } : SELECTING;
 
   return (
-    <PickerRoot
-      mode="range"
-      value={range}
-      defaultValue={initial}
-      onValueChange={(next, details) =>
-        onValueChange?.(Array.isArray(next) ? { start: next[0], end: next[1] } : null, details)
-      }
-      {...props}
-    >
-      {children ?? (
-        <>
-          <DateRangePickerGroup size={size}>
-            <DateRangePickerInput />
-            <DateRangePickerDash />
-            <DateRangePickerInput end />
-            <DateRangePickerTrigger />
-          </DateRangePickerGroup>
-          <DateRangePickerError />
-          <DateRangePickerContent>
-            <DateRangePickerCalendar labels={calendarLabels} />
-            {clearable ? (
-              <DateRangePickerFooter>
-                <DateRangePickerClear>{clearText}</DateRangePickerClear>
-              </DateRangePickerFooter>
-            ) : null}
-          </DateRangePickerContent>
-        </>
-      )}
-    </PickerRoot>
+    <RangeContext value={context}>
+      <PickerRoot
+        mode="range"
+        value={drafting ? (draft === undefined ? applied : draft) : range}
+        defaultValue={initial}
+        onValueChange={change}
+        closeOnSelect={!drafting}
+        controller={controller}
+        onOpenChange={(next, details) => {
+          onOpenChange?.(next, details);
+
+          // Each opening starts from the value, and each closing drops the draft (Apply's
+          // has made it the value first).
+          if (!details.canceled) {
+            setDraft(undefined);
+          }
+        }}
+        {...props}
+      >
+        {children ?? (
+          <>
+            <DateRangePickerGroup size={size}>
+              <DateRangePickerInput />
+              <DateRangePickerDash />
+              <DateRangePickerInput end />
+              <DateRangePickerTrigger />
+            </DateRangePickerGroup>
+            <DateRangePickerError />
+            <DateRangePickerContent>
+              <DateRangePickerCalendar labels={calendarLabels} />
+              {drafting ? (
+                <DateRangePickerFooter>
+                  <DateRangePickerDraft />
+                  {clearable ? <DateRangePickerClear>{clearText}</DateRangePickerClear> : null}
+                  <DateRangePickerCancel>{cancelText}</DateRangePickerCancel>
+                  <DateRangePickerApply>{applyText}</DateRangePickerApply>
+                </DateRangePickerFooter>
+              ) : clearable ? (
+                <DateRangePickerFooter>
+                  <DateRangePickerClear>{clearText}</DateRangePickerClear>
+                </DateRangePickerFooter>
+              ) : null}
+            </DateRangePickerContent>
+          </>
+        )}
+      </PickerRoot>
+    </RangeContext>
   );
 }
 
-function useRangeValue(value: DateRange | null | undefined): [string, string] | null | undefined {
+/** A range as ui-sdk holds it. */
+type SdkRange = [string, string];
+
+const rangeKey = (value: SdkRange | null) => (value ? value.join('/') : '');
+
+interface RangeContextValue {
+  /** The value with `commit="apply"`, which the draft doesn't change; else unset (ui-sdk's is). */
+  applied?: SdkRange | null;
+  apply: (event: MouseEvent) => void;
+  cancel: (event: MouseEvent) => void;
+}
+
+const nothing = () => {};
+
+/* What the parts read in a picker that commits on the second click: Apply and Cancel do nothing. */
+const SELECTING: RangeContextValue = { apply: nothing, cancel: nothing };
+
+const RangeContext = createContext<RangeContextValue>(SELECTING);
+
+function useRangeValue(value: DateRange | null | undefined): SdkRange | null | undefined {
   const given = value !== undefined;
   const start = value?.start;
   const end = value?.end;
@@ -156,11 +313,17 @@ function useRangeValue(value: DateRange | null | undefined): [string, string] | 
   );
 }
 
-/** The picker's range as the trigger shows it, or `null`. */
+/** A range of ui-sdk's as text, `null` for none. */
+function formatShown(value: SdkValue | undefined, locale: string) {
+  return formatDateRange(Array.isArray(value) ? { start: value[0], end: value[1] } : null, locale);
+}
+
+/** The picker's range as the trigger shows it, or `null`: the value, never the draft. */
 function useShownRange() {
   const { value, locale } = usePicker();
+  const { applied } = use(RangeContext);
 
-  return formatDateRange(Array.isArray(value) ? { start: value[0], end: value[1] } : null, locale);
+  return formatShown(applied === undefined ? value : applied, locale);
 }
 
 export type DateRangePickerGroupProps = PickerGroupProps;
@@ -217,7 +380,10 @@ export function DateRangePickerContent(props: PickerContentProps) {
 
 export type DateRangePickerCalendarProps = PickerCalendarProps;
 
-/** The calendar of the popup: two clicks choose a range and close it. */
+/**
+ * The calendar of the popup: two clicks choose a range and close it, or with
+ * `commit="apply"` mark the draft.
+ */
 export function DateRangePickerCalendar(props: DateRangePickerCalendarProps) {
   return <PickerCalendar dataSlot="date-range-picker-calendar" {...props} />;
 }
@@ -256,9 +422,10 @@ export interface DateRangePickerPresetProps extends Loose<
 }
 
 /**
- * One ready period: picks `value` and closes, like the calendar's second click. The one
- * equal to the chosen range is marked with a tick and announced as pressed (ui-sdk's
- * `aria-pressed`, `data-selected`).
+ * One ready period: picks `value` and closes, like the calendar's second click, or with
+ * `commit="apply"` makes it the draft and turns the calendar to it. The one equal to the
+ * chosen range is marked with a tick and announced as pressed (ui-sdk's `aria-pressed`,
+ * `data-selected`).
  */
 export function DateRangePickerPreset({
   value,
@@ -295,14 +462,101 @@ export function DateRangePickerPresetSeparator({ className, ...props }: Componen
   );
 }
 
-/** A row under the calendar for the clear button and the like. */
+/** A row under the calendar for Clear, Cancel and Apply, at its end. */
 export function DateRangePickerFooter(props: ComponentProps<'div'>) {
   return <PickerFooter dataSlot="date-range-picker-footer" {...props} />;
 }
 
-/** Empties the picker and closes it; its text as children. */
+/**
+ * Empties the picker and closes it, with `commit="apply"` too (the filter removed at once);
+ * its text as children.
+ */
 export function DateRangePickerClear(props: ComponentProps<typeof PickerClear>) {
   return <PickerClear {...props} />;
+}
+
+/**
+ * The range the calendar holds, as text at the footer's start (`3 Nov – 9 Nov 2026`): with
+ * `commit="apply"` the draft, which a screen reader hears as it changes, since the fields
+ * behind the popup can't be reached from it. Nothing while no range is chosen.
+ */
+export function DateRangePickerDraft({
+  className,
+  ...props
+}: Omit<ComponentProps<'p'>, 'children'>) {
+  const { value, locale } = usePicker();
+
+  return (
+    <p
+      data-slot="date-range-picker-draft"
+      aria-live="polite"
+      aria-atomic
+      className={cn(styles.draft(), className)}
+      {...props}
+    >
+      {formatShown(value, locale)}
+    </p>
+  );
+}
+
+export type DateRangePickerApplyProps = ButtonProps;
+
+/**
+ * Makes the draft the value and closes the popup, with `commit="apply"`: "Apply" unless
+ * given its text, a small solid button. Nothing changes when the draft is the value already;
+ * `event.preventDefault()` in `onClick` keeps it from applying.
+ */
+export function DateRangePickerApply({
+  onClick,
+  children = 'Apply',
+  ...props
+}: DateRangePickerApplyProps) {
+  const { apply } = use(RangeContext);
+
+  return (
+    <Button
+      size="sm"
+      {...props}
+      onClick={(event, details) => {
+        onClick?.(event, details);
+
+        if (!event.defaultPrevented) {
+          apply(event);
+        }
+      }}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export type DateRangePickerCancelProps = ButtonProps;
+
+/** Closes the popup and drops the draft: "Cancel" unless given its text, a small outline button. */
+export function DateRangePickerCancel({
+  onClick,
+  children = 'Cancel',
+  ...props
+}: DateRangePickerCancelProps) {
+  const { cancel } = use(RangeContext);
+
+  return (
+    <Button
+      variant="outline"
+      tone="neutral"
+      size="sm"
+      {...props}
+      onClick={(event, details) => {
+        onClick?.(event, details);
+
+        if (!event.defaultPrevented) {
+          cancel(event);
+        }
+      }}
+    >
+      {children}
+    </Button>
+  );
 }
 
 /** `30 Oct 2026 – 5 Nov 2026`; one day when both ends are the same; `null` for none. */

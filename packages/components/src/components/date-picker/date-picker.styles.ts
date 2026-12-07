@@ -27,6 +27,8 @@ export const datePickerStyles = tv({
     error: 'text-sm text-danger',
     popup: 'p-0',
     footer: 'flex items-center justify-end gap-2 border-t border-neutral px-3 py-2',
+    // A range's draft, at the footer's start before its buttons (DateRangePicker).
+    draft: 'me-auto min-w-0 truncate text-sm text-neutral-muted tabular-nums',
     // Ready periods beside the calendar (DateRangePicker); above it on a narrow screen.
     presets: [
       'm-0 flex min-w-0 flex-col gap-0.5 border-0 p-2',
