@@ -73,6 +73,7 @@ import { scrollAreaStory } from './stories/scroll-area';
 import { scrollFadeStory } from './stories/scroll-fade';
 import { segmentedControlStory } from './stories/segmented-control';
 import { selectStory } from './stories/select';
+import { selectFieldStory } from './stories/select-field';
 import { separatorStory } from './stories/separator';
 import { sidebarStory } from './stories/sidebar';
 import { skeletonStory } from './stories/skeleton';
@@ -145,6 +146,7 @@ export const stories: readonly StoryEntry[] = [
   useFormStory,
   useFormDialogStory,
   formFieldsStory,
+  selectFieldStory,
   fileDropzoneStory,
   imageCropperStory,
   // Dates
