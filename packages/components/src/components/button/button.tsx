@@ -4,6 +4,7 @@ import * as Sdk from '@ui-sdk/react/button';
 import type { ComponentProps } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
+import { useHeldPending } from '#/sdk/held-pending.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
@@ -21,19 +22,32 @@ export type ButtonProps = Loose<SdkButtonProps> &
      * show the wait themselves (`data-show="idle"` / `"pending"`).
      */
     spinner?: boolean | undefined;
+    /**
+     * Holds it pending from outside, for work it doesn't start itself: a form's submit button
+     * while the form sends, a button whose mutation runs elsewhere. The same state as an
+     * `onClick` promise gives, and the two make one wait: pending while `loading` is true or
+     * its own promise runs, whichever ends later, announced once.
+     */
+    loading?: boolean | undefined;
   };
 
 /**
  * `variant` is how it looks (solid, outline, ghost), `tone` what it means
  * (primary, neutral, danger), any with any; solid and primary by default.
  *
- * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles:
- * `aria-busy`, `data-pending`, presses ignored meanwhile (no double submit), and after a
+ * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles,
+ * and so does `loading` while it is true: `aria-busy`, `data-pending`, presses ignored
+ * meanwhile (no double submit; while `loading`, a submit button doesn't submit), and after a
  * second a screen reader hears `pendingAnnouncement`, ui-sdk's "Loading" by default; a spinner
- * stands before the label meanwhile, in place of a leading icon (`spinner={false}`: none). A
+ * stands before the label meanwhile, in place of a leading icon (`spinner={false}`: none), and
+ * `state.pending` is true for children, `className`, `style` and `render` that read it. A
  * handler that should not hold the button (it opens something and resolves later) is passed
  * as `() => void handler()`. What a press throws or rejects with is reported as uncaught
  * (sdk/reporting-failures.ts).
+ *
+ * ```tsx
+ * <Button type="submit" loading={form.state.isSubmitting}>Save changes</Button>
+ * ```
  *
  * A link through `render={<Link href={…} />}`: ui-sdk tells by the element, no `nativeButton`.
  * Its `data-slot` is ui-sdk's, `button`, for IconButton too, and a `data-slot` passed to it,
@@ -44,26 +58,53 @@ export function Button({
   tone,
   size,
   spinner = true,
+  loading = false,
   className,
+  style,
+  render,
   onClick,
+  pendingAnnouncement,
   children,
   ...props
 }: ButtonProps) {
+  const pending = useHeldPending({
+    loading,
+    disabled: props.disabled,
+    onClick: onClick && reportingFailures(onClick),
+    pendingAnnouncement,
+  });
+
   return (
     <Sdk.Button
       {...defined(props)}
-      className={mergeClass(buttonStyles({ variant, tone, size }), className)}
-      {...(onClick && { onClick: reportingFailures(onClick) })}
+      {...pending.attributes}
+      pendingAnnouncement={pending.pendingAnnouncement}
+      onClick={pending.onClick}
+      className={mergeClass(
+        buttonStyles({ variant, tone, size }),
+        typeof className === 'function' ? (state) => className(pending.held(state)) : className,
+      )}
+      {...(style !== undefined && {
+        style: typeof style === 'function' ? (state) => style(pending.held(state)) : style,
+      })}
+      {...(render !== undefined && {
+        render:
+          typeof render === 'function'
+            ? (renderProps, state) => render(renderProps, pending.held(state))
+            : render,
+      })}
     >
       {/* Children that are a function of a part's state are the caller's to lay out. */}
-      {spinner && typeof children !== 'function'
-        ? (state) => (
-            <>
-              {state.pending ? <Spinner /> : null}
-              {children}
-            </>
-          )
-        : children}
+      {typeof children === 'function'
+        ? (state) => children(pending.held(state))
+        : spinner
+          ? (state) => (
+              <>
+                {pending.held(state).pending ? <Spinner /> : null}
+                {children}
+              </>
+            )
+          : children}
     </Sdk.Button>
   );
 }
