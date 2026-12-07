@@ -21,6 +21,7 @@ import { choiceCardStory } from './stories/choice-card';
 import { codeBlockStory } from './stories/code-block';
 import { collapsibleStory } from './stories/collapsible';
 import { colorPickerStory } from './stories/color-picker';
+import { columnChartStory } from './stories/column-chart';
 import { comboboxStory } from './stories/combobox';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
@@ -50,6 +51,7 @@ import { imageViewerStory } from './stories/image-viewer';
 import { inputStory } from './stories/input';
 import { inputGroupStory } from './stories/input-group';
 import { kbdStory } from './stories/kbd';
+import { lineChartStory } from './stories/line-chart';
 import { linkOverlayStory } from './stories/link-overlay';
 import { menuStory } from './stories/menu';
 import { menubarStory } from './stories/menubar';
@@ -168,6 +170,8 @@ export const stories: readonly StoryEntry[] = [
   rowListStory,
   dataListStory,
   treeStory,
+  lineChartStory,
+  columnChartStory,
   chartLineStory,
   chartColumnStory,
   chartBarStory,
