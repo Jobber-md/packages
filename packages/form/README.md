@@ -63,4 +63,19 @@ opening starts clean.
 The fields, each its own module under `@jobber-space/form/fields/`: `text-field`, `password-field`, `number-field`,
 `otp-field`, `select-field`, `textarea-field`, `checkbox-field`, `switch-field`, `combobox-field` (one value, or several
 as chips with `multiple`), `date-field`, `date-time-field` and `phone-field`. A group of fields under one path takes that
-path's field and hands `subField(field, 'start')` to each of its own. MIT.
+path's field and hands `subField(field, 'start')` to each of its own.
+
+A field reads `null` and `undefined` as empty and writes only what its path takes, so an API's optional values need no
+mapping. A text field (`TextField`, `TextareaField`) takes `string`, `string | null` or `string | undefined`, and
+`empty` says what an emptied input stores: `''` by default, or the path's none. A `NumberField` takes `number | null`
+(`null` once emptied), `number | undefined` with `empty={undefined}`, or `number` alone with `empty="keep"`: empty until
+typed, it can't be emptied, and an input left empty shows its number again. `CheckboxField` and `SwitchField` take
+`boolean | undefined`, a value with a default in the schema, unset showing as off. A path a field can't write to, a
+select's `'a' | 'b'` given to a text field, is a type error.
+
+```tsx
+<TextField field={form.field('nickname')} label="Nickname" empty={null} />
+<NumberField field={form.field('seats')} label="Seats" min={1} empty="keep" required />
+```
+
+MIT.

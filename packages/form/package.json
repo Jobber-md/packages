@@ -15,7 +15,8 @@
   },
   "files": [
     "dist",
-    "src"
+    "src",
+    "!src/**/*.check.tsx"
   ],
   "type": "module",
   "sideEffects": [

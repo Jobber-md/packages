@@ -13,11 +13,25 @@ import {
 } from '@jobber-space/components/number-input';
 
 import { useField } from '../use-form.js';
-import type { FieldRef } from '../use-form.js';
+import type { FieldRef, Writes } from '../use-form.js';
 
-interface NumberFieldProps {
-  /** A whole number, or `null` when empty ("no limit"). */
-  field: FieldRef<number | null>;
+/** What a number field's path holds: a number, or `null` / `undefined` for none. */
+type NumberValue = number | null | undefined;
+
+/**
+ * What an emptied input stores, as the path allows: `null` by default where it takes `null`;
+ * `undefined` said where it takes only that; and `'keep'` where it takes a number alone, an
+ * empty input storing nothing and showing the number again once it's left.
+ */
+type NumberEmpty<V> = null extends V
+  ? { empty?: Extract<V, null | undefined> }
+  : undefined extends V
+    ? { empty: undefined }
+    : { empty: 'keep' };
+
+interface NumberFieldBase<V extends NumberValue> {
+  /** A number: `number | null` ("no limit"), `number | undefined`, or `number` that must be there. */
+  field: FieldRef<V> & Writes<V, number>;
   label: ReactNode;
   /** Shown under the input, above its errors. */
   description?: ReactNode;
@@ -34,26 +48,31 @@ interface NumberFieldProps {
   required?: boolean;
 }
 
-/** A number input with steppers of a form: `<NumberField field={form.field('dueDays')} label={…} />` */
-export const NumberField = memo(function NumberField({
-  field,
-  label,
-  description,
-  min,
-  max,
-  placeholder,
-  step = 1,
-  required,
-}: NumberFieldProps) {
-  const { name, value, errors, onValueChange } = useField(field);
+type NumberFieldProps<V extends NumberValue> = NumberFieldBase<V> & NumberEmpty<V>;
+
+/**
+ * A number input with steppers of a form: `<NumberField field={form.field('dueDays')} label={…} />`.
+ * A path of `number` alone takes `empty="keep"`: it is empty until typed, and can't be emptied.
+ */
+function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
+  const { field, label, description, min, max, placeholder, step = 1, required } = props;
+  const { name, value, errors, onValueChange } = useField<V>(field);
+  // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
+  const empty = 'empty' in props ? props.empty : null;
 
   return (
     <Field name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <NumberInput
         required={required}
-        value={value}
-        onValueChange={(next) => onValueChange(next)}
+        value={value ?? null}
+        onValueChange={(next) => {
+          if (next !== null) {
+            onValueChange(next as V);
+          } else if (empty !== 'keep') {
+            onValueChange(empty as V);
+          }
+        }}
         min={min}
         max={max}
         step={step}
@@ -69,4 +88,7 @@ export const NumberField = memo(function NumberField({
       <FieldErrors errors={errors} />
     </Field>
   );
-});
+}
+
+// memo() loses the generic: the cast puts it back, its props unchanged.
+export const NumberField = memo(NumberFieldOf) as typeof NumberFieldOf;

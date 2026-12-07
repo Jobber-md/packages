@@ -135,6 +135,16 @@ export interface FieldRef<Value> {
   readonly '~value'?: (value: Value) => Value;
 }
 
+/**
+ * What lets a field take a ref wider than what it writes, and only then: a field reads any
+ * value of its path, `null` and `undefined` as empty, but writes only `Written`, which the
+ * path's value must take. A text field's `field: FieldRef<V> & Writes<V, string>` takes
+ * `FieldRef<string | null>`, and not a select's `FieldRef<'a' | 'b'>`.
+ */
+export type Writes<Value, Written> = [Written] extends [Value]
+  ? unknown
+  : { readonly '~writes': Written };
+
 /* The refs subField makes, one per path of a form, so a group's fields get the same ref each render. */
 const subRefs = new WeakMap<FormCore, Map<string, FieldRef<unknown>>>();
 
