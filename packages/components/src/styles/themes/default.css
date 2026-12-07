@@ -54,6 +54,13 @@
   --bg-neutral-subtle-pressed: rgb(23 23 23 / 0.072);
   --border-neutral: rgb(23 23 23 / 0.09); /* Lc 10 / 9 / 9: a divider */
   /*
+   * A divider that is also the edge of something pressable (a card, a row): the same ink, twice
+   * as strong under the pointer (Lc 22 / 21 / 20) and 2.5 times while pressed (Lc 28 / 26 / 25),
+   * plainly more than a divider and still under a control's edge (45), so it never reads as a field.
+   */
+  --border-neutral-hover: rgb(23 23 23 / 0.18);
+  --border-neutral-pressed: rgb(23 23 23 / 0.225);
+  /*
    * An element's edge: Lc 45 where controls sit, on a card or a popup;
    * 41 / 39 / 35 on the brand's page, the grey page and surface-muted. Hover, below,
    * Lc 64 / 60 / 54.
@@ -115,6 +122,9 @@
     --bg-neutral-subtle-hover: rgb(240 240 240 / 0.035);
     --bg-neutral-subtle-pressed: rgb(240 240 240 / 0.07);
     --border-neutral: rgb(240 240 240 / 0.1);
+    /* The divider's ink, twice and 2.5 times as strong, as in light. */
+    --border-neutral-hover: rgb(240 240 240 / 0.2);
+    --border-neutral-pressed: rgb(240 240 240 / 0.25);
     --border-control: #9f9f9f; /* Lc -50 / -49 / -48 */
     --border-control-hover: #b8b8b8;
     --elevation-raised: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.4);

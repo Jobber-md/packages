@@ -63,6 +63,65 @@ const swatches = [
   ['bg-accent-purple-strong', 'accent-purple-strong'],
 ] as const;
 
+/**
+ * Each tone's fills at rest, under the pointer and pressed, written out so Tailwind sees
+ * every class: the solid fill with its label, the tint with the tone's text.
+ */
+const toneStates = [
+  {
+    tone: 'neutral',
+    solid: ['bg-neutral', 'bg-neutral-hover', 'bg-neutral-pressed'],
+    on: 'text-on-neutral',
+    subtle: ['bg-neutral-subtle', 'bg-neutral-subtle-hover', 'bg-neutral-subtle-pressed'],
+    text: 'text-neutral-muted',
+  },
+  {
+    tone: 'primary',
+    solid: ['bg-primary', 'bg-primary-hover', 'bg-primary-pressed'],
+    on: 'text-on-primary',
+    subtle: ['bg-primary-subtle', 'bg-primary-subtle-hover', 'bg-primary-subtle-pressed'],
+    text: 'text-primary',
+  },
+  {
+    tone: 'success',
+    solid: ['bg-success', 'bg-success-hover', 'bg-success-pressed'],
+    on: 'text-on-success',
+    subtle: ['bg-success-subtle', 'bg-success-subtle-hover', 'bg-success-subtle-pressed'],
+    text: 'text-success',
+  },
+  {
+    tone: 'warning',
+    solid: ['bg-warning', 'bg-warning-hover', 'bg-warning-pressed'],
+    on: 'text-on-warning',
+    subtle: ['bg-warning-subtle', 'bg-warning-subtle-hover', 'bg-warning-subtle-pressed'],
+    text: 'text-warning',
+  },
+  {
+    tone: 'danger',
+    solid: ['bg-danger', 'bg-danger-hover', 'bg-danger-pressed'],
+    on: 'text-on-danger',
+    subtle: ['bg-danger-subtle', 'bg-danger-subtle-hover', 'bg-danger-subtle-pressed'],
+    text: 'text-danger',
+  },
+  {
+    tone: 'info',
+    solid: ['bg-info', 'bg-info-hover', 'bg-info-pressed'],
+    on: 'text-on-info',
+    subtle: ['bg-info-subtle', 'bg-info-subtle-hover', 'bg-info-subtle-pressed'],
+    text: 'text-info',
+  },
+] as const;
+
+const stateNames = ['rest', 'hover', 'pressed'] as const;
+
+const primaryTextStates = ['text-primary', 'text-primary-hover', 'text-primary-pressed'] as const;
+
+const neutralBorderStates = [
+  'border-neutral',
+  'border-neutral-hover',
+  'border-neutral-pressed',
+] as const;
+
 const roundnessSteps = ['0', '1', '2', '3', '4'] as const;
 
 /** --density's steps: compact, as designed, roomy. */
@@ -130,6 +189,62 @@ export function ThemeFoundation() {
               <span className="text-xs font-medium text-neutral-muted">{name}</span>
             </div>
           ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
+          States · rest · hover · pressed
+        </CardTitle>
+        <CardContent className="gap-3">
+          {toneStates.map(({ tone, solid, on, subtle, text }) => (
+            <div key={tone} className="grid grid-cols-[5rem_1fr_1fr] items-center gap-3">
+              <span className="text-xs font-medium text-neutral-muted">{tone}</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {solid.map((fill, index) => (
+                  <span
+                    key={fill}
+                    title={fill}
+                    className={cn('rounded-md px-2 py-1.5 text-xs font-medium', fill, on)}
+                  >
+                    {stateNames[index]}
+                  </span>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {subtle.map((fill, index) => (
+                  <span
+                    key={fill}
+                    title={fill}
+                    className={cn('rounded-md px-2 py-1.5 text-xs font-medium', fill, text)}
+                  >
+                    {stateNames[index]}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="grid grid-cols-[5rem_1fr_1fr] items-center gap-3 border-t border-neutral pt-3">
+            <span className="text-xs font-medium text-neutral-muted">text · border</span>
+            <div className="grid grid-cols-3 gap-1.5">
+              {primaryTextStates.map((color, index) => (
+                <span key={color} title={color} className={cn('px-2 py-1.5 text-md', color)}>
+                  {stateNames[index]}
+                </span>
+              ))}
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {neutralBorderStates.map((border, index) => (
+                <span
+                  key={border}
+                  title={border}
+                  className={cn('rounded-md border px-2 py-1.5 text-xs text-neutral-muted', border)}
+                >
+                  {stateNames[index]}
+                </span>
+              ))}
+            </div>
+          </div>
         </CardContent>
       </Card>
 

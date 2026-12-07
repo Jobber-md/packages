@@ -97,7 +97,10 @@ export const baseButtonStyles = tv({
     {
       variant: 'outline',
       tone: 'danger',
-      class: 'border-danger text-danger hover:bg-danger-subtle active:bg-danger-subtle',
+      class: [
+        'border-danger text-danger',
+        'hover:bg-danger-subtle-hover active:bg-danger-subtle-pressed',
+      ],
     },
     {
       variant: 'ghost',
@@ -112,7 +115,7 @@ export const baseButtonStyles = tv({
     {
       variant: 'ghost',
       tone: 'danger',
-      class: 'text-danger hover:bg-danger-subtle active:bg-danger-subtle',
+      class: 'text-danger hover:bg-danger-subtle-hover active:bg-danger-subtle-pressed',
     },
   ],
 });
