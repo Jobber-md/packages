@@ -68,8 +68,9 @@ path's field and hands `subField(field, 'start')` to each of its own.
 A field reads `null` and `undefined` as empty and writes only what its path takes, so an API's optional values need no
 mapping. A text field (`TextField`, `TextareaField`) takes `string`, `string | null` or `string | undefined`, and
 `empty` says what an emptied input stores: `''` by default, or the path's none. A `NumberField` takes `number | null`
-(`null` once emptied), `number | undefined` with `empty={undefined}`, or `number` alone with `empty="keep"`: empty until
-typed, it can't be emptied, and an input left empty shows its number again. `CheckboxField` and `SwitchField` take
+(`null` once emptied), `number | undefined` with `empty={undefined}`, or `number` alone with `empty="keep"`: erased, the
+form keeps its last number, and the field shows an error ("Enter a number.", or `requiredText`) that holds the submit
+until a number is typed, so Enter can't send a number the person no longer sees. `CheckboxField` and `SwitchField` take
 `boolean | undefined`, a value with a default in the schema, unset showing as off. A path a field can't write to, a
 select's `'a' | 'b'` given to a text field, is a type error.
 

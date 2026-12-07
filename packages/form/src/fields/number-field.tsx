@@ -12,7 +12,7 @@ import {
   NumberInputControl,
 } from '@jobber-space/components/number-input';
 
-import { useField } from '../use-form.js';
+import { useControlIssue, useControlRefused, useField } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
 /** What a number field's path holds: a number, or `null` / `undefined` for none. */
@@ -20,14 +20,19 @@ type NumberValue = number | null | undefined;
 
 /**
  * What an emptied input stores, as the path allows: `null` by default where it takes `null`;
- * `undefined` said where it takes only that; and `'keep'` where it takes a number alone, an
- * empty input storing nothing and showing the number again once it's left.
+ * `undefined` said where it takes only that; and `'keep'` where it takes a number alone: an
+ * erased input stores nothing, keeping the last number, and is an error of the field until
+ * a number is typed, so a submit can't send a number the person no longer sees.
  */
 type NumberEmpty<V> = null extends V
-  ? { empty?: Extract<V, null | undefined> }
+  ? { empty?: Extract<V, null | undefined>; requiredText?: never }
   : undefined extends V
-    ? { empty: undefined }
-    : { empty: 'keep' };
+    ? { empty: undefined; requiredText?: never }
+    : {
+        empty: 'keep';
+        /** Under the field while it's erased, which holds the submit: "Enter a number." by default. */
+        requiredText?: string;
+      };
 
 interface NumberFieldBase<V extends NumberValue> {
   /** A number: `number | null` ("no limit"), `number | undefined`, or `number` that must be there. */
@@ -52,21 +57,32 @@ type NumberFieldProps<V extends NumberValue> = NumberFieldBase<V> & NumberEmpty<
 
 /**
  * A number input with steppers of a form: `<NumberField field={form.field('dueDays')} label={…} />`.
- * A path of `number` alone takes `empty="keep"`: it is empty until typed, and can't be emptied.
+ * A path of `number` alone takes `empty="keep"`: erased, it stays empty with `requiredText`
+ * under it and holds the submit, the form keeping the last number until another is typed.
  */
 function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
   const { field, label, description, min, max, placeholder, step = 1, required } = props;
   const { name, value, errors, onValueChange } = useField<V>(field);
   // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
   const empty = 'empty' in props ? props.empty : null;
+  const refuse = useControlIssue(field);
+  // Erased over a number that must be there: the input shows what the person left, empty,
+  // not the number kept, or committing it (Enter, leaving it) would show the old one again.
+  const erased = useControlRefused(field);
 
   return (
     <Field name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <NumberInput
         required={required}
-        value={value ?? null}
+        value={erased ? null : (value ?? null)}
         onValueChange={(next) => {
+          if (empty === 'keep') {
+            refuse(
+              next === null ? { message: props.requiredText ?? 'Enter a number.' } : undefined,
+            );
+          }
+
           if (next !== null) {
             onValueChange(next as V);
           } else if (empty !== 'keep') {
