@@ -53,7 +53,7 @@ export function DateRangePickerDemo({
   presets: withPresets,
   clear,
 }: {
-  size: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg' | 'xl';
   trigger: 'fields' | 'button';
   months: number;
   commit: DateRangeCommit | undefined;
@@ -73,7 +73,8 @@ export function DateRangePickerDemo({
 
   const calendar = (
     <>
-      <DateRangePickerCalendar size={size} labels={calendarLabels} />
+      {/* The calendar's own scale stops at lg: an xl field takes the largest one. */}
+      <DateRangePickerCalendar size={size === 'xl' ? 'lg' : size} labels={calendarLabels} />
       {(clear || commit === 'apply') && (
         <DateRangePickerFooter>
           {commit === 'apply' && <DateRangePickerDraft />}

@@ -148,7 +148,7 @@ function useShownDate() {
 
 export type DatePickerGroupProps = PickerGroupProps;
 
-/** The field's box: the text field and the calendar button. `size`: sm, md, lg. */
+/** The field's box: the text field and the calendar button. `size`: sm, md, lg, xl. */
 export function DatePickerGroup(props: DatePickerGroupProps) {
   return <PickerGroup dataSlot="date-picker-group" {...props} />;
 }

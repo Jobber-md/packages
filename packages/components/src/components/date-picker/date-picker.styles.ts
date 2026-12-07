@@ -58,6 +58,7 @@ export const datePickerStyles = tv({
       sm: { group: controlSize.sm },
       md: { group: controlSize.md },
       lg: { group: controlSize.lg },
+      xl: { group: controlSize.xl },
     },
   },
   defaultVariants: { size: 'md' },

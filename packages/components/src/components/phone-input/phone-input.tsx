@@ -78,7 +78,7 @@ export type PhoneInputProps = Omit<
    * typed in again: the form may say so. The input is `aria-invalid` meanwhile.
    */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
-  /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
   size?: ControlSize | undefined;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;

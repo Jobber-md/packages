@@ -98,11 +98,12 @@ export const selectStyles = tv({
     separator: listSeparator,
   },
   variants: {
-    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
     size: {
       sm: { trigger: controlSize.sm },
       md: { trigger: controlSize.md },
       lg: { trigger: controlSize.lg },
+      xl: { trigger: controlSize.xl },
     },
   },
   defaultVariants: { size: 'md' },

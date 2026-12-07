@@ -19,7 +19,7 @@ export const controlText = 'text-md max-md:text-lg';
 const controlHeight = 'h-[var(--ui-control-h,var(--height-control-md))]';
 
 /**
- * The size of a control or of a group of them, sm 32, md 36, lg 40 px by --density, as a
+ * The size of a control or of a group of them, sm 32, md 36, lg 40, xl 44 px by --density, as a
  * button's: it sets --ui-control-h, which the controls in it read, so a size on a group sizes
  * its fields too. The `size` variant of every text field, select trigger and field box.
  */
@@ -27,9 +27,10 @@ export const controlSize = {
   sm: '[--ui-control-h:var(--height-control-sm)]',
   md: '[--ui-control-h:var(--height-control-md)]',
   lg: '[--ui-control-h:var(--height-control-lg)]',
+  xl: '[--ui-control-h:var(--height-control-xl)]',
 } as const;
 
-/** A control's or a field box's size: sm, md (the default) or lg. */
+/** A control's or a field box's size: sm, md (the default), lg or xl. */
 export type ControlSize = keyof typeof controlSize;
 
 /**

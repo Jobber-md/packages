@@ -100,11 +100,12 @@ export const comboboxStyles = tv({
     ],
   },
   variants: {
-    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
     size: {
       sm: { input: controlSize.sm, chips: controlSize.sm },
       md: { input: controlSize.md, chips: controlSize.md },
       lg: { input: controlSize.lg, chips: controlSize.lg },
+      xl: { input: controlSize.xl, chips: controlSize.xl },
     },
     // Among the chips (ComboboxChips says so): the input takes the rest of the line at chip
     // height, bare, and the buttons lie over the chips' end inside their border.

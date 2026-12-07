@@ -26,7 +26,7 @@ export function DatePickerDemo({
   limited,
   clear,
 }: {
-  size: 'sm' | 'md' | 'lg';
+  size: 'sm' | 'md' | 'lg' | 'xl';
   limited: boolean;
   clear: boolean;
 }) {

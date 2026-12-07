@@ -45,11 +45,12 @@ export const autocompleteStyles = tv({
     item: [listItem, 'max-md:min-h-tap'],
   },
   variants: {
-    /** The field's height: sm 32, md 36 (the default), lg 40 px by --density, as a button's. */
+    /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
     size: {
       sm: { input: controlSize.sm },
       md: { input: controlSize.md },
       lg: { input: controlSize.lg },
+      xl: { input: controlSize.xl },
     },
   },
   defaultVariants: { size: 'md' },
