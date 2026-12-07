@@ -95,7 +95,11 @@ opening starts clean.
 The fields, each its own module under `@jobber-space/form/fields/`: `text-field`, `password-field`, `number-field`,
 `otp-field`, `select-field`, `textarea-field`, `checkbox-field`, `switch-field`, `combobox-field` (one value, or several
 as chips with `multiple`), `date-field`, `date-time-field` and `phone-field`. A group of fields under one path takes that
-path's field and hands `subField(field, 'start')` to each of its own.
+path's field and hands `subField(field, 'start')` to each of its own. A group placed in different forms under different
+paths, or over a path that holds more than it edits, takes `FieldRefs<Hours>`, a ref per key: `subFields(form.field('window'),
+['days', 'from', 'to'])` where `window` also holds a `timeZone`, or a map written out of refs from anywhere in the form,
+`{ days: form.field('openDays'), from: form.field('opens.at'), to: form.field('closes.at') }`. Each ref keeps its value's
+type exactly, so a group still can't take a narrower one.
 
 A `ComboboxField` takes ids or numbers, one (`null` for none) or with `multiple` a list of them as chips. Typing
 narrows its options by their labels and keywords; `filter` says how (`'startsWith'`, a function of an option and the

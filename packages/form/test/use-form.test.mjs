@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 
-import { useField, useForm } from '../dist/use-form.js';
+import { subField, subFields, useField, useForm } from '../dist/use-form.js';
 
 /** A Standard Schema that takes any values: these tests are about what the server says. */
 const schema = {
@@ -166,4 +166,16 @@ test('onThrow may say a throw was a success', async () => {
 
   assert.equal(await form.submitForm(), true);
   assert.deepEqual(saved, [{ ok: true }]);
+});
+
+test('subFields gives a group the refs of the keys it edits, the same as subField', () => {
+  const form = makeForm({ defaults: { window: { from: '09:00', to: '18:00', timeZone: 'UTC' } } });
+  const window = form.field('window');
+  const fields = subFields(window, ['from', 'to']);
+
+  assert.deepEqual(Object.keys(fields), ['from', 'to']);
+  assert.equal(fields.from.path, 'window.from');
+  assert.equal(fields.to.path, 'window.to');
+  assert.equal(fields.from, subField(window, 'from'));
+  assert.equal(subFields(window, ['from', 'to']).to, fields.to);
 });
