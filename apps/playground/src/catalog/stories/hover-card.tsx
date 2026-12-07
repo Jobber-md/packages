@@ -1,5 +1,10 @@
 import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
-import { HoverCard, HoverCardContent, HoverCardTrigger } from '@jobber-space/components/hover-card';
+import {
+  HoverCard,
+  HoverCardArrow,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '@jobber-space/components/hover-card';
 
 import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
@@ -8,6 +13,7 @@ const controls = {
   side: options(['bottom', 'top', 'left', 'right']),
   align: options(['center', 'start', 'end']),
   avatar: boolean(true),
+  arrow: boolean(),
 };
 
 export const hoverCardStory = defineStory({
@@ -16,9 +22,9 @@ export const hoverCardStory = defineStory({
   category: 'overlays',
   about: 'A preview of what a link points to, while the pointer rests on it or the focus stays',
   module: '@jobber-space/components/hover-card',
-  imports: 'HoverCard, HoverCardContent, HoverCardTrigger',
+  imports: 'HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger',
   controls,
-  render: ({ side, align, avatar }) => (
+  render: ({ side, align, avatar, arrow }) => (
     <p className="text-md text-neutral">
       Assigned by{' '}
       <HoverCard>
@@ -26,6 +32,7 @@ export const hoverCardStory = defineStory({
           Maria Popescu
         </HoverCardTrigger>
         <HoverCardContent side={side} align={align} className="flex gap-3">
+          {arrow && <HoverCardArrow />}
           {avatar && (
             <Avatar>
               <AvatarFallback>MP</AvatarFallback>
@@ -41,5 +48,5 @@ export const hoverCardStory = defineStory({
     </p>
   ),
   code: (values) =>
-    `<HoverCard>\n  <HoverCardTrigger render={<Link href="/people/42" />}>Maria Popescu</HoverCardTrigger>\n  <HoverCardContent${attributes(controls, values, ['side', 'align'])}>\n${values.avatar ? '    <Avatar>…</Avatar>\n' : ''}    …\n  </HoverCardContent>\n</HoverCard>`,
+    `<HoverCard>\n  <HoverCardTrigger render={<Link href="/people/42" />}>Maria Popescu</HoverCardTrigger>\n  <HoverCardContent${attributes(controls, values, ['side', 'align'])}>\n${values.arrow ? '    <HoverCardArrow />\n' : ''}${values.avatar ? '    <Avatar>…</Avatar>\n' : ''}    …\n  </HoverCardContent>\n</HoverCard>`,
 });

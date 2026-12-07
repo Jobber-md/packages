@@ -2,13 +2,19 @@ import { InfoIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
 import { IconButton } from '@jobber-space/components/icon-button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipTrigger,
+} from '@jobber-space/components/tooltip';
 
 import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   side: options(['top', 'bottom', 'left', 'right']),
+  arrow: boolean(),
   icon: boolean(),
   content: text('Passing score is 70%'),
   // The button can't run now: it stays focusable, and the tooltip says why.
@@ -23,9 +29,9 @@ export const tooltipStory = defineStory({
   about:
     'A short line on hover and focus: an icon button’s name, a word more about a button, or why it can’t run now',
   module: '@jobber-space/components/tooltip',
-  imports: 'Tooltip, TooltipContent, TooltipTrigger',
+  imports: 'Tooltip, TooltipArrow, TooltipContent, TooltipTrigger',
   controls,
-  render: ({ side, icon, content, disabled, reason }) =>
+  render: ({ side, arrow, icon, content, disabled, reason }) =>
     icon ? (
       // An icon button's tooltip is its name while it can run, the reason while it can't.
       <Tooltip type={disabled ? 'description' : 'label'}>
@@ -34,7 +40,10 @@ export const tooltipStory = defineStory({
         >
           <InfoIcon aria-hidden />
         </TooltipTrigger>
-        <TooltipContent side={side}>{disabled ? reason : content}</TooltipContent>
+        <TooltipContent side={side}>
+          {arrow && <TooltipArrow />}
+          {disabled ? reason : content}
+        </TooltipContent>
       </Tooltip>
     ) : (
       <Tooltip>
@@ -45,12 +54,15 @@ export const tooltipStory = defineStory({
         >
           Start the test
         </TooltipTrigger>
-        <TooltipContent side={side}>{disabled ? reason : content}</TooltipContent>
+        <TooltipContent side={side}>
+          {arrow && <TooltipArrow />}
+          {disabled ? reason : content}
+        </TooltipContent>
       </Tooltip>
     ),
   code: (values) => {
     const side = attributes(controls, values, ['side']);
-    const tip = values.disabled ? values.reason : values.content;
+    const tip = `${values.arrow ? '<TooltipArrow />' : ''}${values.disabled ? values.reason : values.content}`;
     const state = values.disabled ? ' disabled focusableWhenDisabled' : '';
 
     return values.icon
