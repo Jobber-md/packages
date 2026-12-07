@@ -101,8 +101,10 @@ export function UseFormDemo({
       refuse
         ? {
             ok: false,
-            text: 'The account was not created.',
-            fields: { email: ['This email is already used.'] },
+            error: {
+              text: 'The account was not created.',
+              fields: { email: ['This email is already used.'] },
+            },
           }
         : { ok: true },
     onSuccess: () => {

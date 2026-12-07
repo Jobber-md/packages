@@ -47,8 +47,10 @@ function errorsOf(form, path) {
 
 const refusal = {
   ok: false,
-  text: 'Check the fields',
-  fields: { name: ['Taken'], 'address.city': ['Unknown city'] },
+  error: {
+    text: 'Check the fields',
+    fields: { name: ['Taken'], 'address.city': ['Unknown city'] },
+  },
 };
 
 test('a refusal for a field not on the screen is kept, shows when it mounts, and reaches onError', async () => {
@@ -86,14 +88,17 @@ test('onError stays quiet when every refused field is on the screen', async () =
 test('a refusal without fields, or with none the form has, reaches onError with no paths', async () => {
   const errors = [];
   const form = makeForm({
-    onSubmit: async () => ({ ok: false, text: 'Try again later' }),
+    onSubmit: async () => ({ ok: false, error: { text: 'Try again later' } }),
     onError: (text, hidden) => errors.push([text, hidden]),
   });
 
   await form.submitForm();
 
   const mapped = makeForm({
-    onSubmit: async () => ({ ok: false, text: 'Wrong file', fields: { fileId: ['Too big'] } }),
+    onSubmit: async () => ({
+      ok: false,
+      error: { text: 'Wrong file', fields: { fileId: ['Too big'] } },
+    }),
     onError: (text, hidden) => errors.push([text, hidden]),
     fieldPath: () => undefined,
   });
