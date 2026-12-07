@@ -145,7 +145,7 @@ test('valid follows the values in every mode, whether the errors show yet or not
 test('valid is false while the server refuses a field or a control holds refused text', async () => {
   const form = makeForm({
     defaults: { name: 'Ana', password: 'long enough' },
-    onSubmit: async () => ({ ok: false, text: 'Taken', fields: { name: ['Taken'] } }),
+    onSubmit: async () => ({ ok: false, error: { text: 'Taken', fields: { name: ['Taken'] } } }),
   });
 
   assert.equal(validOf(form), true);

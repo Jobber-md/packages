@@ -64,14 +64,19 @@ export interface Issue {
 }
 
 /**
- * What onSubmit returns: a Server Action's result as it is, or
- * nothing. Refused, its `fields` show under their fields by dotted path, a field that
- * isn't on the screen yet (another tab) showing its own once it is, and its `text` goes
- * to `onError` whenever one of them isn't on the screen now.
+ * What onSubmit returns: a Server Action's result as it is, or nothing. Refused, its `error`
+ * (a failure of `@jobber-space/api-contract`'s client with a `fallback`, `result.error`): its
+ * `fields` show under their fields by dotted path, a field that isn't on the screen yet (another
+ * tab) showing its own once it is, and its `text` goes to `onError` whenever one of them isn't
+ * on the screen now.
  */
-export type SubmitResult =
-  | { ok: true }
-  | { ok: false; text: string; fields?: Readonly<Record<string, readonly string[]>> | undefined };
+export type SubmitResult = { ok: true } | { ok: false; error: SubmitError };
+
+/** A refusal's texts: what to tell the person, and the fields' own by dotted path. */
+export interface SubmitError {
+  text: string;
+  fields?: Readonly<Record<string, readonly string[]>> | undefined;
+}
 
 /**
  * What a field gets from its form (`useField`, `<form.Field>`): the name, the value, its
@@ -729,9 +734,10 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       // onError, or the person would see nothing of it.
       const refusals: Record<string, Issue[]> = {};
       const hidden = new Set<string>();
-      let unshown = Object.keys(outcome.fields ?? {}).length === 0;
+      const { error } = outcome as Extract<SubmitResult, { ok: false }>;
+      let unshown = Object.keys(error.fields ?? {}).length === 0;
 
-      for (const [path, texts] of Object.entries(outcome.fields ?? {})) {
+      for (const [path, texts] of Object.entries(error.fields ?? {})) {
         const at = handlers.fieldPath ? handlers.fieldPath(path) : path;
 
         if (at === undefined) {
@@ -750,7 +756,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       set({ refusals });
 
       if (unshown || hidden.size > 0) {
-        handlers.onError?.(outcome.text, [...hidden]);
+        handlers.onError?.(error.text, [...hidden]);
       }
 
       return false;

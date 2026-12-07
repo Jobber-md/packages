@@ -225,24 +225,40 @@ interface CallOptions {
   readonly init?: RequestInit | undefined;
 }
 
-export type CallInput<X extends Resolved, Provided extends string = never> = ParamsPart<X> &
-  QueryPart<X['operation']> &
-  HeadersPart<X, Provided> &
-  BodyPart<X['operation']> &
-  CallOptions;
+/*
+ * The input of a call, and of a link, is built per operation (`X extends Resolved ? … : never`):
+ * while TypeScript infers a call's path it reads the input against every path of the method at
+ * once, and parts intersected across all of them made a union of their product (each part's
+ * variants times the others'), "too complex to represent" for a contract of a few hundred
+ * operations. Per operation, it is one input for each.
+ */
+
+export type CallInput<X extends Resolved, Provided extends string = never> = X extends Resolved
+  ? ParamsPart<X> &
+      QueryPart<X['operation']> &
+      HeadersPart<X, Provided> &
+      BodyPart<X['operation']> &
+      CallOptions
+  : never;
 
 /** The input, left out when nothing in it is required. */
-export type CallArgs<X extends Resolved, Provided extends string = never> =
-  Empty extends CallInput<X, Provided>
+export type CallArgs<X extends Resolved, Provided extends string = never> = X extends Resolved
+  ? Empty extends CallInput<X, Provided>
     ? [input?: CallInput<X, Provided>]
-    : [input: CallInput<X, Provided>];
+    : [input: CallInput<X, Provided>]
+  : never;
 
 /** What a link to a GET takes: its params and query, nothing a request alone carries. */
-export type HrefInput<X extends Resolved> = ParamsPart<X> & QueryPart<X['operation']>;
+export type HrefInput<X extends Resolved> = X extends Resolved
+  ? ParamsPart<X> & QueryPart<X['operation']>
+  : never;
 
 /** The link's input, left out when nothing in it is required. */
-export type HrefArgs<X extends Resolved> =
-  Empty extends HrefInput<X> ? [input?: HrefInput<X>] : [input: HrefInput<X>];
+export type HrefArgs<X extends Resolved> = X extends Resolved
+  ? Empty extends HrefInput<X>
+    ? [input?: HrefInput<X>]
+    : [input: HrefInput<X>]
+  : never;
 
 /* A result */
 
