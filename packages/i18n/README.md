@@ -106,6 +106,11 @@ texts compiled), and `console.error` says so once per key.
 `t.template(key)` (the server's and the letters' translators) is the message as written, ICU and all, for a client that
 fills it itself (an audit log's entry), or `undefined` when the catalog has no such key.
 
+A plain argument takes a string, a number or a list: `t('setup.missing', { languages: ['ru', 'en', 'ro'] })` is
+`ru, en и ro` in ru, written with `Intl.ListFormat` in the message's locale. A boolean goes to a select,
+`{active, select, true {Active} other {Inactive}}`, whose argument takes it as it is; in a plain argument it is an
+error, as no language reads "true" in a sentence.
+
 ## The browser's texts
 
 `withI18n` of `@jobber-space/i18n-next` adds the loader; without it, an app's `next.config.ts` names it:

@@ -16,7 +16,7 @@ import type { Locale } from './locales-of-app.js';
  * for a shared component a server component renders) gives it in the page's locale.
  */
 
-type RichValue = string | number | Date | ((chunks: ReactNode[]) => ReactNode);
+type RichValue = string | number | readonly string[] | Date | ((chunks: ReactNode[]) => ReactNode);
 
 export interface ClientTranslator extends PageTranslator {
   /** A text with tags: each tag a function of its chunks, `{ b: (chunks) => <b>{chunks}</b> }`. */
