@@ -66,7 +66,10 @@ export interface Operation {
   readonly method: HttpMethod;
   /** Absolute, a `:name` for a whole segment: `/flows/:flow/publish`. */
   readonly path: `/${string}`;
-  /** The path's params; without a schema they are strings, named by the path. */
+  /**
+   * The path's params, all of them. Without it each is checked by the contract's schema of its
+   * name (`params` of `contract()`), and one the contract names none for is a string.
+   */
   readonly params?: Schema;
   /** The query, its values as strings: a schema coerces what isn't one. */
   readonly query?: Schema;
@@ -77,6 +80,9 @@ export interface Operation {
   /** By status; the contract's `commonResponses` are added to them. */
   readonly responses: Responses;
 }
+
+/** Schemas of params by name: every path's `:userId` is checked by the one named `userId`. */
+export type ParamSchemas = { readonly [name: string]: Schema };
 
 /** Operations by name, and groups of them: `api.routes.flows.publish`. */
 export interface Group {
@@ -110,6 +116,11 @@ export interface Entry {
   readonly method: HttpMethod;
   readonly path: string;
   readonly params?: Schema;
+  /**
+   * The contract's schemas of the path's params by name, for an operation without a `params`
+   * schema of its own: only the names its path has.
+   */
+  readonly namedParams?: ParamSchemas;
   readonly query?: Schema;
   /** The contract's header schema, then the operation's: each checks the same headers. */
   readonly headers: readonly Schema[];
@@ -122,20 +133,32 @@ export interface Contract<
   R extends Group = Group,
   C extends Responses = Responses,
   H extends Schema | undefined = Schema | undefined,
+  P extends ParamSchemas = ParamSchemas,
 > {
   readonly routes: R;
   readonly commonResponses: C;
   readonly headers: H;
+  readonly params: P;
   /** Every operation by its address. */
   readonly operations: { readonly [address: string]: Entry };
 }
 
-export interface ContractInit<R extends Group, C extends Responses, H extends Schema | undefined> {
+export interface ContractInit<
+  R extends Group,
+  C extends Responses,
+  H extends Schema | undefined,
+  P extends ParamSchemas,
+> {
   readonly routes: R;
   /** Responses every operation may give, an error's above all; an operation's own status wins. */
   readonly commonResponses?: C;
   /** Headers every operation takes, lowercase: the language, a tenant. */
   readonly headers?: H;
+  /**
+   * Schemas of the paths' params by name, for every operation without a `params` schema of its
+   * own: `{ userId: z.uuid() }` checks the `:userId` of each path.
+   */
+  readonly params?: P;
 }
 
 /**
@@ -146,9 +169,11 @@ export function contract<
   const R extends Group,
   const C extends Responses = Record<never, never>,
   H extends Schema | undefined = undefined,
->(init: ContractInit<R, C, H>): Contract<R, C, H> {
+  const P extends ParamSchemas = Record<never, never>,
+>(init: ContractInit<R, C, H, P>): Contract<R, C, H, P> {
   const commonResponses = (init.commonResponses ?? {}) as C;
   const headers = init.headers as H;
+  const params = (init.params ?? {}) as P;
   const operations: Record<string, Entry> = {};
 
   const visit = (routes: Group, prefix: string) => {
@@ -171,12 +196,15 @@ export function contract<
         throw new TypeError(`${dotted} and ${taken.name} are both ${address}`);
       }
 
+      const named = value.params ? {} : namedParams(value.path, params);
+
       operations[address] = {
         name: dotted,
         address,
         method: value.method,
         path: value.path,
         ...(value.params && { params: value.params }),
+        ...(Object.keys(named).length > 0 && { namedParams: named }),
         ...(value.query && { query: value.query }),
         headers: [headers, value.headers].filter(isSchema),
         ...(value.body && { body: value.body }),
@@ -187,7 +215,22 @@ export function contract<
 
   visit(init.routes, '');
 
-  return { routes: init.routes, commonResponses, headers, operations };
+  return { routes: init.routes, commonResponses, headers, params, operations };
+}
+
+/** The contract's schemas of the params a path names. */
+function namedParams(path: string, params: ParamSchemas): ParamSchemas {
+  const named: Record<string, Schema> = {};
+
+  for (const [, name] of path.matchAll(/:([^/]+)/g)) {
+    const schema = name === undefined ? undefined : params[name];
+
+    if (name !== undefined && schema) {
+      named[name] = schema;
+    }
+  }
+
+  return named;
 }
 
 function isOperation(value: Operation | Group): value is Operation {

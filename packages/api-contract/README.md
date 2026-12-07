@@ -13,8 +13,8 @@ pnpm add @jobber-space/api-contract
 | Entry                               | What it is                                                                        |
 | ----------------------------------- | --------------------------------------------------------------------------------- |
 | `@jobber-space/api-contract`        | `contract`, `group` and the bodies: `json<T>()`, `noBody()`, `bytes()`, …         |
-| `@jobber-space/api-contract/client` | `createClient`, `unwrap`, `ApiError`                                              |
-| `@jobber-space/api-contract/stream` | `createStreamClient`: server-sent events, kept open                               |
+| `@jobber-space/api-contract/client` | `createClient`, `createHref`, `unwrap`, `ApiError`                                |
+| `@jobber-space/api-contract/stream` | `createStreamClient`, kept open; `createStreamCalls`, read once                   |
 | `@jobber-space/api-contract/server` | `checkRequest`, `checkResponse`, `compareRoutes`: a server core for any framework |
 
 ## A contract
@@ -49,6 +49,8 @@ export const api = contract({
   commonResponses: { 400: Problem, 401: Problem, 404: Problem, 500: Problem },
   // Headers every operation takes, lowercase.
   headers: z.object({ 'x-language': z.enum(['en', 'ro']) }),
+  // Params by name: every path's `:flow` is checked by it, unless its operation has `params`.
+  params: { flow: z.uuid() },
 });
 ```
 
@@ -58,10 +60,10 @@ An operation:
 | ----------- | --------------------------------------------------------------------------------------------------------- |
 | `method`    | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.                                                                |
 | `path`      | Absolute; a `:name` is a whole segment: `/flows/:flow`.                                                   |
-| `params`    | A schema of the path's params, if they need one; without it they are strings named by the path.           |
+| `params`    | A schema of all the path's params; without it each by the contract's `params` of its name, else a string. |
 | `query`     | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.    |
 | `headers`   | A schema of the operation's own headers, lowercase. The contract's `headers` are checked too.             |
-| `body`      | A schema of the JSON body, or `formData()` for an upload.                                                 |
+| `body`      | A schema of the JSON body, or `formData()` for an upload. One that takes `undefined` may be left out.     |
 | `responses` | By status: a schema, `json<T>()` (known by its type alone), `noBody()`, `bytes()` (a file) or `stream()`. |
 
 `group()` keeps the literal types of operations written in a file of their own. Groups nest: `api.routes.flows.publish`.
@@ -113,6 +115,32 @@ The result is plain data, which a Server Action returns as it is:
 | `kind: 'network'`    | No response: `message`.                                                                              |
 | `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`.        |
 
+An issue is plain data: its `message` and `path`, and what the schema's library says of it beside them (zod's `code`,
+`minimum`, `maximum`, a refinement's `params`), to build a text from; never the `input`, which may be a password.
+
+### One error body for every failure
+
+A page that shows a failure reads one shape when the contract declares its error body in `commonResponses`, and the
+client makes one where the server sent none: no response, a status the contract doesn't declare, a proxy's page, a part
+a checking client refused. That is `fallback`, typed by the contract:
+
+```ts
+const http = createClient<typeof api>({
+  baseUrl: '/api',
+  // `failure` is unexpected, network or invalid; what it gives is the contract's error body.
+  fallback: (failure) => ({ code: failure.kind === 'network' ? 'unreachable' : 'unexpected' }),
+});
+
+const result = await http.get('/flows');
+
+if (!result.ok) {
+  show(result.error.code); // the server's, or the fallback's
+}
+```
+
+A refusal keeps the body the server sent; every other failure keeps its own fields (`status`, `message`, `issues`) and
+gets `error` beside them. Without `fallback`, only a refusal and an unexpected answer carry an `error`.
+
 A call stopped by its own `signal` rejects with what `fetch` threw. `unwrap(result)` gives the data or throws an
 `ApiError` with the failure, for a query function: `queryFn: () => http.get('/flows').then(unwrap)`.
 
@@ -125,9 +153,11 @@ A call stopped by its own `signal` rejects with what `fetch` threw. `unwrap(resu
 | `validate`        | The contract itself: requests are checked before they go, responses by their status. It bundles the schemas. |
 | `requestIdHeader` | Defaults to `x-request-id`.                                                                                  |
 | `onResponse`      | Every response, before its result: a `Set-Cookie` passed on.                                                 |
-| `onFailure`       | Every failure, before it is given; what it throws replaces the result.                                       |
+| `fallback`        | The error body of a failure the server sent none for (above).                                                |
+| `onFailure`       | Every failure, before it is given, with its error body; what it throws replaces the result.                  |
 
-`http.href(path, input)` is the address of a GET, for a link to a file.
+`http.href(path, input)` is the address of a GET, for a link to a file. A page that only links needs no client:
+`createHref<typeof api>('/api')` gives the same function, and takes nothing else of the package.
 
 Without `validate`, the client doesn't know which statuses the contract declares: a JSON error is `refused`, anything
 else `unexpected`. A server that checks its responses (below) answers only declared statuses, so declare the ones its
@@ -156,6 +186,30 @@ A drop, or a refusal that may pass (5xx, 408, 429), is reopened after 3 s, doubl
 once when the network comes back, closes in a tab hidden for a minute and reopens when shown, and reopens after a minute
 without a byte: the server sends at least a comment more often. With `validate`, each event's data passes its schema or
 is dropped.
+
+### A stream read once
+
+A stream that answers a request (an AI's reply to a message, a job's progress) is read to its end and never reopened,
+since sending a POST again would do its work again. Any method:
+
+```ts
+import { createStreamCalls } from '@jobber-space/api-contract/stream';
+
+// In the contract:
+//   reply: { method: 'POST', path: '/chats/:chat/messages', body: Message, responses: { 200: stream({ delta: Delta }) } }
+
+const calls = createStreamCalls<typeof api>({ baseUrl: '/api', fallback });
+const result = await calls.post('/chats/:chat/messages', {
+  params: { chat },
+  body: { text },
+  events: { delta: (data) => append(data.text) },
+  signal,
+});
+```
+
+The result comes when the stream ends: a success with no data, the events having gone to their handlers, or a failure
+as a call's, a refusal before the stream begins among them. A stream the network cuts is a `network` failure after the
+events that came; one stopped by its `signal` rejects. Its options are the client's.
 
 ## The server
 
@@ -189,7 +243,11 @@ return reply(answer.status, response.body);
 - `compareRoutes(api, served)` lists what differs between the contract and the routes a server serves; an API throws
   with it as it starts.
 
-`RequestOf<OperationAt<typeof api, 'POST /flows/:flow/publish'>>` and `ResponseOf<…>` type a handler.
+- `checkRequest` names the part that failed; what it answers is the adapter's: a param that doesn't fit may be a 404,
+  as a record that isn't there.
+
+`RequestOf<OperationAt<typeof api, 'POST /flows/:flow/publish'>>` and `ResponseOf<…>` type a handler, `EventOf<…>` each
+event a stream's handler sends: `{ event, data }`.
 
 ## License
 

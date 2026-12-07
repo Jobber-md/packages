@@ -1,6 +1,6 @@
 import { bodyKind } from './contract.js';
 import type { Entry } from './contract.js';
-import { check, isSchema } from './schema.js';
+import { check, checkFields, isSchema } from './schema.js';
 import type { Issue } from './schema.js';
 import type { AnyContract } from './types.js';
 
@@ -18,7 +18,7 @@ import type { AnyContract } from './types.js';
 
 export type { Entry } from './contract.js';
 export type { Issue } from './schema.js';
-export type { OperationAt, Operations, RequestOf, ResponseOf } from './types.js';
+export type { EventOf, OperationAt, Operations, RequestOf, ResponseOf } from './types.js';
 
 /** What a framework gives of a request. Missing parts are empty. */
 export interface IncomingRequest {
@@ -47,9 +47,11 @@ export type RequestCheck =
     };
 
 /**
- * The request checked by the operation's schemas, each part's output for the handler. A part
+ * The request checked by the operation's schemas, each part's output for the handler. The
+ * params by the operation's schema, or each by the contract's schema of its name; a part
  * without a schema: the params as they came, no query or headers, the body as it came for a
- * form and none otherwise.
+ * form and none otherwise. Which part failed is the adapter's to answer: a param that doesn't
+ * fit may be a 404, as a record that isn't there.
  */
 export async function checkRequest(entry: Entry, request: IncomingRequest): Promise<RequestCheck> {
   const params = request.params ?? {};
@@ -57,6 +59,14 @@ export async function checkRequest(entry: Entry, request: IncomingRequest): Prom
 
   if (entry.params) {
     const checked = await check(entry.params, params);
+
+    if (!checked.ok) {
+      return { ok: false, part: 'params', issues: checked.issues };
+    }
+
+    checkedParams = checked.value;
+  } else if (entry.namedParams) {
+    const checked = await checkFields(entry.namedParams, params);
 
     if (!checked.ok) {
       return { ok: false, part: 'params', issues: checked.issues };

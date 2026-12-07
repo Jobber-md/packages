@@ -1,9 +1,18 @@
-import { bodyKind } from './contract.js';
-import type { Entry, HttpMethod } from './contract.js';
-import { fillPath, headerObject, joinHeaders, joinUrl, queryString } from './http.js';
-import { check, isSchema } from './schema.js';
-import type { Issue } from './schema.js';
-import type { AnyContract, At, CallArgs, Failure, Invalid, PathsOf, Result } from './types.js';
+import { answer, send, settle } from './call.js';
+import type { AnySuccess, LooseInput } from './call.js';
+import type { HttpMethod } from './contract.js';
+import { fillPath, joinUrl, queryString } from './http.js';
+import type {
+  AnyContract,
+  At,
+  CallArgs,
+  ErrorOf,
+  Failure,
+  HrefArgs,
+  PathsOf,
+  Result,
+  Unanswered,
+} from './types.js';
 
 /*
  * The client of a contract, `@jobber-space/api-contract/client`:
@@ -42,138 +51,85 @@ export interface ClientOptions<C extends AnyContract> {
   readonly validate?: C;
   /** The header the server names a request by. Defaults to `x-request-id`. */
   readonly requestIdHeader?: string;
+  /**
+   * The error body of a failure the server sent none of the contract's for: no response, a
+   * status the contract doesn't declare, a proxy's page, a part a checking client refused. With
+   * it every failure carries an `error` of the contract's `commonResponses`, the server's or
+   * this one, so a page reads one shape: `result.error.code`.
+   */
+  readonly fallback?: Fallback<C>;
   /** Every response, before its result: a session's `Set-Cookie` passed on, say. */
   readonly onResponse?: (response: Response) => void | Promise<void>;
-  /** Every failure, before it is given: what it throws (a redirect on 401) replaces the result. */
+  /**
+   * Every failure, before it is given, with the `fallback`'s error body: what it throws (a
+   * redirect on 401) replaces the result.
+   */
   readonly onFailure?: (failure: Failure) => void | Promise<void>;
 }
 
-type Call<C extends AnyContract, M extends HttpMethod, Provided extends string> = <
+/** The error body of the contract `C` for a failure the server sent none for. */
+export type Fallback<C extends AnyContract> = (
+  failure: Unanswered,
+) => ErrorOf<C> | Promise<ErrorOf<C>>;
+
+type Call<C extends AnyContract, M extends HttpMethod, Provided extends string, E> = <
   Path extends PathsOf<C, M>,
 >(
   path: Path,
   ...input: CallArgs<At<C, M, Path>, Provided>
-) => Promise<Result<At<C, M, Path>>>;
+) => Promise<Result<At<C, M, Path>, E>>;
 
-export interface Client<C extends AnyContract, Provided extends string = never> {
-  readonly get: Call<C, 'GET', Provided>;
-  readonly post: Call<C, 'POST', Provided>;
-  readonly put: Call<C, 'PUT', Provided>;
-  readonly patch: Call<C, 'PATCH', Provided>;
-  readonly delete: Call<C, 'DELETE', Provided>;
-  /** The address of a GET, for a link: a file to download, an image. */
-  readonly href: <Path extends PathsOf<C, 'GET'>>(
-    path: Path,
-    ...input: CallArgs<At<C, 'GET', Path>, Provided>
-  ) => string;
-}
+/** The address of a GET of the contract `C`, for a link: a file to download, an image. */
+export type Href<C extends AnyContract> = <Path extends PathsOf<C, 'GET'>>(
+  path: Path,
+  ...input: HrefArgs<At<C, 'GET', Path>>
+) => string;
 
-interface LooseInput {
-  readonly params?: object;
-  readonly query?: object;
-  readonly headers?: object;
-  readonly body?: unknown;
-  readonly signal?: AbortSignal;
-  readonly init?: RequestInit;
+/**
+ * A client of the contract `C`. `E` is the error body every failure carries, the contract's,
+ * when the client has a `fallback`; `never` otherwise.
+ */
+export interface Client<C extends AnyContract, Provided extends string = never, E = never> {
+  readonly get: Call<C, 'GET', Provided, E>;
+  readonly post: Call<C, 'POST', Provided, E>;
+  readonly put: Call<C, 'PUT', Provided, E>;
+  readonly patch: Call<C, 'PATCH', Provided, E>;
+  readonly delete: Call<C, 'DELETE', Provided, E>;
+  /** The address of a GET under the client's base, for a link: a file to download, an image. */
+  readonly href: Href<C>;
 }
 
 /**
  * A client of the contract `C`. `Provided` names the headers its `headers()` gives, which calls
- * may then leave out: `createClient<typeof api, 'x-language'>({ headers: … })`.
+ * may then leave out: `createClient<typeof api, 'x-language'>({ headers: … })`. With a
+ * `fallback`, every failure carries the contract's error body.
  */
+export function createClient<C extends AnyContract, Provided extends string = never>(
+  options: ClientOptions<C> & { readonly fallback: Fallback<C> },
+): Client<C, Provided, ErrorOf<C>>;
+
+export function createClient<C extends AnyContract, Provided extends string = never>(
+  options: ClientOptions<C>,
+): Client<C, Provided>;
+
 export function createClient<C extends AnyContract, Provided extends string = never>(
   options: ClientOptions<C>,
 ): Client<C, Provided> {
-  const fetchImpl = options.fetch ?? globalThis.fetch;
-  const requestIdHeader = options.requestIdHeader ?? 'x-request-id';
-
-  const failed = async <F extends Failure>(failure: F): Promise<F> => {
-    await options.onFailure?.(failure);
-
-    return failure;
-  };
+  const settings = options as Parameters<typeof send>[0];
 
   const call =
     (method: HttpMethod) =>
     async (path: string, input: LooseInput = {}): Promise<AnySuccess | Failure> => {
-      const entry = options.validate && entryAt(options.validate, method, path);
-      const headers = await joinHeaders(options.headers, input.headers);
+      const sent = await send(settings, method, path, input, 'application/json');
 
-      if (entry) {
-        const invalid = await checkRequest(entry, input, headers);
-
-        if (invalid) {
-          return failed(invalid);
-        }
+      if ('failure' in sent) {
+        return settle(settings, sent.failure);
       }
 
-      const url = joinUrl(options.baseUrl, fillPath(path, input.params), queryString(input.query));
-      let body: BodyInit | undefined;
+      const result = await answer(settings, sent.response, sent.entry);
 
-      if (!headers.has('accept')) {
-        headers.set('accept', 'application/json');
-      }
-
-      if (input.body instanceof FormData) {
-        body = input.body;
-      } else if (input.body !== undefined) {
-        body = JSON.stringify(input.body);
-        headers.set('content-type', 'application/json');
-      }
-
-      let response: Response;
-
-      try {
-        response = await fetchImpl(url, {
-          ...options.init,
-          ...input.init,
-          method,
-          headers,
-          ...(body !== undefined && { body }),
-          ...(input.signal && { signal: input.signal }),
-        });
-      } catch (error) {
-        // Only a TypeError is fetch's network error. Anything else stopped the request (an
-        // AbortError from a signal, a framework ending a render) and goes on as itself.
-        if (!(error instanceof TypeError) || input.signal?.aborted) {
-          throw error;
-        }
-
-        return failed({ ok: false, kind: 'network', message: error.message });
-      }
-
-      await options.onResponse?.(response);
-
-      const read = await readBody(response);
-      const requestId = response.headers.get(requestIdHeader) ?? undefined;
-      const marks = requestId === undefined ? {} : { requestId };
-
-      if (entry) {
-        return byContract(entry, response.status, read, marks, failed);
-      }
-
-      if (response.ok) {
-        return { ok: true, status: response.status, data: read.data } as AnySuccess;
-      }
-
-      // Without the contract the statuses it declares aren't known here. A server that checks
-      // its responses answers only those, so a JSON error is one of them; an error that isn't
-      // JSON came from something else on the way (a proxy's page).
-      return failed(
-        read.json
-          ? ({
-              ok: false,
-              kind: 'refused',
-              status: response.status,
-              error: read.data,
-              ...marks,
-            } as unknown as Failure)
-          : { ok: false, kind: 'unexpected', status: response.status, error: read.data, ...marks },
-      );
+      return result.ok ? result : settle(settings, result);
     };
-
-  const href = (path: string, input: LooseInput = {}) =>
-    joinUrl(options.baseUrl, fillPath(path, input.params), queryString(input.query));
 
   return {
     get: call('GET'),
@@ -181,149 +137,20 @@ export function createClient<C extends AnyContract, Provided extends string = ne
     put: call('PUT'),
     patch: call('PATCH'),
     delete: call('DELETE'),
-    href,
+    href: createHref<C>(options.baseUrl),
   } as unknown as Client<C, Provided>;
 }
 
-/*
- * A success of any status and body, before the client is cast to the contract's types.
- * `Success<never>` would be `never` itself: it maps over the statuses of `never`.
- */
-type AnySuccess = { readonly ok: true; readonly status: number; readonly data: unknown };
-
-function entryAt(contract: AnyContract, method: HttpMethod, path: string): Entry {
-  const entry = contract.operations[`${method} ${path}`];
-
-  if (!entry) {
-    throw new TypeError(`${method} ${path} isn't an operation of the contract`);
-  }
-
-  return entry;
-}
-
-async function checkRequest(
-  entry: Entry,
-  input: LooseInput,
-  headers: Headers,
-): Promise<Invalid | undefined> {
-  const parts: [Invalid['part'], unknown, unknown][] = [
-    ['params', entry.params, input.params ?? {}],
-    ['query', entry.query, input.query ?? {}],
-    ...entry.headers.map((schema): [Invalid['part'], unknown, unknown] => [
-      'headers',
-      schema,
-      headerObject(headers),
-    ]),
-    ['body', entry.body, input.body],
-  ];
-
-  for (const [part, schema, value] of parts) {
-    if (isSchema(schema)) {
-      const checked = await check(schema, value);
-
-      if (!checked.ok) {
-        return { ok: false, kind: 'invalid', part, issues: checked.issues };
-      }
-    }
-  }
-
-  return undefined;
-}
-
-interface Read {
-  readonly data: unknown;
-  /** The body parsed as JSON. */
-  readonly json: boolean;
-  /** A JSON body that didn't parse. */
-  readonly broken?: Issue;
-}
-
 /**
- * The body: JSON parsed, a success that isn't JSON as a `Blob` (a file), an error that isn't as
- * its text; nothing, 204 and an empty body as `undefined`.
+ * The address of a GET of the contract, for a link, without a client: a page that only links to
+ * a file carries no more than this. `createHref<typeof api>('/api')('/flows/:flow/recording',
+ * { params: { flow } })`.
  */
-async function readBody(response: Response): Promise<Read> {
-  if (response.status === 204 || response.status === 205 || response.status === 304) {
-    return { data: undefined, json: false };
-  }
+export function createHref<C extends AnyContract>(baseUrl = ''): Href<C> {
+  const href = (path: string, input: { params?: object; query?: object } = {}) =>
+    joinUrl(baseUrl, fillPath(path, input.params), queryString(input.query));
 
-  const type = response.headers.get('content-type') ?? '';
-
-  if (/\bjson\b/i.test(type)) {
-    const text = await response.text();
-
-    if (text === '') {
-      return { data: undefined, json: false };
-    }
-
-    try {
-      return { data: JSON.parse(text) as unknown, json: true };
-    } catch (error) {
-      return { data: text, json: false, broken: { message: String(error), path: [] } };
-    }
-  }
-
-  if (response.ok) {
-    const blob = await response.blob();
-
-    return { data: blob.size === 0 ? undefined : blob, json: false };
-  }
-
-  const text = await response.text();
-
-  return { data: text === '' ? undefined : text, json: false };
-}
-
-/** A response read by the operation's responses: its status declared, its body checked. */
-async function byContract(
-  entry: Entry,
-  status: number,
-  read: Read,
-  marks: { requestId?: string },
-  failed: <F extends Failure>(failure: F) => Promise<F>,
-): Promise<AnySuccess | Failure> {
-  const declared = entry.responses[status];
-  const ok = status >= 200 && status < 300;
-
-  if (declared === undefined) {
-    return failed({ ok: false, kind: 'unexpected', status, error: read.data, ...marks });
-  }
-
-  let data = read.data;
-
-  if (read.broken) {
-    return failed({ ok: false, kind: 'invalid', part: 'response', status, issues: [read.broken] });
-  }
-
-  if (isSchema(declared)) {
-    const checked = await check(declared, read.data);
-
-    if (!checked.ok) {
-      return failed({
-        ok: false,
-        kind: 'invalid',
-        part: 'response',
-        status,
-        issues: checked.issues,
-      });
-    }
-
-    data = checked.value;
-  } else if (bodyKind(declared) === 'none') {
-    data = undefined;
-  }
-
-  if (ok) {
-    return { ok: true, status, data } as AnySuccess;
-  }
-
-  return failed({
-    ok: false,
-    kind: 'refused',
-    status,
-    error: data,
-    ...marks,
-  } as unknown as Failure);
+  return href as unknown as Href<C>;
 }
 
 /** A failed call as an error, for code that expects a throw: `.then(unwrap)` in a query function. */
@@ -367,4 +194,12 @@ export function unwrap<R extends { readonly ok: boolean }>(
   throw new ApiError(result as unknown as Failure);
 }
 
-export type { Failure, Invalid, NetworkFailure, Refused, Result, Unexpected } from './types.js';
+export type {
+  Failure,
+  Invalid,
+  NetworkFailure,
+  Refused,
+  Result,
+  Unanswered,
+  Unexpected,
+} from './types.js';

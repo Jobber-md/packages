@@ -1,10 +1,11 @@
 import * as z from 'zod';
 
-import type { Client } from './client.js';
+import { createHref } from './client.js';
+import type { Client, Fallback } from './client.js';
 import { bytes, contract, formData, group, json, noBody, stream } from './contract.js';
 import type { RequestOf, ResponseOf } from './server.js';
-import type { StreamClient } from './stream.js';
-import type { Address, OperationAt, Result } from './types.js';
+import type { StreamCalls, StreamClient } from './stream.js';
+import type { Address, ErrorOf, EventOf, OperationAt, Result } from './types.js';
 
 // What a contract makes of its operations, for TypeScript. A type check alone: nothing runs.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
@@ -180,3 +181,127 @@ declare const removal: RequestOf<OperationAt<Api, 'DELETE /flows/:flow'>>;
 
 true satisfies Same<typeof removal.params, { flow: string }>;
 true satisfies Same<typeof removal.query, undefined>;
+
+/* Each failure carries the contract's error body on a client with a fallback. */
+
+declare const filled: Client<Api, 'x-language', { code: string }>;
+declare const bare: Client<Api, 'x-language'>;
+
+void filled.get('/health').then((result) => {
+  if (!result.ok) {
+    expect<string>(result.error.code);
+
+    if (result.kind === 'network') {
+      expect<string>(result.message);
+    }
+  }
+});
+
+void bare.get('/health').then((result) => {
+  if (!result.ok && result.kind === 'network') {
+    // @ts-expect-error Without a fallback a network failure has no error body.
+    expect<unknown>(result.error);
+  }
+});
+
+true satisfies Same<ErrorOf<Api>, { code: string }>;
+
+expect<Fallback<Api>>((failure) => ({ code: failure.kind }));
+
+/* An optional body, params by name, links and streams read once. */
+
+const Chat = z.object({ id: z.uuid(), title: z.string() });
+
+const chats = contract({
+  routes: {
+    chats: group({
+      close: {
+        method: 'POST',
+        path: '/chats/:chatId/close',
+        body: z.object({ reason: z.string() }).optional(),
+        responses: { 200: Chat },
+      },
+      message: {
+        method: 'POST',
+        path: '/chats/:chatId/messages',
+        body: z.object({ text: z.string() }),
+        responses: { 200: stream({ delta: json<{ text: string }>(), done: Chat }) },
+      },
+      page: {
+        method: 'GET',
+        path: '/chats/:chatId/pages/:page',
+        params: z.object({ chatId: z.uuid(), page: z.coerce.number<number>() }),
+        query: z.object({ size: z.number().optional() }),
+        responses: { 200: bytes() },
+      },
+      transcript: {
+        method: 'GET',
+        path: '/chats/:chatId/transcript/:format',
+        responses: { 200: bytes() },
+      },
+    }),
+  },
+  commonResponses: { 404: Problem },
+  params: { chatId: z.uuid(), format: z.enum(['txt', 'pdf']) },
+});
+
+type Chats = typeof chats;
+
+declare const chatHttp: Client<Chats>;
+
+// A body that may be `undefined` may be left out.
+void chatHttp.post('/chats/:chatId/close', { params: { chatId: 'c1' } });
+void chatHttp.post('/chats/:chatId/close', { params: { chatId: 'c1' }, body: { reason: 'done' } });
+
+// The contract's schema of a param by its name types it: here, one of the formats.
+void chatHttp.get('/chats/:chatId/transcript/:format', { params: { chatId: 'c1', format: 'pdf' } });
+// @ts-expect-error Not one of the formats.
+void chatHttp.get('/chats/:chatId/transcript/:format', { params: { chatId: 'c1', format: 'doc' } });
+
+declare const transcript: RequestOf<OperationAt<Chats, 'GET /chats/:chatId/transcript/:format'>>;
+
+true satisfies Same<
+  typeof transcript.params,
+  { readonly chatId: string; readonly format: 'txt' | 'pdf' }
+>;
+
+// A link takes params and a query, nothing a request alone carries.
+const href = createHref<Chats>('/api');
+
+void href('/chats/:chatId/pages/:page', { params: { chatId: 'c1', page: 2 }, query: { size: 1 } });
+// @ts-expect-error The params are required.
+void href('/chats/:chatId/pages/:page');
+// @ts-expect-error A POST isn't linked to.
+void href('/chats/:chatId/close', { params: { chatId: 'c1' } });
+
+// A stream read once: any method, a handler per event.
+declare const calls: StreamCalls<Chats, never, { code: string }>;
+
+void calls
+  .post('/chats/:chatId/messages', {
+    params: { chatId: 'c1' },
+    body: { text: 'hi' },
+    events: {
+      delta: (data) => expect<string>(data.text),
+      done: (data) => expect<string>(data.title),
+    },
+  })
+  .then((result) => {
+    if (result.ok) {
+      true satisfies Same<typeof result.data, undefined>;
+    } else {
+      expect<string>(result.error.code);
+    }
+  });
+
+// @ts-expect-error A call that isn't a stream isn't read as one.
+void calls.post('/chats/:chatId/close', { params: { chatId: 'c1' }, events: {} });
+// @ts-expect-error A stream isn't called by the client.
+void chatHttp.post('/chats/:chatId/messages', { params: { chatId: 'c1' }, body: { text: 'a' } });
+
+// What the server sends: each event with the data its schema takes.
+type MessageEvent = EventOf<OperationAt<Chats, 'POST /chats/:chatId/messages'>>;
+
+({ event: 'delta', data: { text: 'a' } }) satisfies MessageEvent;
+// @ts-expect-error A delta's text is a string.
+({ event: 'delta', data: { text: 1 } }) satisfies MessageEvent;

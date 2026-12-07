@@ -1,12 +1,11 @@
-import type { EventData } from './contract.js';
+import { eventDispatcher, eventSchemas } from './events.js';
 import { fillPath, joinHeaders, joinUrl, queryString } from './http.js';
-import { check, isSchema } from './schema.js';
 import { createSseReader } from './sse.js';
 import type {
   AnyContract,
   At,
   CallArgs,
-  EventDataOf,
+  EventHandlers,
   EventsOf,
   Resolved,
   StreamPathsOf,
@@ -29,7 +28,14 @@ import type {
  * when the network comes back, closed in a tab hidden for a minute and opened again when it is
  * shown, and reopened after a minute without a byte: the server sends at least a comment more
  * often than that. An event whose data isn't JSON, or not what its schema says, is dropped.
+ *
+ * A stream read once, to its end, is `createStreamCalls` (./stream-call.ts): any method, never
+ * reopened, a result when it ends.
  */
+
+export { createStreamCalls } from './stream-call.js';
+export type { StreamCallInput, StreamCalls, StreamCallsOptions } from './stream-call.js';
+export type { EventDataOf, EventOf, EventsOf, StreamPathsOf } from './types.js';
 
 const FIRST_REOPEN_MS = 3000;
 const LAST_REOPEN_MS = 60_000;
@@ -57,14 +63,10 @@ export interface StreamClientOptions<C extends AnyContract> {
   readonly validate?: C;
 }
 
-type Handlers<E> = {
-  readonly [N in keyof E]?: E[N] extends EventData ? (data: EventDataOf<E[N]>) => void : never;
-};
-
 /** What opening a stream takes: its params, query and headers as a call's, and a handler per event. */
 export type StreamCall<X, Provided extends string> = X extends Resolved
   ? Omit<NonNullable<CallArgs<X, Provided>[0]>, 'body' | 'signal' | 'init'> & {
-      readonly events: Handlers<EventsOf<X>>;
+      readonly events: EventHandlers<EventsOf<X>>;
       /** The stream opened, the first time or again. */
       readonly onOpen?: () => void;
       /** An open stream was lost: once per loss, not per failed reopening. */
@@ -95,7 +97,7 @@ export function createStreamClient<C extends AnyContract, Provided extends strin
   const fetchImpl = options.fetch ?? globalThis.fetch;
 
   const open = (path: string, input: LooseInput) => {
-    const schemas = eventSchemas(options.validate, path);
+    const schemas = eventSchemas(options.validate, 'GET', path);
     const url = joinUrl(options.baseUrl, fillPath(path, input.params), queryString(input.query));
     const closing = new AbortController();
     const signal = closing.signal;
@@ -162,45 +164,7 @@ export function createStreamClient<C extends AnyContract, Provided extends strin
       { once: true },
     );
 
-    const dispatch = async (name: string, data: string) => {
-      const handle = input.events[name];
-
-      if (!handle) {
-        return;
-      }
-
-      let json: unknown;
-
-      try {
-        json = JSON.parse(data);
-      } catch {
-        return;
-      }
-
-      const schema = schemas?.[name];
-
-      if (schema === undefined) {
-        // A checking client knows every event: one the contract doesn't name is dropped.
-        if (!schemas) {
-          handle(json);
-        }
-
-        return;
-      }
-
-      if (!isSchema(schema)) {
-        handle(json);
-        return;
-      }
-
-      const checked = await check(schema, json);
-
-      if (checked.ok && !signal.aborted) {
-        handle(checked.value);
-      }
-    };
-
-    let queue = Promise.resolve();
+    const events = eventDispatcher(schemas, input.events, signal);
 
     const run = async () => {
       let delay = FIRST_REOPEN_MS;
@@ -248,10 +212,7 @@ export function createStreamClient<C extends AnyContract, Provided extends strin
               serverRetry = ms;
               delay = ms;
             },
-            // One after another: a schema may check asynchronously, and the order is the server's.
-            onEvent: (message) => {
-              queue = queue.then(() => dispatch(message.event, message.data));
-            },
+            onEvent: events.push,
           });
 
           delay = serverRetry ?? FIRST_REOPEN_MS;
@@ -311,28 +272,4 @@ export function createStreamClient<C extends AnyContract, Provided extends strin
   };
 
   return open as unknown as StreamClient<C, Provided>;
-}
-
-/** The schemas of a stream's events by name, when the client checks; `undefined` when it doesn't. */
-function eventSchemas(
-  contract: AnyContract | undefined,
-  path: string,
-): Readonly<Record<string, EventData>> | undefined {
-  if (!contract) {
-    return undefined;
-  }
-
-  const entry = contract.operations[`GET ${path}`];
-
-  if (!entry) {
-    throw new TypeError(`GET ${path} isn't an operation of the contract`);
-  }
-
-  for (const [status, body] of Object.entries(entry.responses)) {
-    if (status.startsWith('2') && !isSchema(body) && body.kind === 'stream') {
-      return body.events;
-    }
-  }
-
-  throw new TypeError(`GET ${path} doesn't answer a stream of events`);
 }

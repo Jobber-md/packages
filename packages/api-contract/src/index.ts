@@ -1,6 +1,6 @@
 /*
  * The contract itself, `@jobber-space/api-contract`: what an API's operations take and answer.
- * The client (`/client`), the stream of events (`/stream`) and the server's checks (`/server`)
+ * The client (`/client`), the streams of events (`/stream`) and the server's checks (`/server`)
  * are entries of their own.
  */
 
@@ -28,6 +28,7 @@ export type {
   Json,
   NoBody,
   Operation,
+  ParamSchemas,
   ResponseBody,
   Responses,
 } from './contract.js';
@@ -37,7 +38,14 @@ export type {
   AnyContract,
   CallArgs,
   CallInput,
+  ErrorOf,
+  EventDataOf,
+  EventHandlers,
+  EventOf,
+  EventsOf,
   Failure,
+  HrefArgs,
+  HrefInput,
   OperationAt,
   Operations,
   PathsOf,
@@ -47,4 +55,5 @@ export type {
   Result,
   StreamPathsOf,
   Success,
+  Unanswered,
 } from './types.js';
