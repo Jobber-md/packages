@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { ApiError, createClient, unwrap } from '../dist/client.js';
-import { api, fakeFetch, jsonResponse } from './fixtures.mjs';
+import { ApiError, createClient, createHref, unwrap } from '../dist/client.js';
+import { api, chatId, chats, fakeFetch, jsonResponse } from './fixtures.mjs';
 
 const flow = { id: 'f1', name: 'Welcome' };
 
@@ -231,3 +231,71 @@ function captured(run) {
 
   return undefined;
 }
+
+test("with a fallback every failure carries an error body: the server's, else the fallback's", async () => {
+  const seen = [];
+  const { fetch } = fakeFetch(
+    jsonResponse(404, { code: 'missing' }),
+    new Response('<html>Bad gateway</html>', {
+      status: 502,
+      headers: { 'content-type': 'text/html' },
+    }),
+    new TypeError('fetch failed'),
+  );
+  const http = createClient({
+    baseUrl: '/api',
+    fetch,
+    fallback: async (failure) => ({ code: `${failure.kind}:${failure.status ?? '-'}` }),
+    onFailure: (failure) => seen.push(failure.error.code),
+  });
+
+  assert.deepEqual(await http.get('/health'), {
+    ok: false,
+    kind: 'refused',
+    status: 404,
+    error: { code: 'missing' },
+  });
+  assert.deepEqual(await http.get('/health'), {
+    ok: false,
+    kind: 'unexpected',
+    status: 502,
+    error: { code: 'unexpected:502' },
+  });
+  assert.deepEqual(await http.get('/health'), {
+    ok: false,
+    kind: 'network',
+    message: 'fetch failed',
+    error: { code: 'network:-' },
+  });
+  assert.deepEqual(seen, ['missing', 'unexpected:502', 'network:-']);
+});
+
+test("a checking client checks each param by the contract's schema of its name", async () => {
+  const { fetch, requests } = fakeFetch(jsonResponse(200, { id: chatId, title: 'A' }));
+  const http = createClient({ baseUrl: '/api', fetch, validate: chats });
+
+  const bad = await http.post('/chats/:chatId/close', { params: { chatId: 'nope' } });
+
+  assert.equal(bad.kind, 'invalid');
+  assert.equal(bad.part, 'params');
+  assert.deepEqual(bad.issues[0].path, ['chatId']);
+  assert.equal(bad.issues[0].code, 'invalid_format');
+  assert.equal(requests.length, 0);
+
+  // A body that may be left out isn't sent.
+  assert.equal((await http.post('/chats/:chatId/close', { params: { chatId } })).ok, true);
+  assert.equal(requests[0].body, undefined);
+});
+
+test('createHref is the address of a GET, with no client', () => {
+  const href = createHref('/api');
+
+  assert.equal(
+    href('/chats/:chatId/pages/:page', {
+      params: { chatId: 'c 1', page: 2 },
+      query: { tag: ['a', 'b'] },
+    }),
+    '/api/chats/c%201/pages/2?tag=a&tag=b',
+  );
+  assert.equal(createHref()('/flows'), '/flows');
+});

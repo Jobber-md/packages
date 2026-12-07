@@ -73,3 +73,46 @@ export function jsonResponse(status, body, headers = {}) {
     headers: { 'content-type': 'application/json', ...headers },
   });
 }
+
+/* A second contract: params by name, an optional body, a stream read once. */
+
+export const Chat = z.object({ id: z.string(), title: z.string() });
+
+export const chats = contract({
+  routes: {
+    close: {
+      method: 'POST',
+      path: '/chats/:chatId/close',
+      body: z.object({ reason: z.string() }).optional(),
+      responses: { 200: Chat },
+    },
+    message: {
+      method: 'POST',
+      path: '/chats/:chatId/messages',
+      body: z.object({ text: z.string().min(1) }),
+      responses: { 200: stream({ delta: z.object({ text: z.string() }), done: json() }) },
+    },
+    page: {
+      method: 'GET',
+      path: '/chats/:chatId/pages/:page',
+      params: z.object({ chatId: z.string(), page: z.coerce.number().int().min(1) }),
+      responses: { 200: bytes() },
+    },
+  },
+  commonResponses: { 404: Problem },
+  params: { chatId: z.uuid(), page: z.literal('never-used') },
+});
+
+export const chatId = '6f9c1d2e-8b7a-4c3d-9e1f-2a3b4c5d6e7f';
+
+export function eventStream(text) {
+  return new Response(
+    new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(text));
+        controller.close();
+      },
+    }),
+    { status: 200, headers: { 'content-type': 'text/event-stream' } },
+  );
+}

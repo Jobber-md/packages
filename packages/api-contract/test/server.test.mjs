@@ -8,7 +8,7 @@ import {
   headerObject,
   queryObject,
 } from '../dist/server.js';
-import { api } from './fixtures.mjs';
+import { api, chatId, chats } from './fixtures.mjs';
 
 const list = api.operations['GET /flows'];
 const publish = api.operations['POST /flows/:flow/publish'];
@@ -119,4 +119,40 @@ test('headerObject lowercases names and joins a repeated header', () => {
     'x-a': '1',
     accept: 'a, b',
   });
+});
+
+test("each param is checked by the contract's schema of its name, unless the operation has its own", async () => {
+  const close = chats.operations['POST /chats/:chatId/close'];
+  const page = chats.operations['GET /chats/:chatId/pages/:page'];
+
+  assert.deepEqual(Object.keys(close.namedParams), ['chatId']);
+  assert.equal(page.namedParams, undefined);
+
+  const bad = await checkRequest(close, { params: { chatId: 'nope' } });
+
+  assert.equal(bad.part, 'params');
+  assert.deepEqual(bad.issues[0].path, ['chatId']);
+  assert.deepEqual((await checkRequest(close, { params: { chatId } })).value.params, { chatId });
+
+  // The operation's own schema decides all its params: the contract's `page` doesn't apply.
+  assert.deepEqual(
+    (await checkRequest(page, { params: { chatId: 'c1', page: '3' } })).value.params,
+    {
+      chatId: 'c1',
+      page: 3,
+    },
+  );
+});
+
+test('an issue keeps what its library says of it, for a text, and never the input', async () => {
+  const message = chats.operations['POST /chats/:chatId/messages'];
+  const checked = await checkRequest(message, { params: { chatId }, body: { text: '' } });
+  const [issue] = checked.issues;
+
+  assert.deepEqual(issue.path, ['text']);
+  assert.equal(issue.code, 'too_small');
+  assert.equal(issue.minimum, 1);
+  assert.equal('input' in issue, false);
+  // Plain data: it crosses JSON as it is.
+  assert.deepEqual(JSON.parse(JSON.stringify(issue)), issue);
 });
