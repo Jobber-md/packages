@@ -5,8 +5,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
-  applyDetails,
+  boundOf,
   changeIsDraft,
+  fromSdkValue,
+  pressDetails,
+  toSdkValue,
+  valueForBound,
 } from '../dist/components/date-range-picker/date-range-picker.core.js';
 import { DateRangePicker } from '../dist/components/date-range-picker/date-range-picker.js';
 
@@ -35,7 +39,7 @@ test('what changes the value from outside the calendar does so at once', () => {
 });
 
 test("Apply's details say why and how, and `cancel()` is seen", () => {
-  const details = applyDetails({ detail: 1, pointerType: 'mouse' });
+  const details = pressDetails('apply-press', { detail: 1, pointerType: 'mouse' });
 
   assert.equal(details.reason, 'apply-press');
   assert.equal(details.source, 'mouse');
@@ -45,7 +49,7 @@ test("Apply's details say why and how, and `cancel()` is seen", () => {
 
   assert.equal(details.canceled, true);
   // A click with no pointer behind it is a key's (Enter or Space on the button).
-  assert.equal(applyDetails({ detail: 0, pointerType: '' }).source, 'keyboard');
+  assert.equal(pressDetails('apply-press', { detail: 0, pointerType: '' }).source, 'keyboard');
 });
 
 test('`commit="apply"` draws the draft, Cancel and Apply under the calendar', () => {
@@ -145,4 +149,90 @@ test('the button commits on Apply unless `commit` says otherwise, and draws the 
 
   assert.match(html, /<fieldset data-slot="date-range-picker-presets"[^>]* aria-label="Periods"/);
   assert.match(html, />November 2026</);
+});
+
+const from16 = { start: '2026-11-16', end: null };
+const until20 = { start: null, end: '2026-11-20' };
+
+test('a value has the bound of its open end', () => {
+  assert.equal(boundOf(from16), 'from');
+  assert.equal(boundOf(until20), 'until');
+  assert.equal(boundOf(week), 'between');
+  assert.equal(boundOf(null), 'between');
+});
+
+test('ui-sdk holds a range in range mode and an open end as its one day', () => {
+  assert.deepEqual(toSdkValue(week, 'between'), ['2026-11-03', '2026-11-09']);
+  assert.equal(toSdkValue(from16, 'from'), '2026-11-16');
+  assert.equal(toSdkValue(until20, 'until'), '2026-11-20');
+  // An open value can't show as both ends.
+  assert.equal(toSdkValue(from16, 'between'), null);
+
+  assert.deepEqual(fromSdkValue('2026-11-16', 'from'), from16);
+  assert.deepEqual(fromSdkValue('2026-11-20', 'until'), until20);
+  assert.deepEqual(fromSdkValue(['2026-11-03', '2026-11-09'], 'between'), week);
+  assert.equal(fromSdkValue(null, 'from'), null);
+});
+
+test('turning the switch keeps the day it can', () => {
+  assert.deepEqual(valueForBound(week, 'from'), { start: '2026-11-03', end: null });
+  assert.deepEqual(valueForBound(week, 'until'), { start: null, end: '2026-11-09' });
+  assert.deepEqual(valueForBound(from16, 'until'), { start: null, end: '2026-11-16' });
+  assert.equal(valueForBound(from16, 'between'), null);
+  assert.deepEqual(valueForBound(week, 'between'), week);
+});
+
+test('the button says an open end with `openRangeText`', () => {
+  assert.match(button({ openEnd: true, defaultValue: from16 }), />From 16 Nov 2026</);
+  assert.match(button({ openEnd: true, defaultValue: until20 }), />Until 20 Nov 2026</);
+  assert.match(
+    button({ openEnd: true, defaultValue: from16 }),
+    /aria-label="Choose dates, From 16 Nov 2026"/,
+  );
+
+  const german = (bound, date) => (bound === 'from' ? `Ab ${date}` : `Bis ${date}`);
+
+  assert.match(
+    button({ openEnd: true, defaultValue: from16, openRangeText: german, locale: 'de' }),
+    />Ab 16\.11\.2026</,
+  );
+});
+
+test("`openEnd` draws the switch over the calendar, on the value's bound", () => {
+  const open = (props) =>
+    renderToStaticMarkup(
+      createElement(DateRangePicker, {
+        trigger: 'button',
+        openEnd: true,
+        defaultOpen: true,
+        locale: 'en-GB',
+        ...props,
+      }),
+    );
+
+  const html = open({ defaultValue: from16 });
+
+  assert.match(html, /data-slot="date-range-picker-bounds"/);
+  assert.match(
+    html,
+    /role="radiogroup"[^>]*aria-label="Range"|aria-label="Range"[^>]*role="radiogroup"/,
+  );
+  assert.match(html, />Between<[\s\S]*>From<[\s\S]*>Until</);
+  // The calendar picks one day: ui-sdk's single mode.
+  assert.match(html, /data-mode="single"/);
+  assert.match(html, />From 16 Nov 2026</);
+
+  assert.match(open({ defaultValue: week }), /data-mode="range"/);
+  assert.match(
+    open({ boundLabels: { group: 'Zeitraum', between: 'Zwischen' } }),
+    /aria-label="Zeitraum"[\s\S]*>Zwischen</,
+  );
+});
+
+test('the fields draw no switch: they show both ends', () => {
+  const html = renderToStaticMarkup(
+    createElement(DateRangePicker, { openEnd: true, defaultOpen: true, locale: 'en-GB' }),
+  );
+
+  assert.doesNotMatch(html, /date-range-picker-bounds/);
 });

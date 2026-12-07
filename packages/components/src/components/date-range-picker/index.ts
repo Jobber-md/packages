@@ -1,6 +1,7 @@
 export {
   DateRangePicker,
   DateRangePickerApply,
+  DateRangePickerBounds,
   DateRangePickerButton,
   DateRangePickerCalendar,
   DateRangePickerCancel,
@@ -20,8 +21,13 @@ export {
 } from './date-range-picker.js';
 export type {
   DateRange,
+  DateRangeBound,
+  DateRangeBoundLabels,
   DateRangeCommit,
   DateRangePreset,
+  OpenDateRange,
+  OpenRangeText,
+  DateRangePickerBoundsProps,
   DateRangePickerProps,
   DateRangePickerButtonProps,
   DateRangePickerValueDetails,
