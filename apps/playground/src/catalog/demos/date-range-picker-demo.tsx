@@ -4,10 +4,13 @@ import { Fragment, useState } from 'react';
 
 import {
   DateRangePicker,
+  DateRangePickerApply,
   DateRangePickerCalendar,
+  DateRangePickerCancel,
   DateRangePickerClear,
   DateRangePickerContent,
   DateRangePickerDash,
+  DateRangePickerDraft,
   DateRangePickerError,
   DateRangePickerFooter,
   DateRangePickerGroup,
@@ -17,7 +20,7 @@ import {
   DateRangePickerPresetSeparator,
   DateRangePickerTrigger,
 } from '@jobber-space/components/date-range-picker';
-import type { DateRange } from '@jobber-space/components/date-range-picker';
+import type { DateRange, DateRangeCommit } from '@jobber-space/components/date-range-picker';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
@@ -32,28 +35,44 @@ const presets: { label: string; value: DateRange }[] = [
 ];
 
 /**
- * A range picker with its value shown under it: as it draws itself in a Field, or with the
- * presets beside the calendar, a layout of its own.
+ * A range picker with its value shown under it, and how many times it changed (a report
+ * would reload as often): as it draws itself in a Field, or with the presets beside the
+ * calendar, a layout of its own.
  */
 export function DateRangePickerDemo({
   size,
   months,
+  commit,
   presets: withPresets,
   clear,
 }: {
   size: 'sm' | 'md' | 'lg';
   months: number;
+  commit: DateRangeCommit;
   presets: boolean;
   clear: boolean;
 }) {
   const [range, setRange] = useState<DateRange | null>(null);
+  const [changes, setChanges] = useState(0);
+
+  const change = (next: DateRange | null) => {
+    setRange(next);
+    setChanges((count) => count + 1);
+  };
 
   const calendar = (
     <>
       <DateRangePickerCalendar size={size} labels={calendarLabels} />
-      {clear && (
+      {(clear || commit === 'apply') && (
         <DateRangePickerFooter>
-          <DateRangePickerClear>Clear</DateRangePickerClear>
+          {commit === 'apply' && <DateRangePickerDraft />}
+          {clear && <DateRangePickerClear>Clear</DateRangePickerClear>}
+          {commit === 'apply' && (
+            <>
+              <DateRangePickerCancel />
+              <DateRangePickerApply />
+            </>
+          )}
         </DateRangePickerFooter>
       )}
     </>
@@ -61,7 +80,8 @@ export function DateRangePickerDemo({
 
   const shown = (
     <code className="text-xs text-neutral-muted">
-      {range ? `${range.start}/${range.end}` : 'null'}
+      {range ? `${range.start}/${range.end}` : 'null'} · {changes}{' '}
+      {changes === 1 ? 'change' : 'changes'}
     </code>
   );
 
@@ -72,9 +92,10 @@ export function DateRangePickerDemo({
           <FieldLabel>Period</FieldLabel>
           <DateRangePicker
             value={range}
-            onValueChange={setRange}
+            onValueChange={change}
             locale={playgroundLocale}
             months={months}
+            commit={commit}
             size={size}
             clearable={clear}
           />
@@ -88,9 +109,10 @@ export function DateRangePickerDemo({
     <div className="flex w-72 flex-col gap-1.5">
       <DateRangePicker
         value={range}
-        onValueChange={setRange}
+        onValueChange={change}
         locale={playgroundLocale}
         months={months}
+        commit={commit}
       >
         <DateRangePickerGroup size={size}>
           <DateRangePickerInput aria-label="From" />
