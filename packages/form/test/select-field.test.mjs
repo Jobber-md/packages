@@ -57,3 +57,34 @@ test('a multiple select shows every chosen label, and an unset list as none', ()
     /day/,
   );
 });
+
+test('while its options load, a skeleton stands in for the select and a screen reader hears it', () => {
+  const html = render({ value: 2 }, { options: undefined });
+
+  assert.match(html, /aria-busy="true"/);
+  assert.match(html, /data-slot="control-skeleton"/);
+  assert.match(html, />Loading…</);
+  assert.doesNotMatch(html, /data-slot="select-trigger"/);
+  assert.match(
+    render({ value: 2 }, { options: undefined, loadingText: 'Fetching days' }),
+    />Fetching days</,
+  );
+});
+
+test('a placeholder shows while nothing is chosen, one value or a list', () => {
+  assert.equal(
+    shown(render({ value: null }, { options: weekdays, placeholder: 'Choose a day' })),
+    'Choose a day',
+  );
+  assert.equal(
+    shown(render({ value: [] }, { multiple: true, options: weekdays, placeholder: 'Choose days' })),
+    'Choose days',
+  );
+});
+
+test('a disabled select marks its field and its trigger', () => {
+  const html = render({ value: 1 }, { options: weekdays, disabled: true });
+
+  assert.match(html, /data-slot="field"[^>]*data-disabled/);
+  assert.match(html, /data-slot="select-trigger"[^>]*disabled/);
+});

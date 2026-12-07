@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@jobber-space/components/select';
+import { ControlSkeleton } from '@jobber-space/components/skeleton';
 
 import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
@@ -56,27 +57,59 @@ interface SelectFieldBase<V extends SelectPath> {
   /** One value (`string`, `number`, `boolean`, with `null` or unset for none), or a list of them. */
   field: FieldRef<V>;
   label: ReactNode;
-  /** The choices; data, like an input's value, not content. Typed by the field's value. */
-  options: readonly NoInfer<SelectFieldOption<OptionOf<V>>>[];
+  /**
+   * The choices; data, like an input's value, not content. Typed by the field's value.
+   * `undefined` while they load: a skeleton stands in for the select, the value kept.
+   */
+  options: readonly NoInfer<SelectFieldOption<OptionOf<V>>>[] | undefined;
   description?: ReactNode;
+  /** In the trigger while nothing is chosen: "Choose a team". */
+  placeholder?: string;
+  disabled?: boolean;
+  /** What a screen reader hears while the options load: "Loading…" by default. */
+  loadingText?: string;
 }
 
 type SelectFieldProps<V extends SelectPath> = SelectFieldBase<V> & SelectMode<V>;
+
+type Item = { value: SelectFieldValue | null; label: string };
+
+function renderItems(items: readonly Item[]) {
+  return (
+    <SelectContent>
+      {items.map((item) => (
+        <SelectItem key={String(item.value)} value={item.value}>
+          {item.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  );
+}
 
 /**
  * A select of a form: label, trigger, list, its error. Its value is one of the options'
  * values (an id, a number, a yes or no) or `null`, or with `multiple` a list of them. Unlike
  * the composed parts of @jobber-space/components, a field takes its text and choices as
- * props, its options checked against the path's value.
+ * props, its options checked against the path's value. Options that load are `undefined`
+ * until they come, a skeleton in the select's place.
  *
  * ```tsx
- * <SelectField field={form.field('role')} label="Role" options={roles} />
+ * <SelectField field={form.field('role')} label="Role" options={roles} placeholder="Choose a role" />
  * <SelectField field={form.field('weekday')} label="Weekday" options={[{ value: 1, label: 'Monday' }, …]} />
- * <SelectField multiple field={form.field('days')} label="Days" options={weekdays} />
+ * <SelectField multiple field={form.field('teams')} label="Teams" options={teams.data} />
  * ```
  */
 function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
-  const { label, options, emptyLabel, description } = props;
+  const {
+    label,
+    options,
+    emptyLabel,
+    description,
+    placeholder,
+    disabled,
+    loadingText = 'Loading…',
+  } = props;
+
   // One binding for both modes: the props' union already ties the value to its mode.
   const { name, value, errors, onValueChange, ...status } = useField(
     props.field as unknown as FieldRef<SelectPath>,
@@ -90,51 +123,58 @@ function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
     </SelectTrigger>
   );
 
-  if (props.multiple) {
-    return (
-      <Field {...root} name={name} invalid={errors.length > 0}>
-        <FieldLabel>{label}</FieldLabel>
-        <Select<SelectFieldValue, true>
-          multiple
-          items={options}
-          value={Array.isArray(value) ? value : []}
-          onValueChange={(next) => onValueChange([...next])}
-        >
-          {trigger}
-          <SelectContent>
-            {options.map((option) => (
-              <SelectItem key={String(option.value)} value={option.value}>
-                {option.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {description ? <FieldDescription>{description}</FieldDescription> : null}
-        <FieldErrors errors={errors} />
-      </Field>
+  let control: ReactNode;
+
+  if (options === undefined) {
+    // The skeleton is hidden from assistive technology, so the field says it loads itself.
+    control = (
+      <>
+        <ControlSkeleton />
+        <span className="sr-only">{loadingText}</span>
+      </>
     );
-  }
+  } else if (props.multiple) {
+    control = (
+      <Select<SelectFieldValue, true>
+        multiple
+        items={options}
+        value={Array.isArray(value) ? value : []}
+        onValueChange={(next) => onValueChange([...next])}
+        placeholder={placeholder}
+        disabled={disabled}
+      >
+        {trigger}
+        {renderItems(options)}
+      </Select>
+    );
+  } else {
+    const items: readonly Item[] =
+      emptyLabel === undefined ? options : [{ value: null, label: emptyLabel }, ...options];
 
-  const items: readonly { value: SelectFieldValue | null; label: string }[] =
-    emptyLabel === undefined ? options : [{ value: null, label: emptyLabel }, ...options];
-
-  return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
+    control = (
       <Select<SelectFieldValue | null>
         items={items}
         value={Array.isArray(value) ? null : ((value as SelectFieldValue | null) ?? null)}
         onValueChange={onValueChange}
+        placeholder={placeholder}
+        disabled={disabled}
       >
         {trigger}
-        <SelectContent>
-          {items.map((item) => (
-            <SelectItem key={String(item.value)} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
+        {renderItems(items)}
       </Select>
+    );
+  }
+
+  return (
+    <Field
+      {...root}
+      name={name}
+      invalid={errors.length > 0}
+      disabled={disabled}
+      aria-busy={options === undefined || undefined}
+    >
+      <FieldLabel>{label}</FieldLabel>
+      {control}
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <FieldErrors errors={errors} />
     </Field>
