@@ -224,6 +224,43 @@ export function subField<Value, Key extends keyof Value & (string | number)>(
 }
 
 /**
+ * A ref per key of a group's values: what a group of fields takes when it may stand under
+ * different paths in different forms, or over a path that holds more than it edits.
+ * Each ref stays invariant in its own value, so a group still can't take a narrower one.
+ */
+export type FieldRefs<Values> = { readonly [Key in keyof Values]: FieldRef<Values[Key]> };
+
+/**
+ * The refs of some keys under a field's path, for a group that takes `FieldRefs`:
+ * `subFields(form.field('window'), ['days', 'from', 'to'])` gives a working-hours group the
+ * three it edits, though `window` also holds a `timeZone` it doesn't. Each is `subField`'s,
+ * the same ref every time. A group whose keys live under different paths takes a map written
+ * out instead: `{ days: form.field('days'), from: form.field('opens.at'), … }`.
+ *
+ * ```tsx
+ * function HoursFields({ fields }: { fields: FieldRefs<Hours> }) {
+ *   return (
+ *     <>
+ *       <TextField field={fields.from} label="Opens" />
+ *       <TextField field={fields.to} label="Closes" />
+ *     </>
+ *   );
+ * }
+ *
+ * <HoursFields fields={subFields(form.field('window'), ['days', 'from', 'to'])} />
+ * ```
+ */
+export function subFields<Value, const Key extends keyof Value & (string | number)>(
+  field: FieldRef<Value>,
+  keys: readonly Key[],
+): FieldRefs<Pick<Value, Key>> {
+  // fromEntries types its keys as any string: the keys given are the group's.
+  return Object.fromEntries(keys.map((key) => [key, subField(field, key)])) as unknown as FieldRefs<
+    Pick<Value, Key>
+  >;
+}
+
+/**
  * Whether a path, one under it or one over it is in a set of paths: a group's error shows
  * once one of its fields is left, and a field's once its group is written whole.
  */
