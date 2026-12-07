@@ -23,9 +23,9 @@ export const buttonSizeStyles = tv({
  * of each pair. `buttonStyles` and `iconButtonStyles` extend it with their sizes, shape
  * and defaults. No radius: each sets its own.
  *
- * `variant` is how it looks: filled, the page's colour inside a border, or bare until
- * hovered. `tone` is what it means: the main action, an ordinary one, or one that removes
- * or stops something. Any tone goes with any variant.
+ * `variant` is how it looks: filled, tinted with its tone, the page's colour inside a border,
+ * or bare until hovered. `tone` is what it means: the main action, an ordinary one, or one
+ * that removes or stops something. Any tone goes with any variant.
  */
 export const baseButtonStyles = tv({
   base: [
@@ -49,6 +49,7 @@ export const baseButtonStyles = tv({
     // The shape each adds whatever its tone; the colours are the pairs' below.
     variant: {
       solid: '',
+      soft: '',
       outline: 'border bg-surface',
       ghost: '',
     },
@@ -77,6 +78,26 @@ export const baseButtonStyles = tv({
       variant: 'solid',
       tone: 'danger',
       class: 'bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-pressed',
+    },
+    // Tinted with the tone, lighter than solid and heavier than ghost: a list page's "New …".
+    {
+      variant: 'soft',
+      tone: 'primary',
+      class:
+        'bg-primary-subtle text-primary hover:bg-primary-subtle-hover active:bg-primary-subtle-pressed',
+    },
+    // Neutral has no stronger fill than its tint: soft is the same grey as solid.
+    {
+      variant: 'soft',
+      tone: 'neutral',
+      class:
+        'bg-neutral-subtle text-neutral hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed',
+    },
+    {
+      variant: 'soft',
+      tone: 'danger',
+      class:
+        'bg-danger-subtle text-danger hover:bg-danger-subtle-hover active:bg-danger-subtle-pressed',
     },
     {
       variant: 'outline',
@@ -123,11 +144,31 @@ export const baseButtonStyles = tv({
 /**
  * A button's classes, also for a link or a trigger that should look like one: solid
  * and primary by default; any other look names both its variant and its tone.
+ *
+ * `link` is a button alone: an action that reads as a link in a run of text ("or start
+ * over"), in its tone's colour and underlined as TextLink is, at the text's own size. A
+ * link to a page is a TextLink.
  */
 export const buttonStyles = tv({
   extend: baseButtonStyles,
   base: 'rounded-md',
-  variants: { size: buttonSizes },
+  variants: {
+    variant: { link: '' },
+    size: buttonSizes,
+  },
+  compoundVariants: [
+    // After the size's height, padding and type, which cn drops for these: the run of text's.
+    {
+      variant: 'link',
+      class: [
+        'h-auto rounded-sm px-0 text-[length:inherit] leading-[inherit]',
+        'underline decoration-1 underline-offset-4 hover:decoration-2',
+      ],
+    },
+    { variant: 'link', tone: 'primary', class: 'text-primary' },
+    { variant: 'link', tone: 'neutral', class: 'text-neutral' },
+    { variant: 'link', tone: 'danger', class: 'text-danger' },
+  ],
   defaultVariants: { variant: 'solid', tone: 'primary', size: 'md' },
 });
 

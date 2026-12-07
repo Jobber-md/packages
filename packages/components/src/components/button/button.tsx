@@ -32,8 +32,8 @@ export type ButtonProps = Loose<SdkButtonProps> &
   };
 
 /**
- * `variant` is how it looks (solid, outline, ghost), `tone` what it means
- * (primary, neutral, danger), any with any; solid and primary by default.
+ * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
+ * what it means (primary, neutral, danger), any with any; solid and primary by default.
  *
  * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles,
  * and so does `loading` while it is true: `aria-busy`, `data-pending`, presses ignored
