@@ -15,6 +15,8 @@ import { defineStory } from '../story';
 const controls = {
   expanded: boolean(true),
   disabled: boolean(),
+  // Rows written by hand, for a label of one's own; without, the tree draws them from `items`.
+  composed: boolean(),
 };
 
 const structure: TreeItemData[] = [
@@ -65,7 +67,7 @@ export const treeStory = defineStory({
   module: '@jobber-space/components/tree',
   imports: 'Tree, TreeGroup, TreeItem, TreeItemIndicator, TreeItemLabel',
   controls,
-  render: ({ expanded, disabled }) => (
+  render: ({ expanded, disabled, composed }) => (
     // A new key per first state: defaultExpanded is read once, on mount.
     <Tree
       key={String(expanded)}
@@ -75,9 +77,11 @@ export const treeStory = defineStory({
       disabled={disabled}
       className="w-80"
     >
-      {rows(structure)}
+      {composed ? rows(structure) : undefined}
     </Tree>
   ),
   code: (values) =>
-    `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])}>\n  <TreeItem value="company">\n    <TreeItemLabel>\n      <TreeItemIndicator />\n      Northwind Contact\n    </TreeItemLabel>\n    <TreeGroup>…</TreeGroup>\n  </TreeItem>\n</Tree>`,
+    !values.composed
+      ? `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])} />`
+      : `<Tree aria-label="Structure" items={items}${values.expanded ? ' defaultExpanded={["company"]}' : ''}${attributes(controls, values, ['disabled'])}>\n  <TreeItem value="company">\n    <TreeItemLabel>\n      <TreeItemIndicator />\n      Northwind Contact\n    </TreeItemLabel>\n    <TreeGroup>…</TreeGroup>\n  </TreeItem>\n</Tree>`,
 });

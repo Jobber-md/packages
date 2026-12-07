@@ -11,7 +11,7 @@ import {
 } from '@jobber-space/components/table';
 import { tableStyles } from '@jobber-space/components/table/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
@@ -19,6 +19,9 @@ const controls = {
   frame: boolean(true),
   selected: boolean(),
   caption: boolean(),
+  size: options(['md', 'sm']),
+  // A long list in a box of 12rem: the body scrolls under the head.
+  scroll: boolean(),
 };
 
 const rows = [
@@ -37,9 +40,17 @@ export const tableStory = defineStory({
   imports:
     'Table, TableBody, TableCaption, TableCell, TableFrame, TableFrameFooter, TableHead, TableHeader, TableRow',
   controls,
-  render: ({ layout, frame, selected, caption }) => {
+  render: ({ layout, frame, selected, caption, size, scroll }) => {
+    const shown = scroll
+      ? Array.from({ length: 4 }, (_, round) =>
+          rows.map(
+            ([name, status, changed]) =>
+              [`${name}${round ? ` (${String(round + 1)})` : ''}`, status, changed] as const,
+          ),
+        ).flat()
+      : rows;
     const table = (
-      <Table layout={layout}>
+      <Table layout={layout} size={size} maxHeight={scroll ? '12rem' : undefined}>
         {caption && <TableCaption>Tests changed this month</TableCaption>}
         <TableHeader>
           <TableRow>
@@ -49,7 +60,7 @@ export const tableStory = defineStory({
           </TableRow>
         </TableHeader>
         <TableBody>
-          {rows.map(([name, status, changed], index) => (
+          {shown.map(([name, status, changed], index) => (
             <TableRow key={name} data-state={selected && index === 1 ? 'selected' : undefined}>
               <TableCell kind="name">{name}</TableCell>
               <TableCell kind="fact">{status}</TableCell>
@@ -78,7 +89,7 @@ export const tableStory = defineStory({
     );
   },
   code: (values) => {
-    const table = `<Table${attributes(controls, values, ['layout'])}>${values.caption ? '\n  <TableCaption>Tests changed this month</TableCaption>' : ''}\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Status</TableHead>\n      <TableHead className="text-end">Changed</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow${values.selected ? ' data-state="selected"' : ''}>\n      <TableCell kind="name">Customer care basics</TableCell>\n      <TableCell kind="fact">Published</TableCell>\n      <TableCell kind="meta" className="text-end">12 Nov</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>`;
+    const table = `<Table${attributes(controls, values, ['layout', 'size'])}${values.scroll ? ' maxHeight="12rem"' : ''}>${values.caption ? '\n  <TableCaption>Tests changed this month</TableCaption>' : ''}\n  <TableHeader>\n    <TableRow>\n      <TableHead>Name</TableHead>\n      <TableHead>Status</TableHead>\n      <TableHead className="text-end">Changed</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow${values.selected ? ' data-state="selected"' : ''}>\n      <TableCell kind="name">Customer care basics</TableCell>\n      <TableCell kind="fact">Published</TableCell>\n      <TableCell kind="meta" className="text-end">12 Nov</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>`;
 
     return values.frame
       ? `<TableFrame>\n${table.replaceAll(/^/gm, '  ')}\n  <TableFrameFooter>1–3 of 3</TableFrameFooter>\n</TableFrame>`

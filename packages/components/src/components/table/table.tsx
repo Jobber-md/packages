@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 
 import { cn } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
@@ -8,7 +8,15 @@ import { tableStyles } from './table.styles.js';
 const styles = tableStyles();
 
 export interface TableProps
-  extends ComponentProps<'table'>, Pick<VariantProps<typeof tableStyles>, 'layout'> {}
+  extends ComponentProps<'table'>, Pick<VariantProps<typeof tableStyles>, 'layout'> {
+  /** The rows' room: `md` (the default) or `sm`, dense, for a long list read across. */
+  size?: 'sm' | 'md' | undefined;
+  /**
+   * How tall the table may grow (`24rem`, `60vh`): past it the body scrolls under its head,
+   * which stays in view. Without it the page scrolls the table.
+   */
+  maxHeight?: CSSProperties['maxHeight'] | undefined;
+}
 
 /**
  * `layout="cards"` for a management list: on a phone the rows become blocks (see the cells' `kind`).
@@ -33,12 +41,18 @@ export interface TableProps
  * </TableFrame>
  * ```
  */
-export function Table({ layout, className, ...props }: TableProps) {
+export function Table({ layout, size, maxHeight, className, ...props }: TableProps) {
   return (
-    <div data-slot="table-container" className={styles.root()}>
+    <div
+      data-slot="table-container"
+      data-scroll-y={maxHeight === undefined ? undefined : ''}
+      className={styles.root()}
+      style={maxHeight === undefined ? undefined : { maxHeight }}
+    >
       <table
         data-slot="table"
         data-layout={layout ?? 'table'}
+        data-size={size ?? 'md'}
         className={cn(styles.table({ layout }), className)}
         {...props}
       />

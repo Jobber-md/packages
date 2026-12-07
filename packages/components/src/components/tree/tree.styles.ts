@@ -17,6 +17,8 @@ export const treeStyles = tv({
       '[&>[data-slot=tree-group]]:h-(--tree-group-height) [&>[data-slot=tree-group]]:overflow-clip [&>[data-slot=tree-group]]:transition-[height] [&>[data-slot=tree-group]]:duration-normal [&>[data-slot=tree-group]]:ease-out motion-reduce:[&>[data-slot=tree-group]]:transition-none',
       '[&>[data-slot=tree-group]]:data-ending-style:h-0 [&>[data-slot=tree-group]]:data-starting-style:h-0',
     ],
+    // A leaf's room for the chevron its branches have, so the labels line up.
+    leaf: 'size-6 shrink-0',
     label: [
       'flex min-h-11 min-w-0 cursor-default items-center gap-2 rounded-md pe-2 select-none',
       'ps-[calc((var(--tree-level,1)-1)*1.25rem+0.25rem)]',

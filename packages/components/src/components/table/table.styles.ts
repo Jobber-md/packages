@@ -23,8 +23,12 @@ export const tableStyles = tv({
   slots: {
     // Scrolls sideways on narrow screens instead of squeezing the columns; the edge with
     // more to see fades (under a sticky first column: `[--scroll-fade-start-size:0px]` around).
-    root: 'relative w-full scroll-fade-x overflow-x-auto',
-    table: 'w-full caption-bottom border-collapse text-md',
+    root: [
+      'relative w-full scroll-fade-x overflow-x-auto',
+      // With a height (`maxHeight`): it scrolls down too, its head staying in view.
+      'data-scroll-y:overflow-y-auto data-scroll-y:overscroll-contain',
+    ],
+    table: 'group/table w-full caption-bottom border-collapse text-md',
     // The head sits on the quiet band; only the body's rows are picked out on hover.
     header: 'bg-surface-muted [&_tr]:border-b [&_tr]:border-neutral [&_tr]:hover:bg-transparent',
     body: '[&_tr:last-child]:border-0',
@@ -39,8 +43,17 @@ export const tableStyles = tv({
     head: [
       'h-10 px-3 text-start align-middle text-sm font-medium whitespace-nowrap text-neutral-muted',
       '[&:has([role=checkbox])]:w-11',
+      // Dense (`size="sm"`): 32px; held at the top while the body scrolls under it, on its band
+      // with its line (a sticky cell leaves the row's border behind).
+      'group-data-[size=sm]/table:h-8',
+      'in-data-scroll-y:sticky in-data-scroll-y:top-0 in-data-scroll-y:z-2 in-data-scroll-y:bg-surface-muted',
+      'in-data-scroll-y:[box-shadow:inset_0_-1px_0_var(--border-neutral)]',
     ],
-    cell: 'px-3 py-3 align-middle text-neutral [&:has([role=checkbox])]:w-11',
+    cell: [
+      'px-3 py-3 align-middle text-neutral [&:has([role=checkbox])]:w-11',
+      // Dense: 6px over and under, the type a step smaller, for a long list read across.
+      'group-data-[size=sm]/table:py-1.5 group-data-[size=sm]/table:text-sm',
+    ],
     caption: 'mt-3 text-sm text-neutral-muted',
     // A table in a frame: one border with the theme's roundness, the head's band
     // and the rows clipped to it, the outer columns a step further from the edge.
@@ -56,6 +69,8 @@ export const tableStyles = tv({
       '[--ui-table-p:var(--table-padding,calc(--spacing(4)*var(--density)))]',
       '[&_:is(th,td):first-child]:ps-(--ui-table-p) [&_:is(th,td):last-child]:pe-(--ui-table-p)',
       '[&_td]:h-14 [&_th]:h-14',
+      // A dense table's rows in the frame: 40px.
+      '[&:has(table[data-size=sm])_td]:h-10 [&:has(table[data-size=sm])_th]:h-10',
     ],
     // The row under the table inside the frame: where you are, the page size, the pages.
     frameFooter: [
