@@ -74,13 +74,20 @@ export type SubmitResult =
 /**
  * What a field gets from its form (`useField`, `<form.Field>`): the name, the value, its
  * errors in the page's language (none: valid, or not checked yet; the form decides when they
- * show) and the change.
+ * show), where it stands, and the person's change and leaving it.
  */
 export interface FieldBinding<Value> {
   name: string;
   value: Value;
   errors: readonly string[];
+  /** The person has left the field (or a field under its path) since the form started or was reset. */
+  touched: boolean;
+  /** The value differs from the starting point: the defaults, or the last `reset(values)`. */
+  dirty: boolean;
+  /** The person's change: it runs the form's `onFieldChange` listener of this path. */
   onValueChange: (value: Value) => void;
+  /** The person has left the field: its control's blur, or focus leaving the whole field. */
+  onBlur: () => void;
 }
 
 /** What onSubmit may do to its own form: drop a password once it has done its job. */
@@ -88,6 +95,16 @@ export interface FormActions<Values> {
   setValue: <P extends Path<Values>>(path: P, next: PathValue<Values, P>) => void;
   reset: (next?: Values) => void;
 }
+
+/**
+ * What runs when the person changes a field, by the path the field writes: a choice that
+ * clears another, `{ flow: (flow, form) => form.setValue('language', null) }`. Not on
+ * `setValue` or `reset`, so a listener that sets a value can't set itself off, and going
+ * back to the defaults clears nothing.
+ */
+export type FieldListeners<Values> = {
+  [P in Path<Values>]?: (value: PathValue<Values, P>, form: FormActions<Values>) => void;
+};
 
 interface FormState {
   values: unknown;
@@ -100,6 +117,8 @@ interface FormState {
    * half), which leaves the value as it was. Shown at once, and the form won't submit.
    */
   controls: Record<string, Issue>;
+  /** The paths the person has left since the form started or was reset. */
+  touched: Record<string, true>;
   pending: boolean;
 }
 
@@ -119,6 +138,10 @@ interface FormCore {
   get: () => FormState;
   subscribe: (listener: () => void) => () => void;
   setValue: (path: string, next: unknown) => void;
+  /** The person's change, from a field: `setValue`, then the form's listener of the path. */
+  change: (path: string, next: unknown) => void;
+  /** The person has left the field of this path. */
+  blur: (path: string) => void;
   /** The control's own refusal at this path, or `undefined` once it takes what was typed. */
   setControlIssue: (path: string, issue: Issue | undefined) => void;
   /** A field of this path is on the screen until the returned call: it can show an error. */
@@ -186,6 +209,16 @@ export function subField<Value, Key extends keyof Value & (string | number)>(
   }
 
   return ref as FieldRef<Value[Key]>;
+}
+
+/** Whether a path, or one under it, is in a set of paths: a group of fields is touched by any of its own. */
+function marked(paths: Record<string, true>, path: string) {
+  return paths[path] === true || Object.keys(paths).some((key) => key.startsWith(`${path}.`));
+}
+
+/** The same value: a scalar as it is, an object or a list by what it holds. */
+function same(a: unknown, b: unknown) {
+  return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
 }
 
 function read(values: unknown, path: string): unknown {
@@ -324,9 +357,23 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
     return (state.issues[path] ?? []).map(issueText);
   });
 
+  const touched = useFormState(core, (state) => marked(state.touched, path));
+  const dirty = useFormState(
+    core,
+    (state) => !same(read(state.values, path), read(state.initial, path)),
+  );
+
   useEffect(() => core.show(path), [core, path]);
 
-  return { name: path, value, errors, onValueChange: (next) => core.setValue(path, next) };
+  return {
+    name: path,
+    value,
+    errors,
+    touched,
+    dirty,
+    onValueChange: (next) => core.change(path, next),
+    onBlur: () => core.blur(path),
+  };
 }
 
 /**
@@ -342,6 +389,15 @@ export function useControlIssue<Value>(field: FieldRef<Value>): (issue: Issue | 
   useEffect(() => () => core.setControlIssue(path, undefined), [core, path]);
 
   return (issue) => core.setControlIssue(path, issue);
+}
+
+/**
+ * Whether a control's own refusal stands at a field's path: a field that shows what its
+ * control holds, not the value kept, while it refuses (a number erased over a path that
+ * must have one). A reset drops the refusal, and the field shows the value again.
+ */
+export function useControlRefused<Value>(field: FieldRef<Value>): boolean {
+  return useFormState(field.core, (state) => state.controls[field.path] !== undefined);
 }
 
 /** What useForm takes besides the schema. */
@@ -369,6 +425,11 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
    * (`fileId` → `file`, `texts.ro.title` → `title`); `undefined` leaves it out.
    */
   fieldPath?: (path: string) => string | undefined;
+  /**
+   * What runs when the person changes a field, by its path; see `FieldListeners`. Not a
+   * source of the schema's type (NoInfer), so a listener's arguments are typed by the schema.
+   */
+  onFieldChange?: NoInfer<FieldListeners<Input<Schema>>>;
 }
 
 /** The form: made once, outside any render, and the same object for the form's life. */
@@ -387,10 +448,13 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     issues: {},
     refusals: {},
     controls: {},
+    touched: {},
     pending: false,
   };
 
   const listeners = new Set<() => void>();
+  /** A listener of `onFieldChange`, untyped: the path it's called for is a string here. */
+  type Listener = (value: unknown, form: FormActions<Values>) => void;
   const refs = new Map<string, FieldRef<unknown>>();
   /** How many fields show each path now: one may be in a tab, or shown twice. */
   const shown = new Map<string, number>();
@@ -419,6 +483,18 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         refusals,
         ...(state.attempted && { issues: issuesByPath(validate(schema, values).issues) }),
       });
+    },
+    change(path, next) {
+      core.setValue(path, next);
+
+      const listener = (handlers.onFieldChange as Record<string, Listener> | undefined)?.[path];
+
+      listener?.(next, actions);
+    },
+    blur(path) {
+      if (!state.touched[path]) {
+        set({ touched: { ...state.touched, [path]: true } });
+      }
     },
     setControlIssue(path, issue) {
       const current = state.controls[path];
@@ -462,6 +538,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         issues: {},
         refusals: {},
         controls: {},
+        touched: {},
       }),
   };
 

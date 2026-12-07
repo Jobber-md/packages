@@ -16,6 +16,7 @@
   "files": [
     "dist",
     "src",
+    "!src/**/*.check.ts",
     "!src/**/*.check.tsx"
   ],
   "type": "module",
@@ -38,7 +39,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test --experimental-test-module-mocks test/*.test.mjs"
   },
   "dependencies": {
     "@standard-schema/spec": "1.1.0"

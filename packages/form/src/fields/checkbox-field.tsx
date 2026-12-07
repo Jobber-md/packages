@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
@@ -30,10 +31,11 @@ function CheckboxFieldOf<V extends boolean | undefined>({
   description,
   disabled,
 }: CheckboxFieldProps<V>) {
-  const { name, value, errors, onValueChange } = useField<V>(field);
+  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
+  const root = useFieldRoot(status);
 
   return (
-    <Field name={name} invalid={errors.length > 0} disabled={disabled}>
+    <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
       <div className="flex items-start gap-2.5">
         <Checkbox
           checked={value ?? false}

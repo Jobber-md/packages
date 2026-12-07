@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@jobber-space/components/select';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
@@ -47,12 +48,13 @@ function SelectFieldOf<V extends SelectValueOf>({
   emptyLabel,
   description,
 }: SelectFieldProps<V>) {
-  const { name, value, errors, onValueChange } = useField(field);
+  const { name, value, errors, onValueChange, ...status } = useField(field);
+  const root = useFieldRoot(status);
   const items =
     emptyLabel === undefined ? options : [{ value: null, label: emptyLabel }, ...options];
 
   return (
-    <Field name={name} invalid={errors.length > 0}>
+    <Field {...root} name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <Select<NonNullable<V> | null>
         items={items}

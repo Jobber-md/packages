@@ -7,6 +7,7 @@ import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/
 import { Input } from '@jobber-space/components/input';
 import type { InputProps } from '@jobber-space/components/input';
 
+import { useFieldRoot } from '../field-root.js';
 import { useField } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
@@ -37,12 +38,13 @@ interface TextFieldProps<V extends TextValue> extends Pick<
  */
 function TextFieldOf<V extends TextValue>(allProps: TextFieldProps<V>) {
   const { field, label, description, empty, ...props } = allProps;
-  const { name, value, errors, onValueChange } = useField<V>(field);
+  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
+  const root = useFieldRoot(status);
   // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
   const none = ('empty' in allProps ? empty : '') as V;
 
   return (
-    <Field name={name} invalid={errors.length > 0}>
+    <Field {...root} name={name} invalid={errors.length > 0}>
       <FieldLabel>{label}</FieldLabel>
       <Input
         value={value ?? ''}

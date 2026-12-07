@@ -96,6 +96,14 @@ export function UseFormDemo({ start, refuse }: { start: 'empty' | 'filled'; refu
     onSuccess: () => {
       toast.success('Account created');
     },
+    // The person's choice of a plan sets its places; a reset or a filled start doesn't.
+    onFieldChange: {
+      plan: (plan, actions) => {
+        if (plan === 'solo') {
+          actions.setValue('places', 1);
+        }
+      },
+    },
   });
   const pending = useFormStore(form, (state) => state.pending);
 

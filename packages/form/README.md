@@ -56,6 +56,24 @@ const form = useForm(ProfileSchema, {
 });
 ```
 
+`onFieldChange` runs when the person changes a field, by the path the field writes, and never on `setValue` or
+`reset`: a choice that clears another doesn't clear it when the form goes back to its defaults, and a listener that sets
+a value doesn't set itself off.
+
+```tsx
+const form = useForm(CampaignSchema, {
+  defaults,
+  onSubmit,
+  onFieldChange: { flow: (flow, form) => form.setValue('language', null) },
+});
+```
+
+Each field knows where it stands: `useField` and `<form.Field>` give `touched` (the person has left it, or a field under
+its path, since the form started or was reset) and `dirty` (its value differs from the starting point) beside `onBlur`.
+The kit's fields mark their `Field` with `data-touched` and `data-dirty` to style by. A field of an app's own hands
+`onBlur` to its control, or, made of several parts, spreads `useFieldRoot(binding)` (`@jobber-space/form/field-root`) on
+its `Field`: focus going from one of its parts to another, or into its popup, isn't leaving it.
+
 A form in a
 dialog takes `useFormDialog` (`@jobber-space/form/use-form-dialog`): closing it with changes asks first, and the next
 opening starts clean.
@@ -68,8 +86,9 @@ path's field and hands `subField(field, 'start')` to each of its own.
 A field reads `null` and `undefined` as empty and writes only what its path takes, so an API's optional values need no
 mapping. A text field (`TextField`, `TextareaField`) takes `string`, `string | null` or `string | undefined`, and
 `empty` says what an emptied input stores: `''` by default, or the path's none. A `NumberField` takes `number | null`
-(`null` once emptied), `number | undefined` with `empty={undefined}`, or `number` alone with `empty="keep"`: empty until
-typed, it can't be emptied, and an input left empty shows its number again. `CheckboxField` and `SwitchField` take
+(`null` once emptied), `number | undefined` with `empty={undefined}`, or `number` alone with `empty="keep"`: erased, the
+form keeps its last number, and the field shows an error ("Enter a number.", or `requiredText`) that holds the submit
+until a number is typed, so Enter can't send a number the person no longer sees. `CheckboxField` and `SwitchField` take
 `boolean | undefined`, a value with a default in the schema, unset showing as off. A path a field can't write to, a
 select's `'a' | 'b'` given to a text field, is a type error.
 
