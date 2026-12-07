@@ -87,3 +87,51 @@ test("a component's index exports all its files export: parts, props, types, con
 
   assert.deepEqual(missing, []);
 });
+
+/*
+ * The shared looks an app may take (`@jobber-space/components/recipes`): the names are public
+ * API, so one added or gone is a decision, made here on purpose.
+ */
+const publicRecipes = [
+  'anchoredMotion',
+  'anchoredOutOfFlow',
+  'backdrop',
+  'controlText',
+  'inPlacePopup',
+  'listGroupLabel',
+  'listItem',
+  'listSeparator',
+  'modalMotion',
+  'popupArrow',
+  'popupArrowBorder',
+  'popupSurface',
+  'pressable',
+];
+
+test('the recipes entry offers the stable shared looks, and only them', async () => {
+  const recipes = await import('@jobber-space/components/recipes');
+
+  assert.deepEqual(Object.keys(recipes).toSorted(), publicRecipes);
+
+  for (const [name, value] of Object.entries(recipes)) {
+    const classes = [value].flat(Infinity);
+
+    assert.ok(
+      classes.length > 0 && classes.every((part) => typeof part === 'string' && part !== ''),
+      `${name} is a class list`,
+    );
+  }
+});
+
+test('no component is named as an entry of its own, which would hide it', () => {
+  const entries = Object.keys(
+    JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).exports,
+  )
+    .filter((entry) => !entry.includes('*'))
+    .map((entry) => entry.slice(2));
+
+  assert.deepEqual(
+    readdirSync(components).filter((component) => entries.includes(component)),
+    [],
+  );
+});
