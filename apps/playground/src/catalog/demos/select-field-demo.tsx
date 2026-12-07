@@ -31,6 +31,13 @@ const teams = [
   { value: 'billing', label: 'Billing' },
 ];
 
+/* The same, each with a line that says more, and one that can't be chosen now. */
+const detailedTeams = [
+  { value: 'sales', label: 'Sales', description: 'Offers and renewals' },
+  { value: 'support', label: 'Support', description: 'Calls and chats' },
+  { value: 'billing', label: 'Billing', description: 'Full until March', disabled: true },
+];
+
 /* Weekdays as numbers, as a schedule keeps them: Monday is 1. */
 const weekdays = [
   { value: 1, label: 'Monday' },
@@ -40,9 +47,20 @@ const weekdays = [
   { value: 5, label: 'Friday' },
 ];
 
+const detailedWeekdays = weekdays.map((day) =>
+  day.value === 3
+    ? { ...day, description: 'The office is closed', disabled: true }
+    : { ...day, description: day.value === 5 ? 'Until 3 pm' : '9 am to 6 pm' },
+);
+
 const answers = [
   { value: true, label: 'Paid' },
   { value: false, label: 'Unpaid' },
+];
+
+const detailedAnswers = [
+  { value: true, label: 'Paid', description: 'The money is in' },
+  { value: false, label: 'Unpaid', description: 'Sent, not paid yet' },
 ];
 
 const filled: Values = {
@@ -74,6 +92,8 @@ interface SelectFieldDemoProps {
   /** Whether the options are still on their way: the field shows a skeleton. */
   loading: boolean;
   disabled: boolean;
+  /** Options with a description, and one that can't be chosen. */
+  details: boolean;
 }
 
 /** A SelectField over an id, a number or a yes or no, one value or a list, with what the form keeps beside it. */
@@ -85,6 +105,7 @@ export function SelectFieldDemo({
   placeholder,
   loading,
   disabled,
+  details,
 }: SelectFieldDemoProps) {
   const form = useForm(schema, {
     defaults: startEmpty ? empty : filled,
@@ -93,7 +114,7 @@ export function SelectFieldDemo({
   const kept = useFormStore(form, (state) => state.values);
 
   // Options an app fetches are `undefined` until they come.
-  const loaded = <T,>(list: T) => (loading ? undefined : list);
+  const loaded = <T,>(list: T, detailed: T) => (loading ? undefined : details ? detailed : list);
 
   const common = { disabled, ...(placeholder && { placeholder }) };
   const none = (text: string) => (emptyLabel ? { emptyLabel: text } : {});
@@ -104,7 +125,7 @@ export function SelectFieldDemo({
         multiple
         field={form.field('teams')}
         label="Teams"
-        options={loaded(teams)}
+        options={loaded(teams, detailedTeams)}
         {...common}
       />
     ) : kind === 'number' ? (
@@ -112,7 +133,7 @@ export function SelectFieldDemo({
         multiple
         field={form.field('weekdays')}
         label="Days"
-        options={loaded(weekdays)}
+        options={loaded(weekdays, detailedWeekdays)}
         {...common}
       />
     ) : (
@@ -120,7 +141,7 @@ export function SelectFieldDemo({
         multiple
         field={form.field('answers')}
         label="Invoices"
-        options={loaded(answers)}
+        options={loaded(answers, detailedAnswers)}
         {...common}
       />
     )
@@ -128,7 +149,7 @@ export function SelectFieldDemo({
     <SelectField
       field={form.field('team')}
       label="Team"
-      options={loaded(teams)}
+      options={loaded(teams, detailedTeams)}
       {...none('No team')}
       {...common}
     />
@@ -136,7 +157,7 @@ export function SelectFieldDemo({
     <SelectField
       field={form.field('weekday')}
       label="Day"
-      options={loaded(weekdays)}
+      options={loaded(weekdays, detailedWeekdays)}
       {...none('Any day')}
       {...common}
     />
@@ -144,7 +165,7 @@ export function SelectFieldDemo({
     <SelectField
       field={form.field('paid')}
       label="Invoice"
-      options={loaded(answers)}
+      options={loaded(answers, detailedAnswers)}
       {...none('Either')}
       {...common}
     />

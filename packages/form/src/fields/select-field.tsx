@@ -24,6 +24,10 @@ export type SelectFieldValue = string | number | boolean;
 export interface SelectFieldOption<V extends SelectFieldValue = string> {
   value: V;
   label: string;
+  /** A line under the label in the list ("Can manage billing"); the trigger shows the label alone. */
+  description?: string;
+  /** Shown, but can't be chosen; the keyboard skips it. A value already chosen stays. */
+  disabled?: boolean;
 }
 
 /** What a select's path can hold: one value, `null` / unset for none, or a list of them. */
@@ -72,13 +76,19 @@ interface SelectFieldBase<V extends SelectPath> {
 
 type SelectFieldProps<V extends SelectPath> = SelectFieldBase<V> & SelectMode<V>;
 
-type Item = { value: SelectFieldValue | null; label: string };
+type Item = Omit<SelectFieldOption, 'value'> & { value: SelectFieldValue | null };
 
 function renderItems(items: readonly Item[]) {
   return (
     <SelectContent>
       {items.map((item) => (
-        <SelectItem key={String(item.value)} value={item.value}>
+        <SelectItem
+          key={String(item.value)}
+          value={item.value}
+          description={item.description}
+          // SelectItem's `disabled` takes no explicit `undefined` (ui-sdk's type).
+          {...(item.disabled && { disabled: true })}
+        >
           {item.label}
         </SelectItem>
       ))}

@@ -9,18 +9,24 @@ import { renderToString } from 'react-dom/server';
  * clicked: it keeps the props the field gives it, so the test chooses as the person would.
  */
 let select;
+let items = [];
 const part = () => null;
 
 mock.module('@jobber-space/components/select', {
   namedExports: {
     Select: (props) => {
       select = props;
+      items = [];
+
+      return props.children;
+    },
+    SelectContent: ({ children }) => children,
+    SelectIcon: part,
+    SelectItem: (props) => {
+      items.push(props);
 
       return null;
     },
-    SelectContent: part,
-    SelectIcon: part,
-    SelectItem: part,
     SelectTrigger: part,
     SelectValue: part,
   },
@@ -93,4 +99,31 @@ test('a multiple select hands `multiple` on, reads unset as none and writes its 
   select.onValueChange(chosen);
   assert.deepEqual(value(), [2, 1]);
   assert.notEqual(value(), chosen);
+});
+
+test("an option's description and disabled flag reach its item", () => {
+  makeForm(
+    { value: 1 },
+    {
+      options: [
+        { value: 1, label: 'Monday', description: 'Short day' },
+        { value: 2, label: 'Tuesday', disabled: true },
+      ],
+    },
+  );
+
+  assert.deepEqual(
+    items.map(({ value, description, disabled, children }) => ({
+      value,
+      description,
+      disabled,
+      children,
+    })),
+    [
+      { value: 1, description: 'Short day', disabled: undefined, children: 'Monday' },
+      { value: 2, description: undefined, disabled: true, children: 'Tuesday' },
+    ],
+  );
+  // The data too, which ui-sdk's typing and the keyboard read before the list renders.
+  assert.equal(select.items[1].disabled, true);
 });
