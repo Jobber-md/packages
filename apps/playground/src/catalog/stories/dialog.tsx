@@ -15,13 +15,22 @@ import {
 import { dialogStyles } from '@jobber-space/components/dialog/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@jobber-space/components/table';
 
 import { attributes, boolean, options, text, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   ...variantsOf(dialogStyles, ['size']),
-  body: options(['form', 'long list']),
+  // A table of six columns is what the widest size, 2xl, is for.
+  body: options(['form', 'long list', 'table']),
   description: boolean(true),
   closeButton: boolean(true),
   shortcut: boolean(),
@@ -29,6 +38,13 @@ const controls = {
 };
 
 const steps = Array.from({ length: 40 }, (_, index) => `Script step ${index + 1}`);
+
+const attempts = [
+  ['Ana Popescu', 'ana@example.com', 'Customer care basics', '92%', '14 min', '12 Nov'],
+  ['Ion Rusu', 'ion@example.com', 'Hotline script, wave 3', '78%', '22 min', '11 Nov'],
+  ['Elena Ciobanu', 'elena@example.com', 'Product knowledge', '85%', '18 min', '10 Nov'],
+  ['Victor Lungu', 'victor@example.com', 'Customer care basics', '64%', '25 min', '9 Nov'],
+] as const;
 
 export const dialogStory = defineStory({
   slug: 'dialog',
@@ -56,12 +72,45 @@ export const dialogStory = defineStory({
           )}
         </DialogHeader>
         <DialogBody>
-          {body === 'form' ? (
+          {body === 'form' && (
             <Field>
               <FieldLabel>Name</FieldLabel>
               <Input defaultValue="Hotline, wave 3" />
             </Field>
-          ) : (
+          )}
+          {body === 'table' && (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Test</TableHead>
+                  <TableHead className="text-end">Score</TableHead>
+                  <TableHead className="text-end">Time</TableHead>
+                  <TableHead className="text-end">Taken</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {attempts.map(([name, email, test, score, time, taken]) => (
+                  <TableRow key={email}>
+                    <TableCell kind="name">{name}</TableCell>
+                    <TableCell kind="meta">{email}</TableCell>
+                    <TableCell kind="fact">{test}</TableCell>
+                    <TableCell kind="fact" className="text-end">
+                      {score}
+                    </TableCell>
+                    <TableCell kind="meta" className="text-end">
+                      {time}
+                    </TableCell>
+                    <TableCell kind="meta" className="text-end">
+                      {taken}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+          {body === 'long list' && (
             <ul className="flex flex-col">
               {steps.map((step) => (
                 <li key={step} className="border-t border-neutral py-2.5 text-md first:border-t-0">

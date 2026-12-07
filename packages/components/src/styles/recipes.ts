@@ -296,12 +296,16 @@ export const popupTitle = 'text-heading-3 text-neutral';
 
 export const popupDescription = 'text-md text-neutral-muted';
 
-/** A modal's widest, by its `size`: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem. */
+/**
+ * A modal's widest, by its `size`: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl
+ * 72rem, for a table or a code sample. Each step is about a third wider than the one before.
+ */
 export const modalWidth = {
   sm: 'max-w-sm',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
   xl: 'max-w-4xl',
+  '2xl': 'max-w-6xl',
 } as const;
 
 /**
