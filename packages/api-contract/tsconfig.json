@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    // fetch, Headers, Response and AbortSignal: the web's, which browsers, Node and edge runtimes share.
+    "lib": ["es2024", "dom", "dom.iterable"]
+  },
+  "include": ["src"]
+}
