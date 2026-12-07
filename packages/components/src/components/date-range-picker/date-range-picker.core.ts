@@ -18,14 +18,18 @@ export function changeIsDraft(reason: string, open: boolean): boolean {
 }
 
 /**
- * The details of the change Apply makes, in the shape ui-sdk gives its own: the press, how it
- * was made, and `cancel()`, which keeps the draft in the open popup.
+ * The details of a change a press of ours makes (Apply, or a preset pressed while the
+ * calendar picks one end), in the shape ui-sdk gives its own: the press, how it was made, and
+ * `cancel()`, which keeps things as they were.
  */
-export function applyDetails(event: MouseEvent): ChangeDetails<'apply-press'> {
+export function pressDetails<Reason extends string>(
+  reason: Reason,
+  event: MouseEvent,
+): ChangeDetails<Reason> {
   let canceled = false;
 
   return {
-    reason: 'apply-press',
+    reason,
     event,
     source: sourceOf(event),
     cancel: () => {
@@ -34,7 +38,7 @@ export function applyDetails(event: MouseEvent): ChangeDetails<'apply-press'> {
     get canceled() {
       return canceled;
     },
-  };
+  } as ChangeDetails<Reason>;
 }
 
 /* How a click was made: a pointer's type, else a key (a click with no pointer behind it). */
@@ -54,4 +58,88 @@ function sourceOf(event: MouseEvent): ChangeSource {
  */
 export function formatShortRange(start: string, end: string, locale: string): string {
   return formatDateRange(start, end, locale, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/**
+ * Which ends a range has, and which the calendar picks: both (`between`), from a day on with
+ * no end (`from`), or up to a day with no start (`until`).
+ */
+export type DateRangeBound = 'between' | 'from' | 'until';
+
+/** A range's ends as the picker holds them, either of which may be open. */
+export interface DateRangeEnds {
+  start: string | null;
+  end: string | null;
+}
+
+/** The bound a value has: `from` or `until` with an end open, `between` otherwise. */
+export function boundOf(value: DateRangeEnds | null): DateRangeBound {
+  if (value?.start && !value.end) {
+    return 'from';
+  }
+
+  if (value?.end && !value.start) {
+    return 'until';
+  }
+
+  return 'between';
+}
+
+/**
+ * A value as ui-sdk's DatePicker holds it for a bound: `[start, end]` in range mode for
+ * `between`, one day in single mode for the others (the start, or the end).
+ */
+export function toSdkValue(
+  value: DateRangeEnds | null,
+  bound: DateRangeBound,
+): [string, string] | string | null {
+  if (bound === 'from') {
+    return value?.start ?? null;
+  }
+
+  if (bound === 'until') {
+    return value?.end ?? null;
+  }
+
+  return value?.start && value.end ? [value.start, value.end] : null;
+}
+
+/** ui-sdk's value back as ends, for the bound it was picked in. */
+export function fromSdkValue(next: unknown, bound: DateRangeBound): DateRangeEnds | null {
+  if (Array.isArray(next)) {
+    return { start: String(next[0]), end: String(next[1]) };
+  }
+
+  if (typeof next !== 'string' || next === '') {
+    return null;
+  }
+
+  return bound === 'until' ? { start: null, end: next } : { start: next, end: null };
+}
+
+/**
+ * What stays of a value when the calendar turns to another bound: `from` keeps its start
+ * (or its end, as the day it starts on), `until` its end (or its start), `between` a whole
+ * range only.
+ */
+export function valueForBound(
+  value: DateRangeEnds | null,
+  bound: DateRangeBound,
+): DateRangeEnds | null {
+  if (bound === 'between') {
+    return value?.start && value.end ? value : null;
+  }
+
+  const day = bound === 'from' ? (value?.start ?? value?.end) : (value?.end ?? value?.start);
+
+  if (!day) {
+    return null;
+  }
+
+  return bound === 'from' ? { start: day, end: null } : { start: null, end: day };
+}
+
+/** One string per value, to tell two apart: `2026-11-01/` is from that day on. */
+export function endsKey(value: DateRangeEnds | null): string {
+  return value ? `${value.start ?? ''}/${value.end ?? ''}` : '';
 }

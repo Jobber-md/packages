@@ -21,7 +21,11 @@ import {
   DateRangePickerPresetSeparator,
   DateRangePickerTrigger,
 } from '@jobber-space/components/date-range-picker';
-import type { DateRange, DateRangeCommit } from '@jobber-space/components/date-range-picker';
+import type {
+  DateRange,
+  DateRangeCommit,
+  OpenDateRange,
+} from '@jobber-space/components/date-range-picker';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
@@ -45,6 +49,7 @@ export function DateRangePickerDemo({
   trigger,
   months,
   commit: given,
+  openEnd,
   presets: withPresets,
   clear,
 }: {
@@ -52,15 +57,16 @@ export function DateRangePickerDemo({
   trigger: 'fields' | 'button';
   months: number;
   commit: DateRangeCommit | undefined;
+  openEnd: boolean;
   presets: boolean;
   clear: boolean;
 }) {
   // The layout of its own below has the fields, which commit on the second click by default.
   const commit = given ?? 'select';
-  const [range, setRange] = useState<DateRange | null>(null);
+  const [range, setRange] = useState<DateRange | OpenDateRange | null>(null);
   const [changes, setChanges] = useState(0);
 
-  const change = (next: DateRange | null) => {
+  const change = (next: DateRange | OpenDateRange | null) => {
     setRange(next);
     setChanges((count) => count + 1);
   };
@@ -85,7 +91,7 @@ export function DateRangePickerDemo({
 
   const shown = (
     <code className="text-xs text-neutral-muted">
-      {range ? `${range.start}/${range.end}` : 'null'} · {changes}{' '}
+      {range ? `${range.start ?? '…'}/${range.end ?? '…'}` : 'null'} · {changes}{' '}
       {changes === 1 ? 'change' : 'changes'}
     </code>
   );
@@ -101,6 +107,7 @@ export function DateRangePickerDemo({
             locale={playgroundLocale}
             months={months}
             commit={given}
+            openEnd={openEnd}
             size={size}
             clearable={clear}
             {...(withPresets ? { presets } : {})}

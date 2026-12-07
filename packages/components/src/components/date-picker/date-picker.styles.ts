@@ -50,6 +50,8 @@ export const datePickerStyles = tv({
       'data-open:bg-neutral-subtle-hover data-placeholder:text-neutral-muted',
     ],
     buttonText: 'min-w-0 truncate',
+    // The switch over a range's calendar (Between, From, Until), as wide as the calendar.
+    bounds: 'px-3 pt-3 *:w-full',
   },
   variants: {
     size: {

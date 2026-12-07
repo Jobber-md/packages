@@ -10,6 +10,8 @@ const controls = {
   months: options(['2', '1']),
   // `default` leaves it to the trigger: `select` with the fields, `apply` with the button.
   commit: options(['default', 'select', 'apply']),
+  // A switch over the calendar (Between, From, Until), drawn with the button.
+  openEnd: boolean(),
   presets: boolean(),
   clear: boolean(true),
 };
@@ -19,24 +21,25 @@ export const dateRangePickerStory = defineStory({
   name: 'DateRangePicker',
   category: 'dates',
   about:
-    'A range of days typed in two fields or chosen with two clicks, or a filter button whose draft applies once; ready periods beside it',
+    'A range of days typed in two fields or chosen with two clicks, or a filter button whose draft applies once, an end left open; ready periods beside it',
   module: '@jobber-space/components/date-range-picker',
   imports:
-    'DateRangePicker, DateRangePickerApply, DateRangePickerButton, DateRangePickerCalendar, DateRangePickerCancel, DateRangePickerClear, DateRangePickerContent, DateRangePickerDash, DateRangePickerDraft, DateRangePickerError, DateRangePickerFooter, DateRangePickerGroup, DateRangePickerInput, DateRangePickerPreset, DateRangePickerPresets, DateRangePickerTrigger',
+    'DateRangePicker, DateRangePickerApply, DateRangePickerBounds, DateRangePickerButton, DateRangePickerCalendar, DateRangePickerCancel, DateRangePickerClear, DateRangePickerContent, DateRangePickerDash, DateRangePickerDraft, DateRangePickerError, DateRangePickerFooter, DateRangePickerGroup, DateRangePickerInput, DateRangePickerPreset, DateRangePickerPresets, DateRangePickerTrigger',
   controls,
-  render: ({ size, trigger, months, commit, presets, clear }) => (
+  render: ({ size, trigger, months, commit, openEnd, presets, clear }) => (
     <DateRangePickerDemo
       size={size}
       trigger={trigger}
       months={Number(months)}
       commit={commit === 'default' ? undefined : commit}
+      openEnd={openEnd}
       presets={presets}
       clear={clear}
     />
   ),
   code: (values) => {
     if (values.trigger === 'button') {
-      return `<div className="flex flex-wrap gap-2">\n  <DateRangePicker\n    trigger="button"\n    value={range}\n    onValueChange={setRange}${values.presets ? '\n    presets={periods}' : ''}\n    months={${values.months}}${attributes(controls, values, ['size', 'commit']).replaceAll(' ', '\n    ')}${values.clear ? '\n    clearable' : ''}\n  />\n  <Button variant="outline" tone="neutral"${attributes(controls, values, ['size'])}>Status: Any</Button>\n</div>`;
+      return `<div className="flex flex-wrap gap-2">\n  <DateRangePicker\n    trigger="button"\n    value={range}\n    onValueChange={setRange}${values.openEnd ? '\n    openEnd' : ''}${values.presets ? '\n    presets={periods}' : ''}\n    months={${values.months}}${attributes(controls, values, ['size', 'commit']).replaceAll(' ', '\n    ')}${values.clear ? '\n    clearable' : ''}\n  />\n  <Button variant="outline" tone="neutral"${attributes(controls, values, ['size'])}>Status: Any</Button>\n</div>`;
     }
 
     if (!values.presets) {
