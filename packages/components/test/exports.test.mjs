@@ -12,6 +12,7 @@ const components = new URL('../dist/components/', import.meta.url).pathname;
 const internalFiles = new Set([
   'calendar/calendar-months.d.ts',
   'chart/chart-colors.d.ts',
+  'chart/chart-data.d.ts',
   'date-input/segment-render.d.ts',
   'date-picker/picker.d.ts',
   'sidebar/sidebar-drawer.d.ts',
