@@ -1,5 +1,101 @@
 # @jobber-space/components
 
+## 0.0.7
+
+### Patch Changes
+
+- 6c147fd: Badge: `appearance="outline"` for every tone, a border and text in the tone's colour on no fill (neutral takes a control's edge).
+- 0a335a4: `BarChart` (`@jobber-space/components/chart-bar`): `ColumnChart` on its side, for categories with long names. The same props (`data`, `x`, `series`), the values along x with their ticks and grid, the categories down the y axis (two lines at most, the whole name in the row's tooltip), a row per category a person reaches with ↑ ↓, and a plot as tall as its rows unless `plotClassName` says; `BarChartSkeleton` holds its place. `ColumnChart` and `BarChart` take `stacked`: a row's series on each other, those under 0 down from the zero line. The chart parts turn with `ChartPlot`'s new `orientation` (`horizontal`: `ChartColumn` draws a bar), `ChartAxisXTick` and `ChartAxisYTick` take a `value` or an `index`, and `ChartColumn` a `from`. The charts from data write their numbers in the nearest `LocaleProvider`'s locale when they have no `locale` of their own (they wrote English before). The `ChartBars` list is unchanged.
+- 667e88b: Button: a `loading` prop that holds it pending from outside (a form's submit button, a mutation started elsewhere), in the same state an `onClick` promise gives; the two make one wait, announced once.
+- 37d1128: Button: a `soft` variant, tinted with its tone (lighter than `solid`, heavier than `ghost`), which IconButton takes too; and a `link` variant, an action that reads as a link in a run of text, in its tone's colour, underlined and at the text's own size.
+- 524dd4b: Charts under 0: `valueTicks(highest, { min: lowest })` gives an axis that reaches down to the lowest value, 0 always one of its ticks, and returns its `min` with its `max`. `ChartColumn` stands on the zero line and hangs from it under 0, rounded at its free end.
+- bf82e38: Charts take their scale once:
+  
+  - `ChartPlot` takes `max`, `min` and `count` and gives them to every mark inside as CSS variables (`--chart-max`, `--chart-min`, `--chart-count`): a tick, a grid line, a line, a dot, a column, a point sets only its `value` or its `index`. A mark's own `max`, `min` or `count` still wins for it, so charts written today are unchanged. `ChartAxisXTick` keeps `count` for thinning its labels.
+  - `ChartLine` takes `dots`, a dot on each value; its stroke is a variable a project may set (`--chart-line-width`, 2px).
+  - `ChartBars` takes `max` (100 by default) for its bars and marks, and `ChartBarFill` a `color`, as the other charts take theirs (`bg-*` classes still work).
+  - Right to left: the marks stand from the inline start and the line mirrors, so a chart reads from the right in Arabic, its points' arrows following.
+  - The y axis's labels are as wide as a project sets (`--chart-axis-y-width`, 36px otherwise).
+- 20c18d2: - `Button` shows a spinner while its `onClick`'s promise runs, in place of a leading icon (`spinner={false}` where the children show the wait themselves); `IconButton` shows it in place of its icon.
+  - `ScrollAreaScrollToEnd`: the round button that brings a `stickToEnd` scroll area (a chat, a log) back to its end, "Scroll to the end" unless named; the layout ScrollArea draws with `orientation` adds it with `stickToEnd`.
+  - `@jobber-space/components/preferences` re-exports `usePreference`, `createPreference` and the storages (`createLocalStorage`, `createSessionStorage`, `createCookieStorage`), so an app's own preference needs no ui-sdk import.
+  - `@jobber-space/components/primitive` re-exports what the kit builds its own components on: `definePrimitive`, `usePrimitive`, `createParts`, `usePart`, `createController`, `createChange`, `createRovingFocus`, `createTypeahead`, `bindPanel`.
+- 9f0bde1: One size scale for controls, as a button's: `size` (`sm` 32, `md` 36 by default, `lg` 40 px by --density) on `Input`, `SelectTrigger`, `ComboboxInput`, `ComboboxChips`, `AutocompleteInput`, `NumberInputGroup`, `PasswordInput`, `DateInput`, `TimeInput` and `PhoneInput`, and `sm` on `InputGroup` (its `lg` stays the large search). The height is the shared `--ui-control-h`, so a field inside a sized box takes the box's. `size` on `Input`, `AutocompleteInput`, `ComboboxInput` and `PhoneInput` is this scale now, not the native input's width in characters.
+- ee0ec4e: Charts from data: `LineChart` (`@jobber-space/components/chart-line`) and `ColumnChart` (`@jobber-space/components/chart-column`) take rows and series (`data`, `x`, `series={{ key: { label, color } }}`) and draw what took 40–60 lines of parts: the header, the legend, the y axis worked out from the data (`valueTicks`, under 0 too) or from `max` and `min`, the grid, the lines or columns, the points a person reaches with their tooltips, and the x axis. Numbers in `locale` or by `format`, categories by `formatX`; `dots` for a line chart, `points={false}` for a picture. Server components, built on the parts, which stay for a chart of one's own. Their shared types: `ChartSeriesConfig`, `ChartRow`, `DataChartProps` (`@jobber-space/components/chart`).
+- d1cf235: DateRangePicker: `trigger="button"` draws one outline button for a report's filter bar instead of the two fields (`DateRangePickerButton` in a layout of one's own): it shows the range in the page's locale ("16 – 20 Nov 2026"), the name of the root's `presets` entry it equals, or `placeholder` ("Any date"), and commits on Apply by default. `presets` (with `presetsLabel`) also draws the named periods beside the calendar in either layout.
+- 729d3f3: DateRangePicker: `commit="apply"` holds the range chosen in the popup as a draft, with Cancel and Apply in its footer (`cancelText`, `applyText`; `DateRangePickerDraft`, `DateRangePickerCancel`, `DateRangePickerApply` for a layout of one's own), so a filter changes once; Cancel, Escape and a press outside drop it. `commit="select"`, the default, keeps the change on the second click. `onValueChange`'s details may now say `apply-press` (`DateRangePickerValueDetails`).
+- 111bd45: DateRangePicker: `openEnd` lets a range leave an end open, as a filter allows: a switch over the calendar (`DateRangePickerBounds`, `boundLabels`) picks both ends, or one day from which on or up to which, and the button says "From 16 Nov 2026" (`openRangeText`). The value is then `DateRange | OpenDateRange` (`{ start, end: null }` or `{ start: null, end }`); `DateRangePickerProps` takes it as a type parameter that defaults to `DateRange`, so a picker without `openEnd` keeps its types as they were. Not a breaking change.
+- 09c2b47: Default layouts: a part whose children are nearly always the same draws them when given none, and children still replace them.
+  
+  - `Switch` draws its thumb; `Checkbox` its indicator; `Radio` (`check`) its dot.
+  - `SelectTrigger` its value and chevron, with `placeholder`.
+  - `Slider` its track, fill and a thumb per value; a range's thumbs are named by `thumbLabels` ("Minimum", "Maximum" by default).
+  - `Meter` and `Progress` their track and fill.
+  - `NumberInput` its box (− input +), with `size`; `PasswordInput` its input and toggle; `OTPInput` a slot per character, in `groups` (`[3, 3]`) with a dash between; `OTPInputSeparator` is a dash by default.
+  - `ScrollArea` with `orientation` (`vertical`, `horizontal`, `both`) draws its viewport, scrollbars and corner; `label` names the viewport as a region.
+  - `TabsList` draws its indicator (`indicator={false}` for none): **remove a `<TabsIndicator />` written inside it**, or there are two.
+  - `AccordionTrigger` stands in a heading of its own (`level`, 3 by default) unless inside an `AccordionHeader`.
+  - `TreeItemIndicator` is a chevron by default.
+  - `AutocompleteInput` draws its clear button and chevron with `showClear` and `showTrigger` (`clearLabel`, `triggerLabel`), as `ComboboxInput` does.
+- 1357f1a: What the packages bring is a range now, `^1.2.3`, not an exact version: `tailwind-variants`, `cn`, `country-flag-icons`, `libphonenumber-js` and `lucide-react` (components), every `@tiptap/*` (editor), `@standard-schema/spec` (form, api-contract), `@babel/parser` and `icu-minify` (i18n). An app dedupes them with its own copies and takes a fix without a release of the kit; its lockfile still decides what it installs. ui-sdk's betas stay exact. `@jobber-space/config` takes `@jobber-space/oxlint-plugin` as `workspace:^`, the same version while on `0.0.x`.
+- d24e2e1: - `DialogContent` (and `DialogPopup`) take `size="2xl"`, 72rem, for a dialog that holds a table or a code sample: the step after xl 56rem on the same scale. `AlertDialogContent` stays sm or md.
+- 035d253: - `DialogContent` (and `DialogPopup`) take `size`: sm 24rem, md 32rem (the default, as before), lg 42rem, xl 56rem; `AlertDialogContent` sm or md. No more width by `className`.
+  - `Tabs` take `size` (md, the default, or sm), and the `line` look works in a column: the line runs down the list's side toward the panel, the indicator on it (the other side right to left).
+  - `BreadcrumbEllipsis`: the pages left out of a long trail, a dot-dot-dot, or a menu's trigger that lists them. The separator's chevron is mirrored right to left.
+- 358ee11: `ComboboxField` takes numbers besides ids, and its path follows the ref as a `SelectField`'s does (`V | null`, a list
+  with `multiple`, readonly or unset). It takes `filter` (`'contains'`, `'startsWith'`, a function of an option and the
+  text, or `false`), `onQueryChange` and `loading` ("Loading…" at the list's end, `loadingText`) for options a server
+  searches, and `options={undefined}` until they first come, a skeleton in the field's place. Options take a
+  `description`. `ComboboxItem` takes `description`, a line under its text that the input and the filtering don't read.
+- f2aa5c0: AudioPlayer and ImageViewer for more than one screen:
+  
+  - `AudioPlayer` takes its waveform ready: `waveform={peaks}` (bars from 0 to 1, as a server computed them once), so the file isn't downloaded a second time to read it. `size="compact"` is play, the waveform and the time in a row (a voice message); `appearance="bare"` drops the card (inside a bubble). The card's padding is a variable a project may set (`--audio-player-padding`). The speed and the volume are written in `locale` (the LocaleProvider's by default).
+  - `ImageViewer` takes `actions`, buttons of the app's own in its bar for the image on show (download, share, delete); `index` with `onIndexChange` to hold the image on show (an address that names it); and `colorScheme` (`dark` by default, or `light`).
+- 9123b33: The parts every overlay asks for:
+  
+  - `DialogCloseButton`, `DrawerCloseButton`, `PopoverCloseButton`: the × in the top end corner ("Close" unless named), written last in the content; the header beside it leaves its room.
+  - `AlertDialogCancel`: the declining answer, an outline button, "Cancel" unless given its text. DiscardChanges uses it.
+  - `DrawerHeader` and `DrawerFooter` (the footer at the sheet's end), `PopoverHeader` and `PopoverFooter`, as Dialog's. Their looks are shared recipes (`popupHeader`, `popupFooter`, `popupClose`).
+  - `Pagination` and `PaginationList` without children draw the list: Previous, the pages with an ellipsis for each gap, Next.
+- 85d7ccf: `DatePicker`, `DateRangePicker` and `DateTimePicker` draw their whole layout when given no children: the box (the field or fields, the time, the calendar button), why a typed date is refused under it, and the popup with its calendar. `size` sets the box's height, `calendarLabels` the calendar's names, `clearable` puts a Clear under the calendar (`clearText` for its text). Children still replace it all, for presets or a layout of one's own.
+- 8de7d66: `@jobber-space/components/recipes`: the shared looks, for a piece of an app's own that no component is (a floating menu on a canvas, a picker of its own), to join with `cn` instead of copying classes. The popup's surface, its text reset, motion, backdrop and arrow (`popupSurface`, `inPlacePopup`, `anchoredOutOfFlow`, `anchoredMotion`, `modalMotion`, `backdrop`, `popupArrow`, `popupArrowBorder`), a list's items (`listItem`, `listGroupLabel`, `listSeparator`), `pressable` and `controlText`. The names are stable; the classes follow the kit's look.
+- 7fb918a: `SelectItem` takes `description`, a line under its text in the list that neither the trigger nor typing reads.
+  `SelectField`'s options take `description` and `disabled` (shown, skipped by the keyboard, not to be chosen).
+- 3b9ac4f: - `SelectSelectAll`: for a `multiple` select, chooses every enabled item or clears them all, marked with a check or, for some, a dash ("Select all" unless given its text). `SelectStatus`: "Loading…" or the error while options load (`useAsyncOptions`), and how many results show for a screen reader (`loadingText`, `errorText`, `resultsText`).
+  - `ToggleGroup` takes `variant`: `segmented` (the default, as before) or `separate`, a row of toggle buttons any of which can be unpressed, with `multiple` several at once (a toolbar's bold, italic, underline).
+  - **`FileDropzone`'s `onFiles` is `(files, { rejected })`**: `files` are only those that passed its rules, and `rejected` lists the others with every reason (`file-type`, `file-too-large`, `file-too-small`, `too-many-files`, or one's own). A file of another type no longer arrives in `files`. New rules `maxFiles`, `maxSize`, `minSize` and `validate`, and `announcement`. The zone turns red while a drag it won't take is over it, and when the Field around it is invalid.
+- 7a1d558: - `DialogShortcut`, `DrawerShortcut`, `AlertDialogShortcut`, `PopoverShortcut`, `TooltipShortcut`: the keys of a trigger's `shortcut` as the person's keyboard shows them (⌘J, Ctrl+J), in the Kbd look; a trigger with a `shortcut` had no part to show them.
+  - `PopoverArrow`, `HoverCardArrow` and `TooltipArrow` are drawn: a corner of the popup's surface pointing at its trigger, the frame along its outer sides on a framed popup (the shared `popupArrow` recipe). They were exported invisible.
+- b1d07dc: `SidebarInset`, the page beside the sidebar: a `<main>` that takes the room the sidebar leaves in the shell's row, follows it as it folds, scrolls itself and comes first beside a sidebar at the end. `variant="inset"` makes it a framed, raised panel 8px off the edges (`--sidebar-inset-radius`, `--radius-lg` otherwise); `flush`, the default, fills the room on the page's colour.
+- 82fda74: Sidebar options, and nothing of one app's:
+  
+  - **`useSidebarZonesHint` and its preference (`data-zones` on `<html>`) are gone**: they served one app's skeleton. An app that needs that hint keeps its own preference (`createPreference` from `@jobber-space/components/preferences`).
+  - `Sidebar` takes `variant`: `floating` (the default, as before) or `flush`, against the page's edge with a line beside it.
+  - `SidebarProvider` takes `side`: `start` (the default) or `end` of the writing; the phone's drawer comes from it, the icon strip's tooltips and flyouts open toward the page, and the trigger's icon follows.
+  - `SidebarProvider` takes `collapsible`: `icon` (the default, as before) or `none`, a sidebar that always shows its labels, at every width; its trigger is then the phone's alone.
+  - Right-to-left: logical sides throughout (the flyouts, the tooltips, the drawer, the brand's mark, the badges).
+- da1fee1: Sortable with what every list wrote by hand:
+  
+  - `SortableHandle` is a grip unless given children, "Move" unless named, and described by the root's `hint`, the keys in English ("Press Space to pick it up…"), the app's own in another language. It has a look of its own: a quiet grip, its focus ring, a tap within 44px.
+  - `SortableItem` shows its state: an outline while it's picked up with the keys, a faint place-holder while it's dragged, its copy raised.
+  - A `controller` (`createSortableController`) and an agent move an item: `move(key, group, index)`.
+- dd785f8: - `SortableList`: one list put in order, without Sortable's groups and draft. Its children get the order as it shows (`(keys) => …`), `onValueChange` the new one once an item is down; it keeps the order itself without `value`. Its props (`render={<ol />}`, `className`) are the list's; a controller moves an item with `move(key, SORTABLE_LIST, index)`.
+  - `ImageViewer`'s images may leave out `width` and `height` (a person's uploads): the viewer takes the proportions of the thumbnail's picture, else the image's own once loaded, and shows it then.
+- 875d9aa: Theme: hover and pressed tokens for every tone. Solid `bg-{neutral,success,warning,info}-hover/-pressed`, subtle `bg-{danger,success,warning,info}-subtle-hover/-pressed`, `text-primary-pressed` and `border-neutral-hover/-pressed`, computed from the seeds as the existing ones are. Button's outline and ghost danger now hover and press with `bg-danger-subtle-hover/-pressed`.
+- ed1f9f3: - `Tree` with `items` and no children draws its rows (`TreeItems`, also for a group of one's own): a label after a chevron for a branch, the chevron's room for a leaf. ui-sdk drew bare, unstyled parts.
+  - `Table` takes `size="sm"`, dense rows for a long list (32px, a step smaller type; 40px in a frame), and `maxHeight`, past which the body scrolls under the head, which stays in view.
+- 0622726: Code that the kit's new type-aware lint flagged, written so its types say what it does (a store's `subscribe` as an arrow function, Next's router methods called on the router). Nothing changes for an app.
+- 504e2f6: One tone scale and the types an app needs:
+  
+  - Tones: `neutral`, `primary`, `success`, `warning`, `danger`, `info` wherever a component colours by meaning. Alert gains `primary`; IconTile and ProgressRing `info`; CodeBlock all six; Meter and Progress a `tone` for their fill (primary by default). The theme gains `border-info`.
+  - Every index exports what its component's files declare: the `*Props` of each part (`SelectProps`, `ComboboxItemProps`, `DateInputProps`, `MeterProps`…), its types (`CheckedState`, `HourCycle`, `TourAnchor`…), `formatDate` and `formatDateTime`, and ui-sdk's controllers that were missing (`createAccordionController`, `createCalendarController`, `createCheckboxGroupController`, `createInputController` on Input and Textarea, `createRadioGroupController`, `createTabsController`, `createToggleController`, `createToggleGroupController`, `createToolbarController`, `createFileInputController` on FileDropzone), each with its `*Controller` type. A test holds it.
+  - Every wrapper of a ui-sdk part takes an explicit `undefined` (`Loose`), Badge too; Dialog's root no longer handles `controller` by hand.
+  - Recipes with parts are called once per module, their variants given to the part (Alert, Avatar, Calendar, Card, Empty, Field, NavigationMenu, Radio, Table, TextSkeleton, the date pickers).
+- 7d4672b: Tour: `useTour(steps, options)` runs a tour from its steps as data (`{ id, target, modal? }`, `TourStep`): it keeps
+  which step and whether it is open, finds each step's element by its selector (`useTourAnchor`), waits for it while it
+  streams in and skips the step when it never comes. `<Tour {...tour.props}>` takes what it returns; `tour.index`,
+  `tour.count`, `tour.step` and `tour.last` are for the step's texts. `TourOutcome` is exported too.
+
 ## 0.0.6
 
 ### Patch Changes
