@@ -12,6 +12,7 @@ export {
   createAlertDialogController,
   createConfirm,
   AlertDialogCancel,
+  AlertDialogShortcut,
 } from './alert-dialog.js';
 export type {
   AlertDialogController,

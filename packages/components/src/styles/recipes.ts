@@ -305,6 +305,25 @@ export const modalWidth = {
 } as const;
 
 /**
+ * A popup's arrow: a corner of its surface turned 45°, half out of the edge that faces the
+ * trigger (ui-sdk places it along that edge and sets `data-side`). Its colour is the popup's.
+ */
+export const popupArrow = [
+  'pointer-events-none absolute size-2.5 rotate-45 bg-inherit',
+  'data-[side=bottom]:-top-1.25 data-[side=top]:-bottom-1.25',
+  'data-[side=left]:-right-1.25 data-[side=right]:-left-1.25',
+];
+
+/** The arrow of a framed popup (popupSurface): the frame along its two outer sides. */
+export const popupArrowBorder = [
+  'border-inherit',
+  'data-[side=bottom]:border-t data-[side=bottom]:border-l',
+  'data-[side=top]:border-r data-[side=top]:border-b',
+  'data-[side=left]:border-t data-[side=left]:border-r',
+  'data-[side=right]:border-b data-[side=right]:border-l',
+];
+
+/**
  * An overlay's title and description, one block at its top (Dialog, AlertDialog, Drawer,
  * Popover). Beside a close button, written before or after it, it leaves the button's room.
  */

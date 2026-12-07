@@ -10,5 +10,6 @@ export {
   PopoverCloseButton,
   PopoverFooter,
   PopoverHeader,
+  PopoverShortcut,
 } from './popover.js';
 export type { PopoverController, PopoverCloseButtonProps } from './popover.js';

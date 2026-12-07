@@ -8,6 +8,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogShortcut,
   DialogTitle,
   DialogTrigger,
 } from '@jobber-space/components/dialog';
@@ -23,6 +24,7 @@ const controls = {
   body: options(['form', 'long list']),
   description: boolean(true),
   closeButton: boolean(true),
+  shortcut: boolean(),
   title: text('Rename the group'),
 };
 
@@ -35,12 +37,16 @@ export const dialogStory = defineStory({
   about: 'A window over the page: a title, a body that scrolls, and the buttons that stay',
   module: '@jobber-space/components/dialog',
   imports:
-    'Dialog, DialogBody, DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger',
+    'Dialog, DialogBody, DialogClose, DialogCloseButton, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogShortcut, DialogTitle, DialogTrigger',
   controls,
-  render: ({ size, body, description, closeButton, title }) => (
+  render: ({ size, body, description, closeButton, title, shortcut }) => (
     <Dialog>
-      <DialogTrigger render={<Button variant="outline" tone="neutral" />}>
+      <DialogTrigger
+        render={<Button variant="outline" tone="neutral" />}
+        {...(shortcut && { shortcut: 'mod+j' })}
+      >
         Open the dialog
+        {shortcut && <DialogShortcut />}
       </DialogTrigger>
       <DialogContent size={size}>
         <DialogHeader>
@@ -74,5 +80,5 @@ export const dialogStory = defineStory({
     </Dialog>
   ),
   code: (values) =>
-    `<Dialog>\n  <DialogTrigger render={<Button variant="outline" tone="neutral" />}>Open the dialog</DialogTrigger>\n  <DialogContent${attributes(controls, values, ['size'])}>\n    <DialogHeader>\n      <DialogTitle>${values.title}</DialogTitle>${values.description ? '\n      <DialogDescription>The new name shows in every list at once.</DialogDescription>' : ''}\n    </DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Save</DialogClose>\n    </DialogFooter>${values.closeButton ? '\n    <DialogCloseButton />' : ''}\n  </DialogContent>\n</Dialog>`,
+    `<Dialog>\n  <DialogTrigger render={<Button variant="outline" tone="neutral" />}${values.shortcut ? ' shortcut="mod+j"' : ''}>Open the dialog${values.shortcut ? ' <DialogShortcut />' : ''}</DialogTrigger>\n  <DialogContent${attributes(controls, values, ['size'])}>\n    <DialogHeader>\n      <DialogTitle>${values.title}</DialogTitle>${values.description ? '\n      <DialogDescription>The new name shows in every list at once.</DialogDescription>' : ''}\n    </DialogHeader>\n    <DialogBody>…</DialogBody>\n    <DialogFooter>\n      <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>\n      <DialogClose render={<Button />}>Save</DialogClose>\n    </DialogFooter>${values.closeButton ? '\n    <DialogCloseButton />' : ''}\n  </DialogContent>\n</Dialog>`,
 });

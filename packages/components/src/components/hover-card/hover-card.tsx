@@ -4,7 +4,9 @@ import * as Sdk from '@ui-sdk/react/hover-card';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
+import type { Loose } from '#/sdk/loose.js';
+import { popupArrow, popupArrowBorder } from '#/styles/recipes.js';
+import { cn, mergeClass } from '#/utils/cn.js';
 
 import { hoverCardStyles } from './hover-card.styles.js';
 
@@ -27,7 +29,6 @@ export {
    * ```
    */
   HoverCard,
-  HoverCardArrow,
   HoverCardTrigger,
 } from '@ui-sdk/react/hover-card';
 export type { HoverCardController } from '@ui-sdk/react/hover-card';
@@ -49,6 +50,19 @@ export function HoverCardContent<Payload = unknown>({
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
+    />
+  );
+}
+
+/** Points at the trigger from the side the popup landed on: a corner of its surface. */
+export function HoverCardArrow({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.HoverCardArrow>>) {
+  return (
+    <Sdk.HoverCardArrow
+      {...defined(props)}
+      className={mergeClass(cn(popupArrow, popupArrowBorder), className)}
     />
   );
 }

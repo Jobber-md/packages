@@ -12,6 +12,7 @@ export {
   DialogTitle,
   DialogTrigger,
   DialogCloseButton,
+  DialogShortcut,
 } from './dialog.js';
 export type {
   DialogController,

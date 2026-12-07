@@ -13,5 +13,6 @@ export {
   DrawerCloseButton,
   DrawerFooter,
   DrawerHeader,
+  DrawerShortcut,
 } from './drawer.js';
 export type { DrawerController, DrawerSide, DrawerCloseButtonProps } from './drawer.js';

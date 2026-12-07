@@ -6,8 +6,10 @@ import type { ComponentProps } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
 import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { popupArrow, popupArrowBorder } from '#/styles/recipes.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { popoverStyles } from './popover.styles.js';
@@ -31,7 +33,6 @@ export {
    * ```
    */
   Popover,
-  PopoverArrow,
   PopoverClose,
   PopoverTrigger,
 } from '@ui-sdk/react/popover';
@@ -114,5 +115,29 @@ export function PopoverCloseButton({
     >
       <XIcon aria-hidden />
     </Sdk.PopoverClose>
+  );
+}
+
+/**
+ * The keys that open the popover, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
+ * trigger that has a `shortcut`, after its text.
+ */
+export function PopoverShortcut({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PopoverShortcut>>) {
+  return <Sdk.PopoverShortcut {...defined(props)} className={mergeClass(kbdStyles(), className)} />;
+}
+
+/** Points at the trigger from the side the popup landed on: a corner of its surface. */
+export function PopoverArrow({
+  className,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PopoverArrow>>) {
+  return (
+    <Sdk.PopoverArrow
+      {...defined(props)}
+      className={mergeClass(cn(popupArrow, popupArrowBorder), className)}
+    />
   );
 }
