@@ -28,7 +28,6 @@ export type {
   Json,
   NoBody,
   Operation,
-  ParamSchemas,
   ResponseBody,
   Responses,
 } from './contract.js';

@@ -270,7 +270,7 @@ test("with a fallback every failure carries an error body: the server's, else th
   assert.deepEqual(seen, ['missing', 'unexpected:502', 'network:-']);
 });
 
-test("a checking client checks each param by the contract's schema of its name", async () => {
+test("a checking client checks the params by the operation's schema, and sends no body that may be left out", async () => {
   const { fetch, requests } = fakeFetch(jsonResponse(200, { id: chatId, title: 'A' }));
   const http = createClient({ baseUrl: '/api', fetch, validate: chats });
 

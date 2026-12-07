@@ -208,7 +208,7 @@ true satisfies Same<ErrorOf<Api>, { code: string }>;
 
 expect<Fallback<Api>>((failure) => ({ code: failure.kind }));
 
-/* An optional body, params by name, links and streams read once. */
+/* An optional body, links and streams read once. */
 
 const Chat = z.object({ id: z.uuid(), title: z.string() });
 
@@ -237,12 +237,12 @@ const chats = contract({
       transcript: {
         method: 'GET',
         path: '/chats/:chatId/transcript/:format',
+        params: z.object({ chatId: z.uuid(), format: z.enum(['txt', 'pdf']) }),
         responses: { 200: bytes() },
       },
     }),
   },
   commonResponses: { 404: Problem },
-  params: { chatId: z.uuid(), format: z.enum(['txt', 'pdf']) },
 });
 
 type Chats = typeof chats;
@@ -253,7 +253,7 @@ declare const chatHttp: Client<Chats>;
 void chatHttp.post('/chats/:chatId/close', { params: { chatId: 'c1' } });
 void chatHttp.post('/chats/:chatId/close', { params: { chatId: 'c1' }, body: { reason: 'done' } });
 
-// The contract's schema of a param by its name types it: here, one of the formats.
+// The operation's schema types its params: here, one of the formats.
 void chatHttp.get('/chats/:chatId/transcript/:format', { params: { chatId: 'c1', format: 'pdf' } });
 // @ts-expect-error Not one of the formats.
 void chatHttp.get('/chats/:chatId/transcript/:format', { params: { chatId: 'c1', format: 'doc' } });

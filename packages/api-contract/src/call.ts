@@ -1,7 +1,7 @@
 import { bodyKind } from './contract.js';
 import type { Entry, HttpMethod } from './contract.js';
 import { fillPath, headerObject, joinHeaders, joinUrl, queryString } from './http.js';
-import { check, checkFields, isSchema } from './schema.js';
+import { check, isSchema } from './schema.js';
 import type { Issue } from './schema.js';
 import type { AnyContract, Failure, Invalid, Unanswered } from './types.js';
 
@@ -169,18 +169,8 @@ async function checkRequest(
   input: LooseInput,
   headers: Headers,
 ): Promise<Invalid | undefined> {
-  const params = (input.params ?? {}) as Record<string, unknown>;
-
-  if (entry.namedParams) {
-    const checked = await checkFields(entry.namedParams, params);
-
-    if (!checked.ok) {
-      return { ok: false, kind: 'invalid', part: 'params', issues: checked.issues };
-    }
-  }
-
   const parts: [Invalid['part'], unknown, unknown][] = [
-    ['params', entry.params, params],
+    ['params', entry.params, input.params ?? {}],
     ['query', entry.query, input.query ?? {}],
     ...entry.headers.map((schema): [Invalid['part'], unknown, unknown] => [
       'headers',
