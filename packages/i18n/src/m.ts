@@ -60,7 +60,8 @@ let resolver: (descriptor: string) => string = asItIs;
 
 /**
  * The way to write a message, set where the language is known: the page's
- * translator in the browser. Without one a message
+ * translator in the browser, and on a Node server `fromCurrentLocale` of `./node`, which writes
+ * each request's messages in its own language (`withLocale`). Without one a message
  * stays its key and values: an API adds the text by `Accept-Language`
  * (`preferredLocale`), a Server Action translates its issues itself. `undefined` puts that back.
  */
