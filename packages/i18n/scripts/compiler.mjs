@@ -791,6 +791,49 @@ function numbersOf(locale, type, category) {
   return pluralNumbers.get(id).get(category) ?? [];
 }
 
+/**
+ * The plural cases a message lacks in `locale`: a category of the locale with whole numbers of its
+ * own the message doesn't name, which icu-minify would write with `other` ("2 файлов"). Exact
+ * cases (`=1`) that take all of a category's numbers stand for it. One category alone may be
+ * left to `other` where `other` has no whole numbers (ru's `many`): `other` then only says
+ * fractions, and folding the two is correct and common.
+ */
+function missingPluralCases(locale, nodes) {
+  const problems = [];
+
+  for (const block of pluralBlocks(nodes)) {
+    const missing = pluralCategories(locale, block.type)
+      .filter((category) => category !== 'other' && !block.categories.has(category))
+      .map((category) => ({
+        category,
+        numbers: numbersOf(locale, block.type, category).filter(
+          (number) => !block.exact.has(`=${number}`),
+        ),
+      }))
+      .filter(({ numbers }) => numbers.length > 0);
+
+    if (
+      missing.length === 0 ||
+      (missing.length === 1 &&
+        block.categories.has('other') &&
+        numbersOf(locale, block.type, 'other').length === 0)
+    ) {
+      continue;
+    }
+
+    const cases = missing.map(
+      ({ category, numbers }) =>
+        `${category} (${numbers.slice(0, 2).join(', ')}${numbers.length > 2 ? ', …' : ''})`,
+    );
+
+    problems.push(
+      `{${block.variable}, ${block.type === 'cardinal' ? 'plural' : 'selectordinal'}} lacks plural case ${cases.join(', ')} of ${locale}`,
+    );
+  }
+
+  return problems;
+}
+
 /** What a locale's plurals get wrong against the default locale's text of the same key. */
 function pluralProblems(locale, sourceNodes, targetNodes) {
   const problems = [];
@@ -999,6 +1042,10 @@ function compileCatalog(catalog) {
 
         if (styles.length > 0) {
           problems.push(`${at(locale, key)}: ${key}: unknown style ${styles.join(', ')}`);
+        }
+
+        for (const problem of missingPluralCases(locale, result)) {
+          problems.push(`${at(locale, key)}: ${key}: ${problem}`);
         }
 
         const dated = [...argumentTypes(result, new Map())]

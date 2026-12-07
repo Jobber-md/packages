@@ -12,6 +12,8 @@ them).
   `./compiler` is public, its types `scripts/compiler.d.mts`.
 - **`loader.cjs`** runs in the bundler on every module of an app. A key's registration stays a pure call, or a page
   carries the texts of code it doesn't run.
+- **Tests** are `test/*.test.ts`, `node --test` over `dist` and `scripts` (`pnpm --filter @jobber-space/i18n test`,
+  after the build): a compiler's rule comes with the texts it refuses and those it lets through.
 - **A change to what `i18n-messages` writes** changes the files of every project that uses it: say so in the changeset.
 - **Try it in a project outside the workspace:** `pnpm pack`, an app with two languages and an installed package that
   owns texts, `i18n-messages`, `tsc`, and a `next build` through the loader.

@@ -54,7 +54,10 @@ every package of a workspace) checks them and writes:
 | `.i18n/keys/`, `.i18n/groups/` | the browser's texts, for the loader                              |
 
 None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
-message that doesn't parse, arguments that differ between languages, and a plural case a language doesn't have.
+message that doesn't parse, arguments that differ between languages, a plural case a language doesn't have, and one
+it has that the message lacks, which would read as `other` ("2 файлов"). Exact cases that take all of a case's numbers
+stand for it (`=1` for en's `one`, not for ru's, which has 21 too), and one case alone may be left to `other` where
+`other` has no whole numbers (ru's `many` in `one {# файл} few {# файла} other {# файлов}`).
 
 A Next app on [`@jobber-space/i18n-next`](../i18n-next) runs none of it: its `withI18n` compiles the app's texts as
 `next build`, `next typegen` and `next dev` load the config. A script of its own calls the same compiler,
