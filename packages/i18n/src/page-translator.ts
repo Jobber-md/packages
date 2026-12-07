@@ -1,4 +1,4 @@
-import { formatCompiled, formatParts } from './format.js';
+import { formatCompiled, formatParts, valuesFor } from './format.js';
 import type { MessageValues } from './index.js';
 import { readMessage } from './m.js';
 import type { KeyArgs, Message, MessageKey } from './m.js';
@@ -69,7 +69,14 @@ export function pageTexts<Locale extends string>(locales: readonly Locale[]): Pa
     textParts(locale, key, values) {
       const compiled = registeredText(key, locales.indexOf(locale));
 
-      return compiled === undefined ? missing(key) : formatParts(compiled, locale, values);
+      if (compiled === undefined) {
+        return missing(key);
+      }
+
+      const complete = valuesFor(key, compiled, values);
+
+      // The page has its texts compiled, not as written: the key, as for a text it lacks.
+      return complete === undefined ? key : formatParts(compiled, locale, complete);
     },
   };
 }
@@ -80,7 +87,14 @@ function translatorAt(locale: string, index: number): PageTranslator {
   const find = (key: string, values?: Record<string, unknown>) => {
     const compiled = text(key);
 
-    return compiled === undefined ? undefined : formatCompiled(compiled, locale, values);
+    if (compiled === undefined) {
+      return undefined;
+    }
+
+    const complete = valuesFor(key, compiled, values ?? {});
+
+    // The page has its texts compiled, not as written: the key, as for a text it lacks.
+    return complete === undefined ? key : formatCompiled(compiled, locale, complete);
   };
 
   const call = (keyOrMessage: string, values?: Record<string, unknown>) => {

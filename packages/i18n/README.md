@@ -95,6 +95,14 @@ createTranslator('fr')('home.title', { name: 'Ana' });
 
 A key that doesn't exist, a value the text doesn't name and one it names and doesn't get fail the type check.
 
+A value that still lacks as the code runs (`undefined`, a key built as the code runs) is an error naming the key outside
+production. In production the text keeps the message as written where it lacks (`Welcome, Ana {surname}`), or is the
+whole message as written where the missing value is a plural, a date or a tag (the key, in the browser, which has the
+texts compiled), and `console.error` says so once per key.
+
+`t.template(key)` (the server's and the letters' translators) is the message as written, ICU and all, for a client that
+fills it itself (an audit log's entry), or `undefined` when the catalog has no such key.
+
 ## The browser's texts
 
 `withI18n` of `@jobber-space/i18n-next` adds the loader; without it, an app's `next.config.ts` names it:

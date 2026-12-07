@@ -1,7 +1,7 @@
 import compile from 'icu-minify/compile';
 import type { CompiledMessage } from 'icu-minify/format';
 
-import { formatCompiled } from './format.js';
+import { formatCompiled, valuesFor } from './format.js';
 import { readMessage } from './m.js';
 import type { KeyArgs } from './m.js';
 
@@ -26,6 +26,11 @@ export interface CatalogTranslator<Values> {
    * its text, or the string itself when it isn't one, such as zod's own "Invalid input".
    */
   text(text: string): string;
+  /**
+   * The message as written, ICU and all, for a client that fills it itself (an audit log's
+   * entry); `undefined` when the catalog has no such key.
+   */
+  template(key: string): string | undefined;
 }
 
 function flatten(node: object, prefix: string, into: Map<string, string>): Map<string, string> {
@@ -73,7 +78,11 @@ export function catalogTranslator<Values, Locale extends string>(catalogs: Recor
         compiledMessages.set(id, message);
       }
 
-      return formatCompiled(message, locale, values, options.timeZone);
+      const complete = valuesFor(key, message, values);
+
+      return complete === undefined
+        ? text
+        : formatCompiled(message, locale, complete, options.timeZone);
     };
 
     const call = (keyOrMessage: string, values?: Record<string, unknown>) => {
@@ -86,6 +95,7 @@ export function catalogTranslator<Values, Locale extends string>(catalogs: Recor
 
     const methods = {
       has: (key: string) => texts.has(key),
+      template: (key: string) => texts.get(key),
       find: (key: string, values?: Record<string, unknown>) => translate(key, values),
       text: (text: string) => {
         const message = readMessage(text);
