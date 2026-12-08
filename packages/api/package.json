@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/api",
   "version": "0.0.0",
-  "description": "An HTTP API described a resource at a time: each operation's method and full path, Standard Schema checks, successes by status and errors by code with their texts; a server with the app's context, a typed client that never throws, and server-sent events.",
+  "description": "An HTTP API described a resource at a time: each operation's method and full path, Standard Schema checks, successes by status and errors by code with their texts; a server with the app's context, a typed client that gives results or throws, and server-sent events.",
   "homepage": "https://github.com/Jobber-md/web-kit/tree/main/packages/api#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/web-kit/issues"
@@ -15,8 +15,7 @@
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.check.ts"
+    "src"
   ],
   "type": "module",
   "sideEffects": false,
@@ -26,16 +25,12 @@
       "default": "./dist/index.js"
     },
     "./client": {
-      "types": "./dist/client.d.ts",
-      "default": "./dist/client.js"
-    },
-    "./stream": {
-      "types": "./dist/stream.d.ts",
-      "default": "./dist/stream.js"
+      "types": "./dist/client/index.d.ts",
+      "default": "./dist/client/index.js"
     },
     "./server": {
-      "types": "./dist/server.d.ts",
-      "default": "./dist/server.js"
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
     }
   },
   "publishConfig": {
@@ -44,8 +39,8 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts",
     "lint": "oxlint",
     "format": "oxfmt"
   },
@@ -53,6 +48,7 @@
     "@standard-schema/spec": "catalog:"
   },
   "devDependencies": {
+    "@types/node": "catalog:",
     "typescript": "catalog:",
     "zod": "catalog:"
   }

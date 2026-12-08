@@ -1,7 +1,8 @@
 /*
- * The contract itself, `@jobber-space/api`: what an API's operations take and answer. The client
- * (`/client`), the streams of events (`/stream`) and the server (`/server`) are entries of their
- * own, so a page carries no server and a server no client.
+ * `@jobber-space/api`: the contract, and the types it is written with. The client (`/client`)
+ * and the server (`/server`) are entries of their own, so a page carries no server and a server
+ * no client; each exports what its side makes of an operation. Each name is in one entry alone,
+ * and every type an app's inferred types name is exported, so an app's declarations can name it.
  */
 
 export {
@@ -9,56 +10,20 @@ export {
   defineContract,
   defineContracts,
   formData,
-  HTTP_METHODS,
   json,
   stream,
-} from './contract.js';
+} from './contract/contract.js';
 export type {
-  Answer,
   Answers,
   Api,
-  ApiInit,
-  Body,
   Bytes,
-  Codes,
   Contract,
-  Entry,
-  ErrorBody,
-  ErrorCode,
-  EventData,
-  Events,
   EventStream,
   FormBody,
   HttpMethod,
   Json,
+  Meta,
   Operation,
-} from './contract.js';
-export type { InputOf, Issue, OutputOf, Schema } from './schema.js';
-export type {
-  AnyApi,
-  At,
-  BodyIn,
-  BodyOut,
-  CallArgs,
-  CallInput,
-  CodesAt,
-  ErrorStatus,
-  EventDataOf,
-  EventHandlers,
-  EventIn,
-  EventsOf,
-  Failure,
-  HrefArgs,
-  HrefInput,
-  OperationAt,
-  OperationsOf,
-  PathsOf,
-  Refused,
-  RequestOf,
-  Resolved,
-  Result,
-  StreamPathsOf,
-  Success,
-  SuccessStatus,
-  Unanswered,
-} from './types.js';
+  Problem,
+} from './contract/contract.js';
+export type { InputOf, Issue, OutputOf, Schema } from './contract/schema.js';

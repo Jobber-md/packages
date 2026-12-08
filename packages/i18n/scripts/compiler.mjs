@@ -18,7 +18,7 @@
 //
 // The locales are the project's: `"locales": ["de", "fr"]`, the default one first, in the
 // package.json of the owner itself, of a package it depends on, or of the workspace's root. A
-// package others depend on for them re-exports the engine (`export * from '@jobber-space/i18n'`):
+// package others depend on for them re-exports the engine's names, `MessageValues` among them:
 // the keys of an owner that doesn't depend on the engine itself are added through it. So does
 // @jobber-space/i18n-next, for an owner that depends on it alone.
 //

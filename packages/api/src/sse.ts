@@ -1,9 +1,44 @@
 /*
- * A reader of `text/event-stream`, as the HTML standard describes it
- * (https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation):
- * fed text as it comes, it calls back each event, id and retry. Small enough to keep here rather
+ * The format of server-sent events, as the HTML standard describes it
+ * (https://html.spec.whatwg.org/multipage/server-sent-events.html): its media type, a reader fed
+ * text as it comes, and a writer of each event's lines. The server writes it and the client reads
+ * it; it knows the format alone, no contract, no schema, no JSON. Small enough to keep here rather
  * than to depend on a package.
  */
+
+export const EVENT_STREAM = 'text/event-stream';
+
+/** Whether a `Content-Type` is server-sent events, whatever its parameters. */
+export function isEventStream(contentType: string | null): boolean {
+  return contentType !== null && /^text\/event-stream\s*(?:;|$)/i.test(contentType);
+}
+
+/* The writer. */
+
+const LINE_BREAK = /\r\n|\r|\n/;
+
+/** An event as its lines: a line of data per line of its text, so a line break can't end it early. */
+export function writeEvent(event: string, data: string): string {
+  if (LINE_BREAK.test(event)) {
+    throw new TypeError(`An event's name is one line: ${JSON.stringify(event)}`);
+  }
+
+  return `event: ${event}\n${prefixed('data: ', data)}\n`;
+}
+
+/** A comment: the reader skips it, and a connection that carries it isn't idle. */
+export function writeComment(text: string): string {
+  return `${prefixed(': ', text)}\n`;
+}
+
+function prefixed(field: string, text: string): string {
+  return text
+    .split(LINE_BREAK)
+    .map((line) => `${field}${line}\n`)
+    .join('');
+}
+
+/* The reader: it calls back each event, id and retry. */
 
 export interface SseEvent {
   readonly event: string;

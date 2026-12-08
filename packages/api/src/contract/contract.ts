@@ -1,0 +1,357 @@
+import { checkNow, isSchema } from './schema.js';
+import type { InputOf, OutputOf, Schema } from './schema.js';
+
+/*
+ * An API described once, a resource at a time: each operation's method and full path, the
+ * schemas of what it takes, and every answer it gives by status. A success is its body; an error
+ * is its code, which is also the key of its text in the app's languages.
+ *
+ *   export const flows = defineContract([
+ *     {
+ *       method: 'POST',
+ *       path: '/flows/:flow/publish',
+ *       body: PublishSchema,
+ *       response: {
+ *         200: FlowSchema,
+ *         403: 'flows.publish.forbidden',
+ *         409: ['flows.publish.draft-empty', 'flows.closed'],
+ *       },
+ *     },
+ *   ]);
+ *
+ *   export const api = defineContracts([flows, people], {
+ *     common: { 400: 'errors.validation', 401: 'errors.session-required' },
+ *     meta: MetaSchema,
+ *   });
+ */
+
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+/* What a status answers besides a schema, and a request's upload. */
+
+/** JSON known by its type alone: nothing checks it. */
+export interface Json<T = unknown> {
+  readonly kind: 'json';
+  /** For TypeScript only: never set. */
+  readonly '~type'?: T;
+}
+
+/** A file: its bytes, a `Blob` on the client. */
+export interface Bytes {
+  readonly kind: 'bytes';
+}
+
+/** A request body sent as `FormData`, an upload. */
+export interface FormBody {
+  readonly kind: 'form';
+}
+
+/** What an event's data is: checked by a schema, or known by its type alone. */
+export type EventData = Schema | Json;
+
+export type Events = { readonly [name: string]: EventData };
+
+/** Server-sent events, each `{ event, data }` by its name. */
+export interface EventStream<E extends Events = Events> {
+  readonly kind: 'stream';
+  readonly events: E;
+}
+
+export const json = <T>(): Json<T> => ({ kind: 'json' });
+
+export const bytes = (): Bytes => ({ kind: 'bytes' });
+
+export const formData = (): FormBody => ({ kind: 'form' });
+
+export const stream = <const E extends Events>(events: E): EventStream<E> => ({
+  kind: 'stream',
+  events,
+});
+
+/** A success's body; `null` for none (204, or a status that says it all). */
+export type Body = Schema | Json | Bytes | EventStream | null;
+
+/**
+ * What a status answers. A success (2xx) is its body; any other status is an error, its code,
+ * which is also the key of its text (`flows.publish.forbidden`), or several when it has several
+ * reasons.
+ */
+export type Answer = Body | string | readonly [string, ...string[]];
+
+export type Answers = { readonly [status: number]: Answer };
+
+/**
+ * What an app says of an operation beyond HTTP, for its own context and `after`: that it is open
+ * to anyone, the roles it needs. The package knows none of it: the app's schema, given to
+ * `defineContracts`, says what it may be.
+ */
+export type Meta = Readonly<Record<string, unknown>>;
+
+/** `meta` may be left out while nothing in it is required. */
+type MetaPart<M> = Partial<M> extends M ? { readonly meta?: M } : { readonly meta: M };
+
+/** An operation; `M` is what its `meta` may be, the app's. */
+export type Operation<M = Meta> = MetaPart<M> & {
+  readonly method: HttpMethod;
+  /** Absolute and whole, a `:name` for a segment: `/flows/:flow/publish`. */
+  readonly path: `/${string}`;
+  /** The path's params, all of them. Without it each is a string, as the path gives it. */
+  readonly params?: Schema;
+  /** The query, its values as strings: a schema coerces what isn't one. */
+  readonly query?: Schema;
+  /** The operation's own headers, lowercase. */
+  readonly headers?: Schema;
+  /** A JSON body, or `formData()` for an upload. */
+  readonly body?: Schema | FormBody;
+  /** Every answer by status: the successes' bodies, the errors' codes. */
+  readonly response: Answers;
+};
+
+/**
+ * A resource's operations; `M` is what their `meta` may be. A contract written for the app's
+ * meta is hinted where it is written: `defineContract([ … ] satisfies Contract<AppMeta>)`.
+ */
+export type Contract<M = Meta> = readonly Operation<M>[];
+
+/**
+ * A problem, as RFC 9457 has it (https://www.rfc-editor.org/rfc/rfc9457): the body of every
+ * refusal, `application/problem+json`, whoever answers it. Its members are the RFC's; its code,
+ * the fields of a request that didn't pass and the details are its extensions, and an app may
+ * add its own (a trace id). What the server answers has every RFC member; a problem the client
+ * didn't get from it (a `fallback`'s) may leave out those the RFC lets it.
+ */
+export interface Problem<Code extends string = string> {
+  /** A URI of the problem's type; none, or `about:blank`: the status says it all. */
+  readonly type?: string;
+  /** The type's short summary: the status's own words for `about:blank`. */
+  readonly title?: string;
+  readonly status?: number;
+  /** What went wrong this time, in the caller's language: the code's text. */
+  readonly detail: string;
+  /** A URI of this occurrence, when the server gives one. */
+  readonly instance?: string;
+  /** Why it was refused, and the key of its text: `flows.publish.forbidden`. */
+  readonly code: Code;
+  /** The texts of the fields that didn't pass, by dotted path: `{ 'names.ro': ['…'] }`. */
+  readonly fields?: Readonly<Record<string, readonly string[]>>;
+  /** What exactly is wrong, when the server says: each issue, or what a code lists. */
+  readonly details?: readonly Readonly<Record<string, unknown>>[];
+  /** The app's own members. */
+  readonly [member: string]: unknown;
+}
+
+/**
+ * A resource's operations as they are written: each method, path, status and code keeps its
+ * literal type. A path that isn't absolute, two operations at one address, a success that
+ * answers codes or an error that answers a body throw here.
+ */
+export function defineContract<const C extends Contract>(operations: C): C {
+  index(operations);
+
+  return operations;
+}
+
+/** A status's answer, read once as the contracts are joined: what the server and client switch on. */
+export type DeclaredAnswer =
+  /** A body its schema checks. */
+  | { readonly kind: 'schema'; readonly schema: Schema }
+  /** JSON known by its type alone, `json<T>()`: nothing checks it. */
+  | { readonly kind: 'json' }
+  /** A file, `bytes()`. */
+  | { readonly kind: 'bytes' }
+  /** No body, `null`. */
+  | { readonly kind: 'none' }
+  /** Server-sent events, `stream({ … })`, by their names. */
+  | { readonly kind: 'stream'; readonly events: Events }
+  /** An error, by its code or codes. */
+  | { readonly kind: 'refusal'; readonly codes: readonly string[] };
+
+/** One operation, with all a server or a checking client needs at run time; `M` is its `meta`. */
+export interface Entry<M = Meta> {
+  /** `POST /flows/:flow/publish`. */
+  readonly address: string;
+  readonly method: HttpMethod;
+  readonly path: string;
+  /** The operation's `meta` as the API's schema made it; as written, `{}` for none, without one. */
+  readonly meta: M;
+  readonly params?: Schema;
+  readonly query?: Schema;
+  readonly headers?: Schema;
+  readonly body?: Schema | FormBody;
+  /** The operation's answers over the common ones, by status. */
+  readonly answers: { readonly [status: number]: DeclaredAnswer };
+}
+
+/** Every contract of an API, the errors any operation may answer, and every operation by address. */
+export interface Api<
+  C extends readonly Contract[] = readonly Contract[],
+  Common extends Answers = Answers,
+  M = Meta,
+> {
+  readonly contracts: C;
+  readonly common: Common;
+  readonly operations: { readonly [address: string]: Entry<M> };
+}
+
+type MetaIn<S> = S extends Schema ? InputOf<S> : Meta;
+
+type MetaOut<S> = S extends Schema ? OutputOf<S> : Meta;
+
+export interface ApiInit<Common extends Answers, S extends Schema | undefined> {
+  /**
+   * The errors any operation may answer without naming them: a request that doesn't pass its
+   * schema (400), a request without the right to it (401). An operation's own answer at that
+   * status wins.
+   */
+  readonly common?: Common;
+  /**
+   * The schema of every operation's `meta`, the app's. Each operation's is checked by it here,
+   * so it validates at once, and the server sees its output, typed.
+   */
+  readonly meta?: S;
+}
+
+/**
+ * The API: every contract, and every operation by its address. Two operations at one address,
+ * or a `meta` its schema refuses, throw here, as the module loads.
+ */
+export function defineContracts<
+  const C extends readonly Contract[] & readonly Contract<MetaIn<S>>[],
+  const Common extends Answers = Record<never, never>,
+  S extends Schema | undefined = undefined,
+>(contracts: C, init: ApiInit<Common, S> = {}): Api<C, Common, MetaOut<S>> {
+  const common = (init.common ?? {}) as Common;
+  const operations: Record<string, Entry> = {};
+  const problems: string[] = [];
+
+  for (const [status, answer] of Object.entries(common)) {
+    if (readAnswer(answer).kind !== 'refusal' || isSuccess(Number(status))) {
+      throw new TypeError(`The common ${status} isn't an error's code`);
+    }
+  }
+
+  for (const contract of contracts) {
+    for (const entry of index(contract, common, operations)) {
+      operations[entry.address] = init.meta ? withMeta(init.meta, entry, problems) : entry;
+    }
+  }
+
+  if (problems.length > 0) {
+    throw new TypeError(problems.join('\n'));
+  }
+
+  return { contracts, common, operations: operations as Api<C, Common, MetaOut<S>>['operations'] };
+}
+
+/** The entry with its `meta` as the schema makes it; one it refuses is a problem. */
+function withMeta(schema: Schema, entry: Entry, problems: string[]): Entry {
+  const checked = checkNow(schema, entry.meta);
+
+  if (checked.ok) {
+    return { ...entry, meta: checked.value as Meta };
+  }
+
+  for (const issue of checked.issues) {
+    const where = issue.path.length > 0 ? ` ${issue.path.join('.')}` : '';
+
+    problems.push(`${entry.address}: its meta${where} doesn't pass: ${issue.message}`);
+  }
+
+  return entry;
+}
+
+function index(
+  contract: Contract,
+  common: Answers = {},
+  taken: Readonly<Record<string, Entry>> = {},
+): Entry[] {
+  const entries: Entry[] = [];
+  const seen = new Set<string>();
+
+  for (const operation of contract) {
+    const address = `${operation.method} ${operation.path}`;
+
+    if (!operation.path.startsWith('/')) {
+      throw new TypeError(`${address}: the path isn't absolute`);
+    }
+
+    if (seen.has(address) || taken[address]) {
+      throw new TypeError(`${address} is in the contracts twice`);
+    }
+
+    seen.add(address);
+
+    const answers: Record<number, DeclaredAnswer> = {};
+
+    for (const [status, answer] of Object.entries({ ...common, ...operation.response })) {
+      const declared = readAnswer(answer);
+
+      if (isSuccess(Number(status)) === (declared.kind === 'refusal')) {
+        throw new TypeError(
+          isSuccess(Number(status))
+            ? `${address}: ${status} is a success, so it answers a body, not codes`
+            : `${address}: ${status} is an error, so it answers its codes, not a body`,
+        );
+      }
+
+      answers[Number(status)] = declared;
+    }
+
+    entries.push({
+      address,
+      method: operation.method,
+      path: operation.path,
+      meta: operation.meta ?? {},
+      ...(operation.params && { params: operation.params }),
+      ...(operation.query && { query: operation.query }),
+      ...(operation.headers && { headers: operation.headers }),
+      ...(operation.body && { body: operation.body }),
+      answers,
+    });
+  }
+
+  return entries;
+}
+
+export const isSuccess = (status: number) => status >= 200 && status < 300;
+
+function readAnswer(answer: Answer): DeclaredAnswer {
+  if (answer === null) {
+    return { kind: 'none' };
+  }
+
+  if (typeof answer === 'string') {
+    return { kind: 'refusal', codes: [answer] };
+  }
+
+  // A schema first: valibot's have a `kind` of their own.
+  if (isSchema(answer)) {
+    return { kind: 'schema', schema: answer };
+  }
+
+  if (!('kind' in answer)) {
+    return { kind: 'refusal', codes: answer };
+  }
+
+  return answer.kind === 'stream'
+    ? { kind: 'stream', events: answer.events }
+    : { kind: answer.kind };
+}
+
+/** The codes an operation declares for a status: none when it declares a body or nothing. */
+export function codesAt(entry: Entry, status: number): readonly string[] {
+  const declared = entry.answers[status];
+
+  return declared?.kind === 'refusal' ? declared.codes : [];
+}
+
+/** The operation at a method and path, for a client that checks; a programming error if none. */
+export function entryAt(api: Api, method: HttpMethod, path: string): Entry {
+  const entry = api.operations[`${method} ${path}`];
+
+  if (!entry) {
+    throw new TypeError(`${method} ${path} isn't an operation of the contracts`);
+  }
+
+  return entry;
+}

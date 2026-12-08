@@ -1,11 +1,15 @@
 import * as z from 'zod';
 
-import { bytes, defineContract, defineContracts, formData, json, stream } from '../dist/index.js';
-import { defineContext, Refusal } from '../dist/server.js';
+import { bytes, defineContract, defineContracts, formData, json, stream } from '@jobber-space/api';
+import { defineContext, Refusal } from '@jobber-space/api/server';
+import type { ContextOptions, Report } from '@jobber-space/api/server';
 
 /* One API for every test: invented resources, invented data. */
 
 export const flowId = '6f9c1d2e-8b7a-4c3d-9e1f-2a3b4c5d6e7f';
+
+/** What the app says of its operations: open to anyone, or not. */
+export const meta = z.object({ public: z.boolean().default(false) });
 
 export const Flow = z.object({ id: z.string(), name: z.string() });
 
@@ -61,15 +65,16 @@ export const flows = defineContract([
 ]);
 
 export const health = defineContract([
-  { method: 'GET', path: '/health', session: false, response: { 200: json() } },
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json() } },
 ]);
 
 export const api = defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
+  meta,
 });
 
 /* The texts, in two languages; a key without one is its own text. */
-const texts = {
+const texts: Readonly<Record<'en' | 'ro', Readonly<Record<string, string>>>> = {
   en: {
     'errors.validation': 'Check the fields',
     'errors.session-required': 'Sign in to go on',
@@ -86,30 +91,46 @@ const texts = {
   },
 };
 
-export function translate(key, incoming, values = {}) {
+export function translate(
+  key: string,
+  incoming: Request,
+  values: Readonly<Record<string, unknown>> = {},
+): string {
   const language = incoming.headers.get('accept-language') === 'ro' ? 'ro' : 'en';
   const text = texts[language][key] ?? texts.en[key] ?? key;
 
-  return text.replaceAll(/\{(\w+)\}/g, (_, name) => String(values[name]));
+  return text.replaceAll(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 }
 
+/** What every handler of the test server gets: who signed in, and whether it checked access. */
+interface Ctx {
+  readonly user: string | undefined;
+  readonly checked: { done: boolean };
+}
+
+type Options = ContextOptions<Ctx, z.output<typeof meta>>;
+
+/** Options a test changes; `undefined` takes one away. */
+type Overrides = {
+  readonly [K in keyof Options]?: Options[K] | undefined;
+};
+
 /** A server of the API, with the reports it made. `user` signs in as `Bearer <name>`. */
-export function makeServer(overrides = {}) {
-  const reports = [];
+export function makeServer(overrides: Overrides = {}) {
+  const reports: Report[] = [];
   const store = new Map([[flowId, { id: flowId, name: 'Welcome', secret: 'hash', closed: false }]]);
-  const app = defineContext({
-    context: (incoming) => {
+  const app = defineContext(api, {
+    context: (incoming, entry): Ctx => {
       const user = incoming.headers.get('authorization')?.replace('Bearer ', '');
+
+      if (!entry.meta.public && !user) {
+        throw new Refusal({ status: 401 });
+      }
 
       return { user, checked: { done: false } };
     },
-    guard: ({ user }, entry) => {
-      if (entry.session && !user) {
-        throw new Refusal({ status: 401 });
-      }
-    },
     after: ({ checked }, entry) => {
-      if (entry.session && !checked.done) {
+      if (!entry.meta.public && !checked.done) {
         throw new Error(`${entry.address}: the handler checked no access`);
       }
     },
@@ -122,7 +143,7 @@ export function makeServer(overrides = {}) {
     report: (report) => reports.push(report),
     prefix: '/api',
     keepAliveMs: 10,
-    ...overrides,
+    ...(overrides as Partial<Options>),
   });
 
   const flowRoutes = app
@@ -174,7 +195,8 @@ export function makeServer(overrides = {}) {
     .get('/flows/:flow/progress', ({ response, checked }) => {
       checked.done = true;
 
-      return response(200, progressEvents());
+      // Two events aren't what the contract says: the server drops one and reports it.
+      return response(200, progressEvents() as never);
     })
     .get('/flows/:flow/recording', ({ response, responseHeaders, checked }) => {
       checked.done = true;
@@ -185,11 +207,13 @@ export function makeServer(overrides = {}) {
     .post('/flows/import', async ({ body, response, checked }) => {
       checked.done = true;
 
-      return response(201, { id: 'f2', name: body.get('name') });
+      const name = body.get('name');
+
+      return response(201, { id: 'f2', name: typeof name === 'string' ? name : '' });
     });
 
   const healthRoutes = app.routes(health).get('/health', ({ response }) => response(200, 'ok'));
-  const server = app.api(api, [flowRoutes, healthRoutes]);
+  const server = app.server([flowRoutes, healthRoutes]);
 
   return { app, server, reports, store, flowRoutes, healthRoutes };
 }
@@ -197,7 +221,7 @@ export function makeServer(overrides = {}) {
 class Closed extends Error {}
 
 /** Whether the signed-in user may: theirs, or an admin's. Counts as the handler's check. */
-function may(input, user) {
+function may(input: Ctx, user: string): boolean {
   input.checked.done = true;
 
   return input.user === user || input.user === 'admin';
@@ -211,7 +235,21 @@ async function* progressEvents() {
 }
 
 /** A request to the test server. */
-export function toRequest(method, path, { user, body, language, headers = {} } = {}) {
+export function toRequest(
+  method: string,
+  path: string,
+  {
+    user,
+    body,
+    language,
+    headers = {},
+  }: {
+    readonly user?: string;
+    readonly body?: unknown;
+    readonly language?: string;
+    readonly headers?: Readonly<Record<string, string>>;
+  } = {},
+): Request {
   return new Request(`http://api.example.com/api${path}`, {
     method,
     headers: {
@@ -226,12 +264,21 @@ export function toRequest(method, path, { user, body, language, headers = {} } =
 }
 
 /** A fetch that records each request and answers from a list, in order. */
-export function fakeFetch(...answers) {
-  const requests = [];
+export function fakeFetch(...answers: (Response | Error | (() => Response | Promise<Response>))[]) {
+  const requests: (RequestInit & { readonly url: string; readonly headers: Headers })[] = [];
 
-  const fetch = async (url, init = {}) => {
-    requests.push({ url: String(url), ...init, headers: new Headers(init.headers) });
+  const fetch = async (
+    input: string | URL | Request,
+    init: RequestInit = {},
+  ): Promise<Response> => {
+    const url = input instanceof Request ? input.url : input.toString();
+
+    requests.push({ ...init, url, headers: new Headers(init.headers) });
     const answer = answers.shift();
+
+    if (answer === undefined) {
+      throw new Error(`${url}: no answer left`);
+    }
 
     if (answer instanceof Error) {
       throw answer;
@@ -243,7 +290,43 @@ export function fakeFetch(...answers) {
   return { fetch, requests };
 }
 
-export function jsonResponse(status, body, headers = {}) {
+const titles: Readonly<Record<number, string>> = {
+  400: 'Bad Request',
+  401: 'Unauthorized',
+  403: 'Forbidden',
+  404: 'Not Found',
+  409: 'Conflict',
+  410: 'Gone',
+  500: 'Internal Server Error',
+};
+
+/** The problem the server answers (RFC 9457): `about:blank`, titled by its status, and its code. */
+export const problem = (
+  status: number,
+  code: string,
+  detail: string,
+  extra: Readonly<Record<string, unknown>> = {},
+) => ({
+  type: 'about:blank',
+  title: titles[status],
+  status,
+  detail,
+  code,
+  ...extra,
+});
+
+export function problemResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/problem+json' },
+  });
+}
+
+export function jsonResponse(
+  status: number,
+  body: unknown,
+  headers: Readonly<Record<string, string>> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'content-type': 'application/json', ...headers },

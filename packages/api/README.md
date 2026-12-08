@@ -3,7 +3,7 @@
 An HTTP API described a resource at a time: each operation's method and full path, the schemas of what it takes, and
 every answer it gives by status. A success is its body; an error is its code, which is also the key of its text in the
 app's languages. The server answers by the contracts, with the app's context; the client calls by method and path and
-gives each result as plain data, never a throw. Schemas are [Standard Schema](https://standardschema.dev): zod, valibot,
+gives each result as plain data, or throws where the app asks it to. Schemas are [Standard Schema](https://standardschema.dev): zod, valibot,
 arktype. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages of the kit
 don't need it.
 
@@ -14,9 +14,8 @@ pnpm add @jobber-space/api
 | Entry                      | What it is                                                                 |
 | -------------------------- | -------------------------------------------------------------------------- |
 | `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `json<T>()`, `bytes()` |
-| `@jobber-space/api/client` | `defineClient`, `createHref`, `unwrap`, `ApiError`                         |
-| `@jobber-space/api/stream` | `defineStreamClient`, kept open; `defineStreamCalls`, read once            |
-| `@jobber-space/api/server` | `defineContext`: the app's context, the routes and the server              |
+| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream      |
+| `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server |
 
 ## A contract
 
@@ -67,40 +66,68 @@ An operation:
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `method`   | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.                                                                                   |
 | `path`     | Absolute and whole; a `:name` is a segment: `/flows/:flow`. The same text in the route and in the call.                      |
-| `session`  | `false` for an operation open to anyone; every other one needs a session (the app's `guard` says 401).                       |
+| `meta`     | What the app says of the operation, for its context and tools: open to anyone, the roles it needs. The API's schema says it. |
 | `params`   | A schema of all the path's params; without it each is a string, as the path gives it.                                        |
 | `query`    | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.                       |
 | `headers`  | A schema of the operation's own headers, lowercase.                                                                          |
 | `body`     | A schema of the JSON body, or `formData()` for an upload.                                                                    |
 | `response` | By status. A success: a schema, `json<T>()`, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several. |
 
+`meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineContracts`,
+which checks each operation's `meta` by it as the module loads (so it validates at once) and keeps its output, defaults
+filled in, for the server. A field the schema requires is required of every operation, in the types too. A contract is
+hinted where it is written with `satisfies`. Two APIs in one program each have their own schema; nothing is global.
+
+```ts
+import type { Contract } from '@jobber-space/api';
+
+export const meta = z.object({
+  public: z.boolean().default(false),
+  roles: z.array(z.string()).default([]),
+});
+
+export const health = defineContract([
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
+] satisfies Contract<z.input<typeof meta>>);
+
+export const api = defineContracts([flows, people, health], { common, meta });
+```
+
 An error's code names why it was refused, and its text says it in the caller's language: "You can't publish flows",
 not "Forbidden". Two operations may share a code (`flows.not-found`); a status refused for several reasons lists them.
-A path that isn't absolute, or two operations at one address, throw as the contract is made.
+A path that isn't absolute, two operations at one address, a success (2xx) that answers codes or an error that answers
+a body throw as the contract is made.
 
 ## The server
 
-The app says once what every request gets, its context, and what runs around each handler. The routes are written a
-resource at a time, against its contract alone, so a route file knows the dozen paths of its resource, not the API's
-hundreds.
+The app says once, over its API, what every request gets, its context, and what runs after each handler. The context
+is also where a request is refused before its handler. The routes are written a resource at a time, against its
+contract alone, so a route file knows the dozen paths of its resource, not the API's hundreds.
 
 ```ts
 import { defineContext, Refusal } from '@jobber-space/api/server';
 
-export const app = defineContext({
-  // Built once per request: who is asking, and what they may do.
-  context: (request) => ({ access: new Access(sessionOf(request)) }),
-  // Before the handler: an operation that isn't open needs a session.
-  guard: ({ access }, entry) => {
-    if (entry.session && !access.user) throw new Refusal({ status: 401 });
+export const app = defineContext(api, {
+  // Built once per request, before the handler: who is asking, and what they may do. `entry.meta`
+  // is what the API's schema made of the operation's, typed. An operation that isn't open needs
+  // someone signed in; `headers` are the answer's (a request's id).
+  context: (request, entry, headers) => {
+    const access = new Access(sessionOf(request));
+
+    if (!entry.meta.public && !access.user) throw new Refusal({ status: 401 });
+
+    return { access };
   },
   // After it: a handler that never asked `access` is a bug, answered 500.
   after: ({ access }, entry) => {
-    if (entry.session && !access.checked) throw new Error(`${entry.address} checked no access`);
+    if (!entry.meta.public && !access.checked)
+      throw new Error(`${entry.address} checked no access`);
   },
   refusalOf: (error) =>
     error instanceof DomainError ? { status: error.status, code: error.code } : null,
   translate: (key, request, values) => t(languageOf(request), key, values),
+  // Every problem before it is sent: a page about the code, a trace id.
+  problem: (problem, request) => ({ ...problem, traceId: traceOf(request) }),
   statusCode: (status) => `http.${status}`,
   report: (report) => log.warn(report),
   prefix: '/api',
@@ -119,11 +146,14 @@ export const flowRoutes = app
     return response(200, await publish(params.flow, body.note));
   });
 
-const server = app.api(api, [flowRoutes, peopleRoutes, healthRoutes]);
+const server = app.server([flowRoutes, peopleRoutes, healthRoutes]);
 
 // Any runtime that has the web's Request and Response: Bun, Deno, an edge, or node:http through an adapter.
 export default { fetch: server.fetch };
 ```
+
+`server.fetch` is the web's `fetch`, so what every answer needs, whatever its operation, wraps it: CORS and its
+preflight `OPTIONS`, compression, a log of every request.
 
 A handler gets the context, the request's parts once they passed their schemas (`params`, `query`, `headers`, `body`),
 the `request` itself, the answer's `responseHeaders`, and two answers:
@@ -135,52 +165,91 @@ the `request` itself, the answer's `responseHeaders`, and two answers:
 
 What the server answers by itself:
 
-| When                                                                   | Answer                                                             |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| A query, header or body its schema refuses                             | 400: the common code, each field's text by path, the first as text |
-| A param its schema refuses                                             | 404: the operation's code for 404, as a record that isn't there    |
-| An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                        |
-| A refusal its operation doesn't declare                                | its status and code, the status's text, and a `report`             |
-| An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a `report`                                                |
-| An address no operation has                                            | 404                                                                |
+| When                                                                   | Answer                                                               |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| A query, header or body its schema refuses                             | 400: the common code, each field's text by path, the first as detail |
+| A param its schema refuses                                             | 404: the operation's code for 404, as a record that isn't there      |
+| An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                          |
+| A refusal its operation doesn't declare                                | its status and code, the status's text, and a `report`               |
+| An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a `report`                                                  |
+| An address no operation has                                            | 404                                                                  |
+| An address by a method it doesn't have                                 | 405, with `Allow`                                                    |
+| A `HEAD` of a GET                                                      | the GET's status and headers, no body                                |
 
-Every error has one body, `ErrorBody`: `{ code, text, fields?, details? }`. `app.api(…)` throws as the API starts when
-an operation has no route, has two, or a route's operation isn't in the API.
+Every error is a problem of [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), `application/problem+json`:
+
+```json
+{
+  "type": "about:blank",
+  "title": "Conflict",
+  "status": 409,
+  "detail": "The flow is closed since May",
+  "code": "flows.closed"
+}
+```
+
+`detail` is the code's text in the caller's language. `code`, and for a 400 `fields` (each field's texts by dotted path)
+and `details` (the issues), are its extension members. A problem is `about:blank`, titled by its status; the context's
+`problem` gives it back as the app wants it: a `type` that links to a page about the code, a `title` in the caller's
+language, an `instance`, members of its own. Without `translate` a key is its own text: an API in one language may name
+its errors by their text.
+
+`app.server(…)` throws as the API starts when an operation has no route, has two, or a route's operation isn't in the
+API; `app.routes(contract)` takes only a contract the API was joined from, in the types. `defineContext` infers the
+context: give `context` its return type rather than a type argument. `prefix: '/api'` serves `/api/flows`, never
+`/apix/flows`.
 
 ## The client
 
 ```ts
 import { defineClient } from '@jobber-space/api/client';
 
-const http = defineClient(api, {
+const http = defineClient<typeof api>()({
   baseUrl: '/api',
   headers: () => ({ 'accept-language': document.documentElement.lang }),
-  fallback: (failure) => ({ code: failure.kind, text: unavailable }),
+  fallback: (failure) => ({ code: failure.kind, detail: unavailable }),
 });
 
 const result = await http.post('/flows/:flow/publish', { params: { flow }, body: { note } });
 
 if (!result.ok) {
-  return show(result.error.text);
+  return show(result.error.detail);
 }
 
 result.data.name;
 ```
 
+The client is named by the API's type alone, `typeof api`, so a page's bundle carries no contract and no schema. The
+API itself goes to a checking client only: `validate: api`, or `validate: dev ? api : undefined` to check in
+development alone.
+
 A call names its method and full path. `params`, `query`, `headers` and `body` are typed by the operation, and a part
 with nothing required may be left out. The result is plain data, which a Server Action returns as it is:
 
-| `ok` / `kind`        | When                                                                                          |
-| -------------------- | --------------------------------------------------------------------------------------------- |
-| `ok: true`           | A 2xx: `status` and `data`, typed by the status. Nothing is `undefined`, a file a `Blob`.     |
-| `kind: 'refused'`    | An error with its body: `status`, `error` with one of the status's codes, `requestId`.        |
-| `kind: 'unexpected'` | A status the operation doesn't declare, or an error that isn't JSON (a proxy's page).         |
-| `kind: 'network'`    | No response: `message`.                                                                       |
-| `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`. |
+| `ok` / `kind`        | When                                                                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ok: true`           | A 2xx: `status` and `data`, typed by the status. Nothing is `undefined`, a file a `Blob`.                                                            |
+| `kind: 'refused'`    | A problem with a code: `status`, `error` with one of the status's codes, `requestId`.                                                                |
+| `kind: 'unexpected'` | A status the operation doesn't declare, an error that isn't a problem (a proxy's page), or, on a checking client, a code the status doesn't declare. |
+| `kind: 'network'`    | No response: `message`.                                                                                                                              |
+| `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`.                                                        |
 
 With `fallback`, every failure carries an `error`, the server's or the one it made, so a page reads one shape:
-`result.error.text`. `unwrap(result)` gives the data or throws an `ApiError`, for a query function:
-`queryFn: () => http.get('/flows').then(unwrap)`.
+`result.error.detail`.
+
+Where code expects a throw (a query function, a route's loader, an error boundary), a client with `throw: true` gives
+the data of a success and throws an `ApiError` with the failure, after `onFailure`. Code that needs both makes two
+clients of the same options:
+
+```ts
+const loud = defineClient<typeof api>()({ ...options, throw: true });
+
+useQuery({ queryKey: ['flows'], queryFn: () => loud.get('/flows') }); // the list, or an ApiError
+const result = await http.post('/flows/:flow/publish', { params: { flow }, body }); // a result
+```
+
+A thrown error loses what the types knew of its codes, and Next.js sends a Server Action's thrown error to the browser
+as a digest alone, without its message or its failure: a form and a Server Action take the result.
 
 | Option            | What it does                                                                                |
 | ----------------- | ------------------------------------------------------------------------------------------- |
@@ -188,39 +257,56 @@ With `fallback`, every failure carries an `error`, the server's or the one it ma
 | `headers`         | Headers for every request, asked per call; a call's own win.                                |
 | `init`            | Merged into every `fetch`: `{ cache: 'no-store' }`. A call has its own `init` too.          |
 | `fetch`           | Defaults to the global one.                                                                 |
-| `validate`        | `true`: requests are checked before they go, responses by their status.                     |
+| `validate`        | The API (`api`): requests are checked before they go, responses by their status.            |
 | `requestIdHeader` | Defaults to `x-request-id`.                                                                 |
 | `fallback`        | The error body of a failure the server sent none for.                                       |
 | `onResponse`      | Every response, before its result: a `Set-Cookie` passed on.                                |
 | `onFailure`       | Every failure, before it is given, with its error body; what it throws replaces the result. |
+| `throw`           | `true`: calls give a success's data and throw an `ApiError` for a failure.                  |
+
+A call's headers are never required: the client's `headers()` gives the usual ones, and a checking client checks them
+all by the operation's schema before the request goes.
+
+A call's types by its address, for a form's input, a loader's data or a Server Action's result:
+`CallInputOf<typeof api, 'POST', '/flows/:flow/publish'>`, `ResultOf<typeof api, 'GET', '/flows'>` and
+`DataOf<typeof api, 'GET', '/flows'>`, from `/client`.
 
 `http.href(path, input)` is the address of a GET, for a link to a file; `createHref<typeof api>('/api')` gives the same
 function without a client.
 
 ## Server-sent events
 
+An operation whose success is `stream({ … })` is a call like any other, with a handler per event. The result comes
+when the stream ends: a success with nothing in it, since the events went to their handlers, or a failure as any call's;
+a stream the network cut is a `network` failure after the events that came.
+
 ```ts
-import { defineStreamCalls, defineStreamClient } from '@jobber-space/api/stream';
-
-// Kept open, reopened after a drop:
-const open = defineStreamClient(api, { baseUrl: '/api' });
-const close = open('/companies/:company/events', {
-  params: { company },
-  events: { campaign: (data) => update(data) },
-});
-
 // Read once, to its end: an AI's reply to a message.
-const calls = defineStreamCalls(api, { baseUrl: '/api', fallback });
-const result = await calls.post('/chats/:chat/messages', {
+const result = await http.post('/chats/:chat/messages', {
   params: { chat },
   body: { text },
   events: { delta: (data) => append(data.text) },
 });
 ```
 
-A stream kept open is reopened after 3 s, doubling up to a minute, with the server's `retry:` and `Retry-After`
-honoured and `Last-Event-ID` sent back; a 4xx other than 408 and 429 closes it. The server sends a comment every 25 s
-(`keepAliveMs`), so a stream without a byte for a minute is reopened. With `validate`, each event's data passes its
+A stream kept open is `subscribe` of `/client`: a page that keeps none open doesn't import it, so its bundle carries
+none of it. It takes the client's address, `headers`, `init`, `fetch`, `onResponse` and `validate`, and returns the
+function that closes it:
+
+```ts
+import { subscribe } from '@jobber-space/api/client';
+
+const close = subscribe(http, '/companies/:company/events', {
+  params: { company },
+  events: { campaign: (data) => update(data) },
+});
+```
+
+A subscription is reopened after 3 s, doubling up to a minute, with the server's `retry:` and `Retry-After`
+honoured and `Last-Event-ID` sent back; a 4xx other than 408 and 429, or a request a checking client refuses, closes
+it. The server sends a comment every 25 s
+(`keepAliveMs`), so a stream without a byte for a minute is reopened; in a tab hidden for a minute it is closed until
+the tab is shown. `reopen: { firstMs, lastMs, idleMs, hiddenMs }` changes each of them. With `validate`, each event's data passes its
 schema or is dropped; the server drops one its schema refuses, and reports it.
 
 ## License

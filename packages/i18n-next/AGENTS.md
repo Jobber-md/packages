@@ -21,9 +21,11 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
   `localePrefix` (`always`, `as-needed`); the links follow the same setting (`app-path.ts`). Its path
   sanitizing is next-intl's, copied (`NOTICE.md`): it keeps a sign-in's `?next=` on this origin. A change to a rule
   changes where people land; change the table with it.
-- **`.` is the engine, `export * from '@jobber-space/i18n'` and nothing else,** and `bin/i18n-messages.mjs` its command:
-  a package that depends on this one alone names the engine by it, and the compiler adds that package's keys to it
-  (`test/engine.test.ts`). `export *` and nothing less, or TypeScript doesn't merge the keys into the engine's.
+- **`.` is the engine, every name of `@jobber-space/i18n` re-exported by name and nothing else,** and
+  `bin/i18n-messages.mjs` its command: a package that depends on this one alone names the engine by it, and the compiler
+  adds that package's keys to it (`test/engine.test.ts`). Never `export *`: a name the engine adds is added to the list
+  (the test compares the values), and `MessageValues` and `MailMessageValues` stay in it, or TypeScript doesn't merge
+  the keys into the engine's.
 - **One message resolver per page** (the engine's `setMessageResolver`): a `LocaleProvider` adds its own through
   `message-resolvers.ts` and the deepest one mounted wins, so a nested one never clears the root's. Nothing else sets it.
 - **`./server` imports `server-only`.** What a client component may import never reaches it.

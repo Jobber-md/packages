@@ -1,0 +1,108 @@
+import { defineContracts } from '@jobber-space/api';
+import { defineContext } from '@jobber-space/api/server';
+
+import { expect, flows, health, loose } from './contract.ts';
+import type { Same } from './contract.ts';
+import { api } from './contract.ts';
+
+// What the server makes of a contract, for TypeScript: type checks alone, nothing runs.
+
+async function* progressEvents() {
+  yield { event: 'progress' as const, data: { done: 1 } };
+}
+
+interface Access {
+  readonly can: (what: string) => boolean;
+}
+
+const app = defineContext(api, {
+  context: (request, entry, headers): Access => {
+    expect<Request>(request);
+    expect<Headers>(headers);
+    // What the API's meta schema made of it: `roles` has its default.
+    expect<Same<typeof entry.meta, { public?: true | undefined; roles: string[] }>>(true);
+
+    return { can: () => true };
+  },
+  after: (ctx) => expect<Access>(ctx),
+  translate: (key) => key,
+});
+
+app.routes(health);
+// @ts-expect-error a contract the API wasn't joined from
+app.routes(loose);
+
+app
+  .server([])
+  .entries.map((entry) =>
+    expect<Same<typeof entry.meta, { public?: true | undefined; roles: string[] }>>(true),
+  );
+
+// Without a meta schema, meta is whatever the operations say.
+const bare = defineContext(defineContracts([loose]), { context: () => ({}) });
+
+bare
+  .server([])
+  .entries.map((entry) => expect<Same<typeof entry.meta, Readonly<Record<string, unknown>>>>(true));
+
+export const flowRoutes = app
+  .routes(flows)
+  .get('/flows', ({ query, can, fail, response }) => {
+    expect<Same<typeof query, { page?: number | undefined }>>(true);
+
+    if (!can('flows.read')) {
+      return fail(403, 'flows.list.forbidden');
+    }
+
+    return response(200, [{ id: 'f1', name: 'A', createdAt: '2026-01-01T00:00:00Z' }]);
+  })
+  .get('/flows/search', ({ query, response }) => {
+    expect<string>(query.text);
+
+    return response(200, []);
+  })
+  .post('/flows/:flow/publish', ({ params, body, fail, response }) => {
+    expect<Same<typeof params, { readonly flow: string }>>(true);
+    expect<string | undefined>(body.note);
+
+    if (body.note === '') {
+      return fail(409, 'flows.closed', { values: { since: 'May' } });
+    }
+
+    return body.note ? response(202) : fail(403, 'flows.publish.forbidden');
+  })
+  .delete('/flows/:flow', ({ response }) => response(204))
+  .get('/flows/:flow/progress', ({ response }) => response(200, progressEvents()))
+  .get('/flows/:flow/recording', ({ response }) => response(200, new Blob(['RIFF'])))
+  .post('/flows/import', ({ body, response }) => {
+    expect<FormData>(body);
+
+    return response(201, { id: 'f2', name: body.get('name') as string, createdAt: '' });
+  });
+
+app
+  .routes(flows)
+  // @ts-expect-error no such path in the contract
+  .get('/flow', ({ response }) => response(200, []))
+  // @ts-expect-error a status the operation doesn't answer
+  .get('/flows', ({ response }) => response(201, []))
+  // @ts-expect-error a body that isn't its schema's
+  .post('/flows/:flow/publish', ({ response }) => response(200, { id: 1 }))
+  // @ts-expect-error 204 has no body
+  .delete('/flows/:flow', ({ response }) => response(204, {}))
+  // @ts-expect-error a method the path doesn't have
+  .put('/flows', ({ response }) => response(200, []))
+  .post('/flows/:flow/publish', ({ fail }) =>
+    // @ts-expect-error a code the operation doesn't declare for 409
+    fail(409, 'flows.publish.forbidden'),
+  )
+  .get('/flows', ({ fail }) =>
+    // @ts-expect-error a status the operation doesn't declare an error for
+    fail(404, 'flows.not-found'),
+  )
+  .get('/flows/search', ({ params }) => {
+    // @ts-expect-error GET /flows/search has no params
+    expect(params.flow);
+
+    return null as never;
+  });

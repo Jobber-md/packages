@@ -135,9 +135,14 @@ test("the package's own type check takes its keys and refuses others", () => {
   assert.equal(status, 0, stdout);
 });
 
-test("the engine by this package's name is the engine's", async () => {
+test("the engine by this package's name is the engine's: each of its values, by name", async () => {
   const engine = await import('@jobber-space/i18n');
+  const registry = await import('@jobber-space/i18n/registry');
+  const registryByName = await import('../dist/registry.js');
 
   assert.equal(engineByName.m, engine.m);
   assert.equal(engineByName.codeKey, engine.codeKey);
+  // Re-exported by name, not `export *`: a value the engine adds is added here too.
+  assert.deepEqual(Object.keys(engineByName).toSorted(), Object.keys(engine).toSorted());
+  assert.deepEqual(Object.keys(registryByName).toSorted(), Object.keys(registry).toSorted());
 });
