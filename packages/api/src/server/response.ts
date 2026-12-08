@@ -102,46 +102,52 @@ function eventStream<Ctx>(
       iterator ??= events[Symbol.asyncIterator]();
 
       try {
-        const next = await iterator.next();
+        // A dropped event enqueues nothing, and a stream calls `pull` again only once one is
+        // enqueued: the next event is read here, or the stream would wait for the keep-alive.
+        for (;;) {
+          const next = await iterator.next();
 
-        if (next.done) {
-          clearInterval(keepAlive);
-          controller.close();
-          return;
-        }
+          if (next.done) {
+            clearInterval(keepAlive);
+            controller.close();
+            return;
+          }
 
-        const schema = declared[next.value.event];
-        let data = next.value.data;
+          const schema = declared[next.value.event];
+          let data = next.value.data;
 
-        if (schema === undefined) {
-          options.report?.({
-            kind: 'invalid-answer',
-            entry,
-            status: reply.status,
-            issues: [
-              { message: `The event "${next.value.event}" isn't in the contract`, path: [] },
-            ],
-          });
-          return;
-        }
-
-        if (isSchema(schema)) {
-          const checked = await check(schema, data);
-
-          if (!checked.ok) {
+          if (schema === undefined) {
             options.report?.({
               kind: 'invalid-answer',
               entry,
               status: reply.status,
-              issues: checked.issues,
+              issues: [
+                { message: `The event "${next.value.event}" isn't in the contract`, path: [] },
+              ],
             });
-            return;
+            continue;
           }
 
-          data = checked.value;
-        }
+          if (isSchema(schema)) {
+            const checked = await check(schema, data);
 
-        controller.enqueue(encoder.encode(writeEvent(next.value.event, JSON.stringify(data))));
+            if (!checked.ok) {
+              options.report?.({
+                kind: 'invalid-answer',
+                entry,
+                status: reply.status,
+                issues: checked.issues,
+              });
+              continue;
+            }
+
+            data = checked.value;
+          }
+
+          controller.enqueue(encoder.encode(writeEvent(next.value.event, JSON.stringify(data))));
+
+          return;
+        }
       } catch (error) {
         clearInterval(keepAlive);
         options.report?.({ kind: 'error', entry, error });
