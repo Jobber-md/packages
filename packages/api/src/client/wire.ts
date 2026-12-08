@@ -130,9 +130,9 @@ export type Sent =
   | { readonly failure: Failure };
 
 /**
- * The request sent: checked first on a client that checks, then given to `fetch`. A network
- * error is a failure; anything else that stops it (an abort, a framework ending a render) is
- * rethrown as it is.
+ * The request sent: checked first on a client that checks, then given to `fetch`, then its
+ * response to `onResponse`. A network error is a failure; anything else that stops it (an abort,
+ * a framework ending a render, what `headers` or `onResponse` throws) is rethrown as it is.
  */
 export async function send(
   settings: CallSettings,
@@ -166,8 +166,10 @@ export async function send(
     headers.set('content-type', 'application/json');
   }
 
+  let response: Response;
+
   try {
-    const response = await (settings.fetch ?? globalThis.fetch)(url, {
+    response = await (settings.fetch ?? globalThis.fetch)(url, {
       ...settings.init,
       ...input.init,
       method,
@@ -175,31 +177,47 @@ export async function send(
       ...(body !== undefined && { body }),
       ...(input.signal && { signal: input.signal }),
     });
-
-    await settings.onResponse?.(response);
-
-    return { response, entry };
   } catch (error) {
-    // Only a TypeError is fetch's network error. Anything else stopped the request (an
-    // AbortError from a signal, a framework ending a render) and goes on as itself.
-    if (!(error instanceof TypeError) || input.signal?.aborted) {
-      throw error;
-    }
-
-    return { failure: { ok: false, kind: 'network', message: error.message } };
+    return { failure: networkFailure(error, input.signal) };
   }
+
+  // Outside the `try`: the hook's own TypeError is a bug of the app, not the network's.
+  await settings.onResponse?.(response);
+
+  return { response, entry };
+}
+
+/**
+ * Fetch's network error, a TypeError, as a failure. Anything else stopped the request (an
+ * AbortError from a signal, a framework ending a render) and is rethrown as itself.
+ */
+function networkFailure(error: unknown, signal: AbortSignal | undefined): Failure {
+  if (!(error instanceof TypeError) || signal?.aborted) {
+    throw error;
+  }
+
+  return { ok: false, kind: 'network', message: error.message };
 }
 
 /**
  * The answer as a result: by the operation's responses on a client that checks, else a success
- * for a 2xx, a JSON error as refused and anything else as unexpected.
+ * for a 2xx, a JSON error as refused and anything else as unexpected. A body the network cut
+ * after its headers is a `network` failure, as a request that got none.
  */
 export async function answer(
   settings: CallSettings,
   response: Response,
   entry: Entry | undefined,
+  signal: AbortSignal | undefined,
 ): Promise<AnySuccess | Failure> {
-  const read = await readBody(response);
+  let read: Read;
+
+  try {
+    read = await readBody(response);
+  } catch (error) {
+    return networkFailure(error, signal);
+  }
+
   const requestId = response.headers.get(settings.requestIdHeader ?? 'x-request-id') ?? undefined;
   const marks = requestId === undefined ? {} : { requestId };
 
@@ -378,7 +396,7 @@ export type Handlers = Readonly<Record<string, ((data: unknown) => void) | undef
  * A function that hands each event to its handler, one after another in the server's order: its
  * data parsed as JSON and, on a client that checks, passed through the event's schema. An event
  * whose data isn't JSON, or isn't what its schema says, is dropped; so is one the contract
- * doesn't name, on a client that checks. What a handler throws goes to `onError`, and the next
+ * doesn't name, on a client that checks, and every one once `signal` is aborted. What a handler throws goes to `onError`, and the next
  * event to its handler all the same. `settled()` waits for the events handed so far.
  */
 export function eventDispatcher(
@@ -390,7 +408,8 @@ export function eventDispatcher(
   const dispatch = async (name: string, data: string) => {
     const handle = handlers[name];
 
-    if (!handle) {
+    // Events read before the stream was closed wait in the queue: once it is, none is handed on.
+    if (!handle || signal.aborted) {
       return;
     }
 
@@ -501,13 +520,11 @@ export async function readEvents(
       feed(chunk.value);
     }
   } catch (error) {
-    if (!(error instanceof TypeError) || signal?.aborted) {
-      throw error;
-    }
+    const failure = networkFailure(error, signal);
 
     await settled();
 
-    return settle(settings, { ok: false, kind: 'network', message: error.message });
+    return settle(settings, failure);
   }
 
   await settled();

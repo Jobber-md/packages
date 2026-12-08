@@ -41,7 +41,10 @@ export interface ClientOptions<A extends AnyApi = AnyApi> {
    * carries an `error`, the server's or this one, so a page reads one shape: `result.error.detail`.
    */
   readonly fallback?: Fallback;
-  /** Every response, before its result: a session's `Set-Cookie` passed on, say. */
+  /**
+   * Every response, before its result: a session's `Set-Cookie` passed on, say. What it throws
+   * is the call's to throw.
+   */
   readonly onResponse?: (response: Response) => void | Promise<void>;
   /**
    * Every failure, before it is given, with the `fallback`'s problem: what it throws (a
@@ -152,7 +155,7 @@ function makeClient<A extends AnyApi, O extends ClientOptions<A>>(options: O): C
       return readEvents(settings, response, schemas, input.events, input.signal);
     }
 
-    const result = await answer(settings, response, sent.entry);
+    const result = await answer(settings, response, sent.entry, input.signal);
 
     return result.ok ? result : settle(settings, result);
   };
