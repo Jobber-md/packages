@@ -43,6 +43,7 @@ import { fieldStory } from './stories/field';
 import { fieldsetStory } from './stories/fieldset';
 import { fileDropzoneStory } from './stories/file-dropzone';
 import { flagStory } from './stories/flag';
+import { flowStory } from './stories/flow';
 import { formStory } from './stories/form';
 import { formFieldsStory } from './stories/form-fields';
 import { hoverCardStory } from './stories/hover-card';
@@ -175,6 +176,7 @@ export const stories: readonly StoryEntry[] = [
   rowListStory,
   dataListStory,
   treeStory,
+  flowStory,
   lineChartStory,
   columnChartStory,
   barChartStory,
