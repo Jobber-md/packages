@@ -215,3 +215,35 @@ test("a client that throws: a success's data, a failure's ApiError after onFailu
 
   assert.ok(!result.ok && result.kind === 'refused');
 });
+
+test('a body the network cuts after its headers is a network failure', async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"id":'));
+    },
+    pull(controller) {
+      controller.error(new TypeError('terminated'));
+    },
+  });
+  const { fetch } = fakeFetch(
+    new Response(body, { headers: { 'content-type': 'application/json' } }),
+  );
+
+  const result = await defineClient<typeof api>()({ baseUrl: 'http://x/api', fetch }).get('/flows');
+
+  assert.deepEqual(result, { ok: false, kind: 'network', message: 'terminated' });
+});
+
+test("what onResponse throws is the call's, never a network failure", async () => {
+  const { fetch } = fakeFetch(jsonResponse(200, flow));
+  const broken = new TypeError('The hook broke');
+  const http = defineClient<typeof api>()({
+    baseUrl: 'http://x/api',
+    fetch,
+    onResponse: () => {
+      throw broken;
+    },
+  });
+
+  await assert.rejects(http.get('/flows'), broken);
+});

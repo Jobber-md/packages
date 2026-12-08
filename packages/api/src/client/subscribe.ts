@@ -1,10 +1,10 @@
 import type { AnyApi, At, OperationsOf, StreamPathsOf } from '../contract/types.js';
-import { createSseReader, EVENT_STREAM } from '../sse.js';
+import { createSseReader, EVENT_STREAM, isEventStream } from '../sse.js';
 import { settingsOf } from './client.js';
 import type { Client } from './client.js';
 import type { CallInput } from './types.js';
 import { eventDispatcher, eventSchemas, fillPath, send } from './wire.js';
-import type { Handlers } from './wire.js';
+import type { Handlers, Sent } from './wire.js';
 
 /*
  * A stream of events kept open: a GET whose success is `stream({ … })`, subscribed to by a
@@ -19,12 +19,15 @@ import type { Handlers } from './wire.js';
  * A drop, or a refusal that may pass (5xx, 408, 429), is reopened after 3 s, doubling up to a
  * minute (`reopen` changes each wait) and spread by a fifth either way, so tabs don't come back
  * together; the server's `retry:` and `Retry-After` are honoured and `Last-Event-ID` is sent
- * back. A refusal that waiting doesn't cure (any other 4xx), or a request a checking client
- * refuses, closes the stream. In a browser it is reopened at once when the network comes back,
- * closed in a tab hidden for a minute and opened again when it is shown, and reopened after a
- * minute without a byte: the server sends at least a comment more often than that. An event
- * whose data isn't JSON, or not what its schema says, is dropped. A handler that throws stops
- * no other event: the error goes to `onError`, or is reported as an event listener's.
+ * back; so is a success that isn't `text/event-stream` (a proxy's page). A refusal that waiting
+ * doesn't cure (any other 4xx), a 204 (the server's "nothing to follow"), or a request a checking
+ * client refuses, closes the stream. In a browser it is reopened at once when the network comes
+ * back, closed in a tab hidden for a minute and opened again when it is shown, and reopened after
+ * a minute without a byte, or without an answer: the server sends at least a comment more often
+ * than that. An event whose data isn't JSON, or not what its schema says, is dropped, and none is
+ * handed on once the stream is closed. A handler that throws stops no other event: the error
+ * goes to `onError`, or is reported as an event listener's; so does what the client's `headers`
+ * or `onResponse` throws, and the stream is tried again.
  *
  * A stream read once, to its end (an AI's reply, a job's progress), is a call of the client
  * itself: `http.post(path, { body, events })`. A page that keeps no stream open imports no
@@ -65,8 +68,8 @@ export interface Reopen {
   /** The longest wait. Defaults to a minute. */
   readonly lastMs?: number;
   /**
-   * A stream without a byte for this long is reopened: the server sends a comment more often.
-   * Defaults to a minute.
+   * A stream without a byte for this long, or a request without an answer, is reopened: the
+   * server sends a comment more often. Defaults to a minute.
    */
   readonly idleMs?: number;
   /** A stream in a tab hidden for this long is closed until the tab is shown. Defaults to a minute. */
@@ -83,9 +86,10 @@ export type SubscribeInput<O> = Omit<CallInput<O>, 'body' | 'signal' | 'init'> &
   /** An open stream was lost: once per loss, not per failed reopening. */
   readonly onLost?: () => void;
   /**
-   * What an event's handler threw; the next event goes to its handler all the same. Without it
-   * the error is reported as an event listener's is: `reportError` in a browser, an uncaught
-   * error where there is none.
+   * What an event's handler threw, the next event going to its handler all the same; or what the
+   * client's `headers` or `onResponse` threw, the stream tried again. Without it the error is
+   * reported as an event listener's is: `reportError` in a browser, an uncaught error where there
+   * is none.
    */
   readonly onError?: (error: unknown) => void;
   /** When it is reopened and closed; each has a default. */
@@ -194,7 +198,8 @@ export function subscribe(client: object, path: string, given: unknown): () => v
     { once: true },
   );
 
-  const events = eventDispatcher(schemas, input.events, signal, input.onError ?? reportLater);
+  const onError = input.onError ?? reportLater;
+  const events = eventDispatcher(schemas, input.events, signal, onError);
 
   const run = async () => {
     let delay = firstMs;
@@ -215,18 +220,41 @@ export function subscribe(client: object, path: string, given: unknown): () => v
       try {
         attempt = new AbortController();
         const current = attempt;
-        const sent = await send(
-          settings,
-          'GET',
-          path,
-          {
-            params: input.params,
-            query: input.query,
-            headers: { ...input.headers, 'last-event-id': lastId },
-            signal: AbortSignal.any([signal, current.signal]),
-          },
-          EVENT_STREAM,
-        );
+
+        // A request unanswered as long as a silent stream is given up too: a connection a
+        // sleeping laptop left half open would otherwise hold the subscription for good.
+        const armIdle = () => {
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => current.abort(), idleMs);
+        };
+
+        armIdle();
+
+        let sent: Sent;
+
+        try {
+          sent = await send(
+            settings,
+            'GET',
+            path,
+            {
+              params: input.params,
+              query: input.query,
+              headers: { ...input.headers, 'last-event-id': lastId },
+              signal: AbortSignal.any([signal, current.signal]),
+            },
+            EVENT_STREAM,
+          );
+        } catch (error) {
+          // Not aborted nor the network's, the request was stopped by the client's own
+          // `headers`, `fetch` or `onResponse`: a bug, or a session that may come back,
+          // reported and tried again.
+          if (!current.signal.aborted && !signal.aborted) {
+            onError(error);
+          }
+
+          throw error;
+        }
 
         if ('failure' in sent) {
           // A request the client refuses is refused again on every try.
@@ -236,15 +264,29 @@ export function subscribe(client: object, path: string, given: unknown): () => v
 
         const { response } = sent;
 
+        // 204 is the server's word that there is nothing to follow, as for an `EventSource`.
+        if (response.status === 204) {
+          final = true;
+          throw new Error(`${path}: 204`);
+        }
+
         if (!response.ok || !response.body) {
           final = isFinal(response.status);
           waitAtLeast = retryAfterMs(response) ?? 0;
           throw new Error(`${path}: ${String(response.status)}`);
         }
 
+        // A success that isn't a stream (a proxy's page, a portal's login) opens nothing: it may
+        // pass, so it is tried again as a drop is.
+        if (!isEventStream(response.headers.get('content-type'))) {
+          await response.body.cancel();
+          throw new Error(`${path}: not ${EVENT_STREAM}`);
+        }
+
         const feed = createSseReader({
+          // An empty id forgets the last: no `Last-Event-ID` is sent back.
           onId: (id) => {
-            lastId = id;
+            lastId = id === '' ? undefined : id;
           },
           onRetry: (ms) => {
             serverRetry = ms;
@@ -256,12 +298,6 @@ export function subscribe(client: object, path: string, given: unknown): () => v
         delay = serverRetry ?? firstMs;
         heard = true;
         input.onOpen?.();
-
-        const armIdle = () => {
-          clearTimeout(idleTimer);
-          idleTimer = setTimeout(() => current.abort(), idleMs);
-        };
-
         armIdle();
         const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
 

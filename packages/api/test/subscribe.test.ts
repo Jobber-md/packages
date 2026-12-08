@@ -239,3 +239,150 @@ test("a subscription takes the client's headers and init; anything but a client 
     /Not a client of defineClient/,
   );
 });
+
+/** A fetch that answers every request with what `answer` makes of its number, counting them. */
+function counted(answer: (n: number) => Response | Promise<Response>) {
+  const requests: Request[] = [];
+
+  const fetch = async (url: string | URL | Request, init?: RequestInit) => {
+    requests.push(new Request(url, init));
+    return answer(requests.length);
+  };
+
+  return { fetch, requests, http: defineClient<typeof api>()({ baseUrl: 'http://x/api', fetch }) };
+}
+
+const events = (text: string) =>
+  new Response(text, { headers: { 'content-type': 'text/event-stream' } });
+
+test('a subscription closed by a handler hands on no event read before it', async () => {
+  const { http } = counted(() =>
+    events('event: progress\ndata: {"done":1}\n\nevent: progress\ndata: {"done":2}\n\n'),
+  );
+  const progress: number[] = [];
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {
+      progress: (data) => {
+        progress.push(data.done);
+        close();
+      },
+    },
+  });
+
+  await wait(30);
+
+  assert.deepEqual(progress, [1]);
+});
+
+test('a request without an answer is given up after the idle wait, and tried again', async () => {
+  let requests = 0;
+  const http = defineClient<typeof api>()({
+    baseUrl: 'http://x/api',
+    // It never answers, and rejects on its signal as a real fetch does.
+    fetch: (_url, init) =>
+      new Promise((_resolve, reject) => {
+        requests += 1;
+        init?.signal?.addEventListener('abort', () => reject(init.signal?.reason as Error));
+      }),
+  });
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {},
+    reopen: { firstMs: 5, lastMs: 5, idleMs: 20 },
+  });
+
+  await wait(150);
+  close();
+
+  assert.ok(requests >= 3, `requested ${String(requests)} times`);
+});
+
+test('a 204 closes a subscription: the server has nothing to follow', async () => {
+  const { http, requests } = counted(() => new Response(null, { status: 204 }));
+  let opened = 0;
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {},
+    reopen: { firstMs: 5, lastMs: 5 },
+    onOpen: () => {
+      opened += 1;
+    },
+  });
+
+  await wait(60);
+  close();
+
+  assert.equal(requests.length, 1);
+  assert.equal(opened, 0);
+});
+
+test("a success that isn't a stream opens nothing, and is tried again", async () => {
+  const { http, requests } = counted(
+    () => new Response('<p>Sign in</p>', { headers: { 'content-type': 'text/html' } }),
+  );
+  let opened = 0;
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {},
+    reopen: { firstMs: 5, lastMs: 5 },
+    onOpen: () => {
+      opened += 1;
+    },
+  });
+
+  await wait(60);
+  close();
+
+  assert.equal(opened, 0);
+  assert.ok(requests.length >= 2, `requested ${String(requests.length)} times`);
+});
+
+test("what the client's hooks throw goes to onError, and the stream is tried again", async () => {
+  const broken = new TypeError('The hook broke');
+  const errors: unknown[] = [];
+  const { fetch } = counted(() => events(''));
+  const http = defineClient<typeof api>()({
+    baseUrl: 'http://x/api',
+    fetch,
+    onResponse: () => {
+      throw broken;
+    },
+  });
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {},
+    reopen: { firstMs: 5, lastMs: 5 },
+    onError: (error) => errors.push(error),
+  });
+
+  await wait(60);
+  close();
+
+  assert.ok(errors.length >= 2, `reported ${String(errors.length)} times`);
+  assert.ok(errors.every((error) => error === broken));
+});
+
+test('an empty id forgets the last: no Last-Event-ID is sent back', async () => {
+  const { http, requests } = counted((n) =>
+    events(n === 1 ? 'id: 7\ndata: {}\n\n' : n === 2 ? 'id\ndata: {}\n\n' : ''),
+  );
+
+  const close = subscribe(http, '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {},
+    reopen: { firstMs: 5, lastMs: 5 },
+  });
+
+  await wait(60);
+  close();
+
+  assert.equal(requests[0]?.headers.get('last-event-id'), null);
+  assert.equal(requests[1]?.headers.get('last-event-id'), '7');
+  assert.equal(requests[2]?.headers.get('last-event-id'), null);
+});

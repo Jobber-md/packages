@@ -232,7 +232,7 @@ with nothing required may be left out. The result is plain data, which a Server 
 | `ok: true`           | A 2xx: `status` and `data`, typed by the status. Nothing is `undefined`, a file a `Blob`.                                                            |
 | `kind: 'refused'`    | A problem with a code: `status`, `error` with one of the status's codes, `requestId`.                                                                |
 | `kind: 'unexpected'` | A status the operation doesn't declare, an error that isn't a problem (a proxy's page), or, on a checking client, a code the status doesn't declare. |
-| `kind: 'network'`    | No response: `message`.                                                                                                                              |
+| `kind: 'network'`    | No response, or a body cut after its headers: `message`.                                                                                             |
 | `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`.                                                        |
 
 With `fallback`, every failure carries an `error`, the server's or the one it made, so a page reads one shape:
@@ -261,7 +261,7 @@ as a digest alone, without its message or its failure: a form and a Server Actio
 | `validate`        | The API (`api`): requests are checked before they go, responses by their status.            |
 | `requestIdHeader` | Defaults to `x-request-id`.                                                                 |
 | `fallback`        | The error body of a failure the server sent none for.                                       |
-| `onResponse`      | Every response, before its result: a `Set-Cookie` passed on.                                |
+| `onResponse`      | Every response, before its result: a `Set-Cookie` passed on. What it throws, the call does. |
 | `onFailure`       | Every failure, before it is given, with its error body; what it throws replaces the result. |
 | `throw`           | `true`: calls give a success's data and throw an `ApiError` for a failure.                  |
 
@@ -305,13 +305,15 @@ const close = subscribe(http, '/companies/:company/events', {
 ```
 
 A subscription is reopened after 3 s, doubling up to a minute, with the server's `retry:` and `Retry-After`
-honoured and `Last-Event-ID` sent back; a 4xx other than 408 and 429, or a request a checking client refuses, closes
-it. The server sends a comment every 25 s
-(`keepAliveMs`), so a stream without a byte for a minute is reopened; in a tab hidden for a minute it is closed until
-the tab is shown. `reopen: { firstMs, lastMs, idleMs, hiddenMs }` changes each of them. With `validate`, each event's data passes its
-schema or is dropped; the server drops one its schema refuses, and reports it. A handler that throws stops no other
-event either: the error goes to `onError`, or without it is reported as an event listener's (`reportError` in a
-browser, an uncaught error where there is none).
+honoured and `Last-Event-ID` sent back; so is a success that isn't `text/event-stream` (a proxy's page). A 4xx other
+than 408 and 429, a 204 (the server's "nothing to follow"), or a request a checking client refuses, closes it. The
+server sends a comment every 25 s (`keepAliveMs`), so a stream without a byte for a minute, or a request without an
+answer, is reopened; in a tab hidden for a minute it is closed until the tab is shown.
+`reopen: { firstMs, lastMs, idleMs, hiddenMs }` changes each of them. With `validate`, each event's data passes its
+schema or is dropped; the server drops one its schema refuses, and reports it. Once closed, no event is handed on, not
+even one already read. A handler that throws stops no other event either: the error goes to `onError`, or without it
+is reported as an event listener's (`reportError` in a browser, an uncaught error where there is none); so does what
+the client's `headers`, `fetch` or `onResponse` throws, and the stream is tried again.
 
 ## License
 
