@@ -55,6 +55,11 @@
  * `export { Button }`, never `export { Button, type ButtonProps }`. `oxlint --fix` splits the
  * statement in two (the formatter lays them out); one with a comment inside is left to the hand.
  *
+ * jobber-space/no-export-all: a module re-exports by name, `export { a } from './a.js'` and
+ * `export type { B } from './a.js'`, never `export * from './a.js'`: what it offers is written
+ * where it is offered, and a name the other module adds isn't offered unseen. `export * as ns`
+ * names what it offers and is left alone. Not in `recommended`: a project turns it on.
+ *
  * jobber-space/no-restricted-text: text a project keeps out of its sources, by pattern, with
  * the message to show: `{ patterns: [{ pattern: '[\\u0400-\\u04FF]', message: '…' }] }`. It reads
  * the whole file (comments, strings, JSX text). Off unless configured; the kit keeps its
@@ -314,6 +319,32 @@ const separateTypeExports = {
           ...(commented
             ? {}
             : { fix: (fixer: Fixer) => fixer.replaceTextRange([node.start, node.end], split) }),
+        });
+      },
+    };
+  },
+};
+
+interface ExportAllNode extends Node {
+  exported: Node | null;
+}
+
+const noExportAll = {
+  meta: {
+    type: 'suggestion',
+    docs: { description: 'Disallow `export * from`: re-export by name.' },
+  },
+  create(context: Context) {
+    return {
+      ExportAllDeclaration(node: ExportAllNode) {
+        if (node.exported) {
+          return;
+        }
+
+        context.report({
+          node,
+          message:
+            "Re-export by name: `export { a } from '…'` and `export type { B } from '…'`, never `export *`.",
         });
       },
     };
@@ -979,6 +1010,7 @@ export default {
     'icon-size-token': iconSizeToken,
     'card-size': cardSize,
     'separate-type-exports': separateTypeExports,
+    'no-export-all': noExportAll,
     'no-restricted-text': noRestrictedText,
     'one-translator': oneTranslator,
     'metadata-shape': metadataShape,
