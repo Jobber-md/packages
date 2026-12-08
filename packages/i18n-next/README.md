@@ -215,7 +215,7 @@ translator and every locale's catalog into the browser.
 `@jobber-space/i18n/loader` brings texts to the modules of a package that depends on the engine or on a package that
 stands for it, and `withI18n` names this one: a package that depends on `@jobber-space/i18n-next` alone gets its texts
 through `@jobber-space/i18n-next/registry`. One that owns texts (`"messages"`) doesn't list `@jobber-space/i18n` either
-(pnpm installs it as this package's peer): this package re-exports the engine (`export * from '@jobber-space/i18n'`), and `i18n-messages`, which it gives the
+(pnpm installs it as this package's peer): this package re-exports the engine by name, and `i18n-messages`, which it gives the
 package too, adds the types of its keys through it: `"typecheck": "i18n-messages && tsc --noEmit"`.
 
 ```ts

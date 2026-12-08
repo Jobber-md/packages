@@ -4,4 +4,4 @@
  * gives it this package's. So a package that depends on this one alone still gets its texts,
  * the same registry as the app's.
  */
-export * from '@jobber-space/i18n/registry';
+export { message, messages, register, registeredText } from '@jobber-space/i18n/registry';
