@@ -1,5 +1,11 @@
 # @jobber-space/password-strength
 
+## 0.0.4
+
+### Patch Changes
+
+- f8d65ce: `commonPasswords` is written as an array of strings: nothing is split when `/common` is loaded.
+
 ## 0.0.3
 
 ### Patch Changes

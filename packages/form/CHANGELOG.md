@@ -1,5 +1,13 @@
 # @jobber-space/form
 
+## 0.0.10
+
+### Patch Changes
+
+- ce4a647: The README and `SubmitResult`'s comment no longer name `@jobber-space/api-contract`, which has left the kit: what `onSubmit` returns is described by its shape alone, `{ ok: false, error: { text, fields } }`.
+- Updated dependencies [8f19f6a]
+  - @jobber-space/components@0.0.10
+
 ## 0.0.9
 
 ### Patch Changes

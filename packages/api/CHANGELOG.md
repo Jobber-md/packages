@@ -1,5 +1,22 @@
 # @jobber-space/api
 
+## 0.0.2
+
+### Patch Changes
+
+- 2078b69: The client holds up where the network and the app's hooks don't:
+  
+  - A response body the network cuts after its headers is a `network` failure; before, the call threw a `TypeError`.
+  - What `onResponse` throws is the call's to throw; before, a `TypeError` of the hook came back as a `network` failure.
+  - A subscription that is closed hands on no more events, not even those already read; before, a client without `validate` still handed on the rest of the chunk.
+  - A subscription's request without an answer is given up after `idleMs` and tried again, as a silent stream is; before, a connection left half open held it for good.
+  - A subscription answered 204 is closed, as an `EventSource` is; before, it was reopened forever.
+  - A subscription's success that isn't `text/event-stream` (a proxy's page) opens nothing and is tried again; before, it called `onOpen` and was read as a stream.
+  - What the client's `headers`, `fetch` or `onResponse` throws in a subscription goes to `onError`; before, it was retried in silence.
+  - An empty `id:` sends no `Last-Event-ID` back, as an `EventSource` does.
+- 91f5204: An event's handler that throws no longer silences the events after it. A call with `events` hands every event to its handler and rejects with the first error once the stream ends. A subscription gives the error to its new `onError`, or without it reports it as an event listener's error (`reportError` in a browser, an uncaught error where there is none). Before, every later event was lost, and a subscription raised an unhandled rejection on each reopening.
+- a0489ac: A stream of events no longer stalls after events it drops: when two or more in a row weren't in the contract or failed their schema, the next one waited for the keep-alive (25 seconds by default). The server now reads on until it has an event to send.
+
 ## 0.0.1
 
 ### Patch Changes
