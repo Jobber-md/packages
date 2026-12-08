@@ -45,6 +45,8 @@ catalog:
   zod: 4.6.7
 
 permissions:
+  ai:
+    skills: true
   '@ui-sdk/core':
     skills: true
   '@tanstack/highlight':
