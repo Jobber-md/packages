@@ -1,5 +1,14 @@
 # @jobber-space/i18n-next
 
+## 0.0.4
+
+### Patch Changes
+
+- 27830b2: The engine (`.`) and its registry (`./registry`) are re-exported by name instead of `export *`: the same names, and
+  `MessageValues` and `MailMessageValues` still take an app's keys through `declare module '@jobber-space/i18n-next'`.
+- Updated dependencies [25e0ab4]
+  - @jobber-space/i18n@0.0.8
+
 ## 0.0.3
 
 ### Patch Changes

@@ -1,5 +1,12 @@
 # @jobber-space/editor
 
+## 0.0.8
+
+### Patch Changes
+
+- Updated dependencies [a500938]
+  - @jobber-space/components@0.0.8
+
 ## 0.0.7
 
 ### Patch Changes
