@@ -48,6 +48,32 @@ test('a stream read to its end by a call: each event to its handler, checked by 
   assert.deepEqual(notes, ['half way']);
 });
 
+test('a handler that throws stops no other event; the call rejects with its error at the end', async () => {
+  const { server } = makeServer();
+  const progress: number[] = [];
+  const notes: unknown[] = [];
+  const broken = new Error('The first handler broke');
+
+  await assert.rejects(
+    clientOf(server, 'ana').get('/flows/:flow/progress', {
+      params: { flow: flowId },
+      events: {
+        progress: (data) => {
+          progress.push(data.done);
+
+          if (data.done === 1) {
+            throw broken;
+          }
+        },
+        note: (data) => notes.push(data),
+      },
+    }),
+    broken,
+  );
+  assert.deepEqual(progress, [1, 2]);
+  assert.deepEqual(notes, ['half way']);
+});
+
 test('a stream refused before it begins is a call’s refusal', async () => {
   const { server } = makeServer();
   const result = await clientOf(server).get('/flows/:flow/progress', {
@@ -103,6 +129,61 @@ test('a subscription hands its events to their handlers until it is closed', asy
   assert.equal(opened, 1);
   // Without `validate`, data is taken as the server sent it: the server dropped the bad one.
   assert.deepEqual(progress, [1, 2]);
+});
+
+test("a subscription's handler that throws stops no other event: the error goes to onError", async () => {
+  const { server } = makeServer();
+  const progress: number[] = [];
+  const errors: unknown[] = [];
+  const broken = new Error('The first handler broke');
+
+  const close = subscribe(clientOf(server, 'ana'), '/flows/:flow/progress', {
+    params: { flow: flowId },
+    events: {
+      progress: (data) => {
+        progress.push(data.done);
+
+        if (data.done === 1) {
+          throw broken;
+        }
+      },
+    },
+    onError: (error) => errors.push(error),
+  });
+
+  await wait(50);
+  close();
+
+  assert.deepEqual(progress, [1, 2]);
+  assert.deepEqual(errors, [broken]);
+});
+
+test("without onError, a handler's error is reported as an event listener's", async () => {
+  const { server } = makeServer();
+  const reported: unknown[] = [];
+  const broken = new Error('The handler broke');
+  const own = globalThis.reportError;
+
+  // Node has no `reportError`; a browser's is what the subscription calls.
+  globalThis.reportError = (error) => reported.push(error);
+
+  try {
+    const close = subscribe(clientOf(server, 'ana'), '/flows/:flow/progress', {
+      params: { flow: flowId },
+      events: {
+        progress: () => {
+          throw broken;
+        },
+      },
+    });
+
+    await wait(50);
+    close();
+  } finally {
+    globalThis.reportError = own;
+  }
+
+  assert.deepEqual(reported, [broken, broken]);
 });
 
 test('a subscription that ends is reopened after the wait it sets', async () => {

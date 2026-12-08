@@ -15,6 +15,7 @@ export function streams() {
       done: (data) => expect<string>(data.createdAt),
     },
     reopen: { firstMs: 1000 },
+    onError: (error) => expect<unknown>(error),
   });
 
   expect<() => void>(close);
