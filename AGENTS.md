@@ -1,4 +1,4 @@
-# web-kit
+# Jobber Space packages
 
 React components (`packages/components`, `@jobber-space/components`), forms (`packages/form`, `@jobber-space/form`), a
 rich text editor on Tiptap (`packages/editor`, `@jobber-space/editor`), lint rules for the apps that use them (`packages/oxlint-plugin`, `@jobber-space/oxlint-plugin`, which the kit lints itself

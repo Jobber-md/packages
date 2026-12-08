@@ -2,8 +2,8 @@
 
 [`@jobber-space/i18n`](../i18n) in a Next.js app (App Router): every page's address carries its locale and the proxy
 answers for it, client components get a provider and hooks, server components get the translator and the formatter of
-the request, and links and redirects are typed by the app's pages. Part of [web-kit](https://github.com/Jobber-md/web-kit),
-by Jobber Space SRL.
+the request, and links and redirects are typed by the app's pages. Part of
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add @jobber-space/i18n @jobber-space/i18n-next

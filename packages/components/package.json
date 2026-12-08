@@ -2,15 +2,15 @@
   "name": "@jobber-space/components",
   "version": "0.0.8",
   "description": "React components on ui-sdk and Tailwind CSS 4, with their theme.",
-  "homepage": "https://github.com/Jobber-md/web-kit#readme",
+  "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {
-    "url": "https://github.com/Jobber-md/web-kit/issues"
+    "url": "https://github.com/Jobber-md/packages/issues"
   },
   "license": "MIT",
   "author": "Jobber Space SRL",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Jobber-md/web-kit.git",
+    "url": "git+https://github.com/Jobber-md/packages.git",
     "directory": "packages/components"
   },
   "files": [

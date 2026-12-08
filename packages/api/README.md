@@ -3,9 +3,10 @@
 An HTTP API described a resource at a time: each operation's method and full path, the schemas of what it takes, and
 every answer it gives by status. A success is its body; an error is its code, which is also the key of its text in the
 app's languages. The server answers by the contracts, with the app's context; the client calls by method and path and
-gives each result as plain data, or throws where the app asks it to. Schemas are [Standard Schema](https://standardschema.dev): zod, valibot,
-arktype. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages of the kit
-don't need it.
+gives each result as plain data, or throws where the app asks it to. Schemas are
+[Standard Schema](https://standardschema.dev): zod, valibot, arktype. Part of
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of the kit don't
+need it.
 
 ```sh
 pnpm add @jobber-space/api

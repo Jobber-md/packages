@@ -1,10 +1,10 @@
 # @jobber-space/api-contract
 
-An HTTP API described once: each operation's method and path, the schemas of what it takes and its responses by
-status. The server checks requests and its own responses by it; the client takes it as a type alone and gives each
-call's result as plain data, never a throw. Schemas are [Standard Schema](https://standardschema.dev): zod, valibot,
-arktype. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages of the kit
-don't need it.
+An HTTP API described once: each operation's method and path, the schemas of what it takes and its responses by status.
+The server checks requests and its own responses by it; the client takes it as a type alone and gives each call's result
+as plain data, never a throw. Schemas are [Standard Schema](https://standardschema.dev): zod, valibot, arktype. Part of
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of the kit don't
+need it.
 
 ```sh
 pnpm add @jobber-space/api-contract

@@ -1,7 +1,7 @@
 # @jobber-space/components
 
 React components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme. Part of
-[web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL.
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add @jobber-space/components

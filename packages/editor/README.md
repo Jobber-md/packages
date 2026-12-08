@@ -2,8 +2,8 @@
 
 A rich text editor for React on [Tiptap](https://tiptap.dev), built from
 [`@jobber-space/components`](https://www.npmjs.com/package/@jobber-space/components); a reader that renders what it
-writes on the server; and its schema, for checking stored texts. Part of [web-kit](https://github.com/Jobber-md/web-kit),
-by Jobber Space SRL.
+writes on the server; and its schema, for checking stored texts. Part of
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add @jobber-space/editor @jobber-space/components

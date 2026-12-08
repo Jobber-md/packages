@@ -10,8 +10,11 @@ name: Release
 # can try a change before it is merged and released. `latest` stays the release's.
 #
 # npm trusts this workflow by OIDC (trusted publishing, set on each package's page on npmjs.com:
-# repository Jobber-md/web-kit, workflow release.yml): no npm token, and every version carries
-# its provenance. The snapshot is a job of this workflow for that reason: npm trusts the file,
+# repository Jobber-md/packages, workflow release.yml): no npm token, and every version carries
+# its provenance. Both name the repository: npm checks the run against that setting, and the
+# provenance against `repository.url` in each package.json. A rename of the repository therefore
+# needs every package's setting made again and those fields changed before the next release.
+# The snapshot is a job of this workflow for that reason: npm trusts the file,
 # whatever branch it runs on, and a workflow of its own would have to be trusted package by package.
 #
 # The pull request is opened with GITHUB_TOKEN, and GitHub runs no workflow on a pull request
