@@ -274,6 +274,9 @@ importers:
       '@tailwindcss/turbopack':
         specifier: 4.3.5
         version: 4.3.5
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
