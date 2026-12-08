@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts } from '@jobber-space/api';
+import { defineContract, defineContracts, stream } from '@jobber-space/api';
 import { defineContext } from '@jobber-space/api/server';
 import type { Report } from '@jobber-space/api/server';
 
@@ -343,6 +343,48 @@ test("a stream of events: each event's data checked, one its schema refuses drop
     'event: progress\ndata: {"done":1}\n\nevent: note\ndata: "half way"\n\nevent: progress\ndata: {"done":2}\n\n',
   );
   assert.equal(reports[0]?.kind, 'invalid-answer');
+});
+
+test('events dropped one after another hold back none that follow', async () => {
+  const ticks = defineContract([
+    {
+      method: 'GET',
+      path: '/ticks',
+      response: { 200: stream({ tick: z.object({ n: z.number() }) }) },
+    },
+  ]);
+  const ticksApi = defineContracts([ticks]);
+  // A keep-alive longer than the test: a stream that waits for it fails by the timer below.
+  const app = defineContext(ticksApi, { context: () => ({}), keepAliveMs: 60_000 });
+  const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
+  const server = app.server([
+    app.routes(ticks).get('/ticks', ({ response }) =>
+      response(
+        200,
+        (async function* () {
+          await pause();
+          yield { event: 'tick', data: { n: 'one' } } as never;
+          await pause();
+          yield { event: 'tock', data: {} } as never;
+          await pause();
+          yield { event: 'tick', data: { n: 'two' } } as never;
+          await pause();
+          yield { event: 'tick', data: { n: 3 } } as const;
+        })(),
+      ),
+    ),
+  ]);
+  const answer = await server.fetch(new Request('http://api.example.com/ticks'));
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('The stream waited for its keep-alive')), 2000);
+  });
+
+  try {
+    assert.equal(await Promise.race([answer.text(), late]), 'event: tick\ndata: {"n":3}\n\n');
+  } finally {
+    clearTimeout(timer);
+  }
 });
 
 test("an entry's meta is what the API's schema made of it", () => {
