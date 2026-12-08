@@ -64,9 +64,8 @@ export interface Issue {
 }
 
 /**
- * What onSubmit returns: a Server Action's result as it is, or nothing. Refused, its `error`
- * (a failure of `@jobber-space/api-contract`'s client with a `fallback`, `result.error`): its
- * `fields` show under their fields by dotted path, a field that isn't on the screen yet (another
+ * What onSubmit returns: a Server Action's result as it is, or nothing. Refused, its `error`:
+ * its `fields` show under their fields by dotted path, a field that isn't on the screen yet (another
  * tab) showing its own once it is, and its `text` goes to `onError` whenever one of them isn't
  * on the screen now.
  */

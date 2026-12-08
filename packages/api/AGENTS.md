@@ -1,7 +1,7 @@
 # `@jobber-space/api`
 
-An HTTP API described a resource at a time, its server and its client (`README.md`). It replaces
-`@jobber-space/api-contract`, which stays until the apps on it have moved. It stands apart from the rest of the kit:
+An HTTP API described a resource at a time, its server and its client (`README.md`). It replaced
+`@jobber-space/api-contract`, which is no longer in the kit. It stands apart from the rest of the kit:
 nothing of it is imported here, and no other package imports this one. Lint keeps React, the kit and Node's modules out
 of `src/`: it runs in a browser, on a server and at the edge.
 
