@@ -23,7 +23,8 @@ import type { Handlers } from './wire.js';
  * refuses, closes the stream. In a browser it is reopened at once when the network comes back,
  * closed in a tab hidden for a minute and opened again when it is shown, and reopened after a
  * minute without a byte: the server sends at least a comment more often than that. An event
- * whose data isn't JSON, or not what its schema says, is dropped.
+ * whose data isn't JSON, or not what its schema says, is dropped. A handler that throws stops
+ * no other event: the error goes to `onError`, or is reported as an event listener's.
  *
  * A stream read once, to its end (an AI's reply, a job's progress), is a call of the client
  * itself: `http.post(path, { body, events })`. A page that keeps no stream open imports no
@@ -31,6 +32,21 @@ import type { Handlers } from './wire.js';
  */
 
 const JITTER = 0.2;
+
+/**
+ * An error no one asked for, reported as an event listener's is: by `reportError` where there is
+ * one (a browser's console, `window.onerror`), else thrown from a timer, an uncaught error.
+ */
+function reportLater(error: unknown): void {
+  if (typeof globalThis.reportError === 'function') {
+    globalThis.reportError(error);
+    return;
+  }
+
+  setTimeout(() => {
+    throw error;
+  });
+}
 
 const isFinal = (status: number) =>
   status >= 400 && status < 500 && status !== 408 && status !== 429;
@@ -66,6 +82,12 @@ export type SubscribeInput<O> = Omit<CallInput<O>, 'body' | 'signal' | 'init'> &
   readonly onOpen?: () => void;
   /** An open stream was lost: once per loss, not per failed reopening. */
   readonly onLost?: () => void;
+  /**
+   * What an event's handler threw; the next event goes to its handler all the same. Without it
+   * the error is reported as an event listener's is: `reportError` in a browser, an uncaught
+   * error where there is none.
+   */
+  readonly onError?: (error: unknown) => void;
   /** When it is reopened and closed; each has a default. */
   readonly reopen?: Reopen;
 };
@@ -77,6 +99,7 @@ interface LooseInput {
   readonly events: Handlers;
   readonly onOpen?: () => void;
   readonly onLost?: () => void;
+  readonly onError?: (error: unknown) => void;
   readonly reopen?: Reopen;
 }
 
@@ -171,7 +194,7 @@ export function subscribe(client: object, path: string, given: unknown): () => v
     { once: true },
   );
 
-  const events = eventDispatcher(schemas, input.events, signal);
+  const events = eventDispatcher(schemas, input.events, signal, input.onError ?? reportLater);
 
   const run = async () => {
     let delay = firstMs;

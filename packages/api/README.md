@@ -279,7 +279,8 @@ function without a client.
 
 An operation whose success is `stream({ … })` is a call like any other, with a handler per event. The result comes
 when the stream ends: a success with nothing in it, since the events went to their handlers, or a failure as any call's;
-a stream the network cut is a `network` failure after the events that came.
+a stream the network cut is a `network` failure after the events that came. A handler that throws stops no other
+event: every event still goes to its handler, and the call rejects with the first error once the stream ends.
 
 ```ts
 // Read once, to its end: an AI's reply to a message.
@@ -308,7 +309,9 @@ honoured and `Last-Event-ID` sent back; a 4xx other than 408 and 429, or a reque
 it. The server sends a comment every 25 s
 (`keepAliveMs`), so a stream without a byte for a minute is reopened; in a tab hidden for a minute it is closed until
 the tab is shown. `reopen: { firstMs, lastMs, idleMs, hiddenMs }` changes each of them. With `validate`, each event's data passes its
-schema or is dropped; the server drops one its schema refuses, and reports it.
+schema or is dropped; the server drops one its schema refuses, and reports it. A handler that throws stops no other
+event either: the error goes to `onError`, or without it is reported as an event listener's (`reportError` in a
+browser, an uncaught error where there is none).
 
 ## License
 

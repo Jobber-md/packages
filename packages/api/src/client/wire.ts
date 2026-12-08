@@ -378,12 +378,14 @@ export type Handlers = Readonly<Record<string, ((data: unknown) => void) | undef
  * A function that hands each event to its handler, one after another in the server's order: its
  * data parsed as JSON and, on a client that checks, passed through the event's schema. An event
  * whose data isn't JSON, or isn't what its schema says, is dropped; so is one the contract
- * doesn't name, on a client that checks. `settled()` waits for the events handed so far.
+ * doesn't name, on a client that checks. What a handler throws goes to `onError`, and the next
+ * event to its handler all the same. `settled()` waits for the events handed so far.
  */
 export function eventDispatcher(
   schemas: Readonly<Record<string, EventData>> | undefined,
   handlers: Handlers,
   signal: AbortSignal,
+  onError: (error: unknown) => void,
 ) {
   const dispatch = async (name: string, data: string) => {
     const handle = handlers[name];
@@ -426,9 +428,10 @@ export function eventDispatcher(
   let queue = Promise.resolve();
 
   return {
-    // One after another: a schema may check asynchronously, and the order is the server's.
+    // One after another: a schema may check asynchronously, and the order is the server's. The
+    // queue never rejects: one failed handler would otherwise silence every event after it.
     push: (event: { readonly event: string; readonly data: string }) => {
-      queue = queue.then(() => dispatch(event.event, event.data));
+      queue = queue.then(() => dispatch(event.event, event.data)).catch(onError);
     },
     settled: () => queue,
   };
@@ -456,7 +459,8 @@ export function eventSchemas(
 /**
  * A call's stream read to its end, each event handed to its handler. The result comes when it
  * ends: a success with nothing in it, since the events went to their handlers; a stream the
- * network cut is a `network` failure after the events that came. A stopped one rejects.
+ * network cut is a `network` failure after the events that came. A stopped one rejects, and so
+ * does one whose handler threw, with the first error, once every event is handed on.
  */
 export async function readEvents(
   settings: CallSettings,
@@ -465,8 +469,24 @@ export async function readEvents(
   handlers: Handlers,
   signal: AbortSignal | undefined,
 ): Promise<AnySuccess | Failure> {
-  const events = eventDispatcher(schemas, handlers, signal ?? new AbortController().signal);
+  let thrown: { readonly error: unknown } | undefined;
+  const events = eventDispatcher(
+    schemas,
+    handlers,
+    signal ?? new AbortController().signal,
+    (error) => {
+      thrown ??= { error };
+    },
+  );
   const feed = createSseReader({ onEvent: events.push });
+  // A handler's error is the caller's, as if the handler had been called by its own code.
+  const settled = async () => {
+    await events.settled();
+
+    if (thrown) {
+      throw thrown.error;
+    }
+  };
 
   try {
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -485,12 +505,12 @@ export async function readEvents(
       throw error;
     }
 
-    await events.settled();
+    await settled();
 
     return settle(settings, { ok: false, kind: 'network', message: error.message });
   }
 
-  await events.settled();
+  await settled();
 
   return { ok: true, status: response.status, data: undefined };
 }
