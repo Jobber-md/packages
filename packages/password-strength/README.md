@@ -2,7 +2,8 @@
 
 How hard a password is to guess, by a small check: a list of 5000 common passwords, and rules for what people do with
 them. No dependencies, no languages, no React. The same check runs in a form and on the server that decides. Part of
-[web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages of the kit don't need it.
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of the kit don't
+need it.
 
 ```sh
 pnpm add @jobber-space/password-strength

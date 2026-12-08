@@ -1,8 +1,8 @@
 # @jobber-space/config
 
-Shared settings for projects built with [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL: a strict
-TypeScript base, one formatting for [oxfmt](https://oxc.rs/docs/guide/usage/formatter) and lint rules for
-[oxlint](https://oxc.rs/docs/guide/usage/linter) with the kit's plugin. The kit uses them itself.
+Shared settings for projects built with the [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber
+Space SRL: a strict TypeScript base, one formatting for [oxfmt](https://oxc.rs/docs/guide/usage/formatter) and lint
+rules for [oxlint](https://oxc.rs/docs/guide/usage/linter) with the kit's plugin. The kit uses them itself.
 
 ```sh
 pnpm add -D @jobber-space/config

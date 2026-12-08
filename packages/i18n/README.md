@@ -3,8 +3,8 @@
 Texts in several languages, for a project in TypeScript: a compiler that checks the texts and types their keys,
 translators for the server, the browser and letters, a formatter over `Intl`, and a Turbopack loader that brings a page
 only the texts its code names. ICU messages on [icu-minify](https://www.npmjs.com/package/icu-minify). No React, no Next
-and no texts of its own. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages
-of the kit don't need it.
+and no texts of its own. Part of [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL;
+the other packages of the kit don't need it.
 
 ```sh
 pnpm add @jobber-space/i18n

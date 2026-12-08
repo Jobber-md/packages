@@ -2,7 +2,7 @@
 
 [oxlint](https://oxc.rs/docs/guide/usage/linter) rules for apps built on
 [`@jobber-space/components`](https://www.npmjs.com/package/@jobber-space/components). Part of
-[web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL.
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add -D @jobber-space/oxlint-plugin

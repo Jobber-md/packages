@@ -1,4 +1,4 @@
-# web-kit
+# Jobber Space packages
 
 React components, forms and their theme, made by [Jobber Space SRL](https://github.com/Jobber-md) for its own
 products and published for anyone to use under the MIT license.
@@ -203,7 +203,7 @@ Trusted publishing is set on a package's page on npmjs.com, so a package has to 
    ```
 
 3. On npmjs.com, each package → Settings → Trusted publishing → GitHub Actions: organization `Jobber-md`, repository
-   `web-kit`, workflow `release.yml`, and `npm publish` among the allowed actions: a new setting allows only
+   `packages`, workflow `release.yml`, and `npm publish` among the allowed actions: a new setting allows only
    `npm stage publish`, and a 403 in the release run points to that. A setting can't be edited, only deleted and made
    again, and it expires if nothing is published with it in two days. Then "Require two-factor authentication and
    disallow tokens" under Publishing access.

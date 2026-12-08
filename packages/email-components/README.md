@@ -2,8 +2,9 @@
 
 The parts of a letter as plain functions: the frame, the card, the button, the code, the logo and the text. They return
 HTML with inline styles, in tables, as mail clients need. No React and no dependencies: they run on any server. No
-letters, no texts and no sending: those are the project's. Part of [web-kit](https://github.com/Jobber-md/web-kit), by
-Jobber Space SRL; the other packages of the kit don't need it.
+letters, no texts and no sending: those are the project's. Part of
+[Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of the kit don't
+need it.
 
 ```sh
 pnpm add @jobber-space/email-components

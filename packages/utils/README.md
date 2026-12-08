@@ -1,8 +1,8 @@
 # @jobber-space/utils
 
-Small plain helpers, one topic per entry. No dependencies, no React, no Node: they run in a browser, on a server and
-at the edge alike. Part of [web-kit](https://github.com/Jobber-md/web-kit), by Jobber Space SRL; the other packages
-of the kit don't need it.
+Small plain helpers, one topic per entry. No dependencies, no React, no Node: they run in a browser, on a server and at
+the edge alike. Part of [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other
+packages of the kit don't need it.
 
 ```sh
 pnpm add @jobber-space/utils
