@@ -1,5 +1,14 @@
 # @jobber-space/config
 
+## 0.0.6
+
+### Patch Changes
+
+- fdc0f42: The repository is now `Jobber-md/packages` (was `Jobber-md/web-kit`): the package's homepage, issues and repository
+  links point there.
+- Updated dependencies [fdc0f42]
+  - @jobber-space/oxlint-plugin@0.0.7
+
 ## 0.0.5
 
 ### Patch Changes

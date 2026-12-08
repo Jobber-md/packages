@@ -1,5 +1,12 @@
 # @jobber-space/api-contract
 
+## 0.0.3
+
+### Patch Changes
+
+- fdc0f42: The repository is now `Jobber-md/packages` (was `Jobber-md/web-kit`): the package's homepage, issues and repository
+  links point there.
+
 ## 0.0.2
 
 ### Patch Changes
