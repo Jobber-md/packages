@@ -83,7 +83,7 @@ test("an address by another method is 405, with what it allows; a HEAD is its GE
 });
 
 test('exact segments are matched before params', async () => {
-  const { server } = makeServer();
+  const { server, reports } = makeServer();
 
   assert.deepEqual(
     await read(await server.fetch(toRequest('GET', '/flows/drafts', { user: 'ana' }))),
@@ -92,6 +92,26 @@ test('exact segments are matched before params', async () => {
       body: [],
     },
   );
+
+  // Another method passes the exact route by and reaches the one with a param, whose handler
+  // the fixtures' `after` refuses for checking no access: the report names the operation.
+  await server.fetch(toRequest('DELETE', '/flows/drafts', { user: 'ana' }));
+
+  const [report] = reports;
+
+  assert.ok(report?.kind === 'error' && report.error instanceof Error);
+  assert.match(report.error.message, /^DELETE \/flows\/:flow:/);
+});
+
+test('a param that is empty or not percent-encoded, or a segment too many, is no address', async () => {
+  const { server } = makeServer();
+
+  for (const path of ['/flows//publish', '/flows/%E0%A4%A/publish', '/flows/drafts/x/y']) {
+    const answered = await server.fetch(toRequest('POST', path, { user: 'ana', body: {} }));
+
+    assert.equal(answered.status, 404, path);
+    assert.equal(answered.headers.get('allow'), null, path);
+  }
 });
 
 test('without a session: 401 by the common code, before the handler', async () => {

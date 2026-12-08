@@ -45,34 +45,53 @@ export function createServer<Ctx>(
   }
 
   // Exact segments before params: `/flows/drafts` before `/flows/:flow`.
-  const entries = [...handlers.keys()].toSorted(
-    (a, b) => paramCount(a.path) - paramCount(b.path) || b.path.length - a.path.length,
-  );
+  const patterns = [...handlers]
+    .map(([entry, handle]) => patternOf(entry, handle))
+    .toSorted((a, b) => a.params - b.params || b.entry.path.length - a.entry.path.length);
+
+  // A path is matched only against the routes of as many segments, each split once, here.
+  const bySize = new Map<number, Pattern[]>();
+
+  for (const pattern of patterns) {
+    const size = pattern.names.length;
+    const same = bySize.get(size);
+
+    if (same) {
+      same.push(pattern);
+    } else {
+      bySize.set(size, [pattern]);
+    }
+  }
+
   const prefix = (options.prefix ?? '').replace(/\/+$/, '');
 
   return {
-    entries,
+    entries: patterns.map((pattern) => pattern.entry),
     async fetch(request) {
       const url = new URL(request.url);
       const path = withoutPrefix(url.pathname, prefix);
+      // Outside the prefix there are no segments, and no route has none.
+      const segments = path === undefined ? [] : path.split('/');
       // A HEAD is its GET without the body.
       const head = request.method === 'HEAD';
       const method = head ? 'GET' : request.method;
       const allowed = new Set<string>();
 
-      for (const entry of path === undefined ? [] : entries) {
-        const params = match(entry.path, path!);
+      for (const pattern of bySize.get(segments.length) ?? []) {
+        const params = match(pattern, segments);
 
         if (!params) {
           continue;
         }
+
+        const { entry } = pattern;
 
         if (entry.method !== method) {
           allowed.add(entry.method);
           continue;
         }
 
-        const answered = await run(options, entry, handlers.get(entry)!, params, request, url);
+        const answered = await run(options, entry, pattern.handle, params, request, url);
 
         if (!head) {
           return answered;
@@ -227,35 +246,56 @@ function queryObject(query: URLSearchParams): Record<string, string | string[]> 
   return values;
 }
 
-function paramCount(path: string): number {
-  return path.split('/').filter((segment) => segment.startsWith(':')).length;
+/** A route's path split once: a param's name where one stands, `undefined` for an exact segment. */
+interface Pattern {
+  readonly entry: Entry;
+  readonly handle: Route['handle'];
+  readonly segments: readonly string[];
+  readonly names: readonly (string | undefined)[];
+  readonly params: number;
 }
 
-/** The params of a path its route's path matches; `undefined` when it doesn't. */
-function match(route: string, path: string): Record<string, string> | undefined {
-  const want = route.split('/');
-  const got = path.split('/');
+function patternOf(entry: Entry, handle: Route['handle']): Pattern {
+  const segments = entry.path.split('/');
+  const names = segments.map((segment) => (segment.startsWith(':') ? segment.slice(1) : undefined));
 
-  if (want.length !== got.length) {
-    return undefined;
+  return {
+    entry,
+    handle,
+    segments,
+    names,
+    params: names.filter((name) => name !== undefined).length,
+  };
+}
+
+/** The params of a path, split, its route matches; `undefined` when it doesn't. */
+function match(
+  { segments, names }: Pattern,
+  given: readonly string[],
+): Record<string, string> | undefined {
+  // The exact segments first: they tell most routes apart before a param is decoded.
+  for (const [i, name] of names.entries()) {
+    if (name === undefined && segments[i] !== given[i]) {
+      return undefined;
+    }
   }
 
   const params: Record<string, string> = {};
 
-  for (const [i, segment] of want.entries()) {
-    const given = got[i] as string;
+  for (const [i, name] of names.entries()) {
+    const value = given[i] as string;
 
-    if (segment.startsWith(':')) {
-      if (given === '') {
-        return undefined;
-      }
+    if (name === undefined) {
+      continue;
+    }
 
-      try {
-        params[segment.slice(1)] = decodeURIComponent(given);
-      } catch {
-        return undefined;
-      }
-    } else if (segment !== given) {
+    if (value === '') {
+      return undefined;
+    }
+
+    try {
+      params[name] = decodeURIComponent(value);
+    } catch {
       return undefined;
     }
   }
