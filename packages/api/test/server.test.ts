@@ -1,11 +1,24 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { defineContract, defineContracts } from '../dist/index.js';
-import { defineContext } from '../dist/server.js';
-import { api, flowId, flows, health, makeServer, toRequest, translate } from './fixtures.mjs';
+import * as z from 'zod';
 
-const read = async (response) => ({
+import { defineContract, defineContracts } from '@jobber-space/api';
+import { defineContext } from '@jobber-space/api/server';
+import type { Report } from '@jobber-space/api/server';
+
+import {
+  flowId,
+  flows,
+  health,
+  makeServer,
+  meta,
+  problem,
+  toRequest,
+  translate,
+} from './fixtures.ts';
+
+const read = async (response: Response) => ({
   status: response.status,
   body: response.headers.get('content-type')?.includes('json')
     ? await response.json()
@@ -44,8 +57,29 @@ test('a status without a body, an open operation, an address that is not there',
   });
   assert.deepEqual(await read(await server.fetch(toRequest('GET', '/nowhere', { user: 'ana' }))), {
     status: 404,
-    body: { code: 'http-404', text: 'Nothing here' },
+    body: problem(404, 'http-404', 'Nothing here'),
   });
+});
+
+test("an address by another method is 405, with what it allows; a HEAD is its GET's headers", async () => {
+  const { server } = makeServer();
+  const put = await server.fetch(toRequest('PUT', '/flows', { user: 'ana' }));
+
+  assert.equal(put.status, 405);
+  assert.equal(put.headers.get('allow'), 'GET, HEAD');
+  assert.equal((await put.json()).title, 'Method Not Allowed');
+
+  const publish = await server.fetch(toRequest('GET', `/flows/${flowId}/publish`, { user: 'ana' }));
+
+  assert.equal(publish.status, 405);
+  assert.equal(publish.headers.get('allow'), 'POST');
+
+  const head = await server.fetch(toRequest('HEAD', '/flows/drafts', { user: 'ana' }));
+
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('content-type'), 'application/json');
+  assert.equal(await head.text(), '');
+  assert.equal((await server.fetch(toRequest('HEAD', '/flows/drafts'))).status, 401);
 });
 
 test('exact segments are matched before params', async () => {
@@ -65,7 +99,7 @@ test('without a session: 401 by the common code, before the handler', async () =
 
   assert.deepEqual(await read(await server.fetch(toRequest('GET', '/flows'))), {
     status: 401,
-    body: { code: 'errors.session-required', text: 'Sign in to go on' },
+    body: problem(401, 'errors.session-required', 'Sign in to go on'),
   });
 });
 
@@ -78,7 +112,7 @@ test("a refusal the operation declares: its code and its text in the caller's la
         toRequest('POST', `/flows/${flowId}/publish`, { user: 'ion', body: {}, language: 'ro' }),
       ),
     ),
-    { status: 403, body: { code: 'flows.publish.forbidden', text: 'Nu puteți publica fluxuri' } },
+    { status: 403, body: problem(403, 'flows.publish.forbidden', 'Nu puteți publica fluxuri') },
   );
   assert.deepEqual(
     await read(
@@ -88,7 +122,7 @@ test("a refusal the operation declares: its code and its text in the caller's la
     ),
     {
       status: 409,
-      body: { code: 'flows.publish.empty', text: 'An empty flow has nothing to publish' },
+      body: problem(409, 'flows.publish.empty', 'An empty flow has nothing to publish'),
     },
   );
   assert.deepEqual(reports, []);
@@ -97,13 +131,16 @@ test("a refusal the operation declares: its code and its text in the caller's la
 test("an app's own error through refusalOf, with values for its text", async () => {
   const { server, store } = makeServer();
 
-  store.get(flowId).closed = true;
+  const flow = store.get(flowId);
+
+  assert.ok(flow);
+  flow.closed = true;
 
   assert.deepEqual(
     await read(
       await server.fetch(toRequest('POST', `/flows/${flowId}/publish`, { user: 'ana', body: {} })),
     ),
-    { status: 409, body: { code: 'flows.closed', text: 'The flow is closed: May' } },
+    { status: 409, body: problem(409, 'flows.closed', 'The flow is closed: May') },
   );
 });
 
@@ -115,10 +152,10 @@ test("a refusal the operation doesn't declare: the status's text, its own code, 
     ),
   );
 
-  assert.deepEqual(answer, { status: 410, body: { code: 'flows.gone', text: 'http-410' } });
+  assert.deepEqual(answer, { status: 410, body: problem(410, 'flows.gone', 'http-410') });
   assert.equal(reports.length, 1);
-  assert.equal(reports[0].kind, 'undeclared');
-  assert.equal(reports[0].entry.address, 'POST /flows/:flow/publish');
+  assert.equal(reports[0]?.kind, 'undeclared');
+  assert.equal(reports[0].entry?.address, 'POST /flows/:flow/publish');
 });
 
 test('a request its schemas refuse: 400, the fields translated, the first as the text', async () => {
@@ -134,7 +171,8 @@ test('a request its schemas refuse: 400, the fields translated, the first as the
 
   assert.equal(answer.status, 400);
   assert.equal(answer.body.code, 'errors.validation');
-  assert.equal(answer.body.text, 'A note is at most 10 letters');
+  assert.equal(answer.body.title, 'Bad Request');
+  assert.equal(answer.body.detail, 'A note is at most 10 letters');
   assert.deepEqual(answer.body.fields, { note: ['A note is at most 10 letters'] });
   assert.equal(answer.body.details[0].message, 'errors.note-too-long');
 
@@ -154,6 +192,51 @@ test('a request its schemas refuse: 400, the fields translated, the first as the
   assert.equal(broken.status, 400);
 });
 
+const forbidden = () => toRequest('POST', `/flows/${flowId}/publish`, { user: 'ion', body: {} });
+
+test("a problem is application/problem+json; the app's problem gives it a type, a title, members of its own", async () => {
+  const plain = await makeServer().server.fetch(forbidden());
+
+  assert.equal(plain.headers.get('content-type'), 'application/problem+json');
+
+  const { server } = makeServer({
+    problem: (given, incoming, entry) =>
+      given.code.startsWith('flows.')
+        ? {
+            ...given,
+            type: `https://docs.example.com/problems/${given.code}`,
+            title: translate(given.code, incoming),
+            operation: entry?.address,
+          }
+        : given,
+  });
+
+  assert.deepEqual(await read(await server.fetch(forbidden())), {
+    status: 403,
+    body: {
+      type: 'https://docs.example.com/problems/flows.publish.forbidden',
+      title: "You can't publish flows",
+      status: 403,
+      detail: "You can't publish flows",
+      code: 'flows.publish.forbidden',
+      operation: 'POST /flows/:flow/publish',
+    },
+  });
+  assert.deepEqual(await read(await server.fetch(toRequest('GET', '/flows'))), {
+    status: 401,
+    body: problem(401, 'errors.session-required', 'Sign in to go on'),
+  });
+});
+
+test('without translate a key is its own text', async () => {
+  const { server } = makeServer({ translate: undefined });
+
+  assert.deepEqual(await read(await server.fetch(toRequest('GET', '/flows'))), {
+    status: 401,
+    body: problem(401, 'errors.session-required', 'errors.session-required'),
+  });
+});
+
 test("a param its schema refuses is a 404, as a record that isn't there, with no report", async () => {
   const { server, reports } = makeServer();
 
@@ -161,7 +244,7 @@ test("a param its schema refuses is a 404, as a record that isn't there, with no
     await read(
       await server.fetch(toRequest('POST', '/flows/not-a-uuid/publish', { user: 'ana', body: {} })),
     ),
-    { status: 404, body: { code: 'flows.not-found', text: 'No such flow' } },
+    { status: 404, body: problem(404, 'flows.not-found', 'No such flow') },
   );
   assert.deepEqual(reports, []);
 });
@@ -173,31 +256,36 @@ test('a handler that checked no access: 500, and the report says which', async (
     await read(await server.fetch(toRequest('DELETE', `/flows/${flowId}`, { user: 'ana' }))),
     {
       status: 500,
-      body: { code: 'http-500', text: 'Something went wrong' },
+      body: problem(500, 'http-500', 'Something went wrong'),
     },
   );
-  assert.equal(reports[0].kind, 'error');
-  assert.match(reports[0].error.message, /DELETE \/flows\/:flow: the handler checked no access/);
+  const [report] = reports;
+
+  assert.ok(report?.kind === 'error' && report.error instanceof Error);
+  assert.match(report.error.message, /DELETE \/flows\/:flow: the handler checked no access/);
 });
 
 test("an answer the contract doesn't allow is never sent: 500 and a report", async () => {
   const contract = defineContract([
     { method: 'GET', path: '/bad', response: { 200: flows[0].response[200] } },
   ]);
-  const app = defineContext({
+  const reports: Report[] = [];
+  const app = defineContext(defineContracts([contract]), {
     context: () => ({}),
     translate,
     report: (report) => reports.push(report),
   });
-  const reports = [];
-  const server = app.api(defineContracts([contract]), [
+  const server = app.server([
+    // @ts-expect-error: the types refuse it too.
     app.routes(contract).get('/bad', ({ response }) => response(200, [{ id: 1 }])),
   ]);
   const answer = await server.fetch(new Request('http://x/bad'));
 
   assert.equal(answer.status, 500);
-  assert.equal(reports[0].kind, 'invalid-answer');
-  assert.deepEqual(reports[0].issues[0].path, [0, 'id']);
+  const [report] = reports;
+
+  assert.ok(report?.kind === 'invalid-answer');
+  assert.deepEqual(report.issues[0]?.path, [0, 'id']);
 });
 
 test('a file and an upload', async () => {
@@ -234,29 +322,54 @@ test("a stream of events: each event's data checked, one its schema refuses drop
     text,
     'event: progress\ndata: {"done":1}\n\nevent: note\ndata: "half way"\n\nevent: progress\ndata: {"done":2}\n\n',
   );
-  assert.equal(reports[0].kind, 'invalid-answer');
+  assert.equal(reports[0]?.kind, 'invalid-answer');
+});
+
+test("an entry's meta is what the API's schema made of it", () => {
+  const { server } = makeServer();
+  const byAddress = Object.fromEntries(server.entries.map((entry) => [entry.address, entry.meta]));
+
+  assert.deepEqual(byAddress['GET /health'], { public: true });
+  assert.deepEqual(byAddress['GET /flows'], { public: false });
+
+  const odd = defineContract([{ method: 'GET', path: '/odd', meta: {}, response: { 204: null } }]);
+
+  assert.throws(
+    () => defineContracts([odd], { meta: z.object({}).refine(async () => true) }),
+    /validates asynchronously/,
+  );
+});
+
+test('the prefix is a whole segment of the path', async () => {
+  const { server } = makeServer();
+
+  assert.equal((await server.fetch(toRequest('GET', '/health'))).status, 200);
+  assert.equal((await server.fetch(new Request('http://api.example.com/apix/health'))).status, 404);
 });
 
 test("the API doesn't start when its routes and contracts differ", () => {
-  const { app, flowRoutes } = makeServer();
+  const { app, flowRoutes, healthRoutes } = makeServer();
+  const healthOnly = defineContext(defineContracts([health], { meta }), {
+    context: () => ({ user: 'ana', checked: { done: true } }),
+  });
 
-  assert.throws(() => app.api(api, [flowRoutes]), /GET \/health has no route/);
+  assert.throws(() => app.server([flowRoutes]), /GET \/health has no route/);
   assert.throws(
-    () =>
-      app.api(defineContracts([health]), [app.routes(health).get('/health', () => {}), flowRoutes]),
+    () => healthOnly.server([healthRoutes, flowRoutes]),
     /GET \/flows has a route, and isn't in the API's contracts/,
   );
   assert.throws(
     () =>
-      app.api(defineContracts([health]), [
-        app
+      healthOnly.server([
+        healthOnly
           .routes(health)
-          .get('/health', () => {})
-          .get('/health', () => {}),
+          .get('/health', ({ response }) => response(200, 'ok'))
+          .get('/health', ({ response }) => response(200, 'ok')),
       ]),
     /GET \/health has two routes/,
   );
   assert.throws(
+    // @ts-expect-error: the types know it isn't.
     () => app.routes(health).post('/health', () => {}),
     /POST \/health isn't in the contract/,
   );

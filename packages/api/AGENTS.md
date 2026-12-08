@@ -5,19 +5,46 @@ An HTTP API described a resource at a time, its server and its client (`README.m
 nothing of it is imported here, and no other package imports this one. Lint keeps React, the kit and Node's modules out
 of `src/`: it runs in a browser, on a server and at the edge.
 
+- **A folder per side, an entry per folder.** `src/contract` (the entry `.`, through `src/index.ts`), `src/client`
+  (`/client`) and `src/server` (`/server`), each with its `index.ts`, and `src/sse.ts`, the format of server-sent
+  events, with no entry: the server writes it, the client reads it, and it knows no contract, no schema and no JSON.
+  The contract knows no side; the server and the client don't import each other, so a page carries no server and a
+  server no client. `subscribe` (a stream kept open) is a function of `/client` that nothing in the package imports,
+  so a page that keeps none open carries none of it. Inside a folder, few files: the entry, the public pieces, and one
+  internal file of what they share (`client/wire.ts`). Lint (`oxlint.config.ts`) keeps these lines. Each entry names
+  what it exports (never `export *`).
+
 - **A contract is a list of operations,** one per resource; `defineContracts` joins them into the API. An operation is
   its method and full path: there are no names and no prefixes.
 - **An error is its code, and the code is the key of its text.** The package knows no codes and no texts: the app's
-  contracts name the codes, and its `translate` gives their texts. `ErrorBody` is the one shape of every refusal.
+  contracts name the codes, and its `translate` gives their texts. Every refusal is a `Problem` of RFC 9457
+  (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
+- **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
+  `translate`, `statusCode`, `refusalOf`, `report`), with a default that needs nothing of it; never a rule of one app.
+  Each is given once: `meta`'s schema to `defineContracts`, the rest to `defineContext`.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
-  `OutputOf` in `schema.ts`. zod is a dev dependency, for the tests.
-- **A call never throws** for what the API answers or a network that fails: a result, plain data that crosses a Server
-  Action. It throws only for a programming error (a missing param, an address outside the contracts) and rethrows an
-  abort.
+  `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
+- **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure
+  the types know to its codes, and which crosses a Server Action. A client with `throw: true` gives a success's data
+  and throws an `ApiError` for a failure, after `onFailure`; a call has no `throw` of its own. Either way it throws for
+  a programming error (a missing param, an address outside the contracts) and rethrows an abort. The client's type is
+  read from its options as written: one signature, no overloads. A client is named by the API's type
+  (`defineClient<typeof api>()(options)`, curried because TypeScript infers no type argument beside one given), and
+  only a checking one is given the API itself (`validate: api`): a page that doesn't check carries no contract and no
+  schema.
 - **The server speaks the web's `Request` and `Response`,** nothing of a framework: an adapter to `node:http` or a
-  framework lives in the app. Access is the app's: its context, its `guard` and `after`, never a field of an operation.
+  framework lives in the app. Access is the app's: its `context`, which may refuse a request before its handler, and
+  its `after`; what it reads of an operation is the app's own `meta`.
 - **No app inside.** No tenant, no session store, no codes, no texts.
-- **Types are tested** in `src/contract.check.ts` (run by `typecheck`, left out of `dist`), behaviour in `test/`
-  against `dist`. A change to a type that a call or a handler sees comes with a check of it; a mistake the compiler
-  should catch is an `@ts-expect-error` there.
-- **Every exported name is public API.** A change comes with a test and a changeset.
+- **Types are tested** in `checks/` (one file per entry and `subscribe.ts`, against the contract of
+  `checks/contract.ts`), behaviour in `test/`. Both import the package by its own name, so through its `exports`, as an
+  app does, and `tsconfig.test.json` checks them against the build: `typecheck` comes after `build`, and `src` holds
+  only what `dist` ships. The tests are TypeScript, run by Node as they are; the internal `sse` format is tested from
+  its build, `dist/sse.js`. A change to a type that a call or a handler sees comes with a check of it; a mistake the
+  compiler should catch, or a wrong input a test sends on purpose, is an `@ts-expect-error`.
+- **Every exported name is public API.** A change comes with a test and a changeset. Each name is in one entry alone,
+  the one of the side that makes it (a type is imported from there: `import type` carries no code). An entry exports
+  what an app names, and every type an app's inferred types name (`Json`, `Api`, `Routes` …), so the app can emit its
+  declarations: `test/declarations.test.ts` builds a small app's `.d.ts` to keep it so (TS2883 otherwise). The types
+  the others are computed with (`At`, `PathsOf`, `EventsOf` …) stay inside; a type an app needs of a call is given by
+  its address (`DataOf<typeof api, 'GET', '/flows'>`).

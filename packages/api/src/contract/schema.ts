@@ -40,13 +40,31 @@ export async function check<S extends Schema>(
   schema: S,
   value: unknown,
 ): Promise<Checked<OutputOf<S>>> {
-  const result = await schema['~standard'].validate(value);
+  return checked(await schema['~standard'].validate(value));
+}
 
+/**
+ * Runs a schema that must answer at once: what is checked as the contracts are joined. A schema
+ * that validates asynchronously throws.
+ */
+export function checkNow<S extends Schema>(schema: S, value: unknown): Checked<OutputOf<S>> {
+  const result = schema['~standard'].validate(value);
+
+  if (result instanceof Promise) {
+    throw new TypeError(
+      'The schema validates asynchronously: it is checked at once, so it must not',
+    );
+  }
+
+  return checked(result);
+}
+
+function checked<T>(result: StandardSchemaV1.Result<unknown>): Checked<T> {
   if (result.issues) {
     return { ok: false, issues: result.issues.map(plainIssue) };
   }
 
-  return { ok: true, value: result.value as OutputOf<S> };
+  return { ok: true, value: result.value as T };
 }
 
 /** What an issue says, as plain data: no `input`, nothing JSON can't carry. */
