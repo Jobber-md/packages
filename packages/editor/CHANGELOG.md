@@ -1,5 +1,14 @@
 # @jobber-space/editor
 
+## 0.0.9
+
+### Patch Changes
+
+- fdc0f42: The repository is now `Jobber-md/packages` (was `Jobber-md/web-kit`): the package's homepage, issues and repository
+  links point there.
+- Updated dependencies [fdc0f42]
+  - @jobber-space/components@0.0.9
+
 ## 0.0.8
 
 ### Patch Changes

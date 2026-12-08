@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/oxlint-plugin",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "oxlint rules for apps built on @jobber-space/components: the theme's tokens and the components' parts, and a Next.js app on @jobber-space/i18n-next.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {

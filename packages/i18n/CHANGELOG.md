@@ -1,5 +1,12 @@
 # @jobber-space/i18n
 
+## 0.0.9
+
+### Patch Changes
+
+- fdc0f42: The repository is now `Jobber-md/packages` (was `Jobber-md/web-kit`): the package's homepage, issues and repository
+  links point there.
+
 ## 0.0.8
 
 ### Patch Changes
