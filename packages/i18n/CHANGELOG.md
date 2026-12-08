@@ -1,5 +1,11 @@
 # @jobber-space/i18n
 
+## 0.0.8
+
+### Patch Changes
+
+- 25e0ab4: The docs of a package that stands for the engine (README, `i18n-messages`) say it re-exports the engine's names one by one, `MessageValues` and `MailMessageValues` among them, rather than `export *`.
+
 ## 0.0.7
 
 ### Patch Changes
