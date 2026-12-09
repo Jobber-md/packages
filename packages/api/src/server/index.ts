@@ -24,11 +24,15 @@
 
 export type { Entry } from '../contract/contract.js';
 export { defineContext, Refusal, Routes } from './context.js';
+export { exchangeOf } from './server.js';
 export type {
+  Connection,
   Context,
   ContextOptions,
+  Exchange,
   Handler,
   HandlerInput,
+  Limits,
   RefusalInit,
   Reply,
   Report,

@@ -1,12 +1,12 @@
 import type * as z from 'zod';
 
-import type { Problem } from '@jobber-space/api';
+import type { JoinApis, Problem } from '@jobber-space/api';
 import { defineContracts } from '@jobber-space/api';
 import { createHref, defineClient } from '@jobber-space/api/client';
 import type { CallInputOf, DataOf, ResultOf } from '@jobber-space/api/client';
 
 import { api, expect, loose } from './contract.ts';
-import type { Flow, Same } from './contract.ts';
+import type { Flow, merging, Same } from './contract.ts';
 
 // What the client makes of a contract, for TypeScript: type checks alone, nothing runs.
 
@@ -159,4 +159,55 @@ export function byAddress(
 
   // @ts-expect-error no such path
   expect<ResultOf<typeof api, 'GET', '/flow'>>(result);
+}
+
+export async function merged() {
+  const http = defineClient<typeof merging>()({ baseUrl: '/api' });
+  const a = await http.get('/a');
+  const b = await http.get('/b');
+
+  // An operation's codes add to the common ones of their status; `only(…)` keeps its own alone.
+  if (!a.ok && a.kind === 'refused') {
+    expect<Same<typeof a.error.code, 'errors.session-required' | 'a.expired'>>(true);
+  }
+
+  if (!b.ok && b.kind === 'refused') {
+    expect<Same<typeof b.error.code, 'b.locked'>>(true);
+  }
+
+  // The modules' APIs as one: each operation keeps its own API's common codes.
+  const both = defineClient<JoinApis<[typeof api, typeof merging]>>()({ baseUrl: '/api' });
+  const flows = await both.get('/flows');
+  const joined = await both.get('/a');
+
+  if (!flows.ok && flows.kind === 'refused') {
+    expect<'flows.list.forbidden' | 'errors.validation' | 'errors.session-required'>(
+      flows.error.code,
+    );
+  }
+
+  if (!joined.ok && joined.kind === 'refused') {
+    expect<Same<typeof joined.error.code, 'errors.session-required' | 'a.expired'>>(true);
+  }
+
+  // @ts-expect-error an address of neither API
+  await both.get('/c');
+}
+
+export async function typedFallback() {
+  type AppCode = 'errors.network' | 'errors.unknown';
+
+  // The problem every failure carries is what the fallback returns, awaited.
+  const http = defineClient<typeof api>()({
+    baseUrl: '/api',
+    fallback: async (failure): Promise<Problem<AppCode>> => ({
+      code: failure.kind === 'network' ? 'errors.network' : 'errors.unknown',
+      detail: 'Try again',
+    }),
+  });
+  const result = await http.get('/health');
+
+  if (!result.ok && result.kind !== 'refused') {
+    expect<Same<typeof result.error, Problem<AppCode>>>(true);
+  }
 }

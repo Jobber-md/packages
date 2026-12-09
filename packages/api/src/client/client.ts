@@ -60,8 +60,11 @@ export interface ClientOptions<A extends AnyApi = AnyApi> {
   readonly throw?: boolean;
 }
 
-/** The problem of a failure the server sent none for. */
-export type Fallback = (failure: Unanswered) => Problem | Promise<Problem>;
+/**
+ * The problem of a failure the server sent none for. What it returns is the problem every
+ * failure of the client carries: a `Problem<AppCode>` gives each its app's codes.
+ */
+export type Fallback<P extends Problem = Problem> = (failure: Unanswered) => P | Promise<P>;
 
 type Call<A extends AnyApi, M extends HttpMethod, E, T extends boolean> = <
   const Path extends PathsOf<OperationsOf<A>, M>,
@@ -90,10 +93,13 @@ export interface Client<A extends AnyApi, E = never, T extends boolean = false> 
   readonly href: Href<A>;
 }
 
-/** The client its options make: a problem on every failure with a `fallback`, data with `throw`. */
+/**
+ * The client its options make: on every failure the problem its `fallback` returns, data with
+ * `throw`.
+ */
 export type ClientOf<A extends AnyApi, O extends ClientOptions<A>> = Client<
   A,
-  O extends { readonly fallback: Fallback } ? Problem : never,
+  O extends { readonly fallback: (failure: never) => infer P } ? Awaited<P> : never,
   O extends { readonly throw: infer T extends boolean } ? T : false
 >;
 

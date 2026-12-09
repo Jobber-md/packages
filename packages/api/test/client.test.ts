@@ -17,11 +17,20 @@ import {
 
 const flow = { id: flowId, name: 'Welcome' };
 
+/** The id each request of `over` names itself by, as a gateway would give it. */
+const requestId = 'req-7f3a';
+
 /** A client whose fetch goes straight to the test server. */
 function over(server: Server, options: Omit<ClientOptions<typeof api>, 'baseUrl' | 'throw'> = {}) {
   return defineClient<typeof api>()({
     baseUrl: 'http://api.example.com/api',
-    fetch: (url, init) => server.fetch(new Request(url, init)),
+    fetch: (url, init) => {
+      const request = new Request(url, init);
+
+      request.headers.set('x-request-id', requestId);
+
+      return server.fetch(request);
+    },
     ...options,
   });
 }
@@ -70,6 +79,7 @@ test("over the server: a success, and a refusal with its code and text in the ca
       kind: 'refused',
       status: 403,
       error: problem(403, 'flows.publish.forbidden', 'Nu puteți publica fluxuri'),
+      requestId,
     },
   );
 
@@ -85,6 +95,7 @@ test("over the server: a success, and a refusal with its code and text in the ca
     kind: 'unexpected',
     status: 500,
     error: problem(500, 'http-500', 'Something went wrong'),
+    requestId,
   });
 });
 
@@ -97,6 +108,7 @@ test('a common error is refused too: 401 by the common code', async () => {
     kind: 'refused',
     status: 401,
     error: problem(401, 'errors.session-required', 'Sign in to go on'),
+    requestId,
   });
 });
 
