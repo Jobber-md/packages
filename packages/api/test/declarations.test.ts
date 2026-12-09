@@ -23,6 +23,7 @@ import * as z from 'zod';
 
 import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
+import { defineApp, defineModule } from '@jobber-space/api/app';
 import { defineContext } from '@jobber-space/api/server';
 
 export const meta = z.object({ public: z.boolean().default(false) });
@@ -45,7 +46,8 @@ export const close = () => subscribe(http, '/flows/:flow/events', { params: { fl
 
 export const app = defineContext(api, { context: () => ({ user: 'ana' }) });
 export const flowRoutes = app.routes(flows).get('/flows', ({ response }) => response(200, []));
-export const server = app.server([flowRoutes]);
+export const core = defineModule({ name: 'core', context: app, routes: [flowRoutes] });
+export const server = defineApp({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
 `;
 
 test("an app's declarations name every type of its contracts, client and routes", async () => {

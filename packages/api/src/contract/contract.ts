@@ -75,7 +75,7 @@ export type Answer = Body | string | readonly [string, ...string[]];
 export type Answers = { readonly [status: number]: Answer };
 
 /**
- * What an app says of an operation beyond HTTP, for its own context and `after`: that it is open
+ * What an app says of an operation beyond HTTP, for its own context: that it is open
  * to anyone, the roles it needs. The package knows none of it: the app's schema, given to
  * `defineMeta`, says what it may be.
  */
@@ -182,13 +182,8 @@ export interface Api<
 > {
   readonly contracts: C;
   readonly common: Common;
-  /** The code of a status no operation names there: `{ 404: 'errors.not-found' }`. */
-  readonly statusCodes: StatusCodes;
   readonly operations: { readonly [address: string]: Entry<M> };
 }
-
-/** The code of each status an operation may get without naming it: a 404, a 413, a 500. */
-export type StatusCodes = { readonly [status: number]: string };
 
 export interface ApiInit<Common extends Answers> {
   /**
@@ -197,12 +192,6 @@ export interface ApiInit<Common extends Answers> {
    * status add to them.
    */
   readonly common?: Common;
-  /**
-   * The code of a status no operation names: a 404 of an address that isn't there, a 413, a 500.
-   * The server answers it (an app's `statusCode` wins over it), and a client's `fallback` may
-   * read the same table. A status without one is `http-<status>`.
-   */
-  readonly statusCodes?: StatusCodes;
 }
 
 /**
@@ -310,7 +299,6 @@ function join<C extends readonly Contract[], Common extends Answers, M>(
   return {
     contracts,
     common,
-    statusCodes: init.statusCodes ?? {},
     operations: operations as Api<C, Common, M>['operations'],
   };
 }

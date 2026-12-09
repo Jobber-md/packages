@@ -26,7 +26,6 @@ export type {
   Meta,
   Operation,
   Problem,
-  StatusCodes,
 } from './contract/contract.js';
 export { fieldsOf, PROBLEM_MEDIA_TYPE, ProblemSchema } from './contract/problem.js';
 export type { Translate } from './contract/problem.js';

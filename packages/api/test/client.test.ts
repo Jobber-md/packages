@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { App } from '@jobber-space/api/app';
 import { ApiError, createHref, defineClient } from '@jobber-space/api/client';
 import type { ClientOptions } from '@jobber-space/api/client';
-import type { Server } from '@jobber-space/api/server';
 
 import {
   api,
@@ -21,7 +21,7 @@ const flow = { id: flowId, name: 'Welcome' };
 const requestId = 'req-7f3a';
 
 /** A client whose fetch goes straight to the test server. */
-function over(server: Server, options: Omit<ClientOptions<typeof api>, 'baseUrl' | 'throw'> = {}) {
+function over(server: App, options: Omit<ClientOptions<typeof api>, 'baseUrl' | 'throw'> = {}) {
   return defineClient<typeof api>()({
     baseUrl: 'http://api.example.com/api',
     fetch: (url, init) => {

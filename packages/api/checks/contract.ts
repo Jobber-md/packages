@@ -129,5 +129,5 @@ export const merging = defineContracts(
       { method: 'GET', path: '/b', response: { 200: z.literal('b') } },
     ]),
   ],
-  { common: { 401: 'errors.session-required' }, statusCodes: { 404: 'errors.not-found' } },
+  { common: { 401: 'errors.session-required' } },
 );

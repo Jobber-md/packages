@@ -1,8 +1,10 @@
 import * as z from 'zod';
 
 import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
-import { defineContext, Refusal } from '@jobber-space/api/server';
-import type { ContextOptions, Report } from '@jobber-space/api/server';
+import { defineApp, defineModule } from '@jobber-space/api/app';
+import type { AppOptions } from '@jobber-space/api/app';
+import { defineContext, duty, Refusal } from '@jobber-space/api/server';
+import type { Context, ContextOptions, Duty, Report, Routes } from '@jobber-space/api/server';
 
 /* One API for every test: invented resources, invented data. */
 
@@ -73,7 +75,6 @@ export const health = definers.defineContract([
 
 export const api = definers.defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
-  statusCodes: { 413: 'errors.too-large' },
 });
 
 /* The texts, in two languages; a key without one is its own text. */
@@ -106,10 +107,10 @@ export function translate(
   return text.replaceAll(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 }
 
-/** What every handler of the test server gets: who signed in, and whether it checked access. */
+/** What every handler of the test server gets: who signed in, and the access it must check. */
 interface Ctx {
   readonly user: string | undefined;
-  readonly checked: { done: boolean };
+  readonly owed: Duty | undefined;
 }
 
 type Options = ContextOptions<Ctx, z.output<typeof meta>>;
@@ -119,9 +120,36 @@ type Overrides = {
   readonly [K in keyof Options]?: Options[K] | undefined;
 };
 
-/** A server of the API, with the reports it made. `user` signs in as `Bearer <name>`. */
-export function makeServer(overrides: Overrides = {}) {
+/**
+ * An app of one module, the API's routes: the server a test sends its requests to. A report it
+ * makes is the app's.
+ */
+// The context's own types are any API's: a test server takes whichever it was written for.
+export function serve<Ctx>(
+  context: Context<never, Ctx>,
+  routes: readonly Routes<never, NoInfer<Ctx>>[],
+  options: AppOptions = {},
+) {
   const reports: Report[] = [];
+  const server = defineApp(options)
+    .use(defineModule({ name: 'api', context: context as never, routes: routes as never }))
+    .on('report', ({ report }) => {
+      reports.push(report);
+    });
+
+  return { server, reports };
+}
+
+/**
+ * A server of the API, with the reports it made. `user` signs in as `Bearer <name>`. Every status
+ * no operation names is `http-<status>`, unless the app's options say otherwise.
+ */
+/** The app's options a test changes; `undefined` takes one away. */
+type AppOverrides = {
+  readonly [K in keyof AppOptions]?: AppOptions[K] | undefined;
+};
+
+export function makeServer(overrides: Overrides = {}, appOptions: AppOverrides = {}) {
   const store = new Map([[flowId, { id: flowId, name: 'Welcome', secret: 'hash', closed: false }]]);
   const app = defineContext(api, {
     context: (incoming, entry): Ctx => {
@@ -131,21 +159,12 @@ export function makeServer(overrides: Overrides = {}) {
         throw new Refusal({ status: 401 });
       }
 
-      return { user, checked: { done: false } };
-    },
-    after: ({ checked }, entry) => {
-      if (!entry.meta.public && !checked.done) {
-        throw new Error(`${entry.address}: the handler checked no access`);
-      }
+      return { user, owed: entry.meta.public ? undefined : duty(incoming, 'access') };
     },
     refusalOf: (error) =>
       error instanceof Closed
         ? { status: 409, code: 'flows.closed', values: { since: 'May' } }
         : null,
-    translate,
-    statusCode: (status) => `http-${status}`,
-    report: (report) => reports.push(report),
-    prefix: '/api',
     keepAliveMs: 10,
     ...(overrides as Partial<Options>),
   });
@@ -159,8 +178,8 @@ export function makeServer(overrides: Overrides = {}) {
 
       return input.response(200, [...store.values()]);
     })
-    .get('/flows/drafts', ({ response, checked }) => {
-      checked.done = true;
+    .get('/flows/drafts', ({ response, owed }) => {
+      owed?.done();
 
       return response(200, []);
     })
@@ -196,20 +215,20 @@ export function makeServer(overrides: Overrides = {}) {
       return response(200, flow);
     })
     .delete('/flows/:flow', ({ response }) => response(204))
-    .get('/flows/:flow/progress', ({ response, checked }) => {
-      checked.done = true;
+    .get('/flows/:flow/progress', ({ response, owed }) => {
+      owed?.done();
 
       // Two events aren't what the contract says: the server drops one and reports it.
       return response(200, progressEvents() as never);
     })
-    .get('/flows/:flow/recording', ({ response, responseHeaders, checked }) => {
-      checked.done = true;
+    .get('/flows/:flow/recording', ({ response, responseHeaders, owed }) => {
+      owed?.done();
       responseHeaders.set('content-type', 'audio/wav');
 
       return response(200, 'RIFF');
     })
-    .post('/flows/import', async ({ body, response, checked }) => {
-      checked.done = true;
+    .post('/flows/import', async ({ body, response, owed }) => {
+      owed?.done();
 
       const name = body.get('name');
 
@@ -217,7 +236,11 @@ export function makeServer(overrides: Overrides = {}) {
     });
 
   const healthRoutes = app.routes(health).get('/health', ({ response }) => response(200, 'ok'));
-  const server = app.server([flowRoutes, healthRoutes]);
+  const { server, reports } = serve(app, [flowRoutes, healthRoutes], {
+    prefix: '/api',
+    translate,
+    ...(appOptions as AppOptions),
+  });
 
   return { app, server, reports, store, flowRoutes, healthRoutes };
 }
@@ -226,7 +249,7 @@ class Closed extends Error {}
 
 /** Whether the signed-in user may: theirs, or an admin's. Counts as the handler's check. */
 function may(input: Ctx, user: string): boolean {
-  input.checked.done = true;
+  input.owed?.done();
 
   return input.user === user || input.user === 'admin';
 }

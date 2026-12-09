@@ -4,9 +4,9 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
-import type { AppOptions, Module, RequestLine } from '@jobber-space/api/app';
-import { defineContext, exchangeOf } from '@jobber-space/api/server';
+import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
+import type { AppOptions, Module } from '@jobber-space/api/app';
+import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
 import type { ContextOptions, Report } from '@jobber-space/api/server';
 
 /* An app of two modules, each its own API: invented resources, invented data. */
@@ -132,9 +132,8 @@ test('each request goes to the module whose routes have its path, under the app�
   assert.equal((await app.fetch(at('/items'))).status, 404);
 });
 
-test("a module's context takes the app's texts, problem and report where it gives none", async () => {
-  const reports: Report[] = [];
-  const app = makeApp({ report: (report) => reports.push(report) }).use(
+test("a module's context takes the app's texts and problem where it gives none", async () => {
+  const app = makeApp().use(
     itemsModule([], {
       // Its own problem wins over the app's.
       problem: (problem) => ({ ...problem, module: 'items' }),
@@ -155,20 +154,7 @@ test("a module's context takes the app's texts, problem and report where it give
   assert.equal(body.module, 'items');
 });
 
-test('a module with a prefix of its own, two of one name, or two that share a path refuse to join', () => {
-  const prefixed = defineContext(billsApi, { context: () => ({}), prefix: '/billing' });
-
-  assert.throws(
-    () =>
-      makeApp().use(
-        defineModule({
-          name: 'billing',
-          context: prefixed,
-          routes: [prefixed.routes(bills).get('/bills/:bill', ({ response }) => response(200, ''))],
-        }),
-      ),
-    /no prefix of its own/,
-  );
+test('two modules of one name, or two that share a path, refuse to join', () => {
   assert.throws(() => makeApp().use(itemsModule()).use(itemsModule()), /a module "items" already/);
 
   const lookalike = defineContract([
@@ -264,7 +250,10 @@ test("around: each module's in the order of use, one that answers by itself, one
       return response;
     },
   });
-  const app = makeApp({ report: (report) => reports.push(report) })
+  const app = makeApp()
+    .on('report', ({ report }) => {
+      reports.push(report);
+    })
     .use(wrap('outer'))
     .use(itemsModule())
     .use(wrap('inner'))
@@ -359,33 +348,42 @@ test('health: live while the process runs, ready only while the app runs', async
   assert.deepEqual(await ask('/ready'), [503, { status: 'stopped' }]);
 });
 
-test('requestLog: a line for every request, with its id, status and time, never its query', async () => {
-  const lines: RequestLine[] = [];
-  const app = makeApp()
-    .use(requestLog((line) => lines.push(line)))
-    .use(itemsModule());
+test('on: report sees every report of the app’s requests, wherever it is hooked', async () => {
+  const seen: string[] = [];
+  const context = defineContext(billsApi, { context: () => ({}) });
+  const strict = defineModule({
+    name: 'bills',
+    context,
+    routes: [
+      context.routes(bills).get('/bills/:bill', ({ params }) => {
+        if (params.bill === 'b2') {
+          // A code the operation doesn't declare: answered by its status, and reported.
+          throw new Refusal({ status: 410, code: 'bills.gone' });
+        }
 
-  await app.fetch(at('/api/items?token=secret', { headers: { 'x-request-id': 'gw-9' } }), {
-    ip: '203.0.113.7',
-  });
-  await app.fetch(at('/api/nowhere', { headers: { 'x-request-id': 'gw-10' } }));
-
-  assert.deepEqual(
-    lines.map(({ ms, ...line }) => {
-      assert.ok(ms >= 0);
-
-      return line;
-    }),
-    [
-      { id: 'gw-9', method: 'GET', path: '/api/items', status: 200, ip: '203.0.113.7' },
-      { id: 'gw-10', method: 'GET', path: '/api/nowhere', status: 404 },
+        throw new Error('the ledger is down');
+      }),
     ],
+  });
+  const app = makeApp()
+    .use(strict)
+    .on('report', ({ report, id }) => {
+      seen.push(`${id}: ${report.kind}`);
+    });
+
+  assert.equal(
+    (await app.fetch(at('/api/bills/b2', { headers: { 'x-request-id': 'gw-9' } }))).status,
+    410,
   );
+  assert.equal(
+    (await app.fetch(at('/api/bills/b1', { headers: { 'x-request-id': 'gw-10' } }))).status,
+    500,
+  );
+  assert.deepEqual(seen, ['gw-9: undeclared', 'gw-10: error']);
 });
 
 test("refuse: an adapter's error answered with the app's codes and texts", async () => {
   const app = makeApp({ statusCodes: { 413: 'errors.too-large' } }).use(itemsModule());
-  const { Refusal } = await import('@jobber-space/api/server');
   const answer = await app.refuse(new Refusal({ status: 413 }), at('/api/items'));
 
   assert.equal(answer.status, 413);
@@ -479,7 +477,7 @@ test('on: error sees every unexpected error, a handler’s or an around’s, whe
       }),
     ],
   });
-  const app = makeApp({ report: () => {} })
+  const app = makeApp()
     .use({
       name: 'gate',
       around: async (request, next) => {

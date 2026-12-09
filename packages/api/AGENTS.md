@@ -21,9 +21,10 @@ of `src/`: it runs in a browser, on a server and at the edge.
   contracts name the codes, and its `translate` gives their texts. Every refusal is a `Problem` of RFC 9457
   (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
 - **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
-  `translate`, `statusCode`, `refusalOf`, `report`), with a default that needs nothing of it; never a rule of one app.
-  Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's contracts
-  are written with, the rest to `defineContext`.
+  `translate`, `refusalOf`, `statusCodes`, `.on('report')`), with a default that needs nothing of it; never a rule of
+  one app. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's
+  contracts are written with, what a module's API needs to `defineContext`, what the whole app does to `defineApp`.
+  The server is a module's alone: nothing serves a context but an app.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
   `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
 - **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure
@@ -38,8 +39,8 @@ of `src/`: it runs in a browser, on a server and at the edge.
   `node:http` lives in the app, until `/node`. The app (`/app`) owns a process's life and a request's path: its modules
   started in order and stopped in reverse, each request's id, the module whose routes have its path, the answers no
   module gives. What a module knows of its app is its `around`'s `AppState`; a module needs no other. Access is the
-  app's: its `context`, which may refuse a request before its handler, and its `after`; what it reads of an operation is
-  the app's own `meta`.
+  app's: its `context`, which may refuse a request before its handler and give it a `duty`; what it reads of an
+  operation is the app's own `meta`.
 - **No app inside.** No tenant, no session store, no codes, no texts.
 - **Types are tested** in `checks/` (one file per entry and `subscribe.ts`, against the contract of
   `checks/contract.ts`), behaviour in `test/`. Both import the package by its own name, so through its `exports`, as an

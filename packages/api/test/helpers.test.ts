@@ -12,10 +12,11 @@ import {
   memoryStore,
   rateLimiter,
 } from '@jobber-space/api/server';
-import type { Duty, Report } from '@jobber-space/api/server';
+import type { Duty } from '@jobber-space/api/server';
 
 // Internal: how the limiter keys an address, tested from the build.
 import { ipKey } from '../dist/server/limits.js';
+import { serve } from './fixtures.ts';
 
 /* The server's helpers: a stream from a callback, a file, a duty, a rate limit. Invented data. */
 
@@ -44,7 +45,7 @@ const sent = async (response: Response) =>
 test('events: a callback’s events in order, started at the first read, ended by its promise', async () => {
   let started = false;
   const context = defineContext(api, { context: () => ({}) });
-  const server = context.server([
+  const { server } = serve(context, [
     context
       .routes(answers)
       .get('/answers/:answer', ({ response }) =>
@@ -119,7 +120,7 @@ test('contentDisposition: a name in plain ASCII, and in UTF-8 when it isn’t on
   );
 
   const context = defineContext(api, { context: () => ({}) });
-  const server = context.server([
+  const { server } = serve(context, [
     context
       .routes(answers)
       .get('/answers/:answer', ({ response }) =>
@@ -162,7 +163,6 @@ class Access {
 }
 
 test('duty: a success with a duty not done is a 500 and a report; one done, a public one, or a refusal, owes none', async () => {
-  const reports: Report[] = [];
   const context = defineContext(api, {
     context: (request) => ({
       access: new Access(
@@ -170,9 +170,8 @@ test('duty: a success with a duty not done is a 500 and a report; one done, a pu
         new URL(request.url).pathname.endsWith('public') ? undefined : duty(request, 'access'),
       ),
     }),
-    report: (report) => reports.push(report),
   });
-  const server = context.server([
+  const { server, reports } = serve(context, [
     context
       .routes(answers)
       .get('/answers/:answer', ({ response }) =>
@@ -209,7 +208,7 @@ test('rateLimiter: refused with 429 and Retry-After once over, by address and by
     context: () => ({}),
     translate: (key, _request, values) => `${key} ${JSON.stringify(values)}`,
   });
-  const server = context.server([
+  const { server } = serve(context, [
     context
       .routes(answers)
       .get('/answers/:answer', ({ response }) =>

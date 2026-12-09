@@ -4,12 +4,12 @@ import type { Issue, Schema } from '../contract/schema.js';
 import { Refusal, routesOf } from './context.js';
 import type {
   Connection,
-  ContextOptions,
   Exchange,
   RequestOf,
   Route,
   Routes,
   Server,
+  ServerOptions,
 } from './context.js';
 import { undone } from './helpers.js';
 import {
@@ -81,11 +81,10 @@ export function servesPath(server: Server, pathname: string): boolean {
 /* The API answering requests: its routes matched, each request checked and run through the context and its handler. */
 
 export function createServer<Ctx>(
-  contextOptions: ContextOptions<Ctx>,
+  options: ServerOptions<Ctx>,
   api: Api,
   routes: readonly Routes<Contract, Ctx>[],
 ): Server {
-  const options: Settings<Ctx> = { ...contextOptions, statusCodes: api.statusCodes };
   const idHeader = options.requestIdHeader ?? 'x-request-id';
   const handlers = new Map<Entry, Route['handle']>();
   const problems: string[] = [];
@@ -258,8 +257,6 @@ async function run<Ctx>(
       throw new Error(`The handler of ${entry.address} didn't do its duty: ${owed.join(', ')}`);
     }
 
-    await options.after?.(ctx, entry);
-
     return await answer(options, entry, reply, headers, request);
   } catch (error) {
     return refuse(options, entry, error, request, headers);
@@ -276,7 +273,7 @@ async function checkRequest(
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
-  limits: ContextOptions<unknown>['limits'],
+  limits: ServerOptions<unknown>['limits'],
 ): Promise<RequestOf<Operation>> {
   let params: unknown = rawParams;
 
