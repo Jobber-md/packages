@@ -1,7 +1,7 @@
 import { codesAt } from '../contract/contract.js';
 import type { Entry, Events, Problem, StatusCodes } from '../contract/contract.js';
 import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
-import { check, isSchema } from '../contract/schema.js';
+import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import { Refusal } from './context.js';
@@ -85,18 +85,13 @@ export async function answer<Ctx>(
     return eventStream(options, entry, declared.events, reply, headers, request);
   }
 
-  if (declared.kind === 'schema') {
-    const checked = await check(declared.schema, reply.body);
+  const checked = await check(declared.schema, reply.body);
 
-    if (!checked.ok) {
-      return notAllowed(checked.issues);
-    }
-
-    return jsonResponse(reply.status, checked.value, headers);
+  if (!checked.ok) {
+    return notAllowed(checked.issues);
   }
 
-  // `json<T>()`: JSON known by its type alone, sent as it is.
-  return jsonResponse(reply.status, reply.body, headers);
+  return jsonResponse(reply.status, checked.value, headers);
 }
 
 function jsonResponse(status: number, body: unknown, headers: Headers): Response {
@@ -159,19 +154,17 @@ function eventStream<Ctx>(
             continue;
           }
 
-          if (isSchema(schema)) {
-            const checked = await check(schema, data);
+          const checked = await check(schema, data);
 
-            if (!checked.ok) {
-              options.report?.(
-                { kind: 'invalid-answer', entry, status: reply.status, issues: checked.issues },
-                request,
-              );
-              continue;
-            }
-
-            data = checked.value;
+          if (!checked.ok) {
+            options.report?.(
+              { kind: 'invalid-answer', entry, status: reply.status, issues: checked.issues },
+              request,
+            );
+            continue;
           }
+
+          data = checked.value;
 
           controller.enqueue(encoder.encode(writeEvent(next.value.event, JSON.stringify(data))));
 

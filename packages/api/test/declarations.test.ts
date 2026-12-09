@@ -21,21 +21,21 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const app = `
 import * as z from 'zod';
 
-import { bytes, defineContract, defineMeta, formData, json, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import { defineContext } from '@jobber-space/api/server';
 
 export const meta = z.object({ public: z.boolean().default(false) });
 
 export const flows = defineContract([
-  { method: 'GET', path: '/flows', response: { 200: json<{ id: string }[]>(), 403: 'flows.forbidden' } },
+  { method: 'GET', path: '/flows', response: { 200: z.array(z.object({ id: z.string() })), 403: 'flows.forbidden' } },
   { method: 'GET', path: '/flows/:flow/file', response: { 200: bytes() } },
   { method: 'POST', path: '/flows/import', body: formData(), response: { 204: null } },
   { method: 'GET', path: '/flows/:flow/events', response: { 200: stream({ done: z.object({ id: z.string() }) }) } },
 ]);
 
 export const { defineContract: defineAppContract, defineContracts: defineAppContracts } = defineMeta(meta);
-export const health = defineAppContract([{ method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } }]);
+export const health = defineAppContract([{ method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.literal('ok') } }]);
 export const api = defineAppContracts([flows, health], { common: { 401: 'errors.session' } });
 
 export const http = defineClient<typeof api>()({ baseUrl: '/api' });

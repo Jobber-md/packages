@@ -8,8 +8,6 @@ import {
   defineContracts,
   defineMeta,
   fieldsOf,
-  json,
-  only,
   PROBLEM_MEDIA_TYPE,
   ProblemSchema,
 } from '@jobber-space/api';
@@ -38,15 +36,15 @@ test("an operation's answers over the common ones, by address", () => {
   assert.deepEqual(entry.answers[202], { kind: 'none' });
   assert.equal(at('GET /flows/:flow/progress').answers[200]?.kind, 'stream');
   assert.deepEqual(at('GET /flows/:flow/recording').answers[200], { kind: 'bytes' });
-  assert.deepEqual(at('GET /health').answers[200], { kind: 'json' });
+  assert.equal(at('GET /health').answers[200]?.kind, 'schema');
   assert.deepEqual(at('GET /health').meta, { public: true });
 });
 
-test("an operation's codes add to the common ones of their status; only(…) keeps its own alone", () => {
+test("an operation's codes add to the common ones of their status", () => {
   const own = defineContract([
-    { method: 'GET', path: '/a', response: { 200: json(), 401: 'a.expired' } },
-    { method: 'GET', path: '/b', response: { 200: json(), 401: only(['b.locked']) } },
-    { method: 'GET', path: '/c', response: { 200: json(), 401: 'errors.session-required' } },
+    { method: 'GET', path: '/a', response: { 200: z.unknown(), 401: 'a.expired' } },
+    { method: 'GET', path: '/b', response: { 200: z.unknown() } },
+    { method: 'GET', path: '/c', response: { 200: z.unknown(), 401: 'errors.session-required' } },
   ]);
   const { operations } = defineContracts([own], { common: { 401: 'errors.session-required' } });
 
@@ -56,7 +54,7 @@ test("an operation's codes add to the common ones of their status; only(…) kee
   });
   assert.deepEqual(at('GET /b', operations).answers[401], {
     kind: 'refusal',
-    codes: ['b.locked'],
+    codes: ['errors.session-required'],
   });
   // A code given twice is one code.
   assert.deepEqual(at('GET /c', operations).answers[401], {
@@ -72,41 +70,17 @@ test('the API keeps its status codes; none is an empty table', () => {
   assert.deepEqual(defineContracts([flows]).statusCodes, {});
 });
 
-test("a contract's defaults: each operation's meta over them, its headers where it has none", () => {
-  const Tenant = z.object({ 'x-tenant': z.string() });
-  const Own = z.object({ 'x-own': z.string() });
-  const contract = definers.defineContract(
-    [
-      { method: 'GET', path: '/a', response: { 200: json() } },
-      {
-        method: 'GET',
-        path: '/b',
-        meta: { public: true },
-        headers: Own,
-        response: { 200: json() },
-      },
-    ],
-    { meta: { public: false }, headers: Tenant },
-  );
-  const { operations } = definers.defineContracts([contract]);
-
-  assert.deepEqual(at('GET /a', operations).meta, { public: false });
-  assert.equal(at('GET /a', operations).headers, Tenant);
-  assert.deepEqual(at('GET /b', operations).meta, { public: true });
-  assert.equal(at('GET /b', operations).headers, Own);
-});
-
 test('a path that is not absolute, or one address twice, throws as the contract is made', () => {
   assert.throws(
     // @ts-expect-error: the types want an absolute path too.
-    () => defineContract([{ method: 'GET', path: 'flows', response: { 200: json() } }]),
+    () => defineContract([{ method: 'GET', path: 'flows', response: { 200: z.unknown() } }]),
     /the path isn't absolute/,
   );
   assert.throws(
     () =>
       defineContract([
-        { method: 'GET', path: '/a', response: { 200: json() } },
-        { method: 'GET', path: '/a', response: { 200: json() } },
+        { method: 'GET', path: '/a', response: { 200: z.unknown() } },
+        { method: 'GET', path: '/a', response: { 200: z.unknown() } },
       ]),
     /GET \/a is in the contracts twice/,
   );
@@ -174,11 +148,14 @@ test('a success answers a body and an error its codes, or the contract throws', 
     /GET \/a: 200 is a success, so it answers a body, not codes/,
   );
   assert.throws(
-    () => defineContract([{ method: 'GET', path: '/a', response: { 200: json(), 404: json() } }]),
+    () =>
+      defineContract([
+        { method: 'GET', path: '/a', response: { 200: z.unknown(), 404: z.unknown() } },
+      ]),
     /GET \/a: 404 is an error, so it answers its codes, not a body/,
   );
   assert.throws(
-    () => defineContracts([], { common: { 400: json() } }),
+    () => defineContracts([], { common: { 400: z.unknown() } }),
     /The common 400 isn't an error's code/,
   );
 });

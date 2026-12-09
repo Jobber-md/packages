@@ -166,13 +166,13 @@ export async function merged() {
   const a = await http.get('/a');
   const b = await http.get('/b');
 
-  // An operation's codes add to the common ones of their status; `only(…)` keeps its own alone.
+  // An operation's codes add to the common ones of their status; one with none has the common.
   if (!a.ok && a.kind === 'refused') {
     expect<Same<typeof a.error.code, 'errors.session-required' | 'a.expired'>>(true);
   }
 
   if (!b.ok && b.kind === 'refused') {
-    expect<Same<typeof b.error.code, 'b.locked'>>(true);
+    expect<Same<typeof b.error.code, 'errors.session-required'>>(true);
   }
 
   // The modules' APIs as one: each operation keeps its own API's common codes.

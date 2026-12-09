@@ -32,13 +32,6 @@ export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 /* What a status answers besides a schema, and a request's upload. */
 
-/** JSON known by its type alone: nothing checks it. */
-export interface Json<T = unknown> {
-  readonly kind: 'json';
-  /** For TypeScript only: never set. */
-  readonly '~type'?: T;
-}
-
 /** A file: its bytes, a `Blob` on the client. */
 export interface Bytes {
   readonly kind: 'bytes';
@@ -49,8 +42,8 @@ export interface FormBody {
   readonly kind: 'form';
 }
 
-/** What an event's data is: checked by a schema, or known by its type alone. */
-export type EventData = Schema | Json;
+/** What an event's data is: checked by its schema. */
+export type EventData = Schema;
 
 export type Events = { readonly [name: string]: EventData };
 
@@ -59,8 +52,6 @@ export interface EventStream<E extends Events = Events> {
   readonly kind: 'stream';
   readonly events: E;
 }
-
-export const json = <T>(): Json<T> => ({ kind: 'json' });
 
 export const bytes = (): Bytes => ({ kind: 'bytes' });
 
@@ -71,30 +62,15 @@ export const stream = <const E extends Events>(events: E): EventStream<E> => ({
   events,
 });
 
-/** An operation's codes at a status that leave out the API's common codes there. */
-export interface Only<Codes extends readonly string[] = readonly string[]> {
-  readonly kind: 'only';
-  readonly codes: Codes;
-}
-
-/**
- * The operation's codes at a status, and none of the API's common ones there: `409:
- * only(['flows.closed'])`. Without it an operation's codes add to the common ones.
- */
-export const only = <const Codes extends readonly [string, ...string[]]>(
-  codes: Codes,
-): Only<Codes> => ({ kind: 'only', codes });
-
 /** A success's body; `null` for none (204, or a status that says it all). */
-export type Body = Schema | Json | Bytes | EventStream | null;
+export type Body = Schema | Bytes | EventStream | null;
 
 /**
  * What a status answers. A success (2xx) is its body; any other status is an error, its code,
  * which is also the key of its text (`flows.publish.forbidden`), or several when it has several
- * reasons. An operation's codes add to the API's common codes of the same status, unless they
- * are `only(…)`.
+ * reasons. An operation's codes add to the API's common codes of the same status.
  */
-export type Answer = Body | string | readonly [string, ...string[]] | Only;
+export type Answer = Body | string | readonly [string, ...string[]];
 
 export type Answers = { readonly [status: number]: Answer };
 
@@ -158,68 +134,21 @@ export interface Problem<Code extends string = string> {
   readonly [member: string]: unknown;
 }
 
-/** What every operation of a contract has unless it says otherwise; `M` is what `meta` may be. */
-export interface ContractDefaults<M = Meta> {
-  /** Under each operation's own `meta`, key by key: what the operation says wins. */
-  readonly meta?: Partial<M>;
-  /** The headers' schema of each operation that has none of its own. */
-  readonly headers?: Schema;
-}
-
-type Empty = Record<never, never>;
-
-/** An operation with its contract's defaults: what it doesn't say, the defaults do. */
-type Defaulted<O, D> = Omit<D, keyof O> &
-  O &
-  (D extends { readonly meta: infer DM }
-    ? O extends { readonly meta: infer OM }
-      ? { readonly meta: Omit<DM, keyof OM> & OM }
-      : unknown
-    : unknown);
-
-/** A contract's operations with its defaults. */
-export type WithDefaults<C, D> = [keyof D] extends [never]
-  ? C
-  : { readonly [I in keyof C]: Defaulted<C[I], D> };
-
 /**
  * A resource's operations as they are written: each method, path, status and code keeps its
  * literal type. A path that isn't absolute, two operations at one address, a success that
- * answers codes or an error that answers a body throw here. `defaults` are what every operation
- * has unless it says otherwise: `{ meta: { entry: 'tenant' }, headers: TenantHeaders }`.
+ * answers codes or an error that answers a body throw here.
  */
-export function defineContract<const C extends Contract, const D extends ContractDefaults = Empty>(
-  operations: C,
-  defaults?: D,
-): WithDefaults<C, D> {
-  const defaulted = withDefaults(operations, defaults);
+export function defineContract<const C extends Contract>(operations: C): C {
+  index(operations);
 
-  index(defaulted);
-
-  return defaulted as WithDefaults<C, D>;
-}
-
-/** Each operation with what the defaults give it; the operations themselves without any. */
-function withDefaults(operations: Contract, defaults: ContractDefaults | undefined): Contract {
-  if (!defaults || (defaults.meta === undefined && defaults.headers === undefined)) {
-    return operations;
-  }
-
-  return operations.map((operation) => ({
-    ...operation,
-    ...(defaults.meta && { meta: { ...defaults.meta, ...operation.meta } }),
-    ...((operation.headers ?? defaults.headers) && {
-      headers: operation.headers ?? defaults.headers,
-    }),
-  }));
+  return operations;
 }
 
 /** A status's answer, read once as the contracts are joined: what the server and client switch on. */
 export type DeclaredAnswer =
   /** A body its schema checks. */
   | { readonly kind: 'schema'; readonly schema: Schema }
-  /** JSON known by its type alone, `json<T>()`: nothing checks it. */
-  | { readonly kind: 'json' }
   /** A file, `bytes()`. */
   | { readonly kind: 'bytes' }
   /** No body, `null`. */
@@ -265,7 +194,7 @@ export interface ApiInit<Common extends Answers> {
   /**
    * The errors any operation may answer without naming them: a request that doesn't pass its
    * schema (400), a request without the right to it (401). An operation's own codes at that
-   * status add to them, unless they are `only(…)`.
+   * status add to them.
    */
   readonly common?: Common;
   /**
@@ -310,18 +239,10 @@ export type KnownMeta<C, M> = {
 export interface Definers<S extends Schema> {
   /**
    * A resource's operations, as `defineContract` makes them, whose `meta` the schema checks
-   * here too, so a contract it refuses throws in its own module. With `defaults.meta` an
-   * operation's own `meta` may leave out what the defaults give.
+   * here too, so a contract it refuses throws in its own module. A value the schema defaults
+   * (`z.boolean().default(false)`) may be left out of an operation's `meta`.
    */
-  defineContract<
-    const C extends Contract<
-      D extends { readonly meta: object } ? Partial<InputOf<S>> : InputOf<S>
-    >,
-    const D extends ContractDefaults<InputOf<S>> = Empty,
-  >(
-    operations: C & KnownMeta<C, InputOf<S>>,
-    defaults?: D & KnownMeta<[D], InputOf<S>>[0],
-  ): WithDefaults<C, D>;
+  defineContract<const C extends Contract<InputOf<S>>>(operations: C & KnownMeta<C, InputOf<S>>): C;
   /** The API, as `defineContracts` makes it, with every operation's `meta` as the schema makes it. */
   defineContracts<
     const C extends readonly Contract[] & readonly Contract<InputOf<S>>[],
@@ -344,11 +265,10 @@ export interface Definers<S extends Schema> {
 export function defineMeta<S extends Schema>(meta: S): Definers<S> {
   // The types say what an operation's meta may be; at run time a contract is one like any other.
   return {
-    defineContract: (operations, defaults) => {
-      const defaulted = withDefaults(operations as Contract, defaults);
+    defineContract: (operations) => {
       const problems: string[] = [];
 
-      for (const entry of index(defaulted)) {
+      for (const entry of index(operations as Contract)) {
         withMeta(meta, entry, problems);
       }
 
@@ -356,7 +276,7 @@ export function defineMeta<S extends Schema>(meta: S): Definers<S> {
         throw new TypeError(problems.join('\n'));
       }
 
-      return defaulted as never;
+      return operations;
     },
     defineContracts: (contracts, init = {}) => join(contracts, init, meta),
   };
@@ -453,9 +373,9 @@ function index(
 
       const shared = answers[Number(status)];
 
-      // The operation's codes add to the common ones of the status, unless they are `only(…)`.
+      // The operation's codes add to the common ones of the status.
       answers[Number(status)] =
-        shared?.kind === 'refusal' && declared.kind === 'refusal' && !isOnly(answer)
+        shared?.kind === 'refusal' && declared.kind === 'refusal'
           ? { kind: 'refusal', codes: [...new Set([...shared.codes, ...declared.codes])] }
           : declared;
     }
@@ -478,13 +398,6 @@ function index(
 
 export const isSuccess = (status: number) => status >= 200 && status < 300;
 
-const isOnly = (answer: Answer): answer is Only =>
-  typeof answer === 'object' &&
-  answer !== null &&
-  !isSchema(answer) &&
-  'kind' in answer &&
-  answer.kind === 'only';
-
 function readAnswer(answer: Answer): DeclaredAnswer {
   if (answer === null) {
     return { kind: 'none' };
@@ -501,10 +414,6 @@ function readAnswer(answer: Answer): DeclaredAnswer {
 
   if (!('kind' in answer)) {
     return { kind: 'refusal', codes: answer };
-  }
-
-  if (answer.kind === 'only') {
-    return { kind: 'refusal', codes: answer.codes };
   }
 
   return answer.kind === 'stream'

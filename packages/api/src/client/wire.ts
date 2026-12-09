@@ -428,11 +428,6 @@ export function eventDispatcher(
       return;
     }
 
-    if (!isSchema(schema)) {
-      handle(json);
-      return;
-    }
-
     const checked = await check(schema, json);
 
     if (checked.ok && !signal.aborted) {
