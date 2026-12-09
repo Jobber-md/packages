@@ -4,10 +4,11 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts, defineMeta, stream } from '@jobber-space/api';
-import { defineContext } from '@jobber-space/api/server';
+import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
 import type { Report } from '@jobber-space/api/server';
 
 import {
+  api,
   definers,
   flowId,
   flows,
@@ -435,4 +436,196 @@ test("the API doesn't start when its routes and contracts differ", () => {
     () => app.routes(health).post('/health', () => {}),
     /POST \/health isn't in the contract/,
   );
+});
+
+test("every answer carries the request's id: the caller's when it fits, a new one when not", async () => {
+  const { server } = makeServer();
+  const given = await server.fetch(
+    toRequest('GET', '/health', { headers: { 'x-request-id': 'gw-1' } }),
+  );
+
+  assert.equal(given.headers.get('x-request-id'), 'gw-1');
+
+  // A refusal, and an address that isn't there, carry it too.
+  const made = await server.fetch(toRequest('GET', '/flows'));
+  const nowhere = await server.fetch(toRequest('GET', '/nowhere'));
+
+  assert.match(made.headers.get('x-request-id') ?? '', /^[\da-f-]{36}$/);
+  assert.match(nowhere.headers.get('x-request-id') ?? '', /^[\da-f-]{36}$/);
+
+  // One a log line could break on is not taken.
+  const unfit = await server.fetch(
+    toRequest('GET', '/health', { headers: { 'x-request-id': 'a b' } }),
+  );
+
+  assert.notEqual(unfit.headers.get('x-request-id'), 'a b');
+});
+
+test("the hooks know the request: its id and connection, the operation, the answer's headers", async () => {
+  const seen: unknown[] = [];
+  const { server } = makeServer({
+    context: (incoming, entry, headers) => {
+      seen.push([exchangeOf(incoming), entry.address, headers.get('x-request-id')]);
+
+      return { user: 'ana', checked: { done: false } };
+    },
+    problem: (given, _incoming, _entry, headers) => {
+      headers.set('content-language', 'en');
+
+      return given;
+    },
+  });
+  const request = toRequest('POST', `/flows/${flowId}/publish`, {
+    body: { note: 'too long for a note' },
+    headers: { 'x-request-id': 'gw-2' },
+  });
+  const answer = await server.fetch(request, { ip: '203.0.113.7', host: 'app.example.com' });
+
+  assert.equal(answer.status, 400);
+  assert.equal(answer.headers.get('content-language'), 'en');
+  assert.deepEqual(seen, [
+    [
+      { ip: '203.0.113.7', host: 'app.example.com', id: 'gw-2' },
+      'POST /flows/:flow/publish',
+      'gw-2',
+    ],
+  ]);
+  assert.throws(() => exchangeOf(new Request('http://api.example.com/')), TypeError);
+});
+
+test("an app's error is refused knowing its request and operation; the refusal's headers go with it", async () => {
+  const seen: unknown[] = [];
+  const reports: (Report & { readonly id: string })[] = [];
+  const app = defineContext(api, {
+    // A context that fails for every request: a database that is down.
+    context: (): Record<never, never> => {
+      throw new Error('busy');
+    },
+    refusalOf: (_error, incoming, entry) => {
+      seen.push([exchangeOf(incoming).id, entry?.address]);
+
+      return { status: 429, headers: { 'retry-after': '60' } };
+    },
+    report: (report, incoming) => reports.push({ ...report, id: exchangeOf(incoming).id }),
+  });
+  const busy = app.server([
+    app
+      .routes(flows)
+      .get('/flows', ({ response }) => response(200, []))
+      .get('/flows/drafts', ({ response }) => response(200, []))
+      .post('/flows/:flow/publish', ({ response }) => response(202))
+      .delete('/flows/:flow', ({ response }) => response(204))
+      .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
+      .get('/flows/:flow/recording', ({ response }) => response(200, ''))
+      .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' })),
+    app.routes(health).get('/health', ({ response }) => response(200, 'ok')),
+  ]);
+  const answer = await busy.fetch(
+    new Request('http://api.example.com/flows', { headers: { 'x-request-id': 'gw-3' } }),
+  );
+
+  assert.equal(answer.status, 429);
+  assert.equal(answer.headers.get('retry-after'), '60');
+  assert.deepEqual(await answer.json(), problem(429, 'http-429', 'http-429'));
+  assert.deepEqual(seen, [['gw-3', 'GET /flows']]);
+  // No operation declares it, so it is reported, with the request it was.
+  assert.equal(reports[0]?.kind, 'undeclared');
+  assert.equal(reports[0].id, 'gw-3');
+});
+
+test('refuse: an error before the API, answered as any refusal, with no operation and no report', async () => {
+  const { server, reports } = makeServer({ statusCode: undefined });
+  const answer = await server.refuse(
+    new Refusal({ status: 413 }),
+    toRequest('POST', '/flows/import', { headers: { 'x-request-id': 'gw-4' } }),
+  );
+
+  assert.equal(answer.headers.get('x-request-id'), 'gw-4');
+  assert.deepEqual(await read(answer), {
+    status: 413,
+    body: problem(413, 'errors.too-large', 'The body is too large'),
+  });
+
+  const broken = await server.refuse(new Error('no database'), toRequest('GET', '/flows'));
+
+  assert.equal(broken.status, 500);
+  assert.equal(reports.length, 1);
+  assert.equal(reports[0]?.kind, 'error');
+});
+
+test("a status no operation names takes the API's code for it, then http-<status>", async () => {
+  const { server } = makeServer({ statusCode: undefined });
+
+  assert.deepEqual(await read(await server.fetch(toRequest('GET', '/nowhere'))), {
+    status: 404,
+    body: problem(404, 'http-404', 'Nothing here'),
+  });
+});
+
+test('a body over its limit is a 413 before the handler, counted as it is read', async () => {
+  const { server, reports } = makeServer({
+    statusCode: undefined,
+    limits: { json: 32, form: 512 },
+  });
+  const large = await server.fetch(
+    toRequest('POST', `/flows/${flowId}/publish`, {
+      user: 'ana',
+      body: { note: 'x'.repeat(64) },
+    }),
+  );
+
+  assert.deepEqual(await read(large), {
+    status: 413,
+    body: problem(413, 'errors.too-large', 'The body is too large'),
+  });
+
+  // A body that says nothing of its length is counted all the same.
+  const chunks = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"note":"'));
+      controller.enqueue(new TextEncoder().encode('y'.repeat(64)));
+      controller.close();
+    },
+  });
+  const unsized = await server.fetch(
+    new Request(`http://api.example.com/api/flows/${flowId}/publish`, {
+      method: 'POST',
+      headers: { authorization: 'Bearer ana', 'content-type': 'application/json' },
+      body: chunks,
+      duplex: 'half',
+    } as RequestInit),
+  );
+
+  assert.equal(unsized.status, 413);
+
+  // An upload as it comes off the network: its bytes, and the type that names its boundary.
+  const form = new FormData();
+
+  form.set('name', 'z'.repeat(1024));
+
+  const encoded = new Response(form);
+  const upload = await server.fetch(
+    new Request('http://api.example.com/api/flows/import', {
+      method: 'POST',
+      headers: {
+        authorization: 'Bearer ana',
+        'content-type': encoded.headers.get('content-type') ?? '',
+      },
+      body: await encoded.arrayBuffer(),
+    }),
+  );
+
+  assert.equal(upload.status, 413);
+
+  const small = new FormData();
+
+  small.set('name', 'Intro');
+
+  assert.deepEqual(
+    await read(
+      await server.fetch(toRequest('POST', '/flows/import', { user: 'ana', body: small })),
+    ),
+    { status: 201, body: { id: 'f2', name: 'Intro' } },
+  );
+  assert.equal(reports.length, 0);
 });

@@ -57,9 +57,18 @@ The API is every contract, and the errors any operation may answer without namin
 import { defineContracts } from '@jobber-space/api';
 
 export const api = defineContracts([flows, people, health], {
-  common: { 400: 'errors.validation', 401: 'errors.session-required' },
+  common: { 400: 'errors.validation', 401: 'errors.session-required', 409: 'errors.stale' },
+  statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large', 500: 'errors.internal' },
 });
 ```
+
+An operation's codes at a status add to the common ones there: `409: ['flows.publish.empty', 'flows.closed']` above
+answers `errors.stale` too. `only([…])` keeps the operation's own alone: `409: only(['flows.closed'])`. A code named
+twice is one code.
+
+`statusCodes` are the codes of the statuses no operation names: an address that isn't there, a body too large, a bug.
+The server answers them (the context's `statusCode`, when it has one, wins), and a client's `fallback` may read the same
+table for a failure the server sent no problem for. A status without one is `http-<status>`.
 
 An operation:
 
@@ -109,6 +118,26 @@ import { defineContracts } from './meta';
 export const api = defineContracts([flows, people, health], { common });
 ```
 
+What most operations of a contract say alike, its defaults say once: `meta` under each operation's own, key by key,
+and the `headers` of each operation that has none of its own. With them an operation may leave out a `meta` field the
+schema requires:
+
+```ts
+export const settings = defineContract(
+  [
+    { method: 'GET', path: '/settings', response: { 200: Settings } },
+    {
+      method: 'PUT',
+      path: '/settings',
+      body: Settings,
+      meta: { roles: ['owner'] },
+      response: { 204: null },
+    },
+  ],
+  { meta: { entry: 'tenant' }, headers: TenantHeaders },
+);
+```
+
 The package's own `defineContract` and `defineContracts` take any `meta` and check none: an API without a schema for it
 keeps each operation's as written.
 
@@ -124,7 +153,7 @@ is also where a request is refused before its handler. The routes are written a 
 contract alone, so a route file knows the dozen paths of its resource, not the API's hundreds.
 
 ```ts
-import { defineContext, Refusal } from '@jobber-space/api/server';
+import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
 
 export const app = defineContext(api, {
   // Built once per request, before the handler: who is asking, and what they may do. `entry.meta`
@@ -142,13 +171,18 @@ export const app = defineContext(api, {
     if (!entry.meta.public && !access.checked)
       throw new Error(`${entry.address} checked no access`);
   },
-  refusalOf: (error) =>
+  // An app's own error as a refusal, with headers of its own: a `Retry-After`.
+  refusalOf: (error, request, entry) =>
     error instanceof DomainError ? { status: error.status, code: error.code } : null,
   translate: (key, request, values) => t(languageOf(request), key, values),
-  // Every problem before it is sent: a page about the code, a trace id.
-  problem: (problem, request) => ({ ...problem, traceId: traceOf(request) }),
-  statusCode: (status) => `http.${status}`,
-  report: (report) => log.warn(report),
+  // Every problem before it is sent, and the answer's headers: a page about the code, a language.
+  problem: (problem, request, entry, headers) => {
+    headers.set('content-language', languageOf(request));
+
+    return { ...problem, traceId: exchangeOf(request).id };
+  },
+  report: (report, request) => log.warn({ ...report, requestId: exchangeOf(request).id }),
+  limits: { json: 100 * 1024, form: 20 * 1024 * 1024 },
   prefix: '/api',
 });
 
@@ -171,6 +205,15 @@ const server = app.server([flowRoutes, peopleRoutes, healthRoutes]);
 export default { fetch: server.fetch };
 ```
 
+An adapter gives the server what `Request` doesn't carry, the caller's address and host, as it trusts them (a proxy's
+`X-Forwarded-For` only from the proxy): `server.fetch(request, { ip, host })`. What the adapter refuses itself, before
+the API (a body larger than it takes), it answers as the API would, the same codes, texts and problem:
+`server.refuse(new Refusal({ status: 413 }), request)`.
+
+Every request has an id: the caller's `x-request-id` when it fits (visible ASCII, at most 128 characters), a new one
+when not. It goes back on every answer, where the client reads it, and the hooks and handlers have it, with the
+connection, from `exchangeOf(request)`: `{ id, ip, host }`.
+
 `server.fetch` is the web's `fetch`, so what every answer needs, whatever its operation, wraps it: CORS and its
 preflight `OPTIONS`, compression, a log of every request.
 
@@ -183,7 +226,8 @@ the `request` itself, the answer's `responseHeaders`, and two answers:
 - `fail(status, code)`: an error its operation declares, with one of its codes. It throws, so write `return fail(…)`.
 
 A `Refusal` without a code, as the context's 401 above, takes its operation's one code at that status, a `common` one
-too; at a status of no code or of several, it is undeclared.
+too; at a status of no code or of several, it is undeclared. A `Refusal`, or an error that extends it, needs no
+`refusalOf`; its `headers` go with its answer.
 
 What the server answers by itself:
 
@@ -191,6 +235,7 @@ What the server answers by itself:
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | A query, header or body its schema refuses                             | 400: the common code, each field's text by path, the first as detail |
 | A param its schema refuses                                             | 404, as an address no operation has, not an operation's code         |
+| A body over its limit (`limits`: JSON 1 MiB, an upload 10 MiB)         | 413, the status's code, counted as it is read, before the handler    |
 | An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                          |
 | A refusal its operation doesn't declare                                | its status and code, the status's text, and a `report`               |
 | An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a `report`                                                  |
@@ -210,7 +255,8 @@ Every error is a problem of [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), 
 }
 ```
 
-`detail` is the code's text in the caller's language. `code`, and for a 400 `fields` (each field's texts by dotted path)
+`detail` is the code's text in the caller's language: a 400's fields too, each issue's message a key of `translate`
+with the issue as its values. `code`, and for a 400 `fields` (each field's texts by dotted path)
 and `details` (the issues), are its extension members. A problem is `about:blank`, titled by its status; the context's
 `problem` gives it back as the app wants it: a `type` that links to a page about the code, a `title` in the caller's
 language, an `instance`, members of its own. Without `translate` a key is its own text: an API in one language may name
@@ -257,7 +303,11 @@ with nothing required may be left out. The result is plain data, which a Server 
 | `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`.                                                        |
 
 With `fallback`, every failure carries an `error`, the server's or the one it made, so a page reads one shape:
-`result.error.detail`.
+`result.error.detail`. Its type is what `fallback` returns: `(failure): Problem<AppCode> => …` gives every failure the
+app's codes.
+
+An app of several modules, each with its API, calls them all with one client:
+`defineClient<JoinApis<[typeof core, typeof billing]>>()`. Each operation keeps its own API's common codes.
 
 Where code expects a throw (a query function, a route's loader, an error boundary), a client with `throw: true` gives
 the data of a success and throws an `ApiError` with the failure, after `onFailure`. Code that needs both makes two
@@ -294,6 +344,10 @@ them all, the client's and the call's, by the schema before the request goes, an
 A call's types by its address, for a form's input, a loader's data or a Server Action's result:
 `CallInputOf<typeof api, 'POST', '/flows/:flow/publish'>`, `ResultOf<typeof api, 'GET', '/flows'>` and
 `DataOf<typeof api, 'GET', '/flows'>`, from `/client`.
+
+Code that reads a problem outside a client (a proxy's route, a test) checks it with `ProblemSchema`, a Standard Schema
+of no library, by its media type, `PROBLEM_MEDIA_TYPE`. Code that checks before the API does (a Server Action) builds
+the same `fields` as the server: `await fieldsOf(issues, (key, values) => t(key, values))`.
 
 `http.href(path, input)` is the address of a GET, for a link to a file; `createHref<typeof api>('/api')` gives the same
 function without a client.

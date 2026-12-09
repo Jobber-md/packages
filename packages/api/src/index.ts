@@ -12,6 +12,7 @@ export {
   defineMeta,
   formData,
   json,
+  only,
   stream,
 } from './contract/contract.js';
 export type {
@@ -19,6 +20,7 @@ export type {
   Api,
   Bytes,
   Contract,
+  ContractDefaults,
   Definers,
   EventStream,
   FormBody,
@@ -26,7 +28,13 @@ export type {
   Json,
   KnownMeta,
   Meta,
+  Only,
   Operation,
   Problem,
+  StatusCodes,
+  WithDefaults,
 } from './contract/contract.js';
+export { fieldsOf, PROBLEM_MEDIA_TYPE, ProblemSchema } from './contract/problem.js';
+export type { Translate } from './contract/problem.js';
+export type { JoinApis, MergedAnswers } from './contract/types.js';
 export type { InputOf, Issue, OutputOf, Schema } from './contract/schema.js';

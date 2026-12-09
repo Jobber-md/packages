@@ -3,7 +3,16 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, defineMeta, json } from '@jobber-space/api';
+import {
+  defineContract,
+  defineContracts,
+  defineMeta,
+  fieldsOf,
+  json,
+  only,
+  PROBLEM_MEDIA_TYPE,
+  ProblemSchema,
+} from '@jobber-space/api';
 import type { Api } from '@jobber-space/api';
 
 import { api, definers, flows } from './fixtures.ts';
@@ -33,16 +42,58 @@ test("an operation's answers over the common ones, by address", () => {
   assert.deepEqual(at('GET /health').meta, { public: true });
 });
 
-test("an operation's own answer at a common status wins", () => {
+test("an operation's codes add to the common ones of their status; only(…) keeps its own alone", () => {
   const own = defineContract([
     { method: 'GET', path: '/a', response: { 200: json(), 401: 'a.expired' } },
+    { method: 'GET', path: '/b', response: { 200: json(), 401: only(['b.locked']) } },
+    { method: 'GET', path: '/c', response: { 200: json(), 401: 'errors.session-required' } },
   ]);
+  const { operations } = defineContracts([own], { common: { 401: 'errors.session-required' } });
 
-  assert.deepEqual(
-    at('GET /a', defineContracts([own], { common: { 401: 'errors.session-required' } }).operations)
-      .answers[401],
-    { kind: 'refusal', codes: ['a.expired'] },
+  assert.deepEqual(at('GET /a', operations).answers[401], {
+    kind: 'refusal',
+    codes: ['errors.session-required', 'a.expired'],
+  });
+  assert.deepEqual(at('GET /b', operations).answers[401], {
+    kind: 'refusal',
+    codes: ['b.locked'],
+  });
+  // A code given twice is one code.
+  assert.deepEqual(at('GET /c', operations).answers[401], {
+    kind: 'refusal',
+    codes: ['errors.session-required'],
+  });
+});
+
+test('the API keeps its status codes; none is an empty table', () => {
+  const statusCodes = { 404: 'errors.not-found', 500: 'errors.internal' };
+
+  assert.deepEqual(defineContracts([flows], { statusCodes }).statusCodes, statusCodes);
+  assert.deepEqual(defineContracts([flows]).statusCodes, {});
+});
+
+test("a contract's defaults: each operation's meta over them, its headers where it has none", () => {
+  const Tenant = z.object({ 'x-tenant': z.string() });
+  const Own = z.object({ 'x-own': z.string() });
+  const contract = definers.defineContract(
+    [
+      { method: 'GET', path: '/a', response: { 200: json() } },
+      {
+        method: 'GET',
+        path: '/b',
+        meta: { public: true },
+        headers: Own,
+        response: { 200: json() },
+      },
+    ],
+    { meta: { public: false }, headers: Tenant },
   );
+  const { operations } = definers.defineContracts([contract]);
+
+  assert.deepEqual(at('GET /a', operations).meta, { public: false });
+  assert.equal(at('GET /a', operations).headers, Tenant);
+  assert.deepEqual(at('GET /b', operations).meta, { public: true });
+  assert.equal(at('GET /b', operations).headers, Own);
 });
 
 test('a path that is not absolute, or one address twice, throws as the contract is made', () => {
@@ -129,5 +180,51 @@ test('a success answers a body and an error its codes, or the contract throws', 
   assert.throws(
     () => defineContracts([], { common: { 400: json() } }),
     /The common 400 isn't an error's code/,
+  );
+});
+
+test('ProblemSchema: a problem of this API passes, its detail filled; anything else is refused by member', async () => {
+  const validate = (value: unknown) => ProblemSchema['~standard'].validate(value);
+
+  assert.equal(PROBLEM_MEDIA_TYPE, 'application/problem+json');
+  assert.deepEqual(await validate({ code: 'flows.closed', detail: 'The flow is closed' }), {
+    value: { code: 'flows.closed', detail: 'The flow is closed' },
+  });
+  // The RFC lets a server leave the detail out: the title, or else the code, stands for it.
+  assert.deepEqual(await validate({ code: 'flows.closed', title: 'Closed' }), {
+    value: { code: 'flows.closed', title: 'Closed', detail: 'Closed' },
+  });
+  assert.deepEqual(await validate({ code: 'flows.closed' }), {
+    value: { code: 'flows.closed', detail: 'flows.closed' },
+  });
+  assert.deepEqual(await validate({ detail: 'No code', fields: { name: [1] } }), {
+    issues: [
+      { message: 'code is a string', path: ['code'] },
+      { message: 'fields is texts by path', path: ['fields'] },
+    ],
+  });
+  assert.deepEqual(await validate('Bad Gateway'), {
+    issues: [{ message: 'A problem is an object' }],
+  });
+});
+
+test('fieldsOf: the texts of what a schema refused, by path, through translate', async () => {
+  const issues = [
+    { message: 'errors.required', path: ['names', 'ro'] },
+    { message: 'errors.too-long', path: ['names', 'ro'], maximum: 10 },
+    { message: 'errors.required', path: [] },
+  ];
+
+  assert.deepEqual(await fieldsOf(issues), {
+    'names.ro': ['errors.required', 'errors.too-long'],
+    '': ['errors.required'],
+  });
+  assert.deepEqual(
+    await fieldsOf(
+      issues,
+      async (key, values) =>
+        `${key}:${typeof values?.['maximum'] === 'number' ? values['maximum'] : ''}`,
+    ),
+    { 'names.ro': ['errors.required:', 'errors.too-long:10'], '': ['errors.required:'] },
   );
 });

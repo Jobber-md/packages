@@ -8,6 +8,7 @@ import type {
   HttpMethod,
   Json,
   Meta,
+  Only,
   Operation,
 } from './contract.js';
 import type { InputOf, OutputOf, Schema } from './schema.js';
@@ -30,8 +31,29 @@ type CommonOf<A> = A extends Api<readonly Contract[], infer Common> ? Common : E
 /** What an API's schema makes of its operations' `meta`. */
 export type MetaOf<A> = A extends Api<readonly Contract[], Answers, infer M> ? M : Meta;
 
-/** The statuses of `Override` replace the same ones of `Base`. */
-type Over<Base, Override> = Omit<Base, keyof Override> & Override;
+/** The codes an error's answer names: one, several, or `only(…)`. */
+type CodesIn<A> =
+  A extends Only<infer C>
+    ? C[number]
+    : A extends readonly (infer C extends string)[]
+      ? C
+      : A & string;
+
+/**
+ * An operation's answers over the API's common ones: at a status both name, the codes of both,
+ * unless the operation's are `only(…)`; the rest as either says.
+ */
+export type MergedAnswers<Common, R> = {
+  readonly [S in keyof Common | keyof R]: S extends keyof R
+    ? S extends keyof Common
+      ? R[S] extends Only
+        ? R[S]
+        : readonly [CodesIn<Common[S]> | CodesIn<R[S]>, ...(CodesIn<Common[S]> | CodesIn<R[S]>)[]]
+      : R[S]
+    : S extends keyof Common
+      ? Common[S]
+      : never;
+};
 
 /**
  * The operation of an API at a method and path, its answers over the API's common ones: what
@@ -40,7 +62,7 @@ type Over<Base, Override> = Omit<Base, keyof Override> & Override;
 export type At<A, M extends HttpMethod, P> =
   Extract<OperationsOf<A>, { readonly method: M; readonly path: P }> extends infer O
     ? O extends Operation
-      ? Omit<O, 'response'> & { readonly response: Over<CommonOf<A>, O['response']> }
+      ? Omit<O, 'response'> & { readonly response: MergedAnswers<CommonOf<A>, O['response']> }
       : never
     : never;
 
@@ -55,9 +77,7 @@ export type ErrorStatus<R> = { [S in keyof R]: Is2xx<S> extends true ? never : S
   number;
 
 /** The codes a status may answer with. */
-export type CodesAt<R, S extends keyof R> = R[S] extends readonly (infer C extends string)[]
-  ? C
-  : R[S] & string;
+export type CodesAt<R, S extends keyof R> = CodesIn<R[S]>;
 
 /** The paths of one method. */
 export type PathsOf<O, M extends HttpMethod> =
@@ -124,6 +144,25 @@ export type PathNames<P extends string> = P extends `${string}:${infer Name}/${i
   : P extends `${string}:${infer Name}`
     ? Name
     : never;
+
+/** Each operation of an API with the API's common answers merged into its own. */
+type Resolved<A> =
+  A extends Api<readonly Contract[], infer Common>
+    ? OperationsOf<A> extends infer O
+      ? O extends Operation
+        ? Omit<O, 'response'> & { readonly response: MergedAnswers<Common, O['response']> }
+        : never
+      : never
+    : never;
+
+/**
+ * The APIs of an app's modules as one, for a client that calls them all: each operation keeps
+ * its own API's common answers. `defineClient<JoinApis<[typeof core, typeof billing]>>()`.
+ */
+export type JoinApis<As extends readonly AnyApi[]> = Api<
+  readonly [readonly { [I in keyof As]: Resolved<As[I]> }[number][]],
+  Empty
+>;
 
 /** A function's input, left out when nothing in it is required. */
 export type Args<Input> = Empty extends Input ? [input?: Input] : [input: Input];

@@ -73,6 +73,7 @@ export const health = definers.defineContract([
 
 export const api = definers.defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
+  statusCodes: { 413: 'errors.too-large' },
 });
 
 /* The texts, in two languages; a key without one is its own text. */
@@ -85,6 +86,7 @@ const texts: Readonly<Record<'en' | 'ro', Readonly<Record<string, string>>>> = {
     'flows.not-found': 'No such flow',
     'flows.publish.empty': 'An empty flow has nothing to publish',
     'flows.closed': 'The flow is closed: {since}',
+    'errors.too-large': 'The body is too large',
     'http-404': 'Nothing here',
     'http-500': 'Something went wrong',
   },
@@ -299,6 +301,8 @@ const titles: Readonly<Record<number, string>> = {
   404: 'Not Found',
   409: 'Conflict',
   410: 'Gone',
+  413: 'Content Too Large',
+  429: 'Too Many Requests',
   500: 'Internal Server Error',
 };
 

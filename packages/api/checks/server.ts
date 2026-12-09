@@ -1,5 +1,5 @@
 import { defineContracts } from '@jobber-space/api';
-import { defineContext } from '@jobber-space/api/server';
+import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -106,3 +106,40 @@ app
 
     return null as never;
   });
+
+// Every hook knows the request; the operation where there is one; the answer's headers.
+const hooked = defineContext(api, {
+  context: () => ({}),
+  refusalOf: (error, request, entry) => {
+    expect<Request>(request);
+    expect<string | undefined>(entry?.address);
+    expect<string>(exchangeOf(request).id);
+    expect<string | undefined>(exchangeOf(request).ip);
+
+    return error instanceof Error ? { status: 429, headers: { 'retry-after': '60' } } : null;
+  },
+  problem: (problem, request, entry, headers) => {
+    expect<Headers>(headers);
+    expect<Request>(request);
+    expect<string | undefined>(entry?.address);
+
+    return problem;
+  },
+  report: (report, request) => {
+    expect<Request>(request);
+    expect<string>(report.kind);
+  },
+  limits: { json: 1024, form: 1024 * 1024 },
+  requestIdHeader: 'x-trace-id',
+});
+
+export async function serving(request: Request) {
+  const server = hooked.server([]);
+
+  // The adapter says what it knows of the connection, and refuses what it refused itself.
+  expect<Response>(await server.fetch(request, { ip: '203.0.113.7', host: 'app.example.com' }));
+  expect<Response>(await server.refuse(new Refusal({ status: 413 }), request));
+
+  // @ts-expect-error a connection is what the adapter knows of it, nothing else
+  await server.fetch(request, { port: 443 });
+}

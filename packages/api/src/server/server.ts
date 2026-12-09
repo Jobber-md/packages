@@ -2,23 +2,71 @@ import type { Api, Contract, Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Issue, Schema } from '../contract/schema.js';
 import { Refusal, routesOf } from './context.js';
-import type { ContextOptions, RequestOf, Route, Routes, Server } from './context.js';
+import type {
+  Connection,
+  ContextOptions,
+  Exchange,
+  RequestOf,
+  Route,
+  Routes,
+  Server,
+} from './context.js';
 import {
   answer,
   InvalidRequest,
-  NoSuchAddress,
   problemResponse,
   refuse,
+  ServerRefusal,
   statusProblem,
 } from './response.js';
+import type { Settings } from './response.js';
+
+const MiB = 1024 * 1024;
+
+/** Each request the server answers, as it knows it: its id, and what its adapter gave. */
+const exchanges = new WeakMap<Request, Exchange>();
+
+/**
+ * What the server knows of a request it answers: its id, the caller's address and host, as the
+ * adapter gave them. For the app's hooks and handlers; a programming error for a request the
+ * server isn't answering.
+ */
+export function exchangeOf(request: Request): Exchange {
+  const exchange = exchanges.get(request);
+
+  if (!exchange) {
+    throw new TypeError('The server is not answering this request');
+  }
+
+  return exchange;
+}
+
+/** A caller's id is taken only when it fits: visible ASCII, short, nothing a log line could break on. */
+const FITTING_ID = /^[\x21-\x7e]{1,128}$/;
+
+/** The request's id, known to the server's hooks, set on its answer's headers. */
+function exchange(
+  request: Request,
+  connection: Connection | undefined,
+  header: string,
+  headers: Headers,
+): void {
+  const given = request.headers.get(header);
+  const id = given !== null && FITTING_ID.test(given) ? given : crypto.randomUUID();
+
+  exchanges.set(request, { ...connection, id });
+  headers.set(header, id);
+}
 
 /* The API answering requests: its routes matched, each request checked and run through the context and its handler. */
 
 export function createServer<Ctx>(
-  options: ContextOptions<Ctx>,
+  contextOptions: ContextOptions<Ctx>,
   api: Api,
   routes: readonly Routes<Contract, Ctx>[],
 ): Server {
+  const options: Settings<Ctx> = { ...contextOptions, statusCodes: api.statusCodes };
+  const idHeader = options.requestIdHeader ?? 'x-request-id';
   const handlers = new Map<Entry, Route['handle']>();
   const problems: string[] = [];
   // A route is of the very operation the API was joined from, not of another at its address.
@@ -74,7 +122,18 @@ export function createServer<Ctx>(
 
   return {
     entries: patterns.map((pattern) => pattern.entry),
-    async fetch(request) {
+    async refuse(error, request, connection) {
+      const headers = new Headers();
+
+      exchange(request, connection, idHeader, headers);
+
+      return refuse(options, undefined, error, request, headers);
+    },
+    async fetch(request, connection) {
+      const headers = new Headers();
+
+      exchange(request, connection, idHeader, headers);
+
       const url = new URL(request.url);
       const path = withoutPrefix(url.pathname, prefix);
       // Outside the prefix there are no segments, and no route has none.
@@ -98,7 +157,7 @@ export function createServer<Ctx>(
           continue;
         }
 
-        const answered = await run(options, entry, pattern.handle, params, request, url);
+        const answered = await run(options, entry, pattern.handle, params, request, url, headers);
 
         if (!head) {
           return answered;
@@ -111,7 +170,6 @@ export function createServer<Ctx>(
 
       // The address is there, by other methods: 405, and what it allows.
       const status = allowed.size > 0 ? 405 : 404;
-      const headers = new Headers();
 
       if (allowed.has('GET')) {
         allowed.add('HEAD');
@@ -143,18 +201,17 @@ function withoutPrefix(pathname: string, prefix: string): string | undefined {
 }
 
 async function run<Ctx>(
-  options: ContextOptions<Ctx>,
+  options: Settings<Ctx>,
   entry: Entry,
   handle: Route['handle'],
   rawParams: Record<string, string>,
   request: Request,
   url: URL,
+  headers: Headers,
 ): Promise<Response> {
-  const headers = new Headers();
-
   try {
     const ctx = await options.context(request, entry, headers);
-    const parts = await checkRequest(entry, rawParams, url, request);
+    const parts = await checkRequest(entry, rawParams, url, request, options.limits);
     const reply = await handle({
       ...ctx,
       ...parts,
@@ -174,13 +231,17 @@ async function run<Ctx>(
   }
 }
 
-/* The request by its operation's schemas: a param that doesn't fit is a 404, anything else a 400. */
+/*
+ * The request by its operation's schemas: a param that doesn't fit is a 404, a body over its
+ * limit a 413, anything else a 400.
+ */
 
 async function checkRequest(
   entry: Entry,
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
+  limits: ContextOptions<unknown>['limits'],
 ): Promise<RequestOf<Operation>> {
   let params: unknown = rawParams;
 
@@ -188,7 +249,7 @@ async function checkRequest(
     const checked = await check(entry.params, rawParams);
 
     if (!checked.ok) {
-      throw new NoSuchAddress();
+      throw new ServerRefusal(404);
     }
 
     params = checked.value;
@@ -203,10 +264,13 @@ async function checkRequest(
   let body: unknown;
 
   if (isSchema(entry.body)) {
-    body = await checkPart(entry.body, await readJson(request));
+    body = await checkPart(entry.body, await readJson(request, limits?.json ?? MiB));
   } else if (entry.body) {
-    // `formData()`: an upload, multipart or urlencoded.
-    body = await request.formData().catch(() => {
+    // `formData()`: an upload, multipart or urlencoded, read whole once it is within its limit.
+    const bytes = await readBytes(request, limits?.form ?? 10 * MiB);
+    const type = request.headers.get('content-type') ?? '';
+
+    body = await new Response(bytes, { headers: { 'content-type': type } }).formData().catch(() => {
       throw new Refusal({ status: 400 });
     });
   }
@@ -224,8 +288,55 @@ async function checkPart(schema: Schema, value: unknown): Promise<unknown> {
   return checked.value;
 }
 
-async function readJson(request: Request): Promise<unknown> {
-  const text = await request.text();
+/**
+ * The body's bytes, counted as they come: a 413 as soon as they pass the limit, so a body that
+ * says it is small and isn't (or says nothing) is cut there too.
+ */
+async function readBytes(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer>> {
+  const declared = Number(request.headers.get('content-length'));
+
+  if (declared > limit) {
+    throw new ServerRefusal(413);
+  }
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+
+  if (request.body) {
+    const reader = request.body.getReader();
+
+    for (;;) {
+      const { done, value } = await reader.read();
+
+      if (done) {
+        break;
+      }
+
+      size += value.byteLength;
+
+      if (size > limit) {
+        await reader.cancel();
+
+        throw new ServerRefusal(413);
+      }
+
+      chunks.push(value);
+    }
+  }
+
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return bytes;
+}
+
+async function readJson(request: Request, limit: number): Promise<unknown> {
+  const text = new TextDecoder().decode(await readBytes(request, limit));
 
   if (text === '') {
     return undefined;

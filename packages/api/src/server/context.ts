@@ -36,6 +36,8 @@ export interface RefusalInit {
   readonly values?: Readonly<Record<string, unknown>>;
   readonly fields?: Readonly<Record<string, readonly string[]>>;
   readonly details?: readonly Readonly<Record<string, unknown>>[];
+  /** The answer's headers: a `Retry-After` of a 429. */
+  readonly headers?: HeadersInit;
 }
 
 /** What `fail` throws, and what the context throws to refuse; an app's own errors become one through `refusalOf`. */
@@ -178,8 +180,16 @@ export interface ContextOptions<Ctx, M = Meta> {
    * it throws replaces the answer.
    */
   readonly after?: (ctx: Ctx, entry: Entry<M>) => void | Promise<void>;
-  /** An app's own error as a refusal; `null`: a bug, answered 500. A `Refusal` needs none. */
-  readonly refusalOf?: (error: unknown) => RefusalInit | null;
+  /**
+   * An app's own error as a refusal; `null`: a bug, answered 500. A `Refusal`, or an error that
+   * extends it, needs none. `entry` is the operation's, none for an error before one was found
+   * (a body too large for the adapter).
+   */
+  readonly refusalOf?: (
+    error: unknown,
+    request: Request,
+    entry: Entry<M> | undefined,
+  ) => RefusalInit | null;
   /**
    * The text of a key in the request's language: an error's code, an issue's message. Without
    * it the key is its own text.
@@ -192,27 +202,73 @@ export interface ContextOptions<Ctx, M = Meta> {
   /**
    * Every problem (RFC 9457) before it is sent: a `type` that links to a page about its code, a
    * `title` in the request's language, an `instance`, members of the app's own (a trace id).
-   * Without it a problem is `about:blank`, titled by its status ("Conflict").
+   * Without it a problem is `about:blank`, titled by its status ("Conflict"). `headers` are the
+   * answer's: a `Content-Language`, a `Vary`.
    */
   readonly problem?: (
     problem: Problem,
     request: Request,
     entry: Entry<M> | undefined,
+    headers: Headers,
   ) => Problem | Promise<Problem>;
-  /** The code of a status its operation doesn't name: a 404 of an address that isn't there, a 500. Defaults to `http-<status>`. */
+  /**
+   * The code of a status its operation doesn't name: a 404 of an address that isn't there, a
+   * 500. Defaults to the API's `statusCodes`, then `http-<status>`.
+   */
   readonly statusCode?: (status: number) => string;
   /** What the log should know: a refusal not declared, an answer not allowed, a bug. */
-  readonly report?: (report: Report) => void;
+  readonly report?: (report: Report, request: Request) => void;
+  /**
+   * How many bytes a body may have, counted as it is read: a JSON body (1 MiB by default), an
+   * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler.
+   */
+  readonly limits?: Limits;
+  /**
+   * The header a request's id comes in and goes back in: the caller's, when it gives a fitting
+   * one, or a new one. Defaults to `x-request-id`, as the client reads it.
+   */
+  readonly requestIdHeader?: string;
   /** A path the API is served under, cut before matching: `/api`. */
   readonly prefix?: string;
   /** How often an open stream of events sends a comment, so no proxy closes it. Defaults to 25 s. */
   readonly keepAliveMs?: number;
 }
 
+/** How large a body may be, in bytes. */
+export interface Limits {
+  readonly json?: number;
+  readonly form?: number;
+}
+
+/**
+ * What the runtime knows of a request that `Request` doesn't carry: given by its adapter, as
+ * `server.fetch(request, { ip, host })`. The adapter decides what to trust (a proxy's
+ * `X-Forwarded-For`).
+ */
+export interface Connection {
+  /** The caller's address. */
+  readonly ip?: string;
+  /** The host the caller asked for. */
+  readonly host?: string;
+}
+
+/** A request as the server knows it: its id, and its connection. */
+export interface Exchange extends Connection {
+  readonly id: string;
+}
+
 /** The API answering requests; `M` is its entries' `meta`. */
 export interface Server<M = Meta> {
-  /** Answers a request: the web's `fetch` shape. */
-  fetch(request: Request): Promise<Response>;
+  /**
+   * Answers a request: the web's `fetch` shape, and what the adapter knows of its connection.
+   * Every answer carries the request's id.
+   */
+  fetch(request: Request, connection?: Connection): Promise<Response>;
+  /**
+   * An error before the API's own work as the API answers it: a body too large for the adapter,
+   * a context that failed. The same codes, texts and problem as any refusal.
+   */
+  refuse(error: unknown, request: Request, connection?: Connection): Promise<Response>;
   /** Every operation with its route, by address. */
   readonly entries: readonly Entry<M>[];
 }
