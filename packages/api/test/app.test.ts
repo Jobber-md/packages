@@ -386,3 +386,89 @@ test("refuse: an adapter's error answered with the app's codes and texts", async
   assert.equal(answer.status, 413);
   assert.equal((await answer.json()).code, 'errors.too-large');
 });
+
+test('on: request and response hooks at their place, one that answers, one that replaces', async () => {
+  const seen: string[] = [];
+  const app = makeApp()
+    .on('request', ({ request, id, ip }) => {
+      seen.push(`request ${new URL(request.url).pathname} ${id} ${ip}`);
+    })
+    .on('request', ({ request }) =>
+      request.headers.has('x-closed') ? new Response('closed', { status: 503 }) : undefined,
+    )
+    .use(itemsModule())
+    .on('response', ({ response, ms, id }) => {
+      assert.ok(ms >= 0);
+      seen.push(`response ${response.status} ${id}`);
+    })
+    .on('response', ({ response }) =>
+      response.status === 404 ? new Response('gone', { status: 410 }) : undefined,
+    );
+
+  await app.fetch(at('/api/items', { headers: { 'x-request-id': 'gw-1' } }), {
+    ip: '203.0.113.7',
+  });
+  assert.deepEqual(seen, ['request /api/items gw-1 203.0.113.7', 'response 200 gw-1']);
+
+  // A hook before the module answers: the hooks after it see nothing.
+  const closed = await app.fetch(at('/api/items', { headers: { 'x-closed': '1' } }));
+
+  assert.equal(closed.status, 503);
+  assert.equal(seen.length, 3);
+  assert.equal((await app.fetch(at('/api/nowhere'))).status, 410);
+});
+
+test('on: error sees every unexpected error, a handler’s or an around’s, wherever it is hooked', async () => {
+  const errors: string[] = [];
+  const context = defineContext(billsApi, { context: () => ({}) });
+  const failing = defineModule({
+    name: 'bills',
+    context,
+    routes: [
+      context.routes(bills).get('/bills/:bill', () => {
+        throw new Error('the ledger is down');
+      }),
+    ],
+  });
+  const app = makeApp({ report: () => {} })
+    .use({
+      name: 'gate',
+      around: async (request, next) => {
+        if (request.headers.has('x-broken')) {
+          throw new Error('the gate broke');
+        }
+
+        return next();
+      },
+    })
+    .use(failing)
+    .on('error', ({ error, id }) => {
+      errors.push(`${id}: ${(error as Error).message}`);
+    })
+    .on('error', () => {
+      throw new Error('a hook of its own that fails changes nothing');
+    });
+
+  const ledger = await app.fetch(at('/api/bills/b1', { headers: { 'x-request-id': 'gw-1' } }));
+
+  assert.equal(ledger.status, 500);
+  await app.fetch(at('/api/items', { headers: { 'x-request-id': 'gw-2', 'x-broken': '1' } }));
+  assert.deepEqual(errors, ['gw-1: the ledger is down', 'gw-2: the gate broke']);
+});
+
+test('on: start and stop at their place in the order', async () => {
+  const log: string[] = [];
+  const app = makeApp()
+    .on('start', () => {
+      log.push('hook started');
+    })
+    .on('stop', () => {
+      log.push('hook stopped');
+    })
+    .use(itemsModule(log));
+
+  await app.start();
+  assert.throws(() => app.on('error', () => {}), /hooks are added before it starts/);
+  await app.stop();
+  assert.deepEqual(log, ['hook started', 'items started', 'items stopped', 'hook stopped']);
+});

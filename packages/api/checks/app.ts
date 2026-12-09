@@ -56,4 +56,22 @@ export async function serving(request: Request) {
 
   // @ts-expect-error a module has a name
   app.use({ start: async () => {} });
+
+  app
+    .on('request', (event) => {
+      const { id, ip } = event;
+
+      expect<Request>(event.request);
+      expect<string>(id);
+      expect<string | undefined>(ip);
+    })
+    .on('response', ({ response, ms }) => (ms > 1000 ? response : undefined))
+    .on('error', ({ error }) => expect<unknown>(error))
+    .on('start', async () => {});
+
+  // @ts-expect-error an error hook only sees: what it answers is the app's 500
+  app.on('error', () => new Response());
+
+  // @ts-expect-error no such hook
+  app.on('beforeHandle', () => {});
 }

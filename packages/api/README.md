@@ -319,6 +319,32 @@ await app.start();
   next, app)` answers by calling `next`, or by itself; `app.status` is where the app is in its life (`idle`, `starting`,
   `running`, `stopping`, `stopped`).
 
+### Hooks
+
+`.on(event, hook)` is a module at its place in the chain, written as one function. `error` is the app's alone: it sees
+every unexpected error of a request, wherever it is hooked.
+
+```ts
+app
+  .use(core)
+  .on('request', ({ request, id, ip }) => log.info({ id, ip, path: new URL(request.url).pathname }))
+  .on('response', ({ id, response, ms }) => metrics.observe(response.status, ms))
+  .on('error', ({ error, id }) => tracker.capture(error, { id }))
+  .use(billing(core));
+```
+
+| Hook       | When                                                    | What it gives                           |
+| ---------- | ------------------------------------------------------- | --------------------------------------- |
+| `request`  | before the modules after it                             | a `Response`: the answer, they see none |
+| `response` | once the modules after it answered, with `ms`           | a `Response`: it replaces theirs        |
+| `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500    |
+| `start`    | as a module's `start`, at its place                     | —                                       |
+| `stop`     | as a module's `stop`, at its place in the reverse order | —                                       |
+
+What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and `after`.
+
+### Built-in modules
+
 | Module            | What it does                                                                                                          |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `cors(options)`   | Answers a preflight, marks each answer to an origin that may call (`origin`, `credentials`, `methods`, `expose`).     |
