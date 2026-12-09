@@ -13,5 +13,7 @@
   have its path. Every answer carries `nosniff`.
 - **What a module inherits:** the app's texts, problem, report and limits, where its context gives none.
 - **Paths:** the prefix is the app's alone. Two modules whose paths could be one address throw as the second joins.
+- **Hooks:** `.on('request' | 'response' | 'start' | 'stop', hook)` is a module at its place. `.on('error', hook)`
+  sees every unexpected error of a request, wherever it is hooked.
 - **Built-in modules:** `cors()`, `health()` (`/health` and `/ready`) and `requestLog()`.
 - **Fix:** routes written with one context no longer type-check where another context's are expected.

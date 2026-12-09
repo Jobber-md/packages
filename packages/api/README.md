@@ -268,6 +268,38 @@ API; `app.routes(contract)` takes only a contract the API was joined from, in th
 context: give `context` its return type rather than a type argument. `prefix: '/api'` serves `/api/flows`, never
 `/apix/flows`.
 
+### Helpers
+
+What a handler answers with, and what it must do, from `@jobber-space/api/server`:
+
+```ts
+// A stream of events from a callback: started at the first read, stopped once the client leaves.
+.get('/answers/:answer', ({ response }) =>
+  response(200, events((emit, signal, end) => {
+    model.answer({ signal, onToken: (text) => emit('token', { text }), onDone: () => end() });
+  })))
+
+// A file: its type, and its name in any language (RFC 6266's `filename*`).
+.get('/invoices/:invoice', ({ response }) =>
+  response(200, file(pdf, { type: 'application/pdf', filename: 'Счёт 42.pdf' })))
+```
+
+- **`events(source)`** is the `AsyncIterable` a stream answers with, from a callback. `source(emit, signal, end)`
+  emits events by the contract's names; it ends with `end()`, `end(error)`, or the promise it returns. A function it
+  returns keeps the stream open until the client leaves, and is called then: an `unsubscribe`. Events wait in order
+  until they are sent.
+- **`file(body, { type, filename, inline })`** answers `bytes()` with its headers. A stream stays a stream; bytes or
+  text become a `Blob`. A header the handler set wins.
+- **`duty(name, value)`** is what a handler must use before it succeeds: `context: () => ({ access: duty('access',
+  new Access(request)) })`. The value works as it is and is done once the handler reads any of its members. A success
+  with a duty of the context unused is a 500 and an `error` report: a programming error, never a request that passes
+  unchecked. A refusal owes none; a context gives the duty only where it is due (`entry.meta`).
+- **`rateLimiter({ store })`** counts requests in a store: `memoryStore()` for one process, the app's own (a database,
+  Redis) for several, through `hit(key, ttlMs)`. `limits.count(request, { key, ip, by, code })` counts by the caller's
+  address and by a value, and refuses a request over a limit with a 429, its `Retry-After`, and `{ limit, retryAfter }`
+  for its text. The address is the adapter's (`fetch(request, { ip })`), as `ipKey` keys it: IPv4 inside IPv6 as IPv4,
+  IPv6 by its /64. The rules and their numbers are the app's.
+
 ## An app of modules
 
 An app of several parts (a core and its extensions, each with its API) is an app of modules. The app owns the process's
@@ -318,6 +350,32 @@ await app.start();
 - **A module is any object with a name**: `start`, `stop`, `stopMs` and `around` are each optional. `around(request,
   next, app)` answers by calling `next`, or by itself; `app.status` is where the app is in its life (`idle`, `starting`,
   `running`, `stopping`, `stopped`).
+
+### Hooks
+
+`.on(event, hook)` is a module at its place in the chain, written as one function. `error` is the app's alone: it sees
+every unexpected error of a request, wherever it is hooked.
+
+```ts
+app
+  .use(core)
+  .on('request', ({ request, id, ip }) => log.info({ id, ip, path: new URL(request.url).pathname }))
+  .on('response', ({ id, response, ms }) => metrics.observe(response.status, ms))
+  .on('error', ({ error, id }) => tracker.capture(error, { id }))
+  .use(billing(core));
+```
+
+| Hook       | When                                                    | What it gives                           |
+| ---------- | ------------------------------------------------------- | --------------------------------------- |
+| `request`  | before the modules after it                             | a `Response`: the answer, they see none |
+| `response` | once the modules after it answered, with `ms`           | a `Response`: it replaces theirs        |
+| `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500    |
+| `start`    | as a module's `start`, at its place                     | —                                       |
+| `stop`     | as a module's `stop`, at its place in the reverse order | —                                       |
+
+What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and `after`.
+
+### Built-in modules
 
 | Module            | What it does                                                                                                          |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |

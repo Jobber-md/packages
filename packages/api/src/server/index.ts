@@ -25,6 +25,10 @@
 export type { Entry } from '../contract/contract.js';
 export { defineContext, Refusal, Routes } from './context.js';
 export { exchangeOf } from './server.js';
+export { contentDisposition, duty, events, file } from './helpers.js';
+export type { Emit, EventSource, FileOptions } from './helpers.js';
+export { ipKey, memoryStore, rateLimiter } from './limits.js';
+export type { Limit, RateLimiter, RateRule, RateStore, Window } from './limits.js';
 export type {
   Connection,
   Context,

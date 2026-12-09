@@ -1,12 +1,13 @@
 import { defineContracts } from '../contract/contract.js';
 import type { Contract, StatusCodes } from '../contract/contract.js';
 import type { AnyApi } from '../contract/types.js';
-import { serverWith } from '../server/context.js';
+import { observed, serverWith } from '../server/context.js';
 import type {
   Connection,
   Context,
   ContextOptions,
   Inherited,
+  Report,
   Routes,
   Server,
 } from '../server/context.js';
@@ -48,6 +49,47 @@ export interface Module {
   /** How long `stop` may take before the app goes on without it. Defaults to the app's `stopMs`. */
   readonly stopMs?: number;
   readonly around?: Around;
+}
+
+/** A request as a hook sees it: the app gave it its id, and the adapter its connection. */
+export interface RequestEvent {
+  readonly request: Request;
+  readonly id: string;
+  readonly ip?: string;
+  readonly host?: string;
+  readonly app: AppState;
+}
+
+/** An answer as a hook sees it, once the modules after the hook made it. */
+export interface ResponseEvent extends RequestEvent {
+  readonly response: Response;
+  /** From the hook to the answer's headers, in milliseconds. */
+  readonly ms: number;
+}
+
+/** An error no module expected: a handler's, a context's, an `around`'s. */
+export interface FailureEvent extends RequestEvent {
+  readonly error: unknown;
+}
+
+/**
+ * What `.on` takes: each a module at its place in the chain, but `error`, which is the whole
+ * app's.
+ */
+export interface AppHooks {
+  /** Before the modules after it; a `Response` it gives is the answer, and they see none. */
+  readonly request: (event: RequestEvent) => Response | void | Promise<Response | void>;
+  /** After the modules after it answered; a `Response` it gives replaces their answer. */
+  readonly response: (event: ResponseEvent) => Response | void | Promise<Response | void>;
+  /**
+   * Every unexpected error of a request, wherever it was hooked: the answer is the app's 500 and
+   * the hook only sees it. An error of the hook's own is left out: the answer is made.
+   */
+  readonly error: (event: FailureEvent) => void | Promise<void>;
+  /** As a module's `start`, at its place in the order. */
+  readonly start: () => void | Promise<void>;
+  /** As a module's `stop`, at its place in the reverse order. */
+  readonly stop: () => void | Promise<void>;
 }
 
 /** A module that serves an API: its context, and a route for each of its operations. */
@@ -102,6 +144,13 @@ export interface App {
   /** A module, after those before it. Modules are added before the app starts. */
   use(module: Module): App;
   /**
+   * A hook: `request`, `response`, `start` and `stop` are each a module at this place in the
+   * chain; `error` sees every unexpected error of the app's requests, wherever it is hooked.
+   *
+   *   app.use(core).on('response', ({ id, response, ms }) => log.info({ id, status: response.status, ms }))
+   */
+  on<E extends keyof AppHooks>(event: E, hook: AppHooks[E]): App;
+  /**
    * Starts the modules in order. One that fails stops those started, in reverse, and its
    * error is thrown.
    */
@@ -119,6 +168,19 @@ export interface App {
   /** An error before the app's own work (an adapter's 413), answered as the app answers one. */
   refuse(error: unknown, request: Request, connection?: Connection): Promise<Response>;
   readonly status: AppStatus;
+}
+
+/** What a hook knows of a request: its id and connection, and where the app is. */
+function eventOf(request: Request, app: AppState): RequestEvent {
+  const { id, ip, host } = exchangeOf(request);
+
+  return {
+    request,
+    id,
+    app,
+    ...(ip !== undefined && { ip }),
+    ...(host !== undefined && { host }),
+  };
 }
 
 /** A path split once: a param's segment matches any. */
@@ -174,11 +236,35 @@ export function defineApp(options: AppOptions = {}): App {
   const started: Module[] = [];
   const state = { status: 'idle' as AppStatus };
   let stopping: Promise<void> | undefined;
+  let hooks = 0;
+  const failed: AppHooks['error'][] = [];
+
+  // Every unexpected error a server reports, the app's hooks see: a hook of its own that fails
+  // changes nothing, as the answer is made.
+  const observe = (report: Report, request: Request) => {
+    if (report.kind !== 'error') {
+      return;
+    }
+
+    const event: FailureEvent = { ...eventOf(request, state), error: report.error };
+
+    for (const hook of failed) {
+      try {
+        void Promise.resolve(hook(event)).catch(() => {});
+      } catch {
+        // The answer is made: a hook's own error has nowhere to go.
+      }
+    }
+  };
 
   // The answers no module gives: an address none has, an error before any (a module's
   // `around` that threw, an adapter's refusal). A server of no operations gives them all.
   const outside = createServer(
-    { ...(inherited as ContextOptions<unknown>), context: () => ({}) },
+    {
+      ...(inherited as ContextOptions<unknown>),
+      report: observed(inherited.report, observe),
+      context: () => ({}),
+    },
     defineContracts([], { statusCodes: statusCodes ?? {} }),
     [],
   );
@@ -223,7 +309,7 @@ export function defineApp(options: AppOptions = {}): App {
       const serving = served.get(module);
 
       if (serving) {
-        const server = serverWith(serving.context, serving.routes, inherited);
+        const server = serverWith(serving.context, serving.routes, inherited, observe);
 
         for (const other of servers) {
           for (const entry of server.entries) {
@@ -243,6 +329,49 @@ export function defineApp(options: AppOptions = {}): App {
       modules.push(module);
 
       return app;
+    },
+
+    on(event, hook) {
+      hooks += 1;
+
+      const name = `on:${event}#${hooks}`;
+
+      if (event === 'error') {
+        if (state.status !== 'idle') {
+          throw new TypeError(`The app is ${state.status}: hooks are added before it starts`);
+        }
+
+        failed.push(hook as AppHooks['error']);
+
+        return app;
+      }
+
+      if (event === 'start' || event === 'stop') {
+        return app.use({ name, [event]: hook as AppHooks['start'] });
+      }
+
+      if (event === 'request') {
+        const before = hook as AppHooks['request'];
+
+        return app.use({
+          name,
+          around: async (request, next, current) =>
+            (await before(eventOf(request, current))) ?? next(),
+        });
+      }
+
+      const after = hook as AppHooks['response'];
+
+      return app.use({
+        name,
+        around: async (request, next, current) => {
+          const began = performance.now();
+          const response = await next();
+          const ms = Math.round(performance.now() - began);
+
+          return (await after({ ...eventOf(request, current), response, ms })) ?? response;
+        },
+      });
     },
 
     async start() {

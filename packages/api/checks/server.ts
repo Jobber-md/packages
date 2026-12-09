@@ -1,5 +1,13 @@
 import { defineContracts } from '@jobber-space/api';
-import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
+import {
+  defineContext,
+  duty,
+  events,
+  exchangeOf,
+  file,
+  rateLimiter,
+  Refusal,
+} from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -149,3 +157,41 @@ const guest = defineContext(api, { context: () => ({ guest: true }) });
 
 // @ts-expect-error routes of another context
 hooked.server([guest.routes(health).get('/health', ({ response }) => response(200, 'ok'))]);
+
+// A stream from a callback: its events are the contract's, read from where it is answered.
+const helped = defineContext(api, {
+  context: () => ({ access: duty('access', { can: (_what: string) => true }) }),
+});
+
+export const helperRoutes = helped
+  .routes(flows)
+  .get('/flows/:flow/progress', ({ response, access }) => {
+    expect<boolean>(access.can('flows.read'));
+
+    return response(
+      200,
+      events((emit, signal) => {
+        expect<AbortSignal>(signal);
+        emit('progress', { done: 1 });
+        emit('done', { id: 'f1', name: 'Onboarding', createdAt: '2026-12-09T10:00:00Z' });
+
+        // @ts-expect-error data of another event
+        emit('progress', { id: 'f1' });
+
+        // @ts-expect-error no such event in the contract
+        emit('note', 'half way');
+      }),
+    );
+  })
+  .get('/flows/:flow/recording', async ({ request, response }) => {
+    await rateLimiter().count(request, { key: 'recordings', ip: { limit: 10, ttlMs: 60_000 } });
+
+    return response(
+      200,
+      file(new Uint8Array([82, 73, 70, 70]), { type: 'audio/wav', filename: 'call.wav' }),
+    );
+  });
+
+// A file of a stream stays a stream; anything else is a Blob.
+expect<ReadableStream<Uint8Array>>(file(new Blob().stream()));
+expect<Blob>(file('RIFF'));
