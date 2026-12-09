@@ -140,10 +140,12 @@ export const context = defineContext(api, {
   // Built once per request, before the handler: who is asking, and what they may do. `entry.meta`
   // is what the API's schema made of the operation's, typed. An operation that isn't open needs
   // someone signed in, and a handler that never asks `access` is a bug, answered 500.
-  context: (request, entry, headers) => {
+  context: (request, entry) => {
     const session = sessionOf(request);
 
-    if (!entry.meta.public && !session) throw new Refusal({ status: 401 });
+    // A refusal's headers go with its answer.
+    if (!entry.meta.public && !session)
+      throw new Refusal({ status: 401, headers: { 'www-authenticate': 'Bearer' } });
 
     return { access: new Access(session, entry.meta.public ? undefined : duty(request, 'access')) };
   },
@@ -274,7 +276,57 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
   Redis) for several, through `hit(key, ttlMs)`. `limits.count(request, { key, ip, by, code })` counts by the caller's
   address and by a value, and refuses a request over a limit with a 429, its `Retry-After`, and `{ limit, retryAfter }`
   for its text. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
-  IPv4, IPv6 by its /64. The rules and their numbers are the app's.
+  IPv4, IPv6 by its /64. The rules and their numbers are the app's. Every answer of a request it counted tells the
+  caller where it stands by the limit nearest: `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (seconds).
+
+### Macros
+
+What an operation's `meta` asks of it, run by the key it is said under, around its context and handler: the policies
+an app writes once and its operations name.
+
+```ts
+const meta = z.object({
+  public: z.boolean().default(false),
+  timeoutMs: z.number().default(30_000),
+  cache: z.string().optional(),
+  rateLimit: z.enum(['sign-in', 'search']).optional(),
+});
+
+const limits = rateLimiter({ store: redisStore });
+
+export const context = defineContext(api, {
+  context,
+  macros: {
+    timeoutMs: timeout(),
+    cache: cacheControl(),
+    rateLimit: rateLimit(limits, {
+      'sign-in': { ip: { limit: 10, ttlMs: 15 * 60_000 } },
+      search: { ip: { limit: 60, ttlMs: 60_000 } },
+    }),
+  },
+});
+
+// An operation says what it needs: `meta: { rateLimit: 'sign-in' }`, `meta: { cache: 'private, max-age=60' }`.
+```
+
+- **By key, typed by `meta`.** `macros` takes the keys of the API's `meta`, each a macro of the value its key takes: a
+  key `meta` doesn't have, or a macro of another value, is a type error. A macro runs only for an operation whose
+  `meta` has a value under its key, a schema's default too.
+- **Around the operation, before its context,** in the order the keys are given, the first outermost. A macro gets its
+  value and `{ request, entry, headers, next }`: `headers` are the answer's, which the handler may change; `next()`
+  answers, a refusal's problem too. It refuses by throwing a `Refusal`, answered as its operation declares.
+- **The app's and the module's.** `defineApp({ macros })` gives every module's operations theirs, typed by the app's
+  `meta`; a context's macro under a key wins over the app's.
+
+| Macro                       | Its value         | What it does                                                                    |
+| --------------------------- | ----------------- | ------------------------------------------------------------------------------- |
+| `timeout()`                 | milliseconds      | A 504 by its status's code once the operation takes longer; the handler goes on |
+| `cacheControl()`            | a `Cache-Control` | Set on a success whose handler set none; a refusal is never kept                |
+| `rateLimit(limiter, rules)` | a rule's name     | Counts by the caller's address before the context; over its limit, a 429        |
+
+A macro of the app's own is a function: `(value, { request, entry, headers, next }) => Promise<Response>`, typed
+`Macro<V>`. A count by a value of the request (an email, an account) needs its body, so it stays the handler's:
+`limits.count(request, { key, by: { value: body.email, limit: 5, ttlMs } })`.
 
 ## An app of modules
 

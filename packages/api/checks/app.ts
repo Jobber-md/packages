@@ -79,6 +79,12 @@ typed.on('request', ({ entry }) => {
 // @ts-expect-error a module whose operations' meta lacks what the app's hooks read
 defineApp<{ readonly tenant: string }>().use(core);
 
+// The app's macros are typed by its meta too.
+defineApp<AppMeta>({ macros: { public: async (open, { next }) => (expect<true>(open), next()) } });
+
+// @ts-expect-error a key the app's meta doesn't have
+defineApp<AppMeta>({ macros: { open: async (_value, { next }) => next() } });
+
 // Without it, a hook reads any meta, unchecked.
 defineApp()
   .use(core)

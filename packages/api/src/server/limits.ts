@@ -72,7 +72,8 @@ export interface RateRule {
 export interface RateLimiter {
   /**
    * Counts the request by the rule, and refuses it with a 429 and its `Retry-After` once a
-   * limit is over: `{ limit, retryAfter }` are the values of its text.
+   * limit is over: `{ limit, retryAfter }` are the values of its text. The answer tells the
+   * caller where it stands (`RateLimit-Limit`, `-Remaining`, `-Reset`), by the limit nearest.
    */
   count(request: Request, rule: RateRule): Promise<void>;
 }
@@ -105,6 +106,11 @@ export function rateLimiter(options: { readonly store?: RateStore } = {}): RateL
         hits.map(async ({ key, limit }) => store.hit(key, limit.ttlMs)),
       );
       const now = Date.now();
+
+      for (const [index, { limit }] of hits.entries()) {
+        standing(request, limit.limit, windows[index]!, now);
+      }
+
       const over = hits.flatMap(({ limit }, index) => {
         const window = windows[index]!;
 
@@ -133,6 +139,43 @@ export function rateLimiter(options: { readonly store?: RateStore } = {}): RateL
       });
     },
   };
+}
+
+/** Where a request stands by the limit nearest of all it was counted by. */
+interface Standing {
+  readonly limit: number;
+  readonly remaining: number;
+  /** In seconds from now. */
+  readonly reset: number;
+}
+
+const standings = new WeakMap<Request, Standing>();
+
+/** Keeps the request's standing by a limit, when it is the nearest yet. */
+function standing(request: Request, limit: number, window: Window, now: number): void {
+  const remaining = Math.max(0, limit - window.count);
+  const known = standings.get(request);
+
+  if (!known || remaining < known.remaining) {
+    standings.set(request, {
+      limit,
+      remaining,
+      reset: Math.max(0, Math.ceil((window.resetAt - now) / 1000)),
+    });
+  }
+}
+
+/** The answer's `RateLimit-*` headers, where the request was counted and the handler set none. */
+export function rateHeaders(request: Request, headers: Headers): void {
+  const known = standings.get(request);
+
+  if (!known || headers.has('ratelimit-limit')) {
+    return;
+  }
+
+  headers.set('ratelimit-limit', String(known.limit));
+  headers.set('ratelimit-remaining', String(known.remaining));
+  headers.set('ratelimit-reset', String(known.reset));
 }
 
 /**

@@ -458,8 +458,8 @@ test("every answer carries the request's id: the caller's when it fits, a new on
 test("the hooks know the request: its id and connection, the operation, the answer's headers", async () => {
   const seen: unknown[] = [];
   const { server } = makeServer({
-    context: (incoming, entry, headers) => {
-      seen.push([exchangeOf(incoming), entry.address, headers.get('x-request-id')]);
+    context: (incoming, entry) => {
+      seen.push([exchangeOf(incoming), entry.address]);
 
       return { user: 'ana', owed: undefined };
     },
@@ -478,11 +478,7 @@ test("the hooks know the request: its id and connection, the operation, the answ
   assert.equal(answer.status, 400);
   assert.equal(answer.headers.get('content-language'), 'en');
   assert.deepEqual(seen, [
-    [
-      { ip: '203.0.113.7', host: 'app.example.com', id: 'gw-2' },
-      'POST /flows/:flow/publish',
-      'gw-2',
-    ],
+    [{ ip: '203.0.113.7', host: 'app.example.com', id: 'gw-2' }, 'POST /flows/:flow/publish'],
   ]);
   assert.throws(() => exchangeOf(new Request('http://api.example.com/')), TypeError);
 });
