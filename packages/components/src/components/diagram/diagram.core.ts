@@ -1,12 +1,15 @@
 import {
+  announce,
   bindDrag,
   bindDragPreview,
   connectMessage,
+  createAutoScroll,
   createChange,
   createConnect,
   createController,
   createLasso,
   createMove,
+  createRovingFocus,
   createSelection,
   createViewport,
   css,
@@ -16,6 +19,7 @@ import {
   elements,
   live,
   matchesShortcut,
+  spatialMove,
 } from '@ui-sdk/core';
 import type {
   CanvasRect,
@@ -36,56 +40,108 @@ import type {
 import { watchConnectRelease } from '#/sdk/connect-release.js';
 
 /** A point on the canvas, in its own units: CSS pixels at 100%. */
-export type FlowPoint = MovePoint;
+export type DiagramPoint = MovePoint;
 
 /** Every node's top left corner on the canvas, by the node's key. */
-export type FlowPositions = Record<string, FlowPoint>;
+export type DiagramPositions = Record<string, DiagramPoint>;
 
 /** The edge of its node a port sits on, which way a wire leaves it. */
-export type FlowSide = 'left' | 'right' | 'top' | 'bottom';
+export type DiagramSide = 'left' | 'right' | 'top' | 'bottom';
 
 /** A port a wire starts from, or one it ends on. */
-export type FlowPortType = 'source' | 'target';
+export type DiagramPortType = 'source' | 'target';
 
 /** How an edge runs: straight lines with rounded corners, or a curve. */
-export type FlowPathKind = 'smoothstep' | 'bezier';
+export type DiagramPathKind = 'smoothstep' | 'bezier';
 
-/** Why the positions changed: a node dropped, nudged with Alt and an arrow, or moved from code. */
-export type FlowPositionsReason = MoveReason;
+/** Why the positions changed: a node dropped, nudged with Alt and an arrow, moved from code, or laid out. */
+export type DiagramPositionsReason = MoveReason | 'layout';
+
+/** The keys that move the focus between nodes. */
+export type DiagramMoveKey = 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight' | 'Home' | 'End';
+
+/** What the wheel does without a key held: pans the canvas, or zooms it around the pointer. */
+export type DiagramWheel = 'pan' | 'zoom';
+
+/** A node as `layout` gets it: its key and its size, measured on the page, in canvas units. */
+export interface DiagramLayoutNode {
+  key: string;
+  width: number;
+  height: number;
+}
+
+/** An edge as `layout` gets it: its key, the nodes it joins and their ports. */
+export interface DiagramLayoutEdge {
+  key: string;
+  /** The node it starts from. */
+  from: string;
+  /** The node it ends on. */
+  to: string;
+  fromPort: string;
+  toPort: string;
+}
+
+/** Places the nodes: every node's top left corner, by its key. */
+export type DiagramLayout = (
+  nodes: DiagramLayoutNode[],
+  edges: DiagramLayoutEdge[],
+) => DiagramPositions;
+
+/** A step of a drag onto another node: picked up, over a node that takes it, dropped, put back. */
+export interface DiagramDragMessage {
+  type: 'grab' | 'over' | 'drop' | 'cancel';
+  /** The node dragged. */
+  key: string;
+  /** The node it's over, or dropped on. */
+  target: string | null;
+}
+
+/** What the drag preview's content reads: the node being dragged. */
+export interface DiagramDragPreviewState {
+  dragging: string | null;
+}
+
+/**
+ * Where a stepped wire turns: `source` is how far out of its first port the first corner is,
+ * `target` how far out of its last port the last one is, in canvas units. A number is the
+ * `source`. Wires from one port with the same `source` share their first stretch, and wires
+ * into a column of nodes with the same `target` share a line beside the column.
+ */
+export type DiagramBend = number | { source?: number | undefined; target?: number | undefined };
 
 /** Why the selection changed: a press on a node or the empty canvas, a rectangle, the keys, or code. */
-export type FlowSelectionReason = 'press' | 'lasso' | 'select-all' | 'escape' | 'imperative';
+export type DiagramSelectionReason = 'press' | 'lasso' | 'select-all' | 'escape' | 'imperative';
 
 /** A wire from a source port to a target port, by the ports' keys. */
-export interface FlowConnection {
+export interface DiagramConnection {
   from: string;
   to: string;
 }
 
 /** A wire let go away from every port: where, on the canvas and on screen. */
-export interface FlowConnectEnd {
+export interface DiagramConnectEnd {
   /** The port it was drawn from. */
   from: string;
   /** Where it was let go, on the canvas. */
-  point: FlowPoint;
+  point: DiagramPoint;
   /** Where it was let go, in client pixels, for a menu over the page. */
   clientX: number;
   clientY: number;
 }
 
 /** A palette item let go over the canvas, or pressed: what it is and where it lands. */
-export interface FlowDrop {
+export interface DiagramDrop {
   /** The source's value, like the type of step to add. */
   value: string;
   /** Under the pointer when dragged; the middle of the canvas when pressed. */
-  point: FlowPoint;
+  point: DiagramPoint;
 }
 
 /** How a palette item reached the canvas: dragged onto it, or pressed with a click or a key. */
-export type FlowDropReason = 'drag' | 'press';
+export type DiagramDropReason = 'drag' | 'press';
 
 /** What a page or an agent can do with the canvas. */
-export interface FlowController {
+export interface DiagramController {
   /** Shows the nodes `keys`, or every node, whole and centred; no further in than `maxZoom` (100%). */
   fit: (options?: { keys?: string[]; padding?: number; maxZoom?: number }) => boolean;
   /** Brings a node to the middle of the canvas at the zoom it has. */
@@ -95,45 +151,54 @@ export interface FlowController {
   /** Zooms to a scale, 1 being 100%, around the middle of the canvas. */
   zoomTo: (zoom: number) => boolean;
   /** A point on screen, like a pointer's, on the canvas. */
-  toCanvas: (clientX: number, clientY: number) => FlowPoint;
+  toCanvas: (clientX: number, clientY: number) => DiagramPoint;
   /** The part of the canvas on screen now. */
   visible: () => CanvasRect;
   /** The pan and the zoom now. */
   getViewport: () => Viewport;
   /** Selects these nodes, and only them. */
   select: (keys: string[]) => boolean;
+  /** Moves the focus to a node, and the tab stop with it. */
+  focus: (key: string) => void;
+  /**
+   * Lays the nodes out now with `layout`, or with the diagram's own: for a button that
+   * arranges them once, or after something `layout` reads besides the graph has changed.
+   */
+  layout: (layout?: DiagramLayout) => boolean;
 }
 
-/** A handle for Flow's `controller`: create it once, outside a render. */
-export function createFlowController() {
-  return createController<FlowController>();
+/** A handle for Diagram's `controller`: create it once, outside a render. */
+export function createDiagramController() {
+  return createController<DiagramController>();
 }
 
-export interface FlowOptions {
-  positions?: FlowPositions | undefined;
-  defaultPositions?: FlowPositions | undefined;
+export interface DiagramOptions {
+  positions?: DiagramPositions | undefined;
+  defaultPositions?: DiagramPositions | undefined;
   /** Once nodes are dropped, nudged or moved from code: every position, the moved ones new. */
   onPositionsChange?:
-    | ((positions: FlowPositions, details: ChangeDetails<FlowPositionsReason>) => void)
+    | ((positions: DiagramPositions, details: ChangeDetails<DiagramPositionsReason>) => void)
     | undefined;
   /** The selected nodes' keys. */
   selection?: string[] | undefined;
   defaultSelection?: string[] | undefined;
   onSelectionChange?:
-    | ((selection: string[], details: ChangeDetails<FlowSelectionReason>) => void)
+    | ((selection: string[], details: ChangeDetails<DiagramSelectionReason>) => void)
     | undefined;
   /** Whether a wire can go from the source port `from` to the target port `to`; other nodes' targets by default. */
   canConnect?: ((from: string, to: string) => boolean) | undefined;
   /** A wire let go on a port that takes it. `details.cancel()` takes it back. */
   onConnect?:
-    | ((connection: FlowConnection, details: ChangeDetails<ConnectReason>) => void)
+    | ((connection: DiagramConnection, details: ChangeDetails<ConnectReason>) => void)
     | undefined;
   /** A wire let go away from every port, for asking what to put there. Never one put back with Escape. */
-  onConnectEnd?: ((end: FlowConnectEnd) => void) | undefined;
+  onConnectEnd?: ((end: DiagramConnectEnd) => void) | undefined;
   /** Delete or Backspace on a node: the selection when it holds the node, else the node. */
   onDelete?: ((keys: string[], details: ChangeDetails<'delete-key'>) => void) | undefined;
-  /** A `FlowSource` let go over the canvas, or pressed. */
-  onSourceDrop?: ((drop: FlowDrop, details: ChangeDetails<FlowDropReason>) => void) | undefined;
+  /** A `DiagramSource` let go over the canvas, or pressed. */
+  onSourceDrop?:
+    | ((drop: DiagramDrop, details: ChangeDetails<DiagramDropReason>) => void)
+    | undefined;
   /** Nothing moves, connects or goes: the canvas still pans and zooms, and nodes are selected. */
   locked?: boolean | undefined;
   /** The grid a dropped node lands on, and how far Alt with an arrow nudges it; 1 by default. */
@@ -156,32 +221,64 @@ export interface FlowOptions {
     | undefined;
   /** What a screen reader hears once a rectangle selects; ui-sdk's English by default. */
   lassoMessage?: ((count: number) => string) | undefined;
-  controller?: FlowController | undefined;
+  /**
+   * The node an arrow, Home or End goes to from the node `from`, by its key, like the next one
+   * of a tree; the nearest on screen that way without it. `undefined` stays put.
+   */
+  move?: ((from: string, key: DiagramMoveKey) => string | undefined) | undefined;
+  /**
+   * What the wheel does: `pan` by default, with Ctrl or ⌘ zooming; `zoom` zooms around the
+   * pointer, as a map does, Shift with it pans and Ctrl, ⌘ or a pinch zooms faster.
+   */
+  wheel?: DiagramWheel | undefined;
+  /**
+   * A node let go on another one, like a new parent: with it a node is dragged onto another
+   * instead of moved about. A mouse drags once it has moved 5 px, a finger once it has held
+   * still for 250 ms; Escape puts it back.
+   */
+  onNodeDrop?: ((key: string, target: string) => void) | undefined;
+  /** Whether a node can be picked up for `onNodeDrop`; every one by default. */
+  canDragNode?: ((key: string) => boolean) | undefined;
+  /** Whether the node `target` takes the dragged `key`; every other node by default. */
+  canDropNode?: ((key: string, target: string) => boolean) | undefined;
+  /** What a screen reader hears as a node is dragged onto another; English by default, nothing for `undefined`. */
+  dragMessage?: ((message: DiagramDragMessage) => string | undefined) | undefined;
+  /**
+   * Places the nodes, from their sizes measured on the page and the edges: called again when a
+   * size or the graph changes, and the nodes glide to their new places (they jump with
+   * `prefers-reduced-motion`). The places reach `onPositionsChange` with the reason `layout`.
+   */
+  layout?: DiagramLayout | undefined;
+  /** What a screen reader hears of how a node is used, besides its name; English by default. */
+  nodeDescription?: ((key: string) => string | undefined) | undefined;
+  controller?: DiagramController | undefined;
 }
 
-/** A node: its key, unique. */
-export interface FlowNodePart {
+/** A node: its key, unique, and whether it's an item of a tree (`role="tree"` on the content). */
+export interface DiagramNodePart {
   value: string;
+  tree?: boolean | undefined;
 }
 
 /** A port: its key, unique across the canvas, the node it's on, its side and what it does. */
-export interface FlowPortPart {
+export interface DiagramPortPart {
   value: string;
   node: string;
-  side: FlowSide;
-  type: FlowPortType;
+  side: DiagramSide;
+  type: DiagramPortType;
 }
 
-/** An edge, its label too: its key, the ports it joins and how it runs. */
-export interface FlowEdgePart {
+/** An edge, its label too: its key, the ports it joins, how it runs and where it turns. */
+export interface DiagramEdgePart {
   value: string;
   from: string;
   to: string;
-  path: FlowPathKind;
+  path: DiagramPathKind;
+  bend?: DiagramBend | undefined;
 }
 
 /** A node's toolbar: its node, the side it floats on and how far off; `visible` overrides when. */
-export interface FlowNodeToolbarPart {
+export interface DiagramNodeToolbarPart {
   value: string;
   side: 'top' | 'bottom';
   offset: number;
@@ -189,12 +286,12 @@ export interface FlowNodeToolbarPart {
 }
 
 /** A palette item: what it adds. */
-export interface FlowSourcePart {
+export interface DiagramSourcePart {
   value: string;
 }
 
 /** A box on the canvas, for the minimap. */
-export interface FlowBox {
+export interface DiagramBox {
   x: number;
   y: number;
   width: number;
@@ -202,14 +299,14 @@ export interface FlowBox {
 }
 
 /** What the minimap draws: the nodes, the part of the canvas on screen and the box around both. */
-export interface FlowMinimapState {
-  nodes: (FlowBox & { key: string; selected: boolean })[];
-  view: FlowBox | null;
-  box: FlowBox | null;
+export interface DiagramMinimapState {
+  nodes: (DiagramBox & { key: string; selected: boolean })[];
+  view: DiagramBox | null;
+  box: DiagramBox | null;
 }
 
 /** A zoom control: what it does. */
-export interface FlowZoomPart {
+export interface DiagramZoomPart {
   value: 'in' | 'out' | 'reset' | 'fit';
 }
 
@@ -218,11 +315,11 @@ interface MeasuredPort {
   node: string;
   x: number;
   y: number;
-  side: FlowSide;
-  type: FlowPortType;
+  side: DiagramSide;
+  type: DiagramPortType;
 }
 
-function initialState(options: FlowOptions) {
+function initialState(options: DiagramOptions) {
   return {
     positions: options.positions ?? options.defaultPositions ?? {},
     selection: options.selection ?? options.defaultSelection ?? [],
@@ -240,12 +337,20 @@ function initialState(options: FlowOptions) {
     /** The surface's size in client pixels, for the minimap. */
     frame: { width: 0, height: 0 },
     ports: {} as Record<string, MeasuredPort>,
-    /** Each node's size on the canvas, for fitting it in view. */
+    /** Each node's size on the canvas, for fitting it in view and for `layout`. */
     sizes: {} as Record<string, { width: number; height: number }>,
+    /** The node with the tab stop. */
+    focused: null as string | null,
+    /** The node being dragged onto another, and the one under it that takes it. */
+    drag: null as { key: string; over: string | null } | null,
+    /** Where the drag preview's corner is, in client pixels. */
+    dragAt: { x: 0, y: 0 },
+    /** After a layout: where each node glides from, and how far along it is, 0 to 1. */
+    glide: null as { from: DiagramPositions; t: number } | null,
   };
 }
 
-type FlowState = ReturnType<typeof initialState>;
+type DiagramState = ReturnType<typeof initialState>;
 
 const ZOOM_STEP = 1.2;
 
@@ -256,18 +361,18 @@ interface EdgeGeometry {
   y: number;
 }
 
-interface Anchor extends FlowPoint {
-  side: FlowSide;
+interface Anchor extends DiagramPoint {
+  side: DiagramSide;
 }
 
-const DIRECTIONS: Record<FlowSide, FlowPoint> = {
+const DIRECTIONS: Record<DiagramSide, DiagramPoint> = {
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
   top: { x: 0, y: -1 },
   bottom: { x: 0, y: 1 },
 };
 
-const OPPOSITE: Record<FlowSide, FlowSide> = {
+const OPPOSITE: Record<DiagramSide, DiagramSide> = {
   left: 'right',
   right: 'left',
   top: 'bottom',
@@ -280,8 +385,27 @@ const OFFSET = 20;
 /** The rounding of a stepped wire's corners. */
 const RADIUS = 12;
 
-/** Where a port is now on the canvas, its node's drag included. */
-function anchorOf(state: FlowState, key: string): Anchor | null {
+/* How far a node is drawn off its position now: carried by a pointer, or gliding to a new place. */
+function shiftOf(state: DiagramState, node: string): DiagramPoint {
+  if (state.moving?.keys.includes(node)) {
+    return { x: state.moving.dx, y: state.moving.dy };
+  }
+
+  const from = state.glide?.from[node];
+  const at = state.positions[node];
+
+  if (!from || !at || !state.glide) {
+    return { x: 0, y: 0 };
+  }
+
+  // Ease out: quick at first, settling into place. Off the positions in state, so a node
+  // stays put until the app has taken its new place.
+  const left = (1 - state.glide.t) ** 3;
+  return { x: (from.x - at.x) * left, y: (from.y - at.y) * left };
+}
+
+/** Where a port is now on the canvas, its node's drag and glide included. */
+function anchorOf(state: DiagramState, key: string): Anchor | null {
   const port = state.ports[key];
   const at = port && state.positions[port.node];
 
@@ -289,24 +413,20 @@ function anchorOf(state: FlowState, key: string): Anchor | null {
     return null;
   }
 
-  const moved = state.moving?.keys.includes(port.node) ?? false;
+  const shift = shiftOf(state, port.node);
 
-  return {
-    x: at.x + port.x + (moved ? (state.moving?.dx ?? 0) : 0),
-    y: at.y + port.y + (moved ? (state.moving?.dy ?? 0) : 0),
-    side: port.side,
-  };
+  return { x: at.x + port.x + shift.x, y: at.y + port.y + shift.y, side: port.side };
 }
 
-const horizontal = (side: FlowSide) => side === 'left' || side === 'right';
+const horizontal = (side: DiagramSide) => side === 'left' || side === 'right';
 
-const ahead = (from: FlowPoint, to: FlowPoint, side: FlowSide) => {
+const ahead = (from: DiagramPoint, to: DiagramPoint, side: DiagramSide) => {
   const direction = DIRECTIONS[side];
   return (to.x - from.x) * direction.x + (to.y - from.y) * direction.y;
 };
 
 /* The corners of a wire of straight lines from `s` to `t`, each leaving its port outward. */
-function stepPoints(s: Anchor, t: Anchor): FlowPoint[] {
+function stepPoints(s: Anchor, t: Anchor): DiagramPoint[] {
   const ds = DIRECTIONS[s.side];
   const dt = DIRECTIONS[t.side];
   const so = { x: s.x + ds.x * OFFSET, y: s.y + ds.y * OFFSET };
@@ -350,9 +470,46 @@ function stepPoints(s: Anchor, t: Anchor): FlowPoint[] {
     : [s, so, { x: to.x, y: so.y }, to, t];
 }
 
+/*
+ * The corners of a wire that turns where `bend` says: out of `s` to its first corner, across,
+ * and into `t` from its last one. Null where that can't be drawn outward from both ports, like
+ * a target behind the source's corner: the wire runs as it would without `bend`.
+ */
+function bentPoints(s: Anchor, t: Anchor, bend: DiagramBend): DiagramPoint[] | null {
+  const { source = OFFSET, target = OFFSET } = typeof bend === 'number' ? { source: bend } : bend;
+  const ds = DIRECTIONS[s.side];
+  const dt = DIRECTIONS[t.side];
+  const first = { x: s.x + ds.x * source, y: s.y + ds.y * source };
+  const last = { x: t.x + dt.x * target, y: t.y + dt.y * target };
+
+  // Facing each other: across at the first corner.
+  if (s.side === OPPOSITE[t.side]) {
+    if (ahead(first, t, s.side) <= 0) {
+      return null;
+    }
+
+    return horizontal(s.side)
+      ? [s, first, { x: first.x, y: t.y }, t]
+      : [s, first, { x: t.x, y: first.y }, t];
+  }
+
+  // Across each other: out to the first corner, along to the line beside the target, and in.
+  if (horizontal(s.side) !== horizontal(t.side)) {
+    if (ahead(first, last, s.side) <= 0) {
+      return null;
+    }
+
+    return horizontal(s.side)
+      ? [s, first, { x: first.x, y: last.y }, last, t]
+      : [s, first, { x: last.x, y: first.y }, last, t];
+  }
+
+  return null;
+}
+
 /* Drops corners that are no corner: a point on the line through its neighbours, or a repeat. */
-function simplified(points: FlowPoint[]): FlowPoint[] {
-  const kept: FlowPoint[] = [];
+function simplified(points: DiagramPoint[]): DiagramPoint[] {
+  const kept: DiagramPoint[] = [];
 
   for (const point of points) {
     const last = kept.at(-1);
@@ -378,9 +535,9 @@ function simplified(points: FlowPoint[]): FlowPoint[] {
   return kept;
 }
 
-const distance = (a: FlowPoint, b: FlowPoint) => Math.hypot(b.x - a.x, b.y - a.y);
+const distance = (a: DiagramPoint, b: DiagramPoint) => Math.hypot(b.x - a.x, b.y - a.y);
 
-const toward = (from: FlowPoint, to: FlowPoint, length: number) => {
+const toward = (from: DiagramPoint, to: DiagramPoint, length: number) => {
   const whole = distance(from, to) || 1;
   return {
     x: from.x + ((to.x - from.x) / whole) * length,
@@ -389,7 +546,7 @@ const toward = (from: FlowPoint, to: FlowPoint, length: number) => {
 };
 
 /* The point halfway along the lines. */
-function middleOf(points: FlowPoint[]): FlowPoint {
+function middleOf(points: DiagramPoint[]): DiagramPoint {
   const lengths = points.slice(1).map((point, index) => distance(points[index] ?? point, point));
   let left = lengths.reduce((sum, length) => sum + length, 0) / 2;
 
@@ -407,11 +564,13 @@ function middleOf(points: FlowPoint[]): FlowPoint {
   return points[0] ?? { x: 0, y: 0 };
 }
 
-const round = (point: FlowPoint) =>
+const round = (point: DiagramPoint) =>
   `${Math.round(point.x * 10) / 10},${Math.round(point.y * 10) / 10}`;
 
-function stepGeometry(s: Anchor, t: Anchor): EdgeGeometry {
-  const points = simplified(stepPoints(s, t));
+function stepGeometry(s: Anchor, t: Anchor, bend?: DiagramBend): EdgeGeometry {
+  const points = simplified(
+    (bend === undefined ? null : bentPoints(s, t, bend)) ?? stepPoints(s, t),
+  );
   const first = points[0] ?? s;
   let d = `M${round(first)}`;
 
@@ -429,7 +588,7 @@ function stepGeometry(s: Anchor, t: Anchor): EdgeGeometry {
 }
 
 function bezierGeometry(s: Anchor, t: Anchor): EdgeGeometry {
-  const bend = (anchor: Anchor, other: FlowPoint) =>
+  const bend = (anchor: Anchor, other: DiagramPoint) =>
     Math.max(40, Math.abs(horizontal(anchor.side) ? other.x - anchor.x : other.y - anchor.y) / 2);
 
   const ds = DIRECTIONS[s.side];
@@ -444,18 +603,18 @@ function bezierGeometry(s: Anchor, t: Anchor): EdgeGeometry {
   };
 }
 
-function geometryOf(s: Anchor, t: Anchor, kind: FlowPathKind): EdgeGeometry {
-  return kind === 'bezier' ? bezierGeometry(s, t) : stepGeometry(s, t);
+function geometryOf(s: Anchor, t: Anchor, kind: DiagramPathKind, bend?: DiagramBend): EdgeGeometry {
+  return kind === 'bezier' ? bezierGeometry(s, t) : stepGeometry(s, t, bend);
 }
 
-function edgeOf(state: FlowState, props: Omit<FlowEdgePart, 'value'>): EdgeGeometry | null {
+function edgeOf(state: DiagramState, props: Omit<DiagramEdgePart, 'value'>): EdgeGeometry | null {
   const s = anchorOf(state, props.from);
   const t = anchorOf(state, props.to);
-  return s && t ? geometryOf(s, t, props.path) : null;
+  return s && t ? geometryOf(s, t, props.path, props.bend) : null;
 }
 
 /* The loose wire: from its port to the pointer, or to the port it would land on. */
-function wireOf(state: FlowState): string {
+function wireOf(state: DiagramState): string {
   const draft = state.connecting;
   const s = draft && anchorOf(state, draft.from);
 
@@ -482,9 +641,51 @@ const samePort = (a: MeasuredPort | undefined, b: MeasuredPort) =>
   a?.node === b.node && a.x === b.x && a.y === b.y && a.side === b.side && a.type === b.type;
 
 /* Elements a press on a node leaves alone: its fields, and what asks for it. */
-const STATIC = 'input, textarea, select, [contenteditable="true"], [data-flow-static]';
+const STATIC = 'input, textarea, select, [contenteditable="true"], [data-diagram-static]';
 
-function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
+/* Where a press on a node is its control's, not a drag onto another node. */
+const CONTROL = 'a, button, input, select, textarea, [role=button], [data-diagram-static]';
+
+const MOVE_KEYS: readonly string[] = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Home',
+  'End',
+] satisfies DiagramMoveKey[];
+
+/* How far a mouse moves before a node is dragged onto another, and how long a finger holds first, in px and ms. */
+const DRAG_DISTANCE = 5;
+const DRAG_HOLD = 250;
+
+/* How far the drag preview's corner keeps from the pointer, at most: it stays under it. */
+const PREVIEW_GRAB = 24;
+
+/* How long the nodes glide to the places a layout gives them, in ms. */
+const GLIDE = 300;
+
+/* The English a screen reader hears as a node is dragged onto another, without `dragMessage`. */
+const dragText = (message: DiagramDragMessage, name: (key: string) => string) => {
+  const node = name(message.key);
+  const target = message.target === null ? '' : name(message.target);
+
+  switch (message.type) {
+    case 'grab':
+      return `Picked up ${node}`;
+    case 'over':
+      return `Over ${target}`;
+    case 'drop':
+      return `${node} dropped on ${target}`;
+    default:
+      return `${node} put back`;
+  }
+};
+
+const reducedMotion = () =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, string>) {
   const change = createChange(context);
   const locked = () => context.options().locked ?? false;
 
@@ -564,6 +765,343 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     },
   });
 
+  const spatial = spatialMove();
+
+  // One tab stop for the nodes: the arrows go where the app's `move` says, else the nearest way.
+  const roving = createRovingFocus<DiagramState, DiagramNodePart>(context, {
+    slot: 'node',
+    key: 'focused',
+    preferred: (item) => context.store.get().selection.includes(item.key),
+    move: (event, moving) => {
+      const own = context.options().move;
+
+      if (!own) {
+        return spatial(event, moving);
+      }
+
+      return event.ctrlKey || event.metaKey
+        ? undefined
+        : own(moving.from.key, event.key as DiagramMoveKey);
+    },
+  });
+
+  /* What a node is called: the app's label, its own name, its text. */
+  const nameOf = (key: string) => {
+    const el = context.element('node', key);
+
+    return (
+      context.options().label?.(key) ??
+      el?.getAttribute('aria-label') ??
+      (el?.textContent?.trim().replace(/\s+/g, ' ') || key)
+    );
+  };
+
+  /* What a node says of how it's used: the keys that do something with it now. */
+  const describe = (key: string) => {
+    const own = context.options().nodeDescription;
+
+    if (own) {
+      return own(key);
+    }
+
+    if (locked() || context.options().onNodeDrop) {
+      return undefined;
+    }
+
+    const wires = elements<DiagramPortPart>(context, 'port').some(
+      (part) => part.props.node === key && part.props.type === 'source',
+    );
+
+    return wires ? 'C draws a wire; Alt with an arrow moves it' : 'Alt with an arrow moves it';
+  };
+
+  /* The wheel: pans, or zooms around the pointer as a map does; Shift pans, Ctrl zooms faster. */
+  const wheel = (event: WheelEvent) => {
+    if (context.options().wheel !== 'zoom') {
+      viewport.wheel(event);
+      return;
+    }
+
+    event.preventDefault();
+
+    if (event.shiftKey) {
+      // Shift turns a wheel's turn sideways in some browsers: either pans across.
+      viewport.panBy(-(event.deltaX || event.deltaY), 0, { reason: 'wheel', event });
+      return;
+    }
+
+    // A line of a wheel is about 16 px; a pinch (Ctrl) comes in small steps, so faster.
+    const unit =
+      event.deltaMode === 1
+        ? 16
+        : event.deltaMode === 2
+          ? (context.element('surface')?.clientHeight ?? 1)
+          : 1;
+    const delta = Math.max(-50, Math.min(50, event.deltaY * unit));
+    const fast = event.ctrlKey || event.metaKey;
+
+    viewport.zoomBy(
+      Math.exp(-delta * (fast ? 0.01 : 0.0015)),
+      { x: event.clientX, y: event.clientY },
+      { reason: 'wheel', event },
+    );
+  };
+
+  const say = (message: DiagramDragMessage) => {
+    const own = context.options().dragMessage;
+    const text = own ? own(message) : dragText(message, nameOf);
+
+    if (text) {
+      announce(text, { priority: 'assertive' });
+    }
+  };
+
+  /* The node under a point that takes `key`, if any. */
+  const dropAt = (key: string, x: number, y: number) => {
+    const doc = context.element('surface')?.ownerDocument;
+
+    for (const hit of doc?.elementsFromPoint(x, y) ?? []) {
+      const el = hit.closest('[data-slot=diagram-node]');
+      const target = el ? elements(context, 'node').find((part) => part.el === el)?.key : undefined;
+
+      if (target !== undefined) {
+        const allowed = context.options().canDropNode?.(key, target) ?? true;
+        return target !== key && allowed ? target : null;
+      }
+    }
+
+    return null;
+  };
+
+  let stopNodeDrag: (() => void) | null = null;
+  context.onDestroy(() => stopNodeDrag?.());
+
+  /*
+   * A press on a node, with `onNodeDrop`: it's dragged onto another once a mouse has moved 5 px,
+   * so a click stays a click, or once a finger has held still for 250 ms, so a swipe pans.
+   */
+  const dragNode = (event: PointerEvent, key: string, el: HTMLElement) => {
+    const { onNodeDrop, canDragNode } = context.options();
+    const control = event.target instanceof Element ? event.target.closest(CONTROL) : null;
+
+    if (
+      !onNodeDrop ||
+      !event.isPrimary ||
+      (control && el.contains(control)) ||
+      !(canDragNode?.(key) ?? true)
+    ) {
+      return;
+    }
+
+    stopNodeDrag?.();
+
+    const rect = el.getBoundingClientRect();
+    const grab = {
+      x: Math.min(event.clientX - rect.left, PREVIEW_GRAB),
+      y: Math.min(event.clientY - rect.top, PREVIEW_GRAB),
+    };
+    let pointer = { x: event.clientX, y: event.clientY };
+    let scroller: ReturnType<typeof createAutoScroll> | undefined;
+    const page = el.ownerDocument.documentElement;
+    const selecting = page.style.userSelect;
+
+    const track = () => {
+      const current = context.store.get().drag;
+      const over = dropAt(key, pointer.x, pointer.y);
+
+      if (!current || current.over === over) {
+        return;
+      }
+
+      context.store.set({ drag: { key, over } });
+
+      if (over !== null) {
+        say({ type: 'over', key, target: over });
+      }
+    };
+
+    const release = bindDrag(el, event, {
+      threshold: DRAG_DISTANCE,
+      cancelOnEscape: true,
+      onStart: (moved) => {
+        // A finger that moves before the hold pans the canvas, as on empty space.
+        if (event.pointerType !== 'mouse' && moved.timeStamp - event.timeStamp < DRAG_HOLD) {
+          stopNodeDrag = null;
+          queueMicrotask(() => viewport.pointerdown(event));
+          return false;
+        }
+
+        // The press has begun selecting the node's text: a drag selects nothing.
+        el.ownerDocument.getSelection()?.removeAllRanges();
+        page.style.userSelect = 'none';
+        context.store.set({
+          drag: { key, over: null },
+          dragAt: { x: moved.clientX - grab.x, y: moved.clientY - grab.y },
+        });
+        // Near the frame's edge the pane scrolls, and the viewport moves the canvas with it.
+        scroller = createAutoScroll({ onScroll: track });
+        say({ type: 'grab', key, target: null });
+        return true;
+      },
+      onMove: ({ x, y, event: moved }) => {
+        moved.preventDefault();
+        pointer = { x, y };
+        context.store.set({ dragAt: { x: x - grab.x, y: y - grab.y } });
+        scroller?.update(x, y);
+        track();
+      },
+      onEnd: (_event, canceled) => {
+        const current = context.store.get().drag;
+
+        stopNodeDrag = null;
+        scroller?.stop();
+        page.style.userSelect = selecting;
+
+        if (!current) {
+          return;
+        }
+
+        context.store.set({ drag: null });
+
+        if (!canceled && current.over !== null) {
+          const { over } = current;
+
+          say({ type: 'drop', key, target: over });
+          // Once the press is over: a dialog the drop opens would get its mouseup otherwise.
+          setTimeout(() => context.options().onNodeDrop?.(key, over));
+          return;
+        }
+
+        say({ type: 'cancel', key, target: null });
+      },
+    });
+
+    stopNodeDrag = () => {
+      release();
+      scroller?.stop();
+      page.style.userSelect = selecting;
+
+      if (context.store.get().drag) {
+        context.store.set({ drag: null });
+      }
+    };
+  };
+
+  let glideFrame = 0;
+  context.onDestroy(() => cancelAnimationFrame(glideFrame));
+
+  /* The nodes glide from where they're drawn to their new places; at once with reduced motion. */
+  const glideFrom = (before: DiagramPositions, after: DiagramPositions) => {
+    cancelAnimationFrame(glideFrame);
+    const now = context.store.get();
+    const from: DiagramPositions = {};
+
+    for (const [key, to] of Object.entries(after)) {
+      const at = before[key];
+
+      if (at && (at.x !== to.x || at.y !== to.y)) {
+        // From where it's drawn now: a glide cut short goes on from there.
+        const shift = shiftOf(now, key);
+        from[key] = { x: at.x + shift.x, y: at.y + shift.y };
+      }
+    }
+
+    if (Object.keys(from).length === 0 || reducedMotion()) {
+      context.store.set({ glide: null });
+      return;
+    }
+
+    const start = performance.now();
+    context.store.set({ glide: { from, t: 0 } });
+
+    const step = (time: number) => {
+      const t = Math.min(1, (time - start) / GLIDE);
+      context.store.set({ glide: t < 1 ? { from, t } : null });
+
+      if (t < 1) {
+        glideFrame = requestAnimationFrame(step);
+      }
+    };
+
+    glideFrame = requestAnimationFrame(step);
+  };
+
+  /* The graph as a layout reads it: the measured nodes, and the edges between their ports. */
+  const graphOf = () => {
+    const { sizes, ports } = context.store.get();
+    const keys = nodeKeys();
+
+    if (keys.some((key) => !sizes[key])) {
+      return null;
+    }
+
+    const nodes = keys.map((key) => ({
+      key,
+      width: sizes[key]?.width ?? 0,
+      height: sizes[key]?.height ?? 0,
+    }));
+
+    const edges = elements<DiagramEdgePart>(context, 'edge').flatMap(({ props }) => {
+      const from = ports[props.from]?.node;
+      const to = ports[props.to]?.node;
+
+      return from && to
+        ? [{ key: props.value, from, to, fromPort: props.from, toPort: props.to }]
+        : [];
+    });
+
+    return { nodes, edges };
+  };
+
+  // What the last layout was given, so the same graph isn't laid out twice.
+  let laidOut = '';
+  let pending = false;
+
+  const runLayout = (layout = context.options().layout, force = false) => {
+    const graph = layout ? graphOf() : null;
+
+    if (!layout || !graph) {
+      return false;
+    }
+
+    const signature = JSON.stringify(graph);
+
+    if (!force && signature === laidOut) {
+      return false;
+    }
+
+    laidOut = signature;
+    const before = context.store.get().positions;
+    const after = { ...before, ...layout(graph.nodes, graph.edges) };
+
+    if (JSON.stringify(after) === JSON.stringify(before)) {
+      return false;
+    }
+
+    // The first layout places the nodes; the ones after it move them.
+    const first = graph.nodes.every((node) => !before[node.key]);
+    const changed = change('positions', after, { reason: 'layout' });
+
+    if (changed && !first) {
+      glideFrom(before, after);
+    }
+
+    return changed;
+  };
+
+  /* Lays out once the nodes measured in this turn all are, when the diagram has a `layout`. */
+  const scheduleLayout = () => {
+    if (pending || !context.options().layout) {
+      return;
+    }
+
+    pending = true;
+    queueMicrotask(() => {
+      pending = false;
+      runLayout();
+    });
+  };
+
   /* Reads a node's size and its ports' places off the page, in canvas units. */
   const measure = (node: string) => {
     const el = context.element('node', node);
@@ -580,7 +1118,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     );
     let changed = Object.keys(ports).length !== Object.keys(state.ports).length;
 
-    for (const part of elements<FlowPortPart>(context, 'port')) {
+    for (const part of elements<DiagramPortPart>(context, 'port')) {
       if (part.props.node !== node) {
         continue;
       }
@@ -608,6 +1146,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
         ports: changed ? ports : state.ports,
         sizes: { ...state.sizes, [node]: { width, height } },
       });
+      scheduleLayout();
     }
   };
 
@@ -619,6 +1158,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
       ports: Object.fromEntries(Object.entries(ports).filter(([, port]) => port.node !== node)),
       sizes: rest,
     });
+    scheduleLayout();
   };
 
   /* The box around these nodes, or every node, on the canvas. */
@@ -644,7 +1184,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     };
   };
 
-  const fit: FlowController['fit'] = (options = {}) => {
+  const fit: DiagramController['fit'] = (options = {}) => {
     const bounds = boundsOf(options.keys);
 
     return bounds
@@ -669,7 +1209,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     });
   };
 
-  const select = (keys: string[], reason: FlowSelectionReason = 'imperative', event?: Event) =>
+  const select = (keys: string[], reason: DiagramSelectionReason = 'imperative', event?: Event) =>
     change('selection', keys, { reason, ...(event ? { event } : {}) });
 
   /* A press on a node: Shift adds it or takes it out; a node outside the selection becomes it. */
@@ -709,7 +1249,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
 
   /* The keyboard's wire starts from the node's first source port. */
   const startWire = (node: string) => {
-    const port = elements<FlowPortPart>(context, 'port').find(
+    const port = elements<DiagramPortPart>(context, 'port').find(
       (part) => part.props.node === node && part.props.type === 'source',
     );
 
@@ -788,7 +1328,7 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     );
   };
 
-  const minimapOf = (state: FlowState): FlowMinimapState => {
+  const minimapOf = (state: DiagramState): DiagramMinimapState => {
     const nodes = Object.entries(state.positions).flatMap(([key, at]) => {
       const size = state.sizes[key];
       return size ? [{ key, ...at, ...size, selected: state.selection.includes(key) }] : [];
@@ -890,46 +1430,63 @@ function createApi(context: PrimitiveContext<FlowOptions, FlowState, string>) {
     visible: () => viewport.visible(),
     getViewport: () => viewport.get(),
     select: (keys: string[]) => select(keys),
-    clear: (reason: FlowSelectionReason, event?: Event) => select([], reason, event),
+    clear: (reason: DiagramSelectionReason, event?: Event) => select([], reason, event),
     selectAll: (event: Event) => select(nodeKeys(), 'select-all', event),
     dragSource,
     dropInView,
     minimapOf,
     minimapPress,
+    roving,
+    wheel,
+    describe,
+    dragNode,
+    scheduleLayout,
+    /** Whether a node is dragged onto another rather than moved about. */
+    dropping: () => context.options().onNodeDrop !== undefined,
+    focus: (key: string) => roving.focus(key),
+    layout: (layout?: DiagramLayout) => runLayout(layout ?? context.options().layout, true),
   };
 }
 
 /* A press on the canvas itself, not on a node, an edge or a control. */
 const onEmpty = (event: Event, el: HTMLElement | null | undefined) =>
   event.target === el ||
-  (event.target as Element | null)?.getAttribute('data-slot') === 'flow-content';
+  (event.target as Element | null)?.getAttribute('data-slot') === 'diagram-content';
 
 /**
- * A canvas of nodes joined by wires: ui-sdk's `createViewport`, `createMove`, `createConnect`,
- * `createSelection` and `createLasso` together, without React; flow.tsx renders it. The app
- * keeps the positions and the edges; the canvas measures each node and its ports itself, so a
- * card of any height has its wires on its ports.
+ * A canvas of nodes joined by wires, for an editor of a graph or a chart of a tree:
+ * ui-sdk's `createViewport`, `createMove`, `createConnect`, `createSelection`, `createLasso`,
+ * `createRovingFocus` and `bindDrag` together, without React; diagram.tsx renders it. The app
+ * keeps the positions and the edges, or hands `layout` the measured nodes to place them; the
+ * canvas measures each node and its ports itself, so a card of any height has its wires on
+ * its ports.
  *
  * ```
  * drag empty canvas     pan; a wheel or two fingers pan too, Ctrl or ⌘ with the wheel zooms
+ *                       (wheel: 'zoom': the wheel zooms, Shift with it pans)
  * Shift + drag          select with a rectangle
  * Space + drag          pan from anywhere, over a node too
  * drag a node           move it, and the selection with it; it lands on the grid
+ *                       (onNodeDrop: drop it on another node; Escape puts it back)
  * drag from a port      draw a wire; near a port that takes it, it snaps on
  * + − 0                 zoom in, out, back to 100%
+ * Tab                   to the nodes, one stop: the one focused last, else the selected one
+ * ↑ ↓ ← → Home End      the node the app's `move` names, else the nearest one that way
  * Alt + arrows          nudge the node (Shift: ten steps)
  * Enter on a node       select it alone; Shift + Enter adds it or takes it out
  * C on a node           draw a wire from its first source port: arrows choose, Enter connects
  * Delete, Backspace     onDelete with the node or the selection
  * Escape                put a drag or a wire back; else clear the selection
  * Ctrl or ⌘ + A         select every node
+ * Ctrl or ⌘ + F         the browser's find brings the node it finds into view, as a link to its id does
  * ```
  *
  * Every step is said to a screen reader, in the app's words where it passes them. A controller
- * (`createFlowController`) fits, centres and zooms from outside, as an agent does.
+ * (`createDiagramController`) fits, centres, zooms, focuses and lays out from outside, as an
+ * agent does.
  */
-export const flow = definePrimitive({
-  name: 'flow',
+export const diagram = definePrimitive({
+  name: 'diagram',
   options: {
     positions: 'value',
     defaultPositions: 'value',
@@ -952,12 +1509,32 @@ export const flow = definePrimitive({
     moveMessage: 'action',
     connectMessage: 'action',
     lassoMessage: 'action',
+    move: 'action',
+    wheel: 'value',
+    onNodeDrop: 'callback',
+    canDragNode: 'action',
+    canDropNode: 'action',
+    dragMessage: 'action',
+    layout: 'action',
+    nodeDescription: 'action',
     controller: 'value',
   },
   controlled: ['positions', 'selection'],
   state: initialState,
-  live: ['viewport', 'moving', 'connecting', 'lasso', 'hovered', 'dropping', 'frame'],
-  sync: (options: FlowOptions) => ({
+  live: [
+    'viewport',
+    'moving',
+    'connecting',
+    'lasso',
+    'hovered',
+    'dropping',
+    'frame',
+    'positions',
+    'drag',
+    'dragAt',
+    'glide',
+  ],
+  sync: (options: DiagramOptions) => ({
     ...(options.positions === undefined ? {} : { positions: options.positions }),
     ...(options.selection === undefined ? {} : { selection: options.selection }),
   }),
@@ -967,14 +1544,14 @@ export const flow = definePrimitive({
     root: slot({}),
     // The frame: it clips the canvas and takes the gestures on its empty space.
     surface: slot({
-      attrs: (_state, { api }) => ({
-        tabindex: '0',
+      attrs: (state, { api }) => ({
+        // A stop of its own while it has no nodes: with some, Tab goes to them.
+        tabindex: Object.keys(state.sizes).length > 0 ? '-1' : '0',
         'aria-roledescription': 'canvas',
         'data-locked': api.locked() ? '' : undefined,
       }),
       live: live((state) => ({ 'data-drop': state.dropping?.over ? '' : undefined })),
       on: {
-        wheel: (event, { api }) => api.viewport.wheel(event),
         pointerdown: (event, { el, api }) => {
           if (!el || !onEmpty(event, el) || event.button !== 0) {
             return;
@@ -1013,8 +1590,12 @@ export const flow = definePrimitive({
           store.set({ frame: { width: el.clientWidth, height: el.clientHeight } }),
         );
         observer.observe(el);
+        // Not passive, or the page would scroll and zoom along.
+        const wheel = (event: WheelEvent) => api.wheel(event);
+        el.addEventListener('wheel', wheel, { passive: false });
 
         return () => {
+          el.removeEventListener('wheel', wheel);
           observer.disconnect();
           unbind();
         };
@@ -1025,36 +1606,72 @@ export const flow = definePrimitive({
       attrs: () => ({ 'aria-hidden': 'true' }),
       live: live((state) => ({
         style: css({
-          '--flow-x': `${state.viewport.x}px`,
-          '--flow-y': `${state.viewport.y}px`,
-          '--flow-zoom': String(state.viewport.zoom),
+          '--diagram-x': `${state.viewport.x}px`,
+          '--diagram-y': `${state.viewport.y}px`,
+          '--diagram-zoom': String(state.viewport.zoom),
         }),
       })),
     }),
+    /*
+     * What the browser scrolls to bring something into view, as find in page (Ctrl+F), a link
+     * to an id and a focused node do: the viewport pans instead. Its scrollbars are hidden and
+     * it takes no pointer, so the surface under it still does.
+     */
+    pane: slot({
+      attrs: () => ({
+        style: css({
+          position: 'absolute',
+          inset: '0',
+          overflow: 'scroll',
+          'scrollbar-width': 'none',
+          'touch-action': 'none',
+          'pointer-events': 'none',
+        }),
+      }),
+      bind: (el, { api }) => api.viewport.bindFindable(el),
+    }),
     // What pans and zooms: the nodes and the edges, placed in canvas units.
     content: slot({
-      attrs: () => ({ style: css({ position: 'absolute', left: '0', top: '0' }) }),
+      attrs: () => ({
+        style: css({ position: 'absolute', left: '0', top: '0', 'pointer-events': 'auto' }),
+      }),
       live: live((state, { api }) => ({ style: api.viewport.style(state) })),
     }),
-    node: slot<FlowNodePart>({
-      props: { value: 'string' },
-      attrs: (state, { api, key }) => {
+    node: slot<DiagramNodePart>({
+      props: { value: 'string', tree: 'boolean' },
+      attrs: (state, part) => {
+        const { api, key, props } = part;
         const at = state.positions[key] ?? { x: 0, y: 0 };
-        const label = api.locked() ? undefined : 'C draws a wire; Alt with an arrow moves it';
 
         return {
-          tabindex: '0',
-          'aria-roledescription': 'node',
-          'aria-description': label,
+          // One tab stop for every node: the arrows go between them.
+          tabindex: api.roving.tabIndex(state, part),
+          role: props.tree ? 'treeitem' : undefined,
+          'aria-roledescription': props.tree ? undefined : 'node',
+          'aria-description': api.describe(key),
           'data-selected': state.selection.includes(key) ? '' : undefined,
           style: css({ position: 'absolute', left: `${at.x}px`, top: `${at.y}px` }),
         };
       },
-      live: live((state, { api, key }) => ({
-        'data-dragging': api.move.dragging(state, key) ? '' : undefined,
-        'data-lassoed': api.lasso.touches(state, key) ? '' : undefined,
-        style: api.move.style(state, key),
-      })),
+      live: live((state, { api, key }) => {
+        const at = state.positions[key] ?? { x: 0, y: 0 };
+        const shift = api.move.dragging(state, key) ? null : shiftOf(state, key);
+
+        return {
+          'data-dragging':
+            api.move.dragging(state, key) || state.drag?.key === key ? '' : undefined,
+          'data-drop-over': state.drag?.over === key ? '' : undefined,
+          'data-lassoed': api.lasso.touches(state, key) ? '' : undefined,
+          style: [
+            css({ position: 'absolute', left: `${at.x}px`, top: `${at.y}px` }),
+            shift && (shift.x !== 0 || shift.y !== 0)
+              ? css({ translate: `${shift.x}px ${shift.y}px` })
+              : api.move.style(state, key),
+          ]
+            .filter(Boolean)
+            .join(';'),
+        };
+      }),
       on: {
         pointerdown: (event, { el, api, key }) => {
           if (!el || event.button !== 0 || (event.target as Element).closest(STATIC)) {
@@ -1063,7 +1680,13 @@ export const flow = definePrimitive({
 
           api.press(key, event);
 
-          if (!api.locked()) {
+          if (api.locked()) {
+            return;
+          }
+
+          if (api.dropping()) {
+            api.dragNode(event, key, el);
+          } else {
             api.move.pointerdown(event, key, el);
           }
         },
@@ -1074,11 +1697,17 @@ export const flow = definePrimitive({
           }
 
           // Keys meant for a field or a button inside the node stay theirs.
-          if (event.target !== el || api.move.keydown(event, key)) {
+          if (event.target !== el || (!api.dropping() && api.move.keydown(event, key))) {
             return;
           }
 
-          if (!api.locked() && (event.key === 'Delete' || event.key === 'Backspace')) {
+          const modified = event.altKey || event.ctrlKey || event.metaKey;
+
+          if (!modified && MOVE_KEYS.includes(event.key)) {
+            api.roving.keydown(event, el);
+            // Also where nothing lies that way, or the pane would scroll by itself.
+            event.preventDefault();
+          } else if (!api.locked() && (event.key === 'Delete' || event.key === 'Backspace')) {
             event.preventDefault();
             api.remove(key, event);
           } else if (
@@ -1115,18 +1744,21 @@ export const flow = definePrimitive({
           }
         },
       },
-      bind: (el, { api, key }) => {
+      bind: (el, part) => {
+        const { api, key } = part;
+        const unbind = api.roving.bind(el, part);
         api.measure(key);
         const observer = new ResizeObserver(() => api.measure(key));
         observer.observe(el);
 
         return () => {
           observer.disconnect();
+          unbind();
           api.forget(key);
         };
       },
     }),
-    port: slot<FlowPortPart>({
+    port: slot<DiagramPortPart>({
       props: { value: 'string', node: 'string', side: 'string', type: 'string' },
       attrs: (_state, { props }) => ({
         'aria-hidden': 'true',
@@ -1151,13 +1783,18 @@ export const flow = definePrimitive({
       },
     }),
     // An edge's line, drawn from its ports.
-    edge: slot<FlowEdgePart>({
-      props: { value: 'string', from: 'string', to: 'string', path: 'string' },
+    edge: slot<DiagramEdgePart>({
+      props: { value: 'string', from: 'string', to: 'string', path: 'string', bend: 'value' },
       live: live((state, { api, props }) => ({ d: api.edgeOf(state, props)?.d ?? '' })),
+      // An edge that comes or goes changes the graph a layout is given.
+      bind: (_el, { api }) => {
+        api.scheduleLayout();
+        return () => api.scheduleLayout();
+      },
     }),
     // A wider, unseen line over it that takes the pointer, for a label that shows on hover.
-    'edge-hit': slot<FlowEdgePart>({
-      props: { value: 'string', from: 'string', to: 'string', path: 'string' },
+    'edge-hit': slot<DiagramEdgePart>({
+      props: { value: 'string', from: 'string', to: 'string', path: 'string', bend: 'value' },
       live: live((state, { api, props }) => ({ d: api.edgeOf(state, props)?.d ?? '' })),
       on: {
         pointerenter: (_event, { api, props }) => api.hover(props.value),
@@ -1165,8 +1802,8 @@ export const flow = definePrimitive({
       },
     }),
     // Whatever sits on an edge's middle: its words, a button.
-    'edge-label': slot<FlowEdgePart>({
-      props: { value: 'string', from: 'string', to: 'string', path: 'string' },
+    'edge-label': slot<DiagramEdgePart>({
+      props: { value: 'string', from: 'string', to: 'string', path: 'string', bend: 'value' },
       live: live((state, { api, props }) => {
         const geometry = api.edgeOf(state, props);
 
@@ -1197,7 +1834,7 @@ export const flow = definePrimitive({
       live: live((state, { api }) => ({ style: api.lasso.style(state) })),
     }),
     // Over its node, the selected one alone, at the same size whatever the zoom.
-    'node-toolbar': slot<FlowNodeToolbarPart>({
+    'node-toolbar': slot<DiagramNodeToolbarPart>({
       props: { value: 'string', side: 'string', offset: 'number', visible: 'value' },
       present: (state, { api, props }) =>
         props.visible ??
@@ -1205,7 +1842,7 @@ export const flow = definePrimitive({
           state.selection[0] === props.value &&
           !api.move.dragging(state, props.value)),
       attrs: (_state, { props }) => ({
-        'data-flow-static': '',
+        'data-diagram-static': '',
         'data-side': props.side,
         style: css({
           position: 'absolute',
@@ -1222,7 +1859,7 @@ export const flow = definePrimitive({
       }),
     }),
     // A palette item: dragged onto the canvas, or pressed to land in its middle.
-    source: slot<FlowSourcePart>({
+    source: slot<DiagramSourcePart>({
       props: { value: 'string' },
       attrs: (_state, { api }) => ({
         type: 'button',
@@ -1245,7 +1882,25 @@ export const flow = definePrimitive({
         }
       },
     }),
-    minimap: slot<Record<string, never>, FlowMinimapState>({
+    // What follows a pointer that drags a node onto another: the app's own picture of it.
+    'drag-preview': slot<Record<string, never>, DiagramDragPreviewState>({
+      props: {},
+      present: (state) => state.drag !== null,
+      state: (state) => ({ dragging: state.drag?.key ?? null }),
+      attrs: () => ({
+        'aria-hidden': 'true',
+        style: css({
+          position: 'fixed',
+          left: '0',
+          top: '0',
+          'pointer-events': 'none',
+        }),
+      }),
+      live: live((state) => ({
+        style: css({ translate: `${state.dragAt.x}px ${state.dragAt.y}px` }),
+      })),
+    }),
+    minimap: slot<Record<string, never>, DiagramMinimapState>({
       props: {},
       attrs: () => ({ 'aria-hidden': 'true', style: css({ 'touch-action': 'none' }) }),
       state: (state, { api }) => api.minimapOf(state),
@@ -1260,7 +1915,7 @@ export const flow = definePrimitive({
         },
       },
     }),
-    zoom: slot<FlowZoomPart, { percent: number }>({
+    zoom: slot<DiagramZoomPart, { percent: number }>({
       props: { value: 'string' },
       state: (state) => ({ percent: Math.round(state.viewport.zoom * 100) }),
       attrs: () => ({ type: 'button' }),
