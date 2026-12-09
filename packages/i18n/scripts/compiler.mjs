@@ -38,6 +38,9 @@
 //     numbers in this locale (ru `one {один файл}` also says 21 and 31).
 // The types come from the default locale, so the other locales must match it.
 //
+// `unusedMessages` (`i18n-messages --unused`) lists the keys of an owner's own texts that no
+// source names: its own code's, and that of every package of the workspace that depends on it.
+//
 // The functions run one after another in a process (all of it is synchronous): the workspace
 // and the owner being compiled are this module's state, set anew by each call.
 import {
@@ -51,9 +54,14 @@ import {
   watch,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 
 import compile from 'icu-minify/compile';
+
+// The loader's walk of a module's strings (CommonJS, as the loader is): a key the loader brings
+// to a page is one `unusedMessages` sees used.
+const { literalsOf } = createRequire(import.meta.url)('./literals.cjs');
 
 /** The engine's own name: what the types add their keys to where no package stands for it. */
 const engineName = JSON.parse(
@@ -1495,4 +1503,176 @@ export function describeOwner(directory = process.cwd()) {
       .filter((dependency) => hasTexts(dependency) && !isOfWorkspace(dependency))
       .map((dependency) => dependency.manifest.name),
   };
+}
+
+/** `codeKey` of the engine (src/codes.ts), for the code a source spells as a key. */
+function codeKeyOf(code) {
+  return code
+    .split('.')
+    .map((part) =>
+      part === part.toUpperCase()
+        ? part.toLowerCase().replaceAll('_', '-')
+        : part
+            .replaceAll('_', '-')
+            .replace(/(?<=.)(?<!-)[A-Z]/g, (letter) => `-${letter}`)
+            .toLowerCase(),
+    )
+    .join('.');
+}
+
+/** A module of code, by its extension: `.ts`, `.tsx`, `.mjs`, `.cjs`, `.jsx` … */
+const CODE_FILE = /\.(?:[cm]?[jt]s|[jt]sx)$/;
+
+/** The folders a package's own code is never in: what is installed, built or generated. */
+const NOT_SOURCE = new Set(['node_modules', 'dist', 'build', 'out', 'coverage', 'generated']);
+
+/** Every module of code under `directory`, but in hidden folders (`.next`, `.i18n`) and NOT_SOURCE. */
+function codeFiles(directory, into = []) {
+  for (const entry of readdirSync(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      if (!entry.name.startsWith('.') && !NOT_SOURCE.has(entry.name)) {
+        codeFiles(file, into);
+      }
+    } else if (entry.isFile() && CODE_FILE.test(entry.name)) {
+      into.push(file);
+    }
+  }
+
+  return into;
+}
+
+/**
+ * What a package's code names, as the loader reads it: `keys`, every string written in an
+ * expression, which is a key or a group of them (`'orders.statuses'`, `enumKey`'s), and
+ * `prefixes`, the beginnings that take every key after them: a template's text before its first
+ * `${` (`` `orders.statuses.${status}` ``) and a string ending with a dot (`'errors.' + code`). A
+ * string `codeKey` is given counts as the key it spells.
+ */
+function namedIn(directory) {
+  const keys = new Set();
+  const prefixes = new Set();
+
+  for (const file of codeFiles(directory)) {
+    const parsed = literalsOf(readFileSync(file, 'utf8'), file);
+
+    for (const { node, ofCodeKey } of parsed?.found ?? []) {
+      const spell = (text) => (ofCodeKey ? codeKeyOf(text) : text);
+
+      if (node.type === 'StringLiteral') {
+        const text = spell(node.value);
+
+        (text.endsWith('.') ? prefixes : keys).add(text);
+      } else {
+        const head = spell(node.quasis[0].value.cooked ?? '');
+
+        // Without a dot it names no group: `${namespace}.title`, a class name.
+        if (head.includes('.')) {
+          prefixes.add(head);
+        }
+      }
+    }
+  }
+
+  return { keys, prefixes };
+}
+
+/** Whether `key` is named: itself, a group it is in, or a beginning it starts with. */
+function isNamed(key, { keys, prefixes }) {
+  const parts = key.split('.');
+
+  for (let depth = 1; depth <= parts.length; depth++) {
+    if (keys.has(parts.slice(0, depth).join('.'))) {
+      return true;
+    }
+  }
+
+  return [...prefixes].some((prefix) => key.startsWith(prefix));
+}
+
+/** An owner's own keys in the default locale, each with its file: its UI texts, then its letters. */
+function ownKeys(owner) {
+  const directory = sourceOf(owner).directory;
+  const found = [];
+  const ui = path.join(directory, defaultLocale);
+
+  if (existsSync(ui)) {
+    for (const file of readdirSync(ui)
+      .filter((entry) => entry.endsWith('.json'))
+      .toSorted()) {
+      const texts = flatten(
+        JSON.parse(readFileSync(path.join(ui, file), 'utf8')),
+        `${path.basename(file, '.json')}.`,
+        {},
+      );
+
+      found.push(...Object.keys(texts).map((key) => ({ key, file: path.join(ui, file) })));
+    }
+  }
+
+  const mail = path.join(directory, 'mail', `${defaultLocale}.json`);
+
+  if (existsSync(mail)) {
+    const texts = flatten(JSON.parse(readFileSync(mail, 'utf8')), '', {});
+
+    found.push(...Object.keys(texts).map((key) => ({ key, file: mail })));
+  }
+
+  return found;
+}
+
+/**
+ * The keys of the owner in `root` (every owner of its workspace with `workspace`) that no source
+ * names: neither its own code nor that of a package of the workspace that depends on it. Only its
+ * own texts: an app's catalog joins others', which their owners answer for. Nothing is written.
+ */
+export function unusedMessages({ root: directory = process.cwd(), workspace = false } = {}) {
+  useWorkspace(directory);
+  checkSettings();
+
+  const chosen = chosenOwners(workspace).filter(hasTexts);
+
+  if (!workspace && chosen.length === 0) {
+    throw new Error(
+      `compile-messages: ${fromRoot(startDirectory)} has no texts of its own ("messages" of "i18n" in its package.json)`,
+    );
+  }
+
+  const members = [...packages.values()];
+  const dependenciesByPackage = new Map(
+    members.map((member) => [
+      member,
+      new Set(dependenciesOf(member).map((dependency) => dependency.manifest.name)),
+    ]),
+  );
+  const named = new Map();
+  const namedBy = (member) => {
+    if (!named.has(member.directory)) {
+      named.set(member.directory, namedIn(member.directory));
+    }
+
+    return named.get(member.directory);
+  };
+  const unused = [];
+
+  for (const owner of chosen) {
+    useOwner(owner);
+
+    const readers = members
+      .filter(
+        (member) =>
+          member.directory === owner.directory ||
+          dependenciesByPackage.get(member).has(owner.manifest.name),
+      )
+      .map(namedBy);
+
+    for (const { key, file } of ownKeys(owner)) {
+      if (!readers.some((reader) => isNamed(key, reader))) {
+        unused.push({ owner: owner.manifest.name, key, file: fromRoot(file) });
+      }
+    }
+  }
+
+  return unused;
 }
