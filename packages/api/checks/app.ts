@@ -74,4 +74,20 @@ export async function serving(request: Request) {
 
   // @ts-expect-error no such hook
   app.on('beforeHandle', () => {});
+
+  // A refusal is thrown, so it is returned as an answer is; its code is the app's own.
+  app
+    .on('request', ({ request, fail }) =>
+      request.headers.has('x-closed') ? fail(503, 'errors.maintenance') : undefined,
+    )
+    .on('response', async ({ response, fail }) => {
+      if (response.status === 201) {
+        return fail(409, 'errors.too-late', { values: { at: '10:00' } });
+      }
+    });
+
+  const cache = new Map<string, number>();
+
+  // @ts-expect-error a value a hook returns by chance is no answer, and the types say so
+  app.on('request', ({ id }) => cache.set(id, 1));
 }

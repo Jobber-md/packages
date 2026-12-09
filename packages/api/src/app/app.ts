@@ -7,10 +7,12 @@ import type {
   Context,
   ContextOptions,
   Inherited,
+  RefusalInit,
   Report,
   Routes,
   Server,
 } from '../server/context.js';
+import { Refusal } from '../server/context.js';
 import { createServer, exchange, exchangeOf, servesPath } from '../server/server.js';
 
 /*
@@ -51,6 +53,16 @@ export interface Module {
   readonly around?: Around;
 }
 
+/**
+ * A refusal of the whole app, by its status and code: thrown, so `return fail(…)`. The app's
+ * `translate` gives its text, as a handler's.
+ */
+export type AppFail = (
+  status: number,
+  code: string,
+  more?: Omit<RefusalInit, 'status' | 'code'>,
+) => never;
+
 /** A request as a hook sees it: the app gave it its id, and the adapter its connection. */
 export interface RequestEvent {
   readonly request: Request;
@@ -58,6 +70,8 @@ export interface RequestEvent {
   readonly ip?: string;
   readonly host?: string;
   readonly app: AppState;
+  /** Refuses the request: `return fail(503, 'errors.maintenance')`. */
+  readonly fail: AppFail;
 }
 
 /** An answer as a hook sees it, once the modules after the hook made it. */
@@ -77,9 +91,15 @@ export interface FailureEvent extends RequestEvent {
  * app's.
  */
 export interface AppHooks {
-  /** Before the modules after it; a `Response` it gives is the answer, and they see none. */
+  /**
+   * Before the modules after it. A `Response` it gives, or a refusal (`return fail(…)`), is the
+   * answer, and they see none; anything else it returns is no answer.
+   */
   readonly request: (event: RequestEvent) => Response | void | Promise<Response | void>;
-  /** After the modules after it answered; a `Response` it gives replaces their answer. */
+  /**
+   * After the modules after it answered. A `Response` it gives replaces their answer, and so does
+   * a refusal; anything else it returns leaves the answer as it is.
+   */
   readonly response: (event: ResponseEvent) => Response | void | Promise<Response | void>;
   /**
    * Every unexpected error of a request, wherever it was hooked: the answer is the app's 500 and
@@ -170,6 +190,14 @@ export interface App {
   readonly status: AppStatus;
 }
 
+const fail: AppFail = (status, code, more) => {
+  throw new Refusal({ ...more, status, code });
+};
+
+/** Only a `Response` is an answer: a value a hook returns by chance (a `Map`'s `set`) is none. */
+const answerOf = (value: unknown): Response | undefined =>
+  value instanceof Response ? value : undefined;
+
 /** What a hook knows of a request: its id and connection, and where the app is. */
 function eventOf(request: Request, app: AppState): RequestEvent {
   const { id, ip, host } = exchangeOf(request);
@@ -178,6 +206,7 @@ function eventOf(request: Request, app: AppState): RequestEvent {
     request,
     id,
     app,
+    fail,
     ...(ip !== undefined && { ip }),
     ...(host !== undefined && { host }),
   };
@@ -356,7 +385,7 @@ export function defineApp(options: AppOptions = {}): App {
         return app.use({
           name,
           around: async (request, next, current) =>
-            (await before(eventOf(request, current))) ?? next(),
+            answerOf(await before(eventOf(request, current))) ?? next(),
         });
       }
 
@@ -369,7 +398,7 @@ export function defineApp(options: AppOptions = {}): App {
           const response = await next();
           const ms = Math.round(performance.now() - began);
 
-          return (await after({ ...eventOf(request, current), response, ms })) ?? response;
+          return answerOf(await after({ ...eventOf(request, current), response, ms })) ?? response;
         },
       });
     },

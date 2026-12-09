@@ -235,14 +235,15 @@ export async function refuse<Ctx>(
     headers.set(name, value);
   }
 
-  // Before an operation was found (an adapter's refusal) no code is declared, and none is due.
+  // Before an operation was found (an app's hook, an adapter's refusal) no contract declares a
+  // code: the one the app gives is its own, with its text.
   const codes = entry ? codesAt(entry, refusal.status) : [];
   const code =
     refusal.code === undefined
       ? codes.length === 1
         ? codes[0]
         : undefined
-      : codes.includes(refusal.code)
+      : !entry || codes.includes(refusal.code)
         ? refusal.code
         : undefined;
 

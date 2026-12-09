@@ -38,9 +38,14 @@ const texts: Readonly<Record<string, string>> = {
   'errors.validation': 'Check the fields',
   'errors.too-long': 'At most 3 letters',
   'http-500': 'Something went wrong',
+  'errors.maintenance': 'Back at {time}',
 };
 
-const appTranslate = (key: string) => texts[key] ?? key;
+const appTranslate = (
+  key: string,
+  _request?: Request,
+  values?: Readonly<Record<string, unknown>>,
+) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name]));
 
 type ItemsOptions = Partial<ContextOptions<{ readonly id: string }>>;
 
@@ -416,6 +421,50 @@ test('on: request and response hooks at their place, one that answers, one that 
   assert.equal(closed.status, 503);
   assert.equal(seen.length, 3);
   assert.equal((await app.fetch(at('/api/nowhere'))).status, 410);
+});
+
+test('on: a hook refuses with fail, by the app’s code and text; what else it returns is no answer', async () => {
+  const cache = new Map<string, number>();
+  const app = makeApp()
+    // An arrow that returns a `Map` by chance: no answer.
+    .on('request', ({ request }) => cache.set(new URL(request.url).pathname, 1) as never)
+    .on('request', ({ request, fail }) => {
+      if (request.headers.has('x-closed')) {
+        return fail(503, 'errors.maintenance', {
+          values: { time: '10:00' },
+          headers: { 'retry-after': '60' },
+        });
+      }
+    })
+    .use(itemsModule())
+    .on('response', ({ response, fail }) =>
+      response.status === 201 ? fail(409, 'errors.too-late') : undefined,
+    );
+
+  assert.equal((await app.fetch(at('/api/items'))).status, 200);
+  assert.equal(cache.get('/api/items'), 1);
+
+  const closed = await app.fetch(at('/api/items', { headers: { 'x-closed': '1' } }));
+
+  assert.equal(closed.status, 503);
+  assert.equal(closed.headers.get('retry-after'), '60');
+  assert.match(closed.headers.get('content-type') ?? '', /application\/problem\+json/);
+  assert.deepEqual(
+    { code: (await closed.clone().json()).code, detail: (await closed.json()).detail },
+    { code: 'errors.maintenance', detail: 'Back at 10:00' },
+  );
+
+  // After the module answered, a refusal replaces its answer.
+  const late = await app.fetch(
+    at('/api/items', {
+      method: 'POST',
+      body: JSON.stringify({ name: 'pen' }),
+      headers: { 'content-type': 'application/json' },
+    }),
+  );
+
+  assert.equal(late.status, 409);
+  assert.equal((await late.json()).code, 'errors.too-late');
 });
 
 test('on: error sees every unexpected error, a handler’s or an around’s, wherever it is hooked', async () => {
