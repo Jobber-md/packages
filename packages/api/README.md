@@ -313,9 +313,14 @@ await app.start();
 // An adapter: `app.fetch(request, { ip, host })`, and `app.stop()` on SIGTERM.
 ```
 
-- **One request, one path.** Each request gets its id once, goes through every module's `around` in the order of
-  `use`, and reaches the module whose routes have its path, by any method. Every answer carries the id and
-  `X-Content-Type-Options: nosniff`.
+- **One request, one path,** in this order:
+  1. its id, the caller's when it fits, and its connection (`app.fetch(request, { ip, host })`);
+  2. its operation, from one router of every module's routes, before anything runs: the hooks know it as `entry`;
+  3. every module's `around` and hook, in the order of `use`;
+  4. the operation: its module's `context`, the request's parts by their schemas, the handler, its duties, the answer
+     by its status's schema; or the app's own 405 (with `Allow`) or 404;
+  5. back out through each `around` and `response` hook, and every answer carries the id and
+     `X-Content-Type-Options: nosniff`.
 - **What the app says once.** `translate`, `problem`, `limits` and `keepAliveMs` are every module's, unless its context
   gives its own. The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
   statuses no operation names: an address no module has, a body too large, a bug, `app.refuse(error, request)` for the
@@ -336,7 +341,17 @@ await app.start();
 ### Hooks
 
 `.on(event, hook)` is a module at its place in the chain, written as one function. `error` and `report` are the app's
-alone: they see every unexpected error, and every report, of a request, wherever they are hooked.
+alone: they see every unexpected error, and every report, of a request, wherever they are hooked. Every event has the
+request, its `id`, its connection, and its operation as `entry`, with the `meta` its contract says: an app's rule by
+`meta` is a `request` hook.
+
+```ts
+app.on('request', ({ entry, request, fail }) => {
+  if (entry?.meta.internal && !isStaff(request)) {
+    return fail(403, 'errors.staff-only');
+  }
+});
+```
 
 ```ts
 app

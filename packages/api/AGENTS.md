@@ -9,8 +9,8 @@ of `src/`: it runs in a browser, on a server and at the edge.
   (`/client`), `src/server` (`/server`) and `src/app` (`/app`), each with its `index.ts`, and `src/sse.ts`, the format
   of server-sent events, with no entry: the server writes it, the client reads it, and it knows no contract, no schema
   and no JSON. The contract knows no side; the server and the client don't import each other, so a page carries no
-  server and a server no client. The app is built on the server (its modules' servers, through internal functions of
-  `src/server`) and carries no client; nothing else imports it. `subscribe` (a stream kept open) is a function of
+  server and a server no client. The app is built on the server (its modules' operations and one router, through internal
+  functions of `src/server`) and carries no client; nothing else imports it. `subscribe` (a stream kept open) is a function of
   `/client` that nothing in the package imports, so a page that keeps none open carries none of it. Inside a folder, few
   files: the entry, the public pieces, and one internal file of what they share (`client/wire.ts`). Lint
   (`oxlint.config.ts`) keeps these lines. Each entry names what it exports (never `export *`).
@@ -37,10 +37,10 @@ of `src/`: it runs in a browser, on a server and at the edge.
   schema.
 - **The server and the app speak the web's `Request` and `Response`,** nothing of a framework: an adapter to
   `node:http` lives in the app, until `/node`. The app (`/app`) owns a process's life and a request's path: its modules
-  started in order and stopped in reverse, each request's id, the module whose routes have its path, the answers no
-  module gives. What a module knows of its app is its `around`'s `AppState`; a module needs no other. Access is the
-  app's: its `context`, which may refuse a request before its handler and give it a `duty`; what it reads of an
-  operation is the app's own `meta`.
+  started in order and stopped in reverse, each request's id, its operation from one router of every module's routes
+  (found before any hook runs), the answers no module gives. What a module knows of its app is its `around`'s
+  `AppState`; a module needs no other. Access is the app's: its `context`, which may refuse a request before its
+  handler and give it a `duty`; what it reads of an operation is the app's own `meta`.
 - **No app inside.** No tenant, no session store, no codes, no texts.
 - **Types are tested** in `checks/` (one file per entry and `subscribe.ts`, against the contract of
   `checks/contract.ts`), behaviour in `test/`. Both import the package by its own name, so through its `exports`, as an

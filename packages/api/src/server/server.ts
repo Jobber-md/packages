@@ -2,15 +2,7 @@ import type { Api, Contract, Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Issue, Schema } from '../contract/schema.js';
 import { Refusal, routesOf } from './context.js';
-import type {
-  Connection,
-  Exchange,
-  RequestOf,
-  Route,
-  Routes,
-  Server,
-  ServerOptions,
-} from './context.js';
+import type { Connection, Exchange, RequestOf, Route, Routes, ServerOptions } from './context.js';
 import { undone } from './helpers.js';
 import {
   answer,
@@ -70,22 +62,25 @@ export function exchange(
   headers.set(header, id);
 }
 
-/** Whether a server has a route at a path, by any method: what an app hands a request to it by. */
-const paths = new WeakMap<Server, (pathname: string) => boolean>();
+/* The app's operations: each module's routes bound to its options, one router for them all. */
 
-/** Whether the server has a route at the path (prefix and all), by any method. */
-export function servesPath(server: Server, pathname: string): boolean {
-  return paths.get(server)?.(pathname) ?? false;
+/** An operation the app may run: its entry, its handler, and its module's options. */
+export interface Bound {
+  readonly entry: Entry;
+  readonly handle: Route['handle'];
+  readonly options: ServerOptions<unknown>;
 }
 
-/* The API answering requests: its routes matched, each request checked and run through the context and its handler. */
-
-export function createServer<Ctx>(
+/**
+ * A module's routes, each bound to its operation and the module's options. An operation without
+ * a route, a route of an operation outside the API, or two for one, throw here, as the module
+ * joins its app.
+ */
+export function bind<Ctx>(
   options: ServerOptions<Ctx>,
   api: Api,
   routes: readonly Routes<Contract, Ctx>[],
-): Server {
-  const idHeader = options.requestIdHeader ?? 'x-request-id';
+): Bound[] {
   const handlers = new Map<Entry, Route['handle']>();
   const problems: string[] = [];
   // A route is of the very operation the API was joined from, not of another at its address.
@@ -118,12 +113,38 @@ export function createServer<Ctx>(
     throw new TypeError(`The API's routes don't match its contracts:\n${problems.join('\n')}`);
   }
 
-  // Exact segments before params: `/flows/drafts` before `/flows/:flow`.
-  const patterns = [...handlers]
-    .map(([entry, handle]) => patternOf(entry, handle))
-    .toSorted((a, b) => a.params - b.params || b.entry.path.length - a.entry.path.length);
+  const loose = options as ServerOptions<unknown>;
 
-  // A path is matched only against the routes of as many segments, each split once, here.
+  return [...handlers].map(([entry, handle]) => ({ entry, handle, options: loose }));
+}
+
+/** Where a request goes: an operation and its params, an address by other methods, or none. */
+export type Found =
+  | {
+      readonly kind: 'operation';
+      readonly bound: Bound;
+      readonly params: Record<string, string>;
+      readonly url: URL;
+      /** A HEAD is its GET without the body. */
+      readonly head: boolean;
+    }
+  | { readonly kind: 'methods'; readonly allowed: readonly string[] }
+  | { readonly kind: 'none' };
+
+/** Every operation of the app, by its method and path under the prefix. */
+export interface Router {
+  find(request: Request): Found;
+}
+
+/** The app's router: exact segments before params, a path matched only against routes of as many segments. */
+export function createRouter(operations: readonly Bound[], prefix = ''): Router {
+  const cut = prefix.replace(/\/+$/, '');
+  // Exact segments before params: `/flows/drafts` before `/flows/:flow`.
+  const patterns = operations
+    .map((bound) => patternOf(bound))
+    .toSorted(
+      (a, b) => a.params - b.params || b.bound.entry.path.length - a.bound.entry.path.length,
+    );
   const bySize = new Map<number, Pattern[]>();
 
   for (const pattern of patterns) {
@@ -137,27 +158,12 @@ export function createServer<Ctx>(
     }
   }
 
-  const prefix = (options.prefix ?? '').replace(/\/+$/, '');
-
-  const server: Server = {
-    entries: patterns.map((pattern) => pattern.entry),
-    async refuse(error, request, connection) {
-      const headers = new Headers();
-
-      exchange(request, connection, idHeader, headers);
-
-      return refuse(options, undefined, error, request, headers);
-    },
-    async fetch(request, connection) {
-      const headers = new Headers();
-
-      exchange(request, connection, idHeader, headers);
-
+  return {
+    find(request) {
       const url = new URL(request.url);
-      const path = withoutPrefix(url.pathname, prefix);
+      const path = withoutPrefix(url.pathname, cut);
       // Outside the prefix there are no segments, and no route has none.
       const segments = path === undefined ? [] : path.split('/');
-      // A HEAD is its GET without the body.
       const head = request.method === 'HEAD';
       const method = head ? 'GET' : request.method;
       const allowed = new Set<string>();
@@ -169,54 +175,74 @@ export function createServer<Ctx>(
           continue;
         }
 
-        const { entry } = pattern;
-
-        if (entry.method !== method) {
-          allowed.add(entry.method);
+        if (pattern.bound.entry.method !== method) {
+          allowed.add(pattern.bound.entry.method);
           continue;
         }
 
-        const answered = await run(options, entry, pattern.handle, params, request, url, headers);
-
-        if (!head) {
-          return answered;
-        }
-
-        await answered.body?.cancel();
-
-        return new Response(null, { status: answered.status, headers: answered.headers });
+        return { kind: 'operation', bound: pattern.bound, params, url, head };
       }
 
-      // The address is there, by other methods: 405, and what it allows.
-      const status = allowed.size > 0 ? 405 : 404;
+      if (allowed.size === 0) {
+        return { kind: 'none' };
+      }
 
       if (allowed.has('GET')) {
         allowed.add('HEAD');
       }
 
-      if (allowed.size > 0) {
-        headers.set('allow', [...allowed].join(', '));
-      }
-
-      return problemResponse(
-        options,
-        request,
-        undefined,
-        status,
-        await statusProblem(options, status, request),
-        headers,
-      );
+      return { kind: 'methods', allowed: [...allowed] };
     },
   };
+}
 
-  paths.set(server, (pathname) => {
-    const path = withoutPrefix(pathname, prefix);
-    const segments = path === undefined ? [] : path.split('/');
+/** The operation a request found, run through its module's context and handler; a HEAD without the body. */
+export async function runFound(
+  found: Extract<Found, { kind: 'operation' }>,
+  request: Request,
+  headers: Headers,
+): Promise<Response> {
+  const { bound, params, url, head } = found;
+  const answered = await run(
+    bound.options,
+    bound.entry,
+    bound.handle,
+    params,
+    request,
+    url,
+    headers,
+  );
 
-    return (bySize.get(segments.length) ?? []).some((pattern) => match(pattern, segments));
-  });
+  if (!head) {
+    return answered;
+  }
 
-  return server;
+  await answered.body?.cancel();
+
+  return new Response(null, { status: answered.status, headers: answered.headers });
+}
+
+/** A request no operation takes: 405 and what the address allows, or 404, as the app answers them. */
+export async function noOperation(
+  options: ServerOptions<unknown>,
+  found: Exclude<Found, { kind: 'operation' }>,
+  request: Request,
+  headers: Headers,
+): Promise<Response> {
+  const status = found.kind === 'methods' ? 405 : 404;
+
+  if (found.kind === 'methods') {
+    headers.set('allow', found.allowed.join(', '));
+  }
+
+  return problemResponse(
+    options,
+    request,
+    undefined,
+    status,
+    await statusProblem(options, status, request),
+    headers,
+  );
 }
 
 /** The path under the prefix, a whole segment of it: `/api` serves `/api/flows`, not `/apix/flows`. */
@@ -398,20 +424,18 @@ function queryObject(query: URLSearchParams): Record<string, string | string[]> 
 
 /** A route's path split once: a param's name where one stands, `undefined` for an exact segment. */
 interface Pattern {
-  readonly entry: Entry;
-  readonly handle: Route['handle'];
+  readonly bound: Bound;
   readonly segments: readonly string[];
   readonly names: readonly (string | undefined)[];
   readonly params: number;
 }
 
-function patternOf(entry: Entry, handle: Route['handle']): Pattern {
-  const segments = entry.path.split('/');
+function patternOf(bound: Bound): Pattern {
+  const segments = bound.entry.path.split('/');
   const names = segments.map((segment) => (segment.startsWith(':') ? segment.slice(1) : undefined));
 
   return {
-    entry,
-    handle,
+    bound,
     segments,
     names,
     params: names.filter((name) => name !== undefined).length,
