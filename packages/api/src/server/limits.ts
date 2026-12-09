@@ -1,5 +1,5 @@
 import { Refusal } from './context.js';
-import { exchangeOf } from './server.js';
+import { exchangeOf } from './request.js';
 
 /* How often a caller may ask: counted by the package, with the app's rules and numbers. */
 

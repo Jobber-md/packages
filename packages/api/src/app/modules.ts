@@ -1,4 +1,4 @@
-import type { Module } from './app.js';
+import type { Module } from './module.js';
 
 /* The modules every app may want, each a module like the app's own: CORS, health. */
 
