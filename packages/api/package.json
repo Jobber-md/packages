@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/api",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "An HTTP API described a resource at a time: each operation's method and full path, Standard Schema checks, successes by status and errors by code with their texts; a server with the app's context, a typed client that gives results or throws, and server-sent events.",
   "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/api#readme",
   "bugs": {

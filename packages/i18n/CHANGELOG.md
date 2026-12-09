@@ -1,5 +1,13 @@
 # @jobber-space/i18n
 
+## 0.0.10
+
+### Patch Changes
+
+- 1b30104: A pseudo-locale for development: `withI18n(config, { pseudoLocale: true })` compiles the catalog in `next dev` with one more locale after the app's, the default one's texts accented, lengthened and in brackets (`[Ĥééļļöö {name}]`), its ICU kept, and the app takes it as one of its own (`/en-XA/…`). Its code is the default locale's language in the region `XA`, so its plurals are the language's. `compileMessages` of `@jobber-space/i18n/compiler` takes `pseudoLocale` too, and `describeOwner` gives the code. Never in a build: what `i18n-messages` and `next build` write doesn't change.
+- c606203: `i18n-messages --unused` (`--workspace` for every owner) lists the keys of an owner's own texts that no source names, its own code's or that of a workspace package that depends on it, and fails if there are any; `unusedMessages` of `./compiler` is the same for a script. A use is what the loader takes as one, and a string `codeKey` is given counts as the key it spells. What `i18n-messages` writes doesn't change.
+- fe90218: Dependencies updated: `lucide-react` ^1.89.0 (components and editor), Tiptap ^3.35.2 (editor), `@babel/parser` ^8.1.6 and `icu-minify` ^4.16.0 (i18n), `@formatjs/intl-localematcher` ^0.10.4 (i18n-next).
+
 ## 0.0.9
 
 ### Patch Changes

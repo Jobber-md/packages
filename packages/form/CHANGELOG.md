@@ -1,5 +1,17 @@
 # @jobber-space/form
 
+## 0.0.11
+
+### Patch Changes
+
+- Updated dependencies [bb87640]
+- Updated dependencies [72e338d]
+- Updated dependencies [5eb87cb]
+- Updated dependencies [c3fb759]
+- Updated dependencies [2fd555f]
+- Updated dependencies [fe90218]
+  - @jobber-space/components@0.0.11
+
 ## 0.0.10
 
 ### Patch Changes
