@@ -6,7 +6,8 @@ getters, typed navigation. React through `createElement`, no JSX: the package bu
 - **The app gives what is its own,** by two files its `next.config.ts` aliases: its languages
   (`./locales-config`, `defineLocales`) and its request's zones (`./request-config`, `defineRequestConfig`), with the
   locale, the action's locale and the translator only to override the defaults (the root param, `x-locale`, the app's
-  catalog), which `withI18n` aliases too (`./root-locale`, `./catalogs`). The package holds no language, no zone, no
+  catalog), which `withI18n` aliases too (`./root-locale`, `./catalogs`), and in `next dev` its pseudo-locale
+  (`./pseudo-locale`, none in a build). The package holds no language, no zone, no
   text; its stand-ins throw outside an app's build.
 - **No root param by name in the package.** Turbopack fails a build that imports one the app lacks: `withI18n` writes
   the module that reads it (`.i18n/root-locale.mjs`) only when it finds the app's folder, `[locale]` or `localeParam`.

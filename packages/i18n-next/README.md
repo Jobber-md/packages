@@ -98,19 +98,28 @@ It also gives the config what it would otherwise say itself:
 | the aliases to the app's two files          | `turbopack.resolveAlias`, `./src/i18n/locales.ts` and `./src/i18n/request.ts`                  |
 | the alias to the app's catalog              | `turbopack.resolveAlias`, `.i18n/catalogs/index.mjs`, for the default translator               |
 | the alias to the app's root param           | `turbopack.resolveAlias`, `.i18n/root-locale.mjs`, for the default locale                      |
+| the alias to the app's pseudo-locale        | `turbopack.resolveAlias`, `.i18n/pseudo-locale.mjs`, in `next dev` with `pseudoLocale`         |
 | the loader over the app's catalog           | `@jobber-space/i18n/loader` in `turbopack.rules['*.{js,jsx,mjs,ts,tsx}']`, after the app's own |
 | the installed packages whose texts it shows | `transpilePackages`                                                                            |
 
-| Option        | What                                                                                         |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| `locales`     | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default                      |
-| `request`     | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default                |
-| `localeParam` | the root param that holds the locale, the folder of the app's pages: `locale` by default     |
-| `packages`    | the project's packages that stand for the engine, besides this one (the loader's `packages`) |
-| `root`        | the app's folder, the current one by default                                                 |
+| Option         | What                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `locales`      | the app's file with `defineLocales`, `./src/i18n/locales.ts` by default                       |
+| `request`      | the app's file with `defineRequestConfig`, `./src/i18n/request.ts` by default                 |
+| `localeParam`  | the root param that holds the locale, the folder of the app's pages: `locale` by default      |
+| `packages`     | the project's packages that stand for the engine, besides this one (the loader's `packages`)  |
+| `root`         | the app's folder, the current one by default                                                  |
+| `pseudoLocale` | `true`: in `next dev`, one more locale after the app's, its texts accented and longer (below) |
 
 An alias the config gives itself wins. A config that still names `@jobber-space/i18n/loader` fails: the loader would run
 twice. The app's package.json names its catalog (`"i18n": { "catalog": ".i18n" }`, `@jobber-space/i18n`'s README).
+
+**A pseudo-locale in `next dev`.** `withI18n(config, { pseudoLocale: true })` compiles the catalog with one more locale
+after the app's, the default one's texts accented, lengthened and in brackets (`[Ĥééļļöö {name}]`), and the app takes
+it as one of its own: its pages are at `/en-XA/…`, and the language switch lists it. A text that isn't translated, and a
+layout that breaks with longer words, show at a glance. Its code is the default locale's language in the region `XA`, so
+its plurals are the language's, and `Intl` names it ("English (Pseudo-Accents)"). Never in a build: `next build`
+compiles without it, and the pages don't know it in production.
 
 **4. The root layout** of `app/[locale]` renders `LocaleProvider` from `@jobber-space/i18n-next/client` with `locale`,
 `timeZone` (the fallback zone) and, when the app reads one, `requestTimeZone` (the same reader's promise, not awaited).

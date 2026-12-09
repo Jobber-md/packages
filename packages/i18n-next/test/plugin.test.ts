@@ -6,6 +6,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import {
   existsSync,
   mkdirSync,
@@ -305,4 +306,66 @@ test('the watcher of `next dev` compiles again when a text changes', async () =>
   } finally {
     stop();
   }
+});
+
+/**
+ * What `next dev` gets for the app in `root` with `options`, and the catalogs it wrote, run in a
+ * process of its own: `next dev`'s watcher keeps it alive, and is never stopped.
+ */
+function inDevelopment(root: string, options: Record<string, unknown>) {
+  const plugin = new URL('../dist/plugin.js', import.meta.url).href;
+  const script = `
+    import { readdirSync } from 'node:fs';
+    import { withI18n } from ${JSON.stringify(plugin)};
+
+    const config = await withI18n({}, ${JSON.stringify({ root, ...options })})('phase-development-server', { defaultConfig: {} });
+
+    console.log(JSON.stringify({
+      aliases: config.turbopack.resolveAlias,
+      catalogs: readdirSync(${JSON.stringify(path.join(root, '.i18n/catalogs'))}).toSorted(),
+    }));
+    process.exit(0);
+  `;
+  const run = spawnSync(process.execPath, ['--input-type=module', '--eval', script], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+
+  assert.equal(run.status, 0, run.stderr);
+
+  return JSON.parse(run.stdout.trim().split('\n').at(-1)!) as {
+    aliases: Record<string, string>;
+    catalogs: string[];
+  };
+}
+
+test('`pseudoLocale`: in `next dev`, the catalog in en-XA and the module the pages read it by', async () => {
+  const root = makeApp();
+  const development = inDevelopment(root, { pseudoLocale: true });
+
+  assert.deepEqual(development.catalogs, ['en-XA.json', 'en.json', 'index.mjs', 'ro.json']);
+  assert.equal(
+    development.aliases['@jobber-space/i18n-next/pseudo-locale'],
+    './.i18n/pseudo-locale.mjs',
+  );
+  assert.match(
+    readFileSync(path.join(root, '.i18n/pseudo-locale.mjs'), 'utf8'),
+    /^export default "en-XA";$/m,
+  );
+  assert.deepEqual(JSON.parse(readFileSync(path.join(root, '.i18n/catalogs/en-XA.json'), 'utf8')), {
+    home: { title: '[Ĥééļļöö {name}]' },
+  });
+
+  // Never in a build: its catalog is gone, and the pages read the package's stand-in.
+  const build = await withI18n({}, { root, pseudoLocale: true })(BUILD, context);
+
+  assert.equal(build.turbopack?.resolveAlias?.['@jobber-space/i18n-next/pseudo-locale'], undefined);
+  assert.equal(existsSync(path.join(root, '.i18n/catalogs/en-XA.json')), false);
+});
+
+test('without `pseudoLocale`, `next dev` has none', () => {
+  const development = inDevelopment(makeApp(), {});
+
+  assert.deepEqual(development.catalogs, ['en.json', 'index.mjs', 'ro.json']);
+  assert.equal(development.aliases['@jobber-space/i18n-next/pseudo-locale'], undefined);
 });
