@@ -1,7 +1,14 @@
-import type { Contract, FormBody, HttpMethod, Operation } from '../contract/contract.js';
+import type {
+  Contract,
+  FormBody,
+  HttpMethod,
+  Operation,
+  StreamedForm,
+} from '../contract/contract.js';
 import type { OutputOf, Schema } from '../contract/schema.js';
 import type { BodyIn, CodesAt, ErrorStatus, PathNames, SuccessStatus } from '../contract/types.js';
 import type { RefusalInit } from './context.js';
+import type { FormPart } from './upload.js';
 
 /*
  * The routes an app writes a resource at a time against its contract, and what each handler
@@ -17,7 +24,11 @@ export interface RequestOf<O extends Operation> {
   readonly params: Output<O['params'], { readonly [K in PathNames<O['path']>]: string }>;
   readonly query: Output<O['query'], undefined>;
   readonly headers: Output<O['headers'], undefined>;
-  readonly body: O['body'] extends FormBody ? FormData : Output<O['body'], undefined>;
+  readonly body: O['body'] extends StreamedForm
+    ? AsyncIterable<FormPart>
+    : O['body'] extends FormBody
+      ? FormData
+      : Output<O['body'], undefined>;
 }
 
 declare const answered: unique symbol;

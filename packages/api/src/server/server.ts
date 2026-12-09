@@ -8,6 +8,7 @@ import { answer, problemResponse, refuse, statusProblem } from './response.js';
 import type { Settings } from './response.js';
 import type { Found } from './router.js';
 import type { Route } from './routes.js';
+import type { Upload } from './upload.js';
 
 /*
  * An operation run: its macros, its context, its request checked, its handler, its duties and
@@ -106,17 +107,19 @@ async function handled<Ctx>(
 ): Promise<Response> {
   try {
     const ctx = await options.context(request, entry);
-    const parts = await checkRequest(entry, rawParams, url, request, options.limits);
-    const reply = await handle({
-      ...ctx,
-      ...parts,
-      request,
-      responseHeaders: headers,
-      response: (status: number, body?: unknown) => ({ status, body }),
-      fail: (status: number, code: string, more?: object) => {
-        throw new Refusal({ ...more, status, code });
-      },
-    } as never);
+    const { parts, upload } = await checkRequest(entry, rawParams, url, request, options.limits);
+    const reply = await withUpload(upload, () =>
+      handle({
+        ...ctx,
+        ...parts,
+        request,
+        responseHeaders: headers,
+        response: (status: number, body?: unknown) => ({ status, body }),
+        fail: (status: number, code: string, more?: object) => {
+          throw new Refusal({ ...more, status, code });
+        },
+      } as never),
+    );
 
     const owed = undone(request);
 
@@ -131,5 +134,30 @@ async function handled<Ctx>(
     rateHeaders(request, headers);
 
     return refuse(options, entry, error, request, headers);
+  }
+}
+
+/**
+ * The handler's answer, over an upload read as it comes: once the body broke (a limit, a part
+ * that is no form's), the answer is that, whatever the handler made of it. The rest of the body
+ * is left unread.
+ */
+async function withUpload<T>(upload: Upload | undefined, handle: () => T | Promise<T>): Promise<T> {
+  if (!upload) {
+    return handle();
+  }
+
+  try {
+    const reply = await handle();
+
+    if (upload.failure() !== undefined) {
+      throw upload.failure();
+    }
+
+    return reply;
+  } catch (error) {
+    throw upload.failure() ?? error;
+  } finally {
+    await upload.close();
   }
 }

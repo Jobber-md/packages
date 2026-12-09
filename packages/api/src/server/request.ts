@@ -5,6 +5,8 @@ import { Refusal } from './context.js';
 import type { Connection, Exchange, ServerOptions } from './context.js';
 import { InvalidRequest, ServerRefusal } from './response.js';
 import type { RequestOf } from './routes.js';
+import { openUpload } from './upload.js';
+import type { Upload } from './upload.js';
 
 /*
  * What the server knows of a request (its id, its connection) and reads of it: each part by its
@@ -70,7 +72,7 @@ export async function checkRequest(
   url: URL,
   request: Request,
   limits: ServerOptions<unknown>['limits'],
-): Promise<RequestOf<Operation>> {
+): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
   let params: unknown = rawParams;
 
   if (entry.params) {
@@ -90,9 +92,13 @@ export async function checkRequest(
     ? await checkPart(entry.headers, Object.fromEntries(request.headers))
     : undefined;
   let body: unknown;
+  let upload: Upload | undefined;
 
   if (isSchema(entry.body)) {
     body = await checkPart(entry.body, await readJson(request, limits?.json ?? MiB));
+  } else if (entry.body && 'stream' in entry.body) {
+    upload = await openUpload(request, entry.body, limits?.form ?? 10 * MiB, readBytes);
+    body = upload.parts;
   } else if (entry.body) {
     // `formData()`: an upload, multipart or urlencoded, read whole once it is within its limit.
     const bytes = await readBytes(request, limits?.form ?? 10 * MiB);
@@ -103,7 +109,10 @@ export async function checkRequest(
     });
   }
 
-  return { params, query, headers, body } as RequestOf<Operation>;
+  return {
+    parts: { params, query, headers, body },
+    ...(upload && { upload }),
+  };
 }
 
 async function checkPart(schema: Schema, value: unknown): Promise<unknown> {

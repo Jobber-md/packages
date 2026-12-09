@@ -9,7 +9,7 @@ import {
   rateLimiter,
   timeout,
 } from '@jobber-space/api/server';
-import type { Macro } from '@jobber-space/api/server';
+import type { FormFile, FormPart, Macro } from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -82,6 +82,22 @@ export const flowRoutes = app
     expect<FormData>(body);
 
     return response(201, { id: 'f2', name: body.get('name') as string, createdAt: '' });
+  })
+  .post('/flows/import/stream', async ({ body, response }) => {
+    expect<Same<typeof body, AsyncIterable<FormPart>>>(true);
+
+    for await (const part of body) {
+      if (part.kind === 'field') {
+        expect<string>(part.value);
+        // @ts-expect-error a field has no stream
+        expect(part.stream);
+        continue;
+      }
+
+      expect<Same<typeof part, FormFile>>(true);
+    }
+
+    return response(201, { id: 'f3', name: 'Streamed', createdAt: '' });
   });
 
 app
