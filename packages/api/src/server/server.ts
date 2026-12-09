@@ -14,6 +14,8 @@ import {
   statusProblem,
 } from './response.js';
 import type { Settings } from './response.js';
+import { openUpload } from './upload.js';
+import type { Upload } from './upload.js';
 
 const MiB = 1024 * 1024;
 
@@ -298,17 +300,19 @@ async function handled<Ctx>(
 ): Promise<Response> {
   try {
     const ctx = await options.context(request, entry);
-    const parts = await checkRequest(entry, rawParams, url, request, options.limits);
-    const reply = await handle({
-      ...ctx,
-      ...parts,
-      request,
-      responseHeaders: headers,
-      response: (status: number, body?: unknown) => ({ status, body }),
-      fail: (status: number, code: string, more?: object) => {
-        throw new Refusal({ ...more, status, code });
-      },
-    } as never);
+    const { parts, upload } = await checkRequest(entry, rawParams, url, request, options.limits);
+    const reply = await withUpload(upload, () =>
+      handle({
+        ...ctx,
+        ...parts,
+        request,
+        responseHeaders: headers,
+        response: (status: number, body?: unknown) => ({ status, body }),
+        fail: (status: number, code: string, more?: object) => {
+          throw new Refusal({ ...more, status, code });
+        },
+      } as never),
+    );
 
     const owed = undone(request);
 
@@ -326,6 +330,31 @@ async function handled<Ctx>(
   }
 }
 
+/**
+ * The handler's answer, over an upload read as it comes: once the body broke (a limit, a part
+ * that is no form's), the answer is that, whatever the handler made of it. The rest of the body
+ * is left unread.
+ */
+async function withUpload<T>(upload: Upload | undefined, handle: () => T | Promise<T>): Promise<T> {
+  if (!upload) {
+    return handle();
+  }
+
+  try {
+    const reply = await handle();
+
+    if (upload.failure() !== undefined) {
+      throw upload.failure();
+    }
+
+    return reply;
+  } catch (error) {
+    throw upload.failure() ?? error;
+  } finally {
+    await upload.close();
+  }
+}
+
 /*
  * The request by its operation's schemas: a param that doesn't fit is a 404, a body over its
  * limit a 413, anything else a 400.
@@ -337,7 +366,7 @@ async function checkRequest(
   url: URL,
   request: Request,
   limits: ServerOptions<unknown>['limits'],
-): Promise<RequestOf<Operation>> {
+): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
   let params: unknown = rawParams;
 
   if (entry.params) {
@@ -357,9 +386,13 @@ async function checkRequest(
     ? await checkPart(entry.headers, Object.fromEntries(request.headers))
     : undefined;
   let body: unknown;
+  let upload: Upload | undefined;
 
   if (isSchema(entry.body)) {
     body = await checkPart(entry.body, await readJson(request, limits?.json ?? MiB));
+  } else if (entry.body && 'stream' in entry.body) {
+    upload = await openUpload(request, entry.body, limits?.form ?? 10 * MiB, readBytes);
+    body = upload.parts;
   } else if (entry.body) {
     // `formData()`: an upload, multipart or urlencoded, read whole once it is within its limit.
     const bytes = await readBytes(request, limits?.form ?? 10 * MiB);
@@ -370,7 +403,10 @@ async function checkRequest(
     });
   }
 
-  return { params, query, headers, body } as RequestOf<Operation>;
+  return {
+    parts: { params, query, headers, body } as RequestOf<Operation>,
+    ...(upload && { upload }),
+  };
 }
 
 async function checkPart(schema: Schema, value: unknown): Promise<unknown> {

@@ -42,6 +42,24 @@ export interface FormBody {
   readonly kind: 'form';
 }
 
+/** An upload the handler reads as it comes, a part at a time, each file as a stream. */
+export interface StreamedForm extends FormBody {
+  readonly stream: true;
+  /** How many bytes one file may have. */
+  readonly fileSize: number;
+  /** How many files the upload may have. */
+  readonly files: number;
+}
+
+/** What `formData()` takes for an upload read as it comes. */
+export interface FormOptions {
+  readonly stream: true;
+  /** How many bytes one file may have: a larger one is a 413. */
+  readonly fileSize: number;
+  /** How many files the upload may have, 1 by default: one more is a 413. */
+  readonly files?: number;
+}
+
 /** What an event's data is: checked by its schema. */
 export type EventData = Schema;
 
@@ -55,7 +73,30 @@ export interface EventStream<E extends Events = Events> {
 
 export const bytes = (): Bytes => ({ kind: 'bytes' });
 
-export const formData = (): FormBody => ({ kind: 'form' });
+/**
+ * An upload: a `FormData` read whole, or with `{ stream: true, fileSize }` its parts as they
+ * come, each file a stream the handler writes where it wants.
+ */
+export const formData = <const O extends FormOptions | undefined = undefined>(
+  options?: O,
+): O extends FormOptions ? StreamedForm : FormBody => {
+  if (!options) {
+    return { kind: 'form' } as never;
+  }
+
+  const files = options.files ?? 1;
+
+  for (const [name, value] of [
+    ['fileSize', options.fileSize],
+    ['files', files],
+  ] as const) {
+    if (!Number.isSafeInteger(value) || value < 1) {
+      throw new TypeError(`formData(): ${name} is a whole number above 0`);
+    }
+  }
+
+  return { kind: 'form', stream: true, fileSize: options.fileSize, files } as never;
+};
 
 export const stream = <const E extends Events>(events: E): EventStream<E> => ({
   kind: 'stream',
@@ -96,7 +137,7 @@ export type Operation<M = Meta> = MetaPart<M> & {
   /** The operation's own headers, lowercase. */
   readonly headers?: Schema;
   /** A JSON body, or `formData()` for an upload. */
-  readonly body?: Schema | FormBody;
+  readonly body?: Schema | FormBody | StreamedForm;
   /** Every answer by status: the successes' bodies, the errors' codes. */
   readonly response: Answers;
 };
@@ -169,7 +210,7 @@ export interface Entry<M = Meta> {
   readonly params?: Schema;
   readonly query?: Schema;
   readonly headers?: Schema;
-  readonly body?: Schema | FormBody;
+  readonly body?: Schema | FormBody | StreamedForm;
   /** The operation's answers over the common ones, by status. */
   readonly answers: { readonly [status: number]: DeclaredAnswer };
 }

@@ -8,6 +8,7 @@ import {
   formData,
   stream,
 } from '@jobber-space/api';
+import type { FormBody, StreamedForm } from '@jobber-space/api';
 
 /*
  * What a contract makes of its operations, for TypeScript: type checks alone, nothing runs. The
@@ -64,7 +65,19 @@ export const flows = defineContract([
   },
   { method: 'GET', path: '/flows/:flow/recording', response: { 200: bytes() } },
   { method: 'POST', path: '/flows/import', body: formData(), response: { 201: Flow } },
+  {
+    method: 'POST',
+    path: '/flows/import/stream',
+    body: formData({ stream: true, fileSize: 25 * 1024 * 1024 }),
+    response: { 201: Flow },
+  },
 ]);
+
+// An upload read whole is a FormData's; read as it comes, its parts', with a size for a file.
+expect<Same<ReturnType<typeof formData<undefined>>, FormBody>>(true);
+expect<StreamedForm>(formData({ stream: true, fileSize: 1024, files: 3 }));
+// @ts-expect-error a file read as it comes has a size it may not pass
+formData({ stream: true });
 
 // The app's meta, said once: its contracts are written, and joined, with what it gives back.
 const app = defineMeta(meta);

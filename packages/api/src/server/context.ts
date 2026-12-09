@@ -6,6 +6,7 @@ import type {
   Meta,
   Operation,
   Problem,
+  StreamedForm,
 } from '../contract/contract.js';
 import type { Issue, OutputOf, Schema } from '../contract/schema.js';
 import type {
@@ -20,6 +21,7 @@ import type {
 import type { Macros } from './macros.js';
 import { bind } from './server.js';
 import type { Bound } from './server.js';
+import type { FormPart } from './upload.js';
 
 /*
  * What the app says once (its context, what runs around each handler, its texts) and the
@@ -62,7 +64,11 @@ export interface RequestOf<O extends Operation> {
   readonly params: Output<O['params'], { readonly [K in PathNames<O['path']>]: string }>;
   readonly query: Output<O['query'], undefined>;
   readonly headers: Output<O['headers'], undefined>;
-  readonly body: O['body'] extends FormBody ? FormData : Output<O['body'], undefined>;
+  readonly body: O['body'] extends StreamedForm
+    ? AsyncIterable<FormPart>
+    : O['body'] extends FormBody
+      ? FormData
+      : Output<O['body'], undefined>;
 }
 
 declare const answered: unique symbol;
@@ -222,7 +228,8 @@ export interface ContextOptions<Ctx, M = Meta> {
   ) => Problem | Promise<Problem>;
   /**
    * How many bytes a body may have, counted as it is read: a JSON body (1 MiB by default), an
-   * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler.
+   * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler. Of an
+   * upload read as it comes, `form` counts all but its files: what is held in memory.
    */
   readonly limits?: Limits;
   /** How often an open stream of events sends a comment, so no proxy closes it. Defaults to 25 s. */

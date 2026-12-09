@@ -25,6 +25,14 @@ export function checking() {
   void defineClient()({ baseUrl: '/api' }).get('/health');
 }
 
+export async function uploads() {
+  // An upload the server reads as it comes is sent as any other: a `FormData`.
+  await http.post('/flows/import/stream', { body: new FormData() });
+
+  // @ts-expect-error an upload is a FormData, not its fields
+  await http.post('/flows/import/stream', { body: { name: 'x' } });
+}
+
 export async function calls() {
   const list = await http.get('/flows', { query: { page: 2 } });
 

@@ -32,6 +32,7 @@ export const flows = defineContract([
   { method: 'GET', path: '/flows', response: { 200: z.array(z.object({ id: z.string() })), 403: 'flows.forbidden' } },
   { method: 'GET', path: '/flows/:flow/file', response: { 200: bytes() } },
   { method: 'POST', path: '/flows/import', body: formData(), response: { 204: null } },
+  { method: 'POST', path: '/flows/upload', body: formData({ stream: true, fileSize: 1024 }), response: { 204: null } },
   { method: 'GET', path: '/flows/:flow/events', response: { 200: stream({ done: z.object({ id: z.string() }) }) } },
 ]);
 
