@@ -503,6 +503,52 @@ test('on: error sees every unexpected error, a handler’s or an around’s, whe
   assert.deepEqual(errors, ['gw-1: the ledger is down', 'gw-2: the gate broke']);
 });
 
+test('on: every hook knows the operation its request goes to, before any runs', async () => {
+  const seen: string[] = [];
+  const admin = defineContract([
+    {
+      method: 'GET',
+      path: '/admin/stats',
+      meta: { internal: true },
+      response: { 200: z.number() },
+    },
+  ]);
+  const context = defineContext(defineContracts([admin]), { context: () => ({}) });
+  const stats = defineModule({
+    name: 'admin',
+    context,
+    routes: [context.routes(admin).get('/admin/stats', ({ response }) => response(200, 42))],
+  });
+  const app = makeApp()
+    .on('request', ({ entry, request, fail }) => {
+      seen.push(`${request.method} ${entry?.address ?? 'none'}`);
+
+      // The app's rule, by what the operation's contract says of it.
+      if (entry?.meta['internal'] === true && !request.headers.has('x-staff')) {
+        return fail(403, 'errors.staff-only');
+      }
+    })
+    .use(itemsModule())
+    .use(stats);
+
+  assert.equal((await app.fetch(at('/api/items'))).status, 200);
+  assert.equal((await app.fetch(at('/api/admin/stats'))).status, 403);
+  assert.equal(
+    (await app.fetch(at('/api/admin/stats', { headers: { 'x-staff': '1' } }))).status,
+    200,
+  );
+  assert.equal((await app.fetch(at('/api/items', { method: 'DELETE' }))).status, 405);
+  assert.equal((await app.fetch(at('/api/nowhere'))).status, 404);
+  assert.deepEqual(seen, [
+    'GET GET /items',
+    'GET GET /admin/stats',
+    'GET GET /admin/stats',
+    // An address by a method it doesn't take, or no address: no operation.
+    'DELETE none',
+    'GET none',
+  ]);
+});
+
 test('on: start and stop at their place in the order', async () => {
   const log: string[] = [];
   const app = makeApp()

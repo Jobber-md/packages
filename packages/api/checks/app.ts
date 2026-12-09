@@ -1,7 +1,7 @@
 import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { App, AppStatus, Module } from '@jobber-space/api/app';
 import { defineContext, Refusal } from '@jobber-space/api/server';
-import type { Report } from '@jobber-space/api/server';
+import type { Entry, Report } from '@jobber-space/api/server';
 
 import { api, expect, health as healthContract } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -64,6 +64,9 @@ export async function serving(request: Request) {
       expect<Request>(event.request);
       expect<string>(id);
       expect<string | undefined>(ip);
+      // The operation, before anything runs: none for an address no module has.
+      expect<Same<typeof event.entry, Entry | undefined>>(true);
+      expect<unknown>(event.entry?.meta['public']);
     })
     .on('response', ({ response, ms }) => (ms > 1000 ? response : undefined))
     .on('error', ({ error }) => expect<unknown>(error))

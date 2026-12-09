@@ -1,7 +1,6 @@
-import { defineContracts } from '../contract/contract.js';
-import type { Contract } from '../contract/contract.js';
+import type { Contract, Entry } from '../contract/contract.js';
 import type { AnyApi } from '../contract/types.js';
-import { serverWith } from '../server/context.js';
+import { bindModule } from '../server/context.js';
 import type {
   AppSettings,
   Connection,
@@ -10,11 +9,13 @@ import type {
   RefusalInit,
   Report,
   Routes,
-  Server,
+  ServerOptions,
   StatusCodes,
 } from '../server/context.js';
 import { Refusal } from '../server/context.js';
-import { createServer, exchange, exchangeOf, servesPath } from '../server/server.js';
+import { refuse } from '../server/response.js';
+import { createRouter, exchange, exchangeOf, noOperation, runFound } from '../server/server.js';
+import type { Bound, Router } from '../server/server.js';
 
 /*
  * An app of modules: each module its API's server, what it starts and stops, and what it wraps
@@ -64,9 +65,17 @@ export type AppFail = (
   more?: Omit<RefusalInit, 'status' | 'code'>,
 ) => never;
 
-/** A request as a hook sees it: the app gave it its id, and the adapter its connection. */
+/**
+ * A request as a hook sees it: the app gave it its id, the adapter its connection, and the router
+ * its operation.
+ */
 export interface RequestEvent {
   readonly request: Request;
+  /**
+   * The operation the request goes to, with the `meta` its contract says: none for an address no
+   * module has, or a method it doesn't take (a preflight's `OPTIONS`).
+   */
+  readonly entry: Entry | undefined;
   readonly id: string;
   readonly ip?: string;
   readonly host?: string;
@@ -218,12 +227,16 @@ const fail: AppFail = (status, code, more) => {
 const answerOf = (value: unknown): Response | undefined =>
   value instanceof Response ? value : undefined;
 
-/** What a hook knows of a request: its id and connection, and where the app is. */
+/** The operation each request the app answers goes to, as its router found it. */
+const entries = new WeakMap<Request, Entry>();
+
+/** What a hook knows of a request: its id and connection, its operation, and where the app is. */
 function eventOf(request: Request, app: AppState): RequestEvent {
   const { id, ip, host } = exchangeOf(request);
 
   return {
     request,
+    entry: entries.get(request),
     id,
     app,
     fail,
@@ -281,7 +294,8 @@ export function defineApp(options: AppOptions = {}): App {
   const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...inherited } = options;
   const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module[] = [];
-  const servers: { readonly module: Module; readonly server: Server }[] = [];
+  const operations: { readonly module: Module; readonly bound: Bound }[] = [];
+  let router: Router | undefined;
   const started: Module[] = [];
   const state = { status: 'idle' as AppStatus };
   let stopping: Promise<void> | undefined;
@@ -305,20 +319,11 @@ export function defineApp(options: AppOptions = {}): App {
     }
   };
 
-  const settings: AppSettings = {
-    statusCodes,
-    report,
-    requestIdHeader: idHeader,
-    ...(prefix !== undefined && { prefix }),
-  };
+  const settings: AppSettings = { statusCodes, report };
 
-  // The answers no module gives: an address none has, an error before any (a module's
-  // `around` that threw, an adapter's refusal). A server of no operations gives them all.
-  const outside = createServer(
-    { ...inherited, ...settings, context: () => ({}) },
-    defineContracts([]),
-    [],
-  );
+  // The answers no operation gives: an address none has, an error before one runs (a module's
+  // `around` that threw, an adapter's refusal), with the app's texts, problem and codes.
+  const own: ServerOptions<unknown> = { ...inherited, ...settings, context: () => ({}) };
 
   const stopStarted = async (): Promise<unknown[]> => {
     const failures: unknown[] = [];
@@ -334,13 +339,6 @@ export function defineApp(options: AppOptions = {}): App {
     started.length = 0;
 
     return failures;
-  };
-
-  const answer = async (request: Request): Promise<Response> => {
-    const { pathname } = new URL(request.url);
-    const owner = servers.find(({ server }) => servesPath(server, pathname));
-
-    return (owner?.server ?? outside).fetch(request);
   };
 
   const app: App = {
@@ -360,21 +358,22 @@ export function defineApp(options: AppOptions = {}): App {
       const serving = served.get(module);
 
       if (serving) {
-        const server = serverWith(serving.context, serving.routes, inherited, settings);
+        const bound = bindModule(serving.context, serving.routes, inherited, settings);
 
-        for (const other of servers) {
-          for (const entry of server.entries) {
-            const shared = other.server.entries.find((one) => overlap(one.path, entry.path));
+        for (const { entry } of bound) {
+          const shared = operations.find(
+            (other) => other.module !== module && overlap(other.bound.entry.path, entry.path),
+          );
 
-            if (shared) {
-              throw new TypeError(
-                `${entry.address} of "${module.name}" and ${shared.address} of "${other.module.name}" may be one address: a path is one module's`,
-              );
-            }
+          if (shared) {
+            throw new TypeError(
+              `${entry.address} of "${module.name}" and ${shared.bound.entry.address} of "${shared.module.name}" may be one address: a path is one module's`,
+            );
           }
         }
 
-        servers.push({ module, server });
+        operations.push(...bound.map((one) => ({ module, bound: one })));
+        router = undefined;
       }
 
       modules.push(module);
@@ -488,26 +487,52 @@ export function defineApp(options: AppOptions = {}): App {
     },
 
     async fetch(request, connection) {
-      // The request's id, once for the whole app: the module's server keeps it.
-      exchange(request, connection, idHeader, new Headers());
+      // 1. The request's id and connection, once for the whole app.
+      const headers = new Headers();
 
+      exchange(request, connection, idHeader, headers);
+
+      // 2. Its operation, before anything runs: every hook knows where the request goes.
+      router ??= createRouter(
+        operations.map((one) => one.bound),
+        prefix,
+      );
+
+      const found = router.find(request);
+
+      if (found.kind === 'operation') {
+        entries.set(request, found.bound.entry);
+      }
+
+      // 3. Each module's `around` and hook, in the order of `use`; 4. the operation, or the
+      // app's own 404 or 405.
       const run = modules.reduceRight<() => Promise<Response>>(
         (next, module) => (module.around ? () => module.around!(request, next, state) : next),
-        () => answer(request),
+        () =>
+          found.kind === 'operation'
+            ? runFound(found, request, headers)
+            : noOperation(own, found, request, headers),
       );
       let response: Response;
 
       try {
         response = await run();
       } catch (error) {
-        response = await outside.refuse(error, request);
+        response = await refuse(own, undefined, error, request, new Headers());
       }
 
+      // 5. What every answer carries.
       return withHeaders(response, idHeader, request);
     },
 
-    refuse(error, request, connection) {
-      return outside.refuse(error, request, connection);
+    async refuse(error, request, connection) {
+      exchange(request, connection, idHeader, new Headers());
+
+      return withHeaders(
+        await refuse(own, undefined, error, request, new Headers()),
+        idHeader,
+        request,
+      );
     },
   };
 

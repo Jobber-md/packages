@@ -17,7 +17,8 @@ import type {
   PathNames,
   SuccessStatus,
 } from '../contract/types.js';
-import { createServer } from './server.js';
+import { bind } from './server.js';
+import type { Bound } from './server.js';
 
 /*
  * What the app says once (its context, what runs around each handler, its texts) and the
@@ -244,16 +245,6 @@ export interface Exchange extends Connection {
   readonly id: string;
 }
 
-/** The API answering requests: a module's, built by its app. */
-export interface Server {
-  /** Answers a request: the web's `fetch` shape, and what the adapter knows of its connection. */
-  fetch(request: Request, connection?: Connection): Promise<Response>;
-  /** An error before the API's own work, answered with the same codes, texts and problem. */
-  refuse(error: unknown, request: Request, connection?: Connection): Promise<Response>;
-  /** Every operation with its route, by address. */
-  readonly entries: readonly Entry[];
-}
-
 /** The app's context over an API: the routes it writes. A module of `/app` serves them. */
 export interface Context<A extends AnyApi, Ctx> {
   /** A resource's routes, against its contract, one of the API's. */
@@ -280,7 +271,7 @@ export function defineContext<const A extends AnyApi, Ctx>(
   return context;
 }
 
-/** Each context's API and options, for an app that builds its modules' servers with its own. */
+/** Each context's API and options, for an app that binds its modules' operations with its own. */
 const contexts = new WeakMap<object, { api: AnyApi; options: ContextOptions<unknown> }>();
 
 /** What an app gives its modules: the options a module's context leaves out. */
@@ -292,28 +283,26 @@ export type Inherited = Pick<
 /** The code of each status an operation may get without naming it: a 404, a 413, a 500. */
 export type StatusCodes = { readonly [status: number]: string };
 
-/** What only the app says, for every module's server: its codes, its log, its id and prefix. */
+/** What only the app says, for every module's operations: its codes and its log. */
 export interface AppSettings {
   readonly statusCodes: StatusCodes;
   /** What the app's log should know: a refusal not declared, an answer not allowed, a bug. */
   readonly report?: (report: Report, request: Request) => void;
-  readonly requestIdHeader?: string;
-  readonly prefix?: string;
 }
 
-/** A context's options with the app's: what a server is built with. */
+/** A context's options with the app's: what an operation runs with. */
 export type ServerOptions<Ctx> = ContextOptions<Ctx> & AppSettings;
 
 /**
- * A module's server, built by its app: the context's options, the app's where the context says
- * nothing, and what only the app says.
+ * A module's operations, bound by its app: the context's options, the app's where the context
+ * says nothing, and what only the app says.
  */
-export function serverWith<Ctx>(
+export function bindModule<Ctx>(
   context: Context<AnyApi, Ctx>,
   routes: readonly Routes<Contract, Ctx>[],
   inherited: Inherited,
   settings: AppSettings,
-): Server {
+): Bound[] {
   const known = contexts.get(context);
 
   if (!known) {
@@ -328,9 +317,5 @@ export function serverWith<Ctx>(
     }
   }
 
-  return createServer(
-    { ...(options as unknown as ContextOptions<Ctx>), ...settings },
-    known.api,
-    routes,
-  );
+  return bind({ ...(options as unknown as ContextOptions<Ctx>), ...settings }, known.api, routes);
 }
