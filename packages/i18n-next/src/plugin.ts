@@ -33,6 +33,13 @@ export interface I18nOptions {
   packages?: string[];
   /** The app's folder: the current one by default, where Next runs. */
   root?: string;
+  /**
+   * In `next dev`, one more locale after the app's, its default one's texts accented, lengthened
+   * and in brackets (`[Ĥééļļöö {name}]`): what isn't translated, and a layout that breaks with
+   * longer words, show at a glance. Its code is the default locale's language in the region `XA`
+   * (`en-XA`), its address `/en-XA/…`, and the language switch lists it. Never in a build.
+   */
+  pseudoLocale?: boolean;
 }
 
 /** What Next takes as an app's config: an object, or a function of the phase. */
@@ -60,6 +67,8 @@ const REQUEST_CONFIG = '@jobber-space/i18n-next/request-config';
 const CATALOGS = '@jobber-space/i18n-next/catalogs';
 
 const ROOT_LOCALE = '@jobber-space/i18n-next/root-locale';
+
+const PSEUDO_LOCALE = '@jobber-space/i18n-next/pseudo-locale';
 
 // This package's name: the loader imports the registry by it (./registry.ts) in a package that
 // depends on this one and not on the engine itself.
@@ -91,6 +100,10 @@ export function withI18n(
     }
 
     const id = `${phase} ${root}`;
+    const pseudoLocale =
+      phase === PHASE_DEVELOPMENT_SERVER && options.pseudoLocale === true
+        ? app.pseudoLocale
+        : undefined;
 
     if (phase === PHASE_PRODUCTION_BUILD && !started.has(id)) {
       // `next build` and `next typegen`: a problem in the texts fails them, as `i18n-messages` did.
@@ -99,13 +112,14 @@ export function withI18n(
     } else if (phase === PHASE_DEVELOPMENT_SERVER && !started.has(id)) {
       started.add(id);
       // A problem is printed and the server goes on: the next change of the texts runs it again.
-      watchMessages({ root });
+      watchMessages({ root, pseudoLocale: pseudoLocale !== undefined });
     }
 
     return withTexts(resolved, {
       root,
       catalog: app.catalog,
       transpilePackages: app.transpilePackages,
+      pseudoLocale,
       options,
     });
   };
@@ -217,6 +231,23 @@ function writeRootLocale(catalog: string, param: string): string {
   return file;
 }
 
+/** The module the pages read the pseudo-locale by in `next dev`, written as `writeRootLocale`'s. */
+function writePseudoLocale(catalog: string, code: string): string {
+  const file = path.join(catalog, 'pseudo-locale.mjs');
+  const source = [
+    "// Written by withI18n of @jobber-space/i18n-next in `next dev`: the app's pseudo-locale; do not edit.",
+    `export default ${JSON.stringify(code)};`,
+    '',
+  ].join('\n');
+
+  if (!existsSync(file) || readFileSync(file, 'utf8') !== source) {
+    mkdirSync(catalog, { recursive: true });
+    writeFileSync(file, source);
+  }
+
+  return file;
+}
+
 /** The config with the aliases, the loader and the packages to compile. */
 function withTexts(
   config: NextConfig,
@@ -224,8 +255,15 @@ function withTexts(
     root,
     catalog,
     transpilePackages,
+    pseudoLocale,
     options,
-  }: { root: string; catalog: string; transpilePackages: string[]; options: I18nOptions },
+  }: {
+    root: string;
+    catalog: string;
+    transpilePackages: string[];
+    pseudoLocale: string | undefined;
+    options: I18nOptions;
+  },
 ): NextConfig {
   const loader: LoaderItem = {
     loader: LOADER,
@@ -269,6 +307,10 @@ function withTexts(
         // The server's default locale (./root-locale.ts); without the folder, the package's
         // stand-in, which an app that gives its own `locale` never calls.
         ...(rootLocale && { [ROOT_LOCALE]: rootLocale }),
+        // The pseudo-locale in `next dev` (./pseudo-locale.ts); elsewhere, the package's stand-in.
+        ...(pseudoLocale && {
+          [PSEUDO_LOCALE]: aliasPath(root, writePseudoLocale(catalog, pseudoLocale)),
+        }),
         ...aliases,
       },
       rules: withLoader(config.turbopack?.rules, loader),
