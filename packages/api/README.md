@@ -18,6 +18,7 @@ pnpm add @jobber-space/api
 | `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                   |
 | `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server              |
 | `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`  |
+| `@jobber-space/api/node`   | `serve`, `requestListener`: an app on `node:http`, behind its proxies, stopped in order |
 
 ## A contract
 
@@ -402,8 +403,8 @@ const app = defineApp<z.output<typeof meta>>({
   .use(core)
   .use(billing(core)); // a module that needs another is made with it
 
-await app.start();
-// An adapter: `app.fetch(request, { ip, host })`, and `app.stop()` on SIGTERM.
+// On Node: the app started, a server listening, both stopped on SIGTERM (On Node, below).
+await serve(app, { port: 3000, trustProxy: ['private'] });
 ```
 
 - **One request, one path,** in this order:
@@ -490,6 +491,33 @@ What a module's context gives (`ctx`, the operation) stays inside the module: it
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `cors(options)`   | Answers a preflight, marks each answer to an origin that may call (`origin`, `credentials`, `methods`, `expose`).     |
 | `health(options)` | `/health` while the process runs; `/ready` 200 while the app runs, 503 before and while it stops. Outside the prefix. |
+
+## On Node
+
+`@jobber-space/api/node` puts an app on `node:http`, as `@hono/node-server` puts Hono's: each request made the web's,
+each answer written back as it comes.
+
+```ts
+import { serve } from '@jobber-space/api/node';
+
+const server = await serve(app, { port: 3000, trustProxy: ['private'] });
+```
+
+- **`serve(app, options)`** starts the app, then listens; a port it can't take stops the app and throws. It returns
+  `{ server, port, stop }`: `port` is the one it took for `port: 0`.
+- **The caller** goes to the app as `{ ip, host }`. `trustProxy` lists the proxies whose `X-Forwarded-For`, `-Host` and
+  `-Proto` count: addresses, subnets (`10.0.0.0/8`), and `private` for loopback and the private networks; or a function
+  of a proxy's address. The address is the first one, walking back from the socket, that isn't a trusted proxy. The
+  host is given without its port. Without `trustProxy`, the socket's address and the request's `Host`.
+- **Stop.** `SIGINT` and `SIGTERM` (`signals`, `false` for none) stop it, then end the process; a second signal ends it
+  at once. `stop()` takes no more requests and closes each idle connection, ends every open stream of events (its client
+  reconnects elsewhere), waits up to `drainMs` (10 s) for the requests under way, then stops the app.
+- **A client that leaves** aborts its request's `signal` and cancels its answer's body: a stream's source stops.
+- **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
+  stopping are then the app's.
+
+`serve` takes any `{ fetch(request, connection), start?, stop? }`. `/node` is the package's only part on Node: the
+contract, the client, the server and the app stay on the web's `Request` and `Response`.
 
 ## The client
 

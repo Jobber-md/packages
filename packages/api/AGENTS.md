@@ -22,6 +22,7 @@ of `src/`: it runs in a browser, on a server and at the edge.
   | `server`   | `context.ts` (`defineContext`, its options, `Refusal`), `routes.ts` (`Routes`, what a handler gets), `router.ts`, `request.ts` (a request's id and parts), `server.ts` (an operation run), `response.ts`, `upload.ts` (an upload read as it comes), the helpers, `limits.ts`, `macros.ts`, `internal.ts` (the app's door) |
   | `client`   | `client.ts`, `subscribe.ts`, `types.ts`, `wire.ts` (what a call and a stream share)                                                                                                                                                                                                                                       |
   | `app`      | `app.ts` (`defineApp`, its hooks), `module.ts` (`defineModule`), `modules.ts` (`cors`, `health`)                                                                                                                                                                                                                          |
+  | `node`     | `node.ts` (`serve`, `requestListener`), `proxy.ts` (the caller behind trusted proxies), `tsconfig.json` (for an editor)                                                                                                                                                                                                   |
 
 - **A contract is a list of operations,** one per resource; `defineContracts` joins them into the API. An operation is
   its method and full path: there are no names and no prefixes.
@@ -43,8 +44,9 @@ of `src/`: it runs in a browser, on a server and at the edge.
   (`defineClient<typeof api>()(options)`, curried because TypeScript infers no type argument beside one given), and
   only a checking one is given the API itself (`validate: api`): a page that doesn't check carries no contract and no
   schema.
-- **The server and the app speak the web's `Request` and `Response`,** nothing of a framework: an adapter to
-  `node:http` lives in the app, until `/node`. The app (`/app`) owns a process's life and a request's path: its modules
+- **The server and the app speak the web's `Request` and `Response`,** nothing of a framework. `/node` (`src/node`)
+  adapts them to `node:http`: the only folder with Node's modules and types (built by `tsconfig.node.json`), and it
+  imports nothing of the others, so it serves anything that answers a `Request`. The app (`/app`) owns a process's life and a request's path: its modules
   started in order and stopped in reverse, each request's id, its operation from one router of every module's routes
   (found before any hook runs), the answers no module gives. What a module knows of its app is its `around`'s
   `AppState`; a module needs no other. Access is the app's: its `context`, which may refuse a request before its

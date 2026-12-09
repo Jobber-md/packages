@@ -6,5 +6,7 @@
     // fetch, Headers, Response and AbortSignal: the web's, which browsers, Node and edge runtimes share.
     "lib": ["es2024", "dom", "dom.iterable"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  // Built on its own, with Node's types (tsconfig.node.json).
+  "exclude": ["src/node"]
 }

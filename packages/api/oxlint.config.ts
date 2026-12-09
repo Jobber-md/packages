@@ -11,7 +11,7 @@ const platform = {
 /*
  * The parts by folder: the contract and the format of server-sent events (`sse.ts`) know no
  * side, and the server and the client don't know each other, so a page carries no server and a
- * server no client. An override replaces the rule, so each one repeats the platform's patterns.
+ * server no client. `/node` alone takes Node's modules, and nothing of the rest. An override replaces the rule, so each one repeats the platform's patterns.
  */
 const apart = (message: string, group: string[]) => [
   'error',
@@ -31,6 +31,7 @@ export default defineConfig({
         'no-restricted-imports': apart('The contract knows no side: both build on it.', [
           '../app/*',
           '../client/*',
+          '../node/*',
           '../server/*',
           '../sse.js',
         ]),
@@ -43,6 +44,7 @@ export default defineConfig({
           './app/*',
           './contract/*',
           './client/*',
+          './node/*',
           './server/*',
         ]),
       },
@@ -52,7 +54,7 @@ export default defineConfig({
       rules: {
         'no-restricted-imports': apart(
           'The server takes nothing of the client or the app: an app is built on it.',
-          ['../app/*', '../client/*'],
+          ['../app/*', '../client/*', '../node/*'],
         ),
       },
     },
@@ -61,6 +63,7 @@ export default defineConfig({
       rules: {
         'no-restricted-imports': apart('The client takes nothing of the server or the app.', [
           '../app/*',
+          '../node/*',
           '../server/*',
         ]),
       },
@@ -71,8 +74,36 @@ export default defineConfig({
         // The server's internals reach the app through one file, so what it builds on is listed there.
         'no-restricted-imports': apart(
           'The app is built on the server, by its entry and `server/internal.ts`: it carries no client.',
-          ['../client/*', '../server/*', '!../server/index.js', '!../server/internal.js'],
+          [
+            '../client/*',
+            '../node/*',
+            '../server/*',
+            '!../server/index.js',
+            '!../server/internal.js',
+          ],
         ),
+      },
+    },
+    {
+      // Node's own modules here alone: an app on Node, adapted to whatever answers a `Request`.
+      files: ['src/node/**'],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          {
+            patterns: [
+              {
+                group: ['@jobber-space/*', 'react', 'react/*', 'react-dom', 'react-dom/*'],
+                message: 'Node and the web platform only: nothing of React or the kit.',
+              },
+              {
+                group: ['../*'],
+                message:
+                  '/node adapts anything that answers a `Request`: nothing of the other folders.',
+              },
+            ],
+          },
+        ],
       },
     },
   ],
