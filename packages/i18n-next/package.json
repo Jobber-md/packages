@@ -96,7 +96,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@formatjs/intl-localematcher": "^0.10.3",
+    "@formatjs/intl-localematcher": "^0.10.4",
     "negotiator": "^1.1.0",
     "server-only": "^0.0.1"
   },
