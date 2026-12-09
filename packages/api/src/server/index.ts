@@ -21,8 +21,9 @@
  */
 
 export type { Entry } from '../contract/contract.js';
-export { defineContext, Refusal, Routes } from './context.js';
-export { exchangeOf } from './server.js';
+export { defineContext, Refusal } from './context.js';
+export { Routes } from './routes.js';
+export { exchangeOf } from './request.js';
 export { contentDisposition, duty, events } from './helpers.js';
 export type { Duty, Emit, EventSource } from './helpers.js';
 export { memoryStore, rateLimiter } from './limits.js';
@@ -34,11 +35,8 @@ export type {
   Context,
   ContextOptions,
   Exchange,
-  Handler,
-  HandlerInput,
   Limits,
   RefusalInit,
-  Reply,
   Report,
-  RequestOf,
 } from './context.js';
+export type { Handler, HandlerInput, Reply, RequestOf } from './routes.js';

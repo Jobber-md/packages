@@ -1,30 +1,14 @@
-import type {
-  Contract,
-  Entry,
-  FormBody,
-  HttpMethod,
-  Meta,
-  Operation,
-  Problem,
-} from '../contract/contract.js';
-import type { Issue, OutputOf, Schema } from '../contract/schema.js';
-import type {
-  AnyApi,
-  BodyIn,
-  CodesAt,
-  ErrorStatus,
-  MetaOf,
-  PathNames,
-  SuccessStatus,
-} from '../contract/types.js';
+import type { Contract, Entry, Meta, Problem } from '../contract/contract.js';
+import type { Issue } from '../contract/schema.js';
+import type { AnyApi, MetaOf } from '../contract/types.js';
 import type { Macros } from './macros.js';
-import { bind } from './server.js';
-import type { Bound } from './server.js';
+import { bind } from './router.js';
+import type { Bound } from './router.js';
+import { Routes } from './routes.js';
 
 /*
- * What the app says once (its context, what runs around each handler, its texts) and the
- * routes it writes a resource at a time against its contract: the server's types, and
- * `defineContext`, which makes both.
+ * What the app says once over its API (its context, its macros, its texts), and `defineContext`,
+ * which makes the context its routes are written with (`routes.ts`).
  */
 
 /* A refusal thrown anywhere in the work. */
@@ -52,111 +36,6 @@ export class Refusal extends Error {
     this.init = init;
   }
 }
-
-/* A handler. */
-
-type Output<S, Otherwise> = S extends Schema ? OutputOf<S> : Otherwise;
-
-/** What a handler gets once the request passed: each part's schema output. */
-export interface RequestOf<O extends Operation> {
-  readonly params: Output<O['params'], { readonly [K in PathNames<O['path']>]: string }>;
-  readonly query: Output<O['query'], undefined>;
-  readonly headers: Output<O['headers'], undefined>;
-  readonly body: O['body'] extends FormBody ? FormData : Output<O['body'], undefined>;
-}
-
-declare const answered: unique symbol;
-
-/** What a handler answers: made only by its `response`, so only with a status its operation has. */
-export interface Reply<S extends number = number> {
-  readonly status: S;
-  readonly body: unknown;
-  readonly [answered]: true;
-}
-
-type Respond<O extends Operation> = <const S extends SuccessStatus<O['response']>>(
-  status: S,
-  ...body: O['response'][S] extends null ? [] : [body: BodyIn<O['response'][S]>]
-) => Reply<S>;
-
-type Fail<O extends Operation> = <const S extends ErrorStatus<O['response']>>(
-  status: S,
-  code: CodesAt<O['response'], S>,
-  more?: Omit<RefusalInit, 'status' | 'code'>,
-) => never;
-
-/** What a handler gets: the app's context, the request checked by its schemas, and its answers. */
-export type HandlerInput<O extends Operation, Ctx> = Ctx &
-  RequestOf<O> & {
-    readonly request: Request;
-    /** The answer's headers: a cookie, a cache rule, a file's name. */
-    readonly responseHeaders: Headers;
-    /** A success the operation declares, with its body. */
-    readonly response: Respond<O>;
-    /** An error the operation declares, by its status and code: thrown, so `return fail(…)`. */
-    readonly fail: Fail<O>;
-  };
-
-export type Handler<O extends Operation, Ctx> = (
-  input: HandlerInput<O, Ctx>,
-) => Reply<SuccessStatus<O['response']>> | Promise<Reply<SuccessStatus<O['response']>>>;
-
-/* A resource's routes. */
-
-export interface Route {
-  readonly operation: Operation;
-  readonly handle: (input: never) => Reply | Promise<Reply>;
-}
-
-type Method<C extends Contract, Ctx, M extends HttpMethod> = <
-  const P extends Extract<C[number], { readonly method: M }>['path'],
->(
-  path: P,
-  handle: NoInfer<Handler<Extract<C[number], { readonly method: M; readonly path: P }>, Ctx>>,
-) => Routes<C, Ctx>;
-
-/** The routes of a resource, for the server alone: what the app holds is the `Routes`. */
-let routesOf: <Ctx>(routes: Routes<Contract, Ctx>) => readonly Route[];
-
-/** A resource's routes: each operation of its contract, by its method and full path. */
-export class Routes<C extends Contract, Ctx> {
-  /**
-   * For TypeScript only: routes take the context their handlers were written for, or one that
-   * gives more, never another.
-   */
-  declare readonly '~context'?: (ctx: Ctx) => void;
-
-  readonly #contract: C;
-  readonly #list: Route[] = [];
-
-  static {
-    routesOf = (routes) => routes.#list;
-  }
-
-  readonly get: Method<C, Ctx, 'GET'> = (path, handle) => this.#add('GET', path, handle);
-  readonly post: Method<C, Ctx, 'POST'> = (path, handle) => this.#add('POST', path, handle);
-  readonly put: Method<C, Ctx, 'PUT'> = (path, handle) => this.#add('PUT', path, handle);
-  readonly patch: Method<C, Ctx, 'PATCH'> = (path, handle) => this.#add('PATCH', path, handle);
-  readonly delete: Method<C, Ctx, 'DELETE'> = (path, handle) => this.#add('DELETE', path, handle);
-
-  constructor(contract: C) {
-    this.#contract = contract;
-  }
-
-  #add(method: HttpMethod, path: string, handle: Route['handle']): this {
-    const operation = this.#contract.find((one) => one.method === method && one.path === path);
-
-    if (!operation) {
-      throw new TypeError(`${method} ${path} isn't in the contract`);
-    }
-
-    this.#list.push({ operation, handle });
-
-    return this;
-  }
-}
-
-export { routesOf };
 
 /* The context. */
 

@@ -1,5 +1,5 @@
-import { entryAt } from '../contract/contract.js';
 import type { Entry, EventData, HttpMethod, Problem } from '../contract/contract.js';
+import { entryAt } from '../contract/entries.js';
 import { readProblem } from '../contract/problem.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';

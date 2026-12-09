@@ -68,9 +68,11 @@ export default defineConfig({
     {
       files: ['src/app/**'],
       rules: {
-        'no-restricted-imports': apart('The app is built on the server: it carries no client.', [
-          '../client/*',
-        ]),
+        // The server's internals reach the app through one file, so what it builds on is listed there.
+        'no-restricted-imports': apart(
+          'The app is built on the server, by its entry and `server/internal.ts`: it carries no client.',
+          ['../client/*', '../server/*', '!../server/index.js', '!../server/internal.js'],
+        ),
       },
     },
   ],
