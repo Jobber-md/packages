@@ -1,16 +1,16 @@
 import { codesAt } from '../contract/contract.js';
-import type { Entry, Events, Problem, StatusCodes } from '../contract/contract.js';
+import type { Entry, Events, Problem } from '../contract/contract.js';
 import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
 import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import { Refusal } from './context.js';
-import type { ContextOptions, Reply } from './context.js';
+import type { Reply, ServerOptions } from './context.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
-/** The app's options and what the API says of its statuses: what every answer is built with. */
-export type Settings<Ctx> = ContextOptions<Ctx> & { readonly statusCodes: StatusCodes };
+/** The context's options and the app's: what every answer is built with. */
+export type Settings<Ctx> = ServerOptions<Ctx>;
 
 /** What the server says of a refusal: its code, its text and what it adds. The answer adds the rest. */
 type ProblemInit = Pick<Problem, 'code' | 'detail' | 'fields' | 'details'>;
@@ -314,9 +314,9 @@ export async function statusProblem<Ctx>(
   return { code, detail: await translate(options, code, request, values) };
 }
 
-/** The code of a status: the app's `statusCode`, the API's `statusCodes`, or `http-<status>`. */
+/** The code of a status: the app's `statusCodes`, or `http-<status>`. */
 function statusCodeOf<Ctx>(options: Settings<Ctx>, status: number): string {
-  return options.statusCode?.(status) ?? options.statusCodes[status] ?? `http-${String(status)}`;
+  return options.statusCodes[status] ?? `http-${String(status)}`;
 }
 
 /* A refusal as RFC 9457's problem: `application/problem+json`, its type, title and status. */

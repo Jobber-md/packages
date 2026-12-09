@@ -1,6 +1,7 @@
-import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
+import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { App, AppStatus, Module } from '@jobber-space/api/app';
-import { defineContext } from '@jobber-space/api/server';
+import { defineContext, Refusal } from '@jobber-space/api/server';
+import type { Report } from '@jobber-space/api/server';
 
 import { api, expect, health as healthContract } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -46,7 +47,6 @@ const tracing = {
 export const app: App = defineApp({ prefix: '/api', statusCodes: { 404: 'errors.not-found' } })
   .use(cors({ origin: (origin) => origin.endsWith('.example.com'), credentials: true }))
   .use(health({ live: '/livez', ready: '/readyz' }))
-  .use(requestLog((line) => expect<number>(line.status)))
   .use(tracing)
   .use(core);
 
@@ -67,7 +67,21 @@ export async function serving(request: Request) {
     })
     .on('response', ({ response, ms }) => (ms > 1000 ? response : undefined))
     .on('error', ({ error }) => expect<unknown>(error))
+    .on('report', ({ report, id }) => {
+      expect<Report>(report);
+      expect<string>(id);
+    })
     .on('start', async () => {});
+
+  // The adapter says what it knows of the connection, and refuses what it refused itself.
+  expect<Response>(await app.fetch(new Request('http://x/'), { ip: '203.0.113.7', host: 'x' }));
+  expect<Response>(await app.refuse(new Refusal({ status: 413 }), new Request('http://x/')));
+
+  // @ts-expect-error a connection is what the adapter knows of it, nothing else
+  await app.fetch(new Request('http://x/'), { port: 443 });
+
+  // @ts-expect-error a report hook only sees: the answer is made
+  app.on('report', () => new Response());
 
   // @ts-expect-error an error hook only sees: what it answers is the app's 500
   app.on('error', () => new Response());

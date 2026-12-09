@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts, defineMeta, stream } from '@jobber-space/api';
+import { defineApp, defineModule } from '@jobber-space/api/app';
 import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
 import type { Report } from '@jobber-space/api/server';
 
@@ -15,6 +16,7 @@ import {
   health,
   makeServer,
   problem,
+  serve,
   toRequest,
   translate,
 } from './fixtures.ts';
@@ -95,13 +97,13 @@ test('exact segments are matched before params', async () => {
   );
 
   // Another method passes the exact route by and reaches the one with a param, whose handler
-  // the fixtures' `after` refuses for checking no access: the report names the operation.
+  // doesn't do the fixtures' duty of checking access: the report names the operation.
   await server.fetch(toRequest('DELETE', '/flows/drafts', { user: 'ana' }));
 
   const [report] = reports;
 
   assert.ok(report?.kind === 'error' && report.error instanceof Error);
-  assert.match(report.error.message, /^DELETE \/flows\/:flow:/);
+  assert.match(report.error.message, /DELETE \/flows\/:flow didn't do its duty/);
 });
 
 test('a param that is empty or not percent-encoded, or a segment too many, is no address', async () => {
@@ -250,7 +252,7 @@ test("a problem is application/problem+json; the app's problem gives it a type, 
 });
 
 test('without translate a key is its own text', async () => {
-  const { server } = makeServer({ translate: undefined });
+  const { server } = makeServer({}, { translate: undefined });
 
   assert.deepEqual(await read(await server.fetch(toRequest('GET', '/flows'))), {
     status: 401,
@@ -283,20 +285,15 @@ test('a handler that checked no access: 500, and the report says which', async (
   const [report] = reports;
 
   assert.ok(report?.kind === 'error' && report.error instanceof Error);
-  assert.match(report.error.message, /DELETE \/flows\/:flow: the handler checked no access/);
+  assert.match(report.error.message, /DELETE \/flows\/:flow didn't do its duty: access/);
 });
 
 test("an answer the contract doesn't allow is never sent: 500 and a report", async () => {
   const contract = defineContract([
     { method: 'GET', path: '/bad', response: { 200: flows[0].response[200] } },
   ]);
-  const reports: Report[] = [];
-  const app = defineContext(defineContracts([contract]), {
-    context: () => ({}),
-    translate,
-    report: (report) => reports.push(report),
-  });
-  const server = app.server([
+  const app = defineContext(defineContracts([contract]), { context: () => ({}), translate });
+  const { server, reports } = serve(app, [
     // @ts-expect-error: the types refuse it too.
     app.routes(contract).get('/bad', ({ response }) => response(200, [{ id: 1 }])),
   ]);
@@ -358,7 +355,7 @@ test('events dropped one after another hold back none that follow', async () => 
   // A keep-alive longer than the test: a stream that waits for it fails by the timer below.
   const app = defineContext(ticksApi, { context: () => ({}), keepAliveMs: 60_000 });
   const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
-  const server = app.server([
+  const { server } = serve(app, [
     app.routes(ticks).get('/ticks', ({ response }) =>
       response(
         200,
@@ -389,11 +386,8 @@ test('events dropped one after another hold back none that follow', async () => 
 });
 
 test("an entry's meta is what the API's schema made of it", () => {
-  const { server } = makeServer();
-  const byAddress = Object.fromEntries(server.entries.map((entry) => [entry.address, entry.meta]));
-
-  assert.deepEqual(byAddress['GET /health'], { public: true });
-  assert.deepEqual(byAddress['GET /flows'], { public: false });
+  assert.deepEqual(api.operations['GET /health']?.meta, { public: true });
+  assert.deepEqual(api.operations['GET /flows']?.meta, { public: false });
 
   const odd = defineContract([{ method: 'GET', path: '/odd', meta: {}, response: { 204: null } }]);
 
@@ -413,17 +407,17 @@ test('the prefix is a whole segment of the path', async () => {
 test("the API doesn't start when its routes and contracts differ", () => {
   const { app, flowRoutes, healthRoutes } = makeServer();
   const healthOnly = defineContext(definers.defineContracts([health]), {
-    context: () => ({ user: 'ana', checked: { done: true } }),
+    context: () => ({ user: 'ana', owed: undefined }),
   });
 
-  assert.throws(() => app.server([flowRoutes]), /GET \/health has no route/);
+  assert.throws(() => serve(app, [flowRoutes]), /GET \/health has no route/);
   assert.throws(
-    () => healthOnly.server([healthRoutes, flowRoutes]),
+    () => serve(healthOnly, [healthRoutes, flowRoutes]),
     /GET \/flows has a route, and isn't in the API's contracts/,
   );
   assert.throws(
     () =>
-      healthOnly.server([
+      serve(healthOnly, [
         healthOnly
           .routes(health)
           .get('/health', ({ response }) => response(200, 'ok'))
@@ -467,7 +461,7 @@ test("the hooks know the request: its id and connection, the operation, the answ
     context: (incoming, entry, headers) => {
       seen.push([exchangeOf(incoming), entry.address, headers.get('x-request-id')]);
 
-      return { user: 'ana', checked: { done: false } };
+      return { user: 'ana', owed: undefined };
     },
     problem: (given, _incoming, _entry, headers) => {
       headers.set('content-language', 'en');
@@ -496,7 +490,7 @@ test("the hooks know the request: its id and connection, the operation, the answ
 test("an app's error is refused knowing its request and operation; the refusal's headers go with it", async () => {
   const seen: unknown[] = [];
   const reports: (Report & { readonly id: string })[] = [];
-  const app = defineContext(api, {
+  const context = defineContext(api, {
     // A context that fails for every request: a database that is down.
     context: (): Record<never, never> => {
       throw new Error('busy');
@@ -506,10 +500,9 @@ test("an app's error is refused knowing its request and operation; the refusal's
 
       return { status: 429, headers: { 'retry-after': '60' } };
     },
-    report: (report, incoming) => reports.push({ ...report, id: exchangeOf(incoming).id }),
   });
-  const busy = app.server([
-    app
+  const routes = [
+    context
       .routes(flows)
       .get('/flows', ({ response }) => response(200, []))
       .get('/flows/drafts', ({ response }) => response(200, []))
@@ -518,8 +511,13 @@ test("an app's error is refused knowing its request and operation; the refusal's
       .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
       .get('/flows/:flow/recording', ({ response }) => response(200, ''))
       .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' })),
-    app.routes(health).get('/health', ({ response }) => response(200, 'ok')),
-  ]);
+    context.routes(health).get('/health', ({ response }) => response(200, 'ok')),
+  ];
+  const busy = defineApp()
+    .use(defineModule({ name: 'flows', context, routes }))
+    .on('report', ({ report, id }) => {
+      reports.push({ ...report, id });
+    });
   const answer = await busy.fetch(
     new Request('http://api.example.com/flows', { headers: { 'x-request-id': 'gw-3' } }),
   );
@@ -534,7 +532,7 @@ test("an app's error is refused knowing its request and operation; the refusal's
 });
 
 test('refuse: an error before the API, answered as any refusal, with no operation and no report', async () => {
-  const { server, reports } = makeServer({ statusCode: undefined });
+  const { server, reports } = makeServer({}, { statusCodes: { 413: 'errors.too-large' } });
   const answer = await server.refuse(
     new Refusal({ status: 413 }),
     toRequest('POST', '/flows/import', { headers: { 'x-request-id': 'gw-4' } }),
@@ -553,8 +551,8 @@ test('refuse: an error before the API, answered as any refusal, with no operatio
   assert.equal(reports[0]?.kind, 'error');
 });
 
-test("a status no operation names takes the API's code for it, then http-<status>", async () => {
-  const { server } = makeServer({ statusCode: undefined });
+test("a status no operation names takes the app's code for it, then http-<status>", async () => {
+  const { server } = makeServer({}, { statusCodes: { 413: 'errors.too-large' } });
 
   assert.deepEqual(await read(await server.fetch(toRequest('GET', '/nowhere'))), {
     status: 404,
@@ -563,10 +561,10 @@ test("a status no operation names takes the API's code for it, then http-<status
 });
 
 test('a body over its limit is a 413 before the handler, counted as it is read', async () => {
-  const { server, reports } = makeServer({
-    statusCode: undefined,
-    limits: { json: 32, form: 512 },
-  });
+  const { server, reports } = makeServer(
+    { limits: { json: 32, form: 512 } },
+    { statusCodes: { 413: 'errors.too-large' } },
+  );
   const large = await server.fetch(
     toRequest('POST', `/flows/${flowId}/publish`, {
       user: 'ana',

@@ -1,16 +1,17 @@
 import { defineContracts } from '../contract/contract.js';
-import type { Contract, StatusCodes } from '../contract/contract.js';
+import type { Contract } from '../contract/contract.js';
 import type { AnyApi } from '../contract/types.js';
-import { observed, serverWith } from '../server/context.js';
+import { serverWith } from '../server/context.js';
 import type {
+  AppSettings,
   Connection,
   Context,
-  ContextOptions,
   Inherited,
   RefusalInit,
   Report,
   Routes,
   Server,
+  StatusCodes,
 } from '../server/context.js';
 import { Refusal } from '../server/context.js';
 import { createServer, exchange, exchangeOf, servesPath } from '../server/server.js';
@@ -86,9 +87,14 @@ export interface FailureEvent extends RequestEvent {
   readonly error: unknown;
 }
 
+/** What the log should know of a request: a refusal not declared, an answer not allowed, a bug. */
+export interface ReportEvent extends RequestEvent {
+  readonly report: Report;
+}
+
 /**
- * What `.on` takes: each a module at its place in the chain, but `error`, which is the whole
- * app's.
+ * What `.on` takes: each a module at its place in the chain, but `error` and `report`, which are
+ * the whole app's.
  */
 export interface AppHooks {
   /**
@@ -106,6 +112,11 @@ export interface AppHooks {
    * the hook only sees it. An error of the hook's own is left out: the answer is made.
    */
   readonly error: (event: FailureEvent) => void | Promise<void>;
+  /**
+   * Every report of a request, wherever it was hooked: a refusal its operation doesn't declare,
+   * an answer the contract doesn't allow, an unexpected error (which `error` sees too).
+   */
+  readonly report: (event: ReportEvent) => void | Promise<void>;
   /** As a module's `start`, at its place in the order. */
   readonly start: () => void | Promise<void>;
   /** As a module's `stop`, at its place in the reverse order. */
@@ -127,8 +138,8 @@ const served = new WeakMap<
 >();
 
 /**
- * A module that serves an API: the app builds its server, with the app's texts, problem, report
- * and limits where its context gives none.
+ * A module that serves an API: the app builds its server, with the app's texts, problem and
+ * limits where its context gives none.
  *
  *   export const core = defineModule({
  *     name: 'core',
@@ -150,11 +161,19 @@ export function defineModule<const A extends AnyApi, Ctx>(init: ModuleInit<A, Ct
 }
 
 /** What an app says once, for all its modules and for the answers no module gives. */
-export interface AppOptions extends Omit<Inherited, 'prefix'> {
+export interface AppOptions extends Inherited {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
-  /** The codes of the statuses no module answers: an address no module has, a 413 of the adapter. */
+  /**
+   * The code of a status no operation names: an address no module has, a 413, a 500. A status
+   * without one is `http-<status>`.
+   */
   readonly statusCodes?: StatusCodes;
+  /**
+   * The header a request's id comes in and goes back in: the caller's, when it gives a fitting
+   * one, or a new one. Defaults to `x-request-id`, as the client reads it.
+   */
+  readonly requestIdHeader?: string;
   /** How long a module's `stop` may take. Defaults to 10 s. */
   readonly stopMs?: number;
 }
@@ -165,7 +184,8 @@ export interface App {
   use(module: Module): App;
   /**
    * A hook: `request`, `response`, `start` and `stop` are each a module at this place in the
-   * chain; `error` sees every unexpected error of the app's requests, wherever it is hooked.
+   * chain; `error` and `report` see every unexpected error and every report of the app's
+   * requests, wherever they are hooked.
    *
    *   app.use(core).on('response', ({ id, response, ms }) => log.info({ id, status: response.status, ms }))
    */
@@ -258,8 +278,8 @@ async function within(work: Promise<void>, ms: number, name: string): Promise<vo
  *   await app.start();
  */
 export function defineApp(options: AppOptions = {}): App {
-  const { statusCodes, stopMs = 10_000, ...inherited } = options;
-  const idHeader = options.requestIdHeader ?? 'x-request-id';
+  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...inherited } = options;
+  const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module[] = [];
   const servers: { readonly module: Module; readonly server: Server }[] = [];
   const started: Module[] = [];
@@ -267,34 +287,36 @@ export function defineApp(options: AppOptions = {}): App {
   let stopping: Promise<void> | undefined;
   let hooks = 0;
   const failed: AppHooks['error'][] = [];
+  const reported: AppHooks['report'][] = [];
 
-  // Every unexpected error a server reports, the app's hooks see: a hook of its own that fails
-  // changes nothing, as the answer is made.
-  const observe = (report: Report, request: Request) => {
-    if (report.kind !== 'error') {
+  // Every report a server makes, the app's hooks see, and an unexpected error its `error` hooks
+  // too: a hook of its own that fails changes nothing, as the answer is made.
+  const report = (one: Report, request: Request) => {
+    if (reported.length === 0 && failed.length === 0) {
       return;
     }
 
-    const event: FailureEvent = { ...eventOf(request, state), error: report.error };
+    const event = eventOf(request, state);
 
-    for (const hook of failed) {
-      try {
-        void Promise.resolve(hook(event)).catch(() => {});
-      } catch {
-        // The answer is made: a hook's own error has nowhere to go.
-      }
+    see(reported, { ...event, report: one });
+
+    if (one.kind === 'error') {
+      see(failed, { ...event, error: one.error });
     }
+  };
+
+  const settings: AppSettings = {
+    statusCodes,
+    report,
+    requestIdHeader: idHeader,
+    ...(prefix !== undefined && { prefix }),
   };
 
   // The answers no module gives: an address none has, an error before any (a module's
   // `around` that threw, an adapter's refusal). A server of no operations gives them all.
   const outside = createServer(
-    {
-      ...(inherited as ContextOptions<unknown>),
-      report: observed(inherited.report, observe),
-      context: () => ({}),
-    },
-    defineContracts([], { statusCodes: statusCodes ?? {} }),
+    { ...inherited, ...settings, context: () => ({}) },
+    defineContracts([]),
     [],
   );
 
@@ -338,7 +360,7 @@ export function defineApp(options: AppOptions = {}): App {
       const serving = served.get(module);
 
       if (serving) {
-        const server = serverWith(serving.context, serving.routes, inherited, observe);
+        const server = serverWith(serving.context, serving.routes, inherited, settings);
 
         for (const other of servers) {
           for (const entry of server.entries) {
@@ -365,12 +387,16 @@ export function defineApp(options: AppOptions = {}): App {
 
       const name = `on:${event}#${hooks}`;
 
-      if (event === 'error') {
+      if (event === 'error' || event === 'report') {
         if (state.status !== 'idle') {
           throw new TypeError(`The app is ${state.status}: hooks are added before it starts`);
         }
 
-        failed.push(hook as AppHooks['error']);
+        if (event === 'error') {
+          failed.push(hook as AppHooks['error']);
+        } else {
+          reported.push(hook as AppHooks['report']);
+        }
 
         return app;
       }
@@ -486,6 +512,17 @@ export function defineApp(options: AppOptions = {}): App {
   };
 
   return app;
+}
+
+/** Each hook sees the event; one that fails, at once or later, changes nothing. */
+function see<E>(hooks: readonly ((event: E) => void | Promise<void>)[], event: E): void {
+  for (const hook of hooks) {
+    try {
+      void Promise.resolve(hook(event)).catch(() => {});
+    } catch {
+      // The answer is made: a hook's own error has nowhere to go.
+    }
+  }
 }
 
 /** Every answer of the app: its request's id, and no sniffing of its type. */

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import type { App } from '@jobber-space/api/app';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import type { ClientOptions } from '@jobber-space/api/client';
-import type { Server } from '@jobber-space/api/server';
 
 import { api, fakeFetch, flowId, makeServer } from './fixtures.ts';
 
 const fetchOf =
-  (server: Server, user?: string) =>
+  (server: App, user?: string) =>
   (url: string | URL | Request, init: RequestInit = {}) => {
     const headers = new Headers(init.headers);
 
@@ -21,7 +21,7 @@ const fetchOf =
 
 /** A client of the API over the server, as a user. */
 const clientOf = (
-  server: Server,
+  server: App,
   user?: string,
   options: Omit<ClientOptions<typeof api>, 'baseUrl' | 'throw'> = {},
 ) =>

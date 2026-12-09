@@ -63,13 +63,6 @@ test("an operation's codes add to the common ones of their status", () => {
   });
 });
 
-test('the API keeps its status codes; none is an empty table', () => {
-  const statusCodes = { 404: 'errors.not-found', 500: 'errors.internal' };
-
-  assert.deepEqual(defineContracts([flows], { statusCodes }).statusCodes, statusCodes);
-  assert.deepEqual(defineContracts([flows]).statusCodes, {});
-});
-
 test('a path that is not absolute, or one address twice, throws as the contract is made', () => {
   assert.throws(
     // @ts-expect-error: the types want an absolute path too.

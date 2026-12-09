@@ -59,16 +59,14 @@ import { defineContracts } from '@jobber-space/api';
 
 export const api = defineContracts([flows, people, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required', 409: 'errors.stale' },
-  statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large', 500: 'errors.internal' },
 });
 ```
 
 An operation's codes at a status add to the common ones there: `409: ['flows.publish.empty', 'flows.closed']` above
 answers `errors.stale` too. A code named twice is one code.
 
-`statusCodes` are the codes of the statuses no operation names: an address that isn't there, a body too large, a bug.
-The server answers them (the context's `statusCode`, when it has one, wins), and a client's `fallback` may read the same
-table for a failure the server sent no problem for. A status without one is `http-<status>`.
+The codes of the statuses no operation names (an address that isn't there, a body too large, a bug) are the app's:
+`defineApp({ statusCodes })`, in "An app of modules".
 
 An operation:
 
@@ -131,28 +129,23 @@ a body throw as the contract is made.
 
 ## The server
 
-The app says once, over its API, what every request gets, its context, and what runs after each handler. The context
-is also where a request is refused before its handler. The routes are written a resource at a time, against its
-contract alone, so a route file knows the dozen paths of its resource, not the API's hundreds.
+The app says once, over its API, what every request gets: its context. The context is also where a request is refused
+before its handler. The routes are written a resource at a time, against its contract alone, so a route file knows the
+dozen paths of its resource, not the API's hundreds. A module of the app (`@jobber-space/api/app`) serves them.
 
 ```ts
-import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
+import { defineContext, duty, exchangeOf, Refusal } from '@jobber-space/api/server';
 
-export const app = defineContext(api, {
+export const context = defineContext(api, {
   // Built once per request, before the handler: who is asking, and what they may do. `entry.meta`
   // is what the API's schema made of the operation's, typed. An operation that isn't open needs
-  // someone signed in; `headers` are the answer's (a request's id).
+  // someone signed in, and a handler that never asks `access` is a bug, answered 500.
   context: (request, entry, headers) => {
-    const access = new Access(sessionOf(request));
+    const session = sessionOf(request);
 
-    if (!entry.meta.public && !access.user) throw new Refusal({ status: 401 });
+    if (!entry.meta.public && !session) throw new Refusal({ status: 401 });
 
-    return { access };
-  },
-  // After it: a handler that never asked `access` is a bug, answered 500.
-  after: ({ access }, entry) => {
-    if (!entry.meta.public && !access.checked)
-      throw new Error(`${entry.address} checked no access`);
+    return { access: new Access(session, entry.meta.public ? undefined : duty(request, 'access')) };
   },
   // An app's own error as a refusal, with headers of its own: a `Retry-After`.
   refusalOf: (error, request, entry) =>
@@ -164,12 +157,10 @@ export const app = defineContext(api, {
 
     return { ...problem, traceId: exchangeOf(request).id };
   },
-  report: (report, request) => log.warn({ ...report, requestId: exchangeOf(request).id }),
   limits: { json: 100 * 1024, form: 20 * 1024 * 1024 },
-  prefix: '/api',
 });
 
-export const flowRoutes = app
+export const flowRoutes = context
   .routes(flows)
   .get('/flows', async ({ query, access, fail, response }) => {
     if (!access.can('flows.read')) return fail(403, 'flows.list.forbidden');
@@ -182,23 +173,16 @@ export const flowRoutes = app
     return response(200, await publish(params.flow, body.note));
   });
 
-const server = app.server([flowRoutes, peopleRoutes, healthRoutes]);
-
-// Any runtime that has the web's Request and Response: Bun, Deno, an edge, or node:http through an adapter.
-export default { fetch: server.fetch };
+export const core = defineModule({
+  name: 'core',
+  context,
+  routes: [flowRoutes, peopleRoutes, healthRoutes],
+});
 ```
-
-An adapter gives the server what `Request` doesn't carry, the caller's address and host, as it trusts them (a proxy's
-`X-Forwarded-For` only from the proxy): `server.fetch(request, { ip, host })`. What the adapter refuses itself, before
-the API (a body larger than it takes), it answers as the API would, the same codes, texts and problem:
-`server.refuse(new Refusal({ status: 413 }), request)`.
 
 Every request has an id: the caller's `x-request-id` when it fits (visible ASCII, at most 128 characters), a new one
 when not. It goes back on every answer, where the client reads it, and the hooks and handlers have it, with the
 connection, from `exchangeOf(request)`: `{ id, ip, host }`.
-
-`server.fetch` is the web's `fetch`, so what every answer needs, whatever its operation, wraps it: CORS and its
-preflight `OPTIONS`, compression, a log of every request.
 
 A handler gets the context, the request's parts once they passed their schemas (`params`, `query`, `headers`, `body`),
 the `request` itself, the answer's `responseHeaders`, and two answers:
@@ -220,8 +204,8 @@ What the server answers by itself:
 | A param its schema refuses                                             | 404, as an address no operation has, not an operation's code         |
 | A body over its limit (`limits`: JSON 1 MiB, an upload 10 MiB)         | 413, the status's code, counted as it is read, before the handler    |
 | An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                          |
-| A refusal its operation doesn't declare                                | its status and code, the status's text, and a `report`               |
-| An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a `report`                                                  |
+| A refusal its operation doesn't declare                                | its status and code, the status's text, and a report                 |
+| An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a report                                                    |
 | An address no operation has                                            | 404                                                                  |
 | An address by a method it doesn't have                                 | 405, with `Allow`                                                    |
 | A `HEAD` of a GET                                                      | the GET's status and headers, no body                                |
@@ -245,10 +229,10 @@ and `details` (the issues), are its extension members. A problem is `about:blank
 language, an `instance`, members of its own. Without `translate` a key is its own text: an API in one language may name
 its errors by their text.
 
-`app.server(…)` throws as the API starts when an operation has no route, has two, or a route's operation isn't in the
-API; `app.routes(contract)` takes only a contract the API was joined from, in the types. `defineContext` infers the
-context: give `context` its return type rather than a type argument. `prefix: '/api'` serves `/api/flows`, never
-`/apix/flows`.
+A module throws as it joins its app when an operation has no route, has two, or a route's operation isn't in the API;
+`context.routes(contract)` takes only a contract the API was joined from, in the types. `defineContext` infers the
+context: give `context` its return type rather than a type argument. A report (a refusal not declared, an answer not
+allowed, a bug) goes to the app's `.on('report')`.
 
 ### Helpers
 
@@ -299,11 +283,11 @@ life and the request; each module is its API's context and routes, and what it s
 in.
 
 ```ts
-import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
+import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 
 export const core = defineModule({
   name: 'core',
-  context: coreContext, // defineContext(coreApi, { context, after, … }), with no prefix of its own
+  context: coreContext, // defineContext(coreApi, { context, refusalOf, … })
   routes: [flowRoutes, peopleRoutes],
   start: () => db.connect(),
   stop: () => db.close(),
@@ -315,11 +299,13 @@ const app = defineApp({
   statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large' },
   translate,
   problem,
-  report: (report, request) => log.warn(report),
 })
   .use(cors({ origin: 'https://app.example.com', credentials: true }))
   .use(health())
-  .use(requestLog((line) => log.info(line)))
+  .on('response', ({ id, request, response, ms }) =>
+    log.info({ id, path: new URL(request.url).pathname, status: response.status, ms }),
+  )
+  .on('report', ({ id, report }) => log.warn({ id, ...report }))
   .use(core)
   .use(billing(core)); // a module that needs another is made with it
 
@@ -330,10 +316,14 @@ await app.start();
 - **One request, one path.** Each request gets its id once, goes through every module's `around` in the order of
   `use`, and reaches the module whose routes have its path, by any method. Every answer carries the id and
   `X-Content-Type-Options: nosniff`.
-- **What the app says once.** `translate`, `problem`, `report`, `limits` and `requestIdHeader` are every module's,
-  unless its context gives its own. The prefix is the app's alone: a module's context with a prefix throws as it joins.
-  The app's `statusCodes` are the codes of the answers no module gives: an address no module has, an error in a
-  module's `around`, `app.refuse(error, request)` for the adapter's own.
+- **What the app says once.** `translate`, `problem`, `limits` and `keepAliveMs` are every module's, unless its context
+  gives its own. The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
+  statuses no operation names: an address no module has, a body too large, a bug, `app.refuse(error, request)` for the
+  adapter's own. A status without one is `http-<status>`. `prefix: '/api'` serves `/api/flows`, never `/apix/flows`.
+- **An adapter** gives the app what `Request` doesn't carry, the caller's address and host, as it trusts them (a proxy's
+  `X-Forwarded-For` only from the proxy): `app.fetch(request, { ip, host })`. What the adapter refuses itself, before
+  the app (a body larger than it takes), it answers as the app would: `app.refuse(new Refusal({ status: 413 }),
+  request)`.
 - **A path is one module's.** Two modules with paths that could be one address (`/bills/:bill` and `/bills/:id`, by
   any method) throw as the second joins; so do two modules of one name, and a module added after the app started.
 - **Start and stop.** `start()` starts the modules in the order of `use`; one that fails stops those started, in
@@ -345,8 +335,8 @@ await app.start();
 
 ### Hooks
 
-`.on(event, hook)` is a module at its place in the chain, written as one function. `error` is the app's alone: it sees
-every unexpected error of a request, wherever it is hooked.
+`.on(event, hook)` is a module at its place in the chain, written as one function. `error` and `report` are the app's
+alone: they see every unexpected error, and every report, of a request, wherever they are hooked.
 
 ```ts
 app
@@ -376,10 +366,11 @@ else a hook returns is no answer, so a `cache.set(…)` returned by chance chang
 | `request`  | before the modules after it                             | a `Response` or `fail(…)`: the answer, they see none |
 | `response` | once the modules after it answered, with `ms`           | a `Response` or `fail(…)`: it replaces theirs        |
 | `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500                 |
+| `report`   | a refusal not declared, an answer not allowed, a bug    | nothing: the answer is made                          |
 | `start`    | as a module's `start`, at its place                     | —                                                    |
 | `stop`     | as a module's `stop`, at its place in the reverse order | —                                                    |
 
-What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and `after`.
+What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and its handlers.
 
 ### Built-in modules
 
@@ -387,7 +378,6 @@ What a module's context gives (`ctx`, the operation) stays inside the module: it
 | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `cors(options)`   | Answers a preflight, marks each answer to an origin that may call (`origin`, `credentials`, `methods`, `expose`).     |
 | `health(options)` | `/health` while the process runs; `/ready` 200 while the app runs, 503 before and while it stops. Outside the prefix. |
-| `requestLog(log)` | A line per request: its id, method, path without the query, status, time to the answer's headers, and address.        |
 
 ## The client
 

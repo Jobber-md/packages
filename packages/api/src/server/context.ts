@@ -182,11 +182,6 @@ export interface ContextOptions<Ctx, M = Meta> {
    */
   readonly context: (request: Request, entry: Entry<M>, headers: Headers) => Ctx | Promise<Ctx>;
   /**
-   * After the handler, before the answer: what the handler owed (that it checked access). What
-   * it throws replaces the answer.
-   */
-  readonly after?: (ctx: Ctx, entry: Entry<M>) => void | Promise<void>;
-  /**
    * An app's own error as a refusal; `null`: a bug, answered 500. A `Refusal`, or an error that
    * extends it, needs none. `entry` is the operation's, none for an error before one was found
    * (a body too large for the adapter).
@@ -218,24 +213,10 @@ export interface ContextOptions<Ctx, M = Meta> {
     headers: Headers,
   ) => Problem | Promise<Problem>;
   /**
-   * The code of a status its operation doesn't name: a 404 of an address that isn't there, a
-   * 500. Defaults to the API's `statusCodes`, then `http-<status>`.
-   */
-  readonly statusCode?: (status: number) => string;
-  /** What the log should know: a refusal not declared, an answer not allowed, a bug. */
-  readonly report?: (report: Report, request: Request) => void;
-  /**
    * How many bytes a body may have, counted as it is read: a JSON body (1 MiB by default), an
    * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler.
    */
   readonly limits?: Limits;
-  /**
-   * The header a request's id comes in and goes back in: the caller's, when it gives a fitting
-   * one, or a new one. Defaults to `x-request-id`, as the client reads it.
-   */
-  readonly requestIdHeader?: string;
-  /** A path the API is served under, cut before matching: `/api`. */
-  readonly prefix?: string;
   /** How often an open stream of events sends a comment, so no proxy closes it. Defaults to 25 s. */
   readonly keepAliveMs?: number;
 }
@@ -263,36 +244,26 @@ export interface Exchange extends Connection {
   readonly id: string;
 }
 
-/** The API answering requests; `M` is its entries' `meta`. */
-export interface Server<M = Meta> {
-  /**
-   * Answers a request: the web's `fetch` shape, and what the adapter knows of its connection.
-   * Every answer carries the request's id.
-   */
+/** The API answering requests: a module's, built by its app. */
+export interface Server {
+  /** Answers a request: the web's `fetch` shape, and what the adapter knows of its connection. */
   fetch(request: Request, connection?: Connection): Promise<Response>;
-  /**
-   * An error before the API's own work as the API answers it: a body too large for the adapter,
-   * a context that failed. The same codes, texts and problem as any refusal.
-   */
+  /** An error before the API's own work, answered with the same codes, texts and problem. */
   refuse(error: unknown, request: Request, connection?: Connection): Promise<Response>;
   /** Every operation with its route, by address. */
-  readonly entries: readonly Entry<M>[];
+  readonly entries: readonly Entry[];
 }
 
-/** The app's context over an API: the routes it writes, and the server they make. */
+/** The app's context over an API: the routes it writes. A module of `/app` serves them. */
 export interface Context<A extends AnyApi, Ctx> {
   /** A resource's routes, against its contract, one of the API's. */
   routes<const C extends A['contracts'][number]>(contract: C): Routes<C, Ctx>;
-  /**
-   * The server: every operation of the API with exactly one route. An operation without one, a
-   * route of an operation outside the API, or two for one, throw here, as the API starts.
-   */
-  server(routes: readonly Routes<Contract, Ctx>[]): Server<MetaOf<A>>;
 }
 
 /**
- * The app's context over its API, once, and the routes and the server made with it. `Ctx` is
- * what `context` returns, and `entry.meta` what the API's `meta` schema made of each operation's.
+ * The app's context over its API, once, and the routes written with it; a module of `/app`
+ * serves them. `Ctx` is what `context` returns, and `entry.meta` what the API's `meta` schema
+ * made of each operation's.
  */
 export function defineContext<const A extends AnyApi, Ctx>(
   api: A,
@@ -302,7 +273,6 @@ export function defineContext<const A extends AnyApi, Ctx>(
   const loose = options as unknown as ContextOptions<Ctx>;
   const context: Context<A, Ctx> = {
     routes: (contract) => new Routes(contract),
-    server: (routes) => createServer(loose, api, routes) as Server<MetaOf<A>>,
   };
 
   contexts.set(context, { api, options: loose as ContextOptions<unknown> });
@@ -316,42 +286,38 @@ const contexts = new WeakMap<object, { api: AnyApi; options: ContextOptions<unkn
 /** What an app gives its modules: the options a module's context leaves out. */
 export type Inherited = Pick<
   ContextOptions<unknown>,
-  'translate' | 'problem' | 'report' | 'limits' | 'requestIdHeader' | 'prefix' | 'keepAliveMs'
+  'translate' | 'problem' | 'limits' | 'keepAliveMs'
 >;
 
-/** What the app sees of every report, whichever `report` the module's server has. */
-export type Observe = (report: Report, request: Request) => void;
+/** The code of each status an operation may get without naming it: a 404, a 413, a 500. */
+export type StatusCodes = { readonly [status: number]: string };
 
-/** A `report` that the app sees too. */
-export const observed =
-  (
-    report: ContextOptions<unknown>['report'],
-    observe: Observe,
-  ): NonNullable<ContextOptions<unknown>['report']> =>
-  (one, request) => {
-    report?.(one, request);
-    observe(one, request);
-  };
+/** What only the app says, for every module's server: its codes, its log, its id and prefix. */
+export interface AppSettings {
+  readonly statusCodes: StatusCodes;
+  /** What the app's log should know: a refusal not declared, an answer not allowed, a bug. */
+  readonly report?: (report: Report, request: Request) => void;
+  readonly requestIdHeader?: string;
+  readonly prefix?: string;
+}
+
+/** A context's options with the app's: what a server is built with. */
+export type ServerOptions<Ctx> = ContextOptions<Ctx> & AppSettings;
 
 /**
- * A module's server, built by its app: the context's options, and the app's where the context
- * says nothing. The prefix is the app's alone: a module's own is a programming error. The app
- * sees every report of it, the module's own `report` or not.
+ * A module's server, built by its app: the context's options, the app's where the context says
+ * nothing, and what only the app says.
  */
 export function serverWith<Ctx>(
   context: Context<AnyApi, Ctx>,
   routes: readonly Routes<Contract, Ctx>[],
   inherited: Inherited,
-  observe: Observe,
+  settings: AppSettings,
 ): Server {
   const known = contexts.get(context);
 
   if (!known) {
     throw new TypeError('Not a context of defineContext');
-  }
-
-  if (known.options.prefix !== undefined) {
-    throw new TypeError("A module's context has no prefix of its own: the app's is its prefix");
   }
 
   const options: Record<string, unknown> = { ...inherited };
@@ -362,7 +328,9 @@ export function serverWith<Ctx>(
     }
   }
 
-  options['report'] = observed(options['report'] as ContextOptions<unknown>['report'], observe);
-
-  return createServer(options as unknown as ContextOptions<Ctx>, known.api, routes);
+  return createServer(
+    { ...(options as unknown as ContextOptions<Ctx>), ...settings },
+    known.api,
+    routes,
+  );
 }

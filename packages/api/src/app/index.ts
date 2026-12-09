@@ -30,7 +30,8 @@ export type {
   Module,
   ModuleInit,
   RequestEvent,
+  ReportEvent,
   ResponseEvent,
 } from './app.js';
-export { cors, health, requestLog } from './modules.js';
-export type { CorsOptions, HealthOptions, RequestLine } from './modules.js';
+export { cors, health } from './modules.js';
+export type { CorsOptions, HealthOptions } from './modules.js';

@@ -1,12 +1,5 @@
 import { defineContracts } from '@jobber-space/api';
-import {
-  defineContext,
-  duty,
-  events,
-  exchangeOf,
-  rateLimiter,
-  Refusal,
-} from '@jobber-space/api/server';
+import { defineContext, duty, events, exchangeOf, rateLimiter } from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -31,7 +24,6 @@ const app = defineContext(api, {
 
     return { can: () => true };
   },
-  after: (ctx) => expect<Access>(ctx),
   translate: (key) => key,
 });
 
@@ -39,18 +31,14 @@ app.routes(health);
 // @ts-expect-error a contract the API wasn't joined from
 app.routes(loose);
 
-app
-  .server([])
-  .entries.map((entry) =>
-    expect<Same<typeof entry.meta, { public?: true | undefined; roles: string[] }>>(true),
-  );
-
 // Without a meta schema, meta is whatever the operations say.
-const bare = defineContext(defineContracts([loose]), { context: () => ({}) });
+defineContext(defineContracts([loose]), {
+  context: (_request, entry) => {
+    expect<Same<typeof entry.meta, Readonly<Record<string, unknown>>>>(true);
 
-bare
-  .server([])
-  .entries.map((entry) => expect<Same<typeof entry.meta, Readonly<Record<string, unknown>>>>(true));
+    return {};
+  },
+});
 
 export const flowRoutes = app
   .routes(flows)
@@ -132,30 +120,17 @@ const hooked = defineContext(api, {
 
     return problem;
   },
-  report: (report, request) => {
-    expect<Request>(request);
-    expect<string>(report.kind);
-  },
   limits: { json: 1024, form: 1024 * 1024 },
-  requestIdHeader: 'x-trace-id',
 });
 
-export async function serving(request: Request) {
-  const server = hooked.server([]);
+defineContext(api, {
+  context: () => ({}),
+  // @ts-expect-error a module's server reports to its app: `.on('report')`
+  report: () => {},
+});
 
-  // The adapter says what it knows of the connection, and refuses what it refused itself.
-  expect<Response>(await server.fetch(request, { ip: '203.0.113.7', host: 'app.example.com' }));
-  expect<Response>(await server.refuse(new Refusal({ status: 413 }), request));
-
-  // @ts-expect-error a connection is what the adapter knows of it, nothing else
-  await server.fetch(request, { port: 443 });
-}
-
-// Routes written with one context are no other's: their handlers get what it returns.
-const guest = defineContext(api, { context: () => ({ guest: true }) });
-
-// @ts-expect-error routes of another context
-hooked.server([guest.routes(health).get('/health', ({ response }) => response(200, 'ok'))]);
+// @ts-expect-error a context's routes are served by a module of its app, not by a server of its own
+hooked.server([]);
 
 // A stream from a callback: its events are the contract's, read from where it is answered.
 const helped = defineContext(api, {

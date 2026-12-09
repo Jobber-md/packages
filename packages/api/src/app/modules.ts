@@ -1,7 +1,6 @@
-import { exchangeOf } from '../server/server.js';
 import type { Module } from './app.js';
 
-/* The modules every app may want, each a module like the app's own: CORS, health, a log. */
+/* The modules every app may want, each a module like the app's own: CORS, health. */
 
 export interface CorsOptions {
   /**
@@ -140,53 +139,6 @@ export function health(options: HealthOptions = {}): Module {
       }
 
       return next();
-    },
-  };
-}
-
-/** A request as the log has it, once its answer is made. */
-export interface RequestLine {
-  readonly id: string;
-  readonly method: string;
-  /** The path, without the query: a query may carry what a log shouldn't. */
-  readonly path: string;
-  /** The answer's status; 500 for an error that left the modules after it. */
-  readonly status: number;
-  /** From the request to the answer's headers, in milliseconds: a stream goes on after. */
-  readonly ms: number;
-  readonly ip?: string;
-}
-
-/**
- * A line for every request, from where it is used: after `cors` and `health`, it logs neither
- * a preflight nor a balancer's question.
- */
-export function requestLog(log: (line: RequestLine) => void): Module {
-  return {
-    name: 'request-log',
-    async around(request, next) {
-      const began = performance.now();
-      const { id, ip } = exchangeOf(request);
-      const line = (status: number): RequestLine => ({
-        id,
-        method: request.method,
-        path: new URL(request.url).pathname,
-        status,
-        ms: Math.round(performance.now() - began),
-        ...(ip !== undefined && { ip }),
-      });
-
-      try {
-        const response = await next();
-
-        log(line(response.status));
-
-        return response;
-      } catch (error) {
-        log(line(500));
-
-        throw error;
-      }
     },
   };
 }
