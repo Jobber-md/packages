@@ -115,6 +115,18 @@ test("a contract written for the app's meta is checked where it is written", () 
   assert.equal(definers.defineContract(written), written);
 });
 
+test('the definers are functions, taken apart as an app writes them', () => {
+  // A method taken from its object is one a linter warns of (`unbound-method`): these are none.
+  const { defineContract: write, defineContracts: join } = defineMeta(
+    z.object({ public: z.boolean().default(false) }),
+  );
+  const open = write([
+    { method: 'GET', path: '/open', meta: { public: true }, response: { 204: null } },
+  ]);
+
+  assert.equal(join([open]).operations['GET /open']?.meta.public, true);
+});
+
 test('without a schema, the API keeps each meta as written', () => {
   const own = defineContract([
     { method: 'GET', path: '/a', meta: { scope: 'flows' }, response: { 204: null } },
