@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/form",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "Forms for React on Standard Schema, with fields from @jobber-space/components.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {

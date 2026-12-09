@@ -1,5 +1,16 @@
 # @jobber-space/components
 
+## 0.0.11
+
+### Patch Changes
+
+- bb87640: `Diagram` takes `insets` as an option: `fit` and `center` use it by default, a focused node is revealed clear of it, and a link to a node's id or a find in page lands clear of it too. A focus doesn't move the view while it moves smoothly. `--diagram-x`, `--diagram-y` and `--diagram-zoom` are on the surface, so nodes and overlays read them. A key the app's handler on a node prevents is left to it.
+- 72e338d: `@jobber-space/components/diagram-layout`: `layoutTree`, a tidy tree (Buchheim–Walker) with rows as deep as their deepest node and a parent's leaves in a stack, and `layoutLayered`, a layered layout (Sugiyama) for graphs with cycles, nodes lined up by an anchor. No React: an app places its diagram's nodes without `d3-hierarchy` or `dagre`.
+- 5eb87cb: `Diagram`'s view from the app: `controller.show(viewport, { animate })` sets the pan and the zoom as they are; `fit` and `center` take `animate` and `insets` (the parts of the frame an overlay covers), `center` a `zoom`, and a `fit` asked before the nodes are measured waits for them; `controller.frame()` gives the frame's size. New options: `onViewChange` on every change of the pan or the zoom, `onResize` with the frame's size, and `glide`, so positions handed in glide to their new places as a layout's do.
+- c3fb759: `Flow` is `Diagram` now (`@jobber-space/components/diagram`, every part and type renamed), and the nodes are one tab stop with the arrows between them. New: `move`, `wheel: 'zoom'`, `onNodeDrop` with `canDragNode`, `canDropNode`, `dragMessage` and `DiagramDragPreview`, `layout` with a glide to the new places, `role="tree"` on `DiagramContent`, `bend` on `DiagramEdge`, `nodeDescription`, and the controller's `focus` and `layout`; Ctrl+F and a link to a node's id bring it into view.
+- 2fd555f: `SidebarNav`: the current page's item hydrates with the server's `tabindex="0"` when it streams in a later Suspense boundary; the tab stop follows the roving focus once that item is there, the page holds no item still to hydrate, or the focus comes into the menu.
+- fe90218: Dependencies updated: `lucide-react` ^1.89.0 (components and editor), Tiptap ^3.35.2 (editor), `@babel/parser` ^8.1.6 and `icu-minify` ^4.16.0 (i18n), `@formatjs/intl-localematcher` ^0.10.4 (i18n-next).
+
 ## 0.0.10
 
 ### Patch Changes

@@ -1,5 +1,18 @@
 # @jobber-space/editor
 
+## 0.0.11
+
+### Patch Changes
+
+- fe90218: Dependencies updated: `lucide-react` ^1.89.0 (components and editor), Tiptap ^3.35.2 (editor), `@babel/parser` ^8.1.6 and `icu-minify` ^4.16.0 (i18n), `@formatjs/intl-localematcher` ^0.10.4 (i18n-next).
+- Updated dependencies [bb87640]
+- Updated dependencies [72e338d]
+- Updated dependencies [5eb87cb]
+- Updated dependencies [c3fb759]
+- Updated dependencies [2fd555f]
+- Updated dependencies [fe90218]
+  - @jobber-space/components@0.0.11
+
 ## 0.0.10
 
 ### Patch Changes
