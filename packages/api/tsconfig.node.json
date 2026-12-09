@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  // `/node` alone sees Node's types: in the rest of `src`, a Node global is an error, as it would be
+  // in a browser or at the edge. It imports nothing of the other folders, so it builds on its own.
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src/node"],
+  "exclude": []
+}
