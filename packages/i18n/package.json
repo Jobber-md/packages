@@ -74,6 +74,7 @@
   },
   "dependencies": {
     "@babel/parser": "^8.1.6",
+    "@formatjs/icu-messageformat-parser": "^3.5.23",
     "icu-minify": "^4.16.0"
   },
   "devDependencies": {

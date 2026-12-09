@@ -101,7 +101,8 @@ export interface ContextOptions<Ctx, M = Meta> {
   ) => Problem | Promise<Problem>;
   /**
    * How many bytes a body may have, counted as it is read: a JSON body (1 MiB by default), an
-   * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler.
+   * upload of `formData()` (10 MiB by default). A larger one is a 413, before its handler. Of an
+   * upload read as it comes, `form` counts all but its files: what is held in memory.
    */
   readonly limits?: Limits;
   /** How often an open stream of events sends a comment, so no proxy closes it. Defaults to 25 s. */

@@ -55,6 +55,10 @@
       "types": "./dist/root-locale.d.ts",
       "default": "./dist/root-locale.js"
     },
+    "./pseudo-locale": {
+      "types": "./dist/pseudo-locale.d.ts",
+      "default": "./dist/pseudo-locale.js"
+    },
     "./locales": {
       "types": "./dist/locales.d.ts",
       "default": "./dist/locales.js"

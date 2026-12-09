@@ -79,7 +79,7 @@ An operation:
 | `params`   | A schema of all the path's params; without it each is a string, as the path gives it.                                        |
 | `query`    | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.                       |
 | `headers`  | A schema of the operation's own headers, lowercase.                                                                          |
-| `body`     | A schema of the JSON body, or `formData()` for an upload.                                                                    |
+| `body`     | A schema of the JSON body, or `formData()` for an upload: read whole, or as it comes ("An upload as it comes").              |
 | `response` | By status. A success: a schema, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several.              |
 
 `meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineMeta`, which
@@ -236,6 +236,46 @@ A module throws as it joins its app when an operation has no route, has two, or 
 `context.routes(contract)` takes only a contract the API was joined from, in the types. `defineContext` infers the
 context: give `context` its return type rather than a type argument. A report (a refusal not declared, an answer not
 allowed, a bug) goes to the app's `.on('report')`.
+
+### An upload as it comes
+
+`formData()` reads the upload whole, within `limits.form`, and the handler gets a `FormData`. A file too large to hold
+in memory is read as it comes: `formData({ stream: true, fileSize })`. The handler gets the parts in the order they were
+sent, each file a stream it writes where it wants (a disk, a bucket), and the server reads the body only as far as the
+handler does. The client sends a `FormData` either way.
+
+```ts
+// The contract: a file of at most 25 MiB, one by default (`files`).
+{ method: 'POST', path: '/imports', body: formData({ stream: true, fileSize: 25 * MiB }), response: { 201: Import } }
+
+// The route: a field is `{ kind: 'field', name, value }`, a file `{ kind: 'file', name, filename, type, stream }`.
+.post('/imports', async ({ body, response }) => {
+  const fields: Record<string, string> = {};
+  let file: string | undefined;
+
+  for await (const part of body) {
+    if (part.kind === 'field') fields[part.name] = part.value;
+    else file = await storage.save(part.stream, safeName(part.filename));
+  }
+
+  return response(201, await startImport(fields, file));
+})
+```
+
+| What                                                 | Its limit             | Past it                           |
+| ---------------------------------------------------- | --------------------- | --------------------------------- |
+| A file's bytes                                       | `fileSize`            | 413: the file's stream fails      |
+| How many files                                       | `files`, 1 by default | 413, as the one more is asked for |
+| All the rest, held in memory: fields, parts' headers | `limits.form`, 10 MiB | 413, as the part is asked for     |
+| A `Content-Length` over `files × fileSize + form`    |                       | 413, before the handler           |
+| A body that isn't multipart, or ends before its end  |                       | 400                               |
+
+A 413 is the status's code, as any body over its limit. Once the body broke a limit or isn't a form, the answer is that
+refusal whatever the handler made of it: what it wrote of a file it removes itself (`finally`).
+
+A file is read before the next part: a file the handler asks past is read past (and still counted), and its stream
+fails. A file it keeps as it leaves the loop is still read. Once the handler answers, the rest of the body is left
+unread, and a file still open fails. A urlencoded form is its fields alone.
 
 ### Helpers
 

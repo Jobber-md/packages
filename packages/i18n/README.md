@@ -68,9 +68,17 @@ string ending with a dot (`'errors.' + code`), and the code `codeKey` is given a
 whole as the code runs (`t(codeKey(error.code))`) is named by no source: a page doesn't get its text either, so its
 group is written out (``t(`errors.${codeKey(error.code)}`)``).
 
+**A pseudo-locale.** `compileMessages({ root, pseudoLocale: true })` writes an app's catalog in one more locale after
+the project's, the default one's texts accented, lengthened and in brackets, their ICU as it is: `Hello {name}` is
+`[Ĥééļļöö {name}]`. A text that isn't translated, and a layout that breaks with longer words, show at a glance, without
+waiting for a translator. Its code is the default locale's language in the region kept for private use, `XA`
+(`en-XA`, `ru-XA`), so its plurals are the language's. It is for development: `withI18n` of
+[`@jobber-space/i18n-next`](../i18n-next) writes it in `next dev` (its `pseudoLocale`), and a compile without it takes it
+away.
+
 A Next app on [`@jobber-space/i18n-next`](../i18n-next) runs none of it: its `withI18n` compiles the app's texts as
 `next build`, `next typegen` and `next dev` load the config. A script of its own calls the same compiler,
-`@jobber-space/i18n/compiler`: `compileMessages({ root, workspace })`, `watchMessages(…)`, `unusedMessages(…)` and
+`@jobber-space/i18n/compiler`: `compileMessages({ root, workspace, pseudoLocale })`, `watchMessages(…)`, `unusedMessages(…)` and
 `describeOwner(root)`.
 
 An app's catalog joins the texts of every package it depends on that names `messages`, through every level, in the

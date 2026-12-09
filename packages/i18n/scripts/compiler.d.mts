@@ -5,6 +5,13 @@ export interface CompileOptions {
   root?: string;
   /** Every owner of the workspace instead of the one in `root`. */
   workspace?: boolean;
+  /**
+   * An app's catalog in one more locale, after the project's: the default one's texts accented,
+   * lengthened and in brackets, `[Ĥééļļöö {name}]`, for what isn't translated and a layout that
+   * breaks with longer words. Its code is the default locale's language in the region `XA`
+   * (`en-XA`), so its plurals are the language's. For development: `withI18n` writes it in `next dev`.
+   */
+  pseudoLocale?: boolean;
 }
 
 /** Where a watcher's runs go: a line per owner, or the problems of a run that failed. */
@@ -30,6 +37,8 @@ export interface OwnerTexts {
   catalog: string | undefined;
   /** The installed packages whose texts it shows: the bundler compiles them as its own. */
   transpilePackages: string[];
+  /** An app's pseudo-locale, `en-XA` (`pseudoLocale` of CompileOptions); none for a package that isn't an app. */
+  pseudoLocale: string | undefined;
 }
 
 /** The owner in `root` (the current folder by default): see OwnerTexts. Throws on a setting it can't use. */
@@ -50,4 +59,6 @@ export interface UnusedMessage {
  * names: its own code's, and that of every package of the workspace that depends on it. Only the
  * owner's own texts; nothing is written. Throws on a setting it can't use.
  */
-export function unusedMessages(options?: CompileOptions): UnusedMessage[];
+export function unusedMessages(
+  options?: Pick<CompileOptions, 'root' | 'workspace'>,
+): UnusedMessage[];
