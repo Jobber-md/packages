@@ -119,11 +119,6 @@ export interface AppOptions<M = Meta> extends Omit<Inherited, 'macros'> {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
   /**
-   * The answer to a path outside the prefix that no module answered: the app's 404 problem by
-   * default; a page's plain 404, a redirect. It runs inside the modules, as an operation would.
-   */
-  readonly outside?: (request: Request) => Response | Promise<Response>;
-  /**
    * The code of a status no operation names: an address no module has, a 413, a 500. A status
    * without one is `http-<status>`.
    */
@@ -267,7 +262,7 @@ async function within(
  *   await app.start();
  */
 export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
-  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, outside, ...given } = options;
+  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
   // The macros are typed by the app's meta; at run time they are any meta's.
   const inherited = given as Inherited;
   const idHeader = requestIdHeader ?? 'x-request-id';
@@ -524,9 +519,7 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
       return through(request, () =>
         found.kind === 'operation'
           ? runFound(found, request, headers)
-          : found.kind === 'outside' && outside
-            ? Promise.resolve(outside(request))
-            : noOperation(own, found, request, headers),
+          : noOperation(own, found, request, headers),
       );
     },
 

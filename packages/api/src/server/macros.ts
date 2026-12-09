@@ -16,7 +16,7 @@ export interface MacroInput {
   readonly headers: Headers;
   /**
    * The request's JSON body as read, before its schema checks it: within its limit, of a JSON
-   * type, none as the app's `emptyBody` says. Read once: the operation reads the same. A body
+   * type, `undefined` when there is none. Read once: the operation reads the same. A body
    * it can't read throws the operation's refusal (413, 415, 400). None for an operation of no
    * JSON body.
    */

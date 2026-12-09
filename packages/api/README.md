@@ -199,9 +199,10 @@ A `Refusal` without a code, as the context's 401 above, takes its operation's on
 too; at a status of no code or of several, it is undeclared. A `Refusal`, or an error that extends it, needs no
 `refusalOf`; its `headers` go with its answer.
 
-A JSON body is read only when its `Content-Type` is JSON (`application/json`, or a type over it, `…+json`). None at
-all is what `emptyBody` says, `undefined` by default: `emptyBody: {}` lets a caller leave out a body of optional
-fields. `emptyBody` is given to the app, as `limits` is, or to a context.
+A JSON body is read only when its `Content-Type` is JSON (`application/json`, or a type over it, `…+json`); another
+type is a 415. None at all is `undefined`, for its schema to judge: a body a caller may leave out says so in its schema
+(`.default({})`, `.optional()`), and the client's types say it too. A key that reaches a prototype (`__proto__`, a
+`constructor` with a `prototype`), at any depth, is a 400.
 
 What the server answers by itself:
 
@@ -320,15 +321,15 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
   ```
 
   `owe()` owes it again once done: a check that passed, then another asked for since (a permission checked once its
-  record is loaded). A duty whose work is done deep in the app's code is judged at the end instead, by what
-  `settled` says once the handler answered: `duty(request, 'access', () => access.settled)`.
+  record is loaded). The object that holds the duty calls both, however deep in the app's code its check is.
 
 - **`rateLimiter({ store, refusal })`** counts requests in a store: `memoryStore()` for one process, the app's own (a
   database, Redis) for several, through `hit(key, { limit, ttlMs, blockMs })`. `limits.count(request, { key, ip, by,
   code })` counts by the caller's address and by a value, and refuses a request over a limit with a 429, its
   `Retry-After`, and `{ limit, retryAfter }` for its text. A limit with `blockMs` refuses the caller that went over it
-  for that long, and counts nothing meanwhile. `refusal({ limit, retryAfter, availableAt }, rule)` says the 429's code,
-  values and details instead: when the caller may ask again, for a page that counts down. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
+  for that long at least (until its window ends, if it ends later), and counts nothing meanwhile.
+  `refusal({ limit, retryAfter, availableAt }, rule)` says the 429's values and details instead: when the caller may
+  ask again, for a page that counts down. Its code stays the rule's. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
   IPv4, IPv6 by its /64. The rules and their numbers are the app's. Every answer of a request it counted tells the
   caller where it stands by the limit nearest: `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (seconds).
 
@@ -435,7 +436,8 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
   gives its own. The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
   statuses no operation names: an address no module has, a body too large, a bug, `app.refuse(error, request)` for the
   adapter's own. A status without one is `http-<status>`. `prefix: '/api'` serves `/api/flows`, never `/apix/flows`.
-  A path outside it that no module answers is the app's 404, or what `outside(request)` answers: a page's plain 404.
+  A path outside it that no module answers is the app's 404; a page's plain 404 is a `request` hook's, which knows the
+  prefix as the app does.
 - **An adapter** gives the app what `Request` doesn't carry, the caller's address and host, as it trusts them (a proxy's
   `X-Forwarded-For` only from the proxy): `app.fetch(request, { ip, host })`. What the adapter refuses itself, before
   the app (a body larger than it takes), it answers as the app would: `app.refuse(new Refusal({ status: 413 }),
