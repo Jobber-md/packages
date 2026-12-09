@@ -39,6 +39,27 @@ daysBetween(today, due); // 7
 The input is a valid `YYYY-MM-DD`: the functions don't check it. A time zone is an IANA name (`Europe/Chisinau`),
 as `Intl.DateTimeFormat` takes it.
 
+## `@jobber-space/utils/durations`
+
+A length of time written by its units, in place of `15 * 60 * 1000`: in seconds for a cookie's `Max-Age` or a cache's
+`max-age`, in milliseconds for a timer or a `…Ms` option.
+
+```ts
+import { millisecondsOf, secondsOf } from '@jobber-space/utils/durations';
+
+setTimeout(refresh, millisecondsOf({ minutes: 15 })); // 900_000
+cookie.maxAge = secondsOf({ days: 30 }); // 2_592_000
+```
+
+| Function               | What it does                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| `secondsOf(span)`      | The span in seconds: `{ hours: 1, minutes: 30 }` is 5400.            |
+| `millisecondsOf(span)` | The span in milliseconds: `{ minutes: 15 }` is 900 000.              |
+| `Span`                 | `{ weeks?, days?, hours?, minutes?, seconds? }`, each unit optional. |
+
+A week is 7 days and a day 24 hours: a span is a fixed length, not a calendar step. A day later on the calendar, across
+a daylight-saving change, is `addDays`'s.
+
 ## `@jobber-space/utils/arrays`
 
 ```ts
