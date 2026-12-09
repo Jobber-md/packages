@@ -108,6 +108,8 @@ function eventStream<Ctx>(
   const encoder = new TextEncoder();
   let keepAlive: ReturnType<typeof setInterval> | undefined;
   let iterator: AsyncIterator<{ event: string; data: unknown }> | undefined;
+  // The caller may leave while `pull` awaits: the stream is closed then, and takes nothing more.
+  let cancelled = false;
 
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -124,6 +126,10 @@ function eventStream<Ctx>(
         // enqueued: the next event is read here, or the stream would wait for the keep-alive.
         for (;;) {
           const next = await iterator.next();
+
+          if (cancelled) {
+            return;
+          }
 
           if (next.done) {
             clearInterval(keepAlive);
@@ -151,6 +157,10 @@ function eventStream<Ctx>(
 
           const checked = await check(schema, data);
 
+          if (cancelled) {
+            return;
+          }
+
           if (!checked.ok) {
             options.report?.(
               { kind: 'invalid-answer', entry, status: reply.status, issues: checked.issues },
@@ -167,11 +177,15 @@ function eventStream<Ctx>(
         }
       } catch (error) {
         clearInterval(keepAlive);
-        options.report?.({ kind: 'error', entry, error }, request);
-        controller.error(error);
+
+        if (!cancelled) {
+          options.report?.({ kind: 'error', entry, error }, request);
+          controller.error(error);
+        }
       }
     },
     async cancel() {
+      cancelled = true;
       clearInterval(keepAlive);
       await iterator?.return?.();
     },
