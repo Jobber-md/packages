@@ -49,19 +49,20 @@ whether the errors show yet or not: a wizard's "Next", a summary of what's left.
 disabled until the form is valid doesn't tell the person why, and a screen reader may not reach it; a submit shows each
 field's error and takes the focus to the first.
 
-What `onSubmit` returns (`{ ok: false, error: { text, fields } }`, a Server Action's result as it is) shows under the
-fields by dotted path. A field that isn't on the screen (a closed section, another tab) keeps its refusal and shows it
-once it is; `onError(text, hidden)` gets the text whenever a refused field isn't on the screen, with the paths no field
-shows now, to open where they are. An API client that throws on a refusal takes `onThrow`, which makes the error a
-result; without it, or when it returns nothing, the error goes on to the caller.
+What `onSubmit` returns, an API client's or a Server Action's result as it is, refuses with a problem (RFC 9457):
+`{ ok: false, error: { detail, fields } }`, as `@jobber-space/api`'s client gives it. Its `fields` show under the fields
+by dotted path. A field that isn't on the screen (a closed section, another tab) keeps its refusal and shows it once it
+is; `onError(problem, hidden)` gets the problem, typed as the result's own, whenever a refused field isn't on the
+screen, with the paths no field shows now, to open where they are. An API client that throws on a refusal takes
+`onThrow`, which makes the error a result; without it, or when it returns nothing, the error goes on to the caller.
 
 ```tsx
 const form = useForm(ProfileSchema, {
   defaults,
   onSubmit: (values) => api.saveProfile(values),
   onThrow: (error) => (error instanceof ApiError ? error.result : undefined),
-  onError: (text, hidden) => {
-    toast.error(text);
+  onError: (problem, hidden) => {
+    toast.error(problem.detail);
 
     if (hidden.some((path) => path.startsWith('address.'))) {
       setTab('address');

@@ -102,7 +102,7 @@ export function UseFormDemo({
         ? {
             ok: false,
             error: {
-              text: 'The account was not created.',
+              detail: 'The account was not created.',
               fields: { email: ['This email is already used.'] },
             },
           }
