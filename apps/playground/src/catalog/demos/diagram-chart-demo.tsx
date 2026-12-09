@@ -15,11 +15,8 @@ import {
   DiagramSurface,
   createDiagramController,
 } from '@jobber-space/components/diagram';
-import type {
-  DiagramLayout,
-  DiagramMoveKey,
-  DiagramPositions,
-} from '@jobber-space/components/diagram';
+import type { DiagramLayout, DiagramMoveKey } from '@jobber-space/components/diagram';
+import { layoutTree } from '@jobber-space/components/diagram-layout';
 
 interface Team {
   name: string;
@@ -45,103 +42,50 @@ const initialTeams: Record<string, Team> = {
   south: { name: 'South region', lead: 'Lilia Grosu', parent: 'sales' },
 };
 
-/* A card's width, the gap beside it, the gap between rows and between cards in a column. */
-const WIDTH = 208;
+/* The gap beside a card, the gap between rows and between cards in a column. */
 const GAP_X = 24;
 const GAP_Y = 56;
 const STACK_GAP = 8;
 
-/* Where a stack's line runs, left of its column, and where a parent's wires turn below it. */
-const SPINE = 12;
+/* Where a stack's line runs, left of its column (half the gap), and where a parent's wires turn. */
+const SPINE = GAP_X / 2;
 const TURN = GAP_Y / 2;
 
 const childrenOf = (teams: Record<string, Team>, key: string) =>
   Object.keys(teams).filter((child) => teams[child]?.parent === key);
 
-/* A parent's small leaves, when there are enough of them to go in a column. */
+/* A small team with no teams under it: under one parent, three or more of them go in a column. */
+const stackable = (teams: Record<string, Team>, key: string) =>
+  Boolean(teams[key]?.small) && childrenOf(teams, key).length === 0;
+
+/* A parent's leaves in a column, as `layoutTree` stacks them, for the wires and ports. */
 const stackOf = (teams: Record<string, Team>, key: string) => {
-  const leaves = childrenOf(teams, key).filter(
-    (child) => teams[child]?.small && childrenOf(teams, child).length === 0,
-  );
+  const leaves = childrenOf(teams, key).filter((child) => stackable(teams, child));
 
   return leaves.length >= 3 ? leaves : [];
 };
 
 /*
- * A small tree layout for the page, top to bottom: siblings side by side under their parent,
- * a row as tall as its tallest card, a parent's small leaves in a column. Not a tidy tree: it
- * shows what `layout` is given and what it gives back.
+ * The chart's places from the cards' measured sizes: a tidy tree, top to bottom, the teams in
+ * their order, a row as tall as its tallest card and a parent's small teams in a column.
  */
-function placeTree(teams: Record<string, Team>, shown: Set<string>): DiagramLayout {
+function placeTree(teams: Record<string, Team>): DiagramLayout {
   return (nodes) => {
-    const heights = new Map(nodes.map((node) => [node.key, node.height]));
-    const depth = new Map<string, number>();
-    const rows: number[] = [];
+    const sizes = new Map(nodes.map((node) => [node.key, node]));
+    const tree = Object.keys(teams)
+      .filter((key) => sizes.has(key))
+      .map((key) => ({
+        key,
+        parent: teams[key]?.parent ?? null,
+        width: sizes.get(key)?.width,
+        height: sizes.get(key)?.height,
+      }));
 
-    const visit = (key: string, level: number) => {
-      depth.set(key, level);
-      const stacked = new Set(stackOf(teams, key));
-
-      if (!stacked.has(key)) {
-        rows[level] = Math.max(rows[level] ?? 0, heights.get(key) ?? 0);
-      }
-
-      for (const child of childrenOf(teams, key).filter((other) => shown.has(other))) {
-        visit(child, level + 1);
-      }
-    };
-
-    const root = Object.keys(teams).find((key) => teams[key]?.parent === null) ?? '';
-    visit(root, 0);
-
-    const tops = rows.map((_, level) =>
-      rows.slice(0, level).reduce((sum, height) => sum + height + GAP_Y, 0),
-    );
-
-    // How wide a branch is: its children side by side, a column of leaves as one card.
-    const widthOf = (key: string): number => {
-      const stacked = stackOf(teams, key).filter((leaf) => shown.has(leaf));
-      const others = childrenOf(teams, key).filter(
-        (child) => shown.has(child) && !stacked.includes(child),
-      );
-      const parts = [...others.map(widthOf), ...(stacked.length > 0 ? [WIDTH + SPINE] : [])];
-
-      return Math.max(
-        WIDTH,
-        parts.reduce((sum, width) => sum + width, 0) + GAP_X * (parts.length - 1),
-      );
-    };
-
-    const positions: DiagramPositions = {};
-
-    const place = (key: string, left: number) => {
-      const level = depth.get(key) ?? 0;
-      const width = widthOf(key);
-      positions[key] = { x: left + (width - WIDTH) / 2, y: tops[level] ?? 0 };
-
-      const stacked = stackOf(teams, key).filter((leaf) => shown.has(leaf));
-      let x = left;
-
-      for (const child of childrenOf(teams, key).filter((other) => shown.has(other))) {
-        if (stacked.includes(child)) {
-          continue;
-        }
-
-        place(child, x);
-        x += widthOf(child) + GAP_X;
-      }
-
-      // The column: each card under the one before, as tall as it was measured.
-      let y = tops[level + 1] ?? 0;
-
-      for (const leaf of stacked) {
-        positions[leaf] = { x: x + SPINE, y };
-        y += (heights.get(leaf) ?? 0) + STACK_GAP;
-      }
-    };
-
-    place(root, 0);
-    return positions;
+    return layoutTree(tree, {
+      gap: GAP_X,
+      rowGap: GAP_Y,
+      stack: { when: (node) => stackable(teams, node.key), gap: STACK_GAP },
+    }).positions;
   };
 }
 
@@ -177,7 +121,7 @@ export function DiagramChartDemo({
     return keys;
   }, [teams, collapsed]);
 
-  const layout = useMemo(() => placeTree(teams, shown), [teams, shown]);
+  const layout = useMemo(() => placeTree(teams), [teams]);
 
   const levelOf = (key: string): number => {
     const parent = teams[key]?.parent;
