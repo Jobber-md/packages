@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
 
-import { sidebar } from '../dist/components/sidebar/sidebar.core.js';
+import { sidebar, sidebarNav } from '../dist/components/sidebar/sidebar.core.js';
 
 test('left as it is, the sidebar is the icon strip on a tablet and open above', () => {
   const desktop = sidebar({});
@@ -72,4 +72,38 @@ test('it renders on the server without the browser', () => {
   const html = checkServer(sidebar, {}, '<root as="nav"></root><trigger as="button"></trigger>');
 
   assert.match(html, /aria-expanded="true"/);
+});
+
+test("the menu's server HTML has one tab stop, on the current page's item", () => {
+  const html = checkServer(
+    sidebarNav,
+    { current: '/campaigns' },
+    '<root as="ul"><item as="a" value="/">Overview</item><item as="a" value="/campaigns">Campaigns</item></root>',
+  );
+
+  assert.match(html, /tabindex="-1"[^>]*>Overview</);
+  assert.match(html, /tabindex="0"[^>]*>Campaigns</);
+});
+
+test("an item that hydrates in a later Suspense boundary keeps the server's tab stop until it settles", () => {
+  const nav = sidebarNav({ current: '/campaigns' });
+
+  try {
+    const overview = nav.part('item', { value: '/' });
+    const campaigns = nav.part('item', { value: '/campaigns' });
+
+    // What the roving focus does once the first boundary's items bind: the stop goes to an item
+    // that is there, while the current page's is still to come.
+    overview.store.set({ focused: '/' });
+
+    assert.equal(partAttrs(campaigns).tabindex, '0');
+    assert.equal(partAttrs(overview).tabindex, '-1');
+
+    nav.api.settle();
+
+    assert.equal(partAttrs(overview).tabindex, '0');
+    assert.equal(partAttrs(campaigns).tabindex, '-1');
+  } finally {
+    nav.destroy();
+  }
 });
