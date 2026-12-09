@@ -27,6 +27,7 @@ import type {
   DiagramPoint,
   DiagramPositions,
 } from '@jobber-space/components/diagram';
+import { layoutLayered } from '@jobber-space/components/diagram-layout';
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 interface Step {
@@ -77,40 +78,8 @@ const snap = (point: DiagramPoint) => ({
   y: Math.round(point.y / 10) * 10,
 });
 
-/*
- * A small layered layout for the page, left to right: a step's column is the longest way to it
- * from the first steps, wires that go back ignored, and the steps of a column one under the
- * other. Not a Sugiyama layout: it shows what `layout` is given and what it gives back.
- */
-const arrange: DiagramLayout = (nodes, edges) => {
-  const order = nodes.map((node) => node.key);
-  const column = new Map(order.map((key) => [key, 0]));
-
-  // Each pass pushes a step one column past the steps before it; a wire back never does.
-  for (let pass = 0; pass < order.length; pass += 1) {
-    for (const edge of edges) {
-      const from = order.indexOf(edge.from);
-      const to = order.indexOf(edge.to);
-
-      if (from < to) {
-        column.set(edge.to, Math.max(column.get(edge.to) ?? 0, (column.get(edge.from) ?? 0) + 1));
-      }
-    }
-  }
-
-  const positions: DiagramPositions = {};
-  const filled = new Map<number, number>();
-
-  for (const node of nodes) {
-    const at = column.get(node.key) ?? 0;
-    const top = filled.get(at) ?? 0;
-
-    positions[node.key] = { x: at * (node.width + 96), y: top };
-    filled.set(at, top + node.height + 32);
-  }
-
-  return positions;
-};
+/* The steps in columns, left to right, a wire back to an earlier step drawn around them. */
+const arrange: DiagramLayout = (nodes, edges) => layoutLayered(nodes, edges).positions;
 
 const diagram = createDiagramController();
 let added = 0;
