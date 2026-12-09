@@ -244,10 +244,12 @@ export function DiagramChartDemo({
     placed.current = positions;
   });
 
-  // A team from the list: selected, and shown at 100% in the room the overlays leave.
+  // A team from the list: selected, shown at 100% in the room the overlays leave, and focused
+  // at once: its focus doesn't pull the view while it moves there.
   const go = (key: string) => {
     chart.select([key]);
-    chart.center(key, { zoom: 1, animate: true, insets: INSETS });
+    chart.center(key, { zoom: 1, animate: true });
+    chart.focus(key);
   };
 
   return (
@@ -272,6 +274,7 @@ export function DiagramChartDemo({
         wheel={wheel}
         move={move}
         controller={chart}
+        insets={INSETS}
         label={(key) => teams[key]?.name}
         onSelectionChange={(keys) => setSelected(keys[0] ?? null)}
         onViewChange={(view) => {
@@ -284,7 +287,7 @@ export function DiagramChartDemo({
           // The whole chart in view once the frame has a size: the fit waits for the cards'.
           if (!fitted.current) {
             fitted.current = true;
-            chart.fit({ insets: INSETS });
+            chart.fit();
           }
         }}
         onPositionsChange={(next, details) => {
@@ -350,10 +353,22 @@ export function DiagramChartDemo({
                   id={`team-${key}`}
                   aria-level={levelOf(key)}
                   aria-expanded={children.length > 0 ? !collapsed.includes(key) : undefined}
+                  // The page's own keys come first: Enter opens the team, ↓ opens a closed branch.
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault();
+                      setSaid(`${team.name} opened.`);
+                    } else if (event.key === 'ArrowDown' && collapsed.includes(key)) {
+                      event.preventDefault();
+                      toggle(key);
+                    }
+                  }}
                   className={[
                     'flex w-52 items-center gap-2 border border-neutral bg-surface shadow-raised',
                     'data-dragging:opacity-50 data-drop-over:border-primary data-drop-over:ring-3 data-drop-over:ring-primary-subtle',
                     'data-selected:border-primary',
+                    // As wide on screen at every zoom.
+                    'outline-primary focus-visible:outline-solid focus-visible:[outline-offset:calc(2px/var(--diagram-zoom,1))] focus-visible:[outline-width:calc(2px/var(--diagram-zoom,1))]',
                     stacked ? 'h-9 px-2' : 'h-15 px-3',
                   ].join(' ')}
                 >
@@ -407,9 +422,7 @@ export function DiagramChartDemo({
             <DiagramZoomOut />
             <DiagramZoomReset />
             <DiagramZoomIn />
-            <ToolbarButton onClick={() => chart.fit({ animate: true, insets: INSETS })}>
-              Fit
-            </ToolbarButton>
+            <ToolbarButton onClick={() => chart.fit({ animate: true })}>Fit</ToolbarButton>
           </DiagramControls>
           <DiagramMinimap position="top-right" />
           <p className="absolute inset-x-3 bottom-2 z-30 truncate rounded-md bg-surface px-2 py-1 text-xs text-neutral-muted shadow-raised">

@@ -325,6 +325,12 @@ export interface DiagramOptions {
     | undefined;
   /** Once the frame has its size on the page, and whenever that size changes. */
   onResize?: ((frame: DiagramFrame) => void) | undefined;
+  /**
+   * The parts of the frame the app's overlays cover, like a toolbar along the top: `fit` and
+   * `center` show what they show in the rest, and a node brought into view by its focus, a link
+   * to its id or a find in page lands there too. `fit` and `center` take their own.
+   */
+  insets?: DiagramInsets | undefined;
   controller?: DiagramController | undefined;
 }
 
@@ -786,6 +792,8 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
    */
   let aim: { to: DiagramViewport | null } | null = null;
   let animating = false;
+  // A smooth move of the view under way, from its first frame to its last.
+  let steering = false;
   let viewFrame = 0;
   context.onDestroy(() => cancelAnimationFrame(viewFrame));
 
@@ -795,8 +803,14 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
       return true;
     }
 
+    // The browser's scroll to a node just focused would cut a smooth move short: it waits.
+    if (steering && !animating && details.reason === 'focus-in') {
+      return false;
+    }
+
     if (!animating) {
       cancelAnimationFrame(viewFrame);
+      steering = false;
     }
 
     context.store.set({ viewport: value });
@@ -1354,6 +1368,7 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
   const moveView = (go: () => boolean, animate = false) => {
     cancelAnimationFrame(viewFrame);
     animating = false;
+    steering = false;
 
     if (!animate || reducedMotion()) {
       return go();
@@ -1394,9 +1409,12 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
 
       if (t < 1) {
         viewFrame = requestAnimationFrame(step);
+      } else {
+        steering = false;
       }
     };
 
+    steering = true;
     viewFrame = requestAnimationFrame(step);
     return true;
   };
@@ -1416,7 +1434,7 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     waiting = null;
     const bounds = boundsOf(options.keys);
     const padding = options.padding ?? 32;
-    const inset = sides(options.insets);
+    const inset = sides(options.insets ?? context.options().insets);
 
     return bounds
       ? moveView(
@@ -1445,7 +1463,7 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
 
     const { minZoom = 0.1, maxZoom = 2 } = context.options();
     const zoom = Math.min(maxZoom, Math.max(minZoom, options.zoom ?? viewport.get().zoom));
-    const inset = sides(options.insets);
+    const inset = sides(options.insets ?? context.options().insets);
     const middleX = inset.left + (width - inset.left - inset.right) / 2;
     const middleY = inset.top + (height - inset.top - inset.bottom) / 2;
 
@@ -1679,6 +1697,24 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     center,
     show,
     frame: frameOf,
+    /** Whether the view is moving smoothly to where the app steers it. */
+    steering: () => steering,
+    /** Room around a node its focus brings into view: 24 px, the insets besides. */
+    revealPadding: () => {
+      const inset = sides(context.options().insets);
+
+      return {
+        top: inset.top + 24,
+        right: inset.right + 24,
+        bottom: inset.bottom + 24,
+        left: inset.left + 24,
+      };
+    },
+    /** The insets as the pane's `scroll-padding`, for a link to an id or a find in page. */
+    scrollPadding: () => {
+      const inset = sides(context.options().insets);
+      return `${inset.top}px ${inset.right}px ${inset.bottom}px ${inset.left}px`;
+    },
     resized: (frame: DiagramFrame) => context.options().onResize?.(frame),
     zoomIn: () => viewport.zoomBy(ZOOM_STEP),
     zoomOut: () => viewport.zoomBy(1 / ZOOM_STEP),
@@ -1777,6 +1813,7 @@ export const diagram = definePrimitive({
     glide: 'boolean',
     onViewChange: 'callback',
     onResize: 'callback',
+    insets: 'value',
     controller: 'value',
   },
   controlled: ['positions', 'selection'],
@@ -1860,7 +1897,26 @@ export const diagram = definePrimitive({
         const wheel = (event: WheelEvent) => api.wheel(event);
         el.addEventListener('wheel', wheel, { passive: false });
 
+        /*
+         * The view as variables on the frame, for everything inside it: the background, a node's
+         * look by zoom (`calc(2px / var(--diagram-zoom))`), an overlay. Set one by one, so a
+         * `style` the app gives the frame stays.
+         */
+        const follow = () => {
+          const { x, y, zoom } = store.get().viewport;
+          el.style.setProperty('--diagram-x', `${x}px`);
+          el.style.setProperty('--diagram-y', `${y}px`);
+          el.style.setProperty('--diagram-zoom', String(zoom));
+        };
+        follow();
+        const unfollow = store.subscribe((_live, _delivered, changed) => {
+          if (changed.includes('viewport')) {
+            follow();
+          }
+        });
+
         return () => {
+          unfollow();
           el.removeEventListener('wheel', wheel);
           observer.disconnect();
           unbind();
@@ -1870,13 +1926,6 @@ export const diagram = definePrimitive({
     // The dots or lines behind the nodes, which pan and scale with them.
     background: slot({
       attrs: () => ({ 'aria-hidden': 'true' }),
-      live: live((state) => ({
-        style: css({
-          '--diagram-x': `${state.viewport.x}px`,
-          '--diagram-y': `${state.viewport.y}px`,
-          '--diagram-zoom': String(state.viewport.zoom),
-        }),
-      })),
     }),
     /*
      * What the browser scrolls to bring something into view, as find in page (Ctrl+F), a link
@@ -1884,11 +1933,13 @@ export const diagram = definePrimitive({
      * it takes no pointer, so the surface under it still does.
      */
     pane: slot({
-      attrs: () => ({
+      attrs: (_state, { api }) => ({
         style: css({
           position: 'absolute',
           inset: '0',
           overflow: 'scroll',
+          // What the browser scrolls into view lands clear of the app's overlays.
+          'scroll-padding': api.scrollPadding(),
           'scrollbar-width': 'none',
           'touch-action': 'none',
           'pointer-events': 'none',
@@ -1957,6 +2008,11 @@ export const diagram = definePrimitive({
           }
         },
         keydown: (event, { el, api, key }) => {
+          // A key the app's own handler on the node took (Enter opening a card) stays the app's.
+          if (event.defaultPrevented) {
+            return;
+          }
+
           if (api.connect.active()) {
             api.connect.keydown(event);
             return;
@@ -2005,8 +2061,9 @@ export const diagram = definePrimitive({
           }
         },
         focus: (_event, { el, api }) => {
-          if (el) {
-            api.viewport.reveal(api.viewport.rectOf(el), { padding: 24 });
+          // Not while the view moves smoothly to where the app steers it: it'd jump.
+          if (el && !api.steering()) {
+            api.viewport.reveal(api.viewport.rectOf(el), { padding: api.revealPadding() });
           }
         },
       },

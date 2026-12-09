@@ -97,11 +97,13 @@ export interface DiagramProps extends DiagramOptions, Omit<PartProps<'div'>, 'de
  *
  * An app that lays the tree out itself passes `positions` with `glide`, so they move as a
  * layout's do. The view is the app's to steer too: `controller.show` sets the pan and the zoom,
- * `fit` and `center` leave out the `insets` its overlays cover, `animate` moves smoothly,
- * `onViewChange` hears every change and `onResize` the frame's size:
+ * `fit`, `center` and a focused node keep clear of the `insets` its overlays cover, `animate`
+ * moves smoothly, `onViewChange` hears every change and `onResize` the frame's size. The frame
+ * holds the view as `--diagram-x`, `--diagram-y` and `--diagram-zoom`, for a node's look by
+ * zoom, and a key the app's `onKeyDown` on a node prevents stays the app's:
  *
  * ```tsx
- * <Diagram positions={places} glide onViewChange={(view) => setTiles(view.zoom < 0.5)} onResize={() => chart.fit({ insets })} controller={chart}>
+ * <Diagram positions={places} glide insets={{ top: 56 }} onViewChange={(view) => setTiles(view.zoom < 0.5)} onResize={() => chart.fit()} controller={chart}>
  * ```
  */
 export function Diagram({
@@ -137,6 +139,7 @@ export function Diagram({
   glide,
   onViewChange,
   onResize,
+  insets,
   controller,
   ...props
 }: DiagramProps) {
@@ -173,6 +176,7 @@ export function Diagram({
     glide,
     onViewChange,
     onResize,
+    insets,
     controller,
   });
 
