@@ -10,7 +10,8 @@ import { focusFirstInvalid } from './focus.js';
 /*
  * A form on its schema (any Standard Schema; zod's are), without a form library, and without
  * a translator: an issue's message is already its text in the page's language,
- * written so by the schema's m() as it checks, by a Server Action or by the API (`text`).
+ * written so by the schema's m() as it checks, and a refusal is a problem (RFC 9457) whose
+ * `detail` and `fields` the server wrote so, an API's or a Server Action's.
  * The whole schema is checked on every change, so rules across fields stay current: from the
  * first submit on by default (`validate: 'submit'`), or from the start, a field showing its
  * errors once the person has changed it (`'change'`) or left it (`'blur'`). The server's
@@ -57,24 +58,27 @@ export type PathValue<T, P extends string> = P extends `${infer K}.${infer Rest}
   ? PathValue<Step<T, K>, Rest>
   : Step<T, P>;
 
-/** A field's error as the form keeps it: the API's `text` when it has one, else `message`. */
+/** A field's error as the form keeps it: its text in the page's language. */
 export interface Issue {
   message: string;
-  text?: string | undefined;
 }
 
 /**
- * What onSubmit returns: a Server Action's result as it is, or nothing. Refused, its `error`:
- * its `fields` show under their fields by dotted path, a field that isn't on the screen yet (another
- * tab) showing its own once it is, and its `text` goes to `onError` whenever one of them isn't
- * on the screen now.
+ * What onSubmit returns: an API client's or a Server Action's result as it is, or nothing.
+ * Refused, its `error` is a problem: its `fields` show under their fields by dotted path, a
+ * field that isn't on the screen yet (another tab) showing its own once it is, and the problem
+ * goes to `onError` whenever one of them isn't on the screen now.
  */
 export type SubmitResult = { ok: true } | { ok: false; error: SubmitError };
 
-/** A refusal's texts: what to tell the person, and the fields' own by dotted path. */
+/**
+ * What the form reads of a problem (RFC 9457): `detail`, what to tell the person, and `fields`,
+ * the fields' own texts by dotted path. `@jobber-space/api`'s `Problem` is one, so its client's
+ * result goes to the form as it is.
+ */
 export interface SubmitError {
-  text: string;
-  fields?: Readonly<Record<string, readonly string[]>> | undefined;
+  readonly detail: string;
+  readonly fields?: Readonly<Record<string, readonly string[]>> | undefined;
 }
 
 /**
@@ -324,9 +328,6 @@ function issuesByPath(issues: readonly StandardSchemaV1.Issue[] | undefined) {
   return byPath;
 }
 
-/** What a field shows of an issue. */
-const issueText = (issue: Issue) => issue.text ?? issue.message;
-
 function validate<Schema extends StandardSchemaV1>(schema: Schema, values: unknown) {
   const result = schema['~standard'].validate(values);
 
@@ -410,14 +411,14 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
     const control = state.controls[path];
 
     if (refused?.length) {
-      return refused.map(issueText);
+      return refused.map((issue) => issue.message);
     }
 
     if (control) {
-      return [issueText(control)];
+      return [control.message];
     }
 
-    return core.shows(state, path) ? (state.issues[path] ?? []).map(issueText) : [];
+    return core.shows(state, path) ? (state.issues[path] ?? []).map((issue) => issue.message) : [];
   });
 
   const touched = useFormState(core, (state) => marked(state.touched, path));
@@ -471,12 +472,13 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
   /** The result was `ok`: close the dialog, say it's saved, refresh. */
   onSuccess?: (result: Extract<Result, { ok: true }>) => void | Promise<void>;
   /**
-   * The refusal's text, when one of its fields isn't on the screen: `toast.error(text)`.
-   * `hidden` are the form's paths it refused that no field shows now (a closed section,
-   * another tab), to open where they are; each field shows its own once it's on the
-   * screen. Empty when the refusal names no field of the form.
+   * The refusal's problem, when one of its fields isn't on the screen:
+   * `toast.error(problem.detail)`, typed as the result's own (an API's codes). `hidden` are
+   * the form's paths it refused that no field shows now (a closed section, another tab), to
+   * open where they are; each field shows its own once it's on the screen. Empty when the
+   * refusal names no field of the form.
    */
-  onError?: (text: string, hidden: readonly string[]) => void;
+  onError?: (problem: Extract<Result, { ok: false }>['error'], hidden: readonly string[]) => void;
   /**
    * What onSubmit's throw means, for an API client that throws on a refusal:
    * `(error) => (error instanceof ApiError ? error.result : undefined)`. Its result goes on
@@ -579,9 +581,8 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     setControlIssue(path, issue) {
       const current = state.controls[path];
 
-      // The same refusal again changes nothing; a control's own has a `message` and often no
-      // `text`, so both are compared (comparing `text` alone dropped every such refusal).
-      if (current?.message === issue?.message && current?.text === issue?.text) {
+      // The same refusal again changes nothing.
+      if (current?.message === issue?.message) {
         return;
       }
 
@@ -733,7 +734,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       // onError, or the person would see nothing of it.
       const refusals: Record<string, Issue[]> = {};
       const hidden = new Set<string>();
-      const { error } = outcome as Extract<SubmitResult, { ok: false }>;
+      const { error } = outcome as Extract<Result, { ok: false }>;
       let unshown = Object.keys(error.fields ?? {}).length === 0;
 
       for (const [path, texts] of Object.entries(error.fields ?? {})) {
@@ -755,7 +756,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       set({ refusals });
 
       if (unshown || hidden.size > 0) {
-        handlers.onError?.(error.text, [...hidden]);
+        handlers.onError?.(error, [...hidden]);
       }
 
       return false;

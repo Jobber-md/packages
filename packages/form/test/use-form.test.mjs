@@ -48,7 +48,8 @@ function errorsOf(form, path) {
 const refusal = {
   ok: false,
   error: {
-    text: 'Check the fields',
+    code: 'validation',
+    detail: 'Check the fields',
     fields: { name: ['Taken'], 'address.city': ['Unknown city'] },
   },
 };
@@ -57,7 +58,7 @@ test('a refusal for a field not on the screen is kept, shows when it mounts, and
   const errors = [];
   const form = makeForm({
     onSubmit: async () => refusal,
-    onError: (text, hidden) => errors.push([text, hidden]),
+    onError: (problem, hidden) => errors.push([problem.detail, hidden]),
   });
 
   mount(form, 'name');
@@ -75,7 +76,7 @@ test('onError stays quiet when every refused field is on the screen', async () =
   const errors = [];
   const form = makeForm({
     onSubmit: async () => refusal,
-    onError: (text, hidden) => errors.push([text, hidden]),
+    onError: (problem, hidden) => errors.push([problem.detail, hidden]),
   });
 
   mount(form, 'name');
@@ -88,8 +89,11 @@ test('onError stays quiet when every refused field is on the screen', async () =
 test('a refusal without fields, or with none the form has, reaches onError with no paths', async () => {
   const errors = [];
   const form = makeForm({
-    onSubmit: async () => ({ ok: false, error: { text: 'Try again later' } }),
-    onError: (text, hidden) => errors.push([text, hidden]),
+    onSubmit: async () => ({
+      ok: false,
+      error: { code: 'unavailable', detail: 'Try again later' },
+    }),
+    onError: (problem, hidden) => errors.push([problem.detail, hidden]),
   });
 
   await form.submitForm();
@@ -97,9 +101,9 @@ test('a refusal without fields, or with none the form has, reaches onError with 
   const mapped = makeForm({
     onSubmit: async () => ({
       ok: false,
-      error: { text: 'Wrong file', fields: { fileId: ['Too big'] } },
+      error: { code: 'files.too-big', detail: 'Wrong file', fields: { fileId: ['Too big'] } },
     }),
-    onError: (text, hidden) => errors.push([text, hidden]),
+    onError: (problem, hidden) => errors.push([problem.detail, hidden]),
     fieldPath: () => undefined,
   });
 
@@ -109,6 +113,19 @@ test('a refusal without fields, or with none the form has, reaches onError with 
     ['Try again later', []],
     ['Wrong file', []],
   ]);
+});
+
+test('onError gets the problem as the result gave it, its code and members with it', async () => {
+  const problems = [];
+  const form = makeForm({
+    onSubmit: async () => refusal,
+    onError: (problem) => problems.push(problem),
+  });
+
+  await form.submitForm();
+
+  assert.equal(problems.length, 1);
+  assert.equal(problems[0], refusal.error);
 });
 
 test('a save that goes through drops the refusals kept for fields not on the screen', async () => {
@@ -145,7 +162,7 @@ test('onThrow turns a throw into a refusal, and lets through what it does not ta
       throw thrown;
     },
     onThrow: (error) => (error === refused ? refusal : undefined),
-    onError: (text, hidden) => errors.push([text, hidden]),
+    onError: (problem, hidden) => errors.push([problem.detail, hidden]),
   });
 
   mount(form, 'name');
