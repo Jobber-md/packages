@@ -3,7 +3,14 @@ import { check, isSchema } from '../contract/schema.js';
 import type { Issue, Schema } from '../contract/schema.js';
 import { Refusal, routesOf } from './context.js';
 import type { ContextOptions, RequestOf, Route, Routes, Server } from './context.js';
-import { answer, InvalidRequest, problemResponse, refuse, statusProblem } from './response.js';
+import {
+  answer,
+  InvalidRequest,
+  NoSuchAddress,
+  problemResponse,
+  refuse,
+  statusProblem,
+} from './response.js';
 
 /* The API answering requests: its routes matched, each request checked and run through the context and its handler. */
 
@@ -181,7 +188,7 @@ async function checkRequest(
     const checked = await check(entry.params, rawParams);
 
     if (!checked.ok) {
-      throw new Refusal({ status: 404 });
+      throw new NoSuchAddress();
     }
 
     params = checked.value;

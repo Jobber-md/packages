@@ -257,14 +257,14 @@ test('without translate a key is its own text', async () => {
   });
 });
 
-test("a param its schema refuses is a 404, as a record that isn't there, with no report", async () => {
+test("a param its schema refuses is a 404, as an address that isn't there, with no report", async () => {
   const { server, reports } = makeServer();
 
   assert.deepEqual(
     await read(
       await server.fetch(toRequest('POST', '/flows/not-a-uuid/publish', { user: 'ana', body: {} })),
     ),
-    { status: 404, body: problem(404, 'flows.not-found', 'No such flow') },
+    { status: 404, body: problem(404, 'http-404', 'Nothing here') },
   );
   assert.deepEqual(reports, []);
 });

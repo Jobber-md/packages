@@ -21,6 +21,13 @@ export class InvalidRequest extends Error {
   }
 }
 
+/** A param its schema refused: an address that isn't there, answered as one no operation has. */
+export class NoSuchAddress extends Error {
+  constructor() {
+    super('No such address');
+  }
+}
+
 /** The handler's answer, checked: its status declared, its body passing the status's schema. */
 export async function answer<Ctx>(
   options: ContextOptions<Ctx>,
@@ -168,7 +175,8 @@ function eventStream<Ctx>(
 
 /**
  * A thrown error as the answer: a refusal with its code's text when its operation declares it,
- * with its status's text when it doesn't (and a report), and anything else a 500.
+ * with its status's text when it doesn't (and a report), and anything else a 500. A refusal
+ * without a code takes its status's only code, a common one too.
  */
 export async function refuse<Ctx>(
   options: ContextOptions<Ctx>,
@@ -182,6 +190,18 @@ export async function refuse<Ctx>(
     const problem = await invalidProblem(options, entry, error.issues, request);
 
     return problemResponse(options, request, entry, 400, problem, headers);
+  }
+
+  // The operation's codes for 404 are of a record or a tenant it reads, not of a malformed address.
+  if (error instanceof NoSuchAddress) {
+    return problemResponse(
+      options,
+      request,
+      entry,
+      404,
+      await statusProblem(options, 404, request),
+      headers,
+    );
   }
 
   const refusal = error instanceof Refusal ? error.init : (options.refusalOf?.(error) ?? null);
@@ -211,8 +231,7 @@ export async function refuse<Ctx>(
         ? refusal.code
         : undefined;
 
-  // A param that doesn't fit is an address that isn't there, not a bug.
-  if (code === undefined && !(refusal.status === 404 && refusal.code === undefined)) {
+  if (code === undefined) {
     options.report?.({ kind: 'undeclared', entry, refusal });
   }
 

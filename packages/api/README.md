@@ -182,12 +182,15 @@ the `request` itself, the answer's `responseHeaders`, and two answers:
   A stream of events is an `AsyncIterable` of `{ event, data }`; a file a `Blob`, a stream of bytes or a string.
 - `fail(status, code)`: an error its operation declares, with one of its codes. It throws, so write `return fail(…)`.
 
+A `Refusal` without a code, as the context's 401 above, takes its operation's one code at that status, a `common` one
+too; at a status of no code or of several, it is undeclared.
+
 What the server answers by itself:
 
 | When                                                                   | Answer                                                               |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
 | A query, header or body its schema refuses                             | 400: the common code, each field's text by path, the first as detail |
-| A param its schema refuses                                             | 404: the operation's code for 404, as a record that isn't there      |
+| A param its schema refuses                                             | 404, as an address no operation has, not an operation's code         |
 | An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                          |
 | A refusal its operation doesn't declare                                | its status and code, the status's text, and a `report`               |
 | An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a `report`                                                  |
