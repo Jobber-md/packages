@@ -143,3 +143,9 @@ export async function serving(request: Request) {
   // @ts-expect-error a connection is what the adapter knows of it, nothing else
   await server.fetch(request, { port: 443 });
 }
+
+// Routes written with one context are no other's: their handlers get what it returns.
+const guest = defineContext(api, { context: () => ({ guest: true }) });
+
+// @ts-expect-error routes of another context
+hooked.server([guest.routes(health).get('/health', ({ response }) => response(200, 'ok'))]);

@@ -17,6 +17,7 @@ pnpm add @jobber-space/api
 | `@jobber-space/api`        | `defineContract`, `defineContracts`, `defineMeta` and the bodies: `json<T>()`, `bytes()` |
 | `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                    |
 | `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server               |
+| `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`   |
 
 ## A contract
 
@@ -266,6 +267,63 @@ its errors by their text.
 API; `app.routes(contract)` takes only a contract the API was joined from, in the types. `defineContext` infers the
 context: give `context` its return type rather than a type argument. `prefix: '/api'` serves `/api/flows`, never
 `/apix/flows`.
+
+## An app of modules
+
+An app of several parts (a core and its extensions, each with its API) is an app of modules. The app owns the process's
+life and the request; each module is its API's context and routes, and what it starts, stops and wraps every request
+in.
+
+```ts
+import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
+
+export const core = defineModule({
+  name: 'core',
+  context: coreContext, // defineContext(coreApi, { context, after, … }), with no prefix of its own
+  routes: [flowRoutes, peopleRoutes],
+  start: () => db.connect(),
+  stop: () => db.close(),
+  around: (request, next) => storage.run(new Map(), next),
+});
+
+const app = defineApp({
+  prefix: '/api',
+  statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large' },
+  translate,
+  problem,
+  report: (report, request) => log.warn(report),
+})
+  .use(cors({ origin: 'https://app.example.com', credentials: true }))
+  .use(health())
+  .use(requestLog((line) => log.info(line)))
+  .use(core)
+  .use(billing(core)); // a module that needs another is made with it
+
+await app.start();
+// An adapter: `app.fetch(request, { ip, host })`, and `app.stop()` on SIGTERM.
+```
+
+- **One request, one path.** Each request gets its id once, goes through every module's `around` in the order of
+  `use`, and reaches the module whose routes have its path, by any method. Every answer carries the id and
+  `X-Content-Type-Options: nosniff`.
+- **What the app says once.** `translate`, `problem`, `report`, `limits` and `requestIdHeader` are every module's,
+  unless its context gives its own. The prefix is the app's alone: a module's context with a prefix throws as it joins.
+  The app's `statusCodes` are the codes of the answers no module gives: an address no module has, an error in a
+  module's `around`, `app.refuse(error, request)` for the adapter's own.
+- **A path is one module's.** Two modules with paths that could be one address (`/bills/:bill` and `/bills/:id`, by
+  any method) throw as the second joins; so do two modules of one name, and a module added after the app started.
+- **Start and stop.** `start()` starts the modules in the order of `use`; one that fails stops those started, in
+  reverse, and its error is thrown. `stop()` stops them in reverse, each within its `stopMs` (the app's, 10 s by
+  default): one that fails or takes too long keeps no other from stopping, and their errors are thrown together after.
+- **A module is any object with a name**: `start`, `stop`, `stopMs` and `around` are each optional. `around(request,
+  next, app)` answers by calling `next`, or by itself; `app.status` is where the app is in its life (`idle`, `starting`,
+  `running`, `stopping`, `stopped`).
+
+| Module            | What it does                                                                                                          |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `cors(options)`   | Answers a preflight, marks each answer to an origin that may call (`origin`, `credentials`, `methods`, `expose`).     |
+| `health(options)` | `/health` while the process runs; `/ready` 200 while the app runs, 503 before and while it stops. Outside the prefix. |
+| `requestLog(log)` | A line per request: its id, method, path without the query, status, time to the answer's headers, and address.        |
 
 ## The client
 

@@ -1,0 +1,388 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import * as z from 'zod';
+
+import { defineContract, defineContracts, json } from '@jobber-space/api';
+import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
+import type { AppOptions, Module, RequestLine } from '@jobber-space/api/app';
+import { defineContext, exchangeOf } from '@jobber-space/api/server';
+import type { ContextOptions, Report } from '@jobber-space/api/server';
+
+/* An app of two modules, each its own API: invented resources, invented data. */
+
+const items = defineContract([
+  { method: 'GET', path: '/items', response: { 200: json<string[]>(), 403: 'items.forbidden' } },
+  {
+    method: 'POST',
+    path: '/items',
+    body: z.object({ name: z.string().max(3, 'errors.too-long') }),
+    response: { 201: json<string>() },
+  },
+]);
+
+const itemsApi = defineContracts([items], { common: { 400: 'errors.validation' } });
+
+const bills = defineContract([
+  {
+    method: 'GET',
+    path: '/bills/:bill',
+    response: { 200: json<string>(), 404: 'bills.not-found' },
+  },
+]);
+
+const billsApi = defineContracts([bills]);
+
+const texts: Readonly<Record<string, string>> = {
+  'errors.not-found': 'Nothing here',
+  'errors.validation': 'Check the fields',
+  'errors.too-long': 'At most 3 letters',
+  'http-500': 'Something went wrong',
+};
+
+const appTranslate = (key: string) => texts[key] ?? key;
+
+type ItemsOptions = Partial<ContextOptions<{ readonly id: string }>>;
+
+/** The items module: who asked is the request's id, as the app gave it. */
+function itemsModule(log: string[] = [], options: ItemsOptions = {}): Module {
+  const context = defineContext(itemsApi, {
+    context: (request) => ({ id: exchangeOf(request).id }),
+    ...options,
+  });
+
+  return defineModule({
+    name: 'items',
+    context,
+    routes: [
+      context
+        .routes(items)
+        .get('/items', ({ response, id }) => response(200, [id]))
+        .post('/items', ({ body, response }) => response(201, body.name)),
+    ],
+    start: () => {
+      log.push('items started');
+    },
+    stop: () => {
+      log.push('items stopped');
+    },
+  });
+}
+
+function billsModule(log: string[] = []): Module {
+  const context = defineContext(billsApi, { context: () => ({}) });
+
+  return defineModule({
+    name: 'bills',
+    context,
+    routes: [
+      context
+        .routes(bills)
+        .get('/bills/:bill', ({ params, fail, response }) =>
+          params.bill === 'b1' ? response(200, 'paid') : fail(404, 'bills.not-found'),
+        ),
+    ],
+    start: () => {
+      log.push('bills started');
+    },
+    stop: () => {
+      log.push('bills stopped');
+    },
+  });
+}
+
+const makeApp = (options: AppOptions = {}) =>
+  defineApp({
+    prefix: '/api',
+    translate: appTranslate,
+    statusCodes: { 404: 'errors.not-found' },
+    ...options,
+  });
+
+const at = (path: string, init: RequestInit = {}) =>
+  new Request(`http://api.example.com${path}`, init);
+
+test('each request goes to the module whose routes have its path, under the app’s prefix', async () => {
+  const app = makeApp().use(itemsModule()).use(billsModule());
+  const list = await app.fetch(at('/api/items', { headers: { 'x-request-id': 'gw-1' } }));
+
+  // The module's context knows the id the app gave: one id for the whole request.
+  assert.deepEqual(await list.json(), ['gw-1']);
+  assert.equal(list.headers.get('x-request-id'), 'gw-1');
+  assert.equal(list.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(await (await app.fetch(at('/api/bills/b1'))).json(), 'paid');
+
+  // An address no module has: the app's code for it, in the app's words.
+  const nowhere = await app.fetch(at('/api/nowhere'));
+
+  assert.equal(nowhere.status, 404);
+  assert.deepEqual(await nowhere.json(), {
+    type: 'about:blank',
+    title: 'Not Found',
+    status: 404,
+    detail: 'Nothing here',
+    code: 'errors.not-found',
+  });
+  assert.match(nowhere.headers.get('x-request-id') ?? '', /^[\da-f-]{36}$/);
+  assert.equal((await app.fetch(at('/items'))).status, 404);
+});
+
+test("a module's context takes the app's texts, problem and report where it gives none", async () => {
+  const reports: Report[] = [];
+  const app = makeApp({ report: (report) => reports.push(report) }).use(
+    itemsModule([], {
+      // Its own problem wins over the app's.
+      problem: (problem) => ({ ...problem, module: 'items' }),
+    }),
+  );
+  const invalid = await app.fetch(
+    at('/api/items', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Basket' }),
+    }),
+  );
+  const body = await invalid.json();
+
+  assert.equal(invalid.status, 400);
+  assert.equal(body.detail, 'At most 3 letters');
+  assert.deepEqual(body.fields, { name: ['At most 3 letters'] });
+  assert.equal(body.module, 'items');
+});
+
+test('a module with a prefix of its own, two of one name, or two that share a path refuse to join', () => {
+  const prefixed = defineContext(billsApi, { context: () => ({}), prefix: '/billing' });
+
+  assert.throws(
+    () =>
+      makeApp().use(
+        defineModule({
+          name: 'billing',
+          context: prefixed,
+          routes: [prefixed.routes(bills).get('/bills/:bill', ({ response }) => response(200, ''))],
+        }),
+      ),
+    /no prefix of its own/,
+  );
+  assert.throws(() => makeApp().use(itemsModule()).use(itemsModule()), /a module "items" already/);
+
+  const lookalike = defineContract([
+    { method: 'POST', path: '/bills/:id', response: { 204: null } },
+  ]);
+  const context = defineContext(defineContracts([lookalike]), { context: () => ({}) });
+
+  assert.throws(
+    () =>
+      makeApp()
+        .use(billsModule())
+        .use(
+          defineModule({
+            name: 'payments',
+            context,
+            routes: [context.routes(lookalike).post('/bills/:id', ({ response }) => response(204))],
+          }),
+        ),
+    /POST \/bills\/:id of "payments" and GET \/bills\/:bill of "bills" may be one address/,
+  );
+});
+
+test('modules start in order and stop in reverse; none is added once the app started', async () => {
+  const log: string[] = [];
+  const app = makeApp().use(itemsModule(log)).use(billsModule(log));
+
+  assert.equal(app.status, 'idle');
+  await app.start();
+  assert.equal(app.status, 'running');
+  assert.throws(() => app.use(health()), /modules are added before it starts/);
+  await assert.rejects(app.start(), /it starts once/);
+  await Promise.all([app.stop(), app.stop()]);
+  assert.equal(app.status, 'stopped');
+  assert.deepEqual(log, ['items started', 'bills started', 'bills stopped', 'items stopped']);
+});
+
+test('a module that fails to start stops those started, in reverse, and its error is thrown', async () => {
+  const log: string[] = [];
+  const broken: Module = {
+    name: 'queue',
+    start: () => {
+      throw new Error('no broker');
+    },
+    stop: () => {
+      log.push('queue stopped');
+    },
+  };
+  const app = makeApp().use(itemsModule(log)).use(billsModule(log)).use(broken);
+
+  await assert.rejects(app.start(), /no broker/);
+  assert.equal(app.status, 'stopped');
+  assert.deepEqual(log, ['items started', 'bills started', 'bills stopped', 'items stopped']);
+});
+
+test("a module's stop that fails or takes too long keeps no other from stopping", async () => {
+  const log: string[] = [];
+  const slow: Module = { name: 'slow', stop: () => new Promise(() => {}), stopMs: 10 };
+  const failing: Module = {
+    name: 'failing',
+    stop: () => {
+      throw new Error('already closed');
+    },
+  };
+  const app = makeApp().use(itemsModule(log)).use(slow).use(failing);
+
+  await app.start();
+
+  const stopped = await app.stop().then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+
+  assert.ok(stopped instanceof AggregateError);
+  assert.deepEqual(
+    stopped.errors.map((error: Error) => error.message),
+    ['already closed', 'The module "slow" didn\'t stop in 10 ms'],
+  );
+  assert.deepEqual(log, ['items started', 'items stopped']);
+});
+
+test("around: each module's in the order of use, one that answers by itself, one that throws", async () => {
+  const order: string[] = [];
+  const reports: Report[] = [];
+  const wrap = (name: string): Module => ({
+    name,
+    around: async (_request, next) => {
+      order.push(`${name} in`);
+
+      const response = await next();
+
+      order.push(`${name} out`);
+
+      return response;
+    },
+  });
+  const app = makeApp({ report: (report) => reports.push(report) })
+    .use(wrap('outer'))
+    .use(itemsModule())
+    .use(wrap('inner'))
+    .use({
+      name: 'gate',
+      around: async (request, next) => {
+        if (request.headers.has('x-closed')) {
+          return new Response('closed', { status: 503 });
+        }
+
+        if (request.headers.has('x-broken')) {
+          throw new Error('the gate broke');
+        }
+
+        return next();
+      },
+    });
+
+  assert.equal((await app.fetch(at('/api/items'))).status, 200);
+  assert.deepEqual(order, ['outer in', 'inner in', 'inner out', 'outer out']);
+
+  const closed = await app.fetch(at('/api/items', { headers: { 'x-closed': '1' } }));
+
+  assert.equal(closed.status, 503);
+  // An answer a module made itself carries the request's id too.
+  assert.match(closed.headers.get('x-request-id') ?? '', /^[\da-f-]{36}$/);
+
+  const broken = await app.fetch(at('/api/items', { headers: { 'x-broken': '1' } }));
+
+  assert.equal(broken.status, 500);
+  assert.equal((await broken.json()).detail, 'Something went wrong');
+  assert.equal(reports.at(-1)?.kind, 'error');
+});
+
+test('cors: a preflight answered, an answer marked for an origin that may call, no other', async () => {
+  const app = makeApp()
+    .use(cors({ origin: ['https://app.example.com'], credentials: true }))
+    .use(itemsModule());
+  const preflight = await app.fetch(
+    at('/api/items', {
+      method: 'OPTIONS',
+      headers: {
+        origin: 'https://app.example.com',
+        'access-control-request-method': 'POST',
+        'access-control-request-headers': 'content-type',
+      },
+    }),
+  );
+
+  assert.equal(preflight.status, 204);
+  assert.equal(preflight.headers.get('access-control-allow-origin'), 'https://app.example.com');
+  assert.equal(preflight.headers.get('access-control-allow-credentials'), 'true');
+  assert.equal(preflight.headers.get('access-control-allow-headers'), 'content-type');
+  assert.match(preflight.headers.get('access-control-allow-methods') ?? '', /POST/);
+
+  const list = await app.fetch(
+    at('/api/items', { headers: { origin: 'https://app.example.com' } }),
+  );
+
+  assert.equal(list.headers.get('access-control-allow-origin'), 'https://app.example.com');
+  assert.equal(list.headers.get('access-control-expose-headers'), 'x-request-id');
+  assert.match(list.headers.get('vary') ?? '', /Origin/);
+
+  const stranger = await app.fetch(
+    at('/api/items', { headers: { origin: 'https://evil.example' } }),
+  );
+
+  assert.equal(stranger.status, 200);
+  assert.equal(stranger.headers.get('access-control-allow-origin'), null);
+
+  const any = await makeApp()
+    .use(cors({ origin: '*' }))
+    .use(itemsModule())
+    .fetch(at('/api/items', { headers: { origin: 'https://other.example' } }));
+
+  assert.equal(any.headers.get('access-control-allow-origin'), '*');
+});
+
+test('health: live while the process runs, ready only while the app runs', async () => {
+  const app = makeApp().use(health()).use(itemsModule());
+  const ask = async (path: string) => {
+    const response = await app.fetch(at(path));
+
+    return [response.status, await response.json()];
+  };
+
+  assert.deepEqual(await ask('/health'), [200, { status: 'live' }]);
+  assert.deepEqual(await ask('/ready'), [503, { status: 'idle' }]);
+  await app.start();
+  assert.deepEqual(await ask('/ready'), [200, { status: 'ready' }]);
+  await app.stop();
+  assert.deepEqual(await ask('/ready'), [503, { status: 'stopped' }]);
+});
+
+test('requestLog: a line for every request, with its id, status and time, never its query', async () => {
+  const lines: RequestLine[] = [];
+  const app = makeApp()
+    .use(requestLog((line) => lines.push(line)))
+    .use(itemsModule());
+
+  await app.fetch(at('/api/items?token=secret', { headers: { 'x-request-id': 'gw-9' } }), {
+    ip: '203.0.113.7',
+  });
+  await app.fetch(at('/api/nowhere', { headers: { 'x-request-id': 'gw-10' } }));
+
+  assert.deepEqual(
+    lines.map(({ ms, ...line }) => {
+      assert.ok(ms >= 0);
+
+      return line;
+    }),
+    [
+      { id: 'gw-9', method: 'GET', path: '/api/items', status: 200, ip: '203.0.113.7' },
+      { id: 'gw-10', method: 'GET', path: '/api/nowhere', status: 404 },
+    ],
+  );
+});
+
+test("refuse: an adapter's error answered with the app's codes and texts", async () => {
+  const app = makeApp({ statusCodes: { 413: 'errors.too-large' } }).use(itemsModule());
+  const { Refusal } = await import('@jobber-space/api/server');
+  const answer = await app.refuse(new Refusal({ status: 413 }), at('/api/items'));
+
+  assert.equal(answer.status, 413);
+  assert.equal((await answer.json()).code, 'errors.too-large');
+});
