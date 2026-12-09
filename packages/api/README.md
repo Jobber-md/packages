@@ -604,6 +604,52 @@ the same `fields` as the server: `await fieldsOf(issues, (key, values) => t(key,
 `http.href(path, input)` is the address of a GET, for a link to a file; `createHref<typeof api>('/api')` gives the same
 function without a client.
 
+## Tests and mocks
+
+The client takes any `fetch`, and the app answers the web's `Request`, so a client over an app needs no network and no
+function of its own: `fetch: (input, init) => app.fetch(new Request(input, init))`. The base URL is any absolute one.
+
+**An app tested through its client.** Every call goes through the app's whole path (its hooks, a module's `context`,
+the handler), and a checking client checks every answer by the contract.
+
+```ts
+const http = defineClient<typeof api>()({
+  baseUrl: 'http://app.test/api',
+  validate: api,
+  fetch: (input, init) => app.fetch(new Request(input, init), { ip: '203.0.113.7' }),
+});
+
+await app.start();
+const created = await http.post('/notes', { body: { text: 'Buy milk' } });
+```
+
+**A page against a mock.** The server runs where `Request` does, a browser too: a mock is an app of the contracts the
+page needs, its handlers giving invented data, their answers checked by the same schemas. An address the mock doesn't
+have is its 404 (`http-404`).
+
+```ts
+const mocked = defineContracts([notes], { common });
+const context = defineContext(mocked, { context: () => ({}) });
+const mock = defineApp().use(
+  defineModule({
+    name: 'mock',
+    context,
+    routes: [
+      context
+        .routes(notes)
+        .get('/notes/:note', ({ response }) => response(200, { id: 'n1', text: 'Buy milk' })),
+    ],
+  }),
+);
+
+const http = defineClient<typeof api>()({
+  baseUrl: 'http://app.test/api',
+  fetch: (input, init) => mock.fetch(new Request(input, init)),
+});
+```
+
+`test/recipes.test.ts` runs both, as they are written here.
+
 ## Server-sent events
 
 An operation whose success is `stream({ … })` is a call like any other, with a handler per event. The result comes
