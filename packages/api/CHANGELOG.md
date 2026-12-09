@@ -1,5 +1,12 @@
 # @jobber-space/api
 
+## 0.0.3
+
+### Patch Changes
+
+- ba6d813: `defineMeta(schema)` gives the app's `defineContract` and `defineContracts`, which check every operation's `meta` where it is written, a misspelt key too; `defineContracts` no longer takes `meta`. `/client` exports `StreamPathOf` and `SubscribeInputOf`, and a problem without a `detail` is refused with its title or code as one.
+- e6a2aaa: A param its schema refuses is answered as an address no operation has, the status's 404 problem (`http-404`, or `statusCode`'s), never the operation's only 404 code, which may be a `common` one of another record. A `Refusal` of 404 without a code is reported as undeclared like any other status.
+
 ## 0.0.2
 
 ### Patch Changes
