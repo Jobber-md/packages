@@ -624,9 +624,10 @@ test('a body over its limit is a 413 before the handler, counted as it is read',
   assert.equal(reports.length, 0);
 });
 
-test('a JSON body: of a JSON type alone, none as `emptyBody` says, no key that reaches a prototype', async () => {
-  const publish = (body: string, type?: string, overrides: Parameters<typeof makeServer>[0] = {}) =>
-    makeServer(overrides).server.fetch(
+test('a JSON body: of a JSON type alone, none for its schema to judge, no key that reaches a prototype', async () => {
+  const { server } = makeServer();
+  const publish = (body: string, type?: string) =>
+    server.fetch(
       new Request(`http://api.example.com/api/flows/${flowId}/publish`, {
         method: 'POST',
         headers: {
@@ -645,10 +646,9 @@ test('a JSON body: of a JSON type alone, none as `emptyBody` says, no key that r
   assert.equal((await publish('{"note":"hi"}', 'application/merge-patch+json')).status, 200);
   assert.equal((await publish('{"note":"hi"}', 'application/json; charset=utf-8')).status, 200);
 
-  // None at all, of any type, is the schema's to judge: `undefined` by default, `{}` when asked.
+  // None at all, of any type, or only spaces, is `undefined`: the schema's to judge.
   assert.equal((await publish('')).status, 400);
-  assert.equal((await publish('', undefined, { emptyBody: {} })).status, 200);
-  assert.equal((await publish('  ', 'application/json', { emptyBody: {} })).status, 200);
+  assert.equal((await publish('  ', 'application/json')).status, 400);
 
   const poisoned = await read(
     await publish('{"note":"hi","x":[{"__proto__":{"admin":true}}]}', 'application/json'),
@@ -662,4 +662,20 @@ test('a JSON body: of a JSON type alone, none as `emptyBody` says, no key that r
   );
   // A key named so, without what reaches a prototype, is a key like another.
   assert.equal((await publish('{"note":"ok","constructor":"x"}', 'application/json')).status, 200);
+
+  // Nested thousands deep, as `JSON.parse` takes it: found at any depth, and never a 500.
+  const depth = 20_000;
+  const deep = await read(
+    await publish(
+      `${'{"a":'.repeat(depth)}{"__proto__":1}${'}'.repeat(depth)}`,
+      'application/json',
+    ),
+  );
+
+  assert.equal(deep.status, 400);
+  assert.equal(deep.body.details[0].path.length, depth + 1);
+  assert.equal(
+    (await publish(`${'['.repeat(depth)}${']'.repeat(depth)}`, 'application/json')).status,
+    400,
+  );
 });

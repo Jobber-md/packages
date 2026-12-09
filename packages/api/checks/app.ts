@@ -120,11 +120,15 @@ export async function serving(request: Request) {
   // As the server stops taking requests: what winds down beside those under way.
   expect<Promise<void>>(app.drain());
 
-  // A path outside the prefix, answered as the app says.
-  defineApp({ prefix: '/api', outside: () => new Response('Not Found', { status: 404 }) });
+  // A path outside the prefix is the app's 404, or what a request hook answers.
+  defineApp({ prefix: '/api' }).on('request', ({ request }) =>
+    new URL(request.url).pathname.startsWith('/api/')
+      ? undefined
+      : new Response('Not Found', { status: 404 }),
+  );
 
-  // @ts-expect-error an answer outside the prefix is a `Response`
-  defineApp({ prefix: '/api', outside: () => 'Not Found' });
+  // @ts-expect-error an app's answers outside the prefix are its hooks' and modules'
+  defineApp({ prefix: '/api', outside: () => new Response('Not Found', { status: 404 }) });
 
   // A module drains, and has its time for it as for its stop.
   defineApp().use({ name: 'jobs', drain: async () => {}, stopMs: 25_000 });

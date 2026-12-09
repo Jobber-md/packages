@@ -590,7 +590,7 @@ test("refuse: through each module's around, as any request: CORS marks it, a mod
   assert.deepEqual(seen, ['/api/items']);
 });
 
-test('outside: a path outside the prefix answered as the app says, through its modules', async () => {
+test("a path outside the prefix: the app's 404 problem, or what a request hook answers", async () => {
   const plain = makeApp().use(itemsModule());
 
   // By default, the app's 404 problem, as for an address under the prefix that no module has.
@@ -599,25 +599,18 @@ test('outside: a path outside the prefix answered as the app says, through its m
     'application/problem+json',
   );
 
-  const seen: string[] = [];
-  const app = makeApp({
-    outside: () =>
-      new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } }),
-  })
-    .on('response', ({ response }) => {
-      seen.push(String(response.status));
-    })
-    .use(health())
+  // A page's plain 404 is a hook's: it knows the app's prefix, as the app does.
+  const app = makeApp()
+    .on('request', ({ request }) =>
+      new URL(request.url).pathname.startsWith('/api/')
+        ? undefined
+        : new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } }),
+    )
     .use(itemsModule());
   const page = await app.fetch(at('/nowhere'));
 
   assert.equal(page.status, 404);
   assert.equal(await page.text(), 'Not Found');
-  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
-  assert.deepEqual(seen, ['404']);
-
-  // A module that answers a path outside the prefix itself still does; one under it is the app's.
-  assert.equal((await app.fetch(at('/health'))).status, 200);
   assert.equal(
     (await app.fetch(at('/api/nowhere'))).headers.get('content-type'),
     'application/problem+json',

@@ -14,8 +14,9 @@ export interface Window {
 /**
  * Where the counters live: in memory for one process, a database or Redis for several. A hit
  * counts one more in the key's window, or opens a window of `ttlMs` if it has none. With a
- * `blockMs`, the hit that goes over the limit makes the window end `blockMs` from then, and the
- * hits until it does count nothing: the caller waits it out whatever it asks meanwhile.
+ * `blockMs`, the hit that goes over the limit makes the window end `blockMs` from then, unless it
+ * ends later, and the hits until it does count nothing: the caller waits it out whatever it asks
+ * meanwhile.
  */
 export interface RateStore {
   hit(key: string, limit: Limit): Window | Promise<Window>;
@@ -59,7 +60,11 @@ export function memoryStore(): RateStore {
       const count = open.count + 1;
       const window = {
         count,
-        resetAt: blockMs !== undefined && count > limit ? now + blockMs : open.resetAt,
+        // A block lengthens the wait, never shortens it: a window that ends later still holds.
+        resetAt:
+          blockMs !== undefined && count > limit
+            ? Math.max(open.resetAt, now + blockMs)
+            : open.resetAt,
       };
 
       windows.set(key, window);
@@ -74,8 +79,8 @@ export interface Limit {
   readonly limit: number;
   readonly ttlMs: number;
   /**
-   * Once over the limit, how long the caller is refused, whatever it asks meanwhile, which
-   * counts nothing. None: until the window ends, as it would.
+   * Once over the limit, how long at least the caller is refused, whatever it asks meanwhile,
+   * which counts nothing: until the window ends, if it ends later. None: until the window ends.
    */
   readonly blockMs?: number;
 }
@@ -115,16 +120,19 @@ export interface RateLimiterOptions {
   /** Where the counters live. Defaults to memory, for one process. */
   readonly store?: RateStore;
   /**
-   * The 429's code, values, details and fields, by the limit it went over and its rule: when
-   * the caller may ask again, for a page that counts down. Its status and `Retry-After` stay.
-   * Defaults to the rule's `code`, and `{ limit, retryAfter }` as the values.
+   * The 429's values, details and fields, by the limit it went over and its rule: when the
+   * caller may ask again, for a page that counts down. Its status, code (the rule's) and
+   * `Retry-After` stay. Defaults to `{ limit, retryAfter }` as the values.
    *
    *   refusal: ({ limit, retryAfter, availableAt }) => ({
    *     values: { limit, retryAfter },
    *     details: [{ availableAt: new Date(availableAt).toISOString() }],
    *   }),
    */
-  readonly refusal?: (over: RateOver, rule: RateRule) => Omit<RefusalInit, 'status' | 'headers'>;
+  readonly refusal?: (
+    over: RateOver,
+    rule: RateRule,
+  ) => Omit<RefusalInit, 'status' | 'code' | 'headers'>;
 }
 
 /** A rate limiter over its store, by default in memory. */
@@ -183,8 +191,8 @@ export function rateLimiter(options: RateLimiterOptions = {}): RateLimiter {
       };
 
       throw new Refusal({
-        ...(rule.code !== undefined && { code: rule.code }),
         ...said,
+        ...(rule.code !== undefined && { code: rule.code }),
         status: 429,
         headers: { 'retry-after': String(longest.retryAfter) },
       });

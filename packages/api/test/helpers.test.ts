@@ -202,20 +202,9 @@ test('duty: a success with a duty not done is a 500 and a report; one done, a pu
   assert.match(String(reports[0].error), /GET \/invoices\/:invoice didn't do its duty: access/);
 });
 
-test('duty: owed again once done; one with `settled` judged by what it says once the handler answered', async () => {
-  // A check deep in the app's code, which knows at the end whether one is still pending.
-  const checks = new WeakMap<Request, { asked: number; passed: number }>();
+test('duty: owed again once done, until it is done in turn', async () => {
   const context = defineContext(api, {
-    context: (request) => {
-      const state = { asked: 0, passed: 0 };
-
-      checks.set(request, state);
-
-      return {
-        owed: duty(request, 'load'),
-        checked: duty(request, 'checks', () => state.asked > 0 && state.passed === state.asked),
-      };
-    },
+    context: (request) => ({ owed: duty(request, 'load') }),
   });
   const { server, reports } = serve(context, [
     context
@@ -226,22 +215,16 @@ test('duty: owed again once done; one with `settled` judged by what it says once
           events(() => {}),
         ),
       )
-      .get('/invoices/:invoice', ({ params, request, owed, response }) => {
-        const state = checks.get(request)!;
-
+      .get('/invoices/:invoice', ({ params, owed, response }) => {
         owed.done();
-        state.asked += 1;
-        state.passed += 1;
 
         // A check asked for once the record is loaded: owed again, until it is done in turn.
         if (params.invoice !== 'early') {
           owed.owe();
-          state.asked += 1;
         }
 
         if (params.invoice === 'loaded') {
           owed.done();
-          state.passed += 1;
         }
 
         return response(200, params.invoice);
@@ -254,7 +237,7 @@ test('duty: owed again once done; one with `settled` judged by what it says once
   assert.equal(reports.length, 0);
   assert.equal((await server.fetch(at('/invoices/pending'))).status, 500);
   assert.ok(reports[0]?.kind === 'error');
-  assert.match(String(reports[0].error), /didn't do its duty: load, checks/);
+  assert.match(String(reports[0].error), /didn't do its duty: load$/);
 });
 
 test('memoryStore: a window per key; with blockMs, over the limit is refused for it, counting nothing', async () => {
@@ -278,6 +261,15 @@ test('memoryStore: a window per key; with blockMs, over the limit is refused for
   assert.equal(blocked.count, 3);
   assert.ok(blocked.resetAt >= before + 600_000);
   assert.equal((await store.hit('blocked', blocking)).resetAt, blocked.resetAt);
+
+  // A block shorter than its window lengthens nothing and shortens nothing: the window holds.
+  const long = { limit: 2, ttlMs: 600_000, blockMs: 60_000 };
+
+  for (let hit = 0; hit < 3; hit += 1) {
+    await store.hit('long', long);
+  }
+
+  assert.ok((await store.hit('long', long)).resetAt >= before + 600_000);
 });
 
 test('rateLimiter: refused with 429 and Retry-After once over, by address and by value', async () => {

@@ -71,7 +71,7 @@ export async function checkRequest(
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
-  options: Pick<ServerOptions<unknown>, 'limits' | 'emptyBody'>,
+  options: Pick<ServerOptions<unknown>, 'limits'>,
 ): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
   const { limits } = options;
   let params: unknown = rawParams;
@@ -177,19 +177,17 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
 const bodies = new WeakMap<Request, Promise<unknown>>();
 
 /**
- * The request's JSON body as read, before its schema: within its limit, of a JSON type, none as
- * `emptyBody`. Read once, however many ask.
+ * The request's JSON body as read, before its schema: within its limit, of a JSON type,
+ * `undefined` when there is none. Read once, however many ask.
  */
 export function jsonBody(
   request: Request,
-  options: Pick<ServerOptions<unknown>, 'limits' | 'emptyBody'>,
+  options: Pick<ServerOptions<unknown>, 'limits'>,
 ): Promise<unknown> {
   let read = bodies.get(request);
 
   if (!read) {
-    read = readJson(request, options.limits?.json ?? MiB).then((json) =>
-      json === undefined ? options.emptyBody : json,
-    );
+    read = readJson(request, options.limits?.json ?? MiB);
     bodies.set(request, read);
   }
 
@@ -230,7 +228,7 @@ async function readJson(request: Request, limit: number): Promise<unknown> {
     throw new InvalidRequest([{ message: 'The body is not JSON', path: [] }]);
   }
 
-  const poisoned = prototypeKey(parsed, []);
+  const poisoned = prototypeKey(parsed);
 
   if (poisoned) {
     throw new InvalidRequest([
@@ -241,26 +239,52 @@ async function readJson(request: Request, limit: number): Promise<unknown> {
   return parsed;
 }
 
-/** The path of the first key that would reach a prototype as the value is copied, if any. */
-function prototypeKey(value: unknown, path: (string | number)[]): (string | number)[] | undefined {
-  if (typeof value !== 'object' || value === null) {
-    return undefined;
+/**
+ * The path of the first key that would reach a prototype as the value is copied, if any. Walked
+ * without recursion: a body nested a few thousand deep, which `JSON.parse` takes, would otherwise
+ * overflow the stack and answer a 500 to anyone who sends one.
+ */
+function prototypeKey(value: unknown): (string | number)[] | undefined {
+  // Each node keeps its parent, so a path is built only for the key found.
+  interface Node {
+    readonly value: unknown;
+    readonly key?: string | number;
+    readonly parent?: Node;
   }
 
-  for (const [key, item] of Object.entries(value)) {
-    const at = [...path, Array.isArray(value) ? Number(key) : key];
+  const pathOf = (node: Node) => {
+    const path: (string | number)[] = [];
 
-    if (
-      key === '__proto__' ||
-      (key === 'constructor' && typeof item === 'object' && item !== null && 'prototype' in item)
-    ) {
-      return at;
+    for (let at: Node | undefined = node; at?.key !== undefined; at = at.parent) {
+      path.unshift(at.key);
     }
 
-    const deeper = prototypeKey(item, at);
+    return path;
+  };
+  const pending: Node[] = [{ value }];
 
-    if (deeper) {
-      return deeper;
+  for (let node = pending.pop(); node; node = pending.pop()) {
+    const { value: current } = node;
+
+    if (typeof current !== 'object' || current === null) {
+      continue;
+    }
+
+    for (const [key, item] of Object.entries(current)) {
+      const child: Node = {
+        value: item,
+        key: Array.isArray(current) ? Number(key) : key,
+        parent: node,
+      };
+
+      if (
+        key === '__proto__' ||
+        (key === 'constructor' && typeof item === 'object' && item !== null && 'prototype' in item)
+      ) {
+        return pathOf(child);
+      }
+
+      pending.push(child);
     }
   }
 

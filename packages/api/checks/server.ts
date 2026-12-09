@@ -161,12 +161,13 @@ hooked.server([]);
 const helped = defineContext(api, {
   context: (request) => {
     const owed = duty(request, 'access');
-    // Owed again, or judged at the end by the app's own state.
-    const loaded = duty(request, 'loaded', () => true);
+    // Owed again once done: a check asked for after another passed.
+    const loaded = duty(request, 'loaded');
 
+    loaded.done();
     loaded.owe();
-    // @ts-expect-error what settles a duty says whether it is done, nothing else
-    duty(request, 'checks', () => 'done');
+    // @ts-expect-error a duty is done by its holder, not judged by a callback
+    duty(request, 'checks', () => true);
 
     return {
       access: {
@@ -255,10 +256,9 @@ rateLimit(rateLimiter(), {
   'sign-in': { by: { limit: 5, ttlMs: 60_000, value: () => ({ id: 'a1' }) } },
 });
 
-// The 429 says what the app's page counts down to; its status and headers are the limiter's.
+// The 429 says what the app's page counts down to; its status, code and headers are the limiter's.
 rateLimiter({
-  refusal: ({ limit, retryAfter, availableAt }, rule) => ({
-    ...(rule.code !== undefined && { code: rule.code }),
+  refusal: ({ limit, retryAfter, availableAt }) => ({
     values: { limit, retryAfter },
     details: [{ availableAt: new Date(availableAt).toISOString() }],
   }),
@@ -266,6 +266,9 @@ rateLimiter({
 
 // @ts-expect-error a refusal of a rate limit is a 429
 rateLimiter({ refusal: () => ({ status: 403 }) });
+
+// @ts-expect-error its code is the rule's: `code` in `count` or in a `rateLimit` rule
+rateLimiter({ refusal: () => ({ code: 'errors.slow-down' }) });
 
 // A store gets the whole limit, so it can block a caller over it.
 expect<RateStore>({

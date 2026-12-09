@@ -189,15 +189,8 @@ export interface Duty {
   owe(): void;
 }
 
-/** A duty as the server keeps it: done by hand, or judged by what it says at the end. */
-interface Owed {
-  readonly name: string;
-  done: boolean;
-  readonly settled?: () => boolean;
-}
-
 /** The duties of each request, as its context made them. */
-const duties = new WeakMap<Request, Owed[]>();
+const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>();
 
 /**
  * What a handler must do before it answers a success: ask for access, count its request. The
@@ -213,16 +206,9 @@ const duties = new WeakMap<Request, Owed[]>();
  *   class Access {
  *     can(permission: string) { this.owed?.done(); … }
  *   }
- *
- * With `settled`, the duty is judged once the handler answered, by what `settled` says then:
- * for a check done deep in the app's code, whose object knows its state at the end (a check
- * still pending, one asked for after another passed). `done()` and `owe()` change nothing of it.
- *
- *   const access = new Access(entry);
- *   duty(request, 'access', () => access.settled);
  */
-export function duty(request: Request, name: string, settled?: () => boolean): Duty {
-  const state: Owed = { name, done: false, ...(settled && { settled }) };
+export function duty(request: Request, name: string): Duty {
+  const state = { name, done: false };
   const owed = duties.get(request);
 
   if (owed) {
@@ -244,7 +230,5 @@ export function duty(request: Request, name: string, settled?: () => boolean): D
 
 /** The names of a request's duties not done. */
 export function undone(request: Request): string[] {
-  return (duties.get(request) ?? [])
-    .filter((one) => !(one.settled ? one.settled() : one.done))
-    .map((one) => one.name);
+  return (duties.get(request) ?? []).filter((one) => !one.done).map((one) => one.name);
 }
