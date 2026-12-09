@@ -29,6 +29,7 @@ export default defineConfig({
       files: ['src/contract/**'],
       rules: {
         'no-restricted-imports': apart('The contract knows no side: both build on it.', [
+          '../app/*',
           '../client/*',
           '../server/*',
           '../sse.js',
@@ -39,6 +40,7 @@ export default defineConfig({
       files: ['src/sse.ts'],
       rules: {
         'no-restricted-imports': apart('The sse format alone: no contract, no schema, no side.', [
+          './app/*',
           './contract/*',
           './client/*',
           './server/*',
@@ -49,15 +51,26 @@ export default defineConfig({
       files: ['src/server/**'],
       rules: {
         'no-restricted-imports': apart(
-          'The server takes nothing of the client: a server carries no client.',
-          ['../client/*'],
+          'The server takes nothing of the client or the app: an app is built on it.',
+          ['../app/*', '../client/*'],
         ),
       },
     },
     {
       files: ['src/client/**'],
       rules: {
-        'no-restricted-imports': apart('The client takes nothing of the server.', ['../server/*']),
+        'no-restricted-imports': apart('The client takes nothing of the server or the app.', [
+          '../app/*',
+          '../server/*',
+        ]),
+      },
+    },
+    {
+      files: ['src/app/**'],
+      rules: {
+        'no-restricted-imports': apart('The app is built on the server: it carries no client.', [
+          '../client/*',
+        ]),
       },
     },
   ],

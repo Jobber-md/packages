@@ -1,0 +1,59 @@
+import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
+import type { App, AppStatus, Module } from '@jobber-space/api/app';
+import { defineContext } from '@jobber-space/api/server';
+
+import { api, expect, health as healthContract } from './contract.ts';
+import type { Same } from './contract.ts';
+
+// What an app makes of its modules, for TypeScript: type checks alone, nothing runs.
+
+const signedIn = defineContext(api, { context: () => ({ user: 'ana' }) });
+const anonymous = defineContext(api, { context: () => ({ guest: true }) });
+
+// A module's routes are its context's: their handlers get what its `context` returns.
+export const core = defineModule({
+  name: 'core',
+  context: signedIn,
+  routes: [
+    signedIn.routes(healthContract).get('/health', ({ response, user }) => {
+      expect<string>(user);
+
+      return response(200, 'ok');
+    }),
+  ],
+  start: async () => {},
+  stopMs: 5000,
+});
+
+defineModule({
+  name: 'mixed',
+  context: signedIn,
+  // @ts-expect-error routes written with another context, whose handlers get another context
+  routes: [anonymous.routes(healthContract).get('/health', ({ response }) => response(200, 'ok'))],
+});
+
+// Any object with a name is a module: what it starts, stops and wraps a request in, all optional.
+const tracing = {
+  name: 'tracing',
+  around: async (request, next, app) => {
+    expect<Request>(request);
+    expect<AppStatus>(app.status);
+
+    return next();
+  },
+} satisfies Module;
+
+export const app: App = defineApp({ prefix: '/api', statusCodes: { 404: 'errors.not-found' } })
+  .use(cors({ origin: (origin) => origin.endsWith('.example.com'), credentials: true }))
+  .use(health({ live: '/livez', ready: '/readyz' }))
+  .use(requestLog((line) => expect<number>(line.status)))
+  .use(tracing)
+  .use(core);
+
+export async function serving(request: Request) {
+  expect<Response>(await app.fetch(request, { ip: '203.0.113.7' }));
+  expect<Same<typeof app.status, AppStatus>>(true);
+
+  // @ts-expect-error a module has a name
+  app.use({ start: async () => {} });
+}

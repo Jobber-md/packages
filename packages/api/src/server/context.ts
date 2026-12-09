@@ -118,6 +118,12 @@ let routesOf: <Ctx>(routes: Routes<Contract, Ctx>) => readonly Route[];
 
 /** A resource's routes: each operation of its contract, by its method and full path. */
 export class Routes<C extends Contract, Ctx> {
+  /**
+   * For TypeScript only: routes take the context their handlers were written for, or one that
+   * gives more, never another.
+   */
+  declare readonly '~context'?: (ctx: Ctx) => void;
+
   readonly #contract: C;
   readonly #list: Route[] = [];
 
@@ -294,9 +300,51 @@ export function defineContext<const A extends AnyApi, Ctx>(
 ): Context<A, Ctx> {
   // The server works with any meta: the types above are what the app sees of it.
   const loose = options as unknown as ContextOptions<Ctx>;
-
-  return {
+  const context: Context<A, Ctx> = {
     routes: (contract) => new Routes(contract),
     server: (routes) => createServer(loose, api, routes) as Server<MetaOf<A>>,
   };
+
+  contexts.set(context, { api, options: loose as ContextOptions<unknown> });
+
+  return context;
+}
+
+/** Each context's API and options, for an app that builds its modules' servers with its own. */
+const contexts = new WeakMap<object, { api: AnyApi; options: ContextOptions<unknown> }>();
+
+/** What an app gives its modules: the options a module's context leaves out. */
+export type Inherited = Pick<
+  ContextOptions<unknown>,
+  'translate' | 'problem' | 'report' | 'limits' | 'requestIdHeader' | 'prefix' | 'keepAliveMs'
+>;
+
+/**
+ * A module's server, built by its app: the context's options, and the app's where the context
+ * says nothing. The prefix is the app's alone: a module's own is a programming error.
+ */
+export function serverWith<Ctx>(
+  context: Context<AnyApi, Ctx>,
+  routes: readonly Routes<Contract, Ctx>[],
+  inherited: Inherited,
+): Server {
+  const known = contexts.get(context);
+
+  if (!known) {
+    throw new TypeError('Not a context of defineContext');
+  }
+
+  if (known.options.prefix !== undefined) {
+    throw new TypeError("A module's context has no prefix of its own: the app's is its prefix");
+  }
+
+  const options: Record<string, unknown> = { ...inherited };
+
+  for (const [name, value] of Object.entries(known.options)) {
+    if (value !== undefined) {
+      options[name] = value;
+    }
+  }
+
+  return createServer(options as unknown as ContextOptions<Ctx>, known.api, routes);
 }

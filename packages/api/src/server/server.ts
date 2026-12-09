@@ -32,30 +32,49 @@ const exchanges = new WeakMap<Request, Exchange>();
  * server isn't answering.
  */
 export function exchangeOf(request: Request): Exchange {
-  const exchange = exchanges.get(request);
+  const known = exchanges.get(request);
 
-  if (!exchange) {
+  if (!known) {
     throw new TypeError('The server is not answering this request');
   }
 
-  return exchange;
+  return known;
 }
 
 /** A caller's id is taken only when it fits: visible ASCII, short, nothing a log line could break on. */
 const FITTING_ID = /^[\x21-\x7e]{1,128}$/;
 
-/** The request's id, known to the server's hooks, set on its answer's headers. */
-function exchange(
+/**
+ * The request's id, known to the server's hooks, set on its answer's headers. A request already
+ * known keeps its id: an app gives it once, before the module whose server answers it.
+ */
+export function exchange(
   request: Request,
   connection: Connection | undefined,
   header: string,
   headers: Headers,
 ): void {
+  const known = exchanges.get(request);
+
+  if (known) {
+    headers.set(header, known.id);
+
+    return;
+  }
+
   const given = request.headers.get(header);
   const id = given !== null && FITTING_ID.test(given) ? given : crypto.randomUUID();
 
   exchanges.set(request, { ...connection, id });
   headers.set(header, id);
+}
+
+/** Whether a server has a route at a path, by any method: what an app hands a request to it by. */
+const paths = new WeakMap<Server, (pathname: string) => boolean>();
+
+/** Whether the server has a route at the path (prefix and all), by any method. */
+export function servesPath(server: Server, pathname: string): boolean {
+  return paths.get(server)?.(pathname) ?? false;
 }
 
 /* The API answering requests: its routes matched, each request checked and run through the context and its handler. */
@@ -120,7 +139,7 @@ export function createServer<Ctx>(
 
   const prefix = (options.prefix ?? '').replace(/\/+$/, '');
 
-  return {
+  const server: Server = {
     entries: patterns.map((pattern) => pattern.entry),
     async refuse(error, request, connection) {
       const headers = new Headers();
@@ -189,6 +208,15 @@ export function createServer<Ctx>(
       );
     },
   };
+
+  paths.set(server, (pathname) => {
+    const path = withoutPrefix(pathname, prefix);
+    const segments = path === undefined ? [] : path.split('/');
+
+    return (bySize.get(segments.length) ?? []).some((pattern) => match(pattern, segments));
+  });
+
+  return server;
 }
 
 /** The path under the prefix, a whole segment of it: `/api` serves `/api/flows`, not `/apix/flows`. */
