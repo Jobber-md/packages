@@ -18,6 +18,18 @@
  */
 
 export { defineApp, defineModule } from './app.js';
-export type { App, AppOptions, AppState, AppStatus, Around, Module, ModuleInit } from './app.js';
+export type {
+  App,
+  AppHooks,
+  AppOptions,
+  AppState,
+  AppStatus,
+  Around,
+  FailureEvent,
+  Module,
+  ModuleInit,
+  RequestEvent,
+  ResponseEvent,
+} from './app.js';
 export { cors, health, requestLog } from './modules.js';
 export type { CorsOptions, HealthOptions, RequestLine } from './modules.js';

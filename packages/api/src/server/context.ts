@@ -319,14 +319,30 @@ export type Inherited = Pick<
   'translate' | 'problem' | 'report' | 'limits' | 'requestIdHeader' | 'prefix' | 'keepAliveMs'
 >;
 
+/** What the app sees of every report, whichever `report` the module's server has. */
+export type Observe = (report: Report, request: Request) => void;
+
+/** A `report` that the app sees too. */
+export const observed =
+  (
+    report: ContextOptions<unknown>['report'],
+    observe: Observe,
+  ): NonNullable<ContextOptions<unknown>['report']> =>
+  (one, request) => {
+    report?.(one, request);
+    observe(one, request);
+  };
+
 /**
  * A module's server, built by its app: the context's options, and the app's where the context
- * says nothing. The prefix is the app's alone: a module's own is a programming error.
+ * says nothing. The prefix is the app's alone: a module's own is a programming error. The app
+ * sees every report of it, the module's own `report` or not.
  */
 export function serverWith<Ctx>(
   context: Context<AnyApi, Ctx>,
   routes: readonly Routes<Contract, Ctx>[],
   inherited: Inherited,
+  observe: Observe,
 ): Server {
   const known = contexts.get(context);
 
@@ -345,6 +361,8 @@ export function serverWith<Ctx>(
       options[name] = value;
     }
   }
+
+  options['report'] = observed(options['report'] as ContextOptions<unknown>['report'], observe);
 
   return createServer(options as unknown as ContextOptions<Ctx>, known.api, routes);
 }
