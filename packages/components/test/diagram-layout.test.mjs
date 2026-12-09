@@ -397,3 +397,144 @@ test('the same graph gives the same places, whatever came before', () => {
   assert.deepEqual(again, first);
   assert.deepEqual(overlapping(nodes, first.positions), []);
 });
+
+/* Where an edge meets each of its ends along the layer, from the top: its port, else the anchor. */
+const wireEnds = (positions, edge, anchor = 25) => [
+  positions[edge.from].y + (edge.fromOffset ?? anchor),
+  positions[edge.to].y + (edge.toOffset ?? anchor),
+];
+
+/* A survey: a card with a row for each answer, the next question after "yes". */
+const ROW = { yes: 60, no: 85, later: 110 };
+const survey = {
+  nodes: [
+    card('start', 50),
+    card('experience', 130),
+    card('automation', 130),
+    card('tools', 130),
+    card('english', 80),
+    card('thanks', 50),
+    card('decline', 50),
+    card('end', 50),
+  ],
+  edges: [
+    { from: 'start', to: 'experience' },
+    { from: 'experience', to: 'automation', fromOffset: ROW.yes },
+    { from: 'experience', to: 'decline', fromOffset: ROW.no },
+    { from: 'automation', to: 'tools', fromOffset: ROW.yes },
+    { from: 'automation', to: 'decline', fromOffset: ROW.no },
+    { from: 'tools', to: 'english', fromOffset: ROW.yes },
+    { from: 'tools', to: 'decline', fromOffset: ROW.later },
+    { from: 'english', to: 'thanks' },
+    { from: 'thanks', to: 'end' },
+    { from: 'decline', to: 'end' },
+  ],
+};
+
+test('an edge leaves its node at its port, and the node it leads to lines up with the port', () => {
+  const nodes = [card('ask', 140), card('next', 60)];
+  const edge = { from: 'ask', to: 'next', fromOffset: 90, toOffset: 20 };
+  const { positions } = layoutLayered(nodes, [edge], { anchor: 25 });
+
+  assert.equal(positions.next.y + 20, positions.ask.y + 90);
+
+  // Going down, a port is measured from the node's left.
+  const down = layoutLayered(nodes, [edge], { direction: 'down', anchor: 25 }).positions;
+  assert.equal(down.next.x + 20, down.ask.x + 90);
+
+  // Without ports, by the anchors.
+  const plain = layoutLayered(nodes, [{ from: 'ask', to: 'next' }], { anchor: 25 }).positions;
+  assert.equal(plain.next.y, plain.ask.y);
+});
+
+test('the nodes a card’s rows lead to keep the order of the rows', () => {
+  // Given the other way round: the bottom row's node first.
+  const nodes = [card('ask', 140), card('later'), card('yes')];
+  const { positions } = layoutLayered(nodes, [
+    { from: 'ask', to: 'later', fromOffset: 120 },
+    { from: 'ask', to: 'yes', fromOffset: 40 },
+  ]);
+
+  assert.ok(positions.yes.y < positions.later.y);
+  assert.deepEqual(overlapping(nodes, positions), []);
+});
+
+test('an edge turned back to break a cycle keeps its ports at their own ends', () => {
+  const nodes = [card('menu', 100), card('ask', 120)];
+  const edges = [
+    { from: 'menu', to: 'ask', fromOffset: 30 },
+    // Back to the menu, from the ask's last row into the menu's top.
+    { from: 'ask', to: 'menu', fromOffset: 100, toOffset: 10 },
+  ];
+  const { positions } = layoutLayered(nodes, edges, { anchor: 25 });
+
+  assert.ok(positions.menu.x < positions.ask.x);
+  // The two wires pull the other way: the ask settles between them.
+  const [outOfMenu, intoAsk] = wireEnds(positions, edges[0]);
+  const [outOfAsk, intoMenu] = wireEnds(positions, edges[1]);
+  assert.equal(intoAsk - outOfMenu, -(outOfAsk - intoMenu));
+});
+
+test('straighten lines up a chain of steps through their ports, as dagre does', () => {
+  const chain = [
+    ['start', 'experience'],
+    ['experience', 'automation'],
+    ['automation', 'tools'],
+    ['tools', 'english'],
+    ['english', 'thanks'],
+    ['thanks', 'end'],
+  ];
+  const straight = (positions) =>
+    chain.filter(([from, to]) => {
+      const edge = survey.edges.find((e) => e.from === from && e.to === to);
+      const [out, into] = wireEnds(positions, edge);
+      return out === into;
+    }).length;
+
+  const loose = layoutLayered(survey.nodes, survey.edges, { anchor: 25 }).positions;
+  const lined = layoutLayered(survey.nodes, survey.edges, { anchor: 25, straighten: true });
+
+  assert.ok(straight(loose) < chain.length, 'bent without it');
+  assert.equal(straight(lined.positions), chain.length);
+  assert.deepEqual(overlapping(survey.nodes, lined.positions), []);
+
+  for (const node of survey.nodes) {
+    assert.ok(lined.positions[node.key].y >= 24);
+    assert.ok(lined.positions[node.key].y + node.height <= lined.height - 24);
+  }
+});
+
+test('straighten keeps the layers apart, the order and the gaps, on any graph', () => {
+  const next = random(5);
+
+  for (let round = 0; round < 40; round += 1) {
+    const count = 3 + Math.floor(next() * 22);
+    const nodes = Array.from({ length: count }, (_, i) =>
+      card(`s${i}`, 40 + Math.floor(next() * 120)),
+    );
+    const edges = Array.from({ length: count + Math.floor(count / 3) }, (_, i) => ({
+      from: `s${Math.floor(next() * Math.max(1, i % count))}`,
+      to: `s${(i % count) + (i < count ? 0 : Math.floor(next() * (count - (i % count))))}`,
+      ...(next() < 0.3 ? { fromOffset: Math.floor(next() * 40) } : {}),
+    }));
+
+    const loose = layoutLayered(nodes, edges, { anchor: 25, nodesep: 32 });
+    const lined = layoutLayered(nodes, edges, { anchor: 25, nodesep: 32, straighten: true });
+
+    assert.deepEqual(overlapping(nodes, lined.positions), [], `round ${round}`);
+
+    // The same layers, and in each the same order.
+    const order = ({ positions }) =>
+      nodes
+        .map((node) => node.key)
+        .toSorted((a, b) => positions[a].x - positions[b].x || positions[a].y - positions[b].y);
+    const columns = ({ positions }) => nodes.map((node) => positions[node.key].x);
+    assert.deepEqual(columns(lined), columns(loose), `round ${round}`);
+    assert.deepEqual(order(lined), order(loose), `round ${round}`);
+
+    assert.deepEqual(
+      layoutLayered(nodes, edges, { anchor: 25, nodesep: 32, straighten: true }),
+      lined,
+    );
+  }
+});
