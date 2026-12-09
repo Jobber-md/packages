@@ -279,26 +279,36 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
     model.answer({ signal, onToken: (text) => emit('token', { text }), onDone: () => end() });
   })))
 
-// A file: its type, and its name in any language (RFC 6266's `filename*`).
-.get('/invoices/:invoice', ({ response }) =>
-  response(200, file(pdf, { type: 'application/pdf', filename: 'Счёт 42.pdf' })))
+// A file: its type is its Blob's, its name any language's (RFC 6266's `filename*`).
+.get('/invoices/:invoice', ({ response, responseHeaders }) => {
+  responseHeaders.set('content-disposition', contentDisposition('Счёт 42.pdf'));
+  return response(200, new Blob([pdf], { type: 'application/pdf' }));
+})
 ```
 
 - **`events(source)`** is the `AsyncIterable` a stream answers with, from a callback. `source(emit, signal, end)`
   emits events by the contract's names; it ends with `end()`, `end(error)`, or the promise it returns. A function it
   returns keeps the stream open until the client leaves, and is called then: an `unsubscribe`. Events wait in order
   until they are sent.
-- **`file(body, { type, filename, inline })`** answers `bytes()` with its headers. A stream stays a stream; bytes or
-  text become a `Blob`. A header the handler set wins.
-- **`duty(name, value)`** is what a handler must use before it succeeds: `context: () => ({ access: duty('access',
-  new Access(request)) })`. The value works as it is and is done once the handler reads any of its members. A success
-  with a duty of the context unused is a 500 and an `error` report: a programming error, never a request that passes
-  unchecked. A refusal owes none; a context gives the duty only where it is due (`entry.meta`).
+- **`contentDisposition(filename, inline?)`** is the `Content-Disposition` of a file: its name in plain ASCII, and in
+  UTF-8 as `filename*` when it isn't one. A `bytes()` answer's type is a `Content-Type` the handler set, its `Blob`'s
+  own, or `application/octet-stream`.
+- **`duty(request, name)`** is what a handler must do before it succeeds. The app's own object takes it and calls
+  `done()` where the work is done: asking for access, not reading the object. A success with a duty of its request not
+  done is a 500 and an `error` report: a programming error, never a request that passes unchecked. A refusal owes none;
+  a context gives the duty only where it is due (`entry.meta`).
+
+  ```ts
+  context: (request, entry) => ({
+    access: new Access(entry.meta.public ? undefined : duty(request, 'access')),
+  }),
+  ```
+
 - **`rateLimiter({ store })`** counts requests in a store: `memoryStore()` for one process, the app's own (a database,
   Redis) for several, through `hit(key, ttlMs)`. `limits.count(request, { key, ip, by, code })` counts by the caller's
   address and by a value, and refuses a request over a limit with a 429, its `Retry-After`, and `{ limit, retryAfter }`
-  for its text. The address is the adapter's (`fetch(request, { ip })`), as `ipKey` keys it: IPv4 inside IPv6 as IPv4,
-  IPv6 by its /64. The rules and their numbers are the app's.
+  for its text. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
+  IPv4, IPv6 by its /64. The rules and their numbers are the app's.
 
 ## An app of modules
 

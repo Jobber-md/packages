@@ -1,4 +1,4 @@
-/* What a handler answers with, and what it must do: a stream from a callback, a file, a duty. */
+/* What a handler answers with, and what it must do: a stream from a callback, a file's name, a duty. */
 
 /* Events from a callback. */
 
@@ -146,23 +146,7 @@ export function events<T extends AnyEvent>(source: EventSource<T>): AsyncIterabl
   };
 }
 
-/* A file. */
-
-export interface FileOptions {
-  /** Its media type. Defaults to a `Blob`'s own, or `application/octet-stream`. */
-  readonly type?: string;
-  /** The name a browser saves it by, in any language. */
-  readonly filename?: string;
-  /** Shown in the page rather than saved. */
-  readonly inline?: boolean;
-}
-
-/** The headers of the files a handler answers, by their body: what the server sends with each. */
-const files = new WeakMap<object, Headers>();
-
-/** The headers `file()` gave a body, if it did. */
-export const fileHeadersOf = (body: unknown): Headers | undefined =>
-  typeof body === 'object' && body !== null ? files.get(body) : undefined;
+/* A file's name. */
 
 /** RFC 5987's attr-char: what `filename*` keeps as it is. */
 const encodeExtended = (value: string) =>
@@ -173,7 +157,10 @@ const encodeExtended = (value: string) =>
 
 /**
  * A `Content-Disposition` (RFC 6266): a name in plain ASCII for every browser, and the whole name,
- * in UTF-8, as `filename*` when it isn't one.
+ * in UTF-8, as `filename*` when it isn't one. A file's type is its `Blob`'s, or a header too.
+ *
+ *   responseHeaders.set('content-disposition', contentDisposition('Счёт 42.pdf'));
+ *   return response(200, new Blob([pdf], { type: 'application/pdf' }));
  */
 export function contentDisposition(filename: string | undefined, inline = false): string {
   const kind = inline ? 'inline' : 'attachment';
@@ -189,72 +176,50 @@ export function contentDisposition(filename: string | undefined, inline = false)
     : `${kind}; filename="${plain}"; filename*=UTF-8''${encodeExtended(filename)}`;
 }
 
-/**
- * A file as an answer of `bytes()`: its type and its name in the answer's headers. A stream
- * stays a stream; anything else becomes a `Blob`.
- *
- *   response(200, file(pdf, { type: 'application/pdf', filename: 'Счёт 42.pdf' }))
- */
-export function file<B extends Blob | ReadableStream<Uint8Array> | Uint8Array | string>(
-  body: B,
-  options: FileOptions = {},
-): B extends ReadableStream<Uint8Array> ? ReadableStream<Uint8Array> : Blob {
-  const blobType = body instanceof Blob ? body.type : '';
-  const type = options.type ?? (blobType || 'application/octet-stream');
-  const answer = body instanceof ReadableStream ? body : new Blob([body as BlobPart], { type });
-  const headers = new Headers({ 'content-type': type });
-
-  if (options.filename !== undefined || options.inline) {
-    headers.set('content-disposition', contentDisposition(options.filename, options.inline));
-  }
-
-  files.set(answer, headers);
-
-  return answer as never;
-}
-
 /* A duty. */
 
-/** A duty's state: done once its handler used it. */
-const duties = new WeakMap<object, { readonly name: string; done: boolean }>();
-
-/**
- * What a handler must use before it answers: the access it must ask, the request it must count.
- * The value works as it is, and is done once the handler reads any of its members. A handler
- * that answers a success with a duty of its context undone is a 500 and an error's report: a
- * programming error, never a request that passes unchecked.
- *
- *   context: (request, entry) => ({ access: entry.meta.public ? open : duty('access', new Access(request)) })
- *
- * The server sees the duties among its context's values, not deeper. A refusal owes none.
- */
-export function duty<T extends object>(name: string, value: T): T {
-  const state = { name, done: false };
-  const proxy = new Proxy(value, {
-    get(target, key) {
-      state.done = true;
-
-      const member: unknown = Reflect.get(target, key, target);
-
-      // A method runs on the value itself: a class's private fields aren't the proxy's.
-      return typeof member === 'function' ? member.bind(target) : member;
-    },
-  });
-
-  duties.set(proxy, state);
-
-  return proxy;
+/** What a handler must do before it succeeds; `done()` once it did. */
+export interface Duty {
+  readonly name: string;
+  done(): void;
 }
 
-/** The names of the duties among a context's values that weren't done. */
-export function undone(ctx: unknown): string[] {
-  if (typeof ctx !== 'object' || ctx === null) {
-    return [];
+/** The duties of each request, as its context made them. */
+const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>();
+
+/**
+ * What a handler must do before it answers a success: ask for access, count its request. The
+ * app's own object takes the duty and calls `done()` where the work is done, so reading it isn't
+ * doing it. A success with a duty of its request not done is a 500 and an `error` report: a
+ * programming error, never a request that passes unchecked. A refusal owes none.
+ *
+ *   context: (request, entry) => ({
+ *     access: new Access(entry.meta.public ? undefined : duty(request, 'access')),
+ *   }),
+ *
+ *   class Access {
+ *     can(permission: string) { this.owed?.done(); … }
+ *   }
+ */
+export function duty(request: Request, name: string): Duty {
+  const state = { name, done: false };
+  const owed = duties.get(request);
+
+  if (owed) {
+    owed.push(state);
+  } else {
+    duties.set(request, [state]);
   }
 
-  return Object.values(ctx).flatMap((value: unknown) => {
-    const state = typeof value === 'object' && value !== null ? duties.get(value) : undefined;
+  return {
+    name,
+    done() {
+      state.done = true;
+    },
+  };
+}
 
-    return state && !state.done ? [state.name] : [];
-  });
+/** The names of a request's duties not done. */
+export function undone(request: Request): string[] {
+  return (duties.get(request) ?? []).filter((one) => !one.done).map((one) => one.name);
 }

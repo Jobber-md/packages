@@ -4,7 +4,6 @@ import {
   duty,
   events,
   exchangeOf,
-  file,
   rateLimiter,
   Refusal,
 } from '@jobber-space/api/server';
@@ -160,7 +159,19 @@ hooked.server([guest.routes(health).get('/health', ({ response }) => response(20
 
 // A stream from a callback: its events are the contract's, read from where it is answered.
 const helped = defineContext(api, {
-  context: () => ({ access: duty('access', { can: (_what: string) => true }) }),
+  context: (request) => {
+    const owed = duty(request, 'access');
+
+    return {
+      access: {
+        can: (_what: string) => {
+          owed.done();
+
+          return true;
+        },
+      },
+    };
+  },
 });
 
 export const helperRoutes = helped
@@ -186,12 +197,5 @@ export const helperRoutes = helped
   .get('/flows/:flow/recording', async ({ request, response }) => {
     await rateLimiter().count(request, { key: 'recordings', ip: { limit: 10, ttlMs: 60_000 } });
 
-    return response(
-      200,
-      file(new Uint8Array([82, 73, 70, 70]), { type: 'audio/wav', filename: 'call.wav' }),
-    );
+    return response(200, new Blob(['RIFF'], { type: 'audio/wav' }));
   });
-
-// A file of a stream stays a stream; anything else is a Blob.
-expect<ReadableStream<Uint8Array>>(file(new Blob().stream()));
-expect<Blob>(file('RIFF'));
