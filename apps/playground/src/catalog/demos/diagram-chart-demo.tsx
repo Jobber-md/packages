@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import {
   Diagram,
@@ -13,10 +13,19 @@ import {
   DiagramNode,
   DiagramPort,
   DiagramSurface,
+  DiagramZoomIn,
+  DiagramZoomOut,
+  DiagramZoomReset,
   createDiagramController,
 } from '@jobber-space/components/diagram';
-import type { DiagramLayout, DiagramMoveKey } from '@jobber-space/components/diagram';
+import type {
+  DiagramInsets,
+  DiagramLayoutNode,
+  DiagramMoveKey,
+  DiagramPositions,
+} from '@jobber-space/components/diagram';
 import { layoutTree } from '@jobber-space/components/diagram-layout';
+import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 interface Team {
   name: string;
@@ -51,6 +60,16 @@ const STACK_GAP = 8;
 const SPINE = GAP_X / 2;
 const TURN = GAP_Y / 2;
 
+/* A card's size, fixed, so the page can lay the chart out without measuring it. */
+const CARD = { width: 208, height: 60 };
+const STACKED = { width: 208, height: 36 };
+
+/* What covers the frame: the toolbar along the top, the minimap on the right, the path below. */
+const INSETS: DiagramInsets = { top: 60, right: 216, bottom: 40 };
+
+/* Under this zoom the cards are tiles: their names alone, large. */
+const TILES = 0.5;
+
 const childrenOf = (teams: Record<string, Team>, key: string) =>
   Object.keys(teams).filter((child) => teams[child]?.parent === key);
 
@@ -65,63 +84,107 @@ const stackOf = (teams: Record<string, Team>, key: string) => {
   return leaves.length >= 3 ? leaves : [];
 };
 
+/* The teams on the chart: none under a closed branch. */
+const shownOf = (teams: Record<string, Team>, collapsed: string[]) => {
+  const keys = new Set<string>();
+  const open = (key: string) => {
+    keys.add(key);
+
+    if (!collapsed.includes(key)) {
+      childrenOf(teams, key).forEach(open);
+    }
+  };
+
+  open('studio');
+  return keys;
+};
+
 /*
- * The chart's places from the cards' measured sizes: a tidy tree, top to bottom, the teams in
- * their order, a row as tall as its tallest card and a parent's small teams in a column.
+ * The chart's places: a tidy tree, top to bottom, the teams in their order, a row as tall as its
+ * tallest card and a parent's small teams in a column. `sizes` are the cards' measured ones
+ * (the diagram's `layout`) or the page's own (`positions`).
  */
-function placeTree(teams: Record<string, Team>): DiagramLayout {
-  return (nodes) => {
-    const sizes = new Map(nodes.map((node) => [node.key, node]));
-    const tree = Object.keys(teams)
-      .filter((key) => sizes.has(key))
+const placeTree = (teams: Record<string, Team>, sizes: DiagramLayoutNode[]) => {
+  const size = new Map(sizes.map((node) => [node.key, node]));
+
+  return layoutTree(
+    Object.keys(teams)
+      .filter((key) => size.has(key))
       .map((key) => ({
         key,
         parent: teams[key]?.parent ?? null,
-        width: sizes.get(key)?.width,
-        height: sizes.get(key)?.height,
-      }));
-
-    return layoutTree(tree, {
+        width: size.get(key)?.width,
+        height: size.get(key)?.height,
+      })),
+    {
       gap: GAP_X,
       rowGap: GAP_Y,
       stack: { when: (node) => stackable(teams, node.key), gap: STACK_GAP },
-    }).positions;
-  };
-}
+    },
+  ).positions;
+};
+
+/* The page's own sizes of the teams shown, as fixed as their cards are. */
+const sizesOf = (teams: Record<string, Team>, shown: Set<string>) =>
+  [...shown].map((key) => {
+    const parent = teams[key]?.parent;
+    const stacked = parent ? stackOf(teams, parent).includes(key) : false;
+
+    return { key, ...(stacked ? STACKED : CARD) };
+  });
 
 const chart = createDiagramController();
 
 /**
- * A studio's teams as a chart, top to bottom: laid out from the cards' measured sizes, one tab
- * stop with the arrows along the tree, a team dragged onto another to move it there.
+ * A studio's teams as a chart, top to bottom: laid out by the diagram from the cards' measured
+ * sizes (`layout`) or by the page (`positions` with `glide`), one tab stop with the arrows along
+ * the tree, a team dragged onto another to move it there, and a view the page steers around its
+ * toolbar, minimap and path.
  */
 export function DiagramChartDemo({
   wheel,
   background,
+  places,
 }: {
   wheel: 'pan' | 'zoom';
   background: 'dots' | 'lines' | 'none';
+  places: 'layout' | 'positions';
 }) {
   const [teams, setTeams] = useState(initialTeams);
   const [collapsed, setCollapsed] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [tiles, setTiles] = useState(false);
   const [said, setSaid] = useState('Drag a team onto another to move it there.');
 
-  // The teams on the chart: none under a closed branch.
-  const shown = useMemo(() => {
-    const keys = new Set<string>();
-    const open = (key: string) => {
-      keys.add(key);
+  const shown = useMemo(() => shownOf(teams, collapsed), [teams, collapsed]);
 
-      if (!collapsed.includes(key)) {
-        childrenOf(teams, key).forEach(open);
-      }
-    };
+  // With `positions`, the page lays the chart out itself, from the sizes it gives the cards.
+  const positions = useMemo(() => placeTree(teams, sizesOf(teams, shown)), [teams, shown]);
 
-    open('studio');
-    return keys;
-  }, [teams, collapsed]);
+  // With `layout`, the places come back here, so a branch opened keeps its team where it was.
+  const laid = useRef<DiagramPositions>({});
+  const pinned = useRef<string | null>(null);
+  const fitted = useRef(false);
 
-  const layout = useMemo(() => placeTree(teams), [teams]);
+  /* Moves the view as far as `key` moved between the two layouts, so it stays put on screen. */
+  const keep = (key: string, before: DiagramPositions, after: DiagramPositions) => {
+    const from = before[key];
+    const to = after[key];
+
+    if (!from || !to) {
+      return;
+    }
+
+    const view = chart.getViewport();
+    chart.show(
+      {
+        x: view.x - (to.x - from.x) * view.zoom,
+        y: view.y - (to.y - from.y) * view.zoom,
+        zoom: view.zoom,
+      },
+      { animate: true },
+    );
+  };
 
   const levelOf = (key: string): number => {
     const parent = teams[key]?.parent;
@@ -131,6 +194,11 @@ export function DiagramChartDemo({
   const within = (key: string, ancestor: string): boolean => {
     const parent = teams[key]?.parent;
     return parent === ancestor || (parent ? within(parent, ancestor) : false);
+  };
+
+  const pathOf = (key: string): string[] => {
+    const parent = teams[key]?.parent;
+    return [...(parent ? pathOf(parent) : []), teams[key]?.name ?? key];
   };
 
   // The arrows go along the tree: up to the parent, down to the first child, across to siblings.
@@ -157,34 +225,80 @@ export function DiagramChartDemo({
     }
   };
 
-  const toggle = (key: string) =>
-    setCollapsed((current) =>
-      current.includes(key) ? current.filter((k) => k !== key) : [...current, key],
-    );
+  const toggle = (key: string) => {
+    const next = collapsed.includes(key) ? collapsed.filter((k) => k !== key) : [...collapsed, key];
 
-  const fitted = useRef(false);
+    setCollapsed(next);
+    pinned.current = key;
+  };
+
+  // With `positions`, the view moves once the new places are in, as the cards start to glide.
+  const placed = useRef(positions);
+
+  useLayoutEffect(() => {
+    if (places === 'positions' && pinned.current) {
+      keep(pinned.current, placed.current, positions);
+      pinned.current = null;
+    }
+
+    placed.current = positions;
+  });
+
+  // A team from the list: selected, and shown at 100% in the room the overlays leave.
+  const go = (key: string) => {
+    chart.select([key]);
+    chart.center(key, { zoom: 1, animate: true, insets: INSETS });
+  };
 
   return (
     <div className="flex w-full flex-col gap-2">
       <nav aria-label="Go to a team" className="flex flex-wrap gap-3 text-xs">
         {['quality', 'south', 'research'].map((key) => (
-          <a key={key} href={`#team-${key}`} className="text-primary underline">
+          <button
+            key={key}
+            type="button"
+            className="text-primary underline"
+            onClick={() => go(key)}
+          >
             {teams[key]?.name}
-          </a>
+          </button>
         ))}
       </nav>
       <Diagram
-        layout={layout}
+        key={places}
+        {...(places === 'positions'
+          ? { positions, glide: true }
+          : { layout: (nodes: DiagramLayoutNode[]) => placeTree(teams, nodes) })}
         wheel={wheel}
         move={move}
         controller={chart}
         label={(key) => teams[key]?.name}
-        onPositionsChange={(_positions, details) => {
-          // The whole chart in view, once it has its first places.
-          if (details.reason === 'layout' && !fitted.current) {
-            fitted.current = true;
-            requestAnimationFrame(() => chart.fit());
+        onSelectionChange={(keys) => setSelected(keys[0] ?? null)}
+        onViewChange={(view) => {
+          // Called on every frame of a pan: the state changes only when the zoom crosses.
+          if (view.zoom < TILES !== tiles) {
+            setTiles(view.zoom < TILES);
           }
+        }}
+        onResize={() => {
+          // The whole chart in view once the frame has a size: the fit waits for the cards'.
+          if (!fitted.current) {
+            fitted.current = true;
+            chart.fit({ insets: INSETS });
+          }
+        }}
+        onPositionsChange={(next, details) => {
+          if (details.reason !== 'layout') {
+            return;
+          }
+
+          // The diagram's places: a team whose branch opened or closed kept where it was.
+          if (pinned.current) {
+            keep(pinned.current, laid.current, next);
+            pinned.current = null;
+          }
+
+          laid.current = next;
         }}
         canDragNode={(key) => teams[key]?.parent !== null}
         canDropNode={(key, target) => target !== teams[key]?.parent && !within(target, key)}
@@ -237,10 +351,10 @@ export function DiagramChartDemo({
                   aria-level={levelOf(key)}
                   aria-expanded={children.length > 0 ? !collapsed.includes(key) : undefined}
                   className={[
-                    'flex items-start gap-2 border border-neutral bg-surface shadow-raised',
+                    'flex w-52 items-center gap-2 border border-neutral bg-surface shadow-raised',
                     'data-dragging:opacity-50 data-drop-over:border-primary data-drop-over:ring-3 data-drop-over:ring-primary-subtle',
                     'data-selected:border-primary',
-                    stacked ? 'w-52 p-2' : 'w-52 p-3',
+                    stacked ? 'h-9 px-2' : 'h-15 px-3',
                   ].join(' ')}
                 >
                   {team.parent === null ? null : stacked ? (
@@ -249,8 +363,18 @@ export function DiagramChartDemo({
                     <DiagramPort value={`${key}:in`} side="top" className="invisible" />
                   )}
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-medium text-neutral">{team.name}</div>
-                    {stacked ? null : <div className="text-xs text-neutral-muted">{team.lead}</div>}
+                    <div
+                      className={
+                        tiles
+                          ? 'text-2xl truncate font-semibold text-neutral'
+                          : 'truncate text-sm font-medium text-neutral'
+                      }
+                    >
+                      {team.name}
+                    </div>
+                    {stacked || tiles ? null : (
+                      <div className="truncate text-xs text-neutral-muted">{team.lead}</div>
+                    )}
                   </div>
                   {children.length > 0 ? (
                     <button
@@ -279,12 +403,22 @@ export function DiagramChartDemo({
               </div>
             )}
           </DiagramDragPreview>
-          <DiagramControls />
-          <DiagramMinimap />
+          <DiagramControls position="top-left">
+            <DiagramZoomOut />
+            <DiagramZoomReset />
+            <DiagramZoomIn />
+            <ToolbarButton onClick={() => chart.fit({ animate: true, insets: INSETS })}>
+              Fit
+            </ToolbarButton>
+          </DiagramControls>
+          <DiagramMinimap position="top-right" />
+          <p className="absolute inset-x-3 bottom-2 z-30 truncate rounded-md bg-surface px-2 py-1 text-xs text-neutral-muted shadow-raised">
+            {selected ? pathOf(selected).join(' › ') : 'Select a team to see its path.'}
+          </p>
         </DiagramSurface>
       </Diagram>
       <p className="text-xs text-neutral-muted" aria-live="polite">
-        {said} Arrows go along the tree; Ctrl+F or a link above brings a team into view.
+        {said} Arrows go along the tree; under {TILES * 100}% the cards are tiles.
       </p>
     </div>
   );
