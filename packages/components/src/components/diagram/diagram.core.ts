@@ -35,6 +35,7 @@ import type {
   MoveReason,
   PrimitiveContext,
   Viewport,
+  ViewportReason,
 } from '@ui-sdk/core';
 
 import { watchConnectRelease } from '#/sdk/connect-release.js';
@@ -140,12 +141,69 @@ export interface DiagramDrop {
 /** How a palette item reached the canvas: dragged onto it, or pressed with a click or a key. */
 export type DiagramDropReason = 'drag' | 'press';
 
+/** Where the canvas sits in its frame: its origin's offset from the frame's top left, in CSS pixels, and its scale. */
+export type DiagramViewport = Viewport;
+
+/** Why the view moved: the wheel, a drag, a pinch, a zoom key, a focus, a find in page, or code. */
+export type DiagramViewReason = ViewportReason;
+
+/**
+ * The parts of the frame an overlay covers, in CSS pixels, like a toolbar along the top or a
+ * minimap on the right: what `fit` and `center` show goes in the rest.
+ */
+export interface DiagramInsets {
+  top?: number | undefined;
+  right?: number | undefined;
+  bottom?: number | undefined;
+  left?: number | undefined;
+}
+
+/** How a move of the view is made: at once by default, or smoothly with `animate`. */
+export interface DiagramViewOptions {
+  /** Over 300 ms rather than at once; at once anyway with `prefers-reduced-motion`. */
+  animate?: boolean | undefined;
+}
+
+/** What `fit` shows, and how. */
+export interface DiagramFitOptions extends DiagramViewOptions {
+  /** The nodes to show; every node by default. */
+  keys?: string[] | undefined;
+  /** Room around them, inside the insets; 32 by default. */
+  padding?: number | undefined;
+  /** No further in than this; 1, 100%, by default. */
+  maxZoom?: number | undefined;
+  insets?: DiagramInsets | undefined;
+}
+
+/** How `center` brings a node to the middle. */
+export interface DiagramCenterOptions extends DiagramViewOptions {
+  /** The zoom to show it at; the one the view has by default. */
+  zoom?: number | undefined;
+  insets?: DiagramInsets | undefined;
+}
+
+/** The frame's size, in CSS pixels. */
+export interface DiagramFrame {
+  width: number;
+  height: number;
+}
+
 /** What a page or an agent can do with the canvas. */
 export interface DiagramController {
-  /** Shows the nodes `keys`, or every node, whole and centred; no further in than `maxZoom` (100%). */
-  fit: (options?: { keys?: string[]; padding?: number; maxZoom?: number }) => boolean;
-  /** Brings a node to the middle of the canvas at the zoom it has. */
-  center: (key: string) => boolean;
+  /**
+   * Shows the nodes `keys`, or every node, whole and centred; no further in than `maxZoom`
+   * (100%). Asked before the nodes have their sizes on the page, it waits for them.
+   */
+  fit: (options?: DiagramFitOptions) => boolean;
+  /** Brings a node to the middle of the frame, of the part the insets leave, at `zoom` or the one it has. */
+  center: (key: string, options?: DiagramCenterOptions) => boolean;
+  /**
+   * Sets the pan and the zoom as they are, the zoom within `minZoom` and `maxZoom`: for a view
+   * of the app's own, like a node kept where it was on screen as its branch opens.
+   */
+  show: (viewport: DiagramViewport, options?: DiagramViewOptions) => boolean;
+  /** The frame's size now: 0 by 0 until it's on the page. */
+  frame: () => DiagramFrame;
   zoomIn: () => boolean;
   zoomOut: () => boolean;
   /** Zooms to a scale, 1 being 100%, around the middle of the canvas. */
@@ -251,6 +309,22 @@ export interface DiagramOptions {
   layout?: DiagramLayout | undefined;
   /** What a screen reader hears of how a node is used, besides its name; English by default. */
   nodeDescription?: ((key: string) => string | undefined) | undefined;
+  /**
+   * Positions handed in that differ from the ones the diagram gave (not a drop, a nudge or a
+   * `layout`) glide to their new places too, as a layout's do: for an app that lays its tree out
+   * itself, as a branch opens or closes. They jump with `prefers-reduced-motion`.
+   */
+  glide?: boolean | undefined;
+  /**
+   * On every change of the pan or the zoom: by hand, from the controller, on each frame of a
+   * smooth move. It's called often, so an app sets its own state only when it needs to, like
+   * once the zoom crosses a threshold.
+   */
+  onViewChange?:
+    | ((viewport: DiagramViewport, details: { reason: DiagramViewReason }) => void)
+    | undefined;
+  /** Once the frame has its size on the page, and whenever that size changes. */
+  onResize?: ((frame: DiagramFrame) => void) | undefined;
   controller?: DiagramController | undefined;
 }
 
@@ -682,16 +756,58 @@ const dragText = (message: DiagramDragMessage, name: (key: string) => string) =>
   }
 };
 
+const samePositions = (a: DiagramPositions, b: DiagramPositions | null) =>
+  b !== null &&
+  Object.keys(a).length === Object.keys(b).length &&
+  Object.entries(a).every(([key, at]) => b[key]?.x === at.x && b[key]?.y === at.y);
+
+/* Every side of the insets, 0 where none is given. */
+const sides = (insets: DiagramInsets = {}) => ({
+  top: insets.top ?? 0,
+  right: insets.right ?? 0,
+  bottom: insets.bottom ?? 0,
+  left: insets.left ?? 0,
+});
+
 const reducedMotion = () =>
   typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, string>) {
   const change = createChange(context);
   const locked = () => context.options().locked ?? false;
+  // A fit asked for before the nodes were measured, made once they are.
+  let waiting: DiagramFitOptions | null = null;
+  // The positions the diagram gave last, which `glide` leaves alone when they come back.
+  let given: DiagramPositions | null = null;
+
+  /*
+   * Every move of the view goes through `set`: it tells the app, it stops a smooth move that
+   * something else interrupts, and while `aim` holds it, it only notes where a move would go.
+   */
+  let aim: { to: DiagramViewport | null } | null = null;
+  let animating = false;
+  let viewFrame = 0;
+  context.onDestroy(() => cancelAnimationFrame(viewFrame));
+
+  const setView = (value: DiagramViewport, details: { reason: ViewportReason }) => {
+    if (aim) {
+      aim.to = value;
+      return true;
+    }
+
+    if (!animating) {
+      cancelAnimationFrame(viewFrame);
+    }
+
+    context.store.set({ viewport: value });
+    context.options().onViewChange?.(value, { reason: details.reason });
+    return true;
+  };
 
   const viewport = createViewport(context, {
     key: 'viewport',
     surface: () => context.element('surface'),
+    set: setView,
     minZoom: () => context.options().minZoom ?? 0.1,
     maxZoom: () => context.options().maxZoom ?? 2,
     ...(context.options().zoomMessage
@@ -711,7 +827,10 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
   const move = createMove(context, {
     key: 'positions',
     draft: 'moving',
-    set: (value, details) => change('positions', value, details),
+    set: (value, details) => {
+      given = value;
+      return change('positions', value, details);
+    },
     group: (key) => {
       const selected = context.store.get().selection;
       return selected.includes(key) ? selected : [key];
@@ -1015,7 +1134,8 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     context.store.set({ glide: { from, t: 0 } });
 
     const step = (time: number) => {
-      const t = Math.min(1, (time - start) / GLIDE);
+      // A frame stamped before the start counts as the start.
+      const t = Math.min(1, Math.max(0, (time - start) / GLIDE));
       context.store.set({ glide: t < 1 ? { from, t } : null });
 
       if (t < 1) {
@@ -1025,6 +1145,28 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
 
     glideFrame = requestAnimationFrame(step);
   };
+
+  /*
+   * With `glide`, positions handed in glide from where the nodes were drawn, unless they're the
+   * ones the diagram itself gave last (a drop, a nudge, a layout), which move as they always do.
+   */
+  let seen = context.store.get().positions;
+
+  context.onDestroy(
+    context.store.subscribe((_live, _delivered, changed) => {
+      if (!changed.includes('positions')) {
+        return;
+      }
+
+      const before = seen;
+      const after = context.store.get().positions;
+      seen = after;
+
+      if (context.options().glide && !samePositions(after, given)) {
+        glideFrom(before, after);
+      }
+    }),
+  );
 
   /* The graph as a layout reads it: the measured nodes, and the edges between their ports. */
   const graphOf = () => {
@@ -1073,6 +1215,7 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     laidOut = signature;
     const before = context.store.get().positions;
     const after = { ...before, ...layout(graph.nodes, graph.edges) };
+    given = after;
 
     if (JSON.stringify(after) === JSON.stringify(before)) {
       return false;
@@ -1147,7 +1290,27 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
         sizes: { ...state.sizes, [node]: { width, height } },
       });
       scheduleLayout();
+
+      // A fit asked for before every node had its size, after the layout that may follow.
+      if (waiting && measured()) {
+        queueMicrotask(() => {
+          const options = waiting;
+          waiting = null;
+
+          if (options) {
+            fit(options);
+          }
+        });
+      }
     }
+  };
+
+  /* Whether every node has its size, and the frame its own. */
+  const measured = () => {
+    const { sizes } = context.store.get();
+    const keys = nodeKeys();
+
+    return keys.length > 0 && keys.every((key) => sizes[key]) && frameOf().width > 0;
   };
 
   const forget = (node: string) => {
@@ -1184,30 +1347,121 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     };
   };
 
-  const fit: DiagramController['fit'] = (options = {}) => {
-    const bounds = boundsOf(options.keys);
+  /*
+   * Moves the view as `go` would, at once, or smoothly from where it is: the middle of what's on
+   * screen goes along a straight line and the zoom by equal ratios, so a zoom in doesn't swerve.
+   */
+  const moveView = (go: () => boolean, animate = false) => {
+    cancelAnimationFrame(viewFrame);
+    animating = false;
 
-    return bounds
-      ? viewport.fit(bounds, { padding: options.padding ?? 32, maxZoom: options.maxZoom ?? 1 })
-      : false;
-  };
+    if (!animate || reducedMotion()) {
+      return go();
+    }
 
-  const center = (key: string) => {
-    const bounds = boundsOf([key]);
-    const surface = context.element('surface');
+    aim = { to: null };
+    go();
+    const { to } = aim;
+    aim = null;
 
-    if (!bounds || !surface) {
+    if (!to) {
       return false;
     }
 
-    const { zoom } = viewport.get();
-
-    return viewport.setViewport({
-      x: surface.clientWidth / 2 - ((bounds.left + bounds.right) / 2) * zoom,
-      y: surface.clientHeight / 2 - ((bounds.top + bounds.bottom) / 2) * zoom,
-      zoom,
+    const from = viewport.get();
+    const { width, height } = frameOf();
+    const middle = (view: DiagramViewport) => ({
+      x: (width / 2 - view.x) / view.zoom,
+      y: (height / 2 - view.y) / view.zoom,
     });
+    const a = middle(from);
+    const b = middle(to);
+    const start = performance.now();
+
+    const step = (time: number) => {
+      // A frame stamped before the start counts as the start.
+      const t = Math.min(1, Math.max(0, (time - start) / GLIDE));
+      const e = 1 - (1 - t) ** 3;
+      const zoom = from.zoom * (to.zoom / from.zoom) ** e;
+      const x = a.x + (b.x - a.x) * e;
+      const y = a.y + (b.y - a.y) * e;
+
+      animating = true;
+      viewport.setViewport(
+        t < 1 ? { x: width / 2 - x * zoom, y: height / 2 - y * zoom, zoom } : to,
+      );
+      animating = false;
+
+      if (t < 1) {
+        viewFrame = requestAnimationFrame(step);
+      }
+    };
+
+    viewFrame = requestAnimationFrame(step);
+    return true;
   };
+
+  const frameOf = (): DiagramFrame => {
+    const surface = context.element('surface');
+    return { width: surface?.clientWidth ?? 0, height: surface?.clientHeight ?? 0 };
+  };
+
+  const fit: DiagramController['fit'] = (options = {}) => {
+    // Before the nodes have their sizes, it waits for them: a fit as the frame first gets its size.
+    if (!measured()) {
+      waiting = options;
+      return true;
+    }
+
+    waiting = null;
+    const bounds = boundsOf(options.keys);
+    const padding = options.padding ?? 32;
+    const inset = sides(options.insets);
+
+    return bounds
+      ? moveView(
+          () =>
+            viewport.fit(bounds, {
+              padding: {
+                top: inset.top + padding,
+                right: inset.right + padding,
+                bottom: inset.bottom + padding,
+                left: inset.left + padding,
+              },
+              maxZoom: options.maxZoom ?? 1,
+            }),
+          options.animate,
+        )
+      : false;
+  };
+
+  const center: DiagramController['center'] = (key, options = {}) => {
+    const bounds = boundsOf([key]);
+    const { width, height } = frameOf();
+
+    if (!bounds || width === 0) {
+      return false;
+    }
+
+    const { minZoom = 0.1, maxZoom = 2 } = context.options();
+    const zoom = Math.min(maxZoom, Math.max(minZoom, options.zoom ?? viewport.get().zoom));
+    const inset = sides(options.insets);
+    const middleX = inset.left + (width - inset.left - inset.right) / 2;
+    const middleY = inset.top + (height - inset.top - inset.bottom) / 2;
+
+    return moveView(
+      () =>
+        viewport.setViewport({
+          x: middleX - ((bounds.left + bounds.right) / 2) * zoom,
+          y: middleY - ((bounds.top + bounds.bottom) / 2) * zoom,
+          zoom,
+        }),
+      options.animate,
+    );
+  };
+
+  const show: DiagramController['show'] = (to, options = {}) =>
+    moveView(() => viewport.setViewport(to), options.animate);
 
   const select = (keys: string[], reason: DiagramSelectionReason = 'imperative', event?: Event) =>
     change('selection', keys, { reason, ...(event ? { event } : {}) });
@@ -1423,6 +1677,9 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
     hover: (value: string | null) => context.store.set({ hovered: value }),
     fit,
     center,
+    show,
+    frame: frameOf,
+    resized: (frame: DiagramFrame) => context.options().onResize?.(frame),
     zoomIn: () => viewport.zoomBy(ZOOM_STEP),
     zoomOut: () => viewport.zoomBy(1 / ZOOM_STEP),
     zoomTo: (zoom: number) => viewport.zoomTo(zoom),
@@ -1517,6 +1774,9 @@ export const diagram = definePrimitive({
     dragMessage: 'action',
     layout: 'action',
     nodeDescription: 'action',
+    glide: 'boolean',
+    onViewChange: 'callback',
+    onResize: 'callback',
     controller: 'value',
   },
   controlled: ['positions', 'selection'],
@@ -1586,9 +1846,15 @@ export const diagram = definePrimitive({
       },
       bind: (el, { api, store }) => {
         const unbind = api.viewport.bindPan(el);
-        const observer = new ResizeObserver(() =>
-          store.set({ frame: { width: el.clientWidth, height: el.clientHeight } }),
-        );
+        const observer = new ResizeObserver(() => {
+          const frame = { width: el.clientWidth, height: el.clientHeight };
+          const { width, height } = store.get().frame;
+
+          if (frame.width !== width || frame.height !== height) {
+            store.set({ frame });
+            api.resized(frame);
+          }
+        });
         observer.observe(el);
         // Not passive, or the page would scroll and zoom along.
         const wheel = (event: WheelEvent) => api.wheel(event);

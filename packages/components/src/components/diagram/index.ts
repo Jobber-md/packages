@@ -1,5 +1,6 @@
 export type {
   DiagramBend,
+  DiagramCenterOptions,
   DiagramConnectEnd,
   DiagramConnection,
   DiagramBox,
@@ -9,6 +10,9 @@ export type {
   DiagramDrop,
   DiagramDropReason,
   DiagramEdgePart,
+  DiagramFitOptions,
+  DiagramFrame,
+  DiagramInsets,
   DiagramLayout,
   DiagramLayoutEdge,
   DiagramLayoutNode,
@@ -26,6 +30,9 @@ export type {
   DiagramSelectionReason,
   DiagramSide,
   DiagramSourcePart,
+  DiagramViewOptions,
+  DiagramViewReason,
+  DiagramViewport,
   DiagramWheel,
   DiagramZoomPart,
 } from './diagram.core.js';
