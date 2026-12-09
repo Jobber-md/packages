@@ -11,6 +11,7 @@ import type {
   Routes,
   Server,
 } from './context.js';
+import { undone } from './helpers.js';
 import {
   answer,
   InvalidRequest,
@@ -250,6 +251,12 @@ async function run<Ctx>(
         throw new Refusal({ ...more, status, code });
       },
     } as never);
+
+    const owed = undone(ctx);
+
+    if (owed.length > 0) {
+      throw new Error(`The handler of ${entry.address} didn't use its ${owed.join(', ')}`);
+    }
 
     await options.after?.(ctx, entry);
 
