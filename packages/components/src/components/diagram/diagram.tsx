@@ -3,33 +3,41 @@
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { MaximizeIcon, MinusIcon, PlusIcon } from 'lucide-react';
-import { createContext, use, useId } from 'react';
+import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Toolbar, ToolbarButton } from '#/components/toolbar/toolbar.js';
 import { mergeClass } from '#/utils/cn.js';
 
-import { flow } from './flow.core.js';
+import { diagram } from './diagram.core.js';
 import type {
-  FlowEdgePart,
-  FlowMinimapState,
-  FlowOptions,
-  FlowPathKind,
-  FlowPortType,
-  FlowSide,
-  FlowZoomPart,
-} from './flow.core.js';
-import { flowStyles } from './flow.styles.js';
+  DiagramBend,
+  DiagramDragPreviewState,
+  DiagramEdgePart,
+  DiagramMinimapState,
+  DiagramOptions,
+  DiagramPathKind,
+  DiagramPortType,
+  DiagramSide,
+  DiagramZoomPart,
+} from './diagram.core.js';
+import { diagramStyles } from './diagram.styles.js';
 
-const styles = flowStyles();
+const styles = diagramStyles();
 
 /* The node a port is on. */
 const NodeContext = createContext<string | null>(null);
 
 /* The edge a label sits on. */
-const EdgeContext = createContext<FlowEdgePart | null>(null);
+const EdgeContext = createContext<DiagramEdgePart | null>(null);
 
-export interface FlowProps extends FlowOptions, Omit<PartProps<'div'>, 'defaultValue'> {}
+/* Whether the nodes are the items of a tree: `role="tree"` on the content. */
+const TreeContext = createContext(false);
+
+/* What the parts call on the diagram: one object for its life, so the context never changes. */
+const ApiContext = createContext<{ scheduleLayout: () => void } | null>(null);
+
+export interface DiagramProps extends DiagramOptions, Omit<PartProps<'div'>, 'defaultValue'> {}
 
 /**
  * The canvas's state and what's around it: give it the nodes' positions and take the new ones
@@ -37,33 +45,57 @@ export interface FlowProps extends FlowOptions, Omit<PartProps<'div'>, 'defaultV
  * canvas can sit inside it too (`className="contents"`), to reach its controller's parts.
  *
  * ```tsx
- * const flow = createFlowController();
+ * const diagram = createDiagramController();
  *
- * <Flow positions={positions} onPositionsChange={setPositions} onConnect={wire} controller={flow}>
- *   <FlowSurface className="h-96 rounded-lg border">
- *     <FlowContent>
+ * <Diagram positions={positions} onPositionsChange={setPositions} onConnect={wire} controller={diagram}>
+ *   <DiagramSurface className="h-96 rounded-lg border">
+ *     <DiagramContent>
  *       {edges.map((edge) => (
- *         <FlowEdge key={edge.value} {...edge}>
- *           <FlowEdgeLabel>{edge.label}</FlowEdgeLabel>
- *         </FlowEdge>
+ *         <DiagramEdge key={edge.value} {...edge}>
+ *           <DiagramEdgeLabel>{edge.label}</DiagramEdgeLabel>
+ *         </DiagramEdge>
  *       ))}
  *       {nodes.map((node) => (
- *         <FlowNode key={node.id} value={node.id} className="w-48 rounded-lg border bg-surface p-3">
- *           <FlowPort value={`${node.id}:in`} side="left" />
+ *         <DiagramNode key={node.id} value={node.id} className="w-48 rounded-lg border bg-surface p-3">
+ *           <DiagramPort value={`${node.id}:in`} side="left" />
  *           {node.title}
- *           <FlowPort value={`${node.id}:out`} side="right" />
- *         </FlowNode>
+ *           <DiagramPort value={`${node.id}:out`} side="right" />
+ *         </DiagramNode>
  *       ))}
- *     </FlowContent>
- *     <FlowControls />
- *   </FlowSurface>
- * </Flow>
+ *     </DiagramContent>
+ *     <DiagramControls />
+ *   </DiagramSurface>
+ * </Diagram>
  * ```
  *
  * The edges' ends are ports, by their keys; the canvas measures where each port is on its node,
- * so a node is any size and its ports anywhere on it. flow.core.ts lists the keys.
+ * so a node is any size and its ports anywhere on it. diagram.core.ts lists the keys.
+ *
+ * A chart of a tree places its nodes with `layout`, from their measured sizes, and takes a
+ * node dropped on another as a new parent:
+ *
+ * ```tsx
+ * <Diagram layout={placeTree} wheel="zoom" move={nextInTree} onNodeDrop={moveUnder} controller={chart}>
+ *   <DiagramSurface aria-label="Teams" className="h-96">
+ *     <DiagramContent role="tree" aria-label="Teams">
+ *       {links.map((link) => (
+ *         <DiagramEdge key={link.child} value={link.child} from={`${link.parent}:out`} to={`${link.child}:in`} arrow={false} />
+ *       ))}
+ *       {teams.map((team) => (
+ *         <DiagramNode key={team.id} value={team.id} aria-level={team.depth + 1} className="w-56 data-drop-over:ring-2">
+ *           <DiagramPort value={`${team.id}:in`} side="top" className="invisible" />
+ *           {team.name}
+ *           <DiagramPort value={`${team.id}:out`} side="bottom" className="invisible" />
+ *         </DiagramNode>
+ *       ))}
+ *     </DiagramContent>
+ *     <DiagramDragPreview>{({ dragging }) => <Card>{nameOf(dragging)}</Card>}</DiagramDragPreview>
+ *     <DiagramMinimap />
+ *   </DiagramSurface>
+ * </Diagram>
+ * ```
  */
-export function Flow({
+export function Diagram({
   positions,
   defaultPositions,
   onPositionsChange,
@@ -85,10 +117,18 @@ export function Flow({
   moveMessage,
   connectMessage,
   lassoMessage,
+  move,
+  wheel,
+  onNodeDrop,
+  canDragNode,
+  canDropNode,
+  dragMessage,
+  layout,
+  nodeDescription,
   controller,
   ...props
-}: FlowProps) {
-  const handle = usePrimitive(flow, {
+}: DiagramProps) {
+  const handle = usePrimitive(diagram, {
     positions,
     defaultPositions,
     onPositionsChange,
@@ -110,30 +150,38 @@ export function Flow({
     moveMessage,
     connectMessage,
     lassoMessage,
+    move,
+    wheel,
+    onNodeDrop,
+    canDragNode,
+    canDropNode,
+    dragMessage,
+    layout,
+    nodeDescription,
     controller,
   });
 
-  return usePart(handle, 'root', {}, props, 'div');
+  return <ApiContext value={handle.api}>{usePart(handle, 'root', {}, props, 'div')}</ApiContext>;
 }
 
-export interface FlowSurfaceProps extends PartProps<'div'> {
+export interface DiagramSurfaceProps extends PartProps<'div'> {
   /** Dots by default, a grid of lines, or nothing behind the nodes. */
   background?: 'dots' | 'lines' | 'none' | undefined;
 }
 
 /**
  * The canvas on the page: it fills its box, clips what it shows and takes the gestures on its
- * empty space. Name it (`aria-label`). Put `FlowContent` inside, and what floats over the
- * canvas beside it: `FlowControls`, a panel of the app's own.
+ * empty space. Name it (`aria-label`). Put `DiagramContent` inside, and what floats over the
+ * canvas beside it: `DiagramControls`, a panel of the app's own.
  */
-export function FlowSurface({
+export function DiagramSurface({
   background = 'dots',
   className,
   children,
   ...props
-}: FlowSurfaceProps) {
+}: DiagramSurfaceProps) {
   return usePart(
-    flow,
+    diagram,
     'surface',
     {},
     {
@@ -141,9 +189,9 @@ export function FlowSurface({
       className: mergeClass(styles.surface(), className),
       children: (
         <>
-          <FlowBackground background={background} />
+          <DiagramBackground background={background} />
           {children}
-          <FlowLasso />
+          <DiagramLasso />
         </>
       ),
     },
@@ -151,59 +199,80 @@ export function FlowSurface({
   );
 }
 
-function FlowBackground({ background }: { background: 'dots' | 'lines' | 'none' }) {
-  return usePart(flow, 'background', {}, { className: styles.background({ background }) }, 'div');
-}
-
-function FlowLasso() {
-  return usePart(flow, 'lasso', {}, { className: styles.lasso() }, 'div');
-}
-
-/** What pans and zooms: the edges and the nodes, the edges first so the nodes cover them. */
-export function FlowContent({ children, ...props }: PartProps<'div'>) {
+function DiagramBackground({ background }: { background: 'dots' | 'lines' | 'none' }) {
   return usePart(
-    flow,
+    diagram,
+    'background',
+    {},
+    { className: styles.background({ background }) },
+    'div',
+  );
+}
+
+function DiagramLasso() {
+  return usePart(diagram, 'lasso', {}, { className: styles.lasso() }, 'div');
+}
+
+/**
+ * What pans and zooms: the edges and the nodes, the edges first so the nodes cover them. With
+ * `role="tree"` (and its name, `aria-label`) the nodes are its `treeitem`s, for a chart of a
+ * tree: give each node its `aria-level`, and `aria-expanded` where its branch opens and closes.
+ * It sits in a pane the browser scrolls when it brings a node into view, as find in page
+ * (Ctrl+F) and a link to a node's id do, and the canvas pans there instead.
+ */
+export function DiagramContent({
+  children,
+  ...props
+}: Omit<PartProps<'div'>, 'children'> & { children?: ReactNode }) {
+  const content = usePart(
+    diagram,
     'content',
     {},
     {
       ...props,
       children: (
-        <>
+        <TreeContext value={props.role === 'tree'}>
           {children}
-          <FlowWire />
-        </>
+          <DiagramWire />
+        </TreeContext>
       ),
     },
     'div',
   );
+
+  return usePart(diagram, 'pane', {}, { children: content }, 'div');
 }
 
-function FlowWire() {
+function DiagramWire() {
   return (
     <svg aria-hidden className={styles.edge()}>
-      {usePart(flow, 'wire', {}, { className: styles.wire() }, 'path')}
+      {usePart(diagram, 'wire', {}, { className: styles.wire() }, 'path')}
     </svg>
   );
 }
 
-export interface FlowNodeProps extends Omit<PartProps<'div'>, 'value'> {
+export interface DiagramNodeProps extends Omit<PartProps<'div'>, 'value'> {
   /** Its key, unique: the key of its position, and what its ports name as their node. */
   value: string;
 }
 
 /**
  * A node, at its position: its look is the app's (`className`, its children), with its ports
- * inside. It carries `data-selected`, `data-lassoed` while a rectangle takes it and
- * `data-dragging` while it's carried. A press on a field inside, or on an element with
- * `data-flow-static`, neither selects nor moves it.
+ * inside. It carries `data-selected`, `data-lassoed` while a rectangle takes it,
+ * `data-dragging` while it's carried and `data-drop-over` while a node dragged onto it would
+ * land there (`onNodeDrop`). A press on a field inside, or on an element with
+ * `data-diagram-static`, neither selects nor moves it. The nodes are one tab stop, and the
+ * arrows go between them; inside `role="tree"` content each is a `treeitem`.
  */
-export function FlowNode({ value, className, ...props }: FlowNodeProps) {
+export function DiagramNode({ value, className, ...props }: DiagramNodeProps) {
+  const tree = use(TreeContext);
+
   return (
     <NodeContext value={value}>
       {usePart(
-        flow,
+        diagram,
         'node',
-        { value },
+        { value, tree },
         { ...props, className: mergeClass(styles.node(), className) },
         'div',
       )}
@@ -211,13 +280,13 @@ export function FlowNode({ value, className, ...props }: FlowNodeProps) {
   );
 }
 
-export interface FlowPortProps extends Omit<PartProps<'span'>, 'value'> {
+export interface DiagramPortProps extends Omit<PartProps<'span'>, 'value'> {
   /** Its key, unique across the canvas: what an edge names as its end, like `"ask:yes"`. */
   value: string;
   /** The edge of its node it sits on, and the way a wire leaves it. `right` by default. */
-  side?: FlowSide | undefined;
+  side?: DiagramSide | undefined;
   /** Whether wires start or end here: a port on the left or the top takes them by default. */
-  type?: FlowPortType | undefined;
+  type?: DiagramPortType | undefined;
 }
 
 /**
@@ -225,15 +294,21 @@ export interface FlowPortProps extends Omit<PartProps<'span'>, 'value'> {
  * `style`, or inside a row of the node with `position: relative`. A wire is drawn from a
  * source and lands on a target.
  */
-export function FlowPort({ value, side = 'right', type, className, ...props }: FlowPortProps) {
+export function DiagramPort({
+  value,
+  side = 'right',
+  type,
+  className,
+  ...props
+}: DiagramPortProps) {
   const node = use(NodeContext);
 
   if (node === null) {
-    throw new Error('FlowPort goes inside a FlowNode.');
+    throw new Error('DiagramPort goes inside a DiagramNode.');
   }
 
   return usePart(
-    flow,
+    diagram,
     'port',
     {
       value,
@@ -246,7 +321,7 @@ export function FlowPort({ value, side = 'right', type, className, ...props }: F
   );
 }
 
-export interface FlowNodeToolbarProps extends ComponentProps<typeof Toolbar> {
+export interface DiagramNodeToolbarProps extends ComponentProps<typeof Toolbar> {
   /** Above its node by default, or below it. */
   side?: 'top' | 'bottom' | undefined;
   /** The gap to the node, in screen pixels; 8 by default. */
@@ -257,24 +332,24 @@ export interface FlowNodeToolbarProps extends ComponentProps<typeof Toolbar> {
 
 /**
  * The node's actions, in a toolbar that floats over it at the same size whatever the zoom.
- * Inside a `FlowNode`; a press on it neither selects nor moves the node.
+ * Inside a `DiagramNode`; a press on it neither selects nor moves the node.
  */
-export function FlowNodeToolbar({
+export function DiagramNodeToolbar({
   side = 'top',
   offset = 8,
   visible,
   className,
   'aria-label': name = 'Node',
   ...props
-}: FlowNodeToolbarProps) {
+}: DiagramNodeToolbarProps) {
   const node = use(NodeContext);
 
   if (node === null) {
-    throw new Error('FlowNodeToolbar goes inside a FlowNode.');
+    throw new Error('DiagramNodeToolbar goes inside a DiagramNode.');
   }
 
   return usePart(
-    flow,
+    diagram,
     'node-toolbar',
     { value: node, side, offset, visible },
     {
@@ -290,18 +365,18 @@ export function FlowNodeToolbar({
   );
 }
 
-export interface FlowSourceProps extends Omit<PartProps<'button'>, 'value'> {
+export interface DiagramSourceProps extends Omit<PartProps<'button'>, 'value'> {
   /** What it adds, like a type of step: `onSourceDrop` gets it. */
   value: string;
 }
 
 /**
  * A palette item for the canvas: dragged onto it, or pressed to land in its middle; `onSourceDrop`
- * on `Flow` adds the node. Inside `Flow`, beside the surface; `data-dragging` while carried.
+ * on `Diagram` adds the node. Inside `Diagram`, beside the surface; `data-dragging` while carried.
  */
-export function FlowSource({ value, className, ...props }: FlowSourceProps) {
+export function DiagramSource({ value, className, ...props }: DiagramSourceProps) {
   return usePart(
-    flow,
+    diagram,
     'source',
     { value },
     { ...props, className: mergeClass(styles.source(), className) },
@@ -309,24 +384,31 @@ export function FlowSource({ value, className, ...props }: FlowSourceProps) {
   );
 }
 
-export interface FlowMinimapProps extends Omit<PartProps<'div', FlowMinimapState>, 'children'> {
+export interface DiagramMinimapProps extends Omit<
+  PartProps<'div', DiagramMinimapState>,
+  'children'
+> {
   /** The corner of the canvas it floats in; the bottom right by default. */
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | undefined;
 }
 
 /**
  * The whole canvas, small, with the part on screen marked: a press there goes to it, a drag
- * carries the view. Inside `FlowSurface`; hidden from screen readers and on small screens.
+ * carries the view. Inside `DiagramSurface`; hidden from screen readers and on small screens.
  */
-export function FlowMinimap({ position = 'bottom-right', className, ...props }: FlowMinimapProps) {
+export function DiagramMinimap({
+  position = 'bottom-right',
+  className,
+  ...props
+}: DiagramMinimapProps) {
   return usePart(
-    flow,
+    diagram,
     'minimap',
     {},
     {
       ...props,
       className: mergeClass(styles.minimap({ position }), className),
-      children: ({ nodes, view, box }: FlowMinimapState) =>
+      children: ({ nodes, view, box }: DiagramMinimapState) =>
         box ? (
           <svg
             className={styles.minimapCanvas()}
@@ -353,7 +435,28 @@ export function FlowMinimap({ position = 'bottom-right', className, ...props }: 
   );
 }
 
-export interface FlowEdgeProps extends Omit<
+export interface DiagramDragPreviewProps extends PartProps<'div', DiagramDragPreviewState> {}
+
+/**
+ * What follows the pointer while a node is dragged onto another (`onNodeDrop`): the app's own
+ * picture of the node, its children a function of `{ dragging }`, the node's key. It floats
+ * over the page, a little up and to the left of the pointer, and takes no pointer itself.
+ *
+ * ```tsx
+ * <DiagramDragPreview>{({ dragging }) => <Card size="sm">{names[dragging ?? '']}</Card>}</DiagramDragPreview>
+ * ```
+ */
+export function DiagramDragPreview({ className, ...props }: DiagramDragPreviewProps) {
+  return usePart(
+    diagram,
+    'drag-preview',
+    {},
+    { ...props, className: mergeClass(styles.dragPreview(), className) },
+    'div',
+  );
+}
+
+export interface DiagramEdgeProps extends Omit<
   PartProps<'path'>,
   'value' | 'from' | 'to' | 'path' | 'children'
 > {
@@ -364,26 +467,33 @@ export interface FlowEdgeProps extends Omit<
   /** The port it ends on, by its key. */
   to: string;
   /** Straight lines with rounded corners by default, or a curve. */
-  path?: FlowPathKind | undefined;
+  path?: DiagramPathKind | undefined;
+  /**
+   * Where a stepped wire turns, out of its ports: `{ source: 28 }` turns 28 units below a
+   * port at the bottom, `{ target: 12 }` runs 12 units beside a port on the left, so wires into
+   * a column of nodes share one line beside it. Halfway, or 20 units out, by default.
+   */
+  bend?: DiagramBend | undefined;
   tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | undefined;
   variant?: 'solid' | 'dashed' | undefined;
   weight?: 'regular' | 'strong' | undefined;
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
-  /** A label on its middle, `FlowEdgeLabel`. */
+  /** A label on its middle, `DiagramEdgeLabel`. */
   children?: ReactNode;
 }
 
 /**
  * A wire between two ports, drawn from where the ports are, its nodes' drag included. Its
- * label goes inside (`FlowEdgeLabel`), and shows `data-hovered` while the pointer is on the
+ * label goes inside (`DiagramEdgeLabel`), and shows `data-hovered` while the pointer is on the
  * line or on it, for a control that shows on hover.
  */
-export function FlowEdge({
+export function DiagramEdge({
   value,
   from,
   to,
   path = 'smoothstep',
+  bend,
   tone,
   variant,
   weight,
@@ -391,9 +501,17 @@ export function FlowEdge({
   className,
   children,
   ...props
-}: FlowEdgeProps) {
+}: DiagramEdgeProps) {
   const marker = useId();
-  const edge = { value, from, to, path };
+  const edge = { value, from, to, path, bend };
+  const api = use(ApiContext);
+
+  // Ends that change change the graph a layout is given; an edge without both has none.
+  useEffect(() => {
+    if (from && to) {
+      api?.scheduleLayout();
+    }
+  }, [api, from, to]);
 
   return (
     <EdgeContext value={edge}>
@@ -414,9 +532,9 @@ export function FlowEdge({
             </marker>
           </defs>
         ) : null}
-        {usePart(flow, 'edge-hit', edge, { className: styles.edgeHit() }, 'path')}
+        {usePart(diagram, 'edge-hit', edge, { className: styles.edgeHit() }, 'path')}
         {usePart(
-          flow,
+          diagram,
           'edge',
           edge,
           {
@@ -433,15 +551,15 @@ export function FlowEdge({
 }
 
 /** What sits on an edge's middle, over the nodes: its words, a button. */
-export function FlowEdgeLabel({ className, ...props }: PartProps<'div'>) {
+export function DiagramEdgeLabel({ className, ...props }: PartProps<'div'>) {
   const edge = use(EdgeContext);
 
   if (edge === null) {
-    throw new Error('FlowEdgeLabel goes inside a FlowEdge.');
+    throw new Error('DiagramEdgeLabel goes inside a DiagramEdge.');
   }
 
   return usePart(
-    flow,
+    diagram,
     'edge-label',
     edge,
     { ...props, className: mergeClass(styles.edgeLabel(), className) },
@@ -449,7 +567,7 @@ export function FlowEdgeLabel({ className, ...props }: PartProps<'div'>) {
   );
 }
 
-export interface FlowControlsProps extends ComponentProps<typeof Toolbar> {
+export interface DiagramControlsProps extends ComponentProps<typeof Toolbar> {
   /** The corner of the canvas it floats in; the bottom left by default. */
   position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | undefined;
 }
@@ -459,22 +577,22 @@ export interface FlowControlsProps extends ComponentProps<typeof Toolbar> {
  * the canvas; children replace them, to add the app's own buttons:
  *
  * ```tsx
- * <FlowControls>
- *   <FlowZoomOut />
- *   <FlowZoomReset />
- *   <FlowZoomIn />
- *   <FlowFit />
+ * <DiagramControls>
+ *   <DiagramZoomOut />
+ *   <DiagramZoomReset />
+ *   <DiagramZoomIn />
+ *   <DiagramFit />
  *   <ToolbarButton onClick={undo}>Undo</ToolbarButton>
- * </FlowControls>
+ * </DiagramControls>
  * ```
  */
-export function FlowControls({
+export function DiagramControls({
   position,
   className,
   children,
   'aria-label': name = 'Canvas',
   ...props
-}: FlowControlsProps) {
+}: DiagramControlsProps) {
   return (
     <Toolbar
       aria-label={name}
@@ -483,26 +601,26 @@ export function FlowControls({
     >
       {children ?? (
         <>
-          <FlowZoomOut />
-          <FlowZoomReset />
-          <FlowZoomIn />
-          <FlowFit />
+          <DiagramZoomOut />
+          <DiagramZoomReset />
+          <DiagramZoomIn />
+          <DiagramFit />
         </>
       )}
     </Toolbar>
   );
 }
 
-type FlowZoomPartProps = Omit<PartProps<'button', { percent: number }>, 'value'>;
+type DiagramZoomPartProps = Omit<PartProps<'button', { percent: number }>, 'value'>;
 
 function useZoomPart(
-  value: FlowZoomPart['value'],
+  value: DiagramZoomPart['value'],
   name: string,
-  { children, ...props }: FlowZoomPartProps,
+  { children, ...props }: DiagramZoomPartProps,
   icon: ReactNode | ((state: { percent: number }) => ReactNode),
 ) {
   return usePart(
-    flow,
+    diagram,
     'zoom',
     { value },
     {
@@ -516,21 +634,24 @@ function useZoomPart(
 }
 
 /** Zooms in around the middle of the canvas; named "Zoom in" unless named. */
-export function FlowZoomIn({ 'aria-label': name = 'Zoom in', ...props }: FlowZoomPartProps) {
+export function DiagramZoomIn({ 'aria-label': name = 'Zoom in', ...props }: DiagramZoomPartProps) {
   return useZoomPart('in', name, props, <PlusIcon aria-hidden />);
 }
 
 /** Zooms out around the middle of the canvas; named "Zoom out" unless named. */
-export function FlowZoomOut({ 'aria-label': name = 'Zoom out', ...props }: FlowZoomPartProps) {
+export function DiagramZoomOut({
+  'aria-label': name = 'Zoom out',
+  ...props
+}: DiagramZoomPartProps) {
   return useZoomPart('out', name, props, <MinusIcon aria-hidden />);
 }
 
 /** Shows the zoom, and goes back to 100% when pressed; named "Actual size" unless named. */
-export function FlowZoomReset({
+export function DiagramZoomReset({
   'aria-label': name = 'Actual size',
   className,
   ...props
-}: FlowZoomPartProps) {
+}: DiagramZoomPartProps) {
   return useZoomPart(
     'reset',
     name,
@@ -541,6 +662,6 @@ export function FlowZoomReset({
 }
 
 /** Shows every node, whole; named "Fit view" unless named. */
-export function FlowFit({ 'aria-label': name = 'Fit view', ...props }: FlowZoomPartProps) {
+export function DiagramFit({ 'aria-label': name = 'Fit view', ...props }: DiagramZoomPartProps) {
   return useZoomPart('fit', name, props, <MaximizeIcon aria-hidden />);
 }

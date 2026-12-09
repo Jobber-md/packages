@@ -5,7 +5,7 @@ import { tv } from '#/utils/tv.js';
  * when it's selected, taken by a rectangle or carried; a port lights up while a wire can land
  * on it; an edge takes a tone, dashes and weight; the controls and the minimap float in a corner.
  */
-export const flowStyles = tv({
+export const diagramStyles = tv({
   slots: {
     surface: [
       'relative isolate h-full w-full touch-none overflow-clip outline-none select-none',
@@ -16,8 +16,8 @@ export const flowStyles = tv({
     // Scaled with the canvas through the variables the canvas sets on it as it pans.
     background: [
       'pointer-events-none absolute inset-0 -z-10',
-      '[background-position:var(--flow-x,0)_var(--flow-y,0)]',
-      '[background-size:calc(var(--flow-gap)*var(--flow-zoom,1))_calc(var(--flow-gap)*var(--flow-zoom,1))]',
+      '[background-position:var(--diagram-x,0)_var(--diagram-y,0)]',
+      '[background-size:calc(var(--diagram-gap)*var(--diagram-zoom,1))_calc(var(--diagram-gap)*var(--diagram-zoom,1))]',
     ],
     node: [
       'rounded-lg outline-none',
@@ -65,16 +65,17 @@ export const flowStyles = tv({
       'stroke-(--border-color-primary) [stroke-width:1.5] [vector-effect:non-scaling-stroke]',
     ],
     zoomReset: 'w-12 px-0 text-xs tabular-nums',
+    dragPreview: 'z-50 w-max opacity-90',
   },
   variants: {
     background: {
       dots: {
         background:
-          'bg-[radial-gradient(circle,var(--border-color-neutral)_1px,transparent_1.5px)] [--flow-gap:20px]',
+          'bg-[radial-gradient(circle,var(--border-color-neutral)_1px,transparent_1.5px)] [--diagram-gap:20px]',
       },
       lines: {
         background:
-          'bg-[linear-gradient(to_right,var(--border-color-neutral)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-color-neutral)_1px,transparent_1px)] opacity-60 [--flow-gap:24px]',
+          'bg-[linear-gradient(to_right,var(--border-color-neutral)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-color-neutral)_1px,transparent_1px)] opacity-60 [--diagram-gap:24px]',
       },
       none: { background: 'hidden' },
     },

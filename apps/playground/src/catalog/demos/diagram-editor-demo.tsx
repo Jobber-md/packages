@@ -4,20 +4,29 @@ import { CopyIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
 import {
-  Flow,
-  FlowContent,
-  FlowControls,
-  FlowEdge,
-  FlowEdgeLabel,
-  FlowMinimap,
-  FlowNode,
-  FlowNodeToolbar,
-  FlowPort,
-  FlowSource,
-  FlowSurface,
-  createFlowController,
-} from '@jobber-space/components/flow';
-import type { FlowConnectEnd, FlowPoint, FlowPositions } from '@jobber-space/components/flow';
+  Diagram,
+  DiagramContent,
+  DiagramControls,
+  DiagramEdge,
+  DiagramEdgeLabel,
+  DiagramFit,
+  DiagramMinimap,
+  DiagramNode,
+  DiagramNodeToolbar,
+  DiagramPort,
+  DiagramSource,
+  DiagramSurface,
+  DiagramZoomIn,
+  DiagramZoomOut,
+  DiagramZoomReset,
+  createDiagramController,
+} from '@jobber-space/components/diagram';
+import type {
+  DiagramConnectEnd,
+  DiagramLayout,
+  DiagramPoint,
+  DiagramPositions,
+} from '@jobber-space/components/diagram';
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 interface Step {
@@ -35,7 +44,7 @@ const initialSteps: Record<string, Step> = {
   ship: { title: 'Hand to the courier', kind: 'Task', outputs: [] },
 };
 
-const initialPositions: FlowPositions = {
+const initialPositions: DiagramPositions = {
   order: { x: 0, y: 120 },
   stock: { x: 260, y: 100 },
   pack: { x: 560, y: 20 },
@@ -63,29 +72,66 @@ const blocks: Record<string, Step> = {
   condition: { title: 'New condition', kind: 'Condition', outputs: ['yes', 'no'] },
 };
 
-const snap = (point: FlowPoint) => ({
+const snap = (point: DiagramPoint) => ({
   x: Math.round(point.x / 10) * 10,
   y: Math.round(point.y / 10) * 10,
 });
 
-const flow = createFlowController();
+/*
+ * A small layered layout for the page, left to right: a step's column is the longest way to it
+ * from the first steps, wires that go back ignored, and the steps of a column one under the
+ * other. Not a Sugiyama layout: it shows what `layout` is given and what it gives back.
+ */
+const arrange: DiagramLayout = (nodes, edges) => {
+  const order = nodes.map((node) => node.key);
+  const column = new Map(order.map((key) => [key, 0]));
+
+  // Each pass pushes a step one column past the steps before it; a wire back never does.
+  for (let pass = 0; pass < order.length; pass += 1) {
+    for (const edge of edges) {
+      const from = order.indexOf(edge.from);
+      const to = order.indexOf(edge.to);
+
+      if (from < to) {
+        column.set(edge.to, Math.max(column.get(edge.to) ?? 0, (column.get(edge.from) ?? 0) + 1));
+      }
+    }
+  }
+
+  const positions: DiagramPositions = {};
+  const filled = new Map<number, number>();
+
+  for (const node of nodes) {
+    const at = column.get(node.key) ?? 0;
+    const top = filled.get(at) ?? 0;
+
+    positions[node.key] = { x: at * (node.width + 96), y: top };
+    filled.set(at, top + node.height + 32);
+  }
+
+  return positions;
+};
+
+const diagram = createDiagramController();
 let added = 0;
 
 /** An order's way through a warehouse: move the steps, draw wires, add and delete steps. */
-export function FlowDemo({
+export function DiagramEditorDemo({
   locked,
   path,
   background,
+  wheel,
 }: {
   locked: boolean;
   path: 'smoothstep' | 'bezier';
   background: 'dots' | 'lines' | 'none';
+  wheel: 'pan' | 'zoom';
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [positions, setPositions] = useState(initialPositions);
   const [edges, setEdges] = useState(initialEdges);
   const [selection, setSelection] = useState<string[]>([]);
-  const [released, setReleased] = useState<FlowConnectEnd | null>(null);
+  const [released, setReleased] = useState<DiagramConnectEnd | null>(null);
 
   const remove = (keys: string[]) => {
     setSteps((current) =>
@@ -100,7 +146,7 @@ export function FlowDemo({
     setSelection([]);
   };
 
-  const add = (step: Step, point: FlowPoint) => {
+  const add = (step: Step, point: DiagramPoint) => {
     added += 1;
     const key = `step${added}`;
 
@@ -116,15 +162,16 @@ export function FlowDemo({
 
   return (
     <div className="flex w-full flex-col gap-2">
-      <Flow
+      <Diagram
         className="flex gap-3"
         positions={positions}
         onPositionsChange={setPositions}
         selection={selection}
         onSelectionChange={setSelection}
         locked={locked}
+        wheel={wheel}
         grid={10}
-        controller={flow}
+        controller={diagram}
         label={(key) => steps[key]?.title}
         onConnect={({ from, to }) =>
           setEdges((current) => [
@@ -147,26 +194,26 @@ export function FlowDemo({
         <fieldset className="flex w-36 shrink-0 flex-col gap-1.5">
           <legend className="sr-only">Add a step</legend>
           {Object.entries(blocks).map(([value, block]) => (
-            <FlowSource
+            <DiagramSource
               key={value}
               value={value}
               className="rounded-md border border-neutral bg-surface px-3 py-2 text-left text-sm text-neutral shadow-raised"
             >
               {block.kind}
-            </FlowSource>
+            </DiagramSource>
           ))}
           <p className="text-xs text-neutral-muted">
             Drag onto the canvas, or press to add in its middle.
           </p>
         </fieldset>
-        <FlowSurface
+        <DiagramSurface
           aria-label="Order pipeline"
           background={background}
           className="h-[420px] min-w-0 flex-1 rounded-lg border border-neutral bg-surface-muted"
         >
-          <FlowContent>
+          <DiagramContent>
             {edges.map((edge) => (
-              <FlowEdge
+              <DiagramEdge
                 key={edge.value}
                 value={edge.value}
                 from={edge.from}
@@ -176,20 +223,20 @@ export function FlowDemo({
                 variant={edge.from === 'stock:1' ? 'dashed' : 'solid'}
               >
                 {labelOf(edge.from) && labelOf(edge.from) !== 'next' ? (
-                  <FlowEdgeLabel className="rounded-md bg-surface px-1.5 py-0.5 text-xs text-neutral-muted">
+                  <DiagramEdgeLabel className="rounded-md bg-surface px-1.5 py-0.5 text-xs text-neutral-muted">
                     {labelOf(edge.from)}
-                  </FlowEdgeLabel>
+                  </DiagramEdgeLabel>
                 ) : null}
-              </FlowEdge>
+              </DiagramEdge>
             ))}
             {Object.entries(steps).map(([key, step]) => (
-              <FlowNode
+              <DiagramNode
                 key={key}
                 value={key}
                 className="data-selected:ring-primary-subtle w-52 border border-neutral bg-surface p-3 shadow-raised data-lassoed:border-primary data-selected:border-primary data-selected:ring-3"
               >
                 {locked ? null : (
-                  <FlowNodeToolbar>
+                  <DiagramNodeToolbar>
                     <ToolbarButton
                       aria-label="Duplicate"
                       onClick={() =>
@@ -207,30 +254,38 @@ export function FlowDemo({
                     <ToolbarButton aria-label="Delete" onClick={() => remove([key])}>
                       <Trash2Icon aria-hidden />
                     </ToolbarButton>
-                  </FlowNodeToolbar>
+                  </DiagramNodeToolbar>
                 )}
-                {key === 'order' ? null : <FlowPort value={`${key}:in`} side="left" />}
+                {key === 'order' ? null : <DiagramPort value={`${key}:in`} side="left" />}
                 <div className="text-sm font-medium text-neutral">{step.title}</div>
                 <div className="text-xs text-neutral-muted">{step.kind}</div>
                 {step.outputs.length === 1 ? (
-                  <FlowPort value={`${key}:0`} side="right" />
+                  <DiagramPort value={`${key}:0`} side="right" />
                 ) : step.outputs.length > 1 ? (
                   <div className="mt-2 flex flex-col gap-1 border-t border-neutral pt-2">
                     {step.outputs.map((output, index) => (
                       <div key={output} className="relative text-right text-xs text-neutral-muted">
                         {output}
-                        <FlowPort value={`${key}:${index}`} side="right" className="-right-3" />
+                        <DiagramPort value={`${key}:${index}`} side="right" className="-right-3" />
                       </div>
                     ))}
                   </div>
                 ) : null}
-              </FlowNode>
+              </DiagramNode>
             ))}
-          </FlowContent>
-          <FlowControls />
-          <FlowMinimap />
-        </FlowSurface>
-      </Flow>
+          </DiagramContent>
+          <DiagramControls>
+            <DiagramZoomOut />
+            <DiagramZoomReset />
+            <DiagramZoomIn />
+            <DiagramFit />
+            {locked ? null : (
+              <ToolbarButton onClick={() => diagram.layout(arrange)}>Arrange</ToolbarButton>
+            )}
+          </DiagramControls>
+          <DiagramMinimap />
+        </DiagramSurface>
+      </Diagram>
       <p className="text-xs text-neutral-muted" aria-live="polite">
         {released
           ? `A wire from ${released.from} was let go at ${Math.round(released.point.x)}, ${Math.round(released.point.y)}.`

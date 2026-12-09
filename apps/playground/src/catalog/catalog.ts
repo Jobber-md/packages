@@ -34,6 +34,7 @@ import { dateInputStory } from './stories/date-input';
 import { datePickerStory } from './stories/date-picker';
 import { dateRangePickerStory } from './stories/date-range-picker';
 import { dateTimePickerStory } from './stories/date-time-picker';
+import { diagramStory } from './stories/diagram';
 import { dialogStory } from './stories/dialog';
 import { discardChangesStory } from './stories/discard-changes';
 import { drawerStory } from './stories/drawer';
@@ -43,7 +44,6 @@ import { fieldStory } from './stories/field';
 import { fieldsetStory } from './stories/fieldset';
 import { fileDropzoneStory } from './stories/file-dropzone';
 import { flagStory } from './stories/flag';
-import { flowStory } from './stories/flow';
 import { formStory } from './stories/form';
 import { formFieldsStory } from './stories/form-fields';
 import { hoverCardStory } from './stories/hover-card';
@@ -176,7 +176,7 @@ export const stories: readonly StoryEntry[] = [
   rowListStory,
   dataListStory,
   treeStory,
-  flowStory,
+  diagramStory,
   lineChartStory,
   columnChartStory,
   barChartStory,
