@@ -7,12 +7,13 @@ import {
   defineContext,
   duty,
   events,
-  file,
-  ipKey,
   memoryStore,
   rateLimiter,
 } from '@jobber-space/api/server';
-import type { Report } from '@jobber-space/api/server';
+import type { Duty, Report } from '@jobber-space/api/server';
+
+// Internal: how the limiter keys an address, tested from the build.
+import { ipKey } from '../dist/server/limits.js';
 
 /* The server's helpers: a stream from a callback, a file, a duty, a rate limit. Invented data. */
 
@@ -107,7 +108,7 @@ test('events: a source’s error ends the stream, a cleanup runs once the client
   assert.ok(aborted);
 });
 
-test('file: its type and its name, in plain ASCII and in UTF-8', async () => {
+test('contentDisposition: a name in plain ASCII, and in UTF-8 when it isn’t one', async () => {
   assert.equal(contentDisposition('report.pdf'), 'attachment; filename="report.pdf"');
   assert.equal(contentDisposition(undefined, true), 'inline');
   assert.equal(
@@ -125,14 +126,11 @@ test('file: its type and its name, in plain ASCII and in UTF-8', async () => {
           events(() => {}),
         ),
       )
-      .get('/invoices/:invoice', ({ params, response }) =>
-        params.invoice === 'stream'
-          ? response(
-              200,
-              file(new Blob(['%PDF']).stream(), { type: 'application/pdf', inline: true }),
-            )
-          : response(200, file('%PDF', { type: 'application/pdf', filename: 'Счёт.pdf' })),
-      )
+      .get('/invoices/:invoice', ({ response, responseHeaders }) => {
+        responseHeaders.set('content-disposition', contentDisposition('Счёт.pdf'));
+
+        return response(200, new Blob(['%PDF'], { type: 'application/pdf' }));
+      })
       .post('/sign-in', ({ response }) => response(204)),
   ]);
   const invoice = await server.fetch(at('/invoices/i1'));
@@ -140,29 +138,36 @@ test('file: its type and its name, in plain ASCII and in UTF-8', async () => {
   assert.equal(invoice.headers.get('content-type'), 'application/pdf');
   assert.match(invoice.headers.get('content-disposition') ?? '', /filename\*=UTF-8''%D0%A1/);
   assert.equal(await invoice.text(), '%PDF');
-
-  const streamed = await server.fetch(at('/invoices/stream'));
-
-  assert.equal(streamed.headers.get('content-disposition'), 'inline');
-  assert.equal(await streamed.text(), '%PDF');
 });
 
+/** An app's own access: asking is what does the duty, not reading the object. */
 class Access {
   readonly #granted: readonly string[];
+  readonly #owed: Duty | undefined;
 
-  constructor(granted: readonly string[]) {
+  constructor(granted: readonly string[], owed?: Duty) {
     this.#granted = granted;
+    this.#owed = owed;
   }
 
+  readonly user = 'ana@example.com';
+
   can(permission: string) {
+    this.#owed?.done();
+
     return this.#granted.includes(permission);
   }
 }
 
-test('duty: a success with a duty unused is a 500 and a report; one used, or a refusal, owes none', async () => {
+test('duty: a success with a duty not done is a 500 and a report; one done, a public one, or a refusal, owes none', async () => {
   const reports: Report[] = [];
   const context = defineContext(api, {
-    context: () => ({ access: duty('access', new Access(['invoices.read'])) }),
+    context: (request) => ({
+      access: new Access(
+        ['invoices.read'],
+        new URL(request.url).pathname.endsWith('public') ? undefined : duty(request, 'access'),
+      ),
+    }),
     report: (report) => reports.push(report),
   });
   const server = context.server([
@@ -175,24 +180,25 @@ test('duty: a success with a duty unused is a 500 and a report; one used, or a r
         ),
       )
       .get('/invoices/:invoice', ({ params, access, response }) => {
-        // A method of the value works on the value itself: its private fields too.
         if (params.invoice === 'checked' && !access.can('invoices.read')) {
           throw new Error('unreachable');
         }
 
-        return response(200, 'PDF');
+        // Reading the object asks nothing: the duty stays owed.
+        return response(200, access.user);
       })
       .post('/sign-in', ({ response }) => response(204)),
   ]);
 
   assert.equal((await server.fetch(at('/invoices/checked'))).status, 200);
+  assert.equal((await server.fetch(at('/invoices/public'))).status, 200);
   assert.equal(reports.length, 0);
 
   const unchecked = await server.fetch(at('/invoices/unchecked'));
 
   assert.equal(unchecked.status, 500);
   assert.ok(reports[0]?.kind === 'error');
-  assert.match(String(reports[0].error), /GET \/invoices\/:invoice didn't use its access/);
+  assert.match(String(reports[0].error), /GET \/invoices\/:invoice didn't do its duty: access/);
 });
 
 test('rateLimiter: refused with 429 and Retry-After once over, by address and by value', async () => {

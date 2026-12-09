@@ -252,10 +252,10 @@ async function run<Ctx>(
       },
     } as never);
 
-    const owed = undone(ctx);
+    const owed = undone(request);
 
     if (owed.length > 0) {
-      throw new Error(`The handler of ${entry.address} didn't use its ${owed.join(', ')}`);
+      throw new Error(`The handler of ${entry.address} didn't do its duty: ${owed.join(', ')}`);
     }
 
     await options.after?.(ctx, entry);

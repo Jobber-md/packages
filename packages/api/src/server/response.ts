@@ -6,7 +6,6 @@ import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import { Refusal } from './context.js';
 import type { ContextOptions, Reply } from './context.js';
-import { fileHeadersOf } from './helpers.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
@@ -67,15 +66,11 @@ export async function answer<Ctx>(
   }
 
   if (declared.kind === 'bytes') {
-    // A `file()`'s type and name, unless the handler set its own.
-    for (const [name, value] of fileHeadersOf(reply.body) ?? []) {
-      if (!headers.has(name)) {
-        headers.set(name, value);
-      }
-    }
-
+    // A header the handler set, a `Blob`'s own type, or bytes of no known kind.
     if (!headers.has('content-type')) {
-      headers.set('content-type', 'application/octet-stream');
+      const type = reply.body instanceof Blob ? reply.body.type : '';
+
+      headers.set('content-type', type || 'application/octet-stream');
     }
 
     return new Response(reply.body as BodyInit, { status: reply.status, headers });
