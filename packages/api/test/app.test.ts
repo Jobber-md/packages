@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, json } from '@jobber-space/api';
+import { defineContract, defineContracts } from '@jobber-space/api';
 import { cors, defineApp, defineModule, health, requestLog } from '@jobber-space/api/app';
 import type { AppOptions, Module, RequestLine } from '@jobber-space/api/app';
 import { defineContext, exchangeOf } from '@jobber-space/api/server';
@@ -12,12 +12,12 @@ import type { ContextOptions, Report } from '@jobber-space/api/server';
 /* An app of two modules, each its own API: invented resources, invented data. */
 
 const items = defineContract([
-  { method: 'GET', path: '/items', response: { 200: json<string[]>(), 403: 'items.forbidden' } },
+  { method: 'GET', path: '/items', response: { 200: z.array(z.string()), 403: 'items.forbidden' } },
   {
     method: 'POST',
     path: '/items',
     body: z.object({ name: z.string().max(3, 'errors.too-long') }),
-    response: { 201: json<string>() },
+    response: { 201: z.string() },
   },
 ]);
 
@@ -27,7 +27,7 @@ const bills = defineContract([
   {
     method: 'GET',
     path: '/bills/:bill',
-    response: { 200: json<string>(), 404: 'bills.not-found' },
+    response: { 200: z.string(), 404: 'bills.not-found' },
   },
 ]);
 

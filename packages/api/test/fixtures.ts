@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { bytes, defineContract, defineMeta, formData, json, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
 import { defineContext, Refusal } from '@jobber-space/api/server';
 import type { ContextOptions, Report } from '@jobber-space/api/server';
 
@@ -49,7 +49,7 @@ export const flows = defineContract([
   {
     method: 'GET',
     path: '/flows/:flow/progress',
-    response: { 200: stream({ progress: z.object({ done: z.number() }), note: json() }) },
+    response: { 200: stream({ progress: z.object({ done: z.number() }), note: z.string() }) },
   },
   {
     method: 'GET',
@@ -68,7 +68,7 @@ export const flows = defineContract([
 export const definers = defineMeta(meta);
 
 export const health = definers.defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json() } },
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.unknown() } },
 ]);
 
 export const api = definers.defineContracts([flows, health], {

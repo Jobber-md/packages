@@ -6,11 +6,8 @@ import {
   defineContracts,
   defineMeta,
   formData,
-  json,
-  only,
   stream,
 } from '@jobber-space/api';
-import type { Json } from '@jobber-space/api';
 
 /*
  * What a contract makes of its operations, for TypeScript: type checks alone, nothing runs. The
@@ -63,7 +60,7 @@ export const flows = defineContract([
   {
     method: 'GET',
     path: '/flows/:flow/progress',
-    response: { 200: stream({ progress: json<{ done: number }>(), done: Flow }) },
+    response: { 200: stream({ progress: z.object({ done: z.number() }), done: Flow }) },
   },
   { method: 'GET', path: '/flows/:flow/recording', response: { 200: bytes() } },
   { method: 'POST', path: '/flows/import', body: formData(), response: { 201: Flow } },
@@ -73,12 +70,12 @@ export const flows = defineContract([
 const app = defineMeta(meta);
 
 export const health = app.defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.literal('ok') } },
 ]);
 
 // A contract written for the app's meta keeps every literal: its method, path and answers.
 expect<Same<(typeof health)[0]['path'], '/health'>>(true);
-expect<Same<(typeof health)[0]['response'][200], Json<'ok'>>>(true);
+expect<Same<z.output<(typeof health)[0]['response'][200]>, 'ok'>>(true);
 
 export const api = app.defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
@@ -124,47 +121,12 @@ scoped.defineContract([
   { method: 'GET', path: '/scoped', response: { 204: null } },
 ]);
 
-// A contract's defaults: a meta field they give is left out of each operation, a required one too.
-const scopedByDefault = scoped.defineContract(
-  [{ method: 'GET', path: '/scoped/all', response: { 204: null } }],
-  { meta: { scope: 'flows' } },
-);
-
-scoped.defineContracts([scopedByDefault]);
-
-scoped.defineContract([{ method: 'GET', path: '/scoped/none', response: { 204: null } }], {
-  // @ts-expect-error a key the app's meta doesn't know, in the defaults too
-  meta: { scope: 'flows', scop: 'x' },
-});
-
-/** A contract whose operations all take the tenant's header, unless one says otherwise. */
-export const tenants = app.defineContract(
-  [
-    { method: 'GET', path: '/tenant/settings', response: { 200: json<{ name: string }>() } },
-    {
-      method: 'GET',
-      path: '/tenant/open',
-      meta: { public: true },
-      headers: z.object({ 'x-trace': z.string() }),
-      response: { 200: json<'open'>() },
-    },
-  ],
-  { meta: { roles: ['owner'] }, headers: z.object({ 'x-tenant': z.string() }) },
-);
-
-// What an operation doesn't say, its contract's defaults do; what it says wins.
-expect<Same<(typeof tenants)[0]['path'], '/tenant/settings'>>(true);
-expect<Same<z.output<(typeof tenants)[0]['headers']>, { 'x-tenant': string }>>(true);
-expect<Same<z.output<(typeof tenants)[1]['headers']>, { 'x-trace': string }>>(true);
-expect<Same<(typeof tenants)[1]['meta']['public'], true>>(true);
-expect<readonly string[]>(tenants[1].meta.roles);
-
-/** An API whose operations add codes to a common status, or keep their own alone. */
+/** An API whose operations add codes to a common status. */
 export const merging = defineContracts(
   [
     defineContract([
-      { method: 'GET', path: '/a', response: { 200: json<'a'>(), 401: 'a.expired' } },
-      { method: 'GET', path: '/b', response: { 200: json<'b'>(), 401: only(['b.locked']) } },
+      { method: 'GET', path: '/a', response: { 200: z.literal('a'), 401: 'a.expired' } },
+      { method: 'GET', path: '/b', response: { 200: z.literal('b') } },
     ]),
   ],
   { common: { 401: 'errors.session-required' }, statusCodes: { 404: 'errors.not-found' } },

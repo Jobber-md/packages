@@ -12,12 +12,12 @@ need it.
 pnpm add @jobber-space/api
 ```
 
-| Entry                      | What it is                                                                               |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| `@jobber-space/api`        | `defineContract`, `defineContracts`, `defineMeta` and the bodies: `json<T>()`, `bytes()` |
-| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                    |
-| `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server               |
-| `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`   |
+| Entry                      | What it is                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `@jobber-space/api`        | `defineContract`, `defineContracts`, `defineMeta` and the bodies: `bytes()`, `stream()` |
+| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                   |
+| `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server              |
+| `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`  |
 
 ## A contract
 
@@ -64,8 +64,7 @@ export const api = defineContracts([flows, people, health], {
 ```
 
 An operation's codes at a status add to the common ones there: `409: ['flows.publish.empty', 'flows.closed']` above
-answers `errors.stale` too. `only([…])` keeps the operation's own alone: `409: only(['flows.closed'])`. A code named
-twice is one code.
+answers `errors.stale` too. A code named twice is one code.
 
 `statusCodes` are the codes of the statuses no operation names: an address that isn't there, a body too large, a bug.
 The server answers them (the context's `statusCode`, when it has one, wins), and a client's `fallback` may read the same
@@ -82,7 +81,7 @@ An operation:
 | `query`    | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.                       |
 | `headers`  | A schema of the operation's own headers, lowercase.                                                                          |
 | `body`     | A schema of the JSON body, or `formData()` for an upload.                                                                    |
-| `response` | By status. A success: a schema, `json<T>()`, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several. |
+| `response` | By status. A success: a schema, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several.              |
 
 `meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineMeta`, which
 gives back the app's own `defineContract` and `defineContracts`. The contracts are written and joined with them, so
@@ -105,12 +104,12 @@ export const { defineContract, defineContracts } = defineMeta(
 );
 
 // api/health.ts
-import { json } from '@jobber-space/api';
+import * as z from 'zod';
 
 import { defineContract } from './meta';
 
 export const health = defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.literal('ok') } },
 ]);
 
 // api/index.ts
@@ -119,25 +118,8 @@ import { defineContracts } from './meta';
 export const api = defineContracts([flows, people, health], { common });
 ```
 
-What most operations of a contract say alike, its defaults say once: `meta` under each operation's own, key by key,
-and the `headers` of each operation that has none of its own. With them an operation may leave out a `meta` field the
-schema requires:
-
-```ts
-export const settings = defineContract(
-  [
-    { method: 'GET', path: '/settings', response: { 200: Settings } },
-    {
-      method: 'PUT',
-      path: '/settings',
-      body: Settings,
-      meta: { roles: ['owner'] },
-      response: { 204: null },
-    },
-  ],
-  { meta: { entry: 'tenant' }, headers: TenantHeaders },
-);
-```
+What most operations say alike is the meta schema's default: `access: z.enum([…]).default('signed-in')` is what an
+operation that says nothing gets.
 
 The package's own `defineContract` and `defineContracts` take any `meta` and check none: an API without a schema for it
 keeps each operation's as written.

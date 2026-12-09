@@ -49,7 +49,7 @@ of `src/`: it runs in a browser, on a server and at the edge.
   compiler should catch, or a wrong input a test sends on purpose, is an `@ts-expect-error`.
 - **Every exported name is public API.** A change comes with a test and a changeset. Each name is in one entry alone,
   the one of the side that makes it (a type is imported from there: `import type` carries no code). An entry exports
-  what an app names, and every type an app's inferred types name (`Json`, `Api`, `Routes` …), so the app can emit its
-  declarations: `test/declarations.test.ts` builds a small app's `.d.ts` to keep it so (TS2883 otherwise). The types
-  the others are computed with (`At`, `PathsOf`, `EventsOf` …) stay inside; a type an app needs of a call is given by
-  its address (`DataOf<typeof api, 'GET', '/flows'>`), or a stream's by the API (`StreamPathOf<typeof api>`).
+  what an app names, and every type an app's inferred types name (`Api`, `Routes`, `MergedAnswers` …), so the app can
+  emit its declarations: `test/declarations.test.ts` builds a small app's `.d.ts` to keep it so (TS2883 otherwise).
+  The types the others are computed with (`At`, `PathsOf`, `EventsOf` …) stay inside; a type an app needs of a call is
+  given by its address (`DataOf<typeof api, 'GET', '/flows'>`), or a stream's by the API (`StreamPathOf<typeof api>`).

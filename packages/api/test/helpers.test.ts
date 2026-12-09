@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { bytes, defineContract, defineContracts, json, stream } from '@jobber-space/api';
+import * as z from 'zod';
+
+import { bytes, defineContract, defineContracts, stream } from '@jobber-space/api';
 import {
   contentDisposition,
   defineContext,
@@ -21,7 +23,7 @@ const answers = defineContract([
   {
     method: 'GET',
     path: '/answers/:answer',
-    response: { 200: stream({ token: json<{ text: string }>(), done: json<null>() }) },
+    response: { 200: stream({ token: z.object({ text: z.string() }), done: z.null() }) },
   },
   { method: 'GET', path: '/invoices/:invoice', response: { 200: bytes() } },
   {

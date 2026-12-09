@@ -6,9 +6,7 @@ import type {
   EventData,
   EventStream,
   HttpMethod,
-  Json,
   Meta,
-  Only,
   Operation,
 } from './contract.js';
 import type { InputOf, OutputOf, Schema } from './schema.js';
@@ -31,24 +29,17 @@ type CommonOf<A> = A extends Api<readonly Contract[], infer Common> ? Common : E
 /** What an API's schema makes of its operations' `meta`. */
 export type MetaOf<A> = A extends Api<readonly Contract[], Answers, infer M> ? M : Meta;
 
-/** The codes an error's answer names: one, several, or `only(…)`. */
-type CodesIn<A> =
-  A extends Only<infer C>
-    ? C[number]
-    : A extends readonly (infer C extends string)[]
-      ? C
-      : A & string;
+/** The codes an error's answer names: one, or several. */
+type CodesIn<A> = A extends readonly (infer C extends string)[] ? C : A & string;
 
 /**
- * An operation's answers over the API's common ones: at a status both name, the codes of both,
- * unless the operation's are `only(…)`; the rest as either says.
+ * An operation's answers over the API's common ones: at a status both name, the codes of both;
+ * the rest as either says.
  */
 export type MergedAnswers<Common, R> = {
   readonly [S in keyof Common | keyof R]: S extends keyof R
     ? S extends keyof Common
-      ? R[S] extends Only
-        ? R[S]
-        : readonly [CodesIn<Common[S]> | CodesIn<R[S]>, ...(CodesIn<Common[S]> | CodesIn<R[S]>)[]]
+      ? readonly [CodesIn<Common[S]> | CodesIn<R[S]>, ...(CodesIn<Common[S]> | CodesIn<R[S]>)[]]
       : R[S]
     : S extends keyof Common
       ? Common[S]
@@ -103,7 +94,7 @@ export type StreamPathsOf<O> = O extends Operation
     : never
   : never;
 
-type DataOf<D> = D extends Schema ? OutputOf<D> : D extends Json<infer T> ? T : never;
+type DataOf<D> = D extends Schema ? OutputOf<D> : never;
 
 /** A handler per event, each optional, getting its data. */
 export type EventHandlers<E> = {
@@ -114,29 +105,21 @@ export type EventHandlers<E> = {
 type EventIn<E> = {
   [N in keyof E]: {
     readonly event: N;
-    readonly data: E[N] extends Schema ? InputOf<E[N]> : E[N] extends Json<infer T> ? T : never;
+    readonly data: E[N] extends Schema ? InputOf<E[N]> : never;
   };
 }[keyof E];
 
 /** A body as the client reads it; a stream's goes to its handlers, so nothing is left. */
-export type BodyOut<B> = B extends Schema
-  ? OutputOf<B>
-  : B extends Json<infer T>
-    ? T
-    : B extends Bytes
-      ? Blob
-      : undefined;
+export type BodyOut<B> = B extends Schema ? OutputOf<B> : B extends Bytes ? Blob : undefined;
 
 /** A body as a handler gives it: the schema's input, which the server checks and turns into its output. */
 export type BodyIn<B> = B extends Schema
   ? InputOf<B>
-  : B extends Json<infer T>
-    ? T
-    : B extends Bytes
-      ? Blob | ReadableStream<Uint8Array> | Uint8Array | string
-      : B extends EventStream<infer E>
-        ? AsyncIterable<EventIn<E>>
-        : never;
+  : B extends Bytes
+    ? Blob | ReadableStream<Uint8Array> | Uint8Array | string
+    : B extends EventStream<infer E>
+      ? AsyncIterable<EventIn<E>>
+      : never;
 
 /** The names of a path's `:name` segments. */
 export type PathNames<P extends string> = P extends `${string}:${infer Name}/${infer Rest}`
