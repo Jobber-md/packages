@@ -40,6 +40,7 @@ const ops = definers.defineContract([
     method: 'POST',
     path: '/sign-in',
     meta: { rateLimit: 'sign-in' },
+    body: z.object({ email: z.string() }).optional(),
     response: { 204: null, 429: 'errors.too-many' },
   },
   { method: 'GET', path: '/plain', response: { 200: z.string() } },
@@ -55,6 +56,7 @@ const at = (path: string, init: RequestInit = {}) =>
 
 function app(macros: object, appMacros: object = {}) {
   const reached: string[] = [];
+  const emails: string[] = [];
   const context = defineContext(api, {
     context: (_request, entry) => {
       reached.push(entry.address);
@@ -77,14 +79,18 @@ function app(macros: object, appMacros: object = {}) {
         .get('/reports/:report', ({ params, response, fail }) =>
           params.report === 'r1' ? response(200, 'report') : fail(404, 'reports.not-found'),
         )
-        .post('/sign-in', ({ response }) => response(204))
+        .post('/sign-in', ({ body, response }) => {
+          emails.push(body?.email ?? '');
+
+          return response(204);
+        })
         .get('/plain', ({ response }) => response(200, 'plain'))
         .get('/traced', ({ response }) => response(200, 'traced')),
     ],
     { statusCodes: { 504: 'errors.timeout' }, macros: appMacros },
   );
 
-  return { server, reached };
+  return { server, reached, emails };
 }
 
 test('timeout: an operation that takes longer is a 504 by its status’s code; one in time answers', async () => {
@@ -132,6 +138,59 @@ test('rateLimit: counted by address before the context, the standing on every an
   assert.equal((await third.json()).code, 'errors.too-many');
   // The refused request never reached the context.
   assert.equal(reached.length, 2);
+});
+
+test('rateLimit: by a value of the body, read once before the context, the same the handler gets', async () => {
+  const limits = rateLimiter({
+    refusal: ({ limit, availableAt }) => ({
+      values: { limit },
+      details: [{ availableAt: new Date(availableAt).toISOString() }],
+    }),
+  });
+  const { server, reached, emails } = app({
+    rateLimit: rateLimit(limits, {
+      'sign-in': {
+        ip: { limit: 10, ttlMs: 60_000 },
+        by: {
+          limit: 1,
+          ttlMs: 60_000,
+          value: async ({ body }) => ((await body()) as { email?: string } | undefined)?.email,
+        },
+      },
+    }),
+  });
+  const signIn = (email?: string) =>
+    server.fetch(
+      at('/sign-in', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        ...(email !== undefined && { body: JSON.stringify({ email }) }),
+      }),
+      { ip: '203.0.113.7' },
+    );
+
+  assert.equal((await signIn('ana@example.com')).status, 204);
+  assert.deepEqual(emails, ['ana@example.com']);
+
+  const again = await signIn('ana@example.com');
+  const problem = await again.json();
+
+  assert.equal(again.status, 429);
+  assert.ok(Date.parse(problem.details[0].availableAt) > Date.now());
+  assert.equal(again.headers.get('retry-after'), '60');
+  assert.equal((await signIn('bob@example.com')).status, 204);
+  // None of its value: counted by its address alone.
+  assert.equal((await signIn()).status, 204);
+  assert.equal(reached.length, 3);
+
+  // A body it can't read is the operation's refusal, before the context.
+  const plain = await server.fetch(
+    at('/sign-in', { method: 'POST', body: '{"email":"kim@example.com"}' }),
+    { ip: '203.0.113.7' },
+  );
+
+  assert.equal(plain.status, 415);
+  assert.equal(reached.length, 3);
 });
 
 test("macros: the app's for every module, a context's under a key over them, in their order, before the context", async () => {

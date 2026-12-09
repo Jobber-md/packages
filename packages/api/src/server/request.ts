@@ -1,6 +1,6 @@
 import type { Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
-import type { Issue, Schema } from '../contract/schema.js';
+import type { Schema } from '../contract/schema.js';
 import { Refusal } from './context.js';
 import type { Connection, Exchange, ServerOptions } from './context.js';
 import { InvalidRequest, ServerRefusal } from './response.js';
@@ -63,7 +63,7 @@ export function exchange(
 
 /*
  * The request by its operation's schemas: a param that doesn't fit is a 404, a body over its
- * limit a 413, anything else a 400.
+ * limit a 413, a JSON body of another type a 415, anything else a 400.
  */
 
 export async function checkRequest(
@@ -71,8 +71,9 @@ export async function checkRequest(
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
-  limits: ServerOptions<unknown>['limits'],
+  options: Pick<ServerOptions<unknown>, 'limits' | 'emptyBody'>,
 ): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
+  const { limits } = options;
   let params: unknown = rawParams;
 
   if (entry.params) {
@@ -95,7 +96,7 @@ export async function checkRequest(
   let upload: Upload | undefined;
 
   if (isSchema(entry.body)) {
-    body = await checkPart(entry.body, await readJson(request, limits?.json ?? MiB));
+    body = await checkPart(entry.body, await jsonBody(request, options));
   } else if (entry.body && 'stream' in entry.body) {
     upload = await openUpload(request, entry.body, limits?.form ?? 10 * MiB, readBytes);
     body = upload.parts;
@@ -172,20 +173,98 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
   return bytes;
 }
 
-async function readJson(request: Request, limit: number): Promise<unknown> {
-  const text = new TextDecoder().decode(await readBytes(request, limit));
+/** Each request's JSON body, read once: a macro that reads it reads what its operation will. */
+const bodies = new WeakMap<Request, Promise<unknown>>();
 
-  if (text === '') {
+/**
+ * The request's JSON body as read, before its schema: within its limit, of a JSON type, none as
+ * `emptyBody`. Read once, however many ask.
+ */
+export function jsonBody(
+  request: Request,
+  options: Pick<ServerOptions<unknown>, 'limits' | 'emptyBody'>,
+): Promise<unknown> {
+  let read = bodies.get(request);
+
+  if (!read) {
+    read = readJson(request, options.limits?.json ?? MiB).then((json) =>
+      json === undefined ? options.emptyBody : json,
+    );
+    bodies.set(request, read);
+  }
+
+  return read;
+}
+
+/** A JSON body's media type: `application/json`, or a type of its own over JSON (`+json`). */
+const JSON_TYPE = /^application\/(?:[\w.+-]+\+)?json\s*(?:;|$)/i;
+
+/**
+ * A JSON body, read within its limit: `undefined` when there is none. A body of another type is
+ * a 415, so a form a page posts from another site (`text/plain`, which asks no preflight) is
+ * never read as JSON. A key that would reach an object's prototype as it is copied (`__proto__`,
+ * a `constructor` with a `prototype`) is a 400.
+ */
+async function readJson(request: Request, limit: number): Promise<unknown> {
+  const bytes = await readBytes(request, limit);
+
+  if (bytes.byteLength === 0) {
     return undefined;
   }
 
-  try {
-    return JSON.parse(text) as unknown;
-  } catch {
-    const issue: Issue = { message: 'The body is not JSON', path: [] };
-
-    throw new InvalidRequest([issue]);
+  if (!JSON_TYPE.test(request.headers.get('content-type') ?? '')) {
+    throw new ServerRefusal(415);
   }
+
+  const text = new TextDecoder().decode(bytes);
+
+  if (text.trim() === '') {
+    return undefined;
+  }
+
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(text) as unknown;
+  } catch {
+    throw new InvalidRequest([{ message: 'The body is not JSON', path: [] }]);
+  }
+
+  const poisoned = prototypeKey(parsed, []);
+
+  if (poisoned) {
+    throw new InvalidRequest([
+      { message: 'The body has a key that reaches a prototype', path: poisoned },
+    ]);
+  }
+
+  return parsed;
+}
+
+/** The path of the first key that would reach a prototype as the value is copied, if any. */
+function prototypeKey(value: unknown, path: (string | number)[]): (string | number)[] | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+
+  for (const [key, item] of Object.entries(value)) {
+    const at = [...path, Array.isArray(value) ? Number(key) : key];
+
+    if (
+      key === '__proto__' ||
+      (key === 'constructor' && typeof item === 'object' && item !== null && 'prototype' in item)
+    ) {
+      return at;
+    }
+
+    const deeper = prototypeKey(item, at);
+
+    if (deeper) {
+      return deeper;
+    }
+  }
+
+  return undefined;
 }
 
 /** The query as a schema reads it: a key given once is a string, given again a list of strings. */

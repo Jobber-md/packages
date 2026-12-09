@@ -105,6 +105,11 @@ export interface ContextOptions<Ctx, M = Meta> {
    * upload read as it comes, `form` counts all but its files: what is held in memory.
    */
   readonly limits?: Limits;
+  /**
+   * What an operation's JSON body schema gets when a request sends none (or only spaces):
+   * `undefined` by default; `{}` for an API whose callers leave out a body of optional fields.
+   */
+  readonly emptyBody?: unknown;
   /** How often an open stream of events sends a comment, so no proxy closes it. Defaults to 25 s. */
   readonly keepAliveMs?: number;
 }
@@ -164,7 +169,7 @@ const contexts = new WeakMap<object, { api: AnyApi; options: ContextOptions<unkn
 /** What an app gives its modules: the options a module's context leaves out. */
 export type Inherited = Pick<
   ContextOptions<unknown>,
-  'translate' | 'problem' | 'limits' | 'keepAliveMs' | 'macros'
+  'translate' | 'problem' | 'limits' | 'emptyBody' | 'keepAliveMs' | 'macros'
 >;
 
 /** The code of each status an operation may get without naming it: a 404, a 413, a 500. */

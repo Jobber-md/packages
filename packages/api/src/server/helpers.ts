@@ -178,20 +178,33 @@ export function contentDisposition(filename: string | undefined, inline = false)
 
 /* A duty. */
 
-/** What a handler must do before it succeeds; `done()` once it did. */
+/** What a handler must do before it succeeds; `done()` once it did, `owe()` if it must again. */
 export interface Duty {
   readonly name: string;
   done(): void;
+  /**
+   * Owed again, though done: a check that passed, then another the handler asked for since
+   * (a permission checked once its record is loaded).
+   */
+  owe(): void;
+}
+
+/** A duty as the server keeps it: done by hand, or judged by what it says at the end. */
+interface Owed {
+  readonly name: string;
+  done: boolean;
+  readonly settled?: () => boolean;
 }
 
 /** The duties of each request, as its context made them. */
-const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>();
+const duties = new WeakMap<Request, Owed[]>();
 
 /**
  * What a handler must do before it answers a success: ask for access, count its request. The
  * app's own object takes the duty and calls `done()` where the work is done, so reading it isn't
- * doing it. A success with a duty of its request not done is a 500 and an `error` report: a
- * programming error, never a request that passes unchecked. A refusal owes none.
+ * doing it, and `owe()` where it is owed again. A success with a duty of its request not done is
+ * a 500 and an `error` report: a programming error, never a request that passes unchecked. A
+ * refusal owes none.
  *
  *   context: (request, entry) => ({
  *     access: new Access(entry.meta.public ? undefined : duty(request, 'access')),
@@ -200,9 +213,16 @@ const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>(
  *   class Access {
  *     can(permission: string) { this.owed?.done(); … }
  *   }
+ *
+ * With `settled`, the duty is judged once the handler answered, by what `settled` says then:
+ * for a check done deep in the app's code, whose object knows its state at the end (a check
+ * still pending, one asked for after another passed). `done()` and `owe()` change nothing of it.
+ *
+ *   const access = new Access(entry);
+ *   duty(request, 'access', () => access.settled);
  */
-export function duty(request: Request, name: string): Duty {
-  const state = { name, done: false };
+export function duty(request: Request, name: string, settled?: () => boolean): Duty {
+  const state: Owed = { name, done: false, ...(settled && { settled }) };
   const owed = duties.get(request);
 
   if (owed) {
@@ -216,10 +236,15 @@ export function duty(request: Request, name: string): Duty {
     done() {
       state.done = true;
     },
+    owe() {
+      state.done = false;
+    },
   };
 }
 
 /** The names of a request's duties not done. */
 export function undone(request: Request): string[] {
-  return (duties.get(request) ?? []).filter((one) => !one.done).map((one) => one.name);
+  return (duties.get(request) ?? [])
+    .filter((one) => !(one.settled ? one.settled() : one.done))
+    .map((one) => one.name);
 }

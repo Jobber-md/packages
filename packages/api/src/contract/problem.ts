@@ -113,13 +113,20 @@ export async function fieldsOf(
   issues: readonly Issue[],
   translate?: Translate,
 ): Promise<Record<string, string[]>> {
-  const fields: Record<string, string[]> = {};
+  // A map, as a field may be named as an object's own key is (`constructor`, `__proto__`).
+  const fields = new Map<string, string[]>();
 
   for (const issue of issues) {
     const text = translate ? await translate(issue.message, issue) : issue.message;
+    const key = issue.path.join('.');
+    const texts = fields.get(key);
 
-    (fields[issue.path.join('.')] ??= []).push(text);
+    if (texts) {
+      texts.push(text);
+    } else {
+      fields.set(key, [text]);
+    }
   }
 
-  return fields;
+  return Object.fromEntries(fields);
 }

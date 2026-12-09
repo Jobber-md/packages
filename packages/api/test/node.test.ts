@@ -78,6 +78,9 @@ function makeApp() {
       start: () => {
         seen.push('started');
       },
+      drain: () => {
+        seen.push('drained');
+      },
       stop: () => {
         seen.push('stopped');
       },
@@ -120,7 +123,7 @@ test('serve: the app started, its requests and answers as the web’s, a body in
   assert.equal((await fetch(`${at}/nowhere`)).status, 404);
 
   await server.stop();
-  assert.deepEqual(seen, ['started', 'stopped']);
+  assert.deepEqual(seen, ['started', 'drained', 'stopped']);
 });
 
 test('trustProxy: the caller behind a trusted proxy; without it, the socket’s own', async () => {
@@ -155,7 +158,7 @@ test('trustProxy: the caller behind a trusted proxy; without it, the socket’s 
   await assert.rejects(serve(makeApp().app, { trustProxy: ['10.0.0.0/x'] }), TypeError);
 });
 
-test('stop: no more requests, open streams ended, those under way answered, then the app stopped', async () => {
+test('stop: no more requests, open streams ended, the app drained while those under way are answered, then stopped', async () => {
   const { app, seen, release } = makeApp();
   const server = await serve(app, { port: 0, signals: false });
   const at = `http://127.0.0.1:${server.port}`;
@@ -176,6 +179,8 @@ test('stop: no more requests, open streams ended, those under way answered, then
   }
 
   assert.ok(seen.includes('ticks ended'));
+  // What winds down with the server already has, beside the request under way.
+  assert.ok(seen.includes('drained'));
   assert.ok(!seen.includes('stopped'));
   assert.equal(server.stop(), stopping);
 
@@ -195,7 +200,7 @@ test('serve: a port taken stops the app it started, and throws', async () => {
   const { port } = taken.address() as AddressInfo;
 
   await assert.rejects(serve(app, { port, signals: false }), { code: 'EADDRINUSE' });
-  assert.deepEqual(seen, ['started', 'stopped']);
+  assert.deepEqual(seen, ['started', 'drained', 'stopped']);
   taken.close();
 });
 
@@ -242,10 +247,11 @@ const runProcess = async (signals: number) => {
   return { code, signal, out };
 };
 
-test('signals: SIGTERM stops the server and the app, and ends the process; a second ends it at once', async () => {
+test('signals: SIGTERM stops the server and the app, and ends the process by SIGTERM; a second ends it at once', async () => {
   const once1 = await runProcess(1);
 
-  assert.equal(once1.code, 0);
+  // Ended by the signal it got, as a supervisor expects (143 in a shell), not as a clean exit.
+  assert.equal(once1.signal, 'SIGTERM');
   assert.match(once1.out, /stopped/);
 
   // The module's stop takes long: a second signal doesn't wait for it.

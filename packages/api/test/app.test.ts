@@ -565,3 +565,135 @@ test('on: start and stop at their place in the order', async () => {
   await app.stop();
   assert.deepEqual(log, ['hook started', 'items started', 'items stopped', 'hook stopped']);
 });
+
+test("refuse: through each module's around, as any request: CORS marks it, a module's context is there", async () => {
+  const seen: string[] = [];
+  const app = makeApp()
+    .use(cors({ origin: 'https://app.example.com' }))
+    .use({
+      name: 'context',
+      around: (request, next) => {
+        seen.push(new URL(request.url).pathname);
+
+        return next();
+      },
+    })
+    .use(itemsModule());
+  const answer = await app.refuse(
+    new Refusal({ status: 413 }),
+    at('/api/items', { method: 'POST', headers: { origin: 'https://app.example.com' } }),
+  );
+
+  assert.equal(answer.status, 413);
+  assert.equal(answer.headers.get('access-control-allow-origin'), 'https://app.example.com');
+  assert.match(answer.headers.get('x-request-id') ?? '', /^[\da-f-]{36}$/);
+  assert.deepEqual(seen, ['/api/items']);
+});
+
+test('outside: a path outside the prefix answered as the app says, through its modules', async () => {
+  const plain = makeApp().use(itemsModule());
+
+  // By default, the app's 404 problem, as for an address under the prefix that no module has.
+  assert.equal(
+    (await plain.fetch(at('/items'))).headers.get('content-type'),
+    'application/problem+json',
+  );
+
+  const seen: string[] = [];
+  const app = makeApp({
+    outside: () =>
+      new Response('Not Found', { status: 404, headers: { 'content-type': 'text/plain' } }),
+  })
+    .on('response', ({ response }) => {
+      seen.push(String(response.status));
+    })
+    .use(health())
+    .use(itemsModule());
+  const page = await app.fetch(at('/nowhere'));
+
+  assert.equal(page.status, 404);
+  assert.equal(await page.text(), 'Not Found');
+  assert.equal(page.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(seen, ['404']);
+
+  // A module that answers a path outside the prefix itself still does; one under it is the app's.
+  assert.equal((await app.fetch(at('/health'))).status, 200);
+  assert.equal(
+    (await app.fetch(at('/api/nowhere'))).headers.get('content-type'),
+    'application/problem+json',
+  );
+});
+
+test('drain: every module at once as the server stops taking requests; stop comes after, once', async () => {
+  const log: string[] = [];
+  let release = () => {};
+  const worker: Module = {
+    name: 'worker',
+    drain: () =>
+      new Promise<void>((resolve) => {
+        log.push('worker draining');
+        release = resolve;
+      }),
+    stop: () => {
+      log.push('worker stopped');
+    },
+  };
+  const app = makeApp()
+    .use(itemsModule(log))
+    .use(worker)
+    .on('drain', () => {
+      log.push('hook drained');
+    });
+
+  await app.start();
+
+  const drained = app.drain();
+
+  // Draining, the app still answers, though it is no longer ready.
+  assert.equal(app.status, 'stopping');
+  assert.equal((await app.fetch(at('/api/items'))).status, 200);
+
+  const stopped = app.stop();
+
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(log, ['items started', 'worker draining', 'hook drained']);
+  release();
+  await drained;
+  await stopped;
+  assert.deepEqual(log, [
+    'items started',
+    'worker draining',
+    'hook drained',
+    'worker stopped',
+    'items stopped',
+  ]);
+  assert.equal(app.status, 'stopped');
+});
+
+test('drain: one that fails or takes too long keeps no other from draining, nor the app from stopping', async () => {
+  const log: string[] = [];
+  const app = makeApp()
+    .use({ name: 'slow', drain: () => new Promise(() => {}), stopMs: 10 })
+    .use({
+      name: 'failing',
+      drain: () => {
+        throw new Error('no queue');
+      },
+    })
+    .use(itemsModule(log));
+
+  await app.start();
+
+  // Not asked to drain, `stop` drains and throws what failed with its own.
+  const stopped = await app.stop().then(
+    () => undefined,
+    (error: unknown) => error,
+  );
+
+  assert.ok(stopped instanceof AggregateError);
+  assert.deepEqual(
+    stopped.errors.map((error: Error) => error.message),
+    ['The module "slow" didn\'t drain in 10 ms', 'no queue'],
+  );
+  assert.deepEqual(log, ['items started', 'items stopped']);
+});
