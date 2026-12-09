@@ -59,9 +59,19 @@ it has that the message lacks, which would read as `other` ("2 файлов"). E
 stand for it (`=1` for en's `one`, not for ru's, which has 21 too), and one case alone may be left to `other` where
 `other` has no whole numbers (ru's `many` in `one {# файл} few {# файла} other {# файлов}`).
 
+**Keys no code names.** `i18n-messages --unused` (`--workspace` for every owner) lists the keys of the owner's own
+texts that no source names, its own code's or that of a package of the workspace that depends on it, under their
+files, and fails if there are any; it writes nothing. A use is what the loader takes as one: a key or a group written as
+a string (`'orders.statuses'`, `enumKey`'s group), a template's beginning (`` `orders.statuses.${status}` ``), a
+string ending with a dot (`'errors.' + code`), and the code `codeKey` is given as a string
+(`codeKey('ERRORS.ORDER_CLOSED')`). Types, property names, `dist` and `src/generated` aren't sources. A key built
+whole as the code runs (`t(codeKey(error.code))`) is named by no source: a page doesn't get its text either, so its
+group is written out (``t(`errors.${codeKey(error.code)}`)``).
+
 A Next app on [`@jobber-space/i18n-next`](../i18n-next) runs none of it: its `withI18n` compiles the app's texts as
 `next build`, `next typegen` and `next dev` load the config. A script of its own calls the same compiler,
-`@jobber-space/i18n/compiler`: `compileMessages({ root, workspace })`, `watchMessages(…)` and `describeOwner(root)`.
+`@jobber-space/i18n/compiler`: `compileMessages({ root, workspace })`, `watchMessages(…)`, `unusedMessages(…)` and
+`describeOwner(root)`.
 
 An app's catalog joins the texts of every package it depends on that names `messages`, through every level, in the
 workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
@@ -96,7 +106,7 @@ createTranslator('fr')('home.title', { name: 'Ana' });
 | `/node`            | `withLocale`, `currentLocale`, `fromCurrentLocale`: a locale per request on a Node server                                                                                                                |
 | `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                  |
 | `/loader`          | the Turbopack loader                                                                                                                                                                                     |
-| `/compiler`        | `compileMessages`, `watchMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                                                |
+| `/compiler`        | `compileMessages`, `watchMessages`, `unusedMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                              |
 
 A key that doesn't exist, a value the text doesn't name and one it names and doesn't get fail the type check.
 

@@ -20,10 +20,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-// Babel 8: a template literal type is a TSTemplateLiteralType of its own, so a type like
-// `errors.${ErrorKey}` never reaches the TemplateLiteral branch below (Babel 7 made it a
-// TemplateLiteral, and the loader put a call into the type).
-const { parse } = require('@babel/parser');
+const { literalsOf } = require('./scripts/literals.cjs');
 
 const manifests = new Map();
 
@@ -115,73 +112,6 @@ function engineFor(file, names) {
 // Quick look before parsing: a quoted string or a template that starts like a key.
 const keyShaped = /['"`][a-z0-9-]+\.[a-z0-9-]/;
 
-/** A string literal in a place that isn't an expression: a type, a module name, a property's name. */
-function isNotExpression(node, parent, key) {
-  switch (parent.type) {
-    case 'TSLiteralType':
-    case 'ImportDeclaration':
-    case 'ExportNamedDeclaration':
-    case 'ExportAllDeclaration':
-    case 'ImportExpression':
-    case 'TSImportType':
-    case 'TSExternalModuleReference':
-    case 'TSEnumMember':
-    case 'TSModuleDeclaration':
-      return key !== 'initializer';
-    case 'ObjectProperty':
-    case 'ObjectMethod':
-    case 'ClassProperty':
-    case 'ClassMethod':
-    case 'TSPropertySignature':
-    case 'TSMethodSignature':
-      return key === 'key' && !parent.computed;
-    case 'MemberExpression':
-    case 'OptionalMemberExpression':
-      return key === 'property';
-    case 'ImportSpecifier':
-    case 'ExportSpecifier':
-      return true;
-    default:
-      return false;
-  }
-}
-
-function visit(node, parent, key, found) {
-  if (!node || typeof node.type !== 'string') {
-    return;
-  }
-
-  if (node.type === 'StringLiteral' && parent && !isNotExpression(node, parent, key)) {
-    found.push({ node, inJsxAttribute: parent.type === 'JSXAttribute' });
-  } else if (node.type === 'TemplateLiteral' && node.expressions.length > 0) {
-    found.push({ node, inJsxAttribute: false });
-  }
-
-  for (const child of Object.keys(node)) {
-    if (
-      child === 'loc' ||
-      child === 'start' ||
-      child === 'end' ||
-      child === 'leadingComments' ||
-      child === 'trailingComments' ||
-      child === 'innerComments' ||
-      child === 'extra'
-    ) {
-      continue;
-    }
-
-    const value = node[child];
-
-    if (Array.isArray(value)) {
-      for (const item of value) {
-        visit(item, node, child, found);
-      }
-    } else if (value && typeof value.type === 'string') {
-      visit(value, node, child, found);
-    }
-  }
-}
-
 /**
  * How the module at `from` imports a group's texts: through the owner's `module` name, or, with
  * none, by a path relative to it (Turbopack doesn't take an absolute one).
@@ -255,30 +185,14 @@ function load(source, standing) {
   });
   const ownerOfKey = (key) => owners.find((owner) => owner.keys.has(key));
   const ownerOfGroup = (group) => owners.find((owner) => owner.groups.has(group));
-  const extension = path.extname(this.resourcePath);
-  const plugins = ['decorators-legacy'];
+  const parsed = literalsOf(source, this.resourcePath);
 
-  if (extension === '.ts' || extension === '.tsx' || extension === '.mts') {
-    plugins.push('typescript');
-  }
-
-  if (extension !== '.ts' && extension !== '.mts') {
-    plugins.push('jsx');
-  }
-
-  let ast;
-
-  try {
-    ast = parse(source, { sourceType: 'module', plugins, errorRecovery: true });
-  } catch {
-    // Not ours to report: the bundler's own parse fails on the same source.
+  // Not ours to report: the bundler's own parse fails on the same source.
+  if (!parsed) {
     return source;
   }
 
-  const found = [];
-
-  visit(ast.program, null, null, found);
-
+  const { ast, found } = parsed;
   const imports = new Map();
   const binding = (specifier, prefix) => {
     if (!imports.has(specifier)) {

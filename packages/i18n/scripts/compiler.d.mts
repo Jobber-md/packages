@@ -34,3 +34,20 @@ export interface OwnerTexts {
 
 /** The owner in `root` (the current folder by default): see OwnerTexts. Throws on a setting it can't use. */
 export function describeOwner(root?: string): OwnerTexts;
+
+/** A key no source names (`unusedMessages`). */
+export interface UnusedMessage {
+  /** The package whose texts have it. */
+  owner: string;
+  /** The key, `orders.statuses.archived`. */
+  key: string;
+  /** The file of the default locale that holds it, from the workspace's root. */
+  file: string;
+}
+
+/**
+ * The keys of the owner in `root` (every owner of the workspace with `workspace`) that no source
+ * names: its own code's, and that of every package of the workspace that depends on it. Only the
+ * owner's own texts; nothing is written. Throws on a setting it can't use.
+ */
+export function unusedMessages(options?: CompileOptions): UnusedMessage[];
