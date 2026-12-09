@@ -21,7 +21,8 @@ of `src/`: it runs in a browser, on a server and at the edge.
   (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
 - **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
   `translate`, `statusCode`, `refusalOf`, `report`), with a default that needs nothing of it; never a rule of one app.
-  Each is given once: `meta`'s schema to `defineContracts`, the rest to `defineContext`.
+  Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's contracts
+  are written with, the rest to `defineContext`.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
   `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
 - **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure
@@ -47,4 +48,4 @@ of `src/`: it runs in a browser, on a server and at the edge.
   what an app names, and every type an app's inferred types name (`Json`, `Api`, `Routes` …), so the app can emit its
   declarations: `test/declarations.test.ts` builds a small app's `.d.ts` to keep it so (TS2883 otherwise). The types
   the others are computed with (`At`, `PathsOf`, `EventsOf` …) stay inside; a type an app needs of a call is given by
-  its address (`DataOf<typeof api, 'GET', '/flows'>`).
+  its address (`DataOf<typeof api, 'GET', '/flows'>`), or a stream's by the API (`StreamPathOf<typeof api>`).

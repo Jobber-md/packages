@@ -21,8 +21,11 @@ import type { InputOf, OutputOf, Schema } from './schema.js';
  *
  *   export const api = defineContracts([flows, people], {
  *     common: { 400: 'errors.validation', 401: 'errors.session-required' },
- *     meta: MetaSchema,
  *   });
+ *
+ * An app that says more of its operations than HTTP gives its schema of that once, and writes
+ * its contracts with what it gets back: `export const { defineContract, defineContracts } =
+ * defineMeta(MetaSchema)`.
  */
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -83,7 +86,7 @@ export type Answers = { readonly [status: number]: Answer };
 /**
  * What an app says of an operation beyond HTTP, for its own context and `after`: that it is open
  * to anyone, the roles it needs. The package knows none of it: the app's schema, given to
- * `defineContracts`, says what it may be.
+ * `defineMeta`, says what it may be.
  */
 export type Meta = Readonly<Record<string, unknown>>;
 
@@ -109,7 +112,7 @@ export type Operation<M = Meta> = MetaPart<M> & {
 
 /**
  * A resource's operations; `M` is what their `meta` may be. A contract written for the app's
- * meta is hinted where it is written: `defineContract([ … ] satisfies Contract<AppMeta>)`.
+ * meta comes from the `defineContract` of `defineMeta`, which checks it where it is written.
  */
 export type Contract<M = Meta> = readonly Operation<M>[];
 
@@ -193,33 +196,96 @@ export interface Api<
   readonly operations: { readonly [address: string]: Entry<M> };
 }
 
-type MetaIn<S> = S extends Schema ? InputOf<S> : Meta;
-
-type MetaOut<S> = S extends Schema ? OutputOf<S> : Meta;
-
-export interface ApiInit<Common extends Answers, S extends Schema | undefined> {
+export interface ApiInit<Common extends Answers> {
   /**
    * The errors any operation may answer without naming them: a request that doesn't pass its
    * schema (400), a request without the right to it (401). An operation's own answer at that
    * status wins.
    */
   readonly common?: Common;
-  /**
-   * The schema of every operation's `meta`, the app's. Each operation's is checked by it here,
-   * so it validates at once, and the server sees its output, typed.
-   */
-  readonly meta?: S;
 }
 
 /**
- * The API: every contract, and every operation by its address. Two operations at one address,
- * or a `meta` its schema refuses, throw here, as the module loads.
+ * The API: every contract, and every operation by its address. Two operations at one address
+ * throw here, as the module loads. Its operations' `meta` is what they say, unchecked: an app
+ * that has a schema for it joins its contracts with the `defineContracts` of `defineMeta`.
  */
 export function defineContracts<
-  const C extends readonly Contract[] & readonly Contract<MetaIn<S>>[],
+  const C extends readonly Contract[],
   const Common extends Answers = Record<never, never>,
-  S extends Schema | undefined = undefined,
->(contracts: C, init: ApiInit<Common, S> = {}): Api<C, Common, MetaOut<S>> {
+>(contracts: C, init: ApiInit<Common> = {}): Api<C, Common> {
+  return join(contracts, init);
+}
+
+/**
+ * Each operation's `meta` with a key the schema doesn't know made `never`. A literal is checked
+ * for keys it shouldn't have only while it doesn't fit its type at all: beside a key it knows, a
+ * misspelt one (`rols`) would pass, and a schema that strips unknown keys would drop it unsaid.
+ */
+export type KnownMeta<C, M> = {
+  readonly [I in keyof C]: C[I] extends { readonly meta: infer V }
+    ? Omit<C[I], 'meta'> & {
+        readonly meta: { readonly [K in keyof V]: K extends keyof M ? V[K] : never };
+      }
+    : C[I];
+};
+
+/**
+ * `defineContract` and `defineContracts` for an app's `meta`, whose schema is given here once.
+ * The types take each operation's `meta` as the schema's input, so a value or a key it doesn't
+ * know is an error where the operation is written; a field it requires is required of every
+ * operation. The server sees each operation's `meta` as the schema's output, defaults filled in.
+ */
+export interface Definers<S extends Schema> {
+  /**
+   * A resource's operations, as `defineContract` makes them, whose `meta` the schema checks
+   * here too, so a contract it refuses throws in its own module.
+   */
+  defineContract<const C extends Contract<InputOf<S>>>(operations: C & KnownMeta<C, InputOf<S>>): C;
+  /** The API, as `defineContracts` makes it, with every operation's `meta` as the schema makes it. */
+  defineContracts<
+    const C extends readonly Contract[] & readonly Contract<InputOf<S>>[],
+    const Common extends Answers = Record<never, never>,
+  >(
+    contracts: C,
+    init?: ApiInit<Common>,
+  ): Api<C, Common, OutputOf<S>>;
+}
+
+/**
+ * The app's `meta`, said once: its schema, and the `defineContract` and `defineContracts` that
+ * check every operation's by it. The schema must check at once (no async refinements): it runs
+ * as the modules load.
+ *
+ *   export const { defineContract, defineContracts } = defineMeta(
+ *     z.object({ public: z.boolean().default(false), roles: z.array(z.string()).default([]) }),
+ *   );
+ */
+export function defineMeta<S extends Schema>(meta: S): Definers<S> {
+  // The types say what an operation's meta may be; at run time a contract is one like any other.
+  return {
+    defineContract: (operations) => {
+      const problems: string[] = [];
+
+      for (const entry of index(operations as Contract)) {
+        withMeta(meta, entry, problems);
+      }
+
+      if (problems.length > 0) {
+        throw new TypeError(problems.join('\n'));
+      }
+
+      return operations;
+    },
+    defineContracts: (contracts, init = {}) => join(contracts, init, meta),
+  };
+}
+
+function join<C extends readonly Contract[], Common extends Answers, M>(
+  contracts: C,
+  init: ApiInit<Common>,
+  meta?: Schema,
+): Api<C, Common, M> {
   const common = (init.common ?? {}) as Common;
   const operations: Record<string, Entry> = {};
   const problems: string[] = [];
@@ -232,7 +298,7 @@ export function defineContracts<
 
   for (const contract of contracts) {
     for (const entry of index(contract, common, operations)) {
-      operations[entry.address] = init.meta ? withMeta(init.meta, entry, problems) : entry;
+      operations[entry.address] = meta ? withMeta(meta, entry, problems) : entry;
     }
   }
 
@@ -240,7 +306,7 @@ export function defineContracts<
     throw new TypeError(problems.join('\n'));
   }
 
-  return { contracts, common, operations: operations as Api<C, Common, MetaOut<S>>['operations'] };
+  return { contracts, common, operations: operations as Api<C, Common, M>['operations'] };
 }
 
 /** The entry with its `meta` as the schema makes it; one it refuses is a problem. */

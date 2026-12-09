@@ -12,11 +12,11 @@ need it.
 pnpm add @jobber-space/api
 ```
 
-| Entry                      | What it is                                                                 |
-| -------------------------- | -------------------------------------------------------------------------- |
-| `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `json<T>()`, `bytes()` |
-| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream      |
-| `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server |
+| Entry                      | What it is                                                                               |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `@jobber-space/api`        | `defineContract`, `defineContracts`, `defineMeta` and the bodies: `json<T>()`, `bytes()` |
+| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                    |
+| `@jobber-space/api/server` | `defineContext`: the app's context over its API, the routes and the server               |
 
 ## A contract
 
@@ -74,25 +74,43 @@ An operation:
 | `body`     | A schema of the JSON body, or `formData()` for an upload.                                                                    |
 | `response` | By status. A success: a schema, `json<T>()`, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several. |
 
-`meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineContracts`,
-which checks each operation's `meta` by it as the module loads (so it validates at once) and keeps its output, defaults
-filled in, for the server. A field the schema requires is required of every operation, in the types too. A contract is
-hinted where it is written with `satisfies`. Two APIs in one program each have their own schema; nothing is global.
+`meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineMeta`, which
+gives back the app's own `defineContract` and `defineContracts`. The contracts are written and joined with them, so
+every operation's `meta` is checked by the schema where it is written, in the types and as the module loads: a value it
+doesn't take, a key it doesn't know (`rols` for `roles`) and a field it requires but the operation leaves out are errors
+there. The server gets the schema's output, defaults filled in. The schema must check at once (no async refinements).
+Two APIs in one program each have their own schema; nothing is global.
 
 ```ts
-import type { Contract } from '@jobber-space/api';
+// api/meta.ts
+import * as z from 'zod';
 
-export const meta = z.object({
-  public: z.boolean().default(false),
-  roles: z.array(z.string()).default([]),
-});
+import { defineMeta } from '@jobber-space/api';
+
+export const { defineContract, defineContracts } = defineMeta(
+  z.object({
+    public: z.boolean().default(false),
+    roles: z.array(z.string()).default([]),
+  }),
+);
+
+// api/health.ts
+import { json } from '@jobber-space/api';
+
+import { defineContract } from './meta';
 
 export const health = defineContract([
   { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
-] satisfies Contract<z.input<typeof meta>>);
+]);
 
-export const api = defineContracts([flows, people, health], { common, meta });
+// api/index.ts
+import { defineContracts } from './meta';
+
+export const api = defineContracts([flows, people, health], { common });
 ```
+
+The package's own `defineContract` and `defineContracts` take any `meta` and check none: an API without a schema for it
+keeps each operation's as written.
 
 An error's code names why it was refused, and its text says it in the caller's language: "You can't publish flows",
 not "Forbidden". Two operations may share a code (`flows.not-found`); a status refused for several reasons lists them.
@@ -230,7 +248,7 @@ with nothing required may be left out. The result is plain data, which a Server 
 | `ok` / `kind`        | When                                                                                                                                                 |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `ok: true`           | A 2xx: `status` and `data`, typed by the status. Nothing is `undefined`, a file a `Blob`.                                                            |
-| `kind: 'refused'`    | A problem with a code: `status`, `error` with one of the status's codes, `requestId`.                                                                |
+| `kind: 'refused'`    | A problem with a code: `status`, `error` with one of the status's codes, `requestId`. Without a `detail`, its `title`, or else its code, is one.     |
 | `kind: 'unexpected'` | A status the operation doesn't declare, an error that isn't a problem (a proxy's page), or, on a checking client, a code the status doesn't declare. |
 | `kind: 'network'`    | No response, or a body cut after its headers: `message`.                                                                                             |
 | `kind: 'invalid'`    | On a checking client: a part (`params` … `body`, or `response`) its schema refused, `issues`.                                                        |
@@ -265,8 +283,10 @@ as a digest alone, without its message or its failure: a form and a Server Actio
 | `onFailure`       | Every failure, before it is given, with its error body; what it throws replaces the result. |
 | `throw`           | `true`: calls give a success's data and throw an `ApiError` for a failure.                  |
 
-A call's headers are never required: the client's `headers()` gives the usual ones, and a checking client checks them
-all by the operation's schema before the request goes.
+A call's headers are never required, in the types either, even those the operation's schema requires: the client's
+`headers()` gives the usual ones (a tenant, a language), which the types of a call can't see. A checking client checks
+them all, the client's and the call's, by the schema before the request goes, and gives one it lacks as `invalid`
+(`part: 'headers'`); the server refuses it with a 400.
 
 A call's types by its address, for a form's input, a loader's data or a Server Action's result:
 `CallInputOf<typeof api, 'POST', '/flows/:flow/publish'>`, `ResultOf<typeof api, 'GET', '/flows'>` and
@@ -302,6 +322,20 @@ const close = subscribe(http, '/companies/:company/events', {
   params: { company },
   events: { campaign: (data) => update(data) },
 });
+```
+
+An app's own function over it names a stream by the API's type: `StreamPathOf<typeof api>` is the paths of its
+streams, and `SubscribeInputOf<typeof api, Path>` what `subscribe` takes for one, both from `/client`.
+
+```ts
+import type { StreamPathOf, SubscribeInputOf } from '@jobber-space/api/client';
+
+export function openEvents<Path extends StreamPathOf<typeof api>>(
+  path: Path,
+  input: SubscribeInputOf<typeof api, Path> & { readonly enabled: boolean },
+): () => void {
+  return input.enabled ? subscribe(http, path, input) : () => {};
+}
 ```
 
 A subscription is reopened after 3 s, doubling up to a minute, with the server's `retry:` and `Retry-After`

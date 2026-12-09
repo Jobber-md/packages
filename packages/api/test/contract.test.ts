@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { defineContract, defineContracts, json } from '@jobber-space/api';
+import * as z from 'zod';
+
+import { defineContract, defineContracts, defineMeta, json } from '@jobber-space/api';
 import type { Api } from '@jobber-space/api';
 
-import { api, flows, meta } from './fixtures.ts';
+import { api, definers, flows } from './fixtures.ts';
 
 function at(address: string, operations: Api['operations'] = api.operations) {
   const entry = operations[address];
@@ -68,14 +70,50 @@ test("given the app's meta schema, the API checks each operation's meta as it is
 
   assert.throws(
     // @ts-expect-error: the types check the meta against the schema too.
-    () => defineContracts([bad], { meta }),
+    () => definers.defineContracts([bad]),
     /GET \/a: its meta public doesn't pass/,
   );
   assert.equal(
-    defineContracts([defineContract([{ method: 'GET', path: '/b', response: { 204: null } }])], {
-      meta,
-    }).operations['GET /b']?.meta.public,
+    definers.defineContracts([
+      defineContract([{ method: 'GET', path: '/b', response: { 204: null } }]),
+    ]).operations['GET /b']?.meta.public,
     false,
+  );
+});
+
+test("a contract written for the app's meta is checked where it is written", () => {
+  assert.throws(
+    () =>
+      definers.defineContract([
+        // @ts-expect-error: the types check it there too.
+        { method: 'GET', path: '/a', meta: { public: 'yes' }, response: { 204: null } },
+      ]),
+    /GET \/a: its meta public doesn't pass/,
+  );
+
+  const written = [{ method: 'GET', path: '/b', response: { 204: null } }] as const;
+
+  // The contract as written: its meta's output is the API's, made as it is joined.
+  assert.equal(definers.defineContract(written), written);
+});
+
+test('without a schema, the API keeps each meta as written', () => {
+  const own = defineContract([
+    { method: 'GET', path: '/a', meta: { scope: 'flows' }, response: { 204: null } },
+    { method: 'GET', path: '/b', response: { 204: null } },
+  ]);
+  const { operations } = defineContracts([own]);
+
+  assert.deepEqual(at('GET /a', operations).meta, { scope: 'flows' });
+  assert.deepEqual(at('GET /b', operations).meta, {});
+});
+
+test('a schema that checks asynchronously is refused as the module loads', () => {
+  const later = defineMeta(z.object({}).refine(async () => true));
+
+  assert.throws(
+    () => later.defineContract([{ method: 'GET', path: '/a', meta: {}, response: { 204: null } }]),
+    /validates asynchronously/,
   );
 });
 
