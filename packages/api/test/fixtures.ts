@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { bytes, defineContract, defineContracts, formData, json, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineMeta, formData, json, stream } from '@jobber-space/api';
 import { defineContext, Refusal } from '@jobber-space/api/server';
 import type { ContextOptions, Report } from '@jobber-space/api/server';
 
@@ -64,13 +64,15 @@ export const flows = defineContract([
   },
 ]);
 
-export const health = defineContract([
+/** The app's contracts, written and joined for its meta. */
+export const definers = defineMeta(meta);
+
+export const health = definers.defineContract([
   { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json() } },
 ]);
 
-export const api = defineContracts([flows, health], {
+export const api = definers.defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
-  meta,
 });
 
 /* The texts, in two languages; a key without one is its own text. */

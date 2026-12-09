@@ -1,5 +1,5 @@
 import { entryAt } from '../contract/contract.js';
-import type { Entry, EventData, HttpMethod } from '../contract/contract.js';
+import type { Entry, EventData, HttpMethod, Problem } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import type { AnyApi } from '../contract/types.js';
@@ -287,7 +287,7 @@ interface Read {
   readonly data: unknown;
   /** The body parsed as JSON. */
   readonly json: boolean;
-  /** An RFC 9457 problem: `application/problem+json`, with a code and a detail. */
+  /** An RFC 9457 problem: `application/problem+json`, with a code; `data` has its detail. */
   readonly problem?: boolean;
   /** A JSON body that didn't parse. */
   readonly broken?: Issue;
@@ -313,8 +313,9 @@ async function readBody(response: Response): Promise<Read> {
 
     try {
       const data = JSON.parse(text) as unknown;
+      const problem = problemOf(type, data);
 
-      return { data, json: true, problem: isProblem(type, data) };
+      return problem ? { data: problem, json: true, problem: true } : { data, json: true };
     } catch (error) {
       return { data: text, json: false, broken: { message: String(error), path: [] } };
     }
@@ -331,15 +332,36 @@ async function readBody(response: Response): Promise<Read> {
   return { data: text === '' ? undefined : text, json: false };
 }
 
-/** An RFC 9457 problem of this API: its media type, and the code and detail the API always gives. */
-function isProblem(type: string, data: unknown): boolean {
+/**
+ * An RFC 9457 problem of this API: its media type and its code. The RFC lets a server leave the
+ * detail out, so a problem without one is still a refusal, not an unexpected answer: its detail
+ * is its title, or else its code, so a page that shows `error.detail` shows something. This
+ * package's server always gives one, in the caller's language.
+ */
+function problemOf(type: string, data: unknown): Problem | undefined {
   if (!/^application\/problem\+json\b/i.test(type) || typeof data !== 'object' || data === null) {
-    return false;
+    return undefined;
   }
 
-  const { code, detail } = data as { code?: unknown; detail?: unknown };
+  const problem = data as {
+    readonly code?: unknown;
+    readonly detail?: unknown;
+    readonly title?: unknown;
+  };
 
-  return typeof code === 'string' && typeof detail === 'string';
+  if (typeof problem.code !== 'string') {
+    return undefined;
+  }
+
+  if (typeof problem.detail === 'string') {
+    return data as Problem;
+  }
+
+  return {
+    ...(data as Problem),
+    detail:
+      typeof problem.title === 'string' && problem.title !== '' ? problem.title : problem.code,
+  };
 }
 
 /** A response read by the operation's responses: its status declared, its body checked. */

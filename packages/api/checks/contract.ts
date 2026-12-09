@@ -1,7 +1,15 @@
 import * as z from 'zod';
 
-import { bytes, defineContract, defineContracts, formData, json, stream } from '@jobber-space/api';
-import type { Contract } from '@jobber-space/api';
+import {
+  bytes,
+  defineContract,
+  defineContracts,
+  defineMeta,
+  formData,
+  json,
+  stream,
+} from '@jobber-space/api';
+import type { Json } from '@jobber-space/api';
 
 /*
  * What a contract makes of its operations, for TypeScript: type checks alone, nothing runs. The
@@ -60,13 +68,19 @@ export const flows = defineContract([
   { method: 'POST', path: '/flows/import', body: formData(), response: { 201: Flow } },
 ]);
 
-export const health = defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
-] satisfies Contract<z.input<typeof meta>>);
+// The app's meta, said once: its contracts are written, and joined, with what it gives back.
+const app = defineMeta(meta);
 
-export const api = defineContracts([flows, health], {
+export const health = app.defineContract([
+  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } },
+]);
+
+// A contract written for the app's meta keeps every literal: its method, path and answers.
+expect<Same<(typeof health)[0]['path'], '/health'>>(true);
+expect<Same<(typeof health)[0]['response'][200], Json<'ok'>>>(true);
+
+export const api = app.defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
-  meta,
 });
 
 /** A contract whose meta the app's schema doesn't take: it is written, but never joined. */
@@ -75,19 +89,36 @@ export const loose = defineContract([
 ]);
 
 // @ts-expect-error a contract whose meta the API's schema doesn't take
-defineContracts([loose], { meta });
+app.defineContracts([loose]);
 
-defineContract([
-  // @ts-expect-error a value the app's meta doesn't take, hinted where it is written
+app.defineContract([
+  // @ts-expect-error a value the app's meta doesn't take, where it is written
   { method: 'GET', path: '/open', meta: { public: false }, response: { 204: null } },
-] satisfies Contract<z.input<typeof meta>>);
+]);
 
-const scoped = z.object({ scope: z.string() });
-const scopedContract = defineContract([
+app.defineContract([
+  {
+    method: 'GET',
+    path: '/typo',
+    // @ts-expect-error a key the app's meta doesn't know, beside one it does
+    meta: { public: true, rols: ['admin'] },
+    response: { 204: null },
+  },
+]);
+
+// Without a schema, an API takes any meta, and the server sees it as written.
+defineContracts([loose]);
+
+const scoped = defineMeta(z.object({ scope: z.string() }));
+const scopedContract = scoped.defineContract([
   { method: 'GET', path: '/scoped', meta: { scope: 'flows' }, response: { 204: null } },
 ]);
 const unscoped = defineContract([{ method: 'GET', path: '/scoped', response: { 204: null } }]);
 
-defineContracts([scopedContract], { meta: scoped });
+scoped.defineContracts([scopedContract]);
 // @ts-expect-error a meta with a required field is required of every operation
-defineContracts([unscoped], { meta: scoped });
+scoped.defineContracts([unscoped]);
+scoped.defineContract([
+  // @ts-expect-error and where the operation is written
+  { method: 'GET', path: '/scoped', response: { 204: null } },
+]);

@@ -21,7 +21,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const app = `
 import * as z from 'zod';
 
-import { bytes, defineContract, defineContracts, formData, json, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineMeta, formData, json, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import { defineContext } from '@jobber-space/api/server';
 
@@ -34,7 +34,9 @@ export const flows = defineContract([
   { method: 'GET', path: '/flows/:flow/events', response: { 200: stream({ done: z.object({ id: z.string() }) }) } },
 ]);
 
-export const api = defineContracts([flows], { common: { 401: 'errors.session' }, meta });
+export const { defineContract: defineAppContract, defineContracts: defineAppContracts } = defineMeta(meta);
+export const health = defineAppContract([{ method: 'GET', path: '/health', meta: { public: true }, response: { 200: json<'ok'>() } }]);
+export const api = defineAppContracts([flows, health], { common: { 401: 'errors.session' } });
 
 export const http = defineClient<typeof api>()({ baseUrl: '/api' });
 export const loud = defineClient<typeof api>()({ baseUrl: '/api', throw: true, fallback: () => ({ code: 'x', detail: 'X' }) });

@@ -148,6 +148,29 @@ test("an error that isn't a problem is unexpected: a gateway's JSON, a problem w
   }
 });
 
+test('a problem without a detail is still refused: its title, or else its code, is the detail', async () => {
+  const titled = { code: 'flows.list.forbidden', title: 'Forbidden' };
+  const bare = { code: 'flows.list.forbidden' };
+
+  for (const validate of [api, undefined]) {
+    const { fetch } = fakeFetch(problemResponse(403, titled), problemResponse(403, bare));
+    const http = defineClient<typeof api>()({ baseUrl: '/api', fetch, validate });
+
+    assert.deepEqual(await http.get('/flows'), {
+      ok: false,
+      kind: 'refused',
+      status: 403,
+      error: { ...titled, detail: 'Forbidden' },
+    });
+    assert.deepEqual(await http.get('/flows'), {
+      ok: false,
+      kind: 'refused',
+      status: 403,
+      error: { ...bare, detail: 'flows.list.forbidden' },
+    });
+  }
+});
+
 test("a fallback gives every failure the server sent no error body for one: a network that's down", async () => {
   const { fetch } = fakeFetch(new TypeError('fetch failed'));
   const http = defineClient<typeof api>()({

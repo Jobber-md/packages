@@ -96,6 +96,17 @@ export type SubscribeInput<O> = Omit<CallInput<O>, 'body' | 'signal' | 'init'> &
   readonly reopen?: Reopen;
 };
 
+/**
+ * The paths of an API's streams, those `subscribe` opens: for a function of the app's own that
+ * opens one, `(path: StreamPathOf<typeof api>) => …`.
+ */
+export type StreamPathOf<A extends AnyApi> = StreamPathsOf<OperationsOf<A>>;
+
+/** What `subscribe` takes for a stream of an API, by its path. */
+export type SubscribeInputOf<A extends AnyApi, Path extends StreamPathOf<A>> = SubscribeInput<
+  At<A, 'GET', Path>
+>;
+
 interface LooseInput {
   readonly params?: object;
   readonly query?: object;
