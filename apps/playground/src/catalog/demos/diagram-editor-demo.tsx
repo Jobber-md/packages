@@ -78,8 +78,12 @@ const snap = (point: DiagramPoint) => ({
   y: Math.round(point.y / 10) * 10,
 });
 
-/* The steps in columns, left to right, a wire back to an earlier step drawn around them. */
-const arrange: DiagramLayout = (nodes, edges) => layoutLayered(nodes, edges).positions;
+/*
+ * The steps in columns, left to right, a wire back to an earlier step drawn around them, and a
+ * run of steps one after another in a straight line.
+ */
+const arrange: DiagramLayout = (nodes, edges) =>
+  layoutLayered(nodes, edges, { straighten: true }).positions;
 
 const diagram = createDiagramController();
 let added = 0;
