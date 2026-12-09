@@ -30,7 +30,7 @@ import { createServer } from './server.js';
 /** A refusal anywhere in the work: its status, its code, and what its text and body take. */
 export interface RefusalInit {
   readonly status: number;
-  /** The code, and the key of its text; none: the status's only code of the operation. */
+  /** The code, and the key of its text; none: the status's only code of the operation, a common one too. */
   readonly code?: string;
   /** Values for the text: `{ limit }` in "All {limit} attempts are used". */
   readonly values?: Readonly<Record<string, unknown>>;
