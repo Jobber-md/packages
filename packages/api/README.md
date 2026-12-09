@@ -199,6 +199,10 @@ A `Refusal` without a code, as the context's 401 above, takes its operation's on
 too; at a status of no code or of several, it is undeclared. A `Refusal`, or an error that extends it, needs no
 `refusalOf`; its `headers` go with its answer.
 
+A JSON body is read only when its `Content-Type` is JSON (`application/json`, or a type over it, `…+json`). None at
+all is what `emptyBody` says, `undefined` by default: `emptyBody: {}` lets a caller leave out a body of optional
+fields. `emptyBody` is given to the app, as `limits` is, or to a context.
+
 What the server answers by itself:
 
 | When                                                                   | Answer                                                               |
@@ -206,6 +210,8 @@ What the server answers by itself:
 | A query, header or body its schema refuses                             | 400: the common code, each field's text by path, the first as detail |
 | A param its schema refuses                                             | 404, as an address no operation has, not an operation's code         |
 | A body over its limit (`limits`: JSON 1 MiB, an upload 10 MiB)         | 413, the status's code, counted as it is read, before the handler    |
+| A JSON body of another type (`text/plain`, a form)                     | 415: never read as JSON, so another site's form can't post it        |
+| A JSON body with a key that reaches a prototype (`__proto__`)          | 400, the key's path                                                  |
 | An error thrown deep in the work (`refusalOf` makes it one)            | its status, its code's text                                          |
 | A refusal its operation doesn't declare                                | its status and code, the status's text, and a report                 |
 | An answer the contract doesn't allow, or an error that isn't a refusal | 500, and a report                                                    |
@@ -313,10 +319,16 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
   }),
   ```
 
-- **`rateLimiter({ store })`** counts requests in a store: `memoryStore()` for one process, the app's own (a database,
-  Redis) for several, through `hit(key, ttlMs)`. `limits.count(request, { key, ip, by, code })` counts by the caller's
-  address and by a value, and refuses a request over a limit with a 429, its `Retry-After`, and `{ limit, retryAfter }`
-  for its text. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
+  `owe()` owes it again once done: a check that passed, then another asked for since (a permission checked once its
+  record is loaded). A duty whose work is done deep in the app's code is judged at the end instead, by what
+  `settled` says once the handler answered: `duty(request, 'access', () => access.settled)`.
+
+- **`rateLimiter({ store, refusal })`** counts requests in a store: `memoryStore()` for one process, the app's own (a
+  database, Redis) for several, through `hit(key, { limit, ttlMs, blockMs })`. `limits.count(request, { key, ip, by,
+  code })` counts by the caller's address and by a value, and refuses a request over a limit with a 429, its
+  `Retry-After`, and `{ limit, retryAfter }` for its text. A limit with `blockMs` refuses the caller that went over it
+  for that long, and counts nothing meanwhile. `refusal({ limit, retryAfter, availableAt }, rule)` says the 429's code,
+  values and details instead: when the caller may ask again, for a page that counts down. The address is the adapter's (`fetch(request, { ip })`), keyed as one caller: IPv4 inside IPv6 as
   IPv4, IPv6 by its /64. The rules and their numbers are the app's. Every answer of a request it counted tells the
   caller where it stands by the limit nearest: `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (seconds).
 
@@ -341,7 +353,11 @@ export const context = defineContext(api, {
     timeoutMs: timeout(),
     cache: cacheControl(),
     rateLimit: rateLimit(limits, {
-      'sign-in': { ip: { limit: 10, ttlMs: 15 * 60_000 } },
+      'sign-in': {
+        ip: { limit: 10, ttlMs: 15 * 60_000 },
+        // By the account the body names too, read once: the handler gets the same body.
+        by: { limit: 5, ttlMs: 15 * 60_000, value: async ({ body }) => emailOf(await body()) },
+      },
       search: { ip: { limit: 60, ttlMs: 60_000 } },
     }),
   },
@@ -354,8 +370,8 @@ export const context = defineContext(api, {
   key `meta` doesn't have, or a macro of another value, is a type error. A macro runs only for an operation whose
   `meta` has a value under its key, a schema's default too.
 - **Around the operation, before its context,** in the order the keys are given, the first outermost. A macro gets its
-  value and `{ request, entry, headers, next }`: `headers` are the answer's, which the handler may change; `next()`
-  answers, a refusal's problem too. It refuses by throwing a `Refusal`, answered as its operation declares.
+  value and `{ request, entry, headers, body, next }`: `headers` are the answer's, which the handler may change;
+  `body()` is the JSON body as read, before its schema, and read once; `next()` answers, a refusal's problem too. It refuses by throwing a `Refusal`, answered as its operation declares.
 - **The app's and the module's.** `defineApp({ macros })` gives every module's operations theirs, typed by the app's
   `meta`; a context's macro under a key wins over the app's.
 
@@ -363,11 +379,11 @@ export const context = defineContext(api, {
 | --------------------------- | ----------------- | ------------------------------------------------------------------------------- |
 | `timeout()`                 | milliseconds      | A 504 by its status's code once the operation takes longer; the handler goes on |
 | `cacheControl()`            | a `Cache-Control` | Set on a success whose handler set none; a refusal is never kept                |
-| `rateLimit(limiter, rules)` | a rule's name     | Counts by the caller's address before the context; over its limit, a 429        |
+| `rateLimit(limiter, rules)` | a rule's name     | Counts by address and `by.value` before the context; over its limit, a 429      |
 
-A macro of the app's own is a function: `(value, { request, entry, headers, next }) => Promise<Response>`, typed
-`Macro<V>`. A count by a value of the request (an email, an account) needs its body, so it stays the handler's:
-`limits.count(request, { key, by: { value: body.email, limit: 5, ttlMs } })`.
+A macro of the app's own is a function: `(value, { request, entry, headers, body, next }) => Promise<Response>`, typed
+`Macro<V>`. A rule's `by.value` reads the request or its body and gives a string, or none to count by address alone; a
+body it can't read is the operation's refusal (413, 415, 400), before the context.
 
 ## An app of modules
 
@@ -419,16 +435,19 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
   gives its own. The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
   statuses no operation names: an address no module has, a body too large, a bug, `app.refuse(error, request)` for the
   adapter's own. A status without one is `http-<status>`. `prefix: '/api'` serves `/api/flows`, never `/apix/flows`.
+  A path outside it that no module answers is the app's 404, or what `outside(request)` answers: a page's plain 404.
 - **An adapter** gives the app what `Request` doesn't carry, the caller's address and host, as it trusts them (a proxy's
   `X-Forwarded-For` only from the proxy): `app.fetch(request, { ip, host })`. What the adapter refuses itself, before
   the app (a body larger than it takes), it answers as the app would: `app.refuse(new Refusal({ status: 413 }),
-  request)`.
+  request)`, through every module's `around` and hook (CORS, a request's storage), to no operation.
 - **A path is one module's.** Two modules with paths that could be one address (`/bills/:bill` and `/bills/:id`, by
   any method) throw as the second joins; so do two modules of one name, and a module added after the app started.
 - **Start and stop.** `start()` starts the modules in the order of `use`; one that fails stops those started, in
-  reverse, and its error is thrown. `stop()` stops them in reverse, each within its `stopMs` (the app's, 10 s by
-  default): one that fails or takes too long keeps no other from stopping, and their errors are thrown together after.
-- **A module is any object with a name**: `start`, `stop`, `stopMs` and `around` are each optional. `around(request,
+  reverse, and its error is thrown. `drain()` runs every started module's `drain` at once, as the server takes no more
+  requests, beside those under way: a worker that takes no more jobs and finishes its own. `stop()` drains, unless the
+  app was, then stops the modules in reverse. Each `drain` and `stop` has its `stopMs` (the app's, 10 s by default):
+  one that fails or takes too long keeps no other from going on, and their errors are thrown together after.
+- **A module is any object with a name**: `start`, `drain`, `stop`, `stopMs` and `around` are each optional. `around(request,
   next, app)` answers by calling `next`, or by itself; `app.status` is where the app is in its life (`idle`, `starting`,
   `running`, `stopping`, `stopped`).
 
@@ -481,6 +500,7 @@ else a hook returns is no answer, so a `cache.set(…)` returned by chance chang
 | `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500                 |
 | `report`   | a refusal not declared, an answer not allowed, a bug    | nothing: the answer is made                          |
 | `start`    | as a module's `start`, at its place                     | —                                                    |
+| `drain`    | as a module's `drain`, beside the others                | —                                                    |
 | `stop`     | as a module's `stop`, at its place in the reverse order | —                                                    |
 
 What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and its handlers.
@@ -509,14 +529,15 @@ const server = await serve(app, { port: 3000, trustProxy: ['private'] });
   `-Proto` count: addresses, subnets (`10.0.0.0/8`), and `private` for loopback and the private networks; or a function
   of a proxy's address. The address is the first one, walking back from the socket, that isn't a trusted proxy. The
   host is given without its port. Without `trustProxy`, the socket's address and the request's `Host`.
-- **Stop.** `SIGINT` and `SIGTERM` (`signals`, `false` for none) stop it, then end the process; a second signal ends it
-  at once. `stop()` takes no more requests and closes each idle connection, ends every open stream of events (its client
-  reconnects elsewhere), waits up to `drainMs` (10 s) for the requests under way, then stops the app.
+- **Stop.** `SIGINT` and `SIGTERM` (`signals`, `false` for none) stop it, then end the process by that signal, as its
+  supervisor expects (143 for `SIGTERM`); a second signal ends it at once. `stop()` takes no more requests and closes
+  each idle connection, ends every open stream of events (its client reconnects elsewhere), drains the app while it
+  waits up to `drainMs` (10 s) for the requests under way, then stops the app.
 - **A client that leaves** aborts its request's `signal` and cancels its answer's body: a stream's source stops.
 - **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
   stopping are then the app's.
 
-`serve` takes any `{ fetch(request, connection), start?, stop? }`. `/node` is the package's only part on Node: the
+`serve` takes any `{ fetch(request, connection), start?, drain?, stop? }`. `/node` is the package's only part on Node: the
 contract, the client, the server and the app stay on the web's `Request` and `Response`.
 
 ## The client

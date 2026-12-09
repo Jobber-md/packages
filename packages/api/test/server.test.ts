@@ -207,7 +207,7 @@ test('a request its schemas refuse: 400, the fields translated, the first as the
   const broken = await server.fetch(
     new Request(`http://api.example.com/api/flows/${flowId}/publish`, {
       method: 'POST',
-      headers: { authorization: 'Bearer ana' },
+      headers: { authorization: 'Bearer ana', 'content-type': 'application/json' },
       body: '{',
     }),
   );
@@ -622,4 +622,44 @@ test('a body over its limit is a 413 before the handler, counted as it is read',
     { status: 201, body: { id: 'f2', name: 'Intro' } },
   );
   assert.equal(reports.length, 0);
+});
+
+test('a JSON body: of a JSON type alone, none as `emptyBody` says, no key that reaches a prototype', async () => {
+  const publish = (body: string, type?: string, overrides: Parameters<typeof makeServer>[0] = {}) =>
+    makeServer(overrides).server.fetch(
+      new Request(`http://api.example.com/api/flows/${flowId}/publish`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer ana',
+          ...(type !== undefined && { 'content-type': type }),
+        },
+        body,
+      }),
+    );
+
+  // A form another site's page posts asks no preflight: its body is never read as JSON.
+  const plain = await read(await publish('{"note":"hi"}', 'text/plain'));
+
+  assert.equal(plain.status, 415);
+  assert.equal(plain.body.title, 'Unsupported Media Type');
+  assert.equal((await publish('{"note":"hi"}', 'application/merge-patch+json')).status, 200);
+  assert.equal((await publish('{"note":"hi"}', 'application/json; charset=utf-8')).status, 200);
+
+  // None at all, of any type, is the schema's to judge: `undefined` by default, `{}` when asked.
+  assert.equal((await publish('')).status, 400);
+  assert.equal((await publish('', undefined, { emptyBody: {} })).status, 200);
+  assert.equal((await publish('  ', 'application/json', { emptyBody: {} })).status, 200);
+
+  const poisoned = await read(
+    await publish('{"note":"hi","x":[{"__proto__":{"admin":true}}]}', 'application/json'),
+  );
+
+  assert.equal(poisoned.status, 400);
+  assert.deepEqual(poisoned.body.details[0].path, ['x', 0, '__proto__']);
+  assert.equal(
+    (await publish('{"constructor":{"prototype":{"admin":true}}}', 'application/json')).status,
+    400,
+  );
+  // A key named so, without what reaches a prototype, is a key like another.
+  assert.equal((await publish('{"note":"ok","constructor":"x"}', 'application/json')).status, 200);
 });

@@ -18,7 +18,12 @@ export interface Served {
   fetch(request: Request, connection: { ip?: string; host?: string }): Promise<Response>;
   /** Before the server listens: the app's modules. */
   start?(): Promise<void>;
-  /** After it took its last request: the app's modules, in reverse. */
+  /**
+   * As it takes no more requests, beside those under way: what winds down with them (a worker
+   * that takes no more jobs). The app's modules' `drain`.
+   */
+  drain?(): Promise<void>;
+  /** After it took its last request and drained: the app's modules, in reverse. */
   stop?(): Promise<void>;
 }
 
@@ -238,8 +243,9 @@ export interface ServeOptions extends ListenerOptions {
    */
   readonly drainMs?: number;
   /**
-   * The signals that stop the server, then the app, and end the process: a second one ends it at
-   * once. `false`: none, the app's own. Defaults to `SIGINT` and `SIGTERM`.
+   * The signals that stop the server, then the app, and end the process by the same signal, as
+   * its supervisor expects (143 for `SIGTERM`): a second one ends it at once. `false`: none, the
+   * app's own. Defaults to `SIGINT` and `SIGTERM`.
    */
   readonly signals?: readonly NodeJS.Signals[] | false;
 }
@@ -250,8 +256,9 @@ export interface NodeServer {
   /** The port it listens on: the one given, or the one it took. */
   readonly port: number;
   /**
-   * Takes no more requests, ends the streams of events, waits up to `drainMs` for the requests
-   * under way, then stops the app. Once: a second call gets the first's promise.
+   * Takes no more requests, ends the streams of events, drains the app while it waits up to
+   * `drainMs` for the requests under way, then stops the app. Once: a second call gets the
+   * first's promise.
    */
   stop(): Promise<void>;
 }
@@ -301,6 +308,14 @@ export async function serve(app: Served, options: ServeOptions = {}): Promise<No
         end();
       }
 
+      // What winds down with the server does so beside the requests under way, in its own time.
+      const wound = Promise.resolve()
+        .then(() => app.drain?.())
+        .then(
+          () => undefined,
+          (error: unknown) => ({ error }),
+        );
+
       // An idle connection kept alive would hold the close for its timeout: each is closed as it idles.
       const idle = setInterval(() => server.closeIdleConnections(), 100);
       const late = setTimeout(() => server.closeAllConnections(), drainMs);
@@ -315,7 +330,13 @@ export async function serve(app: Served, options: ServeOptions = {}): Promise<No
         clearTimeout(late);
       }
 
+      const failed = await wound;
+
       await app.stop?.();
+
+      if (failed) {
+        throw failed.error;
+      }
     })();
 
     return stopped;
@@ -324,7 +345,8 @@ export async function serve(app: Served, options: ServeOptions = {}): Promise<No
   for (const signal of signals || []) {
     const handler = () => {
       stop().then(
-        () => process.exit(0),
+        // Its handler is off: the signal again ends the process as the signal does.
+        () => process.kill(process.pid, signal),
         (error: unknown) => {
           console.error(error);
           process.exit(1);

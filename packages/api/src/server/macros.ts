@@ -1,5 +1,5 @@
 import type { Entry } from '../contract/contract.js';
-import type { RateLimiter, RateRule } from './limits.js';
+import type { Limit, RateLimiter, RateRule } from './limits.js';
 import { ServerRefusal } from './response.js';
 
 /*
@@ -14,6 +14,13 @@ export interface MacroInput {
   readonly entry: Entry;
   /** The answer's headers, the handler's `responseHeaders`: what a macro sets, the handler may change. */
   readonly headers: Headers;
+  /**
+   * The request's JSON body as read, before its schema checks it: within its limit, of a JSON
+   * type, none as the app's `emptyBody` says. Read once: the operation reads the same. A body
+   * it can't read throws the operation's refusal (413, 415, 400). None for an operation of no
+   * JSON body.
+   */
+  readonly body: () => Promise<unknown>;
   /**
    * The rest of the operation: the macros after it, the context, the handler. It answers, a
    * refusal's problem too; it throws only for what a macro after it throws.
@@ -77,27 +84,52 @@ export function cacheControl(): Macro<string> {
   };
 }
 
-/** A rule of `rateLimit`, by its name: what the caller's address may ask in a window. */
-export type RateRules = Readonly<Record<string, Omit<RateRule, 'key' | 'by'>>>;
+/**
+ * A rule of `rateLimit`, by its name: what the caller's address may ask in a window, and what
+ * one value of the request may: an email, an account. A request whose value is none (a body
+ * without one) is counted by its address alone.
+ */
+export interface MacroRateRule extends Omit<RateRule, 'key' | 'by'> {
+  readonly by?: Limit & {
+    readonly value: (
+      input: Omit<MacroInput, 'next'>,
+    ) => string | undefined | Promise<string | undefined>;
+  };
+}
+
+export type RateRules = Readonly<Record<string, MacroRateRule>>;
 
 /**
- * `meta: { rateLimit: 'sign-in' }`: the request counted by the rule of that name, by its
- * caller's address, before its context and body are read. A count by a value of the request (an
- * email, an account) is the handler's or the context's: `limits.count(request, { by })`.
+ * `meta: { rateLimit: 'sign-in' }`: the request counted by the rule of that name, before its
+ * context: by its caller's address, by a value read of it (`by.value`), or both.
+ *
+ *   rateLimit(limits, {
+ *     'sign-in': {
+ *       ip: { limit: 20, ttlMs: 60_000 },
+ *       by: { limit: 5, ttlMs: 900_000, value: async ({ body }) => emailOf(await body()) },
+ *     },
+ *   })
  */
 export function rateLimit<const R extends RateRules>(
   limiter: RateLimiter,
   rules: R,
 ): Macro<keyof R & string> {
-  return async (name, { request, next }) => {
+  return async (name, input) => {
     const rule = rules[name];
 
     if (!rule) {
       throw new TypeError(`No rate rule "${name}": the rules are ${Object.keys(rules).join(', ')}`);
     }
 
-    await limiter.count(request, { ...rule, key: name });
+    const { by, ...rest }: MacroRateRule = rule;
+    const value = by ? await by.value(input) : undefined;
+    const counted: RateRule = { ...rest, key: name };
 
-    return next();
+    await limiter.count(
+      input.request,
+      by && value !== undefined ? { ...counted, by: { ...by, value } } : counted,
+    );
+
+    return input.next();
   };
 }

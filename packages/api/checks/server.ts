@@ -9,7 +9,7 @@ import {
   rateLimiter,
   timeout,
 } from '@jobber-space/api/server';
-import type { FormFile, FormPart, Macro } from '@jobber-space/api/server';
+import type { FormFile, FormPart, Macro, RateStore } from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -161,6 +161,12 @@ hooked.server([]);
 const helped = defineContext(api, {
   context: (request) => {
     const owed = duty(request, 'access');
+    // Owed again, or judged at the end by the app's own state.
+    const loaded = duty(request, 'loaded', () => true);
+
+    loaded.owe();
+    // @ts-expect-error what settles a duty says whether it is done, nothing else
+    duty(request, 'checks', () => 'done');
 
     return {
       access: {
@@ -226,4 +232,43 @@ defineContext(api, {
 const signIn = rateLimit(rateLimiter(), { 'sign-in': { ip: { limit: 5, ttlMs: 60_000 } } });
 
 expect<Macro<'sign-in'>>(signIn);
+
+// A rule counts by a value read of the request: its JSON body as read, unchecked.
+rateLimit(rateLimiter(), {
+  'sign-in': {
+    ip: { limit: 20, ttlMs: 60_000 },
+    by: {
+      limit: 5,
+      ttlMs: 900_000,
+      blockMs: 900_000,
+      value: async ({ body, request }) => {
+        expect<unknown>(await body());
+
+        return request.headers.get('x-email') ?? undefined;
+      },
+    },
+  },
+});
+
+rateLimit(rateLimiter(), {
+  // @ts-expect-error a value is a string, or none: an account's id, not the account
+  'sign-in': { by: { limit: 5, ttlMs: 60_000, value: () => ({ id: 'a1' }) } },
+});
+
+// The 429 says what the app's page counts down to; its status and headers are the limiter's.
+rateLimiter({
+  refusal: ({ limit, retryAfter, availableAt }, rule) => ({
+    ...(rule.code !== undefined && { code: rule.code }),
+    values: { limit, retryAfter },
+    details: [{ availableAt: new Date(availableAt).toISOString() }],
+  }),
+});
+
+// @ts-expect-error a refusal of a rate limit is a 429
+rateLimiter({ refusal: () => ({ status: 403 }) });
+
+// A store gets the whole limit, so it can block a caller over it.
+expect<RateStore>({
+  hit: (_key, { limit, ttlMs, blockMs = ttlMs }) => ({ count: limit, resetAt: blockMs }),
+});
 expect<Macro<string>>(cacheControl());

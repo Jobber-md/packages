@@ -114,7 +114,20 @@ export async function serving(request: Request) {
       expect<Report>(report);
       expect<string>(id);
     })
-    .on('start', async () => {});
+    .on('start', async () => {})
+    .on('drain', async () => {});
+
+  // As the server stops taking requests: what winds down beside those under way.
+  expect<Promise<void>>(app.drain());
+
+  // A path outside the prefix, answered as the app says.
+  defineApp({ prefix: '/api', outside: () => new Response('Not Found', { status: 404 }) });
+
+  // @ts-expect-error an answer outside the prefix is a `Response`
+  defineApp({ prefix: '/api', outside: () => 'Not Found' });
+
+  // A module drains, and has its time for it as for its stop.
+  defineApp().use({ name: 'jobs', drain: async () => {}, stopMs: 25_000 });
 
   // The adapter says what it knows of the connection, and refuses what it refused itself.
   expect<Response>(await app.fetch(new Request('http://x/'), { ip: '203.0.113.7', host: 'x' }));

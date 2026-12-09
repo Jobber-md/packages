@@ -28,8 +28,16 @@ export { contentDisposition, duty, events } from './helpers.js';
 export type { Duty, Emit, EventSource } from './helpers.js';
 export { memoryStore, rateLimiter } from './limits.js';
 export { cacheControl, rateLimit, timeout } from './macros.js';
-export type { Macro, MacroInput, Macros, RateRules } from './macros.js';
-export type { Limit, RateLimiter, RateRule, RateStore, Window } from './limits.js';
+export type { Macro, MacroInput, MacroRateRule, Macros, RateRules } from './macros.js';
+export type {
+  Limit,
+  RateLimiter,
+  RateLimiterOptions,
+  RateOver,
+  RateRule,
+  RateStore,
+  Window,
+} from './limits.js';
 export type { FormField, FormFile, FormPart } from './upload.js';
 export type {
   Connection,

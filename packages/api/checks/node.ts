@@ -17,7 +17,8 @@ expect<Promise<NodeServer>>(serve(app, { port: 0, trustProxy: ['private', '203.0
 void serve(app, { trustProxy: (address) => address.startsWith('10.'), signals: ['SIGTERM'] });
 void serve(app, { signals: false });
 
-// Anything that answers a `Request` is served too: a handler of the app's own.
+// Anything that answers a `Request` is served too: a handler of the app's own, which may drain.
+void serve({ fetch: async () => new Response(), drain: async () => {}, stop: async () => {} });
 void serve({ fetch: async (request, { ip }) => new Response(`${request.url} ${ip ?? ''}`) });
 
 // @ts-expect-error the proxies are a list: `['private']`

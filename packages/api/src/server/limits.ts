@@ -1,4 +1,5 @@
 import { Refusal } from './context.js';
+import type { RefusalInit } from './context.js';
 import { exchangeOf } from './request.js';
 
 /* How often a caller may ask: counted by the package, with the app's rules and numbers. */
@@ -12,10 +13,12 @@ export interface Window {
 
 /**
  * Where the counters live: in memory for one process, a database or Redis for several. A hit
- * counts one more in the key's window, or opens a window of `ttlMs` if it has none.
+ * counts one more in the key's window, or opens a window of `ttlMs` if it has none. With a
+ * `blockMs`, the hit that goes over the limit makes the window end `blockMs` from then, and the
+ * hits until it does count nothing: the caller waits it out whatever it asks meanwhile.
  */
 export interface RateStore {
-  hit(key: string, ttlMs: number): Window | Promise<Window>;
+  hit(key: string, limit: Limit): Window | Promise<Window>;
 }
 
 /** Counters in memory, for one process: a window gone is swept as others are hit. */
@@ -24,7 +27,7 @@ export function memoryStore(): RateStore {
   let sweptAt = 0;
 
   return {
-    hit(key, ttlMs) {
+    hit(key, { limit, ttlMs, blockMs }) {
       const now = Date.now();
 
       // A sweep at most once a second keeps the map to the windows still open.
@@ -39,10 +42,25 @@ export function memoryStore(): RateStore {
       }
 
       const open = windows.get(key);
-      const window =
-        open && open.resetAt > now
-          ? { count: open.count + 1, resetAt: open.resetAt }
-          : { count: 1, resetAt: now + ttlMs };
+
+      if (!open || open.resetAt <= now) {
+        const window = { count: 1, resetAt: now + ttlMs };
+
+        windows.set(key, window);
+
+        return window;
+      }
+
+      // Blocked: nothing counts until the block ends.
+      if (blockMs !== undefined && open.count > limit) {
+        return open;
+      }
+
+      const count = open.count + 1;
+      const window = {
+        count,
+        resetAt: blockMs !== undefined && count > limit ? now + blockMs : open.resetAt,
+      };
 
       windows.set(key, window);
 
@@ -55,6 +73,11 @@ export function memoryStore(): RateStore {
 export interface Limit {
   readonly limit: number;
   readonly ttlMs: number;
+  /**
+   * Once over the limit, how long the caller is refused, whatever it asks meanwhile, which
+   * counts nothing. None: until the window ends, as it would.
+   */
+  readonly blockMs?: number;
 }
 
 /** What a request counts against: by its caller's address, by a value of its own, or both. */
@@ -72,14 +95,40 @@ export interface RateRule {
 export interface RateLimiter {
   /**
    * Counts the request by the rule, and refuses it with a 429 and its `Retry-After` once a
-   * limit is over: `{ limit, retryAfter }` are the values of its text. The answer tells the
-   * caller where it stands (`RateLimit-Limit`, `-Remaining`, `-Reset`), by the limit nearest.
+   * limit is over: `{ limit, retryAfter }` are the values of its text, unless the limiter's
+   * `refusal` says otherwise. The answer tells the caller where it stands (`RateLimit-Limit`,
+   * `-Remaining`, `-Reset`), by the limit nearest.
    */
   count(request: Request, rule: RateRule): Promise<void>;
 }
 
+/** The limit a request went over, the one it waits longest for. */
+export interface RateOver {
+  readonly limit: number;
+  /** In whole seconds from now, as `Retry-After` says it. */
+  readonly retryAfter: number;
+  /** When the caller may ask again, in milliseconds since the epoch. */
+  readonly availableAt: number;
+}
+
+export interface RateLimiterOptions {
+  /** Where the counters live. Defaults to memory, for one process. */
+  readonly store?: RateStore;
+  /**
+   * The 429's code, values, details and fields, by the limit it went over and its rule: when
+   * the caller may ask again, for a page that counts down. Its status and `Retry-After` stay.
+   * Defaults to the rule's `code`, and `{ limit, retryAfter }` as the values.
+   *
+   *   refusal: ({ limit, retryAfter, availableAt }) => ({
+   *     values: { limit, retryAfter },
+   *     details: [{ availableAt: new Date(availableAt).toISOString() }],
+   *   }),
+   */
+  readonly refusal?: (over: RateOver, rule: RateRule) => Omit<RefusalInit, 'status' | 'headers'>;
+}
+
 /** A rate limiter over its store, by default in memory. */
-export function rateLimiter(options: { readonly store?: RateStore } = {}): RateLimiter {
+export function rateLimiter(options: RateLimiterOptions = {}): RateLimiter {
   const store = options.store ?? memoryStore();
 
   return {
@@ -102,9 +151,7 @@ export function rateLimiter(options: { readonly store?: RateStore } = {}): RateL
         hits.push({ key: `${rule.key}:by:${rule.by.value}`, limit: rule.by });
       }
 
-      const windows = await Promise.all(
-        hits.map(async ({ key, limit }) => store.hit(key, limit.ttlMs)),
-      );
+      const windows = await Promise.all(hits.map(async ({ key, limit }) => store.hit(key, limit)));
       const now = Date.now();
 
       for (const [index, { limit }] of hits.entries()) {
@@ -119,6 +166,7 @@ export function rateLimiter(options: { readonly store?: RateStore } = {}): RateL
               {
                 limit: limit.limit,
                 retryAfter: Math.max(1, Math.ceil((window.resetAt - now) / 1000)),
+                availableAt: window.resetAt,
               },
             ]
           : [];
@@ -129,12 +177,15 @@ export function rateLimiter(options: { readonly store?: RateStore } = {}): RateL
       }
 
       // The longest wait is the one that lets the request through.
-      const longest = over.reduce((a, b) => (b.retryAfter > a.retryAfter ? b : a));
+      const longest = over.reduce((a, b) => (b.availableAt > a.availableAt ? b : a));
+      const said = options.refusal?.(longest, rule) ?? {
+        values: { limit: longest.limit, retryAfter: longest.retryAfter },
+      };
 
       throw new Refusal({
-        status: 429,
         ...(rule.code !== undefined && { code: rule.code }),
-        values: longest,
+        ...said,
+        status: 429,
         headers: { 'retry-after': String(longest.retryAfter) },
       });
     },

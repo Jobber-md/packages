@@ -1,9 +1,10 @@
 import type { Entry } from '../contract/contract.js';
+import { isSchema } from '../contract/schema.js';
 import type { ServerOptions } from './context.js';
 import { Refusal } from './context.js';
 import { undone } from './helpers.js';
 import { rateHeaders } from './limits.js';
-import { checkRequest } from './request.js';
+import { checkRequest, jsonBody } from './request.js';
 import { answer, problemResponse, refuse, statusProblem } from './response.js';
 import type { Settings } from './response.js';
 import type { Found } from './router.js';
@@ -74,6 +75,8 @@ async function run<Ctx>(
   headers: Headers,
 ): Promise<Response> {
   const operation = () => handled(options, entry, handle, rawParams, request, url, headers);
+  const body = () =>
+    isSchema(entry.body) ? jsonBody(request, options) : Promise.resolve(undefined);
   // The macros its meta asks for, in the order they are given, the first outermost.
   const chain = Object.entries(options.macros ?? {}).reduceRight<() => Promise<Response>>(
     (next, [key, macro]) => {
@@ -81,7 +84,7 @@ async function run<Ctx>(
 
       return macro === undefined || value === undefined
         ? next
-        : () => macro(value, { request, entry, headers, next });
+        : () => macro(value, { request, entry, headers, body, next });
     },
     operation,
   );
@@ -107,7 +110,7 @@ async function handled<Ctx>(
 ): Promise<Response> {
   try {
     const ctx = await options.context(request, entry);
-    const { parts, upload } = await checkRequest(entry, rawParams, url, request, options.limits);
+    const { parts, upload } = await checkRequest(entry, rawParams, url, request, options);
     const reply = await withUpload(upload, () =>
       handle({
         ...ctx,

@@ -70,7 +70,9 @@ export type Found =
       readonly head: boolean;
     }
   | { readonly kind: 'methods'; readonly allowed: readonly string[] }
-  | { readonly kind: 'none' };
+  | { readonly kind: 'none' }
+  /** A path outside the app's prefix. */
+  | { readonly kind: 'outside' };
 
 /** Every operation of the app, by its method and path under the prefix. */
 export interface Router {
@@ -103,8 +105,12 @@ export function createRouter(operations: readonly Bound[], prefix = ''): Router 
     find(request) {
       const url = new URL(request.url);
       const path = withoutPrefix(url.pathname, cut);
-      // Outside the prefix there are no segments, and no route has none.
-      const segments = path === undefined ? [] : path.split('/');
+
+      if (path === undefined) {
+        return { kind: 'outside' };
+      }
+
+      const segments = path.split('/');
       const head = request.method === 'HEAD';
       const method = head ? 'GET' : request.method;
       const allowed = new Set<string>();

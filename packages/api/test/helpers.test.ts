@@ -202,6 +202,84 @@ test('duty: a success with a duty not done is a 500 and a report; one done, a pu
   assert.match(String(reports[0].error), /GET \/invoices\/:invoice didn't do its duty: access/);
 });
 
+test('duty: owed again once done; one with `settled` judged by what it says once the handler answered', async () => {
+  // A check deep in the app's code, which knows at the end whether one is still pending.
+  const checks = new WeakMap<Request, { asked: number; passed: number }>();
+  const context = defineContext(api, {
+    context: (request) => {
+      const state = { asked: 0, passed: 0 };
+
+      checks.set(request, state);
+
+      return {
+        owed: duty(request, 'load'),
+        checked: duty(request, 'checks', () => state.asked > 0 && state.passed === state.asked),
+      };
+    },
+  });
+  const { server, reports } = serve(context, [
+    context
+      .routes(answers)
+      .get('/answers/:answer', ({ response }) =>
+        response(
+          200,
+          events(() => {}),
+        ),
+      )
+      .get('/invoices/:invoice', ({ params, request, owed, response }) => {
+        const state = checks.get(request)!;
+
+        owed.done();
+        state.asked += 1;
+        state.passed += 1;
+
+        // A check asked for once the record is loaded: owed again, until it is done in turn.
+        if (params.invoice !== 'early') {
+          owed.owe();
+          state.asked += 1;
+        }
+
+        if (params.invoice === 'loaded') {
+          owed.done();
+          state.passed += 1;
+        }
+
+        return response(200, params.invoice);
+      })
+      .post('/sign-in', ({ response }) => response(204)),
+  ]);
+
+  assert.equal((await server.fetch(at('/invoices/early'))).status, 200);
+  assert.equal((await server.fetch(at('/invoices/loaded'))).status, 200);
+  assert.equal(reports.length, 0);
+  assert.equal((await server.fetch(at('/invoices/pending'))).status, 500);
+  assert.ok(reports[0]?.kind === 'error');
+  assert.match(String(reports[0].error), /didn't do its duty: load, checks/);
+});
+
+test('memoryStore: a window per key; with blockMs, over the limit is refused for it, counting nothing', async () => {
+  const store = memoryStore();
+  const plain = { limit: 2, ttlMs: 60_000 };
+  const blocking = { ...plain, blockMs: 600_000 };
+  const before = Date.now();
+
+  for (let hit = 0; hit < 3; hit += 1) {
+    await store.hit('plain', plain);
+    await store.hit('blocked', blocking);
+  }
+
+  const plainWindow = await store.hit('plain', plain);
+  const blocked = await store.hit('blocked', blocking);
+
+  // Without a block, the window counts on and ends as it would.
+  assert.equal(plainWindow.count, 4);
+  assert.ok(plainWindow.resetAt <= before + 60_000 + 50);
+  // Blocked from the hit that went over: no hit after it counts, nor moves its end.
+  assert.equal(blocked.count, 3);
+  assert.ok(blocked.resetAt >= before + 600_000);
+  assert.equal((await store.hit('blocked', blocking)).resetAt, blocked.resetAt);
+});
+
 test('rateLimiter: refused with 429 and Retry-After once over, by address and by value', async () => {
   const limits = rateLimiter({ store: memoryStore() });
   const context = defineContext(api, {

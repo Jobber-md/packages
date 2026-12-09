@@ -35,9 +35,18 @@ export interface Module<M = unknown> {
   readonly name: string;
   /** Before the app serves: a pool, a queue. Modules start in the order of `use`. */
   readonly start?: () => void | Promise<void>;
+  /**
+   * As the app stops taking requests, while those under way finish: what winds down beside them
+   * (a worker that takes no more jobs and finishes its own). Every module drains at once; the
+   * modules' `stop` comes after.
+   */
+  readonly drain?: () => void | Promise<void>;
   /** As the app stops, in the reverse order: what `start` opened. */
   readonly stop?: () => void | Promise<void>;
-  /** How long `stop` may take before the app goes on without it. Defaults to the app's `stopMs`. */
+  /**
+   * How long `drain`, and then `stop`, may each take before the app goes on without it. Defaults
+   * to the app's `stopMs`.
+   */
   readonly stopMs?: number;
   readonly around?: Around;
   /** For TypeScript only: the `meta` of its operations. */

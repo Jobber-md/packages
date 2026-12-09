@@ -100,6 +100,8 @@ export interface AppHooks<M = Meta> {
   readonly report: (event: ReportEvent<M>) => void | Promise<void>;
   /** As a module's `start`, at its place in the order. */
   readonly start: () => void | Promise<void>;
+  /** As a module's `drain`: while the requests under way finish. */
+  readonly drain: () => void | Promise<void>;
   /** As a module's `stop`, at its place in the reverse order. */
   readonly stop: () => void | Promise<void>;
 }
@@ -117,6 +119,11 @@ export interface AppOptions<M = Meta> extends Omit<Inherited, 'macros'> {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
   /**
+   * The answer to a path outside the prefix that no module answered: the app's 404 problem by
+   * default; a page's plain 404, a redirect. It runs inside the modules, as an operation would.
+   */
+  readonly outside?: (request: Request) => Response | Promise<Response>;
+  /**
    * The code of a status no operation names: an address no module has, a 413, a 500. A status
    * without one is `http-<status>`.
    */
@@ -126,7 +133,7 @@ export interface AppOptions<M = Meta> extends Omit<Inherited, 'macros'> {
    * one, or a new one. Defaults to `x-request-id`, as the client reads it.
    */
   readonly requestIdHeader?: string;
-  /** How long a module's `stop` may take. Defaults to 10 s. */
+  /** How long a module's `drain`, and then its `stop`, may each take. Defaults to 10 s. */
   readonly stopMs?: number;
 }
 
@@ -144,7 +151,7 @@ export interface App<M = Meta> {
    */
   use<X>(module: Module<X> & MetaFits<X, M>): App<M>;
   /**
-   * A hook: `request`, `response`, `start` and `stop` are each a module at this place in the
+   * A hook: `request`, `response`, `start`, `drain` and `stop` are each a module at this place in the
    * chain; `error` and `report` see every unexpected error and every report of the app's
    * requests, wherever they are hooked.
    *
@@ -157,8 +164,15 @@ export interface App<M = Meta> {
    */
   start(): Promise<void>;
   /**
-   * Stops the started modules in reverse order, each within its time. A module that fails or
-   * takes too long doesn't keep the rest from stopping: their errors are thrown together after.
+   * As the server takes no more requests, beside those under way: every started module's
+   * `drain`, at once, each within its time. The app is `stopping` from here, though it still
+   * answers. Once: a second call gets the first's promise; their errors are thrown together.
+   */
+  drain(): Promise<void>;
+  /**
+   * Drains the app, unless it was, then stops the started modules in reverse order, each within
+   * its time. A module that fails or takes too long doesn't keep the rest from stopping: their
+   * errors are thrown together after.
    */
   stop(): Promise<void>;
   /**
@@ -166,7 +180,10 @@ export interface App<M = Meta> {
    * its path. What the adapter knows of the connection goes with it.
    */
   fetch(request: Request, connection?: Connection): Promise<Response>;
-  /** An error before the app's own work (an adapter's 413), answered as the app answers one. */
+  /**
+   * An error before the app's own work (an adapter's 413), answered as the app answers one:
+   * through each module's `around` and hook, as any request, but to no operation.
+   */
   refuse(error: unknown, request: Request, connection?: Connection): Promise<Response>;
   readonly status: AppStatus;
 }
@@ -215,17 +232,22 @@ function overlap(a: string, b: string): boolean {
 }
 
 /** A promise that rejects once its time is up. */
-async function within(work: Promise<void>, ms: number, name: string): Promise<void> {
+async function within(
+  work: () => void | Promise<void>,
+  ms: number,
+  name: string,
+  verb: 'drain' | 'stop',
+): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error(`The module "${name}" didn't stop in ${String(ms)} ms`)),
+      () => reject(new Error(`The module "${name}" didn't ${verb} in ${String(ms)} ms`)),
       ms,
     );
   });
 
   try {
-    await Promise.race([work, late]);
+    await Promise.race([Promise.resolve().then(work), late]);
   } finally {
     clearTimeout(timer);
   }
@@ -245,7 +267,7 @@ async function within(work: Promise<void>, ms: number, name: string): Promise<vo
  *   await app.start();
  */
 export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
-  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
+  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, outside, ...given } = options;
   // The macros are typed by the app's meta; at run time they are any meta's.
   const inherited = given as Inherited;
   const idHeader = requestIdHeader ?? 'x-request-id';
@@ -255,6 +277,9 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
   const started: Module<unknown>[] = [];
   const state = { status: 'idle' as AppStatus };
   let stopping: Promise<void> | undefined;
+  let draining: Promise<unknown[]> | undefined;
+  // Whether `drain` was asked for, and threw its own errors: `stop` doesn't throw them again.
+  let drainAsked = false;
   let hooks = 0;
   const failed: AppHooks['error'][] = [];
   const reported: AppHooks['report'][] = [];
@@ -286,7 +311,7 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
 
     for (const module of started.toReversed()) {
       try {
-        await within(Promise.resolve(module.stop?.()), module.stopMs ?? stopMs, module.name);
+        await within(() => module.stop?.(), module.stopMs ?? stopMs, module.name, 'stop');
       } catch (error) {
         failures.push(error);
       }
@@ -295,6 +320,24 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
     started.length = 0;
 
     return failures;
+  };
+
+  const drainStarted = (): Promise<unknown[]> => {
+    draining ??= (async () => {
+      state.status = 'stopping';
+
+      const settled = await Promise.allSettled(
+        started
+          .filter((module) => module.drain)
+          .map((module) =>
+            within(() => module.drain?.(), module.stopMs ?? stopMs, module.name, 'drain'),
+          ),
+      );
+
+      return settled.flatMap((one) => (one.status === 'rejected' ? [one.reason] : []));
+    })();
+
+    return draining;
   };
 
   const app: App<M> = {
@@ -356,7 +399,7 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
         return app;
       }
 
-      if (event === 'start' || event === 'stop') {
+      if (event === 'start' || event === 'drain' || event === 'stop') {
         return app.use({ name, [event]: hook as AppHooks['start'] });
       }
 
@@ -416,6 +459,24 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
       state.status = 'running';
     },
 
+    async drain() {
+      if (state.status === 'starting') {
+        throw new TypeError('The app is starting: drain it once it has started');
+      }
+
+      if (draining === undefined && state.status !== 'running') {
+        return;
+      }
+
+      drainAsked = true;
+
+      const failures = await drainStarted();
+
+      if (failures.length > 0) {
+        throw new AggregateError(failures, "Some of the app's modules didn't drain");
+      }
+    },
+
     stop() {
       if (state.status === 'starting') {
         return Promise.reject(new TypeError('The app is starting: stop it once it has started'));
@@ -428,9 +489,8 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
       }
 
       stopping ??= (async () => {
-        state.status = 'stopping';
-
-        const failures = await stopStarted();
+        const drained = await drainStarted();
+        const failures = [...(drainAsked ? [] : drained), ...(await stopStarted())];
 
         state.status = 'stopped';
 
@@ -460,36 +520,43 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
         entries.set(request, found.bound.entry);
       }
 
-      // 3. Each module's `around` and hook, in the order of `use`; 4. the operation, or the
-      // app's own 404 or 405.
-      const run = modules.reduceRight<() => Promise<Response>>(
-        (next, module) => (module.around ? () => module.around!(request, next, state) : next),
-        () =>
-          found.kind === 'operation'
-            ? runFound(found, request, headers)
+      // 3. Each module's `around` and hook; 4. the operation, or the app's own 404 or 405.
+      return through(request, () =>
+        found.kind === 'operation'
+          ? runFound(found, request, headers)
+          : found.kind === 'outside' && outside
+            ? Promise.resolve(outside(request))
             : noOperation(own, found, request, headers),
       );
-      let response: Response;
-
-      try {
-        response = await run();
-      } catch (error) {
-        response = await refuse(own, undefined, error, request, new Headers());
-      }
-
-      // 5. What every answer carries.
-      return withHeaders(response, idHeader, request);
     },
 
     async refuse(error, request, connection) {
       exchange(request, connection, idHeader, new Headers());
 
-      return withHeaders(
-        await refuse(own, undefined, error, request, new Headers()),
-        idHeader,
-        request,
-      );
+      // Through the modules as any request: CORS marks its answer, a module's `around` gives
+      // its texts the request's context. No operation is looked for.
+      return through(request, () => refuse(own, undefined, error, request, new Headers()));
     },
+  };
+
+  /**
+   * A request through each module's `around` and hook, in the order of `use`, to its answer;
+   * then 5. what every answer carries.
+   */
+  const through = async (request: Request, answer: () => Promise<Response>) => {
+    const run = modules.reduceRight<() => Promise<Response>>(
+      (next, module) => (module.around ? () => module.around!(request, next, state) : next),
+      answer,
+    );
+    let response: Response;
+
+    try {
+      response = await run();
+    } catch (error) {
+      response = await refuse(own, undefined, error, request, new Headers());
+    }
+
+    return withHeaders(response, idHeader, request);
   };
 
   return app;
