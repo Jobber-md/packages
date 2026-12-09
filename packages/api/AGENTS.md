@@ -9,11 +9,19 @@ of `src/`: it runs in a browser, on a server and at the edge.
   (`/client`), `src/server` (`/server`) and `src/app` (`/app`), each with its `index.ts`, and `src/sse.ts`, the format
   of server-sent events, with no entry: the server writes it, the client reads it, and it knows no contract, no schema
   and no JSON. The contract knows no side; the server and the client don't import each other, so a page carries no
-  server and a server no client. The app is built on the server (its modules' operations and one router, through internal
-  functions of `src/server`) and carries no client; nothing else imports it. `subscribe` (a stream kept open) is a function of
-  `/client` that nothing in the package imports, so a page that keeps none open carries none of it. Inside a folder, few
-  files: the entry, the public pieces, and one internal file of what they share (`client/wire.ts`). Lint
-  (`oxlint.config.ts`) keeps these lines. Each entry names what it exports (never `export *`).
+  server and a server no client. The app is built on the server, by its entry and by `server/internal.ts` alone (its
+  modules' operations bound, one router, an operation run), and carries no client; nothing else imports it. `subscribe`
+  (a stream kept open) is a function of `/client` that nothing in the package imports, so a page that keeps none open
+  carries none of it. Lint (`oxlint.config.ts`) keeps these lines. Each entry names what it exports (never `export *`).
+- **A file a part, named by what it holds.** Inside a folder: the entry, a file per public piece, and the internals the
+  others share by what they do, never one file of everything.
+
+  | Folder     | Files                                                                                                                                                                                                                                                                                                                     |
+  | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `contract` | `contract.ts` (what an app writes: operations, `defineContract`, `defineContracts`, `defineMeta`), `entries.ts` (each operation's entry, its answers read once), `schema.ts`, `problem.ts`, `types.ts`                                                                                                                    |
+  | `server`   | `context.ts` (`defineContext`, its options, `Refusal`), `routes.ts` (`Routes`, what a handler gets), `router.ts`, `request.ts` (a request's id and parts), `server.ts` (an operation run), `response.ts`, `upload.ts` (an upload read as it comes), the helpers, `limits.ts`, `macros.ts`, `internal.ts` (the app's door) |
+  | `client`   | `client.ts`, `subscribe.ts`, `types.ts`, `wire.ts` (what a call and a stream share)                                                                                                                                                                                                                                       |
+  | `app`      | `app.ts` (`defineApp`, its hooks), `module.ts` (`defineModule`), `modules.ts` (`cors`, `health`)                                                                                                                                                                                                                          |
 
 - **A contract is a list of operations,** one per resource; `defineContracts` joins them into the API. An operation is
   its method and full path: there are no names and no prefixes.

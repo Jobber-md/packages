@@ -17,21 +17,18 @@
  * It speaks the web's `Request` and `Response` too: a runtime adapts to `app.fetch`.
  */
 
-export { defineApp, defineModule } from './app.js';
+export { defineApp } from './app.js';
 export type {
   App,
   AppFail,
   AppHooks,
   AppOptions,
-  AppState,
-  AppStatus,
-  Around,
   FailureEvent,
-  Module,
-  ModuleInit,
   RequestEvent,
   ReportEvent,
   ResponseEvent,
 } from './app.js';
+export { defineModule } from './module.js';
+export type { AppState, AppStatus, Around, Module, ModuleInit } from './module.js';
 export { cors, health } from './modules.js';
 export type { CorsOptions, HealthOptions } from './modules.js';

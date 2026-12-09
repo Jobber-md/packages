@@ -1,11 +1,12 @@
-import { codesAt } from '../contract/contract.js';
 import type { Entry, Events, Problem } from '../contract/contract.js';
+import { codesAt } from '../contract/entries.js';
 import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
 import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import { Refusal } from './context.js';
-import type { Reply, ServerOptions } from './context.js';
+import type { ServerOptions } from './context.js';
+import type { Reply } from './routes.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
