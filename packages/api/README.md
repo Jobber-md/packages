@@ -357,13 +357,27 @@ app
   .use(billing(core));
 ```
 
-| Hook       | When                                                    | What it gives                           |
-| ---------- | ------------------------------------------------------- | --------------------------------------- |
-| `request`  | before the modules after it                             | a `Response`: the answer, they see none |
-| `response` | once the modules after it answered, with `ms`           | a `Response`: it replaces theirs        |
-| `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500    |
-| `start`    | as a module's `start`, at its place                     | —                                       |
-| `stop`     | as a module's `stop`, at its place in the reverse order | —                                       |
+A `request` or `response` hook answers by returning a `Response`, or refuses by its code with `fail`, as a handler does:
+
+```ts
+app.on('request', ({ fail }) => {
+  if (maintenance.on) {
+    return fail(503, 'errors.maintenance', { values: { time: maintenance.until } });
+  }
+});
+```
+
+A hook's refusal is the app's own: no contract declares its code, and the app's `translate` gives its text. Anything
+else a hook returns is no answer, so a `cache.set(…)` returned by chance changes nothing. To wrap what comes after it
+(a time, a request's storage, a `finally`), a module has its `around`.
+
+| Hook       | When                                                    | What it gives                                        |
+| ---------- | ------------------------------------------------------- | ---------------------------------------------------- |
+| `request`  | before the modules after it                             | a `Response` or `fail(…)`: the answer, they see none |
+| `response` | once the modules after it answered, with `ms`           | a `Response` or `fail(…)`: it replaces theirs        |
+| `error`    | an error of a handler, a context or an `around`         | nothing: the answer is the app's 500                 |
+| `start`    | as a module's `start`, at its place                     | —                                                    |
+| `stop`     | as a module's `stop`, at its place in the reverse order | —                                                    |
 
 What a module's context gives (`ctx`, the operation) stays inside the module: its `context` and `after`.
 

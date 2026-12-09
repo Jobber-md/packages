@@ -20,6 +20,7 @@
 export { defineApp, defineModule } from './app.js';
 export type {
   App,
+  AppFail,
   AppHooks,
   AppOptions,
   AppState,
