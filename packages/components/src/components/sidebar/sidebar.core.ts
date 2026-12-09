@@ -313,6 +313,8 @@ function initialState(options: SidebarNavOptions) {
     sidebar: sidebarPreference.initialState,
     /** The roving tab stop. */
     focused: null as string | null,
+    /** Whether `tabindex` follows the roving stop yet, or is still the server's (`settle`). */
+    settled: false,
     /** The parent the focus is in, whose flyout shows in the strip. */
     flyout: null as string | null,
     /** The parent whose flyout Escape or ← put away. */
@@ -424,6 +426,64 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     }
 
     return null;
+  }
+
+  /*
+   * Items in a later Suspense boundary hydrate after the first ones have bound, and by then the
+   * roving focus has put the stop on an item that is there: the first, while the current page's
+   * is still to come. Rendered by the stop, the current page's item would hydrate with -1 against
+   * the server's 0. So `tabindex` stays the server's (the current page's item, or the first while
+   * none is current) until the stop can't be wrong: the current page's item is there, or the
+   * page has all its HTML and none of it is an item still to hydrate, or the focus comes into the
+   * menu. The roving focus moves as before meanwhile; only what `tabindex` says waits.
+   */
+  function settle() {
+    if (!store.get().settled) {
+      store.set({ settled: true });
+    }
+  }
+
+  /** Settles the tab stop when it can't be wrong any more; called as each item binds. */
+  function trySettle() {
+    const state = store.get();
+
+    if (state.settled) {
+      return;
+    }
+
+    if (state.current === null || home() !== null) {
+      settle();
+      return;
+    }
+
+    // More HTML may still stream in, with the current page's item in it.
+    if (document.readyState === 'loading') {
+      return;
+    }
+
+    const root = context.element('root');
+    const bound = new Set<HTMLElement | undefined>();
+
+    for (const part of context.parts()) {
+      if (part.slot === 'item') {
+        bound.add(context.element('item', part.key));
+      }
+    }
+
+    // A boundary's HTML may wait outside the menu, in a hidden element at the end of the body,
+    // until React puts it in place (React 19 reveals boundaries in batches): an item there that
+    // isn't in another tree may be ours.
+    const waiting = [
+      ...document.querySelectorAll<HTMLElement>('[role="treeitem"][aria-current="page"]'),
+    ].some((el) => {
+      const tree = el.parentElement?.closest('[role="tree"]');
+
+      return !bound.has(el) && (tree === root || tree === null || tree === undefined);
+    });
+
+    if (!waiting) {
+      settle();
+    }
   }
 
   const roving = createRovingFocus<SidebarNavState, SidebarNavItemProps>(context, {
@@ -658,6 +718,11 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     exited: (key: string) =>
       store.set({ exiting: store.get().exiting.filter((other) => other !== key) }),
     item: (key: string) => context.element('item', key),
+    settle,
+    trySettle,
+    /** An item's `tabindex`: the server's until the stop has settled, the roving stop's after. */
+    tabIndex: (state: SidebarNavState, part: Parameters<typeof roving.tabIndex>[1]) =>
+      roving.tabIndex(state.settled ? state : { ...state, focused: null }, part),
     keydown(event: KeyboardEvent, el: HTMLElement, key: string, props: SidebarNavItemProps) {
       const modified = event.altKey || event.ctrlKey || event.metaKey;
 
@@ -766,13 +831,22 @@ export const sidebarNav = definePrimitive({
     root: slot({
       role: 'tree',
       keys: { none: 'Its items handle the keys.' },
-      bind: (_el, part) => {
+      on: {
+        // A focus in the menu has its stop: the roving focus's from here on.
+        focusin: (_event, { api }) => api.settle(),
+      },
+      bind: (el, part) => {
         const unfollow = sidebarPreference.follow(part.store, 'sidebar');
         const frame = requestAnimationFrame(() => part.api.ready());
+        const loaded = () => part.api.trySettle();
+
+        // The page's last HTML may hold no item still to hydrate: the stop settles then.
+        el.ownerDocument.addEventListener('DOMContentLoaded', loaded);
 
         return () => {
           unfollow();
           cancelAnimationFrame(frame);
+          el.ownerDocument.removeEventListener('DOMContentLoaded', loaded);
         };
       },
     }),
@@ -801,7 +875,7 @@ export const sidebarNav = definePrimitive({
         const current = part.api.isCurrent(state, part.key, part.props);
 
         return {
-          tabindex: part.api.roving.tabIndex(state, part),
+          tabindex: part.api.tabIndex(state, part),
           'aria-level': part.props.parent === undefined ? '1' : '2',
           'aria-expanded': part.props.branch
             ? stringOf(part.api.expandedOf(state, part.key))
@@ -817,7 +891,13 @@ export const sidebarNav = definePrimitive({
           }
         },
       },
-      bind: (el, part) => part.api.roving.bind(el, part),
+      bind: (el, part) => {
+        const unbind = part.api.roving.bind(el, part);
+
+        part.api.trySettle();
+
+        return unbind;
+      },
     }),
     // The parent's row and what hangs off it. Not a role: the item is the tree's node.
     sub: slot<BranchProps>({
