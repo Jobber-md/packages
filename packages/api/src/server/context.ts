@@ -17,6 +17,7 @@ import type {
   PathNames,
   SuccessStatus,
 } from '../contract/types.js';
+import type { Macros } from './macros.js';
 import { bind } from './server.js';
 import type { Bound } from './server.js';
 
@@ -178,10 +179,16 @@ export interface ContextOptions<Ctx, M = Meta> {
   /**
    * What every handler gets beside its request, built once per request, and the place to refuse
    * it before the handler: a feature that is off, who may call the operation by what the app
-   * says of it in `entry.meta`. It refuses by throwing a `Refusal`, and may set the answer's
-   * headers (a request's id).
+   * says of it in `entry.meta`. It refuses by throwing a `Refusal`, whose `headers` go with the
+   * answer (a `WWW-Authenticate`).
    */
-  readonly context: (request: Request, entry: Entry<M>, headers: Headers) => Ctx | Promise<Ctx>;
+  readonly context: (request: Request, entry: Entry<M>) => Ctx | Promise<Ctx>;
+  /**
+   * What an operation's `meta` asks of it, by key, around its context and handler:
+   * `{ timeoutMs: timeout(), cache: cacheControl() }`. The app's where the context gives none
+   * under a key; the context's wins.
+   */
+  readonly macros?: Macros<M>;
   /**
    * An app's own error as a refusal; `null`: a bug, answered 500. A `Refusal`, or an error that
    * extends it, needs none. `entry` is the operation's, none for an error before one was found
@@ -277,7 +284,7 @@ const contexts = new WeakMap<object, { api: AnyApi; options: ContextOptions<unkn
 /** What an app gives its modules: the options a module's context leaves out. */
 export type Inherited = Pick<
   ContextOptions<unknown>,
-  'translate' | 'problem' | 'limits' | 'keepAliveMs'
+  'translate' | 'problem' | 'limits' | 'keepAliveMs' | 'macros'
 >;
 
 /** The code of each status an operation may get without naming it: a 404, a 413, a 500. */
@@ -316,6 +323,9 @@ export function bindModule<Ctx>(
       options[name] = value;
     }
   }
+
+  // Macros by key: the app's, and the context's over them.
+  options['macros'] = { ...inherited.macros, ...known.options.macros };
 
   return bind({ ...(options as unknown as ContextOptions<Ctx>), ...settings }, known.api, routes);
 }

@@ -1,5 +1,15 @@
 import { defineContracts } from '@jobber-space/api';
-import { defineContext, duty, events, exchangeOf, rateLimiter } from '@jobber-space/api/server';
+import {
+  cacheControl,
+  defineContext,
+  duty,
+  events,
+  exchangeOf,
+  rateLimit,
+  rateLimiter,
+  timeout,
+} from '@jobber-space/api/server';
+import type { Macro } from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -16,9 +26,8 @@ interface Access {
 }
 
 const app = defineContext(api, {
-  context: (request, entry, headers): Access => {
+  context: (request, entry): Access => {
     expect<Request>(request);
-    expect<Headers>(headers);
     // What the API's meta schema made of it: `roles` has its default.
     expect<Same<typeof entry.meta, { public?: true | undefined; roles: string[] }>>(true);
 
@@ -174,3 +183,31 @@ export const helperRoutes = helped
 
     return response(200, new Blob(['RIFF'], { type: 'audio/wav' }));
   });
+
+// Macros by the keys of the app's meta, each with the value its key takes.
+const roles: Macro<string[]> = async (given, { entry, next }) => {
+  expect<string[]>(given);
+  expect<string>(entry.address);
+
+  return next();
+};
+
+defineContext(api, { context: () => ({}), macros: { roles } });
+
+defineContext(api, {
+  context: () => ({}),
+  // @ts-expect-error a key the app's meta doesn't have
+  macros: { rols: roles },
+});
+
+defineContext(api, {
+  context: () => ({}),
+  // @ts-expect-error a macro of a value its key doesn't take: `roles` are strings, not a time
+  macros: { roles: timeout() },
+});
+
+// A rule's name is a value the macro takes; an operation's meta names one.
+const signIn = rateLimit(rateLimiter(), { 'sign-in': { ip: { limit: 5, ttlMs: 60_000 } } });
+
+expect<Macro<'sign-in'>>(signIn);
+expect<Macro<string>>(cacheControl());

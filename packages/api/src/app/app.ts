@@ -13,6 +13,7 @@ import type {
   StatusCodes,
 } from '../server/context.js';
 import { Refusal } from '../server/context.js';
+import type { Macros } from '../server/macros.js';
 import { refuse } from '../server/response.js';
 import { createRouter, exchange, exchangeOf, noOperation, runFound } from '../server/server.js';
 import type { Bound, Router } from '../server/server.js';
@@ -178,8 +179,16 @@ export function defineModule<const A extends AnyApi, Ctx>(
   return module as Module<MetaOf<A>>;
 }
 
-/** What an app says once, for all its modules and for the answers no module gives. */
-export interface AppOptions extends Inherited {
+/**
+ * What an app says once, for all its modules and for the answers no module gives; `M` is its
+ * `meta`.
+ */
+export interface AppOptions<M = Meta> extends Omit<Inherited, 'macros'> {
+  /**
+   * What an operation's `meta` asks of it, by key, for every module's: a module's context gives
+   * its own under a key.
+   */
+  readonly macros?: Macros<M>;
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
   /**
@@ -310,8 +319,10 @@ async function within(work: Promise<void>, ms: number, name: string): Promise<vo
  *
  *   await app.start();
  */
-export function defineApp<M = Meta>(options: AppOptions = {}): App<M> {
-  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...inherited } = options;
+export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
+  const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
+  // The macros are typed by the app's meta; at run time they are any meta's.
+  const inherited = given as Inherited;
   const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module<unknown>[] = [];
   const operations: { readonly module: Module<unknown>; readonly bound: Bound }[] = [];

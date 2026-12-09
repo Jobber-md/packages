@@ -21,8 +21,8 @@ of `src/`: it runs in a browser, on a server and at the edge.
   contracts name the codes, and its `translate` gives their texts. Every refusal is a `Problem` of RFC 9457
   (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
 - **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
-  `translate`, `refusalOf`, `statusCodes`, `.on('report')`), with a default that needs nothing of it; never a rule of
-  one app. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's
+  `translate`, `refusalOf`, `statusCodes`, `.on('report')`, `macros`), with a default that needs nothing of it; never a
+  rule of one app. A policy an operation names (a time limit, a cache, a rate) is a macro by its `meta` key. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's
   contracts are written with, what a module's API needs to `defineContext`, what the whole app does to `defineApp`.
   The server is a module's alone: nothing serves a context but an app.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /

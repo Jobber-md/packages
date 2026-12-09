@@ -4,6 +4,7 @@ import type { Issue, Schema } from '../contract/schema.js';
 import { Refusal, routesOf } from './context.js';
 import type { Connection, Exchange, RequestOf, Route, Routes, ServerOptions } from './context.js';
 import { undone } from './helpers.js';
+import { rateHeaders } from './limits.js';
 import {
   answer,
   InvalidRequest,
@@ -263,8 +264,40 @@ async function run<Ctx>(
   url: URL,
   headers: Headers,
 ): Promise<Response> {
+  const operation = () => handled(options, entry, handle, rawParams, request, url, headers);
+  // The macros its meta asks for, in the order they are given, the first outermost.
+  const chain = Object.entries(options.macros ?? {}).reduceRight<() => Promise<Response>>(
+    (next, [key, macro]) => {
+      const value = entry.meta[key];
+
+      return macro === undefined || value === undefined
+        ? next
+        : () => macro(value, { request, entry, headers, next });
+    },
+    operation,
+  );
+
   try {
-    const ctx = await options.context(request, entry, headers);
+    return await chain();
+  } catch (error) {
+    rateHeaders(request, headers);
+
+    return refuse(options, entry, error, request, headers);
+  }
+}
+
+/** The context, the request's parts, the handler, its duties and its answer; a refusal's problem. */
+async function handled<Ctx>(
+  options: Settings<Ctx>,
+  entry: Entry,
+  handle: Route['handle'],
+  rawParams: Record<string, string>,
+  request: Request,
+  url: URL,
+  headers: Headers,
+): Promise<Response> {
+  try {
+    const ctx = await options.context(request, entry);
     const parts = await checkRequest(entry, rawParams, url, request, options.limits);
     const reply = await handle({
       ...ctx,
@@ -283,8 +316,12 @@ async function run<Ctx>(
       throw new Error(`The handler of ${entry.address} didn't do its duty: ${owed.join(', ')}`);
     }
 
+    rateHeaders(request, headers);
+
     return await answer(options, entry, reply, headers, request);
   } catch (error) {
+    rateHeaders(request, headers);
+
     return refuse(options, entry, error, request, headers);
   }
 }

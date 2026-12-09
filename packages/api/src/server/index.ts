@@ -26,6 +26,8 @@ export { exchangeOf } from './server.js';
 export { contentDisposition, duty, events } from './helpers.js';
 export type { Duty, Emit, EventSource } from './helpers.js';
 export { memoryStore, rateLimiter } from './limits.js';
+export { cacheControl, rateLimit, timeout } from './macros.js';
+export type { Macro, MacroInput, Macros, RateRules } from './macros.js';
 export type { Limit, RateLimiter, RateRule, RateStore, Window } from './limits.js';
 export type {
   Connection,
