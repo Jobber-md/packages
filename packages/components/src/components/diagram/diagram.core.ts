@@ -467,21 +467,30 @@ const RADIUS = 12;
 
 /* How far a node is drawn off its position now: carried by a pointer, or gliding to a new place. */
 function shiftOf(state: DiagramState, node: string): DiagramPoint {
+  // Off the positions in state, so a node stays put until the app has taken its new place.
+  const at = state.positions[node] ?? { x: 0, y: 0 };
+  const drawn = drawnAt(state, node, at);
+
+  return state.positions[node] || state.moving?.keys.includes(node)
+    ? { x: drawn.x - at.x, y: drawn.y - at.y }
+    : { x: 0, y: 0 };
+}
+
+/* Where a node is drawn now, `at` being the place it moves or glides to. */
+function drawnAt(state: DiagramState, node: string, at: DiagramPoint): DiagramPoint {
   if (state.moving?.keys.includes(node)) {
-    return { x: state.moving.dx, y: state.moving.dy };
+    return { x: at.x + state.moving.dx, y: at.y + state.moving.dy };
   }
 
   const from = state.glide?.from[node];
-  const at = state.positions[node];
 
-  if (!from || !at || !state.glide) {
-    return { x: 0, y: 0 };
+  if (!from || !state.glide) {
+    return at;
   }
 
-  // Ease out: quick at first, settling into place. Off the positions in state, so a node
-  // stays put until the app has taken its new place.
+  // Ease out: quick at first, settling into place.
   const left = (1 - state.glide.t) ** 3;
-  return { x: (from.x - at.x) * left, y: (from.y - at.y) * left };
+  return { x: at.x + (from.x - at.x) * left, y: at.y + (from.y - at.y) * left };
 }
 
 /** Where a port is now on the canvas, its node's drag and glide included. */
@@ -1123,23 +1132,37 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
   let glideFrame = 0;
   context.onDestroy(() => cancelAnimationFrame(glideFrame));
 
-  /* The nodes glide from where they're drawn to their new places; at once with reduced motion. */
+  /*
+   * The nodes glide from where they're drawn to their new places; at once with reduced motion.
+   * When nothing is drawn away from its place, a glide under way, if any, is left to finish.
+   */
   const glideFrom = (before: DiagramPositions, after: DiagramPositions) => {
-    cancelAnimationFrame(glideFrame);
     const now = context.store.get();
     const from: DiagramPositions = {};
 
     for (const [key, to] of Object.entries(after)) {
       const at = before[key];
 
-      if (at && (at.x !== to.x || at.y !== to.y)) {
-        // From where it's drawn now: a glide cut short goes on from there.
-        const shift = shiftOf(now, key);
-        from[key] = { x: at.x + shift.x, y: at.y + shift.y };
+      if (!at) {
+        continue;
+      }
+
+      // A node cut short goes on from where it's drawn, and so does one still on its way to
+      // the place it keeps: the new glide takes over the old one for every node.
+      const drawn = drawnAt(now, key, at);
+
+      if (drawn.x !== to.x || drawn.y !== to.y) {
+        from[key] = drawn;
       }
     }
 
-    if (Object.keys(from).length === 0 || reducedMotion()) {
+    if (Object.keys(from).length === 0) {
+      return;
+    }
+
+    cancelAnimationFrame(glideFrame);
+
+    if (reducedMotion()) {
       context.store.set({ glide: null });
       return;
     }
@@ -1175,6 +1198,11 @@ function createApi(context: PrimitiveContext<DiagramOptions, DiagramState, strin
       const before = seen;
       const after = context.store.get().positions;
       seen = after;
+
+      // An app that renders again hands in a new object with the same places: nothing moves.
+      if (samePositions(after, before)) {
+        return;
+      }
 
       if (context.options().glide && !samePositions(after, given)) {
         glideFrom(before, after);
