@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/utils",
   "version": "0.0.2",
-  "description": "Small plain helpers, one topic per entry: calendar days as YYYY-MM-DD in any time zone (/dates), lists (/arrays). No dependencies.",
+  "description": "Small plain helpers, one topic per entry: calendar days as YYYY-MM-DD in any time zone (/dates), lengths of time by their units (/durations), lists (/arrays). No dependencies.",
   "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/utils#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/packages/issues"
@@ -27,6 +27,10 @@
     "./dates": {
       "types": "./dist/dates/index.d.ts",
       "default": "./dist/dates/index.js"
+    },
+    "./durations": {
+      "types": "./dist/durations/index.d.ts",
+      "default": "./dist/durations/index.js"
     }
   },
   "publishConfig": {
