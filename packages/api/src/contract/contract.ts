@@ -225,21 +225,25 @@ export type KnownMeta<C, M> = {
  * know is an error where the operation is written; a field it requires is required of every
  * operation. The server sees each operation's `meta` as the schema's output, defaults filled in.
  */
+// Functions, not methods: an app takes them apart (`const { defineContract } = defineMeta(…)`),
+// and a method taken from its object is one a linter warns of losing its `this`.
 export interface Definers<S extends Schema> {
   /**
    * A resource's operations, as `defineContract` makes them, whose `meta` the schema checks
    * here too, so a contract it refuses throws in its own module. A value the schema defaults
    * (`z.boolean().default(false)`) may be left out of an operation's `meta`.
    */
-  defineContract<const C extends Contract<InputOf<S>>>(operations: C & KnownMeta<C, InputOf<S>>): C;
+  readonly defineContract: <const C extends Contract<InputOf<S>>>(
+    operations: C & KnownMeta<C, InputOf<S>>,
+  ) => C;
   /** The API, as `defineContracts` makes it, with every operation's `meta` as the schema makes it. */
-  defineContracts<
+  readonly defineContracts: <
     const C extends readonly Contract[] & readonly Contract<InputOf<S>>[],
     const Common extends Answers = Record<never, never>,
   >(
     contracts: C,
     init?: ApiInit<Common>,
-  ): Api<C, Common, OutputOf<S>>;
+  ) => Api<C, Common, OutputOf<S>>;
 }
 
 /**
