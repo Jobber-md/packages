@@ -47,7 +47,7 @@ export const close = () => subscribe(http, '/flows/:flow/events', { params: { fl
 export const app = defineContext(api, { context: () => ({ user: 'ana' }) });
 export const flowRoutes = app.routes(flows).get('/flows', ({ response }) => response(200, []));
 export const core = defineModule({ name: 'core', context: app, routes: [flowRoutes] });
-export const server = defineApp({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
+export const server = defineApp<z.output<typeof meta>>({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
 `;
 
 test("an app's declarations name every type of its contracts, client and routes", async () => {

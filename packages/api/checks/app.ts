@@ -1,9 +1,12 @@
+import type * as z from 'zod';
+
 import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { App, AppStatus, Module } from '@jobber-space/api/app';
 import { defineContext, Refusal } from '@jobber-space/api/server';
 import type { Entry, Report } from '@jobber-space/api/server';
 
 import { api, expect, health as healthContract } from './contract.ts';
+import type { meta } from './contract.ts';
 import type { Same } from './contract.ts';
 
 // What an app makes of its modules, for TypeScript: type checks alone, nothing runs.
@@ -49,6 +52,37 @@ export const app: App = defineApp({ prefix: '/api', statusCodes: { 404: 'errors.
   .use(health({ live: '/livez', ready: '/readyz' }))
   .use(tracing)
   .use(core);
+
+// An app says the `meta` its hooks read: what the app's schema makes of an operation's.
+type AppMeta = z.output<typeof meta>;
+
+expect<Same<typeof core, Module<AppMeta>>>(true);
+
+export const typed: App<AppMeta> = defineApp<AppMeta>({ prefix: '/api' })
+  // A module of no API fits any app.
+  .use(cors({ origin: 'https://app.example.com' }))
+  .use(core)
+  .on('request', ({ entry, fail }) => {
+    expect<Same<typeof entry, Entry<AppMeta> | undefined>>(true);
+
+    if (entry && !entry.meta.public && entry.meta.roles.length === 0) {
+      return fail(403, 'errors.no-role');
+    }
+  })
+  .on('report', ({ entry }) => expect<string[] | undefined>(entry?.meta.roles));
+
+typed.on('request', ({ entry }) => {
+  // @ts-expect-error a key the app's meta doesn't have
+  expect(entry?.meta.rols);
+});
+
+// @ts-expect-error a module whose operations' meta lacks what the app's hooks read
+defineApp<{ readonly tenant: string }>().use(core);
+
+// Without it, a hook reads any meta, unchecked.
+defineApp()
+  .use(core)
+  .on('request', ({ entry }) => expect<unknown>(entry?.meta['tenant']));
 
 export async function serving(request: Request) {
   expect<Response>(await app.fetch(request, { ip: '203.0.113.7' }));

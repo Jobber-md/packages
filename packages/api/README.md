@@ -294,7 +294,8 @@ export const core = defineModule({
   around: (request, next) => storage.run(new Map(), next),
 });
 
-const app = defineApp({
+// The `meta` its hooks read: what the app's schema (`defineMeta`) makes of an operation's.
+const app = defineApp<z.output<typeof meta>>({
   prefix: '/api',
   statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large' },
   translate,
@@ -352,6 +353,10 @@ app.on('request', ({ entry, request, fail }) => {
   }
 });
 ```
+
+`defineApp<M>()` says what `entry.meta` is, as the app's schema makes it (`z.output<typeof meta>`): a key it doesn't
+have is a type error in a hook, and so is a module whose operations' `meta` lacks what the app reads, at its `use`. A
+module of no API (`cors`, `health`, one typed `Module`) fits any app. Without `M` a hook reads any `meta`, unchecked.
 
 ```ts
 app
