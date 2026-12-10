@@ -5,6 +5,7 @@ import * as SdkTooltip from '@ui-sdk/react/tooltip';
 import { createContext, use, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { bandVars, valueAtVars } from './chart.core.js';
@@ -205,12 +206,15 @@ export function ChartPointTooltip({
   className,
   sideOffset = 8,
   collisionPadding = 8,
+  render,
   ...props
 }: ComponentProps<typeof SdkTooltip.TooltipContent<unknown>>) {
   const anchor = useHighestValue();
 
   return (
     <SdkTooltip.TooltipContent
+      // A slot of its own, not the tooltip's: tooltip.css draws `tooltip-content` as a label.
+      render={withSlot('chart-tooltip-content', 'div', render)}
       anchor={anchor}
       className={mergeClass(styles.pointTooltip(), className)}
       sideOffset={sideOffset}

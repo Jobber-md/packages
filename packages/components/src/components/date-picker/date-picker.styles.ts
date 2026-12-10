@@ -1,4 +1,14 @@
-import { controlGroup, controlSize, groupButton, groupInput } from '#/styles/recipes.js';
+import {
+  anchoredMotion,
+  anchoredOutOfFlow,
+  controlGroup,
+  controlSize,
+  groupButton,
+  groupInput,
+  inPlacePopup,
+  popupSurface,
+  sheetPresentation,
+} from '#/styles/recipes.js';
 import { tv } from '#/utils/tv.js';
 
 /**
@@ -25,7 +35,16 @@ export const datePickerStyles = tv({
       'data-open:bg-neutral-subtle-hover data-open:text-neutral',
     ],
     error: 'text-sm text-danger',
-    popup: 'p-0',
+    // A popover's panel (popover.css) with no padding of its own: the calendar has it.
+    popup: [
+      popupSurface,
+      inPlacePopup,
+      anchoredOutOfFlow,
+      anchoredMotion,
+      'max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))]',
+      sheetPresentation,
+      'p-0',
+    ],
     footer: 'flex items-center justify-end gap-2 border-t border-neutral px-3 py-2',
     // A range's draft, at the footer's start before its buttons (DateRangePicker).
     draft: 'me-auto min-w-0 truncate text-sm text-neutral-muted tabular-nums',

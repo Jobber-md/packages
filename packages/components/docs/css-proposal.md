@@ -173,7 +173,7 @@ packages/components/
         tones.css          @layer theme: [data-tone] + --tone-seed → --tone-*
       tailwind.css         @theme inline: roles → utilities (bg-primary, bg-tone, h-control-md, text-heading-1 …)
       base.css             @layer base: what the kit sets on the page (3.6)
-      utilities/           @utility: focus-ring, tap-target, *-safe, scrollbar-*, control, popup-surface, list-item …
+      utilities/           @utility: focus-ring, tap-target, *-safe, scrollbar-*, control, popup-surface, list-row …
       styles.css           theme.css + every component
     components/
       badge/
@@ -505,8 +505,8 @@ The class arrays (`control`, `controlGroup`, `popupSurface`, `inPlacePopup`, `li
 - **In components**, through `@apply`: `[data-slot='select-trigger'] { @apply control …; }`. No scanning needed.
 - **In apps**, as plain classes on their own parts (instead of today's `recipes` entry):
   ```tsx
-  <div className="popup-surface in-place-popup anchored-motion p-1">
-    <div className="list-item">Rename</div>
+  <div className="anchored-motion in-place-popup popup-surface p-1">
+    <div className="list-row">Rename</div>
   </div>
   ```
   Tailwind sees them in the app's code and generates only those used.
@@ -598,7 +598,7 @@ hover away. To recolour a button, use a variant, a tone or the contract's variab
 replacing the look entirely.
 
 **Markup** as today: `render`, compound parts, `children` instead of the default layout. An element of the app's own
-takes the kit's look through `@utility` from 3.8 (`list-item`, `control`), not through a borrowed `data-slot` (3.5).
+takes the kit's look through `@utility` from 3.8 (`list-row`, `control`), not through a borrowed `data-slot` (3.5).
 
 ### 3.10. The theme at run time: a simple and an advanced mode
 

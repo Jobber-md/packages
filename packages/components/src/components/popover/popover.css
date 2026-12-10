@@ -1,0 +1,46 @@
+/*
+ * Popover: a panel against its trigger (`@utility popup-surface`, utilities/popup.css), rendered
+ * in place in the top layer, and a bottom sheet where it is presented as one. Its parts are
+ * ui-sdk's but the header and the footer, which are ours. Needs theme.css.
+ */
+@layer components {
+  /* ui-sdk sets --available-width on the content itself. */
+  [data-slot='popover-content'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-out-of-flow;
+    @apply anchored-motion;
+    /* Its padding: --popover-padding where a project sets one, 16px by --density otherwise. */
+    @apply max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
+    @apply sheet-presentation;
+
+    /*
+     * The × (PopoverCloseButton, an IconButton): 8px from the corner, within the popover's 16px
+     * padding. A child only, since a popup opened from inside this one renders in it.
+     */
+    & > [data-close-button] {
+      @apply popup-close [--ui-close-inset:--spacing(2)];
+    }
+  }
+
+  [data-slot='popover-header'] {
+    @apply popup-header;
+  }
+
+  [data-slot='popover-title'] {
+    @apply popup-title;
+  }
+
+  [data-slot='popover-description'] {
+    @apply popup-description;
+  }
+
+  [data-slot='popover-footer'] {
+    @apply mt-4 popup-footer;
+  }
+
+  /* Points at the trigger from the side the popup landed on: a corner of its framed surface. */
+  [data-slot='popover-arrow'] {
+    @apply popup-arrow popup-arrow-border;
+  }
+}

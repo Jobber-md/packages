@@ -11,6 +11,7 @@ import { Button } from '#/components/button/index.js';
 import type { ButtonProps } from '#/components/button/index.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { tour } from './tour.core.js';
@@ -156,6 +157,8 @@ export function TourContent({
       render: (partProps, state) => (
         <Sdk.PopoverContent
           {...partProps}
+          // A slot of its own, not the popover's: popover.css draws `popover-content`.
+          render={withSlot('tour-content', 'div', undefined)}
           anchor={state.anchor}
           initialFocus={state.next}
           collisionPadding={collisionPadding}
@@ -224,19 +227,31 @@ export function TourProgress({ className, ...props }: ComponentProps<'p'>) {
 }
 
 /** Names the step, an `h2`. */
-export function TourTitle({ className, ...props }: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
-  return <Sdk.PopoverTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
+export function TourTitle({
+  className,
+  render,
+  ...props
+}: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
+  return (
+    <Sdk.PopoverTitle
+      className={mergeClass(styles.title(), className)}
+      {...defined(props)}
+      render={withSlot('tour-title', 'h2', render)}
+    />
+  );
 }
 
 /** Describes the step, a `p`. */
 export function TourDescription({
   className,
+  render,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
   return (
     <Sdk.PopoverDescription
       className={mergeClass(styles.description(), className)}
       {...defined(props)}
+      render={withSlot('tour-description', 'p', render)}
     />
   );
 }

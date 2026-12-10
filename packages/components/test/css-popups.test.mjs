@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { test } from 'node:test';
+
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import {
+  Popover,
+  PopoverArrow,
+  PopoverCloseButton,
+  PopoverContent,
+  PopoverDescription,
+  PopoverFooter,
+  PopoverHeader,
+  PopoverTitle,
+} from '../dist/components/popover/popover.js';
+import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/tooltip.js';
+import { TourDescription, TourTitle } from '../dist/components/tour/tour.js';
+
+/*
+ * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
+ * `@utility` pieces of utilities/popup.css and utilities/list.css: a className is the app's alone,
+ * and an app's own element takes those pieces as classes.
+ */
+
+const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
+
+const root = new URL('..', import.meta.url).pathname;
+
+const require = createRequire(`${root}package.json`);
+
+const tailwind = require('@tailwindcss/node');
+
+/** The theme compiled with the given classes, as an app that writes them would get it. */
+async function compiled(candidates) {
+  const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/theme.css`, 'utf8').replace(/^@source .*$/gm, '')}`;
+  const compiler = await tailwind.compile(css, { base: `${root}src/styles`, onDependency() {} });
+
+  return compiler.build(candidates);
+}
+
+const utilities = [
+  'popup-surface',
+  'in-place-popup',
+  'anchored-out-of-flow',
+  'anchored-motion',
+  'modal-motion',
+  'dialog-frame',
+  'sheet-presentation',
+  'backdrop',
+  'popup-arrow',
+  'popup-arrow-border',
+  'popup-header',
+  'popup-footer',
+  'popup-close',
+  'popup-title',
+  'popup-description',
+  'popup-body',
+  'popup-body-viewport',
+  'modal-width-sm',
+  'modal-width-md',
+  'modal-width-lg',
+  'modal-width-xl',
+  'modal-width-2xl',
+  'list-row',
+  'list-group-label',
+  'list-separator',
+];
+
+test('every popup and list piece is a class an app can write', async () => {
+  const css = await compiled(utilities);
+
+  for (const name of utilities) {
+    assert.ok(new RegExp(`\\.${name}[\\s[{]`).test(css), `.${name} is missing`);
+  }
+});
+
+test("no piece shares a name with Tailwind's own utilities", async () => {
+  // Tailwind's `list-item` (display: list-item) would win over a piece of that name.
+  const compiler = await tailwind.compile("@import 'tailwindcss';", {
+    base: `${root}src/styles`,
+    onDependency() {},
+  });
+  const css = compiler.build(utilities);
+
+  for (const name of utilities) {
+    assert.ok(!new RegExp(`\\.${name}[\\s[{:]`).test(css), `Tailwind has its own .${name}`);
+  }
+});
+
+test('the theme draws the popover and the tooltip by their slots', async () => {
+  const css = await compiled([]);
+
+  for (const slot of [
+    'popover-content',
+    'popover-header',
+    'popover-title',
+    'popover-description',
+    'popover-footer',
+    'popover-arrow',
+    'tooltip-content',
+    'tooltip-arrow',
+  ]) {
+    assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
+  }
+});
+
+test('Popover: its parts carry no class of the kit; a className stays the app’s', () => {
+  const html = render(
+    Popover,
+    { defaultOpen: true },
+    h(
+      PopoverContent,
+      { className: 'w-64' },
+      h(PopoverArrow),
+      h(
+        PopoverHeader,
+        { className: 'gap-2' },
+        h(PopoverTitle, null, 'Recommended materials'),
+        h(PopoverDescription, null, 'Read chapter 3.'),
+      ),
+      h(PopoverFooter),
+      h(PopoverCloseButton),
+    ),
+  );
+
+  assert.match(
+    html,
+    /<div[^>]* class="w-64"[^>]*data-slot="popover-content"|data-slot="popover-content"[^>]* class="w-64"/,
+  );
+  assert.match(html, /<div data-slot="popover-header" class="gap-2">/);
+  assert.match(html, /<div data-slot="popover-footer"><\/div>/);
+  assert.doesNotMatch(html, /class="[^"]*(popup|rounded|p-\(|text-heading)/);
+  // The × is an IconButton, placed by the content's rule for its `data-close-button`.
+  assert.match(
+    html,
+    /data-slot="icon-button"[^>]*data-close-button=""|data-close-button=""[^>]*data-slot="icon-button"/,
+  );
+});
+
+test('Tooltip: the content and the arrow carry no class of the kit', () => {
+  const html = render(
+    Tooltip,
+    { defaultOpen: true },
+    h(TooltipContent, null, h(TooltipArrow), 'Passing score is 70%'),
+  );
+
+  assert.match(html, /data-slot="tooltip-content"/);
+  assert.doesNotMatch(html, /class=/);
+});
+
+test("Tour's title and description are its own slots, not the popover's", () => {
+  const html = render(
+    Popover,
+    { defaultOpen: true },
+    h(
+      PopoverContent,
+      null,
+      h(TourTitle, null, 'Welcome'),
+      h(TourDescription, null, 'Three stops.'),
+    ),
+  );
+
+  assert.match(html, /<h2 [^>]*data-slot="tour-title"/);
+  assert.match(html, /<p [^>]*data-slot="tour-description"/);
+  assert.doesNotMatch(html, /data-slot="popover-(title|description)"/);
+});

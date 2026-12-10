@@ -1,0 +1,193 @@
+/*
+ * What the kit's popups share: a popover, a menu, a dialog, a drawer apply these to their own
+ * slots (components/popover/popover.css …), and an element of an app's own takes them as classes:
+ *
+ *   <div class="popup-surface in-place-popup anchored-motion p-1 [--ui-popup-p:--spacing(1)]">
+ *
+ * `styles/recipes.ts` keeps the same looks as class arrays for the parts not yet in CSS and for
+ * the `recipes` entry; a change here is made there too until they go.
+ */
+
+/*
+ * A panel over the page: popovers, menus, select lists. Its shadow is the overlay elevation. Its
+ * radius is --popup-radius where a project sets one, --radius-lg otherwise. A popup says its
+ * padding as --ui-popup-p, and the items in it are rounded concentrically: the popup's radius less
+ * that padding and its 1px border, at least --radius-sm (`list-row`).
+ */
+@utility popup-surface {
+  @apply rounded-(--ui-popup-r) [--ui-popup-r:var(--popup-radius,theme(--radius-lg))];
+  @apply [--ui-item-r:max(theme(--radius-sm),calc(var(--ui-popup-r)-var(--ui-popup-p,0px)-1px))];
+  @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay outline-none;
+}
+
+/*
+ * A popup that renders in place (ui-sdk's, in the top layer) rather than in `<body>` inherits the
+ * text of wherever its trigger sits: a heading, a truncated table cell, a button's weight. This
+ * sets the page's text back. Descendant selectors of those ancestors still reach it: keep popups
+ * out of such wrappers.
+ */
+@utility in-place-popup {
+  @apply cursor-auto text-start font-sans text-md font-normal tracking-normal whitespace-normal normal-case not-italic;
+}
+
+/*
+ * An anchored popup is out of the flow from its first render. ui-sdk mounts it in place, beside
+ * its trigger, and moves it to the top layer a moment later (`showPopover()` in a ref callback).
+ * In between, a descendant's enter animation flushes styles, and inside an `@container` WebKit
+ * lays the popup out in its trigger's row then; once in the top layer, the row keeps the popup's
+ * width (a WebKit bug). A sheet (`data-presentation="sheet"`) stays where ui-sdk puts it.
+ */
+@utility anchored-out-of-flow {
+  @apply data-[presentation=popover]:fixed;
+}
+
+/*
+ * A popup anchored to a trigger: grows out of it (ui-sdk sets --transform-origin) at
+ * --transition-duration-normal and closes at --transition-duration-fast, since closing needs no
+ * attention. Transitions, not keyframes, so a popup closed while opening turns back smoothly.
+ * Reduced motion: the durations are 0.
+ */
+@utility anchored-motion {
+  @apply origin-(--transform-origin) transition-[opacity,scale] duration-normal ease-out;
+  @apply data-ending-style:duration-fast;
+  /* ui-sdk asks for no animation: a tooltip that opens at once, the next one in a group. */
+  @apply data-instant:transition-none;
+  @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+  @apply data-ending-style:scale-98 data-starting-style:scale-98;
+}
+
+/* A modal popup: not anchored, so it scales from its centre. Closes faster than it opens. */
+@utility modal-motion {
+  @apply transition-[opacity,scale] duration-slow ease-out data-ending-style:duration-normal;
+  @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+  @apply data-ending-style:scale-98 data-starting-style:scale-98;
+}
+
+/*
+ * A dialog's radius and padding, for the dialog and the alert dialog: --dialog-radius and
+ * --dialog-padding where a project sets them, --radius-xl and 24px by --density otherwise. What
+ * sits inside against the padding rounds its corners with --dialog-inner-radius.
+ */
+@utility dialog-frame {
+  @apply rounded-(--ui-dialog-r) [--ui-dialog-r:var(--dialog-radius,theme(--radius-xl))];
+  @apply [--ui-dialog-p:var(--dialog-padding,calc(--spacing(6)*var(--density)))];
+  @apply [--dialog-inner-radius:max(0px,calc(var(--ui-dialog-r)-var(--ui-dialog-p)))];
+}
+
+/*
+ * A popup presented as a bottom sheet (`presentation="sheet"`, or `"auto"` on a small touch
+ * screen): the screen's width, up to --max-height-sheet tall, its top corners rounded
+ * (--sheet-radius where a project sets one, --radius-xl otherwise), clear of the home bar, with no
+ * border and the sheet's shadow. ui-sdk slides it up: the popup's own scale and fade stay off. Its
+ * items take a tap's height. On the content of every popup with `presentation`.
+ */
+@utility sheet-presentation {
+  @apply [--ui-sheet-r:var(--sheet-radius,theme(--radius-xl))];
+  @apply data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:min-w-0;
+  @apply data-[presentation=sheet]:max-h-sheet data-[presentation=sheet]:border-0 data-[presentation=sheet]:shadow-sheet;
+  @apply data-[presentation=sheet]:rounded-t-(--ui-sheet-r) data-[presentation=sheet]:rounded-b-none;
+  @apply data-[presentation=sheet]:px-4 data-[presentation=sheet]:pt-4 data-[presentation=sheet]:pb-[max(env(safe-area-inset-bottom),--spacing(4))];
+  @apply data-[presentation=sheet]:data-starting-style:scale-100 data-[presentation=sheet]:data-starting-style:opacity-100;
+  @apply data-[presentation=sheet]:data-ending-style:scale-100 data-[presentation=sheet]:data-ending-style:opacity-100;
+  @apply data-[presentation=sheet]:[&_[data-slot$=-item]]:min-h-tap;
+  /* What the page dims to behind the sheet. */
+  @apply [--sheet-backdrop:var(--backdrop)];
+}
+
+/* The dimmed layer behind modals; it fades with the popup, so both read as one surface. */
+@utility backdrop {
+  @apply fixed inset-0 z-50 bg-backdrop backdrop-blur-xs transition-opacity duration-slow ease-out;
+  @apply data-ending-style:duration-normal;
+  @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+}
+
+/*
+ * A popup's arrow: a corner of its surface turned 45°, half out of the edge that faces the trigger
+ * (ui-sdk places it along that edge and sets `data-side`). Its colour is the popup's.
+ */
+@utility popup-arrow {
+  @apply pointer-events-none absolute size-2.5 rotate-45 bg-inherit;
+  @apply data-[side=bottom]:-top-1.25 data-[side=top]:-bottom-1.25;
+  @apply data-[side=left]:-right-1.25 data-[side=right]:-left-1.25;
+}
+
+/* The arrow of a framed popup (`popup-surface`): the frame along its two outer sides. */
+@utility popup-arrow-border {
+  @apply border-inherit;
+  @apply data-[side=bottom]:border-t data-[side=bottom]:border-l;
+  @apply data-[side=top]:border-r data-[side=top]:border-b;
+  @apply data-[side=left]:border-t data-[side=left]:border-r;
+  @apply data-[side=right]:border-b data-[side=right]:border-l;
+}
+
+/*
+ * An overlay's title and description, one block at its top (Dialog, AlertDialog, Drawer,
+ * Popover). Beside a close button, written before or after it, it leaves the button's room.
+ */
+@utility popup-header {
+  @apply flex flex-col gap-1;
+  @apply has-[~[data-close-button]]:pe-10 [[data-close-button]~&]:pe-10;
+}
+
+/* An overlay's actions: side by side at the end, stacked on a phone with the main one (last) on top. */
+@utility popup-footer {
+  @apply flex flex-col-reverse gap-2 sm:flex-row sm:justify-end;
+}
+
+/* The × of an overlay, in its top end corner over its padding (the overlay is its containing block). */
+@utility popup-close {
+  @apply absolute end-(--ui-close-inset) top-(--ui-close-inset);
+}
+
+@utility popup-title {
+  @apply text-heading-3 text-neutral;
+}
+
+@utility popup-description {
+  @apply text-md text-neutral-muted;
+}
+
+/*
+ * A popup's scrolling body (DialogBody, DrawerBody), on a ScrollArea root: it takes the room the
+ * popup has left, a flex column so its viewport shrinks with it. A hairline shows under what
+ * stays above it while content is scrolled away upwards, and over what stays below it while there
+ * is more below (ui-sdk's data-overflow-y with data-at-y-start / -end; nothing shows until the
+ * scroll area has measured). The popup's side padding is --popup-gutter: the body bleeds into it
+ * with a negative margin and its viewport puts it back inside, so the scrollbar and the focus ring
+ * run along the popup's edge, not through the text. An edge-to-edge body sets
+ * `[--popup-gutter:0px]`.
+ */
+@utility popup-body {
+  @apply flex min-h-0 flex-1 flex-col border-y border-transparent transition-colors duration-fast;
+  @apply -mx-(--popup-gutter);
+  @apply data-overflow-y:not-data-at-y-end:border-b-neutral data-overflow-y:not-data-at-y-start:border-t-neutral;
+}
+
+/* The body's viewport: it shrinks with the body, and is focusable when it scrolls, so keys scroll it. */
+@utility popup-body-viewport {
+  @apply min-h-0 flex-1 px-(--popup-gutter);
+}
+
+/*
+ * A modal's widest, by its size: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem,
+ * for a table or a code sample. Each step is about a third wider than the one before.
+ */
+@utility modal-width-sm {
+  @apply max-w-sm;
+}
+
+@utility modal-width-md {
+  @apply max-w-lg;
+}
+
+@utility modal-width-lg {
+  @apply max-w-2xl;
+}
+
+@utility modal-width-xl {
+  @apply max-w-4xl;
+}
+
+@utility modal-width-2xl {
+  @apply max-w-6xl;
+}

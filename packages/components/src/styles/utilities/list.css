@@ -1,0 +1,31 @@
+/*
+ * What a list in a popup holds: a menu's, a select's, a combobox's items, the labels of their
+ * groups and the lines between them. The kit's lists apply these to their own slots
+ * (components/menu/menu.css …), and an element of an app's own takes them as classes.
+ * `styles/recipes.ts` keeps the same looks as class arrays until every list is in CSS.
+ */
+
+/*
+ * An option in a menu, select or combobox. The highlight is instant: it changes on every key
+ * press. It takes the chip's fill, not the hover token: in dark that token equals
+ * `surface-overlay`. Its corners are concentric in a popup (`popup-surface`), --radius-md
+ * elsewhere.
+ */
+@utility list-row {
+  @apply relative flex min-h-control-md cursor-default items-center gap-3 rounded-[var(--ui-item-r,theme(--radius-md))] px-2 text-md text-neutral outline-none select-none;
+  @apply active:bg-neutral-subtle-pressed data-highlighted:bg-neutral-subtle;
+  @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+  @apply [&_svg]:shrink-0 [&_svg]:text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md;
+  /* What matched the search (ui-sdk's <mark> in an ItemText): bolder, not the browser's yellow. */
+  @apply [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit;
+  /* An item's shortcut hint (a MenuItem's `shortcut`): at the row's end, small and quiet. */
+  @apply [&_[data-slot$=shortcut]]:ms-auto [&_[data-slot$=shortcut]]:ps-4 [&_[data-slot$=shortcut]]:text-xs [&_[data-slot$=shortcut]]:text-neutral-muted;
+}
+
+@utility list-group-label {
+  @apply px-2 py-1.5 text-xs font-medium text-neutral-subtle;
+}
+
+@utility list-separator {
+  @apply -mx-1 my-1 border-t border-neutral;
+}

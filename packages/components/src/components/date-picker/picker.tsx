@@ -22,7 +22,6 @@ import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import { calendarStyles } from '#/components/calendar/calendar.styles.js';
 import { useLocale } from '#/components/locale/locale.js';
-import { popoverStyles } from '#/components/popover/popover.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
@@ -34,8 +33,6 @@ import { dateFormatOf, readDateText } from './date-picker.core.js';
 import { datePickerStyles } from './date-picker.styles.js';
 
 const styles = datePickerStyles();
-
-const popover = popoverStyles();
 
 const calendar = calendarStyles();
 
@@ -750,7 +747,7 @@ export function PickerContent({
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
-      className={mergeClass(cn(popover.content(), styles.popup()), className)}
+      className={mergeClass(styles.popup(), className)}
     />
   );
 }

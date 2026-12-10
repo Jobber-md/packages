@@ -75,10 +75,19 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
   arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-seed-scope` with its
   own --roundness wouldn't change. Sizes of controls come from --density (theme.css); what sits inside a padded
-  container against its padding is rounded concentrically (`popupSurface`, `--card-inner-radius`).
-- **Popups render in place,** in the browser's top layer: the content starts with the `inPlacePopup` recipe (reset of
+  container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`).
+- **Popups render in place,** in the browser's top layer: the content starts with `in-place-popup` (reset of
   inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
-  submit a form around it.
+  submit a form around it. What popups and their lists share is `@utility` in `styles/utilities/popup.css`
+  (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
+  `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
+  `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`) and `list.css`
+  (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): a popup in CSS applies them to its slots, and an app's own
+  element takes them as classes. `styles/recipes.ts` keeps the same pieces as arrays (`popupSurface`, `listItem` …)
+  for the parts not yet in CSS and for the `recipes` entry: a change to one is made to both until they go. A popup
+  renders inside whatever opened it, so a popup's rule reaches its own parts by child (`> [data-close-button]`), never
+  by descendant, and a component that draws another's ui-sdk content with a look of its own takes its own slot
+  through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
 - **Icons** take their size from the part they sit in, by the part's size: its recipe sets
   `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
   `icon-md` in controls of every size), so a caller writes the icon without a size. Only `size-icon-*`

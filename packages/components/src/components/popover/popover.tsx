@@ -9,12 +9,7 @@ import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
 import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { popupArrow, popupArrowBorder } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { popoverStyles } from './popover.styles.js';
-
-const styles = popoverStyles();
+import { mergeClass } from '#/utils/cn.js';
 
 export {
   createPopoverController,
@@ -40,17 +35,16 @@ export type { PopoverController } from '@ui-sdk/react/popover';
 
 /**
  * The popup: 8px off the trigger, 8px clear of the viewport edges. Placement props
- * (side, align, sideOffset) and `className` go to it.
+ * (side, align, sideOffset) and `className` go to it. Its look is CSS (popover.css), by the
+ * slots of ui-sdk's parts, so a `className` of the app's sits above it.
  */
 export function PopoverContent({
-  className,
   sideOffset = 8,
   collisionPadding = 8,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PopoverContent>>) {
   return (
     <Sdk.PopoverContent
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -58,33 +52,22 @@ export function PopoverContent({
   );
 }
 
-export function PopoverTitle({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
-  return <Sdk.PopoverTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
+export function PopoverTitle(props: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
+  return <Sdk.PopoverTitle {...defined(props)} />;
 }
 
-export function PopoverDescription({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
-  return (
-    <Sdk.PopoverDescription
-      className={mergeClass(styles.description(), className)}
-      {...defined(props)}
-    />
-  );
+export function PopoverDescription(props: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
+  return <Sdk.PopoverDescription {...defined(props)} />;
 }
 
 /** The title and description, one block at the popover's top. */
-export function PopoverHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="popover-header" className={cn(styles.header(), className)} {...props} />;
+export function PopoverHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="popover-header" {...props} />;
 }
 
 /** The actions, at the popover's end: the main one last, on the right. */
-export function PopoverFooter({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="popover-footer" className={cn(styles.footer(), className)} {...props} />;
+export function PopoverFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="popover-footer" {...props} />;
 }
 
 export type PopoverCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
@@ -98,20 +81,12 @@ export type PopoverCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'chil
  */
 export function PopoverCloseButton({
   'aria-label': label = 'Close',
-  className,
   ...props
 }: PopoverCloseButtonProps) {
   return (
     <Sdk.PopoverClose
       data-close-button=""
-      render={
-        <IconButton
-          size="sm"
-          {...props}
-          aria-label={label}
-          className={mergeClass(styles.close(), className)}
-        />
-      }
+      render={<IconButton size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
     </Sdk.PopoverClose>
@@ -130,14 +105,6 @@ export function PopoverShortcut({
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */
-export function PopoverArrow({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverArrow>>) {
-  return (
-    <Sdk.PopoverArrow
-      {...defined(props)}
-      className={mergeClass(cn(popupArrow, popupArrowBorder), className)}
-    />
-  );
+export function PopoverArrow(props: Loose<ComponentProps<typeof Sdk.PopoverArrow>>) {
+  return <Sdk.PopoverArrow {...defined(props)} />;
 }
