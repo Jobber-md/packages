@@ -1,4 +1,4 @@
-import type { Entry, Meta } from '../contract/contract.js';
+import type { Entry } from '../contract/contract.js';
 import { exchangeOf, Refusal } from '../server/index.js';
 import type { Connection, RefusalInit, Report } from '../server/index.js';
 import {
@@ -39,15 +39,15 @@ export type AppFail = (
 
 /**
  * A request as a hook sees it: the app gave it its id, the adapter its connection, and the router
- * its operation. `M` is the app's `meta`.
+ * its operation.
  */
-export interface RequestEvent<M = Meta> {
+export interface RequestEvent {
   readonly request: Request;
   /**
-   * The operation the request goes to, with the `meta` its contract says: none for an address no
-   * module has, or a method it doesn't take (a preflight's `OPTIONS`).
+   * The operation the request goes to: none for an address no module has, or a method it
+   * doesn't take (a preflight's `OPTIONS`).
    */
-  readonly entry: Entry<M> | undefined;
+  readonly entry: Entry | undefined;
   readonly id: string;
   readonly ip?: string;
   readonly host?: string;
@@ -57,47 +57,47 @@ export interface RequestEvent<M = Meta> {
 }
 
 /** An answer as a hook sees it, once the modules after the hook made it. */
-export interface ResponseEvent<M = Meta> extends RequestEvent<M> {
+export interface ResponseEvent extends RequestEvent {
   readonly response: Response;
   /** From the hook to the answer's headers, in milliseconds. */
   readonly ms: number;
 }
 
 /** An error no module expected: a handler's, a macro's, an `around`'s. */
-export interface FailureEvent<M = Meta> extends RequestEvent<M> {
+export interface FailureEvent extends RequestEvent {
   readonly error: unknown;
 }
 
 /** What the log should know of a request: a refusal not declared, an answer not allowed, a bug. */
-export interface ReportEvent<M = Meta> extends RequestEvent<M> {
+export interface ReportEvent extends RequestEvent {
   readonly report: Report;
 }
 
 /**
  * What `.on` takes: each a module at its place in the chain, but `error` and `report`, which are
- * the whole app's. `M` is the app's `meta`.
+ * the whole app's.
  */
-export interface AppHooks<M = Meta> {
+export interface AppHooks {
   /**
    * Before the modules after it. A `Response` it gives, or a refusal (`return fail(…)`), is the
    * answer, and they see none; anything else it returns is no answer.
    */
-  readonly request: (event: RequestEvent<M>) => Response | void | Promise<Response | void>;
+  readonly request: (event: RequestEvent) => Response | void | Promise<Response | void>;
   /**
    * After the modules after it answered. A `Response` it gives replaces their answer, and so does
    * a refusal; anything else it returns leaves the answer as it is.
    */
-  readonly response: (event: ResponseEvent<M>) => Response | void | Promise<Response | void>;
+  readonly response: (event: ResponseEvent) => Response | void | Promise<Response | void>;
   /**
    * Every unexpected error of a request, wherever it was hooked: the answer is the app's 500 and
    * the hook only sees it. An error of the hook's own is left out: the answer is made.
    */
-  readonly error: (event: FailureEvent<M>) => void | Promise<void>;
+  readonly error: (event: FailureEvent) => void | Promise<void>;
   /**
    * Every report of a request, wherever it was hooked: a refusal its operation doesn't declare,
    * an answer the contract doesn't allow, an unexpected error (which `error` sees too).
    */
-  readonly report: (event: ReportEvent<M>) => void | Promise<void>;
+  readonly report: (event: ReportEvent) => void | Promise<void>;
   /** As a module's `start`, at its place in the order. */
   readonly start: () => void | Promise<void>;
   /** As a module's `drain`: while the requests under way finish. */
@@ -106,10 +106,7 @@ export interface AppHooks<M = Meta> {
   readonly stop: () => void | Promise<void>;
 }
 
-/**
- * What an app says once, for all its modules and for the answers no module gives; `M` is its
- * `meta`.
- */
+/** What an app says once, for all its modules and for the answers no module gives. */
 export interface AppOptions extends Inherited {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
@@ -127,19 +124,10 @@ export interface AppOptions extends Inherited {
   readonly stopMs?: number;
 }
 
-/**
- * Whether a module's `meta` is what the app's hooks read: one that says none fits any app; one
- * that lacks what the app reads is an error at its `use`.
- */
-type MetaFits<X, M> = unknown extends X ? unknown : { readonly '~meta'?: M };
-
-/** An app of modules; `M` is its `meta`, as every hook reads it. */
-export interface App<M = Meta> {
-  /**
-   * A module, after those before it. Modules are added before the app starts. A module whose
-   * operations' `meta` isn't the app's is a type error: its hooks would read what isn't there.
-   */
-  use<X>(module: Module<X> & MetaFits<X, M>): App<M>;
+/** An app of modules. */
+export interface App {
+  /** A module, after those before it. Modules are added before the app starts. */
+  use(module: Module): App;
   /**
    * A hook: `request`, `response`, `start`, `drain` and `stop` are each a module at this place in the
    * chain; `error` and `report` see every unexpected error and every report of the app's
@@ -147,7 +135,7 @@ export interface App<M = Meta> {
    *
    *   app.use(core).on('response', ({ id, response, ms }) => log.info({ id, status: response.status, ms }))
    */
-  on<E extends keyof AppHooks<M>>(event: E, hook: AppHooks<M>[E]): App<M>;
+  on<E extends keyof AppHooks>(event: E, hook: AppHooks[E]): App;
   /**
    * Starts the modules in order. One that fails stops those started, in reverse, and its
    * error is thrown.
@@ -245,25 +233,23 @@ async function within(
 
 /**
  * An app of modules, said once: its prefix, its texts and problem for every module that gives
- * none, and the codes of the answers no module gives. `M` is the `meta` its hooks read, what the
- * app's `meta` schema makes of an operation's: `defineApp<z.output<typeof meta>>(…)`. Without it
- * a hook reads any `meta`, unchecked.
+ * none, and the codes of the answers no module gives.
  *
- *   const app = defineApp<AppMeta>({ prefix: '/api', translate, statusCodes })
+ *   const app = defineApp({ prefix: '/api', translate, statusCodes })
  *     .use(cors({ origin: 'https://app.example.com', credentials: true }))
  *     .use(health())
  *     .use(core);
  *
  *   await app.start();
  */
-export function defineApp<M = Meta>(options: AppOptions = {}): App<M> {
+export function defineApp(options: AppOptions = {}): App {
   const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
   const inherited: Inherited = given;
   const idHeader = requestIdHeader ?? 'x-request-id';
-  const modules: Module<unknown>[] = [];
-  const operations: { readonly module: Module<unknown>; readonly bound: Bound }[] = [];
+  const modules: Module[] = [];
+  const operations: { readonly module: Module; readonly bound: Bound }[] = [];
   let router: Router | undefined;
-  const started: Module<unknown>[] = [];
+  const started: Module[] = [];
   const state = { status: 'idle' as AppStatus };
   let stopping: Promise<void> | undefined;
   let draining: Promise<unknown[]> | undefined;
@@ -329,7 +315,7 @@ export function defineApp<M = Meta>(options: AppOptions = {}): App<M> {
     return draining;
   };
 
-  const app: App<M> = {
+  const app: App = {
     get status() {
       return state.status;
     },

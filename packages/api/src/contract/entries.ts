@@ -7,24 +7,20 @@ import type {
   DeclaredAnswer,
   Entry,
   HttpMethod,
-  Meta,
 } from './contract.js';
-import { checkNow, isSchema } from './schema.js';
-import type { Schema } from './schema.js';
+import { isSchema } from './schema.js';
 
 /*
  * The contracts as the server and a checking client read them: each operation's entry, by its
  * address, with its answers read once; a contract that can't be read throws as it is written.
  */
 
-export function join<C extends readonly Contract[], Common extends Answers, M>(
+export function join<C extends readonly Contract[], Common extends Answers>(
   contracts: C,
   init: ApiInit<Common>,
-  meta?: Schema,
-): Api<C, Common, M> {
+): Api<C, Common> {
   const common = (init.common ?? {}) as Common;
   const operations: Record<string, Entry> = {};
-  const problems: string[] = [];
 
   for (const [status, answer] of Object.entries(common)) {
     if (readAnswer(answer).kind !== 'refusal' || isSuccess(Number(status))) {
@@ -34,36 +30,15 @@ export function join<C extends readonly Contract[], Common extends Answers, M>(
 
   for (const contract of contracts) {
     for (const entry of index(contract, common, operations)) {
-      operations[entry.address] = meta ? withMeta(meta, entry, problems) : entry;
+      operations[entry.address] = entry;
     }
-  }
-
-  if (problems.length > 0) {
-    throw new TypeError(problems.join('\n'));
   }
 
   return {
     contracts,
     common,
-    operations: operations as Api<C, Common, M>['operations'],
+    operations: operations as Api<C, Common>['operations'],
   };
-}
-
-/** The entry with its `meta` as the schema makes it; one it refuses is a problem. */
-export function withMeta(schema: Schema, entry: Entry, problems: string[]): Entry {
-  const checked = checkNow(schema, entry.meta);
-
-  if (checked.ok) {
-    return { ...entry, meta: checked.value as Meta };
-  }
-
-  for (const issue of checked.issues) {
-    const where = issue.path.length > 0 ? ` ${issue.path.join('.')}` : '';
-
-    problems.push(`${entry.address}: its meta${where} doesn't pass: ${issue.message}`);
-  }
-
-  return entry;
 }
 
 export function index(
@@ -118,7 +93,6 @@ export function index(
       address,
       method: operation.method,
       path: operation.path,
-      meta: operation.meta ?? {},
       ...(operation.params && { params: operation.params }),
       ...(operation.query && { query: operation.query }),
       ...(operation.headers && { headers: operation.headers }),

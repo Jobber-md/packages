@@ -1,12 +1,10 @@
 import type {
-  Answers,
   Api,
   Bytes,
   Contract,
   EventData,
   EventStream,
   HttpMethod,
-  Meta,
   Operation,
 } from './contract.js';
 import type { InputOf, OutputOf, Schema } from './schema.js';
@@ -25,9 +23,6 @@ export type AnyApi = Api;
 export type OperationsOf<A> = A extends Api<infer C> ? C[number][number] : never;
 
 type CommonOf<A> = A extends Api<readonly Contract[], infer Common> ? Common : Empty;
-
-/** What an API's schema makes of its operations' `meta`. */
-export type MetaOf<A> = A extends Api<readonly Contract[], Answers, infer M> ? M : Meta;
 
 /** The codes an error's answer names: one, or several. */
 type CodesIn<A> = A extends readonly (infer C extends string)[] ? C : A & string;

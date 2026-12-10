@@ -5,26 +5,16 @@
  * and every type an app's inferred types name is exported, so an app's declarations can name it.
  */
 
-export {
-  bytes,
-  defineContract,
-  defineContracts,
-  defineMeta,
-  formData,
-  stream,
-} from './contract/contract.js';
+export { bytes, defineContract, defineContracts, formData, stream } from './contract/contract.js';
 export type {
   Answers,
   Api,
   Bytes,
   Contract,
-  Definers,
   EventStream,
   FormBody,
   FormOptions,
   HttpMethod,
-  KnownMeta,
-  Meta,
   Operation,
   Problem,
   StreamedForm,

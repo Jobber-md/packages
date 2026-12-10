@@ -1,5 +1,5 @@
 import type { Contract } from '../contract/contract.js';
-import type { AnyApi, MetaOf } from '../contract/types.js';
+import type { AnyApi } from '../contract/types.js';
 import type { Macros, Routes, Server } from '../server/index.js';
 
 /*
@@ -25,12 +25,8 @@ export type Around = (
   app: AppState,
 ) => Promise<Response>;
 
-/**
- * A part of an app: what it starts and stops, what it wraps every request in, its routes. `M` is
- * what its API's `meta` schema makes of an operation's: an app whose hooks read another `meta`
- * doesn't take it. A module of no API, or one typed `Module`, says none, and any app takes it.
- */
-export interface Module<M = unknown> {
+/** A part of an app: what it starts and stops, what it wraps every request in, its routes. */
+export interface Module {
   /** Unique in its app: what its errors are named by. */
   readonly name: string;
   /** Before the app serves: a pool, a queue. Modules start in the order of `use`. */
@@ -49,8 +45,6 @@ export interface Module<M = unknown> {
    */
   readonly stopMs?: number;
   readonly around?: Around;
-  /** For TypeScript only: the `meta` of its operations. */
-  readonly '~meta'?: M;
 }
 
 /** A module that serves an API: its server, and a route for each of its operations. */
@@ -68,7 +62,7 @@ interface Serving {
 }
 
 /** Each module's server and routes, for the app that binds its operations. */
-const served = new WeakMap<Module<unknown>, Serving>();
+const served = new WeakMap<Module, Serving>();
 
 /**
  * A module that serves an API: the app binds its routes, with the app's texts, problem and
@@ -84,7 +78,7 @@ const served = new WeakMap<Module<unknown>, Serving>();
  */
 export function defineModule<const A extends AnyApi, Ms extends Macros>(
   init: ModuleInit<A, Ms>,
-): Module<MetaOf<A>> {
+): Module {
   const { server, routes, ...module } = init;
 
   served.set(module, {
@@ -93,11 +87,10 @@ export function defineModule<const A extends AnyApi, Ms extends Macros>(
     routes: routes as unknown as readonly Routes<Contract, Macros>[],
   });
 
-  // Its `meta` is a type alone: nothing of it is there at run time.
-  return module as Module<MetaOf<A>>;
+  return module;
 }
 
 /** The server and routes of a module that serves an API; none for one that serves none. */
-export function servingOf(module: Module<unknown>): Serving | undefined {
+export function servingOf(module: Module): Serving | undefined {
   return served.get(module);
 }

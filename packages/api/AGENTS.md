@@ -18,7 +18,7 @@ of `src/`: it runs in a browser, on a server and at the edge.
 
   | Folder     | Files                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
   | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `contract` | `contract.ts` (what an app writes: operations, `defineContract`, `defineContracts`, `defineMeta`), `entries.ts` (each operation's entry, its answers read once), `schema.ts`, `problem.ts`, `types.ts`                                                                                                                                                                                                                                                                           |
+  | `contract` | `contract.ts` (what an app writes: operations, `defineContract`, `defineContracts`), `entries.ts` (each operation's entry, its answers read once), `schema.ts`, `problem.ts`, `types.ts`                                                                                                                                                                                                                                                                                         |
   | `server`   | `define.ts` (`defineServer`, `.macro`, a module's routes bound), `options.ts` (a server's options, `Refusal`), `macros.ts` (what a macro is, a route's options typed, `timeout`, `cacheControl`), `routes.ts` (`Routes`, what a handler gets), `router.ts`, `request.ts` (a request's id and parts), `server.ts` (an operation run), `response.ts`, `upload.ts` (an upload read as it comes), the helpers, `limits.ts` (`rateLimit`, its stores), `internal.ts` (the app's door) |
   | `client`   | `client.ts`, `subscribe.ts`, `types.ts`, `wire.ts` (what a call and a stream share)                                                                                                                                                                                                                                                                                                                                                                                              |
   | `app`      | `app.ts` (`defineApp`, its hooks), `module.ts` (`defineModule`), `modules.ts` (`cors`, `health`)                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -29,13 +29,13 @@ of `src/`: it runs in a browser, on a server and at the edge.
 - **An error is its code, and the code is the key of its text.** The package knows no codes and no texts: the app's
   contracts name the codes, and its `translate` gives their texts. Every refusal is a `Problem` of RFC 9457
   (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
-- **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
-  `translate`, `refusalOf`, `statusCodes`, `.on('report')`, a server's macros), with a default that needs nothing of
-  it; never a rule of one app. A policy a route asks for (who may call, a time limit, a cache, a rate) is a macro of its
-  server, turned on by the route's options under its name, typed by the server: never a key of `meta`, never a rule
-  outside the route. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts`
-  the app's contracts are written with, what a module's API needs to `defineServer` and its `.macro`, what the whole app
-  does to `defineApp`. A server is a module's alone: nothing serves one but an app.
+- **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`problem`, `translate`,
+  `refusalOf`, `statusCodes`, `.on('report')`, a server's macros), with a default that needs nothing of it; never a
+  rule of one app. A contract says what both sides know (the address, what it takes, what it answers) and nothing of
+  the server: there is no `meta`. A policy a route asks for (who may call, a time limit, a cache, a rate) is a macro of
+  its server, turned on by the route's options under its name, typed by the server: never a field of the contract,
+  never a rule outside the route. Each is given once: what a module's API needs to `defineServer` and its `.macro`,
+  what the whole app does to `defineApp`. A server is a module's alone: nothing serves one but an app.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
   `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
 - **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure

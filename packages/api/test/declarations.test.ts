@@ -21,12 +21,10 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const app = `
 import * as z from 'zod';
 
-import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineContracts, formData, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import { cacheControl, defineServer, rateLimit, timeout } from '@jobber-space/api/server';
-
-export const meta = z.object({ public: z.boolean().default(false) });
 
 export const flows = defineContract([
   { method: 'GET', path: '/flows', response: { 200: z.array(z.object({ id: z.string() })), 403: 'flows.forbidden' } },
@@ -36,9 +34,8 @@ export const flows = defineContract([
   { method: 'GET', path: '/flows/:flow/events', response: { 200: stream({ done: z.object({ id: z.string() }) }) } },
 ]);
 
-export const { defineContract: defineAppContract, defineContracts: defineAppContracts } = defineMeta(meta);
-export const health = defineAppContract([{ method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.literal('ok') } }]);
-export const api = defineAppContracts([flows, health], { common: { 401: 'errors.session' } });
+export const health = defineContract([{ method: 'GET', path: '/health', response: { 200: z.literal('ok') } }]);
+export const api = defineContracts([flows, health], { common: { 401: 'errors.session' } });
 
 export const http = defineClient<typeof api>()({ baseUrl: '/api' });
 export const loud = defineClient<typeof api>()({ baseUrl: '/api', throw: true, fallback: () => ({ code: 'x', detail: 'X' }) });
@@ -52,7 +49,7 @@ export const app = defineServer(api)
   .macro('cache', cacheControl());
 export const flowRoutes = app.routes(flows).get('/flows', { rateLimit: [{ limit: 5, windowMs: 1000, key: ({ user }) => user }] }, ({ response }) => response(200, []));
 export const core = defineModule({ name: 'core', server: app, routes: [flowRoutes] });
-export const server = defineApp<z.output<typeof meta>>({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
+export const server = defineApp({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
 `;
 
 test("an app's declarations name every type of its contracts, client and routes", async () => {

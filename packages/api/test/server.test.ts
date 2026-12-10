@@ -3,14 +3,13 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, defineMeta, stream } from '@jobber-space/api';
+import { defineContract, defineContracts, stream } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import { defineServer, exchangeOf, Refusal } from '@jobber-space/api/server';
 import type { Report } from '@jobber-space/api/server';
 
 import {
   api,
-  definers,
   flowId,
   flows,
   health,
@@ -385,18 +384,6 @@ test('events dropped one after another hold back none that follow', async () => 
   }
 });
 
-test("an entry's meta is what the API's schema made of it", () => {
-  assert.deepEqual(api.operations['GET /health']?.meta, { public: true });
-  assert.deepEqual(api.operations['GET /flows']?.meta, { public: false });
-
-  const odd = defineContract([{ method: 'GET', path: '/odd', meta: {}, response: { 204: null } }]);
-
-  assert.throws(
-    () => defineMeta(z.object({}).refine(async () => true)).defineContracts([odd]),
-    /validates asynchronously/,
-  );
-});
-
 test('the prefix is a whole segment of the path', async () => {
   const { server } = makeServer();
 
@@ -406,7 +393,7 @@ test('the prefix is a whole segment of the path', async () => {
 
 test("the API doesn't start when its routes and contracts differ", () => {
   const { app, flowRoutes, healthRoutes } = makeServer();
-  const healthOnly = defineServer(definers.defineContracts([health]));
+  const healthOnly = defineServer(defineContracts([health]));
 
   assert.throws(() => serve(app, [flowRoutes]), /GET \/health has no route/);
   assert.throws(

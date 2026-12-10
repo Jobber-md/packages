@@ -1,17 +1,14 @@
-import type * as z from 'zod';
-
 import { defineApp } from '@jobber-space/api/app';
 import { requestListener, serve } from '@jobber-space/api/node';
 import type { NodeServer, Served } from '@jobber-space/api/node';
 
 import { expect } from './contract.ts';
-import type { meta } from './contract.ts';
 
 // What `/node` takes and gives, for TypeScript: type checks alone, nothing runs.
 
-const app = defineApp<z.output<typeof meta>>();
+const app = defineApp();
 
-// An app of `/app` is served as it is, whatever its meta.
+// An app of `/app` is served as it is.
 expect<Served>(app);
 expect<Promise<NodeServer>>(serve(app, { port: 0, trustProxy: ['private', '203.0.113.0/24'] }));
 void serve(app, { trustProxy: (address) => address.startsWith('10.'), signals: ['SIGTERM'] });
