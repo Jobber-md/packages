@@ -56,8 +56,6 @@ export const kitBase = defineConfig({
     ...recommended,
     // A module re-exports by name: what it offers is written where it is offered.
     'jobber-space/no-export-all': 'error',
-    // `window.__uiAgent`, ui-sdk's agent bridge.
-    'no-underscore-dangle': ['warn', { allow: ['__uiAgent'] }],
     // node:test's `test()` and `describe()` return a promise that the runner awaits itself.
     'typescript/no-floating-promises': [
       'error',

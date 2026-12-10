@@ -167,8 +167,7 @@ export interface AlertDialogActionProps extends Omit<
  *
  * What asks a person to confirm asks an agent too: the button carries `data-agent-confirm`,
  * so ui-sdk's agent bridge refuses to press it ("Needs a person") unless the person allowed
- * it (`__uiAgent.allowConfirmed` in next dev). Empty, ui-sdk says "This needs a
- * person." beside the button's name; a sentence of what it does goes in
+ * it. Empty, ui-sdk says "This needs a person." beside the button's name; a sentence of what it does goes in
  * `data-agent-confirm="…"` where the name doesn't say it.
  */
 export function AlertDialogAction({

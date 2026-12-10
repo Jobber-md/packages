@@ -10,14 +10,7 @@ export default defineConfig({
     ...base.rules,
     'react/react-in-jsx-scope': 'off',
     'import/no-unassigned-import': ['warn', { allow: ['**/*.css'] }],
-    // The playground alone reads the recipes, for its controls; the agent bridge only in dev.
+    // The playground alone reads the recipes, for its controls; nothing here takes ui-sdk's agent bridge.
     'no-restricted-imports': ['error', { patterns: devAgentImportPatterns }],
   },
-  overrides: [
-    {
-      // The one importer of the dev-only agent bridge.
-      files: ['src/lib/dev-agent.ts'],
-      rules: { 'no-restricted-imports': 'off' },
-    },
-  ],
 });
