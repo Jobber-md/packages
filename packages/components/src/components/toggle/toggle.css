@@ -1,0 +1,33 @@
+/*
+ * Toggle: on its own a ghost button that stays tinted while pressed. Inside a segmented
+ * ToggleGroup it is a segment: the group is the quiet track, the chosen segment the page's surface
+ * raised on it. The two looks never meet on one element, so each is as weak as the slot alone
+ * (`:where`), as the recipe's one list of classes was. Needs theme.css.
+ */
+@layer components {
+  [data-slot='toggle'] {
+    @apply inline-flex items-center justify-center gap-2;
+    /* A tap within 44px on a touch screen. */
+    @apply tap-target relative;
+    @apply [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
+    /*
+     * Colours ease on hover and press; it also shrinks slightly while held (the `pressable`
+     * recipe, in the same transition list so neither is dropped).
+     */
+    @apply transition-[background-color,color,box-shadow,scale] duration-fast ease-out active:scale-press;
+    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+    @apply focus-ring;
+
+    &:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
+      @apply h-control-md min-w-8 rounded-md px-3 text-md font-medium text-neutral-muted;
+      @apply hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
+      @apply data-pressed:bg-primary-subtle data-pressed:text-primary hover:data-pressed:bg-primary-subtle-hover active:data-pressed:bg-primary-subtle-pressed;
+    }
+
+    :where([data-slot='toggle-group'][data-variant='segmented']) & {
+      @apply h-control-sm flex-auto rounded-sm px-control-sm text-xs font-medium whitespace-nowrap text-neutral-muted;
+      @apply hover:text-neutral;
+      @apply data-pressed:bg-surface data-pressed:text-neutral data-pressed:shadow-raised;
+    }
+  }
+}

@@ -35,6 +35,7 @@ import {
   SliderTrack,
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
 
@@ -253,6 +254,9 @@ export function AudioPlayer({
           format={() => positionText(formatTime(view.current), formatTime(view.duration))}
           onValueChange={(next) => api.seek(Array.isArray(next) ? (next[0] ?? 0) : next)}
           className={styles.seek({ size })}
+          // ui-sdk's slots are the slider's, which slider.css draws: the seek bar's parts take
+          // their own (sdk/with-slot.ts), so only this recipe styles them.
+          render={withSlot('audio-player-seek', 'div', undefined)}
         >
           <div aria-hidden className={styles.wave()}>
             <Bars peaks={view.peaks} />
@@ -264,9 +268,19 @@ export function AudioPlayer({
           >
             <Bars peaks={view.peaks} />
           </div>
-          <SdkSlider.SliderControl className={styles.seekControl({ appearance })}>
-            <SdkSlider.SliderTrack className={styles.seekTrack()}>
-              <SdkSlider.SliderThumb aria-label={positionLabel} className={styles.seekThumb()} />
+          <SdkSlider.SliderControl
+            className={styles.seekControl({ appearance })}
+            render={withSlot('audio-player-seek-control', 'div', undefined)}
+          >
+            <SdkSlider.SliderTrack
+              className={styles.seekTrack()}
+              render={withSlot('audio-player-seek-track', 'div', undefined)}
+            >
+              <SdkSlider.SliderThumb
+                aria-label={positionLabel}
+                className={styles.seekThumb()}
+                render={withSlot('audio-player-seek-thumb', 'div', undefined)}
+              />
             </SdkSlider.SliderTrack>
           </SdkSlider.SliderControl>
         </SdkSlider.Slider>

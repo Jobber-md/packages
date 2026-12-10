@@ -4,14 +4,14 @@ import {
   SegmentedControl,
   SegmentedControlIndicator,
   SegmentedControlItem,
+  segmentedControlVariants,
 } from '@jobber-space/components/segmented-control';
-import { segmentedControlStyles } from '@jobber-space/components/segmented-control/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(segmentedControlStyles, ['size']),
+  size: options(segmentedControlVariants.size, 'md'),
   icons: boolean(),
   disabled: boolean(),
 };

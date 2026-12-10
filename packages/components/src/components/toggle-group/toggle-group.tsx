@@ -3,13 +3,10 @@
 import * as Sdk from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
-import { ToggleSegmentContext } from '#/components/toggle/toggle.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { toggleGroupStyles } from './toggle-group.styles.js';
+import type { ToggleGroupVariant } from './toggle-group-variants.js';
 
 // Its controller, ui-sdk's: sets the pressed values from outside.
 export { createToggleGroupController } from '@ui-sdk/react/toggle';
@@ -17,8 +14,10 @@ export type { ToggleGroupController } from '@ui-sdk/react/toggle';
 
 export type ToggleGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Sdk.ToggleGroup<Value>>
-> &
-  VariantProps<typeof toggleGroupStyles>;
+> & {
+  /** `segmented` (the default): one control of segments; `separate`: a row of toggle buttons. */
+  variant?: ToggleGroupVariant | undefined;
+};
 
 /**
  * Toggles that belong together, on ui-sdk; `Value` is inferred from `value`, `defaultValue`
@@ -37,20 +36,19 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
  *   …
  * </ToggleGroup>
  * ```
+ *
+ * Its look is CSS (toggle-group.css, by `data-variant`); its toggles read it from there.
  */
 export function ToggleGroup<Value extends string = string>({
   variant = 'segmented',
-  className,
   deselectable = variant === 'separate',
   ...props
 }: ToggleGroupProps<Value>) {
   return (
-    <ToggleSegmentContext value={variant === 'segmented'}>
-      <Sdk.ToggleGroup<Value>
-        deselectable={deselectable}
-        className={mergeClass(toggleGroupStyles({ variant }), className)}
-        {...defined(props)}
-      />
-    </ToggleSegmentContext>
+    <Sdk.ToggleGroup<Value>
+      deselectable={deselectable}
+      {...defined(props)}
+      data-variant={variant}
+    />
   );
 }

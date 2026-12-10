@@ -1,16 +1,12 @@
 'use client';
 
 import * as Sdk from '@ui-sdk/react/segmented-control';
-import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-import { variantCache } from '#/utils/variant-cache.js';
 
-import { segmentedControlStyles } from './segmented-control.styles.js';
+import type { SegmentedControlSize } from './segmented-control-variants.js';
 
 export { createSegmentedControlController } from '@ui-sdk/react/segmented-control';
 export type {
@@ -19,16 +15,11 @@ export type {
   SegmentedControlValueChangeReason,
 } from '@ui-sdk/react/segmented-control';
 
-/** One look's styles, made once and kept, so the root's re-render doesn't re-render its items. */
-const lookOf = variantCache(segmentedControlStyles);
-
-const SegmentedControlLookContext = createContext(lookOf());
-
 type SdkRootProps<Value extends string> = ComponentProps<typeof Sdk.SegmentedControl<Value>>;
 
 export type SegmentedControlProps<Value extends string = string> = Loose<SdkRootProps<Value>> & {
-  /** The whole control's height, as a button's: 28, 32 (beside a field or a button) or 36 px. */
-  size?: VariantProps<typeof segmentedControlStyles>['size'];
+  /** The whole control's height: 28, 36 (beside a field or an `md` button, the default) or 40 px. */
+  size?: SegmentedControlSize | undefined;
 };
 
 /**
@@ -47,24 +38,14 @@ export type SegmentedControlProps<Value extends string = string> = Loose<SdkRoot
  * ```
  *
  * Name it with `aria-label`, or put it in a Field whose FieldLabel names it. The size goes
- * on the root; its items read it from there. The indicator is the checked item's surface,
+ * on the root (`data-size`); its items read it from there, in CSS (segmented-control.css). The indicator is the checked item's surface,
  * sliding between items. An item with only an icon takes an `aria-label`.
  */
 export function SegmentedControl<Value extends string = string>({
-  size,
-  className,
+  size = 'md',
   ...props
 }: SegmentedControlProps<Value>) {
-  const styles = lookOf({ size });
-
-  return (
-    <SegmentedControlLookContext value={styles}>
-      <Sdk.SegmentedControl<Value>
-        {...defined(props)}
-        className={mergeClass(styles.root(), className)}
-      />
-    </SegmentedControlLookContext>
-  );
+  return <Sdk.SegmentedControl<Value> {...defined(props)} data-size={size} />;
 }
 
 type SdkItemProps = ComponentProps<typeof Sdk.SegmentedControlItem>;
@@ -72,27 +53,13 @@ type SdkItemProps = ComponentProps<typeof Sdk.SegmentedControlItem>;
 export type SegmentedControlItemProps = Loose<Omit<SdkItemProps, 'value'>> &
   Pick<SdkItemProps, 'value'>;
 
-export function SegmentedControlItem({ className, ...props }: SegmentedControlItemProps) {
-  const styles = use(SegmentedControlLookContext);
-
-  return (
-    <Sdk.SegmentedControlItem
-      {...defined(props)}
-      className={mergeClass(styles.item(), className)}
-    />
-  );
+export function SegmentedControlItem(props: SegmentedControlItemProps) {
+  return <Sdk.SegmentedControlItem {...defined(props)} />;
 }
 
 type SdkIndicatorProps = ComponentProps<typeof Sdk.SegmentedControlIndicator>;
 
 /** The checked item's surface, from the `--segmented-control-indicator-*` variables ui-sdk measures. */
-export function SegmentedControlIndicator({ className, ...props }: Loose<SdkIndicatorProps>) {
-  const styles = use(SegmentedControlLookContext);
-
-  return (
-    <Sdk.SegmentedControlIndicator
-      {...defined(props)}
-      className={mergeClass(styles.indicator(), className)}
-    />
-  );
+export function SegmentedControlIndicator(props: Loose<SdkIndicatorProps>) {
+  return <Sdk.SegmentedControlIndicator {...defined(props)} />;
 }

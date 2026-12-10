@@ -54,6 +54,10 @@
 @import '../components/tooltip/tooltip.css';
 @import '../components/menu/menu.css';
 @import '../components/menubar/menubar.css';
+@import '../components/slider/slider.css';
+@import '../components/toggle/toggle.css';
+@import '../components/toggle-group/toggle-group.css';
+@import '../components/segmented-control/segmented-control.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

@@ -1,0 +1,39 @@
+/*
+ * Slider: a 6px track in the quiet fill, the value's part in the primary colour, and a 16px thumb
+ * per value. Vertical by `data-orientation`, which ui-sdk writes on each part. Needs theme.css.
+ */
+@layer components {
+  [data-slot='slider'] {
+    @apply flex w-full touch-none flex-col gap-2 select-none data-disabled:opacity-disabled;
+  }
+
+  [data-slot='slider-value'] {
+    @apply text-sm text-neutral-muted tabular-nums;
+  }
+
+  [data-slot='slider-control'] {
+    @apply flex w-full items-center py-2;
+    @apply data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:px-2 data-[orientation=vertical]:py-0;
+  }
+
+  [data-slot='slider-track'] {
+    @apply relative h-1.5 w-full rounded-full bg-neutral-subtle;
+    @apply data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5;
+  }
+
+  [data-slot='slider-indicator'] {
+    @apply rounded-full bg-primary;
+    @apply data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full;
+  }
+
+  /* The focus outline goes on the thumb: the focused element is the hidden input inside it. */
+  [data-slot='slider-thumb'] {
+    @apply size-4 rounded-full border-2 border-primary bg-surface shadow-raised outline-none;
+    @apply transition-[scale] duration-fast ease-out;
+    @apply has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid;
+    /* ui-sdk has no invalid mark on the thumb: it reads the field's. */
+    @apply in-data-invalid:has-[:focus-visible]:outline-danger-focus;
+    @apply active:scale-110 data-dragging:scale-110;
+    @apply data-disabled:cursor-not-allowed;
+  }
+}

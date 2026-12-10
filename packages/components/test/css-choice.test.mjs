@@ -4,32 +4,41 @@ import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { AudioPlayer } from '../dist/components/audio-player/audio-player.js';
 import { CheckboxGroup } from '../dist/components/checkbox-group/checkbox-group.js';
 import { Checkbox } from '../dist/components/checkbox/checkbox.js';
 import { RadioGroup } from '../dist/components/radio-group/radio-group.js';
 import { Radio } from '../dist/components/radio/radio.js';
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from '../dist/components/segmented-control/segmented-control.js';
+import { Slider } from '../dist/components/slider/slider.js';
 import { Switch } from '../dist/components/switch/switch.js';
+import { ToggleGroup } from '../dist/components/toggle-group/toggle-group.js';
+import { Toggle } from '../dist/components/toggle/toggle.js';
 
 /*
- * The choice controls' looks are CSS keyed on the element's attributes (checkbox.css, radio.css …):
+ * The choice controls' looks are CSS keyed on the element's attributes (checkbox.css, toggle.css …):
  * the axes reach it, defaults too, and a className is the app's alone.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
 
-const classOf = (html, slot) => html.match(new RegExp(`<[^>]* data-slot="${slot}"[^>]*>`))?.[0];
+const tagOf = (html, slot) => html.match(new RegExp(`<[^>]* data-slot="${slot}"[^>]*>`))?.[0];
 
 test('Checkbox: no class of the kit on its parts; the glyphs take slots of their own', () => {
   const html = render(Checkbox, { defaultChecked: true });
 
-  assert.doesNotMatch(classOf(html, 'checkbox'), / class=/);
-  assert.doesNotMatch(classOf(html, 'checkbox-indicator'), / class=/);
+  assert.doesNotMatch(tagOf(html, 'checkbox'), / class=/);
+  assert.doesNotMatch(tagOf(html, 'checkbox-indicator'), / class=/);
   assert.match(html, /<svg [^>]*data-slot="checkbox-check"/);
   assert.match(html, /<svg [^>]*data-slot="checkbox-dash"/);
 });
 
 test("Checkbox: the app's className as it is", () => {
-  assert.match(classOf(render(Checkbox, { className: 'mt-1' }), 'checkbox'), / class="mt-1"/);
+  assert.match(tagOf(render(Checkbox, { className: 'mt-1' }), 'checkbox'), / class="mt-1"/);
 });
 
 test('CheckboxGroup and RadioGroup: their slots, and the className as it is', () => {
@@ -39,14 +48,14 @@ test('CheckboxGroup and RadioGroup: their slots, and the className as it is', ()
 
   const group = render(RadioGroup, { className: 'flex-row' }, h(Radio, { value: 'a' }));
 
-  assert.match(classOf(group, 'radio-group'), / class="flex-row"/);
+  assert.match(tagOf(group, 'radio-group'), / class="flex-row"/);
 });
 
 test('Radio: a check by default, a tile by `appearance`; no class of the kit', () => {
   const check = render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }));
 
-  assert.match(classOf(check, 'radio'), / data-appearance="check"/);
-  assert.doesNotMatch(classOf(check, 'radio'), / class=/);
+  assert.match(tagOf(check, 'radio'), / data-appearance="check"/);
+  assert.doesNotMatch(tagOf(check, 'radio'), / class=/);
   assert.match(check, / data-slot="radio-indicator"/);
 
   const tile = render(
@@ -55,15 +64,77 @@ test('Radio: a check by default, a tile by `appearance`; no class of the kit', (
     h(Radio, { value: 'a', appearance: 'tile', className: 'size-12' }, 'A'),
   );
 
-  assert.match(classOf(tile, 'radio'), / data-appearance="tile"/);
-  assert.match(classOf(tile, 'radio'), / class="size-12"/);
+  assert.match(tagOf(tile, 'radio'), / data-appearance="tile"/);
+  assert.match(tagOf(tile, 'radio'), / class="size-12"/);
   assert.doesNotMatch(tile, /radio-indicator/);
 });
 
 test('Switch: its thumb by default, and no class of the kit', () => {
   const html = render(Switch, {});
 
-  assert.doesNotMatch(classOf(html, 'switch'), / class=/);
+  assert.doesNotMatch(tagOf(html, 'switch'), / class=/);
   assert.match(html, / data-slot="switch-thumb"/);
-  assert.match(classOf(render(Switch, { className: 'ms-auto' }), 'switch'), / class="ms-auto"/);
+  assert.match(tagOf(render(Switch, { className: 'ms-auto' }), 'switch'), / class="ms-auto"/);
+});
+
+test('Toggle: no class of the kit, alone or in a group; the className as it is', () => {
+  assert.doesNotMatch(tagOf(render(Toggle, {}, 'B'), 'toggle'), / class=/);
+  assert.match(tagOf(render(Toggle, { className: 'w-10' }, 'B'), 'toggle'), / class="w-10"/);
+
+  const group = render(ToggleGroup, {}, h(Toggle, { value: 'list' }, 'List'));
+
+  assert.doesNotMatch(tagOf(group, 'toggle'), / class=/);
+});
+
+test('ToggleGroup: segmented by default, its variant on the root', () => {
+  assert.match(tagOf(render(ToggleGroup, {}), 'toggle-group'), / data-variant="segmented"/);
+
+  const separate = tagOf(
+    render(ToggleGroup, { variant: 'separate', className: 'gap-2' }),
+    'toggle-group',
+  );
+
+  assert.match(separate, / data-variant="separate"/);
+  assert.match(separate, / class="gap-2"/);
+});
+
+test('SegmentedControl: md by default, its size on the root; the parts take no class', () => {
+  const html = render(
+    SegmentedControl,
+    { 'aria-label': 'View', defaultValue: 'list' },
+    h(SegmentedControlIndicator),
+    h(SegmentedControlItem, { value: 'list' }, 'List'),
+  );
+
+  assert.match(tagOf(html, 'segmented-control'), / data-size="md"/);
+  assert.doesNotMatch(tagOf(html, 'segmented-control'), / class=/);
+  assert.doesNotMatch(tagOf(html, 'segmented-control-item'), / class=/);
+
+  const large = tagOf(
+    render(SegmentedControl, { 'aria-label': 'View', size: 'lg', className: 'w-full' }),
+    'segmented-control',
+  );
+
+  assert.match(large, / data-size="lg"/);
+  assert.match(large, / class="w-full"/);
+});
+
+test('Slider: its parts by slot, no class of the kit, the className as it is', () => {
+  const html = render(Slider, { defaultValue: 40, className: 'max-w-60' });
+
+  assert.match(tagOf(html, 'slider'), / class="max-w-60"/);
+
+  for (const slot of ['slider-control', 'slider-track', 'slider-indicator', 'slider-thumb']) {
+    assert.doesNotMatch(tagOf(html, slot), / class=/, slot);
+  }
+});
+
+test("AudioPlayer: the seek bar's slider parts take slots of their own, not the slider's", () => {
+  const html = render(AudioPlayer, { src: '/call.mp3' });
+
+  for (const part of ['', '-control', '-track', '-thumb']) {
+    assert.match(html, new RegExp(` data-slot="audio-player-seek${part}"`), part);
+  }
+
+  assert.doesNotMatch(html, / data-slot="slider(-control|-track|-thumb)?"/);
 });

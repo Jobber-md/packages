@@ -1,0 +1,19 @@
+/*
+ * ToggleGroup: `segmented`, one control, a quiet track 2px around and between its segments (its
+ * toggles take the segment's look, toggle.css); `separate`, a row of toggle buttons 4px apart, as
+ * a toolbar's (bold, italic, underline). Needs theme.css.
+ */
+@layer components {
+  [data-slot='toggle-group'] {
+    @apply inline-flex items-center;
+    @apply data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch;
+
+    &[data-variant='segmented'] {
+      @apply gap-0.5 rounded-md bg-neutral-subtle-hover p-0.5;
+    }
+
+    &[data-variant='separate'] {
+      @apply gap-1;
+    }
+  }
+}

@@ -22,7 +22,7 @@ const internalFiles = new Set([
 ]);
 
 // Names a part exports for a sibling part of the kit alone.
-const internalNames = new Set(['toggle/ToggleSegmentContext']);
+const internalNames = new Set();
 
 /** The names a declaration file exports, values and types alike. */
 function exportedNames(path) {
