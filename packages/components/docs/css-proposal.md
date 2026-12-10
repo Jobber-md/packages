@@ -13,8 +13,8 @@ The goal:
    any token in an advanced one.
 
 Every figure below was measured on `main` at 5a9439a: `pnpm build`, `@tailwindcss/node` 4.3.5, lightningcss for
-minifying, and a search of the apps that use the kit. Spikes and the draft codemod lived outside the repository; the
-kit's sources weren't changed.
+minifying, and a search of the apps that use the kit. Spikes lived outside the repository and the
+kit's sources weren't changed; the draft codemod is now `scripts/css-draft.mjs` (step 2).
 
 ---
 
@@ -66,7 +66,8 @@ Only `cn` and `tv` move, into the apps.
 - **Dead classes in recipes.** The draft codemod found classes that generate no CSS today:
   `data-selected:ring-primary`, `data-current:ring-primary`, `[&:is(button,a)]:hover:ring-neutral`,
   `data-drop:outline-primary`, `stroke-primary`, `pointer-events-stroke`, `has-focus-ring`. The theme defines no
-  `ring-*`, `outline-*` or `stroke-*` by role, so these styles fail silently.
+  `ring-*`, `outline-*` or `stroke-*` by role, so these styles fail silently. Step 1 fixed them. Step 2 found one
+  more, `min-w-icon-lg` in the sidebar's count: `--size-icon-*` isn't a `min-w-*` namespace.
 - **A shared namespace with ui-sdk.** The kit's 61 private `--ui-*` variables live beside ui-sdk's own
   (`--ui-background`, `--ui-border`, `--ui-anchor-*`…).
 - **Tokens one app alone needs.** `theme.css` holds one app's animations, a branded panel, page backgrounds,
@@ -690,7 +691,7 @@ The draft codemod (section 4, step 2) turned all 101 recipes into `@layer compon
 | ----------------------------------------------------------- | -----: | ------: |
 | **Today:** all 102 components (what `@source` scans)        | 215 KB | 33.3 KB |
 | Today, if only the 24 most used were scanned                |  44 KB |  8.4 KB |
-| **Draft, every component** (theme + `styles.css`)           | 429 KB | 43.2 KB |
+| **Draft, every component** (theme + `styles.css`)           | 402 KB | 40.8 KB |
 | **Draft, the 24 most used** (theme + `css/<component>.css`) | 160 KB | 16.8 KB |
 
 - **Component CSS is heavier than atomic CSS.** For the same set it's about twice the size: `@apply` copies
@@ -736,25 +737,41 @@ look didn't change" for each step after.
 
 ### Step 2. A draft of the CSS, by script (1 day)
 
-The prototype works already. The script imports the built `*.styles.js`, walks `base`, `slots`, `variants` and
-`compoundVariants` (with `extend`), and writes nested `[data-slot='<slot>'][data-<axis>='<value>']` rules with
-`@apply` of the same classes. A recipe's slot maps to an element's `data-slot` by a table the script builds from the
-TSX (`styles.trigger()` → the element → its `data-slot`); the prototype used the recipes' slot names so far. Every
-class is checked against Tailwind's design system (`candidatesToCss`).
+Done: `scripts/css-draft.mjs` (`pnpm --filter @jobber-space/components css-draft [component …]`, after a build) writes
+`.css-draft/<component>.css` and `.css-draft/report.md`, which git ignores. The draft is where step 3 starts for a
+component, regenerated from its recipes as they are then; nothing loads it.
 
-The prototype on every recipe:
+- **Rules.** It imports the built `*.styles.js` and walks each recipe's `base`, `slots`, `variants`, `compoundVariants`
+  and `compoundSlots` (tv hands `extend` already merged). Each slot is a rule under its element's
+  `[data-slot='…']`, a variant a nested `&[data-<axis>='<value>']`, and a default value matches with no attribute too:
+  `:is([data-size='md'], :not([data-size]))`. Classes stay as `@apply`, checked against Tailwind's design system.
+- **Which element.** The script reads the TSX: the element whose `className` calls `styles.trigger()` gives the slot its
+  `data-slot`, which is the attribute on a `<div>`, ui-sdk's for a `Sdk.PopoverTrigger`, a kit part's root
+  (`<DialogPopup>` is ui-sdk's `dialog-content`), or `withSlot`'s. A slot whose element has none gets the name it should
+  take (`chip-count`), marked **new** in the report.
+- **Variants on the root.** They sit on the element the TSX hands them to; where a context hands them on (Chip's look
+  from ChipGroup), on the recipe's root: `[data-slot='chip-group'][data-variant='subtle'] & { … }` under the chip.
+- **Groups.** `group-*/name` turns into a selector by the group's element, from Tailwind's own selector for it:
+  `group-data-pressed/chip:text-inverse` → `[data-slot='chip'][data-pressed] & { @apply text-inverse; }`. The markers
+  (`group/chip`) go. Only `group/ring`, which an app sets around a ProgressRing, stays as it is.
+- **A check.** For each recipe, the defaults and each other value of one variant, the classes tv gives a slot are all
+  in the draft's rules that match.
 
-- 101 recipes, 6,970 classes (1,788 distinct);
-- 3,008 lines of CSS, against 5,107 lines of TS today;
-- 31 classes dropped: `group/*` markers (selectors by the root's slot don't need them) and the dead classes from 1.5.
+On every recipe:
+
+- 101 recipes in 91 files, 6,568 classes, 564 rules, 3,808 lines (nested), against 5,107 lines of TS today;
+- no class tv gives is missing; one generates no CSS today (`min-w-icon-lg` in the sidebar's count, 1.5);
+- 30 recipes have a slot whose element needs a `data-slot` of its own, and a few kit parts are matched by their name
+  alone (`ImageViewerButton`, `SidebarNavItem`): the report lists both, for step 3;
+- with the theme, compiled and minified: 402 KB, 40.8 KB gzip.
 
 ### Step 3. Components (2–3 weeks)
 
 One at a time, the toned ones first (`Button`, `IconButton`, `Badge`, `Alert`, `Status`, `IconTile`), then fields,
 popups, the rest. For each:
 
-- finish the draft: tones through `--tone-*`, public variables and the variants' contract, shared pieces through
-  `@utility`, `group-data-*` → the root's selector;
+- finish its draft (step 2): tones through `--tone-*`, public variables and the variants' contract, shared pieces
+  through `@utility`, a `data-slot` on each element the report marks **new**;
 - TSX: `mergeClass(styles.root(…), className)` → `className` as it is + `data-*`; the `variantCache` context goes;
 - compare with step 0's screenshots.
 

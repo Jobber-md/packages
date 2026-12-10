@@ -9,3 +9,4 @@ dist/
 .idea/
 next-env.d.ts
 .visual/
+.css-draft/
