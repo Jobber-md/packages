@@ -1,11 +1,12 @@
-import { Chip, ChipCount, ChipGroup } from '@jobber-space/components/chip';
-import { chipStyles } from '@jobber-space/components/chip/styles';
+import { Chip, ChipCount, ChipGroup, chipVariants } from '@jobber-space/components/chip';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(chipStyles, ['variant', 'tone', 'size']),
+  variant: options(chipVariants.variant, 'outline'),
+  tone: options(chipVariants.tone, 'primary'),
+  size: options(chipVariants.size, 'md'),
   // Where the row stands, not a prop: the brand's strip sets white text, which `subtle` follows.
   stage: options(['page', 'brand']),
   counts: boolean(true),

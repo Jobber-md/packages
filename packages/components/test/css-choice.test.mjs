@@ -7,6 +7,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { AudioPlayer } from '../dist/components/audio-player/audio-player.js';
 import { CheckboxGroup } from '../dist/components/checkbox-group/checkbox-group.js';
 import { Checkbox } from '../dist/components/checkbox/checkbox.js';
+import { Chip, ChipCount, ChipGroup } from '../dist/components/chip/chip.js';
+import {
+  ChoiceCard,
+  ChoiceCardContent,
+  ChoiceCardDescription,
+  ChoiceCardTitle,
+} from '../dist/components/choice-card/choice-card.js';
 import { RadioGroup } from '../dist/components/radio-group/radio-group.js';
 import { Radio } from '../dist/components/radio/radio.js';
 import {
@@ -137,4 +144,72 @@ test("AudioPlayer: the seek bar's slider parts take slots of their own, not the 
   }
 
   assert.doesNotMatch(html, / data-slot="slider(-control|-track|-thumb)?"/);
+});
+
+test('ChipGroup: outline, primary and md by default, on the group; the chips take no class', () => {
+  const html = render(
+    ChipGroup,
+    { 'aria-label': 'Categories' },
+    h(Chip, { value: 'all' }, 'All', h(ChipCount, null, '29')),
+  );
+
+  assert.match(
+    tagOf(html, 'chip-group'),
+    / data-variant="outline" data-tone="primary" data-size="md"/,
+  );
+  assert.doesNotMatch(tagOf(html, 'chip-group'), / class=/);
+  assert.doesNotMatch(tagOf(html, 'chip'), / class=/);
+  assert.match(html, /<span data-slot="chip-count">29<\/span>/);
+});
+
+test('ChipGroup and Chip: the look given, and the className as it is', () => {
+  const html = render(
+    ChipGroup,
+    {
+      'aria-label': 'Tabs',
+      variant: 'subtle',
+      tone: 'neutral',
+      size: 'sm',
+      className: 'flex-nowrap',
+    },
+    h(Chip, { value: 'a', className: 'ms-1' }, 'A'),
+  );
+
+  assert.match(
+    tagOf(html, 'chip-group'),
+    / data-variant="subtle" data-tone="neutral" data-size="sm"/,
+  );
+  assert.match(tagOf(html, 'chip-group'), / class="flex-nowrap"/);
+  assert.match(tagOf(html, 'chip'), / class="ms-1"/);
+});
+
+test("ChoiceCard: ui-sdk's field parts under slots of their own, still wired to the control", () => {
+  const html = render(
+    RadioGroup,
+    { 'aria-label': 'Order' },
+    h(
+      ChoiceCard,
+      { className: 'sm:col-span-2' },
+      h(Radio, { value: 'free' }),
+      h(
+        ChoiceCardContent,
+        null,
+        h(ChoiceCardTitle, null, 'Any order'),
+        h(ChoiceCardDescription, null, 'Steps open all at once.'),
+      ),
+    ),
+  );
+
+  assert.match(tagOf(html, 'choice-card'), /^<div [^>]*class="sm:col-span-2"/);
+  assert.doesNotMatch(html, / data-slot="field(-label|-description)?"/);
+  assert.doesNotMatch(tagOf(html, 'choice-card-content'), / class=/);
+
+  const label = tagOf(html, 'choice-card-title');
+  const description = tagOf(html, 'choice-card-description');
+  const id = (tag) => tag.match(/ id="([^"]+)"/)[1];
+
+  assert.match(label, /^<label /);
+  assert.match(description, /^<p /);
+  assert.match(tagOf(html, 'radio'), new RegExp(` aria-labelledby="${id(label)}"`));
+  assert.match(tagOf(html, 'radio'), new RegExp(` aria-describedby="${id(description)}"`));
 });
