@@ -5,6 +5,8 @@ import { check, isSchema } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import type { AnyApi } from '../contract/types.js';
 import { createSseReader } from '../sse.js';
+import { parseSetCookie } from './cookies.js';
+import type { ClientCookies } from './cookies.js';
 import type { Failure, Invalid, Unanswered } from './types.js';
 
 /*
@@ -69,12 +71,21 @@ function queryValue(name: string, value: unknown): string | undefined {
   return String(value as string | number | boolean | bigint);
 }
 
-/** The headers of a call over the client's own: a call's value wins, `undefined` isn't sent. */
+/**
+ * The headers of a call over the client's own and its cookies: a call's value wins, `undefined`
+ * isn't sent.
+ */
 export async function joinHeaders(
   own: (() => HeadersInit | Promise<HeadersInit>) | undefined,
+  cookies: ClientCookies | undefined,
   call: object | undefined,
 ): Promise<Headers> {
   const headers = new Headers(await own?.());
+  const cookie = await cookies?.get?.();
+
+  if (cookie) {
+    headers.set('cookie', cookie);
+  }
 
   for (const [name, value] of Object.entries(call ?? {})) {
     if (value !== undefined && value !== null) {
@@ -105,6 +116,7 @@ export interface CallSettings {
   readonly validate?: AnyApi | undefined;
   readonly requestIdHeader?: string | undefined;
   readonly fallback?: ((failure: Unanswered) => unknown) | undefined;
+  readonly cookies?: ClientCookies | undefined;
   readonly onResponse?: ((response: Response) => void | Promise<void>) | undefined;
   readonly onFailure?: ((failure: Failure) => void | Promise<void>) | undefined;
 }
@@ -133,7 +145,8 @@ export type Sent =
 /**
  * The request sent: checked first on a client that checks, then given to `fetch`, then its
  * response to `onResponse`. A network error is a failure; anything else that stops it (an abort,
- * a framework ending a render, what `headers` or `onResponse` throws) is rethrown as it is.
+ * a framework ending a render, what `headers`, `cookies` or `onResponse` throws) is rethrown as
+ * it is.
  */
 export async function send(
   settings: CallSettings,
@@ -143,7 +156,7 @@ export async function send(
   accept: string,
 ): Promise<Sent> {
   const entry = settings.validate && entryAt(settings.validate, method, path);
-  const headers = await joinHeaders(settings.headers, input.headers);
+  const headers = await joinHeaders(settings.headers, settings.cookies, input.headers);
 
   if (entry) {
     const invalid = await checkRequest(entry, input, headers);
@@ -182,10 +195,26 @@ export async function send(
     return { failure: networkFailure(error, input.signal) };
   }
 
-  // Outside the `try`: the hook's own TypeError is a bug of the app, not the network's.
+  // Outside the `try`: the hooks' own TypeError is a bug of the app, not the network's.
+  await handBack(settings.cookies, response);
   await settings.onResponse?.(response);
 
   return { response, entry };
+}
+
+/** Each cookie the response sets, in order, to the client's `cookies.set`. */
+async function handBack(cookies: ClientCookies | undefined, response: Response): Promise<void> {
+  if (!cookies?.set) {
+    return;
+  }
+
+  for (const line of response.headers.getSetCookie()) {
+    const cookie = parseSetCookie(line);
+
+    if (cookie) {
+      await cookies.set(cookie);
+    }
+  }
 }
 
 /**

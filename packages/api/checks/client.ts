@@ -3,7 +3,13 @@ import type * as z from 'zod';
 import type { JoinApis, Problem } from '@jobber-space/api';
 import { defineContracts } from '@jobber-space/api';
 import { createHref, defineClient } from '@jobber-space/api/client';
-import type { CallInputOf, DataOf, ResultOf } from '@jobber-space/api/client';
+import type {
+  CallInputOf,
+  ClientCookies,
+  DataOf,
+  ResultOf,
+  SetCookie,
+} from '@jobber-space/api/client';
 
 import { api, expect, loose } from './contract.ts';
 import type { Flow, merging, Same } from './contract.ts';
@@ -218,4 +224,40 @@ export async function typedFallback() {
   if (!result.ok && result.kind !== 'refused') {
     expect<Same<typeof result.error, Problem<AppCode>>>(true);
   }
+}
+
+// A page's cookies, as a server's framework keeps them: a header to send, each cookie set back.
+declare const jar: {
+  toString(): string;
+  set(cookie: {
+    name: string;
+    value: string;
+    maxAge?: number;
+    expires?: Date | number;
+    path?: string;
+    domain?: string;
+    secure?: boolean;
+    httpOnly?: boolean;
+    sameSite?: 'strict' | 'lax' | 'none' | boolean;
+    partitioned?: boolean;
+    priority?: 'low' | 'medium' | 'high';
+  }): void;
+};
+
+export function cookies() {
+  defineClient<typeof api>()({
+    baseUrl: 'http://localhost:4000/api',
+    cookies: { get: () => jar.toString(), set: (cookie) => jar.set(cookie) },
+  });
+
+  // Either alone: a render that sends the cookies and sets none.
+  defineClient<typeof api>()({ baseUrl: '/api', cookies: { get: async () => undefined } });
+
+  expect<ClientCookies>({ set: async (cookie: SetCookie) => expect<string>(cookie.value) });
+
+  defineClient<typeof api>()({
+    baseUrl: '/api',
+    // @ts-expect-error the Cookie header is a string
+    cookies: { get: () => ({ session: 's1' }) },
+  });
 }

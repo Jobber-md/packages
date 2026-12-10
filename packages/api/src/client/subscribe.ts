@@ -8,7 +8,8 @@ import type { Handlers, Sent } from './wire.js';
 
 /*
  * A stream of events kept open: a GET whose success is `stream({ … })`, subscribed to by a
- * client, whose address, headers, `init`, `fetch`, `onResponse` and `validate` it takes.
+ * client, whose address, headers, `cookies`, `init`, `fetch`, `onResponse` and `validate` it
+ * takes.
  *
  *   const http = defineClient<typeof api>()({ baseUrl: '/api' });
  *   const close = subscribe(http, '/companies/:company/events', {
@@ -26,8 +27,8 @@ import type { Handlers, Sent } from './wire.js';
  * a minute without a byte, or without an answer: the server sends at least a comment more often
  * than that. An event whose data isn't JSON, or not what its schema says, is dropped, and none is
  * handed on once the stream is closed. A handler that throws stops no other event: the error
- * goes to `onError`, or is reported as an event listener's; so does what the client's `headers`
- * or `onResponse` throws, and the stream is tried again.
+ * goes to `onError`, or is reported as an event listener's; so does what the client's `headers`,
+ * `cookies` or `onResponse` throws, and the stream is tried again.
  *
  * A stream read once, to its end (an AI's reply, a job's progress), is a call of the client
  * itself: `http.post(path, { body, events })`. A page that keeps no stream open imports no
@@ -87,7 +88,7 @@ export type SubscribeInput<O> = Omit<CallInput<O>, 'body' | 'signal' | 'init'> &
   readonly onLost?: () => void;
   /**
    * What an event's handler threw, the next event going to its handler all the same; or what the
-   * client's `headers` or `onResponse` threw, the stream tried again. Without it the error is
+   * client's `headers`, `cookies` or `onResponse` threw, the stream tried again. Without it the error is
    * reported as an event listener's is: `reportError` in a browser, an uncaught error where there
    * is none.
    */

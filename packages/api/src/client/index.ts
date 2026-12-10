@@ -20,6 +20,7 @@
 
 export { ApiError, createHref, defineClient } from './client.js';
 export type { Client, ClientOf, ClientOptions, Fallback, Href } from './client.js';
+export type { ClientCookies, SetCookie } from './cookies.js';
 export { subscribe } from './subscribe.js';
 export type { Reopen, StreamPathOf, SubscribeInput, SubscribeInputOf } from './subscribe.js';
 export type {
