@@ -363,6 +363,53 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
   `owe()` owes it again once done: a check that passed, then another asked for since (a permission checked once its
   record is loaded). The object that holds the duty calls both, however deep in the app's code its check is.
 
+### A cookie
+
+A cookie is defined once, its name and attributes, and read of a request, set and cleared on an answer's headers, in a
+handler or a macro. A clear carries the attributes of the set, so the browser clears the cookie that was set:
+
+```ts
+export const sessionCookie = defineCookie('session', {
+  maxAge: 30 * 24 * 60 * 60, // seconds, as Max-Age
+  prefix: 'host', // __Host-session: over HTTPS, this host alone, at /
+  secrets: [env.COOKIE_SECRET, env.COOKIE_SECRET_BEFORE],
+});
+
+.macro('auth', {
+  default: true,
+  derive: async (_on: boolean, { request }, { headers }) => {
+    const session = await sessions.find(await sessionCookie.read(request));
+
+    if (!session) {
+      sessionCookie.clear(headers); // goes with the 401
+      throw new Refusal({ status: 401 });
+    }
+
+    return { session };
+  },
+})
+
+.post('/sign-in', { auth: false }, async ({ body, responseHeaders, response }) => {
+  await sessionCookie.set(responseHeaders, await signIn(body));
+  return response(204);
+})
+```
+
+- **Safe unless said otherwise:** `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and no `Max-Age` (until the browser
+  is closed). Most browsers take a `Secure` cookie from `http://localhost`; an app that serves another plain HTTP host
+  in development says `secure: false` there.
+- **What a browser would refuse is thrown as it is defined:** a name that isn't a token, a `path` or `domain` with a
+  `;`, `sameSite: 'none'` without `secure`, a prefix its attributes break. A value over 4096 bytes, which a browser drops
+  without a word, is thrown as it is set.
+- **A value is a string,** encoded as it is set and decoded as it is read; `read` gives `undefined` for none. An app
+  writes what it keeps in it (an id, a JSON) and checks it as it reads it.
+- **An answer has one `Set-Cookie` of a cookie,** the last one written: a clear, then a set, sends the set.
+- **`secrets` sign the value** (HMAC-SHA-256 of Web Crypto, the cookie's name signed with it): a value the server
+  didn't set, or a value of another cookie, reads as `undefined`. The first secret signs and every one checks: a new
+  key goes first, the old ones after it until the cookies they signed have expired. A `null` after them lets an
+  unsigned value through, while an app moves to signed cookies; a signature that doesn't check never does. A signature
+  hides nothing: the browser reads the value.
+
 ## An app of modules
 
 An app of several parts (a core and its extensions, each with its API) is an app of modules. The app owns the process's
