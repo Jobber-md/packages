@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 import { variantCache } from '#/utils/variant-cache.js';
 
@@ -49,6 +50,7 @@ export function ChipGroup<Value extends string = string>({
   size,
   deselectable = false,
   className,
+  render,
   ...props
 }: ChipGroupProps<Value>) {
   const look = lookOf({ variant, tone, size });
@@ -59,6 +61,8 @@ export function ChipGroup<Value extends string = string>({
         deselectable={deselectable}
         {...defined(props)}
         className={mergeClass(look.group(), className)}
+        // ui-sdk's slots are ToggleGroup's and Toggle's: the elements take ours (sdk/with-slot.ts).
+        render={withSlot('chip-group', 'div', render)}
       />
     </ChipLookContext>
   );
@@ -70,10 +74,16 @@ type SdkChipProps = ComponentProps<typeof Sdk.Toggle>;
 export type ChipProps = Loose<Omit<SdkChipProps, 'value'>> & Pick<SdkChipProps, 'value'>;
 
 /** A chip: its label, then an optional ChipCount. Inside a group it needs a `value`. */
-export function Chip({ className, ...props }: ChipProps) {
+export function Chip({ className, render, ...props }: ChipProps) {
   const look = use(ChipLookContext);
 
-  return <Sdk.Toggle {...defined(props)} className={mergeClass(look.chip(), className)} />;
+  return (
+    <Sdk.Toggle
+      {...defined(props)}
+      className={mergeClass(look.chip(), className)}
+      render={withSlot('chip', 'button', render)}
+    />
+  );
 }
 
 /** How many things the chip stands for: quieter than the label until it's pressed. */
