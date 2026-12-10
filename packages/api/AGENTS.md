@@ -16,13 +16,13 @@ of `src/`: it runs in a browser, on a server and at the edge.
 - **A file a part, named by what it holds.** Inside a folder: the entry, a file per public piece, and the internals the
   others share by what they do, never one file of everything.
 
-  | Folder     | Files                                                                                                                                                                                                                                                                                                                     |
-  | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | `contract` | `contract.ts` (what an app writes: operations, `defineContract`, `defineContracts`, `defineMeta`), `entries.ts` (each operation's entry, its answers read once), `schema.ts`, `problem.ts`, `types.ts`                                                                                                                    |
-  | `server`   | `context.ts` (`defineContext`, its options, `Refusal`), `routes.ts` (`Routes`, what a handler gets), `router.ts`, `request.ts` (a request's id and parts), `server.ts` (an operation run), `response.ts`, `upload.ts` (an upload read as it comes), the helpers, `limits.ts`, `macros.ts`, `internal.ts` (the app's door) |
-  | `client`   | `client.ts`, `subscribe.ts`, `types.ts`, `wire.ts` (what a call and a stream share)                                                                                                                                                                                                                                       |
-  | `app`      | `app.ts` (`defineApp`, its hooks), `module.ts` (`defineModule`), `modules.ts` (`cors`, `health`)                                                                                                                                                                                                                          |
-  | `node`     | `node.ts` (`serve`, `requestListener`), `proxy.ts` (the caller behind trusted proxies), `tsconfig.json` (for an editor)                                                                                                                                                                                                   |
+  | Folder     | Files                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+  | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `contract` | `contract.ts` (what an app writes: operations, `defineContract`, `defineContracts`, `defineMeta`), `entries.ts` (each operation's entry, its answers read once), `schema.ts`, `problem.ts`, `types.ts`                                                                                                                                                                                                                                                                           |
+  | `server`   | `define.ts` (`defineServer`, `.macro`, a module's routes bound), `options.ts` (a server's options, `Refusal`), `macros.ts` (what a macro is, a route's options typed, `timeout`, `cacheControl`), `routes.ts` (`Routes`, what a handler gets), `router.ts`, `request.ts` (a request's id and parts), `server.ts` (an operation run), `response.ts`, `upload.ts` (an upload read as it comes), the helpers, `limits.ts` (`rateLimit`, its stores), `internal.ts` (the app's door) |
+  | `client`   | `client.ts`, `subscribe.ts`, `types.ts`, `wire.ts` (what a call and a stream share)                                                                                                                                                                                                                                                                                                                                                                                              |
+  | `app`      | `app.ts` (`defineApp`, its hooks), `module.ts` (`defineModule`), `modules.ts` (`cors`, `health`)                                                                                                                                                                                                                                                                                                                                                                                 |
+  | `node`     | `node.ts` (`serve`, `requestListener`), `proxy.ts` (the caller behind trusted proxies), `tsconfig.json` (for an editor)                                                                                                                                                                                                                                                                                                                                                          |
 
 - **A contract is a list of operations,** one per resource; `defineContracts` joins them into the API. An operation is
   its method and full path: there are no names and no prefixes.
@@ -30,10 +30,12 @@ of `src/`: it runs in a browser, on a server and at the edge.
   contracts name the codes, and its `translate` gives their texts. Every refusal is a `Problem` of RFC 9457
   (`application/problem+json`): the RFC's members, and `code`, `fields`, `details` as its extensions.
 - **A kit for any API, not one app's.** What an app does its own way is an option or a hook (`meta`, `problem`,
-  `translate`, `refusalOf`, `statusCodes`, `.on('report')`, `macros`), with a default that needs nothing of it; never a
-  rule of one app. A policy an operation names (a time limit, a cache, a rate) is a macro by its `meta` key. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts` the app's
-  contracts are written with, what a module's API needs to `defineContext`, what the whole app does to `defineApp`.
-  The server is a module's alone: nothing serves a context but an app.
+  `translate`, `refusalOf`, `statusCodes`, `.on('report')`, a server's macros), with a default that needs nothing of
+  it; never a rule of one app. A policy a route asks for (who may call, a time limit, a cache, a rate) is a macro of its
+  server, turned on by the route's options under its name, typed by the server: never a key of `meta`, never a rule
+  outside the route. Each is given once: `meta`'s schema to `defineMeta`, whose `defineContract` and `defineContracts`
+  the app's contracts are written with, what a module's API needs to `defineServer` and its `.macro`, what the whole app
+  does to `defineApp`. A server is a module's alone: nothing serves one but an app.
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
   `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
 - **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure
@@ -49,8 +51,8 @@ of `src/`: it runs in a browser, on a server and at the edge.
   imports nothing of the others, so it serves anything that answers a `Request`. The app (`/app`) owns a process's life and a request's path: its modules
   started in order and stopped in reverse, each request's id, its operation from one router of every module's routes
   (found before any hook runs), the answers no module gives. What a module knows of its app is its `around`'s
-  `AppState`; a module needs no other. Access is the app's: its `context`, which may refuse a request before its
-  handler and give it a `duty`; what it reads of an operation is the app's own `meta`.
+  `AppState`; a module needs no other. Access is the app's: a macro of its server, which may refuse a request before
+  its handler and give it a `duty`.
 - **No app inside.** No tenant, no session store, no codes, no texts.
 - **Types are tested** in `checks/` (one file per entry and `subscribe.ts`, against the contract of
   `checks/contract.ts`), behaviour in `test/`. Both import the package by its own name, so through its `exports`, as an

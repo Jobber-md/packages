@@ -1,37 +1,27 @@
-import type { Entry } from '../contract/contract.js';
-import { isSchema } from '../contract/schema.js';
-import type { ServerOptions } from './context.js';
-import { Refusal } from './context.js';
 import { undone } from './helpers.js';
 import { rateHeaders } from './limits.js';
-import { checkRequest, jsonBody } from './request.js';
+import type { MacroAt } from './macros.js';
+import { Refusal } from './options.js';
+import type { RunOptions } from './options.js';
+import { checkRequest } from './request.js';
 import { answer, problemResponse, refuse, statusProblem } from './response.js';
-import type { Settings } from './response.js';
-import type { Found } from './router.js';
-import type { Route } from './routes.js';
+import type { Bound, Found } from './router.js';
 import type { Upload } from './upload.js';
 
 /*
- * An operation run: its macros, its context, its request checked, its handler, its duties and
- * its answer; a request no operation takes, answered as the app answers it.
+ * An operation run: its macros' `around`, their `derive`, its request checked, their
+ * `beforeHandle`, its handler, its duties and its answer; a request no operation takes, answered
+ * as the app answers it.
  */
 
-/** The operation a request found, run through its module's context and handler; a HEAD without the body. */
+/** The operation a request found, run through its macros and handler; a HEAD without the body. */
 export async function runFound(
   found: Extract<Found, { kind: 'operation' }>,
   request: Request,
   headers: Headers,
 ): Promise<Response> {
   const { bound, params, url, head } = found;
-  const answered = await run(
-    bound.options,
-    bound.entry,
-    bound.handle,
-    params,
-    request,
-    url,
-    headers,
-  );
+  const answered = await run(bound, params, request, url, headers);
 
   if (!head) {
     return answered;
@@ -44,7 +34,7 @@ export async function runFound(
 
 /** A request no operation takes: 405 and what the address allows, or 404, as the app answers them. */
 export async function noOperation(
-  options: ServerOptions<unknown>,
+  options: RunOptions,
   found: Exclude<Found, { kind: 'operation' }>,
   request: Request,
   headers: Headers,
@@ -65,28 +55,18 @@ export async function noOperation(
   );
 }
 
-async function run<Ctx>(
-  options: Settings<Ctx>,
-  entry: Entry,
-  handle: Route['handle'],
+async function run(
+  bound: Bound,
   rawParams: Record<string, string>,
   request: Request,
   url: URL,
   headers: Headers,
 ): Promise<Response> {
-  const operation = () => handled(options, entry, handle, rawParams, request, url, headers);
-  const body = () =>
-    isSchema(entry.body) ? jsonBody(request, options) : Promise.resolve(undefined);
-  // The macros its meta asks for, in the order they are given, the first outermost.
-  const chain = Object.entries(options.macros ?? {}).reduceRight<() => Promise<Response>>(
-    (next, [key, macro]) => {
-      const value = entry.meta[key];
-
-      return macro === undefined || value === undefined
-        ? next
-        : () => macro(value, { request, entry, headers, body, next });
-    },
-    operation,
+  const at: MacroAt = { request, entry: bound.entry, headers };
+  // Each `around` wraps those after it, the first outermost.
+  const chain = bound.macros.reduceRight<() => Promise<Response>>(
+    (next, { macro, value }) => (macro.around ? () => macro.around!(value, next, at) : next),
+    () => handled(bound, rawParams, request, url, headers, at),
   );
 
   try {
@@ -94,28 +74,39 @@ async function run<Ctx>(
   } catch (error) {
     rateHeaders(request, headers);
 
-    return refuse(options, entry, error, request, headers);
+    return refuse(bound.options, bound.entry, error, request, headers);
   }
 }
 
-/** The context, the request's parts, the handler, its duties and its answer; a refusal's problem. */
-async function handled<Ctx>(
-  options: Settings<Ctx>,
-  entry: Entry,
-  handle: Route['handle'],
+/** The macros' additions, the request's parts, the handler, its duties and its answer; a refusal's problem. */
+async function handled(
+  { options, entry, handle, macros }: Bound,
   rawParams: Record<string, string>,
   request: Request,
   url: URL,
   headers: Headers,
+  at: MacroAt,
 ): Promise<Response> {
   try {
-    const ctx = await options.context(request, entry);
+    // What each `derive` adds, the next ones and the handler get, in the order of the macros.
+    let added: object = {};
+
+    for (const { macro, value } of macros) {
+      if (macro.derive) {
+        added = { ...added, ...(await macro.derive(value, { ...added, request }, at)) };
+      }
+    }
+
     const { parts, upload } = await checkRequest(entry, rawParams, url, request, options);
+    const input = { ...added, ...parts, request };
+
+    for (const { macro, value } of macros) {
+      await macro.beforeHandle?.(value, input, at);
+    }
+
     const reply = await withUpload(upload, () =>
       handle({
-        ...ctx,
-        ...parts,
-        request,
+        ...input,
         responseHeaders: headers,
         response: (status: number, body?: unknown) => ({ status, body }),
         fail: (status: number, code: string, more?: object) => {

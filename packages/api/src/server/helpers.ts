@@ -189,7 +189,7 @@ export interface Duty {
   owe(): void;
 }
 
-/** The duties of each request, as its context made them. */
+/** The duties of each request, as its macros made them. */
 const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>();
 
 /**
@@ -199,9 +199,10 @@ const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>(
  * a 500 and an `error` report: a programming error, never a request that passes unchecked. A
  * refusal owes none.
  *
- *   context: (request, entry) => ({
- *     access: new Access(entry.meta.public ? undefined : duty(request, 'access')),
- *   }),
+ *   .macro('auth', {
+ *     default: true,
+ *     derive: (_on: boolean, { request }) => ({ access: new Access(duty(request, 'access')) }),
+ *   })
  *
  *   class Access {
  *     can(permission: string) { this.owed?.done(); … }

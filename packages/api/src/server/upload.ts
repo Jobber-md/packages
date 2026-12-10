@@ -1,5 +1,5 @@
 import type { StreamedForm } from '../contract/contract.js';
-import { Refusal } from './context.js';
+import { Refusal } from './options.js';
 import { ServerRefusal } from './response.js';
 
 /*

@@ -6,19 +6,19 @@ import * as z from 'zod';
 import { bytes, defineContract, defineContracts, stream } from '@jobber-space/api';
 import {
   contentDisposition,
-  defineContext,
+  defineServer,
   duty,
   events,
   memoryStore,
-  rateLimiter,
+  rateLimit,
 } from '@jobber-space/api/server';
 import type { Duty } from '@jobber-space/api/server';
 
-// Internal: how the limiter keys an address, tested from the build.
+// Internal: how a rate limit keys an address, tested from the build.
 import { ipKey } from '../dist/server/limits.js';
 import { serve } from './fixtures.ts';
 
-/* The server's helpers: a stream from a callback, a file, a duty, a rate limit. Invented data. */
+/* The server's helpers: a stream from a callback, a file, a duty, a rate limit's store. Invented data. */
 
 const answers = defineContract([
   {
@@ -44,7 +44,7 @@ const sent = async (response: Response) =>
 
 test('events: a callback’s events in order, started at the first read, ended by its promise', async () => {
   let started = false;
-  const context = defineContext(api, { context: () => ({}) });
+  const context = defineServer(api);
   const { server } = serve(context, [
     context
       .routes(answers)
@@ -119,7 +119,7 @@ test('contentDisposition: a name in plain ASCII, and in UTF-8 when it isn’t on
     `attachment; filename="____ 42 (final).pdf"; filename*=UTF-8''%D0%A1%D1%87%D1%91%D1%82%2042%20%28final%29.pdf`,
   );
 
-  const context = defineContext(api, { context: () => ({}) });
+  const context = defineServer(api);
   const { server } = serve(context, [
     context
       .routes(answers)
@@ -163,8 +163,9 @@ class Access {
 }
 
 test('duty: a success with a duty not done is a 500 and a report; one done, a public one, or a refusal, owes none', async () => {
-  const context = defineContext(api, {
-    context: (request) => ({
+  const context = defineServer(api).macro('access', {
+    default: true,
+    derive: (_on: boolean, { request }) => ({
       access: new Access(
         ['invoices.read'],
         new URL(request.url).pathname.endsWith('public') ? undefined : duty(request, 'access'),
@@ -203,8 +204,9 @@ test('duty: a success with a duty not done is a 500 and a report; one done, a pu
 });
 
 test('duty: owed again once done, until it is done in turn', async () => {
-  const context = defineContext(api, {
-    context: (request) => ({ owed: duty(request, 'load') }),
+  const context = defineServer(api).macro('load', {
+    default: true,
+    derive: (_on: boolean, { request }) => ({ owed: duty(request, 'load') }),
   });
   const { server, reports } = serve(context, [
     context
@@ -242,7 +244,7 @@ test('duty: owed again once done, until it is done in turn', async () => {
 
 test('memoryStore: a window per key; with blockMs, over the limit is refused for it, counting nothing', async () => {
   const store = memoryStore();
-  const plain = { limit: 2, ttlMs: 60_000 };
+  const plain = { limit: 2, windowMs: 60_000 };
   const blocking = { ...plain, blockMs: 600_000 };
   const before = Date.now();
 
@@ -263,7 +265,7 @@ test('memoryStore: a window per key; with blockMs, over the limit is refused for
   assert.equal((await store.hit('blocked', blocking)).resetAt, blocked.resetAt);
 
   // A block shorter than its window lengthens nothing and shortens nothing: the window holds.
-  const long = { limit: 2, ttlMs: 600_000, blockMs: 60_000 };
+  const long = { limit: 2, windowMs: 600_000, blockMs: 60_000 };
 
   for (let hit = 0; hit < 3; hit += 1) {
     await store.hit('long', long);
@@ -272,12 +274,10 @@ test('memoryStore: a window per key; with blockMs, over the limit is refused for
   assert.ok((await store.hit('long', long)).resetAt >= before + 600_000);
 });
 
-test('rateLimiter: refused with 429 and Retry-After once over, by address and by value', async () => {
-  const limits = rateLimiter({ store: memoryStore() });
-  const context = defineContext(api, {
-    context: () => ({}),
+test('rateLimit: refused with 429 and Retry-After once over, by address and by a key', async () => {
+  const context = defineServer(api, {
     translate: (key, _request, values) => `${key} ${JSON.stringify(values)}`,
-  });
+  }).macro('rateLimit', rateLimit({ store: memoryStore() }));
   const { server } = serve(context, [
     context
       .routes(answers)
@@ -288,15 +288,20 @@ test('rateLimiter: refused with 429 and Retry-After once over, by address and by
         ),
       )
       .get('/invoices/:invoice', ({ response }) => response(200, ''))
-      .post('/sign-in', async ({ request, response }) => {
-        await limits.count(request, {
-          key: 'sign-in',
-          ip: { limit: 3, ttlMs: 60_000 },
-          by: { value: request.headers.get('x-email') ?? '', limit: 2, ttlMs: 900_000 },
-        });
-
-        return response(204);
-      }),
+      .post(
+        '/sign-in',
+        {
+          rateLimit: [
+            { limit: 3, windowMs: 60_000 },
+            {
+              limit: 2,
+              windowMs: 900_000,
+              key: ({ request }) => request.headers.get('x-email') ?? '',
+            },
+          ],
+        },
+        ({ response }) => response(204),
+      ),
   ]);
   const signIn = (ip: string, email: string) =>
     server.fetch(at('/sign-in', { method: 'POST', headers: { 'x-email': email } }), { ip });

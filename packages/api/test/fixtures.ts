@@ -1,10 +1,19 @@
 import * as z from 'zod';
 
 import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
+import type { Contract } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import type { AppOptions } from '@jobber-space/api/app';
-import { defineContext, duty, Refusal } from '@jobber-space/api/server';
-import type { Context, ContextOptions, Duty, Report, Routes } from '@jobber-space/api/server';
+import { defineServer, duty, Refusal } from '@jobber-space/api/server';
+import type {
+  Duty,
+  MacroAt,
+  Macros,
+  Report,
+  Routes,
+  Server,
+  ServerOptions,
+} from '@jobber-space/api/server';
 
 /* One API for every test: invented resources, invented data. */
 
@@ -107,66 +116,75 @@ export function translate(
   return text.replaceAll(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
 }
 
-/** What every handler of the test server gets: who signed in, and the access it must check. */
+/** What every handler of the test server gets, unless its route is open to anyone: who signed in, and the access it must check. */
 interface Ctx {
   readonly user: string | undefined;
   readonly owed: Duty | undefined;
 }
 
-type Options = ContextOptions<Ctx, z.output<typeof meta>>;
-
-/** Options a test changes; `undefined` takes one away. */
+/**
+ * The server's options a test changes, `undefined` taking one away; `auth`, what its macro of the
+ * same name derives.
+ */
 type Overrides = {
-  readonly [K in keyof Options]?: Options[K] | undefined;
-};
+  readonly [K in keyof ServerOptions]?: ServerOptions[K] | undefined;
+} & { readonly auth?: (request: Request, at: MacroAt) => Ctx };
 
 /**
  * An app of one module, the API's routes: the server a test sends its requests to. A report it
  * makes is the app's.
  */
-// The context's own types are any API's: a test server takes whichever it was written for.
-export function serve<Ctx>(
-  context: Context<never, Ctx>,
-  routes: readonly Routes<never, NoInfer<Ctx>>[],
+// The server's own types are any API's: a test serves whichever it was written for.
+export function serve<Ms extends Macros>(
+  server: Server<never, Ms>,
+  routes: readonly Pick<Routes<Contract, NoInfer<Ms>>, '~macros'>[],
   options: AppOptions = {},
 ) {
   const reports: Report[] = [];
-  const server = defineApp(options)
-    .use(defineModule({ name: 'api', context: context as never, routes: routes as never }))
+  const app = defineApp(options)
+    .use(defineModule({ name: 'api', server: server as never, routes: routes as never }))
     .on('report', ({ report }) => {
       reports.push(report);
     });
 
-  return { server, reports };
+  return { server: app, reports };
 }
 
-/**
- * A server of the API, with the reports it made. `user` signs in as `Bearer <name>`. Every status
- * no operation names is `http-<status>`, unless the app's options say otherwise.
- */
 /** The app's options a test changes; `undefined` takes one away. */
 type AppOverrides = {
   readonly [K in keyof AppOptions]?: AppOptions[K] | undefined;
 };
 
+/**
+ * A server of the API, with the reports it made. `user` signs in as `Bearer <name>`, on every
+ * route but one open to anyone (`auth: false`). Every status no operation names is
+ * `http-<status>`, unless the app's options say otherwise.
+ */
 export function makeServer(overrides: Overrides = {}, appOptions: AppOverrides = {}) {
   const store = new Map([[flowId, { id: flowId, name: 'Welcome', secret: 'hash', closed: false }]]);
-  const app = defineContext(api, {
-    context: (incoming, entry): Ctx => {
-      const user = incoming.headers.get('authorization')?.replace('Bearer ', '');
-
-      if (!entry.meta.public && !user) {
-        throw new Refusal({ status: 401 });
-      }
-
-      return { user, owed: entry.meta.public ? undefined : duty(incoming, 'access') };
-    },
+  const { auth, ...options } = overrides;
+  const app = defineServer(api, {
     refusalOf: (error) =>
       error instanceof Closed
         ? { status: 409, code: 'flows.closed', values: { since: 'May' } }
         : null,
     keepAliveMs: 10,
-    ...(overrides as Partial<Options>),
+    ...(options as ServerOptions),
+  }).macro('auth', {
+    default: true,
+    derive: (_on: boolean, { request }, at): Ctx => {
+      if (auth) {
+        return auth(request, at);
+      }
+
+      const user = request.headers.get('authorization')?.replace('Bearer ', '');
+
+      if (!user) {
+        throw new Refusal({ status: 401 });
+      }
+
+      return { user, owed: duty(request, 'access') };
+    },
   });
 
   const flowRoutes = app
@@ -235,7 +253,9 @@ export function makeServer(overrides: Overrides = {}, appOptions: AppOverrides =
       return response(201, { id: 'f2', name: typeof name === 'string' ? name : '' });
     });
 
-  const healthRoutes = app.routes(health).get('/health', ({ response }) => response(200, 'ok'));
+  const healthRoutes = app
+    .routes(health)
+    .get('/health', { auth: false }, ({ response }) => response(200, 'ok'));
   const { server, reports } = serve(app, [flowRoutes, healthRoutes], {
     prefix: '/api',
     translate,

@@ -1,28 +1,38 @@
 import type { Api, Contract, Entry } from '../contract/contract.js';
-import type { ServerOptions } from './context.js';
+import type { Macros, RunMacro } from './macros.js';
+import type { RunOptions } from './options.js';
 import { routesOf } from './routes.js';
 import type { Route, Routes } from './routes.js';
 
 /* The app's operations: each module's routes bound to its options, one router for them all. */
 
-/** An operation the app may run: its entry, its handler, and its module's options. */
+/** A macro that runs at a route, with the route's value. */
+export interface BoundMacro {
+  readonly macro: RunMacro;
+  readonly value: unknown;
+}
+
+/** An operation the app may run: its entry, its handler, its module's options, its macros. */
 export interface Bound {
   readonly entry: Entry;
   readonly handle: Route['handle'];
-  readonly options: ServerOptions<unknown>;
+  readonly options: RunOptions;
+  /** The macros that run at its route, in the order they were added. */
+  readonly macros: readonly BoundMacro[];
 }
 
 /**
- * A module's routes, each bound to its operation and the module's options. An operation without
- * a route, a route of an operation outside the API, or two for one, throw here, as the module
- * joins its app.
+ * A module's routes, each bound to its operation, the module's options and the macros its
+ * options turn on. An operation without a route, a route of an operation outside the API, or two
+ * for one, throw here, as the module joins its app.
  */
-export function bind<Ctx>(
-  options: ServerOptions<Ctx>,
+export function bind(
+  options: RunOptions,
   api: Api,
-  routes: readonly Routes<Contract, Ctx>[],
+  routes: readonly Routes<Contract, Macros>[],
+  macrosOf: (route: Route, entry: Entry) => readonly BoundMacro[],
 ): Bound[] {
-  const handlers = new Map<Entry, Route['handle']>();
+  const handlers = new Map<Entry, Route>();
   const problems: string[] = [];
   // A route is of the very operation the API was joined from, not of another at its address.
   const byOperation = new Map(
@@ -31,7 +41,7 @@ export function bind<Ctx>(
       .map((operation) => [operation, api.operations[`${operation.method} ${operation.path}`]!]),
   );
 
-  for (const route of routes.flatMap((one) => routesOf(one))) {
+  for (const route of routes.flatMap((one) => routesOf(one).list)) {
     const entry = byOperation.get(route.operation);
     const address = `${route.operation.method} ${route.operation.path}`;
 
@@ -40,7 +50,7 @@ export function bind<Ctx>(
     } else if (handlers.has(entry)) {
       problems.push(`${address} has two routes`);
     } else {
-      handlers.set(entry, route.handle);
+      handlers.set(entry, route);
     }
   }
 
@@ -54,9 +64,12 @@ export function bind<Ctx>(
     throw new TypeError(`The API's routes don't match its contracts:\n${problems.join('\n')}`);
   }
 
-  const loose = options as ServerOptions<unknown>;
-
-  return [...handlers].map(([entry, handle]) => ({ entry, handle, options: loose }));
+  return [...handlers].map(([entry, route]) => ({
+    entry,
+    handle: route.handle,
+    options,
+    macros: macrosOf(route, entry),
+  }));
 }
 
 /** Where a request goes: an operation and its params, an address by other methods, or none. */
