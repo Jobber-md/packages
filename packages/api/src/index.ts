@@ -7,7 +7,6 @@
 
 export { bytes, defineContract, defineContracts, formData, stream } from './contract/contract.js';
 export type {
-  Answers,
   Api,
   Bytes,
   Contract,
@@ -19,7 +18,7 @@ export type {
   Problem,
   StreamedForm,
 } from './contract/contract.js';
-export { fieldsOf, PROBLEM_MEDIA_TYPE, ProblemSchema } from './contract/problem.js';
+export { PROBLEM_MEDIA_TYPE, ProblemSchema } from './contract/problem.js';
 export type { Translate } from './contract/problem.js';
 export type { JoinApis, MergedAnswers } from './contract/types.js';
 export type { InputOf, Issue, OutputOf, Schema } from './contract/schema.js';
