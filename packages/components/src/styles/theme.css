@@ -42,6 +42,9 @@
 @import '../components/input/input.css';
 @import '../components/input-group/input-group.css';
 @import '../components/textarea/textarea.css';
+@import '../components/number-input/number-input.css';
+@import '../components/otp-input/otp-input.css';
+@import '../components/password-input/password-input.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

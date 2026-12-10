@@ -780,7 +780,8 @@ While it's under way, both live side by side: moved parts in `@layer components`
 Button and IconButton, whose shared look is `@utility button-look` (`utilities/button.css`), their recipes staying while
 the parts that draw a button with its classes haven't moved; Badge, Alert, Status and IconTile; Input, Textarea and
 InputGroup, whose frames are `@utility control`, `control-group`, `control-group-input` and `control-group-button`
-(`utilities/control.css`), with `control-text`, while `styles/recipes.ts` keeps the arrays for the fields not yet moved.
+(`utilities/control.css`), with `control-text`, while `styles/recipes.ts` keeps the arrays for the fields not yet moved. NumberInput, PasswordInput (its toggle a `button-look` with a neutral ghost's contract) and
+OTPInput. PhoneInput moves with Select, whose trigger and list it renders.
 
 ### Step 4. `form`, `editor`, the playground (2 days)
 

@@ -1,0 +1,57 @@
+/*
+ * NumberInput: a number between a decrement and an increment button, in a control group's frame
+ * (`@utility control-group`, utilities/control.css). `data-size` on the group is its height, sm
+ * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs theme.css.
+ */
+@layer components {
+  [data-slot='number-input'] {
+    @apply flex flex-col gap-2;
+  }
+
+  [data-slot='number-input-scrub-area'] {
+    @apply cursor-ew-resize select-none;
+  }
+
+  [data-slot='number-input-group'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control-group;
+    /* ui-sdk marks the input inside an invalid field, not the frame: the frame reads the field. */
+    @apply in-data-invalid:border-danger in-data-invalid:focus-within:outline-danger-focus;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  [data-slot='number-input-control'] {
+    @apply control-group-input text-center tabular-nums;
+  }
+
+  /*
+   * A step button: the icon shrinks while held (holding repeats the step), so the press reads
+   * even though the segment itself stays put. The line beside it is the frame's own control
+   * border.
+   */
+  [data-slot='number-input-decrement'],
+  [data-slot='number-input-increment'] {
+    @apply control-group-button border-control;
+    @apply [&>svg]:transition-[scale] [&>svg]:duration-fast [&>svg]:ease-out active:[&>svg]:scale-85;
+  }
+
+  [data-slot='number-input-decrement'] {
+    @apply border-e;
+  }
+
+  [data-slot='number-input-increment'] {
+    @apply border-s;
+  }
+}

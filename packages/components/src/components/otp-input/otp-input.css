@@ -1,0 +1,54 @@
+/*
+ * OTPInput: a one-time code, a framed slot per character. The one real input lies over the
+ * slots and takes the pointer, so the slots read the root's hover. Needs theme.css.
+ */
+@layer components {
+  [data-slot='otp-input'] {
+    @apply flex items-center justify-center gap-2;
+  }
+
+  [data-slot='otp-input-group'] {
+    @apply flex min-w-0 items-center gap-2 sm:gap-3;
+  }
+
+  /*
+   * One slot per character, 48px, a step over the large control: the code is its step's one
+   * field. Narrower where six don't fit (a phone), never shorter. Framed as any field; a filled
+   * slot's border darkens a step, so the progress through the code reads at a glance; the slot
+   * typing goes to has the border and a 1px outline, 2px as a `control`.
+   */
+  [data-slot='otp-input-slot'] {
+    @apply relative flex size-12 min-w-0 items-center justify-center rounded-lg border border-control bg-surface text-heading-2 text-neutral tabular-nums;
+    @apply transition-[border-color] duration-fast ease-out;
+
+    /* The root's hover, as weak as a class: a filled or active slot's border stays. */
+    @media (hover: hover) {
+      &:where([data-slot='otp-input']:hover *) {
+        @apply border-control-hover;
+      }
+    }
+
+    @apply data-filled:border-control-hover;
+    @apply data-active:border-focus data-active:outline-1 data-active:outline-focus data-active:outline-solid;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    /*
+     * The input's own caret is hidden: the empty slot typing goes to draws one, blinking unless
+     * motion is reduced.
+     */
+    @apply data-fake-caret:after:h-6 data-fake-caret:after:w-px data-fake-caret:after:bg-neutral;
+    @apply motion-safe:data-fake-caret:after:animate-caret-blink;
+
+    /* ui-sdk marks the input of an invalid field, not its slots: they read the field. */
+    [data-invalid] & {
+      @apply border-danger;
+    }
+
+    [data-invalid] &[data-active] {
+      @apply outline-danger-focus;
+    }
+  }
+
+  [data-slot='otp-input-separator'] {
+    @apply flex text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md;
+  }
+}

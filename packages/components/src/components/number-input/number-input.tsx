@@ -8,11 +8,6 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { numberInputStyles } from './number-input.styles.js';
-
-const styles = numberInputStyles();
 
 export {
   createNumberInputController,
@@ -49,14 +44,12 @@ export type NumberInputProps = Loose<SdkNumberInputProps> & {
  *   </NumberInputGroup>
  * </NumberInput>
  * ```
+ *
+ * Its look is CSS (number-input.css), by the group's `data-size`.
  */
-export function NumberInput({ size, className, locale, children, ...props }: NumberInputProps) {
+export function NumberInput({ size, locale, children, ...props }: NumberInputProps) {
   return (
-    <Sdk.NumberInput
-      {...defined(props)}
-      locale={useLocale(locale)}
-      className={mergeClass(styles.root(), className)}
-    >
+    <Sdk.NumberInput {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <NumberInputGroup size={size}>
           <NumberInputDecrement />
@@ -70,56 +63,35 @@ export function NumberInput({ size, className, locale, children, ...props }: Num
 
 type SdkScrubAreaProps = ComponentProps<typeof Sdk.NumberInputScrubArea>;
 
-export function NumberInputScrubArea({ className, ...props }: Loose<SdkScrubAreaProps>) {
-  return (
-    <Sdk.NumberInputScrubArea
-      {...defined(props)}
-      className={mergeClass(styles.scrubArea(), className)}
-    />
-  );
+export function NumberInputScrubArea(props: Loose<SdkScrubAreaProps>) {
+  return <Sdk.NumberInputScrubArea {...defined(props)} />;
 }
 
 type SdkGroupProps = ComponentProps<typeof Sdk.NumberInputGroup>;
 
 export function NumberInputGroup({
-  size,
-  className,
+  size = 'md',
   ...props
 }: Loose<SdkGroupProps> & { size?: ControlSize | undefined }) {
-  return (
-    <Sdk.NumberInputGroup
-      {...defined(props)}
-      className={mergeClass(styles.group({ size }), className)}
-    />
-  );
+  return <Sdk.NumberInputGroup {...defined(props)} data-size={size} />;
 }
 
 type SdkControlProps = ComponentProps<typeof Sdk.NumberInputControl>;
 
-export function NumberInputControl({ className, ...props }: Loose<SdkControlProps>) {
-  return (
-    <Sdk.NumberInputControl
-      {...defined(props)}
-      className={mergeClass(styles.control(), className)}
-    />
-  );
+export function NumberInputControl(props: Loose<SdkControlProps>) {
+  return <Sdk.NumberInputControl {...defined(props)} />;
 }
 
 type SdkDecrementProps = ComponentProps<typeof Sdk.NumberInputDecrement>;
 
 /** Steps down, repeating while held; named "Decrease" unless given another name. */
 export function NumberInputDecrement({
-  className,
   children,
   'aria-label': label = 'Decrease',
   ...props
 }: Loose<SdkDecrementProps>) {
   return (
-    <Sdk.NumberInputDecrement
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(styles.decrement(), className)}
-    >
+    <Sdk.NumberInputDecrement {...defined(props)} aria-label={label}>
       {children ?? <MinusIcon aria-hidden className="size-icon-md" />}
     </Sdk.NumberInputDecrement>
   );
@@ -129,17 +101,12 @@ type SdkIncrementProps = ComponentProps<typeof Sdk.NumberInputIncrement>;
 
 /** Steps up, repeating while held; named "Increase" unless given another name. */
 export function NumberInputIncrement({
-  className,
   children,
   'aria-label': label = 'Increase',
   ...props
 }: Loose<SdkIncrementProps>) {
   return (
-    <Sdk.NumberInputIncrement
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(styles.increment(), className)}
-    >
+    <Sdk.NumberInputIncrement {...defined(props)} aria-label={label}>
       {children ?? <PlusIcon aria-hidden className="size-icon-md" />}
     </Sdk.NumberInputIncrement>
   );
