@@ -1,12 +1,16 @@
 import { GraduationCapIcon } from 'lucide-react';
 
-import { IconTile } from '@jobber-space/components/icon-tile';
-import { iconTileStyles } from '@jobber-space/components/icon-tile/styles';
+import { IconTile, iconTileVariants } from '@jobber-space/components/icon-tile';
 
-import { attributes, variantsOf } from '../controls';
+import { attributes, options } from '../controls';
 import { defineStory } from '../story';
 
-const controls = variantsOf(iconTileStyles, ['variant', 'tone', 'size', 'radius']);
+const controls = {
+  variant: options(iconTileVariants.variant, 'outline'),
+  tone: options(iconTileVariants.tone, 'neutral'),
+  size: options(iconTileVariants.size, 'md'),
+  radius: options(iconTileVariants.radius, 'md'),
+};
 
 export const iconTileStory = defineStory({
   slug: 'icon-tile',

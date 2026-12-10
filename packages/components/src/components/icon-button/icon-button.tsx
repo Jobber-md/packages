@@ -8,21 +8,11 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
+import type { IconButtonVariant } from './icon-button-variants.js';
+
 type SdkButtonProps = ComponentProps<typeof SdkButton>;
-
-/** A text button's looks but `link`; an app adds its own in CSS (utilities/button.css says how). */
-export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | (string & {});
-
-/** Each axis's values, for the playground's controls. */
-export const iconButtonVariants = {
-  variant: ['solid', 'soft', 'outline', 'ghost'],
-  tone: tones,
-  size: ['sm', 'md', 'lg', 'xl'],
-  rounded: ['md', 'full'],
-} as const;
 
 export type IconButtonProps = Loose<SdkButtonProps> & {
   /** How it looks: ghost by default. */

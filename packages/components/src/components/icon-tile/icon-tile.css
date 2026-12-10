@@ -1,0 +1,47 @@
+/*
+ * IconTile: an icon in a square or a circle, in a tone. `data-variant` is the look (`outline` by
+ * default, `soft`, `solid`), `data-tone` its colours (tokens/tones.css). Needs theme.css.
+ */
+@layer components {
+  [data-slot='icon-tile'] {
+    @apply relative inline-flex shrink-0 items-center justify-center align-middle;
+    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0;
+    @apply size-10 [&_svg:not([class*=size-])]:size-5;
+    @apply text-tone;
+    @apply border border-tone bg-surface;
+    border-radius: var(--icon-tile-radius, theme(--radius-md));
+
+    /* Neutral's outline is a divider's, quieter than a control's edge. */
+    &[data-tone='neutral'] {
+      @apply border-neutral;
+    }
+
+    &[data-variant='soft'] {
+      @apply border-0 bg-current/10;
+    }
+
+    &[data-variant='solid'] {
+      @apply border-0 bg-tone text-on-tone;
+    }
+
+    &[data-size='xs'] {
+      @apply size-6 [&_svg:not([class*=size-])]:size-icon-sm;
+    }
+
+    &[data-size='sm'] {
+      @apply size-8 [&_svg:not([class*=size-])]:size-icon-md;
+    }
+
+    &[data-size='lg'] {
+      @apply size-12 [&_svg:not([class*=size-])]:size-6;
+    }
+
+    &[data-size='xl'] {
+      @apply size-14 [&_svg:not([class*=size-])]:size-7;
+    }
+
+    &[data-radius='full'] {
+      @apply rounded-full;
+    }
+  }
+}

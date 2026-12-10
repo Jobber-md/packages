@@ -1,14 +1,23 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
+import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
-import { statusIndicatorStyles, statusStyles } from './status.styles.js';
+/** Each axis's values, for the playground's controls. */
+export const statusVariants = {
+  tone: tones,
+  size: ['sm', 'md', 'lg'],
+  overflow: ['truncate', 'wrap'],
+  placement: ['inline', 'corner'],
+} as const;
 
-type StatusTone = NonNullable<VariantProps<typeof statusIndicatorStyles>['tone']>;
-
-export interface StatusProps extends ComponentProps<'span'>, VariantProps<typeof statusStyles> {
-  tone?: StatusTone | undefined;
+export interface StatusProps extends ComponentProps<'span'> {
+  /** The state's meaning, and its dot's colour: neutral by default. */
+  tone?: Tone | undefined;
+  /** The word's type, and the dot's size: md by default. */
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  /** A long label: cut with an ellipsis (the default) or on the next line. */
+  overflow?: 'truncate' | 'wrap' | undefined;
 }
 
 /**
@@ -25,44 +34,47 @@ export interface StatusProps extends ComponentProps<'span'>, VariantProps<typeof
  * ```tsx
  * <StatusIndicator tone="primary" placement="corner" />
  * ```
+ *
+ * Its look is CSS (status.css), by the root's and the indicator's `data-*`.
  */
-export function Status({
-  tone = 'neutral',
-  size = 'md',
-  overflow,
-  className,
-  ...props
-}: StatusProps) {
+export function Status({ tone = 'neutral', size = 'md', overflow, ...props }: StatusProps) {
   return (
     <span
       data-slot="status"
       data-tone={tone}
       data-size={size}
-      className={cn(statusStyles({ size, overflow }), className)}
+      {...(overflow !== undefined && { 'data-overflow': overflow })}
       {...props}
     />
   );
 }
 
-export interface StatusIndicatorProps
-  extends Omit<ComponentProps<'span'>, 'children'>, VariantProps<typeof statusIndicatorStyles> {}
+export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'children'> {
+  /** Its colour on its own; inside a Status, the Status's. Neutral by default. */
+  tone?: Tone | undefined;
+  /** Its size on its own; inside a Status, the Status's. md by default. */
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  /** In the flow (the default), or in the corner of an icon button. */
+  placement?: 'inline' | 'corner' | undefined;
+}
 
 /**
  * The dot. Decorative: the word next to it, or the button's `aria-label` for a corner dot,
  * says the same.
  */
 export function StatusIndicator({
-  tone,
-  size,
-  placement,
-  className,
+  tone = 'neutral',
+  size = 'md',
+  placement = 'inline',
   ...props
 }: StatusIndicatorProps) {
   return (
     <span
       data-slot="status-indicator"
+      data-tone={tone}
+      data-size={size}
+      data-placement={placement}
       aria-hidden
-      className={cn(statusIndicatorStyles({ tone, size, placement }), className)}
       {...props}
     />
   );

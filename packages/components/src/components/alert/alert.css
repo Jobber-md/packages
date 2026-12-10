@@ -1,0 +1,44 @@
+/*
+ * Alert: a message that stays on the page, on its tone's tint in its tone's text
+ * (tokens/tones.css). What a project may set: --alert-padding (both sides; 8px by 12px by
+ * --density otherwise) and --alert-radius (--radius-md otherwise). Needs theme.css.
+ */
+@layer components {
+  /*
+   * A container: whether the actions fit beside the text depends on the alert's width, not the
+   * screen's (one in a narrow card on a wide screen drops them under it too).
+   */
+  [data-slot='alert'] {
+    @apply @container/alert flex flex-wrap items-start gap-2 text-md;
+    @apply bg-tone-subtle text-tone;
+    padding-inline: var(--alert-padding, calc(--spacing(3) * var(--density)));
+    padding-block: var(--alert-padding, calc(--spacing(2) * var(--density)));
+    border-radius: var(--alert-radius, theme(--radius-md));
+
+    & > svg {
+      @apply mt-0.5 size-icon-md shrink-0;
+    }
+  }
+
+  /* Wide enough for a line of text: past that, actions beside it drop under it. */
+  [data-slot='alert-body'] {
+    @apply flex min-w-48 flex-1 flex-col gap-1;
+  }
+
+  [data-slot='alert-title'] {
+    @apply text-md font-medium;
+  }
+
+  /*
+   * Beside the text, a small button (32px) lines up with its first line (20px) and adds no
+   * height. In an alert narrower than 28rem a button or two drop under the text, so there they
+   * keep their room.
+   */
+  [data-slot='alert-actions'] {
+    @apply flex flex-wrap items-center gap-2;
+
+    [data-slot='alert'] > & {
+      @apply @md/alert:-my-1.5;
+    }
+  }
+}

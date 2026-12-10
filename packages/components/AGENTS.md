@@ -104,21 +104,23 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
     (`utils/variant-cache.ts`), which calls the recipe once per look and keys it by the recipe's own `variantKeys`, so
     no list of values is written by hand (`chip.tsx`). Never a recipe call or an object literal in render as the value;
   - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
-    `group-data-*` (`status.styles.ts`), so they stay server components.
-- **A component in CSS** (`docs/css-proposal.md`, step 3; Button and IconButton so far): its look is
+    `group-data-*`, so they stay server components; in CSS, by the root's selector (`status.css`:
+    `[data-slot='status'][data-size='sm'] &`).
+- **A component in CSS** (`docs/css-proposal.md`, step 3; Button, IconButton, Badge, Alert, Status and IconTile so far): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
   contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
   works in every variant. What two components share is an `@utility` (`utilities/button.css`). `theme.css` imports
-  the file until the last component moves; the axes' values are `<name>Variants` for the playground. `pnpm css-draft`
+  the file until the last component moves; the axes' values are `<name>Variants` for the playground, in a module
+  without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists. `pnpm css-draft`
   writes the start of a component's file. Its old recipe stays only while a part that hasn't moved still uses it.
 - **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
   across parts; a variant that styles one part names its slot (`{ root: 'text-xs' }`). It is called once at module
   level (`const styles = dataListStyles()`), and a slot takes the variants where it is used
   (`styles.root({ orientation, size })`). A recipe of its own only for a piece used outside the component: by another
-  component (`baseButtonStyles` under `Button` and `IconButton`), by a skeleton (`buttonSizeStyles`), or a part that
-  also stands alone with variants of its own (`statusIndicatorStyles`). The name is always `<name>Styles`.
+  component (`baseButtonStyles`, while parts that haven't moved draw a button with it), or by a skeleton
+  (`buttonSizeStyles`). The name is always `<name>Styles`.
 - **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

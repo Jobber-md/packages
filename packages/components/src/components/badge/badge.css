@@ -1,0 +1,36 @@
+/*
+ * Badge: a count or a word in a tone, at the label type of the design's counters in menus and
+ * tabs. `data-variant` is the look (`subtle` by default, `solid`, `outline`) and `data-tone` gives
+ * its colours (tokens/tones.css), any tone with any look. Needs theme.css.
+ */
+@layer components {
+  [data-slot='badge'] {
+    @apply inline-flex w-fit shrink-0 items-center justify-center gap-1 whitespace-nowrap tabular-nums;
+    @apply h-5 min-w-5 px-1.5 text-xs font-medium;
+    @apply bg-tone-subtle text-tone;
+    @apply [&_svg]:size-icon-xs [&_svg]:shrink-0;
+    border-radius: var(--badge-radius, theme(--radius-md));
+    /*
+     * A badge that is a link or a button (`render`): the keyboard's ring, a pointer, and a tap
+     * within 44px on a touch screen.
+     */
+    @apply focus-ring [&:is(a,button)]:tap-target [&:is(a,button)]:relative [&:is(a,button)]:cursor-pointer;
+
+    &[data-size='md'] {
+      @apply h-6 min-w-6 px-2;
+    }
+
+    &[data-variant='solid'] {
+      @apply bg-tone text-on-tone;
+    }
+
+    /*
+     * A border and the tone's text on no fill: a plain attribute beside coloured badges, in a
+     * table row, that doesn't compete with them. Neutral's border is a control's edge (its tone's),
+     * not a divider's.
+     */
+    &[data-variant='outline'] {
+      @apply border border-tone bg-transparent;
+    }
+  }
+}

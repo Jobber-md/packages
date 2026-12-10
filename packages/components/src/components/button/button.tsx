@@ -8,22 +8,11 @@ import { useHeldPending } from '#/sdk/held-pending.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
+import type { ButtonSize, ButtonVariant } from './button-variants.js';
+
 type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
-
-/** The kit's looks; an app adds its own in CSS (utilities/button.css says how). */
-export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link' | (string & {});
-
-export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
-
-/** Each axis's values, for the playground's controls. */
-export const buttonVariants = {
-  variant: ['solid', 'soft', 'outline', 'ghost', 'link'],
-  tone: tones,
-  size: ['sm', 'md', 'lg', 'xl'],
-} as const;
 
 export type ButtonProps = Loose<SdkButtonProps> & {
   /** How it looks: solid by default. */
