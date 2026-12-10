@@ -6,6 +6,9 @@ packages:
 # frozen install (CI) checks the lockfile against it. A younger version needs its exact
 # `name@version` in minimumReleaseAgeExclude.
 minimumReleaseAge: 360
+minimumReleaseAgeExclude:
+  - '@ui-sdk/core@0.1.0-beta.25'
+  - '@ui-sdk/react@0.1.0-beta.25'
 minimumReleaseAgeExcludePrune: true
 # A version published with weaker evidence (provenance, trusted publisher) than an earlier one of
 # the same package fails the install.
