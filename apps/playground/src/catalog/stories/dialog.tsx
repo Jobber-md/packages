@@ -11,8 +11,8 @@ import {
   DialogShortcut,
   DialogTitle,
   DialogTrigger,
+  dialogVariants,
 } from '@jobber-space/components/dialog';
-import { dialogStyles } from '@jobber-space/components/dialog/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import {
@@ -24,11 +24,11 @@ import {
   TableRow,
 } from '@jobber-space/components/table';
 
-import { attributes, boolean, options, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(dialogStyles, ['size']),
+  size: options(dialogVariants.size, 'md'),
   // A table of six columns is what the widest size, 2xl, is for.
   body: options(['form', 'long list', 'table']),
   description: boolean(true),

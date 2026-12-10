@@ -1,0 +1,61 @@
+/*
+ * AlertDialog: the same panel as Dialog (dialog.css), with no scroller: it scrolls itself when
+ * taller than the screen. Needs theme.css.
+ */
+@layer components {
+  /*
+   * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on
+   * its children (a row Field's), which would shrink it to nothing.
+   */
+  [data-slot='alert-dialog-backdrop'] {
+    @apply backdrop size-full;
+  }
+
+  /*
+   * In the top layer, centred by `inset-0 m-auto` on its own height; it scrolls when taller than
+   * the screen, a page's phone padding clear of its edges.
+   */
+  [data-slot='alert-dialog-content'] {
+    @apply fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)];
+    @apply overflow-y-auto overscroll-contain;
+    @apply dialog-frame;
+    @apply border border-neutral bg-surface-overlay p-(--ui-dialog-p) text-neutral shadow-overlay outline-none;
+    @apply in-place-popup;
+    @apply modal-motion;
+    @apply nested-dialog-motion;
+    @apply sheet-presentation;
+    /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
+    @apply data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0;
+
+    /*
+     * sm 24rem, for a short question with its answers side by side; md 32rem (the default). Weak
+     * (`:where`), so a sheet's own width still wins.
+     */
+    @apply modal-width-md;
+
+    &:where([data-size='sm']) {
+      @apply modal-width-sm;
+    }
+  }
+
+  /* The title and its description; what follows sets its own distance (a form's mt-5). */
+  [data-slot='alert-dialog-header'] {
+    @apply popup-header;
+  }
+
+  [data-slot='alert-dialog-title'] {
+    @apply popup-title;
+  }
+
+  [data-slot='alert-dialog-description'] {
+    @apply popup-description;
+  }
+
+  /*
+   * The actions, at the end: side by side on the right, stacked on a phone with the main one (last
+   * in the markup) on top.
+   */
+  [data-slot='alert-dialog-footer'] {
+    @apply mt-6 popup-footer;
+  }
+}

@@ -9,11 +9,7 @@ import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { alertDialogStyles } from './alert-dialog.styles.js';
-
-const styles = alertDialogStyles();
+import { mergeClass } from '#/utils/cn.js';
 
 export {
   AlertDialogClose,
@@ -46,16 +42,8 @@ export function AlertDialog(props: Loose<ComponentProps<typeof Sdk.AlertDialog>>
   return <Sdk.AlertDialog {...defined(props)} />;
 }
 
-export function AlertDialogBackdrop({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AlertDialogBackdrop>>) {
-  return (
-    <Sdk.AlertDialogBackdrop
-      className={mergeClass(styles.backdrop(), className)}
-      {...defined(props)}
-    />
-  );
+export function AlertDialogBackdrop(props: Loose<ComponentProps<typeof Sdk.AlertDialogBackdrop>>) {
+  return <Sdk.AlertDialogBackdrop {...defined(props)} />;
 }
 
 /**
@@ -63,8 +51,7 @@ export function AlertDialogBackdrop({
  * types `state.payload` when the children are a function of the state (a confirm's question).
  */
 export function AlertDialogContent<Payload = unknown>({
-  size,
-  className,
+  size = 'md',
   ...props
 }: ComponentProps<typeof Sdk.AlertDialogContent<Payload>> & {
   /** sm 24rem, for a short question with its answers side by side; md 32rem (the default). */
@@ -73,47 +60,29 @@ export function AlertDialogContent<Payload = unknown>({
   return (
     <>
       <AlertDialogBackdrop />
-      <Sdk.AlertDialogContent<Payload>
-        className={mergeClass(styles.content({ size }), className)}
-        {...defined(props)}
-      />
+      <Sdk.AlertDialogContent<Payload> data-size={size} {...defined(props)} />
     </>
   );
 }
 
 /** The title and description, as one block at the top. */
-export function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="alert-dialog-header" className={cn(styles.header(), className)} {...props} />
-  );
+export function AlertDialogHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="alert-dialog-header" {...props} />;
 }
 
-export function AlertDialogTitle({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AlertDialogTitle>>) {
-  return (
-    <Sdk.AlertDialogTitle className={mergeClass(styles.title(), className)} {...defined(props)} />
-  );
+export function AlertDialogTitle(props: Loose<ComponentProps<typeof Sdk.AlertDialogTitle>>) {
+  return <Sdk.AlertDialogTitle {...defined(props)} />;
 }
 
-export function AlertDialogDescription({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AlertDialogDescription>>) {
-  return (
-    <Sdk.AlertDialogDescription
-      className={mergeClass(styles.description(), className)}
-      {...defined(props)}
-    />
-  );
+export function AlertDialogDescription(
+  props: Loose<ComponentProps<typeof Sdk.AlertDialogDescription>>,
+) {
+  return <Sdk.AlertDialogDescription {...defined(props)} />;
 }
 
 /** The actions: the main one last, so it ends up on the right (and on top on a phone). */
-export function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="alert-dialog-footer" className={cn(styles.footer(), className)} {...props} />
-  );
+export function AlertDialogFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="alert-dialog-footer" {...props} />;
 }
 
 export type AlertDialogCancelProps = Omit<

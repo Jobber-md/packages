@@ -15,11 +15,7 @@ import {
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { drawerStyles } from './drawer.styles.js';
-
-const styles = drawerStyles();
+import { mergeClass } from '#/utils/cn.js';
 
 export {
   createDrawerController,
@@ -46,26 +42,16 @@ export {
 export type { DrawerController, DrawerSide } from '@ui-sdk/react/drawer';
 
 /** Dims the page; the drawer sets its opacity as the sheet moves. */
-export function DrawerBackdrop({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerBackdrop>>) {
-  return (
-    <Sdk.DrawerBackdrop className={mergeClass(styles.backdrop(), className)} {...defined(props)} />
-  );
+export function DrawerBackdrop(props: Loose<ComponentProps<typeof Sdk.DrawerBackdrop>>) {
+  return <Sdk.DrawerBackdrop {...defined(props)} />;
 }
 
 /**
  * The sheet itself, without the body: for a layout of its own (the app shell's menu),
  * next to a DrawerBackdrop.
  */
-export function DrawerPopup({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
-  return (
-    <Sdk.DrawerContent className={mergeClass(styles.popup(), className)} {...defined(props)} />
-  );
+export function DrawerPopup(props: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
+  return <Sdk.DrawerContent {...defined(props)} />;
 }
 
 /**
@@ -82,15 +68,9 @@ export function DrawerContent({
       <DrawerBackdrop />
       <DrawerPopup {...props}>
         {typeof children === 'function' ? (
-          (state) => (
-            <div data-slot="drawer-scroller" className={styles.scroller()}>
-              {children(state)}
-            </div>
-          )
+          (state) => <div data-slot="drawer-scroller">{children(state)}</div>
         ) : (
-          <div data-slot="drawer-scroller" className={styles.scroller()}>
-            {children}
-          </div>
+          <div data-slot="drawer-scroller">{children}</div>
         )}
       </DrawerPopup>
     </>
@@ -104,10 +84,10 @@ export function DrawerContent({
  * lay the content out in a child of its own. A `<form>` around the parts keeps the column:
  * `flex min-h-0 flex-col` (or `contents`).
  */
-export function DrawerBody({ className, children, ...props }: ComponentProps<typeof ScrollArea>) {
+export function DrawerBody({ children, ...props }: ComponentProps<typeof ScrollArea>) {
   return (
-    <ScrollArea data-drawer-body="" className={mergeClass(styles.body(), className)} {...props}>
-      <ScrollAreaViewport className={styles.bodyViewport()}>{children}</ScrollAreaViewport>
+    <ScrollArea data-drawer-body="" {...props}>
+      <ScrollAreaViewport>{children}</ScrollAreaViewport>
       <ScrollAreaScrollbar orientation="vertical">
         <ScrollAreaThumb />
       </ScrollAreaScrollbar>
@@ -120,46 +100,28 @@ export function DrawerBody({ className, children, ...props }: ComponentProps<typ
  * End choose one. A button named "Resize" unless given an `aria-label`.
  */
 export function DrawerHandle({
-  className,
   'aria-label': label = 'Resize',
   ...props
 }: Loose<ComponentProps<typeof Sdk.DrawerHandle>>) {
-  return (
-    <Sdk.DrawerHandle
-      aria-label={label}
-      className={mergeClass(styles.handle(), className)}
-      {...defined(props)}
-    />
-  );
+  return <Sdk.DrawerHandle aria-label={label} {...defined(props)} />;
 }
 
-export function DrawerTitle({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerTitle>>) {
-  return <Sdk.DrawerTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
+export function DrawerTitle(props: Loose<ComponentProps<typeof Sdk.DrawerTitle>>) {
+  return <Sdk.DrawerTitle {...defined(props)} />;
 }
 
-export function DrawerDescription({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerDescription>>) {
-  return (
-    <Sdk.DrawerDescription
-      className={mergeClass(styles.description(), className)}
-      {...defined(props)}
-    />
-  );
+export function DrawerDescription(props: Loose<ComponentProps<typeof Sdk.DrawerDescription>>) {
+  return <Sdk.DrawerDescription {...defined(props)} />;
 }
 
 /** The title and description, one block at the sheet's top. */
-export function DrawerHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="drawer-header" className={cn(styles.header(), className)} {...props} />;
+export function DrawerHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="drawer-header" {...props} />;
 }
 
 /** The actions, at the sheet's end: the main one last, on the right (on top on a phone). */
-export function DrawerFooter({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="drawer-footer" className={cn(styles.footer(), className)} {...props} />;
+export function DrawerFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="drawer-footer" {...props} />;
 }
 
 export type DrawerCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
@@ -173,20 +135,12 @@ export type DrawerCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'child
  */
 export function DrawerCloseButton({
   'aria-label': label = 'Close',
-  className,
   ...props
 }: DrawerCloseButtonProps) {
   return (
     <Sdk.DrawerClose
       data-close-button=""
-      render={
-        <IconButton
-          size="sm"
-          {...props}
-          aria-label={label}
-          className={mergeClass(styles.close(), className)}
-        />
-      }
+      render={<IconButton size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
     </Sdk.DrawerClose>

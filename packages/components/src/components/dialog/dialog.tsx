@@ -15,11 +15,9 @@ import {
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
+import { mergeClass } from '#/utils/cn.js';
 
-import { dialogStyles } from './dialog.styles.js';
-
-const styles = dialogStyles();
+import type { DialogSize } from './dialog-variants.js';
 
 export { createDialogController, DialogClose, DialogTrigger } from '@ui-sdk/react/dialog';
 export type { DialogController, DialogOpenChangeDetails } from '@ui-sdk/react/dialog';
@@ -51,13 +49,8 @@ export function Dialog(props: Loose<ComponentProps<typeof Sdk.Dialog>>) {
   return <Sdk.Dialog {...defined(props)} />;
 }
 
-export function DialogBackdrop({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogBackdrop>>) {
-  return (
-    <Sdk.DialogBackdrop className={mergeClass(styles.backdrop(), className)} {...defined(props)} />
-  );
+export function DialogBackdrop(props: Loose<ComponentProps<typeof Sdk.DialogBackdrop>>) {
+  return <Sdk.DialogBackdrop {...defined(props)} />;
 }
 
 /**
@@ -66,16 +59,11 @@ export function DialogBackdrop({
  */
 export type DialogPopupProps = Loose<ComponentProps<typeof Sdk.DialogContent>> & {
   /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | undefined;
+  size?: DialogSize | undefined;
 };
 
-export function DialogPopup({ size, className, ...props }: DialogPopupProps) {
-  return (
-    <Sdk.DialogContent
-      className={mergeClass(styles.popup({ size }), className)}
-      {...defined(props)}
-    />
-  );
+export function DialogPopup({ size = 'md', ...props }: DialogPopupProps) {
+  return <Sdk.DialogContent data-size={size} {...defined(props)} />;
 }
 
 /**
@@ -89,15 +77,9 @@ export function DialogContent({ children, ...props }: DialogPopupProps) {
       <DialogBackdrop />
       <DialogPopup {...props}>
         {typeof children === 'function' ? (
-          (state) => (
-            <div data-slot="dialog-scroller" className={styles.scroller()}>
-              {children(state)}
-            </div>
-          )
+          (state) => <div data-slot="dialog-scroller">{children(state)}</div>
         ) : (
-          <div data-slot="dialog-scroller" className={styles.scroller()}>
-            {children}
-          </div>
+          <div data-slot="dialog-scroller">{children}</div>
         )}
       </DialogPopup>
     </>
@@ -105,27 +87,16 @@ export function DialogContent({ children, ...props }: DialogPopupProps) {
 }
 
 /** The title and description, as one block at the top. */
-export function DialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="dialog-header" className={cn(styles.header(), className)} {...props} />;
+export function DialogHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="dialog-header" {...props} />;
 }
 
-export function DialogTitle({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogTitle>>) {
-  return <Sdk.DialogTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
+export function DialogTitle(props: Loose<ComponentProps<typeof Sdk.DialogTitle>>) {
+  return <Sdk.DialogTitle {...defined(props)} />;
 }
 
-export function DialogDescription({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogDescription>>) {
-  return (
-    <Sdk.DialogDescription
-      className={mergeClass(styles.description(), className)}
-      {...defined(props)}
-    />
-  );
+export function DialogDescription(props: Loose<ComponentProps<typeof Sdk.DialogDescription>>) {
+  return <Sdk.DialogDescription {...defined(props)} />;
 }
 
 /**
@@ -139,10 +110,10 @@ export function DialogDescription({
  * `flex min-h-0 flex-col` (or `contents`), or the body grows with its content and the
  * popup scrolls nowhere.
  */
-export function DialogBody({ className, children, ...props }: ComponentProps<typeof ScrollArea>) {
+export function DialogBody({ children, ...props }: ComponentProps<typeof ScrollArea>) {
   return (
-    <ScrollArea data-dialog-body="" className={mergeClass(styles.body(), className)} {...props}>
-      <ScrollAreaViewport className={styles.bodyViewport()}>{children}</ScrollAreaViewport>
+    <ScrollArea data-dialog-body="" {...props}>
+      <ScrollAreaViewport>{children}</ScrollAreaViewport>
       <ScrollAreaScrollbar orientation="vertical">
         <ScrollAreaThumb />
       </ScrollAreaScrollbar>
@@ -151,8 +122,8 @@ export function DialogBody({ className, children, ...props }: ComponentProps<typ
 }
 
 /** The actions: the main one last, so it ends up on the right (and on top on a phone). */
-export function DialogFooter({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="dialog-footer" className={cn(styles.footer(), className)} {...props} />;
+export function DialogFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="dialog-footer" {...props} />;
 }
 
 export type DialogCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
@@ -166,20 +137,12 @@ export type DialogCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'child
  */
 export function DialogCloseButton({
   'aria-label': label = 'Close',
-  className,
   ...props
 }: DialogCloseButtonProps) {
   return (
     <Sdk.DialogClose
       data-close-button=""
-      render={
-        <IconButton
-          size="sm"
-          {...props}
-          aria-label={label}
-          className={mergeClass(styles.close(), className)}
-        />
-      }
+      render={<IconButton size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
     </Sdk.DialogClose>

@@ -7,6 +7,7 @@ import type { ComponentProps } from 'react';
 import { DialogBackdrop, DialogPopup } from '#/components/dialog/dialog.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { commandStyles } from './command.styles.js';
@@ -91,9 +92,17 @@ export function CommandContent({ className, ...props }: ComponentProps<typeof Di
  */
 export function CommandTitle({
   className,
+  render,
   ...props
 }: ComponentProps<typeof SdkDialog.DialogTitle>) {
-  return <SdkDialog.DialogTitle className={mergeClass(styles.title(), className)} {...props} />;
+  return (
+    <SdkDialog.DialogTitle
+      className={mergeClass(styles.title(), className)}
+      {...props}
+      // A slot of its own, not the dialog's: dialog.css draws `dialog-title` as a heading.
+      render={withSlot('command-title', 'h2', render)}
+    />
+  );
 }
 
 /**

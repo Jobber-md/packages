@@ -191,3 +191,20 @@
 @utility modal-width-2xl {
   @apply max-w-6xl;
 }
+
+/*
+ * The parent of an open nested dialog steps back (slightly smaller, nudged down), blurs and dims,
+ * so the stack reads as depth: ui-sdk sets --dialog-stack and data-nested-open, for its dialogs and
+ * alert dialogs alike. The transition list adds `translate` and `filter` to `modal-motion`'s
+ * opacity and scale, so it comes after it. The dimming is one more scrim over the parent: it reads
+ * as lying under the child's.
+ */
+@utility nested-dialog-motion {
+  @apply transition-[opacity,scale,translate,filter];
+  @apply motion-safe:scale-[calc(1-0.04*var(--dialog-stack,0))];
+  @apply motion-safe:translate-y-[calc(var(--dialog-stack,0)*--spacing(3))];
+  @apply data-nested-open:blur-xs;
+  @apply after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:bg-backdrop;
+  @apply after:opacity-0 after:transition-opacity after:duration-slow after:ease-out;
+  @apply data-nested-open:after:opacity-100;
+}

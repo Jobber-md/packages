@@ -7,6 +7,21 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogTitle,
+} from '../dist/components/alert-dialog/alert-dialog.js';
+import {
+  Dialog,
+  DialogBody,
+  DialogCloseButton,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../dist/components/dialog/dialog.js';
+import { Drawer, DrawerContent, DrawerTitle } from '../dist/components/drawer/drawer.js';
+import {
   Menu,
   MenuContent,
   MenuItem,
@@ -75,6 +90,7 @@ const utilities = [
   'list-row',
   'list-group-label',
   'list-separator',
+  'nested-dialog-motion',
 ];
 
 test('every popup and list piece is a class an app can write', async () => {
@@ -115,6 +131,13 @@ test('the theme draws the popover and the tooltip by their slots', async () => {
     'menu-submenu-trigger',
     'menu-item-reason',
     'menubar',
+    'dialog-backdrop',
+    'dialog-content',
+    'dialog-scroller',
+    'alert-dialog-content',
+    'drawer-content',
+    'drawer-scroller',
+    'drawer-handle',
   ]) {
     assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
   }
@@ -210,4 +233,51 @@ test('Menubar: its slot and orientation, no class', () => {
 
   assert.match(html, /data-slot="menubar"/);
   assert.doesNotMatch(html, /class=/);
+});
+
+test('Dialog: its size on the popup, md by default; the parts carry no class of the kit', () => {
+  const html = render(
+    Dialog,
+    { defaultOpen: true },
+    h(
+      DialogContent,
+      { className: 'mt-8' },
+      h(DialogHeader, null, h(DialogTitle, null, 'Rename the group')),
+      h(DialogBody, null, 'Steps'),
+      h(DialogFooter),
+      h(DialogCloseButton),
+    ),
+  );
+
+  assert.match(html, /data-slot="dialog-content"/);
+  assert.match(html, /data-size="md"/);
+  assert.match(html, /<div data-slot="dialog-scroller">/);
+  assert.match(html, /data-dialog-body=""/);
+  assert.match(html, /class="mt-8"/);
+  assert.doesNotMatch(html, /dialog-frame|modal-motion|popup-(body|header|footer|title)/);
+  assert.match(
+    render(Dialog, { defaultOpen: true }, h(DialogContent, { size: 'xl' })),
+    /data-size="xl"/,
+  );
+});
+
+test('AlertDialog and Drawer: their parts carry no class of the kit', () => {
+  const alert = render(
+    AlertDialog,
+    { defaultOpen: true },
+    h(AlertDialogContent, { size: 'sm' }, h(AlertDialogTitle, null, 'Void this attempt?')),
+  );
+
+  assert.match(alert, /data-slot="alert-dialog-content"/);
+  assert.match(alert, /data-size="sm"/);
+  assert.doesNotMatch(alert, /class=/);
+
+  const drawer = render(
+    Drawer,
+    { defaultOpen: true },
+    h(DrawerContent, null, h(DrawerTitle, null, 'Calls on 12 November')),
+  );
+
+  assert.match(drawer, /<div data-slot="drawer-scroller">/);
+  assert.doesNotMatch(drawer, /popup-|max-h-sheet|rounded-t-xl/);
 });

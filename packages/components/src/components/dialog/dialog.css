@@ -1,0 +1,108 @@
+/*
+ * Dialog: the raised surface (`@utility dialog-frame`, utilities/popup.css), the overlay's shadow, a
+ * line around it for the dark mode, 24px inside, centred in the top layer over a dimmed page; a
+ * bottom sheet where it is presented as one. Needs theme.css.
+ */
+@layer components {
+  /*
+   * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on
+   * its children, which would shrink it to nothing.
+   */
+  [data-slot='dialog-backdrop'] {
+    @apply backdrop size-full;
+  }
+
+  /*
+   * The dialog itself, in the top layer, centred by `inset-0 m-auto` on its own height and 16px
+   * clear of the screen's edges, a phone page's padding. It doesn't scroll: what is taller than
+   * the screen scrolls in the scroller, or in the body when there is one.
+   */
+  [data-slot='dialog-content'] {
+    @apply fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col;
+    @apply dialog-frame;
+    @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay outline-none;
+    @apply in-place-popup;
+    @apply modal-motion;
+    @apply nested-dialog-motion;
+    @apply sheet-presentation;
+    /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
+    @apply data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0;
+    /* Its scroller has the dialog's padding already: the sheet adds the home bar's room alone. */
+    @apply data-[presentation=sheet]:px-0 data-[presentation=sheet]:pt-0;
+
+    /*
+     * How wide it may grow, md by default. Weak (`:where`), so a sheet's own width still wins, as
+     * it did over the size's class.
+     */
+    @apply modal-width-md;
+
+    &:where([data-size='sm']) {
+      @apply modal-width-sm;
+    }
+
+    &:where([data-size='lg']) {
+      @apply modal-width-lg;
+    }
+
+    &:where([data-size='xl']) {
+      @apply modal-width-xl;
+    }
+
+    &:where([data-size='2xl']) {
+      @apply modal-width-2xl;
+    }
+
+    /*
+     * The ×, 12px from the corner: within the dialog's 24px padding, beside the title's first
+     * line. A child only (of the dialog or of its scroller), since a popup opened from inside the
+     * dialog renders in it.
+     */
+    & > [data-close-button],
+    & > [data-slot='dialog-scroller'] > [data-close-button] {
+      @apply popup-close [--ui-close-inset:--spacing(3)];
+    }
+  }
+
+  /*
+   * What DialogContent puts the children in: it scrolls, header and actions with it, unless there
+   * is a body (`data-dialog-body`: ui-sdk's scroll area keeps its own `data-slot`). Then it stops
+   * scrolling whole and becomes a column whose header and footer stay put while the body takes
+   * what is left and scrolls. A `<form>` between it and the parts keeps the column going itself
+   * (`flex min-h-0 flex-col`, or `contents`). Only its children and theirs count: a nested dialog
+   * renders in place, inside it, and may have a body of its own.
+   */
+  [data-slot='dialog-scroller'] {
+    @apply min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] p-(--ui-dialog-p);
+    @apply has-[>[data-dialog-body],>*>[data-dialog-body]]:flex has-[>[data-dialog-body],>*>[data-dialog-body]]:flex-col has-[>[data-dialog-body],>*>[data-dialog-body]]:overflow-hidden;
+  }
+
+  /* The title and its description; what follows sets its own distance (a form's mt-5). */
+  [data-slot='dialog-header'] {
+    @apply popup-header;
+  }
+
+  [data-slot='dialog-title'] {
+    @apply popup-title;
+  }
+
+  [data-slot='dialog-description'] {
+    @apply popup-description;
+  }
+
+  /* The popup's sides. */
+  [data-dialog-body] {
+    @apply popup-body mt-5 [--popup-gutter:var(--ui-dialog-p)];
+
+    & > [data-slot='scroll-area-viewport'] {
+      @apply popup-body-viewport;
+    }
+  }
+
+  /*
+   * The actions, at the end: side by side on the right, stacked on a phone with the main one (last
+   * in the markup) on top.
+   */
+  [data-slot='dialog-footer'] {
+    @apply mt-6 popup-footer;
+  }
+}
