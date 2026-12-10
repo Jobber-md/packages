@@ -26,9 +26,9 @@ export const messageStyles = tv({
       'min-w-0 text-start break-words whitespace-pre-wrap text-neutral',
       // A bubble that is a button (a line that plays the recording from its time) or a link.
       'focus-ring [&:is(button,a)]:cursor-pointer [&:is(button,a)]:transition-shadow',
-      '[&:is(button,a)]:hover:ring-neutral [&:is(button,a)]:hover:ring-2',
+      '[&:is(button,a)]:hover:ring-2 [&:is(button,a)]:hover:ring-neutral',
       // The line being played or read now.
-      'data-current:ring-primary data-current:ring-2',
+      'data-current:ring-2 data-current:ring-primary',
     ],
     footer: 'px-1 text-xs text-neutral-muted tabular-nums',
   },

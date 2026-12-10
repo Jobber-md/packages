@@ -33,7 +33,8 @@ export const calendarStyles = tv({
     // the select takes the click and the keyboard and opens the platform's picker.
     dropdown: [
       'relative rounded-md transition-[background-color] duration-fast ease-out hover:bg-neutral-subtle-hover',
-      'has-focus-ring',
+      // The select inside takes the focus; the dropdown shows it, as focus-ring would on itself.
+      'has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-focus-visible:outline-solid',
     ],
     select: 'absolute inset-0 w-full cursor-pointer appearance-none bg-surface-overlay opacity-0',
     dropdownLabel: [

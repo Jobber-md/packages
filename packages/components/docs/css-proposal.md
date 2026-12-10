@@ -424,7 +424,7 @@ move it to a separate `strict.css`.
     }
 
     &[data-variant='outline'] {
-      @apply border-tone border bg-transparent;
+      @apply border border-tone bg-transparent;
     }
   }
 }
@@ -509,7 +509,7 @@ its hover and press from there:
 ```css
 @layer components {
   [data-slot='button'][data-variant='gradient'] {
-    @apply from-tone to-tone-pressed bg-linear-to-br; /* --background-color-tone-pressed in tailwind.css */
+    @apply bg-linear-to-br from-tone to-tone-pressed; /* --background-color-tone-pressed in tailwind.css */
     --button-bg: transparent;
     --button-bg-hover: transparent;
     --button-bg-pressed: transparent;
