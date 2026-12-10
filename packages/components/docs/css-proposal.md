@@ -242,7 +242,7 @@ What follows:
 
 #### A shared slot: the kit gives its own
 
-ui-sdk sets one `data-slot` per part: `Button`, `IconButton` and `Chip` all render `button`. A part ignores a
+ui-sdk sets one `data-slot` per part: `Button` and `IconButton` both render `button`, `Toggle` and `Chip` `toggle`. A part ignores a
 `data-slot` passed to it (ui-sdk's docs say so). **The element in `render` overrides it**, though, and the kit uses
 that:
 
@@ -272,15 +272,34 @@ export function withSlot(slot: string, render?: RenderProp): RenderProp {
 | the same inside `TooltipTrigger render`                              | `icon-button`     | ✅    | the tooltip is linked (`aria-describedby`)  |
 | the same inside `ToolbarButton render`                               | `icon-button`     | ✅    | arrow keys move focus along the toolbar     |
 
-Where a slot is shared and what the kit sets:
+Where a slot is shared and what the kit sets. Step 1 gave the first three their slots (`sdk/with-slot.ts`,
+`test/with-slot.test.mjs`):
 
-| Component            | ui-sdk's slot | The kit's slot                                                                                 |
-| -------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
-| `IconButton`         | `button`      | `icon-button`                                                                                  |
-| `Chip`               | `button`      | `chip`                                                                                         |
-| a `ToggleGroup` item | `toggle`      | stays `toggle`; its look comes from context: `[data-slot='toggle-group'] [data-slot='toggle']` |
+| Component            | ui-sdk's slot  | The kit's slot                                                                                 |
+| -------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| `IconButton`         | `button`       | `icon-button`                                                                                  |
+| `Chip`               | `toggle`       | `chip`                                                                                         |
+| `ChipGroup`          | `toggle-group` | `chip-group`                                                                                   |
+| a `ToggleGroup` item | `toggle`       | stays `toggle`; its look comes from context: `[data-slot='toggle-group'] [data-slot='toggle']` |
 
-The full list of shared slots is drawn up in step 1.
+The rest of the list, from an inventory of every story's DOM in step 1 (370 slots) and of the kit's imports: a
+component that renders another component's ui-sdk parts and styles them with its own recipe. Each takes slots of
+its own, `<component>-<part>`, when it moves to CSS in step 3, so it doesn't start from the other component's look
+and undo it:
+
+| Component                                  | ui-sdk parts it styles                            |
+| ------------------------------------------ | ------------------------------------------------- |
+| `AudioPlayer`                              | the slider's (`slider-control`, `slider-track` …) |
+| a chart's points                           | the toolbar's and the tooltip's                   |
+| `PhoneInput`                               | the select's (the country)                        |
+| `Command`, `CommandTrigger`, `ImageViewer` | the dialog's                                      |
+| `InputGroup`                               | the input's                                       |
+| `Tour`                                     | the popover's                                     |
+| `DateTimePicker`, `ChoiceCard`             | the field's and the time input's                  |
+
+The same inventory found 142 kinds of styled element without a slot in 50 stories; most are the stories' own
+markup. A component's own styled wrappers get `<component>-<part>` in step 3, as the draft codemod (step 2) maps
+each recipe slot to an element.
 
 **Why not `createParts`.** `createParts` takes no name: a slot's name comes from the primitive and is fixed in
 `definePrimitive`. `@ui-sdk/core/button` exports the defined `button`, not its definition, and the helpers it's built

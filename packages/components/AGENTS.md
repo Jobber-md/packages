@@ -46,7 +46,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   no cast. The flag stays on. A root whose `multiple` tells a single value from a list keeps that one strict, so its
   types still narrow by it: `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
 - **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
-  Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours.
+  Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours. A part of ours on another component's
+  ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): IconButton
+  is `icon-button`, not `button`; Chip and ChipGroup are `chip` and `chip-group`, not a toggle's. One value per
+  element: in `render` composition the inner part's slot wins.
 - **A default layout:** a part whose children are nearly always the same draws them when given none (a Switch its
   thumb, a SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
   them all, for a layout of one's own. What only the default uses is a prop of the part (`placeholder`, `groups`,

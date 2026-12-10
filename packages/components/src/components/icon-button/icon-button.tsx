@@ -7,6 +7,7 @@ import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { mergeClass } from '#/utils/cn.js';
 import type { VariantProps } from '#/utils/tv.js';
 
@@ -22,7 +23,7 @@ export type IconButtonProps = Loose<SdkButtonProps> &
 
 /**
  * A button with only an icon inside, on ui-sdk's Button like `Button` (pending on a
- * promise, its `data-slot` is `button`); a link through `render={<Link href="…" />}`, a
+ * promise), with a `data-slot` of its own, `icon-button`; a link through `render={<Link href="…" />}`, a
  * trigger through its own `render={<IconButton aria-label="…" />}`. Something new behind it is
  * a corner StatusIndicator among its children:
  *
@@ -38,12 +39,15 @@ export function IconButton({
   rounded,
   className,
   onClick,
+  render,
   children,
   ...props
 }: IconButtonProps) {
   return (
     <SdkButton
       {...defined(props)}
+      // ui-sdk's slot is `button`, Button's too: the element takes ours (sdk/with-slot.ts).
+      render={withSlot('icon-button', 'button', render)}
       className={mergeClass(iconButtonStyles({ variant, tone, size, rounded }), className)}
       {...(onClick && { onClick: reportingFailures(onClick) })}
     >
