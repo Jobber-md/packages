@@ -1,0 +1,24 @@
+/*
+ * Input: a line of text in the control's frame (`@utility control`, utilities/control.css).
+ * `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a
+ * button's. Needs theme.css.
+ */
+@layer components {
+  [data-slot='input'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+}

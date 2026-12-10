@@ -1,0 +1,55 @@
+/*
+ * InputGroup: an input with something inside its frame, an icon, a unit or a button
+ * (`@utility control-group`, utilities/control.css). The design's search is this group; its
+ * width is the caller's. Its parts read the look from the root's `data-*`. Needs theme.css.
+ */
+@layer components {
+  [data-slot='input-group'] {
+    @apply control-group;
+
+    /*
+     * A control's height, small (32px) or the default (36, or what a field around it sets), or a
+     * page's own large search: 44px, 48px from md.
+     */
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      @apply h-11 rounded-lg md:h-12;
+    }
+
+    /*
+     * On the brand's strip: white with no border, and its focus ring is the one of a control on
+     * the brand, 2px and apart from it. An invalid one keeps its red border and ring.
+     */
+    &[data-surface='brand'] {
+      @apply focus-within:outline-2 focus-within:outline-offset-2;
+
+      &:not([data-invalid], :has([aria-invalid='true'])) {
+        @apply border-transparent focus-within:border-transparent focus-within:outline-on-brand-focus hover:border-transparent;
+      }
+    }
+  }
+
+  /*
+   * Beside the input, on whichever side it stands. Clicks reach the group, which focuses the
+   * input. A unit reads as text (muted); an icon is a mark, one step quieter.
+   */
+  [data-slot='input-group-addon'] {
+    @apply flex shrink-0 items-center justify-center text-neutral-muted first:ps-2 last:pe-2;
+    @apply [&_svg]:size-icon-md [&_svg]:text-neutral-subtle;
+  }
+
+  [data-slot='input-group-input'] {
+    @apply control-group-input;
+
+    [data-slot='input-group'][data-size='lg'] > & {
+      @apply text-lg;
+    }
+  }
+
+  [data-slot='input-group-button'] {
+    @apply control-group-button [&_svg]:size-icon-md;
+  }
+}

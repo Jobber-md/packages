@@ -4,6 +4,7 @@
  */
 @import './button.css';
 @import './container.css';
+@import './control.css';
 @import './focus-ring.css';
 @import './safe-area.css';
 @import './scrollbar.css';

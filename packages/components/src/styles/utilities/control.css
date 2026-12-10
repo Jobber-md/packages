@@ -1,0 +1,76 @@
+/*
+ * What the kit's fields share: Input and Textarea apply `control` to their own slot, InputGroup
+ * `control-group` and its parts `control-group-input` and `control-group-button`
+ * (components/input/input.css …), and an element of an app's own takes them as classes.
+ */
+
+/*
+ * The text of a control one types into or opens: 14px, and 16px on a phone (below `md`), since
+ * Safari on iOS zooms the page into a focused field whose text is smaller and the layout shifts.
+ */
+@utility control-text {
+  @apply text-md max-md:text-lg;
+}
+
+/*
+ * A text input's or a select-like trigger's frame: the control border (Lc 45), darker under the
+ * pointer; focused, the border and a 1px outline in the focus colour make 2px. Its height is
+ * --ui-control-h, set by the control's own size or by a group around it, 36px by --density
+ * otherwise.
+ */
+@utility control {
+  @apply h-[var(--ui-control-h,var(--height-control-md))] w-full min-w-0 rounded-md border border-control bg-surface px-3 control-text text-neutral;
+  @apply outline-none placeholder:text-neutral-subtle;
+  @apply transition-[border-color] duration-fast ease-out;
+  @apply hover:border-control-hover focus-visible:border-focus focus-visible:outline-1 focus-visible:outline-focus focus-visible:outline-solid;
+  @apply data-invalid:border-danger data-invalid:focus-visible:outline-danger-focus;
+  @apply disabled:cursor-not-allowed disabled:opacity-disabled data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+  /*
+   * Read-only (ui-sdk's `data-readonly`): seen, not changed, so it looks still: a muted fill, no
+   * darker border under the pointer.
+   */
+  @apply data-readonly:bg-surface-muted data-readonly:hover:border-control;
+}
+
+/*
+ * A frame that shows the focus of an input inside it. It doesn't clip what's inside: a button in
+ * it takes taps 44px around it on a touch screen (`tap-target`), past the field's edges, so what
+ * fills the field's ends rounds its own corners.
+ */
+@utility control-group {
+  @apply flex h-[var(--ui-control-h,var(--height-control-md))] w-full min-w-0 items-center rounded-md border border-control bg-surface control-text;
+  @apply transition-[border-color] duration-fast ease-out hover:border-control-hover;
+  @apply focus-within:border-focus focus-within:outline-1 focus-within:outline-focus focus-within:outline-solid;
+  @apply data-invalid:border-danger data-invalid:focus-within:outline-danger-focus;
+  /* Red as a control in it is: a Field's error, or the control's own (`aria-invalid`). */
+  @apply has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:focus-within:outline-danger-focus;
+  @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+  /* Read-only, as a `control` is: by its own `data-readonly` or a control's in it. */
+  @apply has-data-readonly:bg-surface-muted data-readonly:bg-surface-muted;
+  @apply has-data-readonly:hover:border-control data-readonly:hover:border-control;
+}
+
+/*
+ * A part at an end of a control group fills its corner: the group's radius less its border, so a
+ * button's hover and press fill (or a browser's autofill) keeps the field's shape without the
+ * group clipping it.
+ */
+@utility control-group-edge {
+  @apply first:rounded-s-[calc(var(--radius-md)-1px)] last:rounded-e-[calc(var(--radius-md)-1px)];
+}
+
+/* A bare input inside a control group. */
+@utility control-group-input {
+  @apply h-full w-full min-w-0 flex-1 control-group-edge bg-transparent px-2 control-text text-neutral outline-none;
+  @apply placeholder:text-neutral-subtle;
+}
+
+/*
+ * An icon-sized button inside a control group: 32px wide and as tall as the field, and on a touch
+ * screen it takes taps 44px around it.
+ */
+@utility control-group-button {
+  @apply tap-target relative flex h-full w-8 shrink-0 items-center justify-center control-group-edge text-neutral-muted outline-none;
+  @apply hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
+  @apply focus-visible:bg-neutral-subtle-hover data-disabled:pointer-events-none;
+}
