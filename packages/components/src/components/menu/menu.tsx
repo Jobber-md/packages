@@ -8,11 +8,7 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { menuStyles } from './menu.styles.js';
-
-const styles = menuStyles();
+import { withSlot } from '#/sdk/with-slot.js';
 
 export {
   createMenuController,
@@ -79,17 +75,16 @@ export function Menu(props: Loose<ComponentProps<typeof Sdk.Menu>>) {
 
 /**
  * The popup: 4px off the trigger, 8px clear of the viewport edges. Placement props (side,
- * align, sideOffset) and `className` go to it.
+ * align, sideOffset) and `className` go to it. Its look is CSS (menu.css), by the slots of
+ * ui-sdk's parts, so a `className` of the app's sits above it.
  */
 export function MenuContent<Payload = unknown>({
-  className,
   sideOffset = 4,
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof Sdk.MenuContent<Payload>>) {
   return (
     <Sdk.MenuContent<Payload>
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -133,7 +128,6 @@ export function MenuItem({
   tone,
   disabled,
   disabledReason,
-  className,
   onClick,
   children,
   ...props
@@ -142,14 +136,13 @@ export function MenuItem({
 
   const reason = disabled && disabledReason !== undefined && disabledReason !== null && (
     // Hidden from the name: the item's aria-describedby reads it as the description.
-    <span data-slot="menu-item-reason" id={reasonId} aria-hidden className={styles.reason()}>
+    <span data-slot="menu-item-reason" id={reasonId} aria-hidden>
       {disabledReason}
     </span>
   );
 
   return (
     <Sdk.MenuItem
-      className={mergeClass(styles.item(), className)}
       {...(tone === 'danger' && { destructive: true })}
       {...(disabled !== undefined && { disabled })}
       {...(reason && { 'aria-describedby': reasonId })}
@@ -188,70 +181,33 @@ export function MenuLinkItem(props: MenuLinkItemProps) {
  * row's name. The menu under its button has none. Screen readers skip it: the trigger that
  * names the menu says it already.
  */
-export function MenuSheetTitle({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      aria-hidden
-      data-slot="menu-sheet-title"
-      className={cn(styles.sheetTitle(), className)}
-      {...props}
-    />
-  );
+export function MenuSheetTitle(props: ComponentProps<'div'>) {
+  return <div aria-hidden data-slot="menu-sheet-title" {...props} />;
 }
 
-export function MenuSeparator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.MenuSeparator>>) {
-  return (
-    <Sdk.MenuSeparator className={mergeClass(styles.separator(), className)} {...defined(props)} />
-  );
+export function MenuSeparator(props: Loose<ComponentProps<typeof Sdk.MenuSeparator>>) {
+  return <Sdk.MenuSeparator {...defined(props)} />;
 }
 
-export function MenuGroupLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.MenuGroupLabel>>) {
-  return (
-    <Sdk.MenuGroupLabel
-      className={mergeClass(styles.groupLabel(), className)}
-      {...defined(props)}
-    />
-  );
+export function MenuGroupLabel(props: Loose<ComponentProps<typeof Sdk.MenuGroupLabel>>) {
+  return <Sdk.MenuGroupLabel {...defined(props)} />;
 }
 
-export function MenuRadioItem({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.MenuRadioItem>>) {
-  return (
-    <Sdk.MenuRadioItem className={mergeClass(styles.checkItem(), className)} {...defined(props)} />
-  );
+export function MenuRadioItem(props: Loose<ComponentProps<typeof Sdk.MenuRadioItem>>) {
+  return <Sdk.MenuRadioItem {...defined(props)} />;
 }
 
-export function MenuCheckboxItem({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.MenuCheckboxItem>>) {
-  return (
-    <Sdk.MenuCheckboxItem
-      className={mergeClass(styles.checkItem(), className)}
-      {...defined(props)}
-    />
-  );
+export function MenuCheckboxItem(props: Loose<ComponentProps<typeof Sdk.MenuCheckboxItem>>) {
+  return <Sdk.MenuCheckboxItem {...defined(props)} />;
 }
 
 /** The check at the end of a radio or checkbox item, while it's checked. */
 export function MenuItemIndicator({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.MenuItemIndicator>>) {
   return (
-    <Sdk.MenuItemIndicator
-      className={mergeClass(styles.itemIndicator(), className)}
-      {...defined(props)}
-    >
+    <Sdk.MenuItemIndicator {...defined(props)}>
       {children ?? <CheckIcon className="size-icon-sm" aria-hidden />}
     </Sdk.MenuItemIndicator>
   );
@@ -262,15 +218,19 @@ export const MenuRadioItemIndicator = MenuItemIndicator;
 
 export const MenuCheckboxItemIndicator = MenuItemIndicator;
 
+/**
+ * A submenu's trigger, an item that opens it. Its `data-slot` is ours, `menu-submenu-trigger`:
+ * ui-sdk's `menu-trigger` is the menu's own trigger's too, and a menubar's.
+ */
 export function MenuSubmenuTrigger({
-  className,
   children,
+  render,
   ...props
 }: Loose<ComponentProps<typeof Sdk.MenuSubTrigger>>) {
   return (
     <Sdk.MenuSubTrigger
-      className={mergeClass(styles.submenuTrigger(), className)}
       {...defined(props)}
+      render={withSlot('menu-submenu-trigger', 'div', render)}
     >
       {(state) => (
         <>
@@ -284,14 +244,12 @@ export function MenuSubmenuTrigger({
 
 /** A submenu's popup, beside its trigger: the same panel as MenuContent. */
 export function MenuSubmenuContent<Payload = unknown>({
-  className,
   sideOffset = 4,
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof Sdk.MenuSubContent<Payload>>) {
   return (
     <Sdk.MenuSubContent<Payload>
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}

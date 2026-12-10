@@ -52,6 +52,8 @@
 @import '../components/switch/switch.css';
 @import '../components/popover/popover.css';
 @import '../components/tooltip/tooltip.css';
+@import '../components/menu/menu.css';
+@import '../components/menubar/menubar.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 
