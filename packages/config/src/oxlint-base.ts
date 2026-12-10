@@ -21,12 +21,12 @@ export const recipeImportPatterns = [
 ];
 
 /**
- * ui-sdk's agent bridge is for `next dev` only: one file of the app imports it (src/lib/dev-agent.ts),
- * and next.config.ts injects that file in the dev server's phase alone.
+ * ui-sdk's agent bridge is for `next dev` only: an app that wants it imports it in one file
+ * (src/lib/dev-agent.ts), which next.config.ts injects in the dev server's phase alone.
  */
 export const devAgentImportPatterns = [
   {
-    group: ['@jobber-space/components/dev-agent', '@ui-sdk/*/agent'],
+    group: ['@ui-sdk/*/agent'],
     message:
       'The agent bridge is for next dev only: only src/lib/dev-agent.ts imports it, and next.config.ts injects that file in the dev phase. Never in a production bundle.',
   },

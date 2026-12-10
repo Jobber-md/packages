@@ -13,8 +13,7 @@ component with its props as controls, and a page for the theme. It has no build,
   app's own components stay out: what a page needs is either a kit component or written here on invented data
   (`components/theme-switch.tsx`).
 - **The runtime of the apps that use the kit:** Next.js with Turbopack, Tailwind 4, the React Compiler and Cache Components, so a
-  component that breaks a prerender in an app breaks here too (a calendar reads today's date under `<Suspense>`). The
-  ui-sdk agent bridge, `window.__uiAgent`, is on (`src/lib/dev-agent.ts`), in `next dev` only.
+  component that breaks a prerender in an app breaks here too (a calendar reads today's date under `<Suspense>`).
 
 ## Components
 
@@ -34,7 +33,7 @@ component with its props as controls, and a page for the theme. It has no build,
 - **State and hooks go in a demo:** `src/catalog/demos/<slug>-demo.tsx`, `'use client'`. `catalog.ts` is read by the
   server page (`generateStaticParams`), so a story file that imports `useState` or another hook breaks the compile;
   a story renders its demo with the controls' values. Kit components and plain `onClick` closures are fine in a story.
-- Every kit component has a page except the plumbing (`dev-agent`, `preferences`, `primitive`, `theme`,
+- Every kit component has a page except the plumbing (`preferences`, `primitive`, `theme`,
   `shortcuts`, `async-options`, `locale`) and `chart`, whose parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search

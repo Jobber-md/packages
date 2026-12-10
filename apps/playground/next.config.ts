@@ -20,8 +20,6 @@ const config: NextConfig = {
   experimental: {
     turbopackRustReactCompiler: true,
   },
-  // ui-sdk's agent bridge, `window.__uiAgent`, for our QA and development agents.
-  instrumentationClientInject: ['./src/lib/dev-agent.ts'],
   turbopack: {
     rules: {
       '*.css': {
