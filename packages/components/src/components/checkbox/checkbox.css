@@ -1,0 +1,41 @@
+/*
+ * Checkbox: a 16px box in the control border; checked or indeterminate, it fills with the primary
+ * colour and its glyph, a tick or a dash, in the colour on it. Needs theme.css.
+ */
+@layer components {
+  [data-slot='checkbox'] {
+    @apply flex size-4 shrink-0 items-center justify-center rounded-sm border border-control bg-surface text-on-primary;
+    @apply transition-[background-color,border-color] duration-fast ease-out hover:not-data-checked:not-data-indeterminate:border-control-hover;
+    /* ui-sdk marks an invalid field's checkbox with aria-invalid, or its group's: the field reads both. */
+    @apply in-data-invalid:border-danger aria-invalid:border-danger;
+    @apply data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    @apply focus-ring;
+    @apply in-data-invalid:focus-visible:outline-danger-focus aria-invalid:focus-visible:outline-danger-focus;
+  }
+
+  /*
+   * The glyph fades and grows in as the box fills, and leaves faster. It's a tiny glyph on a
+   * filled box, so it can start smaller than a surface would (0.75, never 0). ui-sdk keeps it
+   * mounted while it animates out; with `keepMounted` the unchecked glyph stays transparent.
+   * Reduced motion makes the durations 0.
+   */
+  [data-slot='checkbox-indicator'] {
+    @apply flex transition-[opacity,scale] duration-fast ease-out;
+    @apply data-unchecked:not-data-indeterminate:opacity-0;
+    @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+    @apply data-ending-style:scale-75 data-starting-style:scale-75;
+  }
+
+  /*
+   * The tick and the dash inside the 16px box; their stroke is heavier than an icon's so they read
+   * at that size. The box's state shows one of them.
+   */
+  [data-slot='checkbox-check'] {
+    @apply size-icon-sm stroke-3 in-data-indeterminate:hidden;
+  }
+
+  [data-slot='checkbox-dash'] {
+    @apply hidden size-icon-sm stroke-3 in-data-indeterminate:block;
+  }
+}
