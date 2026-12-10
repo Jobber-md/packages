@@ -21,6 +21,38 @@ import { Button } from '@jobber-space/components/button';
 Each component is its own entry, `@jobber-space/components/<component>`; `@jobber-space/components/utils` has `cn` and
 `tv`. React 19 and Tailwind CSS 4. MIT.
 
+## Theme
+
+The theme's seeds and roles live in Tailwind's `theme` layer, so an app's own CSS outside layers sets any of them,
+whatever the order of the stylesheets:
+
+```css
+:root {
+  --seed-brand: #0f766e;
+  --roundness: 3;
+}
+```
+
+A **tone** is `data-tone` on an element: its `--tone-*` colours, which the `bg-tone`, `bg-tone-subtle`,
+`text-tone`, `text-on-tone` and `border-tone` utilities read (with `-hover` and `-pressed`). The kit's six
+(`neutral`, `primary`, `success`, `warning`, `danger`, `info`) are its roles; an app adds one from a colour, and its
+fill, label, text and tint are computed to the same contrast:
+
+```css
+[data-tone='brand'] {
+  --tone-seed: #e11d48;
+}
+```
+
+```tsx
+<span data-tone="brand" className="rounded-md bg-tone-subtle px-2 text-tone">
+  New
+</span>
+```
+
+A label on a fill is white or black by the fill's own lightness, so a role set by hand (`--bg-primary: #fde047`)
+keeps a readable label.
+
 ## Shared looks
 
 For a piece of an app's own that no component is (a floating menu on a canvas, a picker of its own),

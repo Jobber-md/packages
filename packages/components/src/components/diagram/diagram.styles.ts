@@ -11,7 +11,7 @@ export const diagramStyles = tv({
       'relative isolate h-full w-full touch-none overflow-clip outline-none select-none',
       'data-panning:cursor-grabbing',
       // A palette item over it, about to land.
-      'data-drop:outline-primary data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-solid',
+      'data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-primary data-drop:outline-solid',
     ],
     // Scaled with the canvas through the variables the canvas sets on it as it pans.
     background: [
@@ -37,9 +37,9 @@ export const diagramStyles = tv({
     // Each edge's own drawing, as large as the canvas, under the nodes; only its line takes the pointer.
     edge: 'pointer-events-none absolute top-0 left-0 size-px overflow-visible',
     edgePath: 'fill-none stroke-current [stroke-width:1.5] [vector-effect:non-scaling-stroke]',
-    edgeHit: 'pointer-events-stroke fill-none stroke-transparent [stroke-width:16]',
+    edgeHit: '[pointer-events:stroke] fill-none stroke-transparent [stroke-width:16]',
     edgeLabel: 'z-10 whitespace-nowrap',
-    wire: 'stroke-primary fill-none [stroke-width:1.5] [stroke-dasharray:5_4]',
+    wire: 'fill-none stroke-primary [stroke-width:1.5] [stroke-dasharray:5_4]',
     lasso:
       'pointer-events-none absolute z-30 rounded-sm border border-primary bg-primary-subtle/50',
     controls: 'absolute z-30 shadow-raised',

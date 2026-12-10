@@ -67,7 +67,7 @@ export const colorPickerStyles = tv({
       filled,
       'transition-[scale] duration-fast ease-out active:scale-press',
       // The chosen one: a ring with a gap, so it reads beside a preset of any colour.
-      'data-selected:ring-primary data-selected:border-surface data-selected:ring-2',
+      'data-selected:border-surface data-selected:ring-2 data-selected:ring-primary',
       'focus-ring',
       'data-disabled:cursor-not-allowed',
     ],

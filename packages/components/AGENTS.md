@@ -85,7 +85,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
-  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six.
+  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six. `data-tone` on an element
+  gives it the `--tone-*` colours (`styles/tokens/tones.css`) and the `*-tone` utilities read them; a component moved
+  to CSS (`docs/css-proposal.md`) writes its looks once with them, not once per tone.
+- **The theme's tokens** (seeds, helpers, roles) are in `@layer theme`, so an app's CSS outside layers sets them.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:

@@ -1,0 +1,121 @@
+/*
+ * Tones: `data-tone` on an element gives it, and everything inside it, one set of `--tone-*`
+ * colours, which the `*-tone` utilities read (`bg-tone`, `text-on-tone`, `border-tone`,
+ * `bg-tone-subtle`). A look says which of them it takes; the tone says what they are. So a
+ * component's look is written once for every tone, and a tone added by an app works in every
+ * component and every look:
+ *
+ *   [data-tone='brand'] { --tone-seed: #e11d48; }
+ *
+ * The kit's six tones are its roles as they are (`--bg-primary`, `--text-danger` …), so a role set
+ * by hand (the theme at run time) changes its tone too. Any other tone is computed from its
+ * `--tone-seed` with the roles' own formulas (theme.css): its fill holds Lc 60 for its label, its
+ * text Lc 75 on the page and on its tint. A tone without a seed, a typo, is grey: it looks neutral,
+ * not broken.
+ *
+ * In Tailwind's `theme` layer, as the roles: an app's tone outside layers needs nothing more.
+ */
+@layer theme {
+  [data-tone] {
+    --tone-bg: color(
+      from color(from var(--tone-seed, var(--text-neutral-muted)) srgb var(--_lift-fill)) srgb
+        var(--_fill)
+    );
+    --tone-bg-hover: color(from var(--tone-bg) srgb var(--_hover));
+    --tone-bg-pressed: color(from var(--tone-bg) srgb var(--_active));
+    --tone-on: color(from var(--tone-bg) srgb var(--_on));
+    --tone-text: color(
+      from color(from var(--tone-seed, var(--text-neutral-muted)) srgb var(--_lift)) srgb
+        var(--_text)
+    );
+    --tone-subtle: color-mix(
+      in oklab,
+      var(--tone-seed, var(--text-neutral-muted)) var(--_tint),
+      var(--surface)
+    );
+    --tone-subtle-hover: color-mix(in oklab, var(--tone-subtle) 60%, var(--surface));
+    --tone-subtle-pressed: color-mix(
+      in oklab,
+      var(--tone-subtle) var(--_press-tint),
+      var(--tone-seed, var(--text-neutral-muted))
+    );
+    --tone-border: var(--tone-bg);
+  }
+
+  [data-tone='neutral'] {
+    --tone-bg: var(--bg-neutral);
+    --tone-bg-hover: var(--bg-neutral-hover);
+    --tone-bg-pressed: var(--bg-neutral-pressed);
+    --tone-on: var(--text-on-neutral);
+    --tone-text: var(--text-neutral-muted);
+    --tone-subtle: var(--bg-neutral-subtle);
+    --tone-subtle-hover: var(--bg-neutral-subtle-hover);
+    --tone-subtle-pressed: var(--bg-neutral-subtle-pressed);
+    --tone-border: var(--border-control);
+  }
+
+  [data-tone='primary'] {
+    --tone-seed: var(--seed-brand);
+    --tone-bg: var(--bg-primary);
+    --tone-bg-hover: var(--bg-primary-hover);
+    --tone-bg-pressed: var(--bg-primary-pressed);
+    --tone-on: var(--text-on-primary);
+    --tone-text: var(--text-primary);
+    --tone-subtle: var(--bg-primary-subtle);
+    --tone-subtle-hover: var(--bg-primary-subtle-hover);
+    --tone-subtle-pressed: var(--bg-primary-subtle-pressed);
+    --tone-border: var(--border-primary);
+  }
+
+  [data-tone='success'] {
+    --tone-seed: var(--seed-ok);
+    --tone-bg: var(--bg-success);
+    --tone-bg-hover: var(--bg-success-hover);
+    --tone-bg-pressed: var(--bg-success-pressed);
+    --tone-on: var(--text-on-success);
+    --tone-text: var(--text-success);
+    --tone-subtle: var(--bg-success-subtle);
+    --tone-subtle-hover: var(--bg-success-subtle-hover);
+    --tone-subtle-pressed: var(--bg-success-subtle-pressed);
+    --tone-border: var(--border-success);
+  }
+
+  [data-tone='warning'] {
+    --tone-seed: var(--seed-warn);
+    --tone-bg: var(--bg-warning);
+    --tone-bg-hover: var(--bg-warning-hover);
+    --tone-bg-pressed: var(--bg-warning-pressed);
+    --tone-on: var(--text-on-warning);
+    --tone-text: var(--text-warning);
+    --tone-subtle: var(--bg-warning-subtle);
+    --tone-subtle-hover: var(--bg-warning-subtle-hover);
+    --tone-subtle-pressed: var(--bg-warning-subtle-pressed);
+    --tone-border: var(--border-warning);
+  }
+
+  [data-tone='danger'] {
+    --tone-seed: var(--seed-bad);
+    --tone-bg: var(--bg-danger);
+    --tone-bg-hover: var(--bg-danger-hover);
+    --tone-bg-pressed: var(--bg-danger-pressed);
+    --tone-on: var(--text-on-danger);
+    --tone-text: var(--text-danger);
+    --tone-subtle: var(--bg-danger-subtle);
+    --tone-subtle-hover: var(--bg-danger-subtle-hover);
+    --tone-subtle-pressed: var(--bg-danger-subtle-pressed);
+    --tone-border: var(--border-danger);
+  }
+
+  [data-tone='info'] {
+    --tone-seed: var(--seed-info);
+    --tone-bg: var(--bg-info);
+    --tone-bg-hover: var(--bg-info-hover);
+    --tone-bg-pressed: var(--bg-info-pressed);
+    --tone-on: var(--text-on-info);
+    --tone-text: var(--text-info);
+    --tone-subtle: var(--bg-info-subtle);
+    --tone-subtle-hover: var(--bg-info-subtle-hover);
+    --tone-subtle-pressed: var(--bg-info-subtle-pressed);
+    --tone-border: var(--border-info);
+  }
+}
