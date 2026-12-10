@@ -402,7 +402,10 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
 
 - **One request, one path,** in this order:
   1. its id, the caller's when it fits, and its connection (`app.fetch(request, { ip, host })`);
-  2. its operation, from one router of every module's routes, before anything runs: the hooks know it as `entry`;
+  2. its operation, from one router of every module's routes, before anything runs: the hooks know it as `entry`.
+     The path is matched segment by segment from the left, an exact segment before a param at each, however many
+     params follow (`/flows/drafts/:draft` before `/flows/:flow/steps`); a route the rest doesn't match is passed by
+     for the next;
   3. every module's `around` and hook, in the order of `use`;
   4. the operation: its route's macros' `around`, their `derive`, the request's parts by their schemas, their
      `beforeHandle`, the handler, its duties, the answer by its status's schema; or the app's own 405 (with `Allow`) or 404;
@@ -418,8 +421,11 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
   `X-Forwarded-For` only from the proxy): `app.fetch(request, { ip, host })`. What the adapter refuses itself, before
   the app (a body larger than it takes), it answers as the app would: `app.refuse(new Refusal({ status: 413 }),
   request)`, through every module's `around` and hook (CORS, a request's storage), to no operation.
-- **A path is one module's.** Two modules with paths that could be one address (`/bills/:bill` and `/bills/:id`, by
-  any method) throw as the second joins; so do two modules of one name, and a module added after the app started.
+- **A path is one module's.** Two modules with paths that may be one address throw as the second joins, by any
+  method: `/bills/:bill` and `/bills/:id`, or `/users/:user` and `/users/export` while the param's schema takes
+  `export`. Where a param's schema refuses the other's exact segment (`/users/:user` of a UUID), they are two addresses,
+  and each module keeps its own; a schema that validates asynchronously can't tell, so its paths may be one. Two
+  modules of one name throw too, and so does a module added after the app started.
 - **Start and stop.** `start()` starts the modules in the order of `use`; one that fails stops those started, in
   reverse, and its error is thrown. `drain()` runs every started module's `drain` at once, as the server takes no more
   requests, beside those under way: a worker that takes no more jobs and finishes its own. `stop()` drains, unless the

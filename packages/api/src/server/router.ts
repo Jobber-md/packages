@@ -92,15 +92,13 @@ export interface Router {
   find(request: Request): Found;
 }
 
-/** The app's router: exact segments before params, a path matched only against routes of as many segments. */
+/**
+ * The app's router: a path matched only against routes of as many segments, segment by segment
+ * from the left, an exact segment before a param at each.
+ */
 export function createRouter(operations: readonly Bound[], prefix = ''): Router {
   const cut = prefix.replace(/\/+$/, '');
-  // Exact segments before params: `/flows/drafts` before `/flows/:flow`.
-  const patterns = operations
-    .map((bound) => patternOf(bound))
-    .toSorted(
-      (a, b) => a.params - b.params || b.bound.entry.path.length - a.bound.entry.path.length,
-    );
+  const patterns = operations.map((bound) => patternOf(bound)).toSorted(byPriority);
   const bySize = new Map<number, Pattern[]>();
 
   for (const pattern of patterns) {
@@ -170,19 +168,36 @@ interface Pattern {
   readonly bound: Bound;
   readonly segments: readonly string[];
   readonly names: readonly (string | undefined)[];
-  readonly params: number;
 }
 
 function patternOf(bound: Bound): Pattern {
   const segments = bound.entry.path.split('/');
   const names = segments.map((segment) => (segment.startsWith(':') ? segment.slice(1) : undefined));
 
-  return {
-    bound,
-    segments,
-    names,
-    params: names.filter((name) => name !== undefined).length,
-  };
+  return { bound, segments, names };
+}
+
+/**
+ * Which route is tried first: at the first segment where one is exact and the other a param, the
+ * exact one, `/flows/drafts/:draft` before `/flows/:flow/steps`, however many params follow. A
+ * route that doesn't match is passed by for the next: with `/flows/drafts/latest` and
+ * `/flows/:flow/steps`, `/flows/drafts/steps` is the second's. Paths of one shape keep their
+ * order; paths of other lengths never meet, as an address is matched only against its own.
+ */
+function byPriority(a: Pattern, b: Pattern): number {
+  if (a.names.length !== b.names.length) {
+    return a.names.length - b.names.length;
+  }
+
+  for (const [i, name] of a.names.entries()) {
+    const exact = name === undefined;
+
+    if (exact !== (b.names[i] === undefined)) {
+      return exact ? -1 : 1;
+    }
+  }
+
+  return 0;
 }
 
 /** The params of a path, split, its route matches; `undefined` when it doesn't. */
