@@ -30,6 +30,8 @@ export type { MacroInit, Server } from './define.js';
 export { Refusal } from './options.js';
 export { Routes } from './routes.js';
 export { exchangeOf } from './request.js';
+export { defineCookie } from './cookie.js';
+export type { Cookie, CookieOptions } from './cookie.js';
 export { contentDisposition, duty, events } from './helpers.js';
 export type { Duty, Emit, EventSource } from './helpers.js';
 export { memoryStore, rateLimit } from './limits.js';

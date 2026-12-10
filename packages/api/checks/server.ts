@@ -1,5 +1,6 @@
 import {
   cacheControl,
+  defineCookie,
   defineServer,
   duty,
   events,
@@ -7,7 +8,13 @@ import {
   rateLimit,
   timeout,
 } from '@jobber-space/api/server';
-import type { FormFile, FormPart, RateStore } from '@jobber-space/api/server';
+import type {
+  Cookie,
+  CookieOptions,
+  FormFile,
+  FormPart,
+  RateStore,
+} from '@jobber-space/api/server';
 
 import { expect, flows, health, loose } from './contract.ts';
 import type { Same } from './contract.ts';
@@ -319,3 +326,26 @@ rateLimit<{ caller?: Caller }>({
 expect<RateStore>({
   hit: (_key, { limit, windowMs, blockMs = windowMs }) => ({ count: limit, resetAt: blockMs }),
 });
+
+// A cookie: its attributes said once; read of a request, set and cleared on headers.
+const sessionCookie = defineCookie('session', {
+  maxAge: 3600,
+  prefix: 'host',
+  secrets: ['the new key', 'the key before', null],
+});
+
+expect<Cookie>(sessionCookie);
+expect<string>(sessionCookie.name);
+expect<Promise<string | undefined>>(sessionCookie.read(new Request('http://api.example.com/')));
+expect<Promise<void>>(sessionCookie.set(new Headers(), 's1'));
+expect<CookieOptions>({ sameSite: 'strict', httpOnly: false });
+sessionCookie.clear(new Headers());
+
+// @ts-expect-error the first secret signs: a null can't be first
+defineCookie('session', { secrets: [null, 'k1'] });
+
+// @ts-expect-error a browser knows no such SameSite
+defineCookie('session', { sameSite: 'loose' });
+
+// @ts-expect-error a value is a string: the app writes what it keeps in it
+void sessionCookie.set(new Headers(), { id: 's1' });
