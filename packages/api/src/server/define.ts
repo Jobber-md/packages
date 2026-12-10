@@ -1,4 +1,4 @@
-import type { Contract } from '../contract/contract.js';
+import type { Contract, Entry } from '../contract/contract.js';
 import type { AnyApi } from '../contract/types.js';
 import type { CheckedInput, Macro, MacroAt, Macros, NeededInput, RunMacro } from './macros.js';
 import { valueOf } from './macros.js';
@@ -120,6 +120,17 @@ export function defineServer<const A extends AnyApi>(
   options: ServerOptions = {},
 ): Server<A, {}> {
   return serverOf(api, options, []) as unknown as Server<A, {}>;
+}
+
+/** The operations of a server's API, which its app's modules answer between them. */
+export function operationsOf(server: Server<AnyApi, Macros>): readonly Entry[] {
+  const known = servers.get(server);
+
+  if (!known) {
+    throw new TypeError('Not a server of defineServer');
+  }
+
+  return Object.values(known.api.operations);
 }
 
 /**

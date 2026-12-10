@@ -177,6 +177,64 @@ test('two modules of one name, or two that share a path, refuse to join', () => 
   );
 });
 
+test("modules share one server: each answers its part of the API, and the app checks it's whole", async () => {
+  const both = defineContracts([items, bills]);
+  // One server, its macro once: what it counts or keeps is every module's that serves it.
+  let asked = 0;
+  const server = defineServer(both).macro('counted', {
+    default: true,
+    derive: () => ({ count: (asked += 1) }),
+  });
+  const itemsPart = defineModule({
+    name: 'items',
+    server,
+    routes: [
+      server
+        .routes(items)
+        .get('/items', ({ count, response }) => response(200, [String(count)]))
+        .post('/items', ({ body, response }) => response(201, body.name)),
+    ],
+  });
+  const billsPart = defineModule({
+    name: 'bills',
+    server,
+    routes: [
+      server
+        .routes(bills)
+        .get('/bills/:bill', ({ count, response }) => response(200, String(count))),
+    ],
+  });
+  const app = makeApp().use(itemsPart).use(billsPart);
+
+  await app.start();
+  assert.deepEqual(await (await app.fetch(at('/api/items'))).json(), ['1']);
+  assert.equal(await (await app.fetch(at('/api/bills/b1'))).json(), '2');
+  await app.stop();
+
+  // An operation of the server that none of its modules answers: the app doesn't start, and
+  // no module starts either.
+  const log: string[] = [];
+  const half = makeApp()
+    .use({ name: 'first', start: () => void log.push('first started') })
+    .use(itemsPart);
+
+  await assert.rejects(half.start(), /No module answers GET \/bills\/:bill/);
+  assert.deepEqual(log, []);
+  await assert.rejects(half.fetch(at('/api/items')), /No module answers GET \/bills\/:bill/);
+
+  // One operation answered by two modules: the second doesn't join.
+  const again = defineModule({
+    name: 'bills-again',
+    server,
+    routes: [server.routes(bills).get('/bills/:bill', ({ response }) => response(200, 'again'))],
+  });
+
+  assert.throws(
+    () => makeApp().use(itemsPart).use(billsPart).use(again),
+    /GET \/bills\/:bill has a route in "bills" and in "bills-again"/,
+  );
+});
+
 test('a route is chosen segment by segment, an exact one first at each, however many params follow', async () => {
   const docs = defineContract([
     { method: 'GET', path: '/docs/drafts/:draft/:part', response: { 200: z.string() } },

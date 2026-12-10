@@ -35,7 +35,9 @@ of `src/`: it runs in a browser, on a server and at the edge.
   the server: there is no `meta`. A policy a route asks for (who may call, a time limit, a cache, a rate) is a macro of
   its server, turned on by the route's options under its name, typed by the server: never a field of the contract,
   never a rule outside the route. Each is given once: what a module's API needs to `defineServer` and its `.macro`,
-  what the whole app does to `defineApp`. A server is a module's alone: nothing serves one but an app.
+  what the whole app does to `defineApp`. Nothing serves a server but an app, by its modules: one, or several that
+  share it, each with its part of the API's routes (the app checks, as it starts, that every operation has its route
+  in one).
 - **Standard Schema only.** No library's own API (`safeParse`, `z.infer`) in `src/`: `check()` and `InputOf` /
   `OutputOf` in `contract/schema.ts`. zod is a dev dependency, for the tests.
 - **A call gives a result by default:** what the API answers and a network that fails are plain data, whose failure

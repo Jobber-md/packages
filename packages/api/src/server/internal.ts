@@ -4,7 +4,7 @@
  * The app takes the server's internals from here alone; its public names, from the entry.
  */
 
-export { bindModule } from './define.js';
+export { bindModule, operationsOf } from './define.js';
 export type { AppSettings, Inherited, RunOptions, StatusCodes } from './options.js';
 export { exchange } from './request.js';
 export { refuse } from './response.js';

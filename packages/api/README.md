@@ -240,8 +240,10 @@ and `details` (the issues), are its extension members. A problem is `about:blank
 language, an `instance`, members of its own. Without `translate` a key is its own text: an API in one language may name
 its errors by their text.
 
-A module throws as it joins its app when an operation has no route, has two, or a route's operation isn't in the API,
-or a route is another server's; `server.routes(contract)` takes only a contract the API was joined from, in the types.
+A module throws as it joins its app when an operation has two routes, in it or in another module, or a route's
+operation isn't in the API, or a route is another server's; `server.routes(contract)` takes only a contract the API was
+joined from, in the types. The app doesn't start (nor answer) while an operation of a server has no route in any of
+its modules.
 A report (a refusal not declared, an answer not allowed, a bug) goes to the app's `.on('report')`.
 
 ### Macros
@@ -480,6 +482,21 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
   requests, beside those under way: a worker that takes no more jobs and finishes its own. `stop()` drains, unless the
   app was, then stops the modules in reverse. Each `drain` and `stop` has its `stopMs` (the app's, 10 s by default):
   one that fails or takes too long keeps no other from going on, and their errors are thrown together after.
+- **One server, several modules.** Modules may share a server, each with the routes of its part of the API: its macros,
+  options and what they keep (a rate limit's counters) are said once for them all. The app checks, as it starts, that
+  every operation of each server has its route in one of its modules, and no module starts while one has none.
+
+  ```ts
+  const server = defineServer(api, { refusalOf })
+    .macro('auth', auth)
+    .macro('rateLimit', rateLimit({ store }));
+
+  const flows = defineModule({ name: 'flows', server, routes: [flowRoutes] });
+  const people = defineModule({ name: 'people', server, routes: [personRoutes, roleRoutes] });
+
+  defineApp({ prefix: '/api' }).use(flows).use(people);
+  ```
+
 - **A module is any object with a name**: `start`, `drain`, `stop`, `stopMs` and `around` are each optional. `around(request,
   next, app)` answers by calling `next`, or by itself; `app.status` is where the app is in its life (`idle`, `starting`,
   `running`, `stopping`, `stopped`).

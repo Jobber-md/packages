@@ -23,8 +23,8 @@ export interface Bound {
 
 /**
  * A module's routes, each bound to its operation, the module's options and the macros its
- * options turn on. An operation without a route, a route of an operation outside the API, or two
- * for one, throw here, as the module joins its app.
+ * options turn on. A route of an operation outside the API, or two for one, throw here, as the
+ * module joins its app; an operation that no module of its server answers, as the app starts.
  */
 export function bind(
   options: RunOptions,
@@ -51,12 +51,6 @@ export function bind(
       problems.push(`${address} has two routes`);
     } else {
       handlers.set(entry, route);
-    }
-  }
-
-  for (const entry of byOperation.values()) {
-    if (!handlers.has(entry)) {
-      problems.push(`${entry.address} has no route`);
     }
   }
 

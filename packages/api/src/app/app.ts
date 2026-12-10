@@ -6,6 +6,7 @@ import {
   createRouter,
   exchange,
   noOperation,
+  operationsOf,
   refuse,
   runFound,
 } from '../server/internal.js';
@@ -285,6 +286,8 @@ export function defineApp(options: AppOptions = {}): App {
   const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module[] = [];
   const operations: { readonly module: Module; readonly bound: Bound }[] = [];
+  // Each server its modules serve: their routes answer its API between them.
+  const servers = new Set<Parameters<typeof operationsOf>[0]>();
   let router: Router | undefined;
   const started: Module[] = [];
   const state = { status: 'idle' as AppStatus };
@@ -372,6 +375,14 @@ export function defineApp(options: AppOptions = {}): App {
         const bound = bindModule(serving.server, serving.routes, inherited, settings);
 
         for (const { entry } of bound) {
+          const twice = operations.find((other) => other.bound.entry === entry);
+
+          if (twice) {
+            throw new TypeError(
+              `${entry.address} has a route in "${twice.module.name}" and in "${module.name}"`,
+            );
+          }
+
           const shared = operations.find(
             (other) => other.module !== module && shareAnAddress(other.bound.entry, entry),
           );
@@ -384,6 +395,7 @@ export function defineApp(options: AppOptions = {}): App {
         }
 
         operations.push(...bound.map((one) => ({ module, bound: one })));
+        servers.add(serving.server);
         router = undefined;
       }
 
@@ -444,6 +456,8 @@ export function defineApp(options: AppOptions = {}): App {
         throw new TypeError(`The app is ${state.status}: it starts once`);
       }
 
+      // Every operation answered, before any module starts.
+      router ??= routerOf();
       state.status = 'starting';
 
       for (const module of modules) {
@@ -521,10 +535,7 @@ export function defineApp(options: AppOptions = {}): App {
       exchange(request, connection, idHeader, headers);
 
       // 2. Its operation, before anything runs: every hook knows where the request goes.
-      router ??= createRouter(
-        operations.map((one) => one.bound),
-        prefix,
-      );
+      router ??= routerOf();
 
       const found = router.find(request);
 
@@ -547,6 +558,28 @@ export function defineApp(options: AppOptions = {}): App {
       // its texts the request's context. No operation is looked for.
       return through(request, () => refuse(own, undefined, error, request, new Headers()));
     },
+  };
+
+  /**
+   * The router of every module's operations, once each server's API is answered whole by the
+   * modules that serve it: an operation none of them has a route for throws here.
+   */
+  const routerOf = (): Router => {
+    const answered = new Set(operations.map((one) => one.bound.entry));
+    const missing = [...servers].flatMap((server) =>
+      operationsOf(server).filter((entry) => !answered.has(entry)),
+    );
+
+    if (missing.length > 0) {
+      throw new TypeError(
+        `No module answers ${missing.map((entry) => entry.address).join(', ')}: each operation of a module's server has a route in one of its modules`,
+      );
+    }
+
+    return createRouter(
+      operations.map((one) => one.bound),
+      prefix,
+    );
   };
 
   /**

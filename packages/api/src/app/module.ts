@@ -51,7 +51,11 @@ export interface Module {
 export interface ModuleInit<A extends AnyApi, Ms extends Macros> extends Module {
   /** Its API's server: its options, and the macros its routes take. The app's prefix is its prefix. */
   readonly server: Server<A, Ms>;
-  /** Its routes, written with its server, of any of its API's contracts. */
+  /**
+   * Its routes, written with its server, of any of its API's contracts: all of them, or its part
+   * when other modules share the server. The app checks, as it starts, that every operation of
+   * the server has its route in one module.
+   */
   readonly routes: readonly Pick<Routes<Contract, NoInfer<Ms>>, '~macros'>[];
 }
 
@@ -65,8 +69,8 @@ interface Serving {
 const served = new WeakMap<Module, Serving>();
 
 /**
- * A module that serves an API: the app binds its routes, with the app's texts, problem and
- * limits where its server gives none.
+ * A module that serves an API, or its part of a server several modules share: the app binds its
+ * routes, with the app's texts, problem and limits where its server gives none.
  *
  *   export const core = defineModule({
  *     name: 'core',

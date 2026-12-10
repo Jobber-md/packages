@@ -391,11 +391,11 @@ test('the prefix is a whole segment of the path', async () => {
   assert.equal((await server.fetch(new Request('http://api.example.com/apix/health'))).status, 404);
 });
 
-test("the API doesn't start when its routes and contracts differ", () => {
+test("the API doesn't start when its routes and contracts differ", async () => {
   const { app, flowRoutes, healthRoutes } = makeServer();
   const healthOnly = defineServer(defineContracts([health]));
 
-  assert.throws(() => serve(app, [flowRoutes]), /GET \/health has no route/);
+  await assert.rejects(serve(app, [flowRoutes]).server.start(), /No module answers GET \/health/);
   assert.throws(
     // @ts-expect-error: the types know whose they are.
     () => serve(healthOnly, [healthRoutes]),
