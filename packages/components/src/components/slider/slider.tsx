@@ -8,12 +8,7 @@ import type { ComponentProps } from 'react';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
 import { repeat } from '#/utils/repeat.js';
-
-import { sliderStyles } from './slider.styles.js';
-
-const styles = sliderStyles();
 
 export { createSliderController } from '@ui-sdk/react/slider';
 export type { SliderController } from '@ui-sdk/react/slider';
@@ -39,7 +34,8 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  * thumb of a range gets its own. Each thumb holds the native range input that takes focus.
  * Values format in `locale`, else the LocaleProvider's; without either, the page's `lang` once the
  * page is interactive and English on the server.
- * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…
+ * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…; their look is CSS
+ * (slider.css).
  *
  * Without children it draws the track, its fill and a thumb per value (two for a range, named
  * by `thumbLabels`); children replace them, for a SliderValue or a FieldLabel inside:
@@ -65,7 +61,6 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  */
 export function Slider<Value extends number | number[] = number | number[]>({
   thumbLabels,
-  className,
   locale,
   children,
   ...props
@@ -74,11 +69,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
   const count = Array.isArray(given) ? given.length : 1;
 
   return (
-    <Sdk.Slider<Value>
-      {...defined(props)}
-      locale={useLocale(locale)}
-      className={mergeClass(styles.root(), className)}
-    >
+    <Sdk.Slider<Value> {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <SliderControl>
           <SliderTrack>
@@ -115,38 +106,31 @@ function thumbLabel(labels: readonly string[] | undefined, index: number, count:
 
 type SdkValueProps = ComponentProps<typeof Sdk.SliderValue>;
 
-export function SliderValue({ className, ...props }: Loose<SdkValueProps>) {
-  return <Sdk.SliderValue {...defined(props)} className={mergeClass(styles.value(), className)} />;
+export function SliderValue(props: Loose<SdkValueProps>) {
+  return <Sdk.SliderValue {...defined(props)} />;
 }
 
 type SdkControlProps = ComponentProps<typeof Sdk.SliderControl>;
 
-export function SliderControl({ className, ...props }: Loose<SdkControlProps>) {
-  return (
-    <Sdk.SliderControl {...defined(props)} className={mergeClass(styles.control(), className)} />
-  );
+export function SliderControl(props: Loose<SdkControlProps>) {
+  return <Sdk.SliderControl {...defined(props)} />;
 }
 
 type SdkTrackProps = ComponentProps<typeof Sdk.SliderTrack>;
 
-export function SliderTrack({ className, ...props }: Loose<SdkTrackProps>) {
-  return <Sdk.SliderTrack {...defined(props)} className={mergeClass(styles.track(), className)} />;
+export function SliderTrack(props: Loose<SdkTrackProps>) {
+  return <Sdk.SliderTrack {...defined(props)} />;
 }
 
 type SdkIndicatorProps = ComponentProps<typeof Sdk.SliderIndicator>;
 
-export function SliderIndicator({ className, ...props }: Loose<SdkIndicatorProps>) {
-  return (
-    <Sdk.SliderIndicator
-      {...defined(props)}
-      className={mergeClass(styles.indicator(), className)}
-    />
-  );
+export function SliderIndicator(props: Loose<SdkIndicatorProps>) {
+  return <Sdk.SliderIndicator {...defined(props)} />;
 }
 
 type SdkThumbProps = ComponentProps<typeof Sdk.SliderThumb>;
 
 /** Its `aria-label`, `aria-labelledby` and `aria-describedby` go to the range input inside. */
-export function SliderThumb({ className, ...props }: Loose<SdkThumbProps>) {
-  return <Sdk.SliderThumb {...defined(props)} className={mergeClass(styles.thumb(), className)} />;
+export function SliderThumb(props: Loose<SdkThumbProps>) {
+  return <Sdk.SliderThumb {...defined(props)} />;
 }

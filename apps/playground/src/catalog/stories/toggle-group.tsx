@@ -1,14 +1,13 @@
 import { LayoutGridIcon, ListIcon, TableIcon } from 'lucide-react';
 
 import { Toggle } from '@jobber-space/components/toggle';
-import { ToggleGroup } from '@jobber-space/components/toggle-group';
-import { toggleGroupStyles } from '@jobber-space/components/toggle-group/styles';
+import { ToggleGroup, toggleGroupVariants } from '@jobber-space/components/toggle-group';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(toggleGroupStyles, ['variant']),
+  variant: options(toggleGroupVariants.variant, 'segmented'),
   multiple: boolean(),
   orientation: options(['horizontal', 'vertical']),
   icons: boolean(),
