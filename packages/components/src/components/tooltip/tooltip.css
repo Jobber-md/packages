@@ -1,0 +1,26 @@
+/*
+ * Tooltip: the inverse surface (dark on a light page, light on a dark one), a small radius, label
+ * type, no shadow. Rendered in place, next to its trigger: `in-place-popup` sets the page's text
+ * back, then the tooltip's own. Needs theme.css.
+ */
+@layer components {
+  /*
+   * ui-sdk sets --available-width on the content itself. It grows out of the trigger at
+   * --transition-duration-fast. Once one tooltip is open, the next ones open with no delay and
+   * ui-sdk sets data-instant: they appear at once, so moving along a toolbar feels fast. Reduced
+   * motion: the durations are 0.
+   */
+  [data-slot='tooltip-content'] {
+    @apply in-place-popup;
+    /* 18rem at most, so a sentence (why a button can't run) wraps instead of running on. */
+    @apply max-w-[min(18rem,var(--available-width))] origin-(--transform-origin) rounded-sm bg-surface-inverse px-2 py-1 text-xs font-medium text-pretty text-inverse;
+    @apply transition-[opacity,scale] duration-fast ease-out data-instant:transition-none;
+    @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+    @apply motion-safe:data-ending-style:scale-97 motion-safe:data-starting-style:scale-97;
+  }
+
+  /* Points at the trigger from the side the tooltip landed on: a corner of its surface. */
+  [data-slot='tooltip-arrow'] {
+    @apply popup-arrow;
+  }
+}

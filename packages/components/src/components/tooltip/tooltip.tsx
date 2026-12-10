@@ -6,12 +6,7 @@ import type { ComponentProps } from 'react';
 import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { popupArrow } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { tooltipStyles } from './tooltip.styles.js';
-
-const styles = tooltipStyles();
+import { mergeClass } from '#/utils/cn.js';
 
 export {
   createTooltipController,
@@ -58,17 +53,16 @@ export type { TooltipController, TooltipProps } from '@ui-sdk/react/tooltip';
 /**
  * The tooltip: 6px off the trigger, 8px clear of the viewport edges. Placement props
  * (side, align, sideOffset) and `className` go to it; its children can be a function of
- * its state, which carries a shared tooltip's `payload`.
+ * its state, which carries a shared tooltip's `payload`. Its look is CSS (tooltip.css), so a
+ * `className` of the app's sits above it.
  */
 export function TooltipContent<Payload = unknown>({
-  className,
   sideOffset = 6,
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof Sdk.TooltipContent<Payload>>) {
   return (
     <Sdk.TooltipContent<Payload>
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -88,9 +82,6 @@ export function TooltipShortcut({
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */
-export function TooltipArrow({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.TooltipArrow>>) {
-  return <Sdk.TooltipArrow {...defined(props)} className={mergeClass(cn(popupArrow), className)} />;
+export function TooltipArrow(props: Loose<ComponentProps<typeof Sdk.TooltipArrow>>) {
+  return <Sdk.TooltipArrow {...defined(props)} />;
 }
