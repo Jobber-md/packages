@@ -6,14 +6,15 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
+  inputGroupVariants,
 } from '@jobber-space/components/input-group';
-import { inputGroupStyles } from '@jobber-space/components/input-group/styles';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(inputGroupStyles, ['surface', 'size']),
+  surface: options(inputGroupVariants.surface, 'page'),
+  size: options(inputGroupVariants.size, 'md'),
   addon: options(['search', 'unit', 'button']),
   disabled: boolean(),
   invalid: boolean(),

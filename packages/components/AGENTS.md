@@ -83,7 +83,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
   `icon-md` in controls of every size), so a caller writes the icon without a size. Only `size-icon-*`
   under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
-- **A control's text** is `controlText` (`styles/recipes.ts`): 16px on a phone, or Safari on iOS zooms into the field.
+- **A control's text** is `control-text` (`utilities/control.css`; `controlText` in `styles/recipes.ts` for the
+  parts not yet in CSS): 16px on a phone, or Safari on iOS zooms into the field.
 - **A pressable part smaller than 44px** takes `relative tap-target` in its recipe (`styles/utilities/tap-target.css`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
@@ -106,12 +107,13 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
     `group-data-*`, so they stay server components; in CSS, by the root's selector (`status.css`:
     `[data-slot='status'][data-size='sm'] &`).
-- **A component in CSS** (`docs/css-proposal.md`, step 3; Button, IconButton, Badge, Alert, Status and IconTile so far): its look is
+- **A component in CSS** (`docs/css-proposal.md`, step 3; Button, IconButton, Badge, Alert, Status, IconTile, Input,
+  Textarea and InputGroup so far): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
   contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
-  works in every variant. What two components share is an `@utility` (`utilities/button.css`). `theme.css` imports
+  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`). `theme.css` imports
   the file until the last component moves; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists. `pnpm css-draft`
   writes the start of a component's file. Its old recipe stays only while a part that hasn't moved still uses it.

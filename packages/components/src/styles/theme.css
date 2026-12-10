@@ -39,6 +39,9 @@
 @import '../components/badge/badge.css';
 @import '../components/icon-tile/icon-tile.css';
 @import '../components/status/status.css';
+@import '../components/input/input.css';
+@import '../components/input-group/input-group.css';
+@import '../components/textarea/textarea.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

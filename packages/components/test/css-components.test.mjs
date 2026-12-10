@@ -6,8 +6,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Alert, AlertTitle } from '../dist/components/alert/alert.js';
 import { Badge } from '../dist/components/badge/badge.js';
+import { Field, FieldLabel } from '../dist/components/field/field.js';
 import { IconTile } from '../dist/components/icon-tile/icon-tile.js';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from '../dist/components/input-group/input-group.js';
+import { Input } from '../dist/components/input/input.js';
 import { Status, StatusIndicator } from '../dist/components/status/status.js';
+import { Textarea } from '../dist/components/textarea/textarea.js';
 
 /*
  * These components' looks are CSS keyed on the element's attributes (badge.css, alert.css …): the
@@ -73,6 +82,50 @@ test('Status: overflow only when given; the indicator writes its own look', () =
   assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
 });
 
+test('Input: md by default, its size and className on the element as they are', () => {
+  assert.match(render(Input, {}), / data-size="md"/);
+
+  const html = render(Input, { size: 'lg', className: 'w-60' });
+
+  assert.match(html, / class="w-60"/);
+  assert.match(html, / data-size="lg"/);
+  assert.match(html, / data-slot="input"/);
+});
+
+test('Textarea: its slot, and no class of the kit', () => {
+  assert.doesNotMatch(render(Textarea, {}), / class=/);
+  assert.match(render(Textarea, {}), / data-slot="textarea"/);
+});
+
+test("InputGroup: its look on the root; the input's slot is its own, not Input's", () => {
+  const html = render(
+    InputGroup,
+    { surface: 'brand', size: 'lg' },
+    h(InputGroupAddon, null, '@'),
+    h(InputGroupInput, { className: 'text-end' }),
+    h(InputGroupButton, { 'aria-label': 'Clear' }),
+  );
+
+  assert.match(html, /^<div data-surface="brand" data-size="lg" data-slot="input-group">/);
+  assert.match(html, /<input class="text-end" data-slot="input-group-input"\/>/);
+  assert.match(html, /<button data-slot="input-group-button" type="button" aria-label="Clear">/);
+  assert.match(render(InputGroup, {}), / data-surface="page" data-size="md"/);
+});
+
+test("InputGroupInput in a Field keeps the Field's wiring with its own slot", () => {
+  const html = render(
+    Field,
+    { invalid: true },
+    h(FieldLabel, null, 'Search'),
+    h(InputGroup, null, h(InputGroupInput)),
+  );
+
+  assert.match(
+    html,
+    /<input data-slot="input-group-input" id="[^"]+-control" aria-labelledby="[^"]+-label"[^>]* aria-invalid="true"/,
+  );
+});
+
 /*
  * A component's axes (`buttonVariants`) are read by server code, the playground's catalog among
  * it: from a 'use client' module a server gets only a reference, not the lists.
@@ -97,5 +150,5 @@ test("every `<name>Variants` lives in a module that isn't a client one", async (
     }
   }
 
-  assert.ok(found.length >= 6, found.join(', '));
+  assert.ok(found.length >= 8, found.join(', '));
 });
