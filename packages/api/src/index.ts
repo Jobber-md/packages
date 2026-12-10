@@ -7,7 +7,7 @@
 
 export { bytes, defineContract, defineContracts, formData, stream } from './contract/contract.js';
 export type {
-  Api,
+  ApiContracts,
   Bytes,
   Contract,
   EventStream,

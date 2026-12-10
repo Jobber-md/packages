@@ -1,8 +1,8 @@
 import type {
   Answer,
   Answers,
-  Api,
-  ApiInit,
+  ApiContracts,
+  ContractsInit,
   Contract,
   DeclaredAnswer,
   Entry,
@@ -17,8 +17,8 @@ import { isSchema } from './schema.js';
 
 export function join<C extends readonly Contract[], Common extends Answers>(
   contracts: C,
-  init: ApiInit<Common>,
-): Api<C, Common> {
+  init: ContractsInit<Common>,
+): ApiContracts<C, Common> {
   const common = (init.common ?? {}) as Common;
   const operations: Record<string, Entry> = {};
 
@@ -37,7 +37,7 @@ export function join<C extends readonly Contract[], Common extends Answers>(
   return {
     contracts,
     common,
-    operations: operations as Api<C, Common>['operations'],
+    operations: operations as ApiContracts<C, Common>['operations'],
   };
 }
 
@@ -137,7 +137,7 @@ export function codesAt(entry: Entry, status: number): readonly string[] {
 }
 
 /** The operation at a method and path, for a client that checks; a programming error if none. */
-export function entryAt(api: Api, method: HttpMethod, path: string): Entry {
+export function entryAt(api: ApiContracts, method: HttpMethod, path: string): Entry {
   const entry = api.operations[`${method} ${path}`];
 
   if (!entry) {

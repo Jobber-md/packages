@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { defineApp, defineModule } from '@jobber-space/api/app';
+import { Api, defineApp } from '@jobber-space/api/app';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import type { SetCookie } from '@jobber-space/api/client';
-import { defineCookie, defineServer } from '@jobber-space/api/server';
+import { defineCookie } from '@jobber-space/api/server';
 
 import { fakeFetch } from './fixtures.ts';
 import type { api } from './fixtures.ts';
@@ -155,24 +155,16 @@ test('cookies: a signed cookie of defineCookie, handed back and sent again, read
     prefix: 'host',
     secrets: 'a secret of the tests, never a real one',
   });
-  const server = defineServer(both);
   const app = defineApp().use(
-    defineModule({
-      name: 'sessions',
-      server,
-      routes: [
-        server
-          .routes(sessions)
-          .post('/sign-in', async ({ responseHeaders, response }) => {
-            await session.set(responseHeaders, 'ana@example.com; 1');
+    new Api({ name: 'sessions', contract: sessions })
+      .post('/sign-in', async ({ responseHeaders, response }) => {
+        await session.set(responseHeaders, 'ana@example.com; 1');
 
-            return response(204);
-          })
-          .get('/me', async ({ request, response }) =>
-            response(200, (await session.read(request)) ?? 'none'),
-          ),
-      ],
-    }),
+        return response(204);
+      })
+      .get('/me', async ({ request, response }) =>
+        response(200, (await session.read(request)) ?? 'none'),
+      ),
   );
 
   // The page's jar, as a framework keeps it: values decoded, encoded again as they are written.

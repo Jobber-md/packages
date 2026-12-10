@@ -1,5 +1,5 @@
 import type {
-  Api,
+  ApiContracts,
   Bytes,
   Contract,
   EventData,
@@ -17,12 +17,12 @@ import type { InputOf, OutputOf, Schema } from './schema.js';
 export type Empty = Record<never, never>;
 
 /** Any API, for a function that takes one. */
-export type AnyApi = Api;
+export type AnyApi = ApiContracts;
 
 /** Every operation of an API, as a union. */
-export type OperationsOf<A> = A extends Api<infer C> ? C[number][number] : never;
+export type OperationsOf<A> = A extends ApiContracts<infer C> ? C[number][number] : never;
 
-type CommonOf<A> = A extends Api<readonly Contract[], infer Common> ? Common : Empty;
+type CommonOf<A> = A extends ApiContracts<readonly Contract[], infer Common> ? Common : Empty;
 
 /** The codes an error's answer names: one, or several. */
 type CodesIn<A> = A extends readonly (infer C extends string)[] ? C : A & string;
@@ -125,7 +125,7 @@ export type PathNames<P extends string> = P extends `${string}:${infer Name}/${i
 
 /** Each operation of an API with the API's common answers merged into its own. */
 type Resolved<A> =
-  A extends Api<readonly Contract[], infer Common>
+  A extends ApiContracts<readonly Contract[], infer Common>
     ? OperationsOf<A> extends infer O
       ? O extends Operation
         ? Omit<O, 'response'> & { readonly response: MergedAnswers<Common, O['response']> }
@@ -137,7 +137,7 @@ type Resolved<A> =
  * The APIs of an app's modules as one, for a client that calls them all: each operation keeps
  * its own API's common answers. `defineClient<JoinApis<[typeof core, typeof billing]>>()`.
  */
-export type JoinApis<As extends readonly AnyApi[]> = Api<
+export type JoinApis<As extends readonly AnyApi[]> = ApiContracts<
   readonly [readonly { [I in keyof As]: Resolved<As[I]> }[number][]],
   Empty
 >;

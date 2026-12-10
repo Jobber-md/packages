@@ -1,9 +1,9 @@
-import type { Entry, Problem } from '../contract/contract.js';
+import type { Answers, Entry, Problem } from '../contract/contract.js';
 import type { Issue } from '../contract/schema.js';
 
 /*
- * What a server says once for its operations (its texts, its problem, its limits), what the app
- * adds, and what a refusal is.
+ * What an app says once for its modules' operations, and a module may say for its own (its
+ * texts, its problem, its limits), what only the app says, and what a refusal is.
  */
 
 /* A refusal thrown anywhere in the work. */
@@ -21,7 +21,7 @@ export interface RefusalInit {
   readonly headers?: HeadersInit;
 }
 
-/** What `fail` throws, and what a macro throws to refuse; an app's own errors become one through `refusalOf`. */
+/** What `fail` throws, and what a middleware throws to refuse; an app's own errors become one through `refusalOf`. */
 export class Refusal extends Error {
   readonly init: RefusalInit;
 
@@ -34,7 +34,7 @@ export class Refusal extends Error {
 
 /* The options. */
 
-/** What the server tells the app's log. */
+/** What a module's operations tell the app's log. */
 export type Report =
   /** A refusal its operation doesn't declare: answered with its status's problem. */
   | { readonly kind: 'undeclared'; readonly entry: Entry; readonly refusal: RefusalInit }
@@ -48,8 +48,17 @@ export type Report =
   /** An error that isn't a refusal: a bug, answered 500. */
   | { readonly kind: 'error'; readonly entry: Entry | undefined; readonly error: unknown };
 
-/** A server's options: what its operations answer with, beside their macros. */
-export interface ServerOptions {
+/**
+ * How operations answer: the app's for every module, a module's own (`new Api({ … })`) over the
+ * app's where it gives one.
+ */
+export interface ApiOptions {
+  /**
+   * The errors any operation may answer without naming them: a request that doesn't pass its
+   * schema (400), a request without the right to it (401). An operation's own codes at that
+   * status add to them. The client's are the contracts' (`defineContracts(…, { common })`).
+   */
+  readonly common?: Answers;
   /**
    * An app's own error as a refusal; `null`: a bug, answered 500. A `Refusal`, or an error that
    * extends it, needs none. `entry` is the operation's, none for an error before one was found
@@ -99,7 +108,7 @@ export interface Limits {
 
 /**
  * What the runtime knows of a request that `Request` doesn't carry: given by its adapter, as
- * `server.fetch(request, { ip, host })`. The adapter decides what to trust (a proxy's
+ * `app.fetch(request, { ip, host })`. The adapter decides what to trust (a proxy's
  * `X-Forwarded-For`).
  */
 export interface Connection {
@@ -114,9 +123,6 @@ export interface Exchange extends Connection {
   readonly id: string;
 }
 
-/** What an app gives its modules: the options a module's server leaves out. */
-export type Inherited = Pick<ServerOptions, 'translate' | 'problem' | 'limits' | 'keepAliveMs'>;
-
 /** The code of each status an operation may get without naming it: a 404, a 413, a 500. */
 export type StatusCodes = { readonly [status: number]: string };
 
@@ -127,5 +133,5 @@ export interface AppSettings {
   readonly report?: (report: Report, request: Request) => void;
 }
 
-/** A server's options with the app's: what an operation runs with. */
-export type RunOptions = ServerOptions & AppSettings;
+/** A module's options over the app's, and what only the app says: what an operation runs with. */
+export type RunOptions = ApiOptions & AppSettings;

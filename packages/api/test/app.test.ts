@@ -3,11 +3,11 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts } from '@jobber-space/api';
-import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
+import { defineContract } from '@jobber-space/api';
+import { Api, cors, defineApp, health } from '@jobber-space/api/app';
 import type { AppOptions, Module } from '@jobber-space/api/app';
-import { defineServer, exchangeOf, Refusal } from '@jobber-space/api/server';
-import type { Report, ServerOptions } from '@jobber-space/api/server';
+import { exchangeOf, middleware, Refusal } from '@jobber-space/api/server';
+import type { ApiOptions, Report } from '@jobber-space/api/server';
 
 /* An app of two modules, each its own API: invented resources, invented data. */
 
@@ -21,8 +21,6 @@ const items = defineContract([
   },
 ]);
 
-const itemsApi = defineContracts([items], { common: { 400: 'errors.validation' } });
-
 const bills = defineContract([
   {
     method: 'GET',
@@ -30,8 +28,6 @@ const bills = defineContract([
     response: { 200: z.string(), 404: 'bills.not-found' },
   },
 ]);
-
-const billsApi = defineContracts([bills]);
 
 const texts: Readonly<Record<string, string>> = {
   'errors.not-found': 'Nothing here',
@@ -47,53 +43,41 @@ const appTranslate = (
   values?: Readonly<Record<string, unknown>>,
 ) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name]));
 
-type ItemsOptions = ServerOptions;
+/** Who asked: the request's id, as the app gave it. */
+const asker = middleware(({ request }) => ({ id: exchangeOf(request).id }));
 
-/** The items module: who asked is the request's id, as the app gave it. */
-function itemsModule(log: string[] = [], options: ItemsOptions = {}): Module {
-  const context = defineServer(itemsApi, options).macro('asker', {
-    default: true,
-    derive: (_on: boolean, { request }) => ({ id: exchangeOf(request).id }),
-  });
-
-  return defineModule({
+/** The items module: its own common errors, and who asked at every route. */
+function itemsModule(log: string[] = [], options: ApiOptions = {}): Module {
+  return new Api({
     name: 'items',
-    server: context,
-    routes: [
-      context
-        .routes(items)
-        .get('/items', ({ response, id }) => response(200, [id]))
-        .post('/items', ({ body, response }) => response(201, body.name)),
-    ],
+    contract: items,
+    common: { 400: 'errors.validation' },
+    ...options,
     start: () => {
       log.push('items started');
     },
     stop: () => {
       log.push('items stopped');
     },
-  });
+  })
+    .use(asker)
+    .get('/items', ({ response, id }) => response(200, [id]))
+    .post('/items', ({ body, response }) => response(201, body.name));
 }
 
 function billsModule(log: string[] = []): Module {
-  const context = defineServer(billsApi);
-
-  return defineModule({
+  return new Api({
     name: 'bills',
-    server: context,
-    routes: [
-      context
-        .routes(bills)
-        .get('/bills/:bill', ({ params, fail, response }) =>
-          params.bill === 'b1' ? response(200, 'paid') : fail(404, 'bills.not-found'),
-        ),
-    ],
+    contract: bills,
     start: () => {
       log.push('bills started');
     },
     stop: () => {
       log.push('bills stopped');
     },
-  });
+  }).get('/bills/:bill', ({ params, fail, response }) =>
+    params.bill === 'b1' ? response(200, 'paid') : fail(404, 'bills.not-found'),
+  );
 }
 
 const makeApp = (options: AppOptions = {}) =>
@@ -111,7 +95,7 @@ test('each request goes to the module whose routes have its path, under the app�
   const app = makeApp().use(itemsModule()).use(billsModule());
   const list = await app.fetch(at('/api/items', { headers: { 'x-request-id': 'gw-1' } }));
 
-  // The module's macro knows the id the app gave: one id for the whole request.
+  // The module's middleware knows the id the app gave: one id for the whole request.
   assert.deepEqual(await list.json(), ['gw-1']);
   assert.equal(list.headers.get('x-request-id'), 'gw-1');
   assert.equal(list.headers.get('x-content-type-options'), 'nosniff');
@@ -132,7 +116,7 @@ test('each request goes to the module whose routes have its path, under the app�
   assert.equal((await app.fetch(at('/items'))).status, 404);
 });
 
-test("a module's server takes the app's texts and problem where it gives none", async () => {
+test("a module takes the app's texts and problem where it gives none", async () => {
   const app = makeApp().use(
     itemsModule([], {
       // Its own problem wins over the app's.
@@ -160,20 +144,85 @@ test('two modules of one name, or two that share a path, refuse to join', () => 
   const lookalike = defineContract([
     { method: 'POST', path: '/bills/:id', response: { 204: null } },
   ]);
-  const context = defineServer(defineContracts([lookalike]));
+  const payments = new Api({ name: 'payments', contract: lookalike }).post(
+    '/bills/:id',
+    ({ response }) => response(204),
+  );
 
   assert.throws(
-    () =>
-      makeApp()
-        .use(billsModule())
-        .use(
-          defineModule({
-            name: 'payments',
-            server: context,
-            routes: [context.routes(lookalike).post('/bills/:id', ({ response }) => response(204))],
-          }),
-        ),
+    () => makeApp().use(billsModule()).use(payments),
     /POST \/bills\/:id of "payments" and GET \/bills\/:bill of "bills" may be one address/,
+  );
+});
+
+test('a middleware of the module reaches only the routes written after it', async () => {
+  const notes = defineContract([
+    { method: 'GET', path: '/notes', response: { 200: z.array(z.string()) } },
+    {
+      method: 'POST',
+      path: '/notes',
+      body: z.object({ text: z.string() }),
+      response: { 201: z.string() },
+    },
+  ]);
+  const signIn = middleware(({ request }) => {
+    const user = request.headers.get('authorization')?.replace('Bearer ', '');
+
+    if (!user) {
+      throw new Refusal({ status: 401 });
+    }
+
+    return { user };
+  });
+  const module = new Api({
+    name: 'notes',
+    contract: notes,
+    common: { 401: 'errors.session-required' },
+  })
+    // Written before the sign-in, the list is open, and knows no user.
+    // @ts-expect-error: `user` is added after this route.
+    .get('/notes', ({ response, user }) => response(200, [String(user)]))
+    .use(signIn)
+    .post('/notes', ({ body, response, user }) => response(201, `${user}: ${body.text}`));
+  const app = makeApp().use(module);
+  const add = (headers: Record<string, string>) =>
+    app.fetch(
+      at('/api/notes', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify({ text: 'hello' }),
+      }),
+    );
+
+  assert.deepEqual(await (await app.fetch(at('/api/notes'))).json(), ['undefined']);
+
+  const refused = await add({});
+
+  assert.equal(refused.status, 401);
+  assert.equal((await refused.json()).code, 'errors.session-required');
+  assert.equal(await (await add({ authorization: 'Bearer ana' })).json(), 'ana: hello');
+});
+
+test('a route outside the contract, or a second one, throws as it is written; an operation without one, as the app joins it', () => {
+  const notes = defineContract([
+    { method: 'GET', path: '/notes', response: { 200: z.array(z.string()) } },
+    { method: 'DELETE', path: '/notes/:note', response: { 204: null } },
+  ]);
+  const list = () =>
+    new Api({ name: 'notes', contract: notes }).get('/notes', ({ response }) => response(200, []));
+
+  assert.throws(
+    // @ts-expect-error: the contract has no such operation.
+    () => list().post('/notes', ({ response }) => response(201)),
+    /POST \/notes isn't in the contract of "notes"/,
+  );
+  assert.throws(
+    () => list().get('/notes', ({ response }) => response(200, [])),
+    /GET \/notes has two routes in "notes"/,
+  );
+  assert.throws(() => makeApp().use(list()), /DELETE \/notes\/:note of the contract has no route/);
+  assert.doesNotThrow(() =>
+    makeApp().use(list().delete('/notes/:note', ({ response }) => response(204))),
   );
 });
 
@@ -184,26 +233,18 @@ test('a route is chosen segment by segment, an exact one first at each, however 
     { method: 'GET', path: '/docs/drafts/latest', response: { 200: z.string() } },
     { method: 'GET', path: '/docs/:doc/history', response: { 200: z.string() } },
   ]);
-  const server = defineServer(defineContracts([docs]));
   const app = makeApp().use(
-    defineModule({
-      name: 'docs',
-      server,
-      routes: [
-        server
-          .routes(docs)
-          .get('/docs/:doc/steps/one', ({ params, response }) =>
-            response(200, `steps of ${params.doc}`),
-          )
-          .get('/docs/drafts/:draft/:part', ({ params, response }) =>
-            response(200, `${params.part} of draft ${params.draft}`),
-          )
-          .get('/docs/:doc/history', ({ params, response }) =>
-            response(200, `history of ${params.doc}`),
-          )
-          .get('/docs/drafts/latest', ({ response }) => response(200, 'the latest draft')),
-      ],
-    }),
+    new Api({ name: 'docs', contract: docs })
+      .get('/docs/:doc/steps/one', ({ params, response }) =>
+        response(200, `steps of ${params.doc}`),
+      )
+      .get('/docs/drafts/:draft/:part', ({ params, response }) =>
+        response(200, `${params.part} of draft ${params.draft}`),
+      )
+      .get('/docs/:doc/history', ({ params, response }) =>
+        response(200, `history of ${params.doc}`),
+      )
+      .get('/docs/drafts/latest', ({ response }) => response(200, 'the latest draft')),
   );
   const answer = async (path: string) => (await app.fetch(at(`/api${path}`))).json();
 
@@ -230,30 +271,14 @@ test('two modules share no address where a param’s schema refuses the other’
     { method: 'GET', path: '/people/export', response: { 200: z.string() } },
     { method: 'GET', path: '/people/presets/:preset/:size', response: { 200: z.string() } },
   ]);
-  const peopleServer = defineServer(defineContracts([people]));
-  const presetsServer = defineServer(defineContracts([presets]));
-  const peopleModule = defineModule({
-    name: 'people',
-    server: peopleServer,
-    routes: [
-      peopleServer
-        .routes(people)
-        .get('/people/:person', ({ response }) => response(200, 'a person'))
-        .get('/people/:person/notes/:note', ({ response }) => response(200, 'a note')),
-    ],
-  });
-  const presetsModule = defineModule({
-    name: 'presets',
-    server: presetsServer,
-    routes: [
-      presetsServer
-        .routes(presets)
-        .get('/people/export', ({ response }) => response(200, 'everyone'))
-        .get('/people/presets/:preset/:size', ({ params, response }) =>
-          response(200, `${params.preset} at ${params.size}`),
-        ),
-    ],
-  });
+  const peopleModule = new Api({ name: 'people', contract: people })
+    .get('/people/:person', ({ response }) => response(200, 'a person'))
+    .get('/people/:person/notes/:note', ({ response }) => response(200, 'a note'));
+  const presetsModule = new Api({ name: 'presets', contract: presets })
+    .get('/people/export', ({ response }) => response(200, 'everyone'))
+    .get('/people/presets/:preset/:size', ({ params, response }) =>
+      response(200, `${params.preset} at ${params.size}`),
+    );
   const app = makeApp().use(peopleModule).use(presetsModule);
   const answer = async (path: string) => (await app.fetch(at(`/api${path}`))).json();
 
@@ -270,16 +295,10 @@ test('two modules share no address where a param’s schema refuses the other’
       response: { 200: z.string() },
     },
   ]);
-  const anyoneServer = defineServer(defineContracts([anyone]));
-  const anyoneModule = defineModule({
-    name: 'people',
-    server: anyoneServer,
-    routes: [
-      anyoneServer
-        .routes(anyone)
-        .get('/people/:person', ({ response }) => response(200, 'a person')),
-    ],
-  });
+  const anyoneModule = new Api({ name: 'people', contract: anyone }).get(
+    '/people/:person',
+    ({ response }) => response(200, 'a person'),
+  );
 
   assert.throws(
     () => makeApp().use(anyoneModule).use(presetsModule),
@@ -295,14 +314,10 @@ test('two modules share no address where a param’s schema refuses the other’
       response: { 200: z.string() },
     },
   ]);
-  const laterServer = defineServer(defineContracts([later]));
-  const laterModule = defineModule({
-    name: 'people',
-    server: laterServer,
-    routes: [
-      laterServer.routes(later).get('/people/:person', ({ response }) => response(200, 'a person')),
-    ],
-  });
+  const laterModule = new Api({ name: 'people', contract: later }).get(
+    '/people/:person',
+    ({ response }) => response(200, 'a person'),
+  );
 
   assert.throws(() => makeApp().use(laterModule).use(presetsModule), /may be one address/);
 });
@@ -480,20 +495,13 @@ test('health: live while the process runs, ready only while the app runs', async
 
 test('on: report sees every report of the app’s requests, wherever it is hooked', async () => {
   const seen: string[] = [];
-  const context = defineServer(billsApi);
-  const strict = defineModule({
-    name: 'bills',
-    server: context,
-    routes: [
-      context.routes(bills).get('/bills/:bill', ({ params }) => {
-        if (params.bill === 'b2') {
-          // A code the operation doesn't declare: answered by its status, and reported.
-          throw new Refusal({ status: 410, code: 'bills.gone' });
-        }
+  const strict = new Api({ name: 'bills', contract: bills }).get('/bills/:bill', ({ params }) => {
+    if (params.bill === 'b2') {
+      // A code the operation doesn't declare: answered by its status, and reported.
+      throw new Refusal({ status: 410, code: 'bills.gone' });
+    }
 
-        throw new Error('the ledger is down');
-      }),
-    ],
+    throw new Error('the ledger is down');
   });
   const app = makeApp()
     .use(strict)
@@ -597,15 +605,8 @@ test('on: a hook refuses with fail, by the app’s code and text; what else it r
 
 test('on: error sees every unexpected error, a handler’s or an around’s, wherever it is hooked', async () => {
   const errors: string[] = [];
-  const context = defineServer(billsApi);
-  const failing = defineModule({
-    name: 'bills',
-    server: context,
-    routes: [
-      context.routes(bills).get('/bills/:bill', () => {
-        throw new Error('the ledger is down');
-      }),
-    ],
+  const failing = new Api({ name: 'bills', contract: bills }).get('/bills/:bill', () => {
+    throw new Error('the ledger is down');
   });
   const app = makeApp()
     .use({
@@ -642,12 +643,9 @@ test('on: every hook knows the operation its request goes to, before any runs', 
       response: { 200: z.number() },
     },
   ]);
-  const context = defineServer(defineContracts([admin]));
-  const stats = defineModule({
-    name: 'admin',
-    server: context,
-    routes: [context.routes(admin).get('/admin/stats', ({ response }) => response(200, 42))],
-  });
+  const stats = new Api({ name: 'admin', contract: admin }).get('/admin/stats', ({ response }) =>
+    response(200, 42),
+  );
   const app = makeApp()
     .on('request', ({ entry, request, fail }) => {
       seen.push(`${request.method} ${entry?.address ?? 'none'}`);

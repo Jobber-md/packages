@@ -1,74 +1,52 @@
-import type { Api, Contract, Entry } from '../contract/contract.js';
-import type { Macros, RunMacro } from './macros.js';
+import type { Entry, Operation } from '../contract/contract.js';
+import type { Handler } from './handler.js';
+import type { Step } from './middleware.js';
 import type { RunOptions } from './options.js';
-import { routesOf } from './routes.js';
-import type { Route, Routes } from './routes.js';
 
 /* The app's operations: each module's routes bound to its options, one router for them all. */
 
-/** A macro that runs at a route, with the route's value. */
-export interface BoundMacro {
-  readonly macro: RunMacro;
-  readonly value: unknown;
+/**
+ * A route as a module keeps it: its operation, the module's middleware written before it, its
+ * own, and its handler.
+ */
+export interface Route {
+  readonly operation: Operation;
+  /** The module's (`.use`), run before the request's parts are checked. */
+  readonly before: readonly Step[];
+  /** Its own, given before its handler, run once they are. */
+  readonly after: readonly Step[];
+  readonly handle: Handler<Operation, object>;
 }
 
-/** An operation the app may run: its entry, its handler, its module's options, its macros. */
+/** An operation the app may run: its entry, its route, its module's options. */
 export interface Bound {
   readonly entry: Entry;
-  readonly handle: Route['handle'];
+  readonly route: Route;
   readonly options: RunOptions;
-  /** The macros that run at its route, in the order they were added. */
-  readonly macros: readonly BoundMacro[];
 }
 
 /**
- * A module's routes, each bound to its operation, the module's options and the macros its
- * options turn on. An operation without a route, a route of an operation outside the API, or two
- * for one, throw here, as the module joins its app.
+ * A module's routes, each bound to its operation's entry and the module's options. An operation
+ * of its contract without a route throws here, as the module joins its app.
  */
 export function bind(
   options: RunOptions,
-  api: Api,
-  routes: readonly Routes<Contract, Macros>[],
-  macrosOf: (route: Route, entry: Entry) => readonly BoundMacro[],
+  operations: readonly { readonly operation: Operation; readonly entry: Entry }[],
+  routes: readonly Route[],
 ): Bound[] {
-  const handlers = new Map<Entry, Route>();
-  const problems: string[] = [];
-  // A route is of the very operation the API was joined from, not of another at its address.
-  const byOperation = new Map(
-    api.contracts
-      .flat()
-      .map((operation) => [operation, api.operations[`${operation.method} ${operation.path}`]!]),
-  );
+  const byOperation = new Map(routes.map((route) => [route.operation, route]));
+  const missing = operations.filter(({ operation }) => !byOperation.has(operation));
 
-  for (const route of routes.flatMap((one) => routesOf(one).list)) {
-    const entry = byOperation.get(route.operation);
-    const address = `${route.operation.method} ${route.operation.path}`;
-
-    if (!entry) {
-      problems.push(`${address} has a route, and isn't in the API's contracts`);
-    } else if (handlers.has(entry)) {
-      problems.push(`${address} has two routes`);
-    } else {
-      handlers.set(entry, route);
-    }
+  if (missing.length > 0) {
+    throw new TypeError(
+      `${missing.map(({ entry }) => entry.address).join(', ')} of the contract ${missing.length === 1 ? 'has' : 'have'} no route`,
+    );
   }
 
-  for (const entry of byOperation.values()) {
-    if (!handlers.has(entry)) {
-      problems.push(`${entry.address} has no route`);
-    }
-  }
-
-  if (problems.length > 0) {
-    throw new TypeError(`The API's routes don't match its contracts:\n${problems.join('\n')}`);
-  }
-
-  return [...handlers].map(([entry, route]) => ({
+  return operations.map(({ operation, entry }) => ({
     entry,
-    handle: route.handle,
+    route: byOperation.get(operation)!,
     options,
-    macros: macrosOf(route, entry),
   }));
 }
 

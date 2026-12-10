@@ -4,9 +4,9 @@ import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
 import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
+import type { Reply } from './handler.js';
 import { Refusal } from './options.js';
 import type { RunOptions } from './options.js';
-import type { Reply } from './routes.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
