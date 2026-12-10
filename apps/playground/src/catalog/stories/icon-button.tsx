@@ -1,13 +1,15 @@
 import { SettingsIcon } from 'lucide-react';
 
-import { IconButton } from '@jobber-space/components/icon-button';
-import { iconButtonStyles } from '@jobber-space/components/icon-button/styles';
+import { IconButton, iconButtonVariants } from '@jobber-space/components/icon-button';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(iconButtonStyles, ['variant', 'tone', 'size', 'rounded']),
+  variant: options(iconButtonVariants.variant, 'ghost'),
+  tone: options(iconButtonVariants.tone, 'neutral'),
+  size: options(iconButtonVariants.size, 'md'),
+  rounded: options(iconButtonVariants.rounded, 'md'),
   disabled: boolean(),
 };
 

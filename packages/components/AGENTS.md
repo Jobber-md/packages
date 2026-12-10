@@ -105,6 +105,14 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
     no list of values is written by hand (`chip.tsx`). Never a recipe call or an object literal in render as the value;
   - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
     `group-data-*` (`status.styles.ts`), so they stay server components.
+- **A component in CSS** (`docs/css-proposal.md`, step 3; Button and IconButton so far): its look is
+  `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
+  utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
+  it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
+  contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
+  works in every variant. What two components share is an `@utility` (`utilities/button.css`). `theme.css` imports
+  the file until the last component moves; the axes' values are `<name>Variants` for the playground. `pnpm css-draft`
+  writes the start of a component's file. Its old recipe stays only while a part that hasn't moved still uses it.
 - **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
   across parts; a variant that styles one part names its slot (`{ root: 'text-xs' }`). It is called once at module
   level (`const styles = dataListStyles()`), and a slot takes the variants where it is used

@@ -1,6 +1,8 @@
 import { baseButtonStyles } from '#/components/button/button.styles.js';
 import { tv } from '#/utils/tv.js';
 
+// IconButton is CSS now: these stay until the last part with its classes moves (button.styles.ts).
+
 /** A square per size, as tall as a text button of that size: the same tokens (`--size-control-*`). */
 const iconButtonSizes = {
   sm: 'size-control-sm',

@@ -8,32 +8,49 @@ import { useHeldPending } from '#/sdk/held-pending.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-
-import { buttonStyles } from './button.styles.js';
+import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
 type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
 
-export type ButtonProps = Loose<SdkButtonProps> &
-  VariantProps<typeof buttonStyles> & {
-    /**
-     * The spinner it shows while pending, in place of a leading icon; `false` where the children
-     * show the wait themselves (`data-show="idle"` / `"pending"`).
-     */
-    spinner?: boolean | undefined;
-    /**
-     * Holds it pending from outside, for work it doesn't start itself: a form's submit button
-     * while the form sends, a button whose mutation runs elsewhere. The same state as an
-     * `onClick` promise gives, and the two make one wait: pending while `loading` is true or
-     * its own promise runs, whichever ends later, announced once.
-     */
-    loading?: boolean | undefined;
-  };
+/** The kit's looks; an app adds its own in CSS (utilities/button.css says how). */
+export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link' | (string & {});
+
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
+
+/** Each axis's values, for the playground's controls. */
+export const buttonVariants = {
+  variant: ['solid', 'soft', 'outline', 'ghost', 'link'],
+  tone: tones,
+  size: ['sm', 'md', 'lg', 'xl'],
+} as const;
+
+export type ButtonProps = Loose<SdkButtonProps> & {
+  /** How it looks: solid by default. */
+  variant?: ButtonVariant | undefined;
+  /** What it means, and its colours: primary by default. */
+  tone?: Tone | undefined;
+  /** 32, 36, 40 or 44 px tall: md by default. */
+  size?: ButtonSize | undefined;
+  /**
+   * The spinner it shows while pending, in place of a leading icon; `false` where the children
+   * show the wait themselves (`data-show="idle"` / `"pending"`).
+   */
+  spinner?: boolean | undefined;
+  /**
+   * Holds it pending from outside, for work it doesn't start itself: a form's submit button
+   * while the form sends, a button whose mutation runs elsewhere. The same state as an
+   * `onClick` promise gives, and the two make one wait: pending while `loading` is true or
+   * its own promise runs, whichever ends later, announced once.
+   */
+  loading?: boolean | undefined;
+};
 
 /**
  * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
- * what it means (primary, neutral, danger), any with any; solid and primary by default.
+ * what it means (one of the six, or an app's own), any with any; solid and primary by default.
+ * They reach the element as `data-variant`, `data-tone` and `data-size`, and its look is CSS
+ * (button.css), so a `className` of the app's sits above it, no merging.
  *
  * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles,
  * and so does `loading` while it is true: `aria-busy`, `data-pending`, presses ignored
@@ -50,13 +67,13 @@ export type ButtonProps = Loose<SdkButtonProps> &
  * ```
  *
  * A link through `render={<Link href={…} />}`: ui-sdk tells by the element, no `nativeButton`.
- * Its `data-slot` is ui-sdk's, `button`, for IconButton too, and a `data-slot` passed to it,
- * or by a trigger that renders it, gives way to it.
+ * Its `data-slot` is ui-sdk's, `button`, and a `data-slot` passed to it, or by a trigger that
+ * renders it, gives way to it.
  */
 export function Button({
-  variant,
-  tone,
-  size,
+  variant = 'solid',
+  tone = 'primary',
+  size = 'md',
   spinner = true,
   loading = false,
   className,
@@ -80,10 +97,13 @@ export function Button({
       {...pending.attributes}
       pendingAnnouncement={pending.pendingAnnouncement}
       onClick={pending.onClick}
-      className={mergeClass(
-        buttonStyles({ variant, tone, size }),
-        typeof className === 'function' ? (state) => className(pending.held(state)) : className,
-      )}
+      data-variant={variant}
+      data-tone={tone}
+      data-size={size}
+      {...(className !== undefined && {
+        className:
+          typeof className === 'function' ? (state) => className(pending.held(state)) : className,
+      })}
       {...(style !== undefined && {
         style: typeof style === 'function' ? (state) => style(pending.held(state)) : style,
       })}
