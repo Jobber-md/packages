@@ -29,6 +29,12 @@
 @import './themes/default.css';
 /* data-tone and the --tone-* colours the *-tone utilities read. */
 @import './tokens/tones.css';
+/*
+ * The components already in nested CSS (docs/css-proposal.md, step 3): until every one is, the theme
+ * brings them, so an app's one import stays the same. The rest still take the classes below.
+ */
+@import '../components/button/button.css';
+@import '../components/icon-button/icon-button.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

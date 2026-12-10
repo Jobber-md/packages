@@ -8,18 +8,34 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-
-import { iconButtonStyles } from './icon-button.styles.js';
+import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
 type SdkButtonProps = ComponentProps<typeof SdkButton>;
 
-export type IconButtonProps = Loose<SdkButtonProps> &
-  VariantProps<typeof iconButtonStyles> & {
-    /** It has no text, so this is all a screen reader gets. */
-    'aria-label': string;
-  };
+/** A text button's looks but `link`; an app adds its own in CSS (utilities/button.css says how). */
+export type IconButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | (string & {});
+
+/** Each axis's values, for the playground's controls. */
+export const iconButtonVariants = {
+  variant: ['solid', 'soft', 'outline', 'ghost'],
+  tone: tones,
+  size: ['sm', 'md', 'lg', 'xl'],
+  rounded: ['md', 'full'],
+} as const;
+
+export type IconButtonProps = Loose<SdkButtonProps> & {
+  /** How it looks: ghost by default. */
+  variant?: IconButtonVariant | undefined;
+  /** What it means, and its colours: neutral by default. */
+  tone?: Tone | undefined;
+  /** A square as tall as a text button of that size: md by default. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  /** A text button's corners (`md`, the default) or round. */
+  rounded?: 'md' | 'full' | undefined;
+  /** It has no text, so this is all a screen reader gets. */
+  'aria-label': string;
+};
 
 /**
  * A button with only an icon inside, on ui-sdk's Button like `Button` (pending on a
@@ -33,10 +49,10 @@ export type IconButtonProps = Loose<SdkButtonProps> &
  *   </IconButton>
  */
 export function IconButton({
-  variant,
-  tone,
-  size,
-  rounded,
+  variant = 'ghost',
+  tone = 'neutral',
+  size = 'md',
+  rounded = 'md',
   className,
   onClick,
   render,
@@ -48,7 +64,11 @@ export function IconButton({
       {...defined(props)}
       // ui-sdk's slot is `button`, Button's too: the element takes ours (sdk/with-slot.ts).
       render={withSlot('icon-button', 'button', render)}
-      className={mergeClass(iconButtonStyles({ variant, tone, size, rounded }), className)}
+      data-variant={variant}
+      data-tone={tone}
+      data-size={size}
+      data-rounded={rounded}
+      {...(className !== undefined && { className })}
       {...(onClick && { onClick: reportingFailures(onClick) })}
     >
       {/* While pending, a spinner in place of the icon; a function child lays itself out. */}

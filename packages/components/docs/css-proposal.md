@@ -776,7 +776,9 @@ popups, the rest. For each:
 - compare with step 0's screenshots.
 
 While it's under way, both live side by side: moved parts in `@layer components`, the rest on utilities and
-`@source`, as today.
+`@source`, as today. `theme.css` imports the moved ones, so an app's import stays the same until step 6. Moved so far:
+Button and IconButton, whose shared look is `@utility button-look` (`utilities/button.css`); their recipes stay while
+the parts that draw a button with its classes haven't moved.
 
 ### Step 4. `form`, `editor`, the playground (2 days)
 

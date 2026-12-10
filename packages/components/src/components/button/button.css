@@ -1,0 +1,44 @@
+/*
+ * Button: the button's look (utilities/button.css) with a text button's sizes, and `link`, an
+ * action that reads as a link in a run of text. Needs theme.css; draws a Spinner while pending.
+ */
+@layer components {
+  [data-slot='button'] {
+    @apply button-look;
+
+    /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
+    @apply h-control-md gap-2 px-control-md text-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+
+    &[data-size='sm'] {
+      @apply h-control-sm gap-1.5 px-control-sm text-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply h-control-lg px-control-lg;
+    }
+
+    /* A page of one form (signing in): as tall as the tap target, beside xl fields. */
+    &[data-size='xl'] {
+      @apply h-control-xl px-control-xl;
+    }
+
+    /*
+     * In its tone's colour and underlined as TextLink is, at the text's own size: after the sizes,
+     * whose height, padding and type it takes back. A link to a page is a TextLink.
+     */
+    &[data-variant='link'] {
+      --button-bg: transparent;
+      --button-bg-hover: transparent;
+      --button-bg-pressed: transparent;
+      --button-fg: var(--tone-text);
+
+      @apply h-auto rounded-sm px-0 text-[length:inherit] leading-[inherit];
+      @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+    }
+
+    &[data-variant='link'][data-tone='neutral'] {
+      --button-fg: var(--text-neutral);
+    }
+  }
+}
