@@ -113,7 +113,7 @@ const healthAnswer = (status: number, body: object) =>
 
 /**
  * `/health` and `/ready`, outside the app's prefix and its modules: what a balancer and an
- * orchestrator ask, answered before any module's context.
+ * orchestrator ask, answered before any module's macros.
  */
 export function health(options: HealthOptions = {}): Module {
   const live = options.live ?? '/health';

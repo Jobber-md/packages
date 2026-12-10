@@ -1,6 +1,6 @@
 import type { Entry, Meta } from '../contract/contract.js';
 import { exchangeOf, Refusal } from '../server/index.js';
-import type { Connection, Macros, RefusalInit, Report } from '../server/index.js';
+import type { Connection, RefusalInit, Report } from '../server/index.js';
 import {
   bindModule,
   createRouter,
@@ -14,7 +14,7 @@ import type {
   Bound,
   Inherited,
   Router,
-  ServerOptions,
+  RunOptions,
   StatusCodes,
 } from '../server/internal.js';
 import { servingOf } from './module.js';
@@ -63,7 +63,7 @@ export interface ResponseEvent<M = Meta> extends RequestEvent<M> {
   readonly ms: number;
 }
 
-/** An error no module expected: a handler's, a context's, an `around`'s. */
+/** An error no module expected: a handler's, a macro's, an `around`'s. */
 export interface FailureEvent<M = Meta> extends RequestEvent<M> {
   readonly error: unknown;
 }
@@ -110,12 +110,7 @@ export interface AppHooks<M = Meta> {
  * What an app says once, for all its modules and for the answers no module gives; `M` is its
  * `meta`.
  */
-export interface AppOptions<M = Meta> extends Omit<Inherited, 'macros'> {
-  /**
-   * What an operation's `meta` asks of it, by key, for every module's: a module's context gives
-   * its own under a key.
-   */
-  readonly macros?: Macros<M>;
+export interface AppOptions extends Inherited {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
   /**
@@ -261,10 +256,9 @@ async function within(
  *
  *   await app.start();
  */
-export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
+export function defineApp<M = Meta>(options: AppOptions = {}): App<M> {
   const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
-  // The macros are typed by the app's meta; at run time they are any meta's.
-  const inherited = given as Inherited;
+  const inherited: Inherited = given;
   const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module<unknown>[] = [];
   const operations: { readonly module: Module<unknown>; readonly bound: Bound }[] = [];
@@ -299,7 +293,7 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
 
   // The answers no operation gives: an address none has, an error before one runs (a module's
   // `around` that threw, an adapter's refusal), with the app's texts, problem and codes.
-  const own: ServerOptions<unknown> = { ...inherited, ...settings, context: () => ({}) };
+  const own: RunOptions = { ...inherited, ...settings };
 
   const stopStarted = async (): Promise<unknown[]> => {
     const failures: unknown[] = [];
@@ -352,7 +346,7 @@ export function defineApp<M = Meta>(options: AppOptions<M> = {}): App<M> {
       const serving = servingOf(module);
 
       if (serving) {
-        const bound = bindModule(serving.context, serving.routes, inherited, settings);
+        const bound = bindModule(serving.server, serving.routes, inherited, settings);
 
         for (const { entry } of bound) {
           const shared = operations.find(

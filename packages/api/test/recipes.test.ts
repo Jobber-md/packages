@@ -6,7 +6,7 @@ import * as z from 'zod';
 import { defineContract, defineContracts } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import { defineClient } from '@jobber-space/api/client';
-import { defineContext } from '@jobber-space/api/server';
+import { defineServer } from '@jobber-space/api/server';
 
 /*
  * The README's recipes, as they are written there: an app tested through its client with no
@@ -34,12 +34,12 @@ const api = defineContracts([notes, people], { common });
 
 /** The app's module of notes, kept in memory. */
 function notesModule() {
-  const context = defineContext(api, { context: () => ({}) });
+  const context = defineServer(api);
   const kept = new Map<string, z.output<typeof Note>>();
 
   return defineModule({
     name: 'notes',
-    context,
+    server: context,
     routes: [
       context
         .routes(notes)
@@ -93,12 +93,12 @@ test('an app tested through its client: no network, every answer checked by the 
 test('a page against a mock app: the contracts it mocks answer, the rest are a 404', async () => {
   // The mock serves the notes alone: an API of the contracts it mocks, joined with the same common codes.
   const mocked = defineContracts([notes], { common });
-  const context = defineContext(mocked, { context: () => ({}) });
+  const context = defineServer(mocked);
   const kept = [{ id: 'n1', text: 'Buy milk' }];
   const mock = defineApp().use(
     defineModule({
       name: 'mock',
-      context,
+      server: context,
       routes: [
         context
           .routes(notes)

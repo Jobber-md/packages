@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts, formData } from '@jobber-space/api';
-import { defineContext } from '@jobber-space/api/server';
+import { defineServer } from '@jobber-space/api/server';
 import type { FormPart, HandlerInput } from '@jobber-space/api/server';
 
 import { serve } from './fixtures.ts';
@@ -21,7 +21,7 @@ const imports = defineContract([
 ]);
 
 const api = defineContracts([imports], { common: { 400: 'errors.validation' } });
-const context = defineContext(api, { context: () => ({}), limits: { form: 1024 } });
+const context = defineServer(api, { limits: { form: 1024 } });
 
 type Input = HandlerInput<(typeof imports)[0], object>;
 

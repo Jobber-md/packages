@@ -1,135 +1,236 @@
-import type { Entry } from '../contract/contract.js';
-import type { Limit, RateLimiter, RateRule } from './limits.js';
+import type { Entry, Operation } from '../contract/contract.js';
 import { ServerRefusal } from './response.js';
+import type { RequestOf } from './routes.js';
 
 /*
- * Macros: what an operation's `meta` asks of it, run around its context and handler by the key
- * it is said under. `meta: { timeoutMs: 5000 }` and `macros: { timeoutMs: timeout() }` answer
- * an operation that takes longer with a 504; an operation that doesn't say it runs without.
+ * Macros: what a server adds to its routes, each under a name a route's options say a value of.
+ * `.macro('timeoutMs', timeout())` and `{ timeoutMs: 5000 }` at a route answer an operation that
+ * takes longer with a 504; a route that says none runs without, unless the macro has a default.
  */
 
-/** What a macro gets beside its value: the request, its operation, the answer's headers, the rest. */
-export interface MacroInput {
+/** What every macro and every handler gets before any macro adds to it: the request. */
+export interface BaseInput {
+  readonly request: Request;
+}
+
+/** Where a macro runs: the request, its operation, and the answer's headers, which the handler may change. */
+export interface MacroAt {
   readonly request: Request;
   readonly entry: Entry;
-  /** The answer's headers, the handler's `responseHeaders`: what a macro sets, the handler may change. */
   readonly headers: Headers;
-  /**
-   * The request's JSON body as read, before its schema checks it: within its limit, of a JSON
-   * type, `undefined` when there is none. Read once: the operation reads the same. A body
-   * it can't read throws the operation's refusal (413, 415, 400). None for an operation of no
-   * JSON body.
-   */
-  readonly body: () => Promise<unknown>;
-  /**
-   * The rest of the operation: the macros after it, the context, the handler. It answers, a
-   * refusal's problem too; it throws only for what a macro after it throws.
-   */
-  readonly next: () => Promise<Response>;
 }
 
 /**
- * What an operation's `meta` value under a key does: around its context and handler, before any
- * context is built. It answers by calling `next`, or refuses by throwing a `Refusal`.
+ * A macro's value that depends on the route's input, as a rate limit's `key` reads its body: a
+ * type lambda, its `value` read with `input` set to the route's.
+ *
+ *   interface Limits extends ByInput { readonly value: readonly RateLimit<this['input']>[] }
  */
-// A method's parameters are bivariant: a macro of a narrower value fits a key of a wider one.
-export type Macro<V> = {
-  bivarianceHack(value: V, input: MacroInput): Promise<Response>;
-}['bivarianceHack'];
+export interface ByInput {
+  readonly input: unknown;
+  readonly value: unknown;
+}
 
-/** A macro per key of the app's `meta`, each run with that key's value where an operation says one. */
-export type Macros<M> = { readonly [K in keyof M]?: Macro<Exclude<M[K], undefined>> };
+/** A macro's value at a route whose input is `I`. */
+export type ValueAt<V, I> = V extends ByInput ? (V & { readonly input: I })['value'] : V;
+
+/** What `beforeHandle` gets of a route it doesn't know: the request checked, its parts unknown. */
+export interface CheckedInput extends BaseInput {
+  readonly params: unknown;
+  readonly query: unknown;
+  readonly headers: unknown;
+  readonly body: unknown;
+}
 
 /**
- * `meta: { timeoutMs: 5000 }`: an operation that hasn't answered in time is a 504, with its
- * status's code. The handler goes on, as nothing can stop it from outside: it is the answer that
- * doesn't wait. A stream of events has answered once it starts.
+ * What a macro does with its value, where a route enables it: each hook is optional.
+ *
+ * - `derive` runs before the request is checked, in the order the macros were added: what it
+ *   returns is added to the input of the macros that need it and of the handler (a caller). It
+ *   gets the request and what the macros it `needs` added.
+ * - `beforeHandle` runs once the request is checked, before the handler: it gets the route's
+ *   whole input (a rate limit read by the body).
+ * - `around` wraps the rest of the operation, the other macros' hooks too: it answers by calling
+ *   `next` (a timeout, a cache rule).
+ *
+ * Each refuses by throwing a `Refusal`, answered as its operation declares.
  */
-export function timeout(): Macro<number> {
-  return async (ms, { next }) => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new ServerRefusal(504)), ms);
-    });
+export interface MacroDef<V, Out extends object, Needs extends string> {
+  /** The value of a route that says none; without one, the macro is off unless the route says one. */
+  readonly default?: V;
+  /** The macros whose additions `derive` and `beforeHandle` read: a route can't turn one off and keep this one on. */
+  readonly needs?: readonly Needs[];
+  readonly derive?: (value: V, input: never, at: MacroAt) => Out | Promise<Out>;
+  readonly beforeHandle?: (value: V, input: never, at: MacroAt) => void | Promise<void>;
+  readonly around?: (value: V, next: () => Promise<Response>, at: MacroAt) => Promise<Response>;
+}
 
-    try {
-      return await Promise.race([next(), late]);
-    } finally {
-      clearTimeout(timer);
-    }
+/**
+ * A macro as a server's chain keeps it, for TypeScript: its value, what it adds, whether it has
+ * a default, the macros it needs.
+ */
+export interface Macro<
+  V = unknown,
+  Out extends object = object,
+  Default extends boolean = boolean,
+  Needs extends string = string,
+> {
+  readonly value: V;
+  readonly out: Out;
+  readonly default: Default;
+  readonly needs: Needs;
+}
+
+/** A server's macros by name. */
+export type Macros = { readonly [name: string]: Macro };
+
+/** A macro as the server runs it: its name and its hooks, of any value. */
+export interface RunMacro {
+  readonly name: string;
+  readonly default?: unknown;
+  readonly needs: readonly string[];
+  readonly derive?: (value: unknown, input: object, at: MacroAt) => object | Promise<object>;
+  readonly beforeHandle?: (value: unknown, input: object, at: MacroAt) => void | Promise<void>;
+  readonly around?: (
+    value: unknown,
+    next: () => Promise<Response>,
+    at: MacroAt,
+  ) => Promise<Response>;
+}
+
+/* A route's options and its input. */
+
+/** Whether the macro `K` runs at a route of options `O`: said and not `false`, or on by default. */
+type Enabled<Ms extends Macros, O, K extends keyof Ms> = K extends keyof O
+  ? [O[K]] extends [false | undefined]
+    ? false
+    : true
+  : Ms[K]['default'];
+
+/** The macros that run at a route of options `O`. */
+export type EnabledKeys<Ms extends Macros, O> = {
+  [K in keyof Ms]: Enabled<Ms, O, K> extends true ? K : never;
+}[keyof Ms];
+
+type Intersect<U> = (U extends unknown ? (u: U) => void : never) extends (i: infer I) => void
+  ? I
+  : never;
+
+/** What the macros that run at a route add to its input, all at once. */
+export type Added<Ms extends Macros, O> = [EnabledKeys<Ms, O>] extends [never]
+  ? object
+  : Intersect<
+        { [K in EnabledKeys<Ms, O>]: Ms[K]['out'] }[EnabledKeys<Ms, O>]
+      > extends infer A extends object
+    ? A
+    : object;
+
+/** What a route's handler, and its options' functions, get: the request checked, what its macros added. */
+export type RouteInput<Op extends Operation, Ms extends Macros, O> = BaseInput &
+  RequestOf<Op> &
+  Added<Ms, O>;
+
+/** The macros that run at a route while one they need doesn't. */
+type Unmet<Ms extends Macros, O> = {
+  [K in EnabledKeys<Ms, O>]: [Exclude<Ms[K]['needs'], EnabledKeys<Ms, O>>] extends [never]
+    ? never
+    : K;
+}[EnabledKeys<Ms, O>];
+
+/** What a route's options may be, before TypeScript reads them back: a plain value or `false` per macro. */
+export type OptionFlags<Ms extends Macros> = {
+  readonly [K in keyof Ms]?: Ms[K]['value'] extends ByInput ? unknown : Ms[K]['value'] | false;
+};
+
+/**
+ * A route's options as written, read back into `O`: a plain value is itself; one that depends on
+ * the input is typed by what the other options turned on; a macro whose needs this route turns
+ * off is an error that names them. Homomorphic over `O`, and intersected with nothing, or
+ * TypeScript can't type the functions in it.
+ */
+export type RouteOptions<Ms extends Macros, Op extends Operation, O> = {
+  [K in keyof O]: K extends keyof Ms
+    ? K extends Unmet<Ms, O>
+      ? `"${K & string}" needs ${Exclude<Ms[K]['needs'], EnabledKeys<Ms, O>> & string}, which this route turns off`
+      : Ms[K]['value'] extends ByInput
+        ? ValueAt<Ms[K]['value'], RouteInput<Op, Ms, O>> | false
+        : O[K]
+    : never;
+};
+
+/** What `derive` gets: the request, and what the macros it needs add. */
+export type NeededInput<Ms extends Macros, N extends string> = BaseInput &
+  ([N] extends [never] ? object : Intersect<Ms[N & keyof Ms]['out']>);
+
+/**
+ * The value a route gives the macro, its default where it names none; `undefined`: off, as
+ * `false` or `undefined` under its name says.
+ */
+export function valueOf(macro: RunMacro, options: Readonly<Record<string, unknown>>): unknown {
+  if (!(macro.name in options)) {
+    return macro.default;
+  }
+
+  const given = options[macro.name];
+
+  return given === false ? undefined : given;
+}
+
+/* The package's own macros, beside `rateLimit` (limits.ts). */
+
+/**
+ * `timeoutMs: 5000` at a route: an operation that hasn't answered in time is a 504, with its
+ * status's code. The handler goes on, as nothing can stop it from outside: it is the answer that
+ * doesn't wait. A stream of events has answered once it starts. With a `default`, every route
+ * that says none has it.
+ */
+export function timeout<const D extends number | undefined = undefined>(
+  options: { readonly default?: D } = {},
+): {
+  readonly default: D;
+  readonly around: (ms: number, next: () => Promise<Response>) => Promise<Response>;
+} {
+  return {
+    default: options.default as D,
+    around: async (ms, next) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new ServerRefusal(504)), ms);
+      });
+
+      try {
+        return await Promise.race([next(), late]);
+      } finally {
+        clearTimeout(timer);
+      }
+    },
   };
 }
 
 /**
- * `meta: { cache: 'private, max-age=60' }`: the `Cache-Control` of a success, unless its handler
+ * `cache: 'private, max-age=60'` at a route: the `Cache-Control` of a success, unless its handler
  * set one. A refusal is never kept.
  */
-export function cacheControl(): Macro<string> {
-  return async (value, { next }) => {
-    const response = await next();
+export function cacheControl(): {
+  readonly around: (value: string, next: () => Promise<Response>) => Promise<Response>;
+} {
+  return {
+    around: async (value, next) => {
+      const response = await next();
 
-    if (!response.ok || response.headers.has('cache-control')) {
-      return response;
-    }
+      if (!response.ok || response.headers.has('cache-control')) {
+        return response;
+      }
 
-    const headers = new Headers(response.headers);
+      const headers = new Headers(response.headers);
 
-    headers.set('cache-control', value);
+      headers.set('cache-control', value);
 
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
-  };
-}
-
-/**
- * A rule of `rateLimit`, by its name: what the caller's address may ask in a window, and what
- * one value of the request may: an email, an account. A request whose value is none (a body
- * without one) is counted by its address alone.
- */
-export interface MacroRateRule extends Omit<RateRule, 'key' | 'by'> {
-  readonly by?: Limit & {
-    readonly value: (
-      input: Omit<MacroInput, 'next'>,
-    ) => string | undefined | Promise<string | undefined>;
-  };
-}
-
-export type RateRules = Readonly<Record<string, MacroRateRule>>;
-
-/**
- * `meta: { rateLimit: 'sign-in' }`: the request counted by the rule of that name, before its
- * context: by its caller's address, by a value read of it (`by.value`), or both.
- *
- *   rateLimit(limits, {
- *     'sign-in': {
- *       ip: { limit: 20, ttlMs: 60_000 },
- *       by: { limit: 5, ttlMs: 900_000, value: async ({ body }) => emailOf(await body()) },
- *     },
- *   })
- */
-export function rateLimit<const R extends RateRules>(
-  limiter: RateLimiter,
-  rules: R,
-): Macro<keyof R & string> {
-  return async (name, input) => {
-    const rule = rules[name];
-
-    if (!rule) {
-      throw new TypeError(`No rate rule "${name}": the rules are ${Object.keys(rules).join(', ')}`);
-    }
-
-    const { by, ...rest }: MacroRateRule = rule;
-    const value = by ? await by.value(input) : undefined;
-    const counted: RateRule = { ...rest, key: name };
-
-    await limiter.count(
-      input.request,
-      by && value !== undefined ? { ...counted, by: { ...by, value } } : counted,
-    );
-
-    return input.next();
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    },
   };
 }

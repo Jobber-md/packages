@@ -1,8 +1,8 @@
 import type { Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Schema } from '../contract/schema.js';
-import { Refusal } from './context.js';
-import type { Connection, Exchange, ServerOptions } from './context.js';
+import { Refusal } from './options.js';
+import type { Connection, Exchange, ServerOptions } from './options.js';
 import { InvalidRequest, ServerRefusal } from './response.js';
 import type { RequestOf } from './routes.js';
 import { openUpload } from './upload.js';
@@ -71,7 +71,7 @@ export async function checkRequest(
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
-  options: Pick<ServerOptions<unknown>, 'limits'>,
+  options: Pick<ServerOptions, 'limits'>,
 ): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
   const { limits } = options;
   let params: unknown = rawParams;
@@ -182,7 +182,7 @@ const bodies = new WeakMap<Request, Promise<unknown>>();
  */
 export function jsonBody(
   request: Request,
-  options: Pick<ServerOptions<unknown>, 'limits'>,
+  options: Pick<ServerOptions, 'limits'>,
 ): Promise<unknown> {
   let read = bodies.get(request);
 

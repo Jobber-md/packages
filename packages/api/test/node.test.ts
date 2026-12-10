@@ -10,7 +10,7 @@ import * as z from 'zod';
 import { defineContract, defineContracts, stream } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import { requestListener, serve } from '@jobber-space/api/node';
-import { defineContext, events, exchangeOf } from '@jobber-space/api/server';
+import { defineServer, events, exchangeOf } from '@jobber-space/api/server';
 
 /* `/node`: an app on a real `node:http` server, behind proxies, stopped in order. Invented data. */
 
@@ -37,7 +37,7 @@ const api = defineContracts([ops]);
 function makeApp() {
   const seen: string[] = [];
   let release = () => {};
-  const context = defineContext(api, { context: () => ({}) });
+  const context = defineServer(api);
   const routes = context
     .routes(ops)
     .post('/notes', ({ body, response }) => response(201, body))
@@ -73,7 +73,7 @@ function makeApp() {
   const app = defineApp().use(
     defineModule({
       name: 'notes',
-      context,
+      server: context,
       routes: [routes],
       start: () => {
         seen.push('started');

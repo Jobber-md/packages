@@ -24,7 +24,7 @@ import * as z from 'zod';
 import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import { defineApp, defineModule } from '@jobber-space/api/app';
-import { defineContext } from '@jobber-space/api/server';
+import { cacheControl, defineServer, rateLimit, timeout } from '@jobber-space/api/server';
 
 export const meta = z.object({ public: z.boolean().default(false) });
 
@@ -45,9 +45,13 @@ export const loud = defineClient<typeof api>()({ baseUrl: '/api', throw: true, f
 export const list = () => http.get('/flows');
 export const close = () => subscribe(http, '/flows/:flow/events', { params: { flow: 'f1' }, events: {} });
 
-export const app = defineContext(api, { context: () => ({ user: 'ana' }) });
-export const flowRoutes = app.routes(flows).get('/flows', ({ response }) => response(200, []));
-export const core = defineModule({ name: 'core', context: app, routes: [flowRoutes] });
+export const app = defineServer(api)
+  .macro('auth', { default: true, derive: (_on: boolean) => ({ user: 'ana' }) })
+  .macro('rateLimit', rateLimit())
+  .macro('timeoutMs', timeout({ default: 30_000 }))
+  .macro('cache', cacheControl());
+export const flowRoutes = app.routes(flows).get('/flows', { rateLimit: [{ limit: 5, windowMs: 1000, key: ({ user }) => user }] }, ({ response }) => response(200, []));
+export const core = defineModule({ name: 'core', server: app, routes: [flowRoutes] });
 export const server = defineApp<z.output<typeof meta>>({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
 `;
 

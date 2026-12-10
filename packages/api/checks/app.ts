@@ -2,7 +2,7 @@ import type * as z from 'zod';
 
 import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { App, AppStatus, Module } from '@jobber-space/api/app';
-import { defineContext, Refusal } from '@jobber-space/api/server';
+import { defineServer, Refusal } from '@jobber-space/api/server';
 import type { Entry, Report } from '@jobber-space/api/server';
 
 import { api, expect, health as healthContract } from './contract.ts';
@@ -11,13 +11,19 @@ import type { Same } from './contract.ts';
 
 // What an app makes of its modules, for TypeScript: type checks alone, nothing runs.
 
-const signedIn = defineContext(api, { context: () => ({ user: 'ana' }) });
-const anonymous = defineContext(api, { context: () => ({ guest: true }) });
+const signedIn = defineServer(api).macro('auth', {
+  default: true,
+  derive: (_on: boolean) => ({ user: 'ana' }),
+});
+const anonymous = defineServer(api).macro('guest', {
+  default: true,
+  derive: (_on: boolean) => ({ guest: true }),
+});
 
-// A module's routes are its context's: their handlers get what its `context` returns.
+// A module's routes are its server's: their handlers get what its macros add.
 export const core = defineModule({
   name: 'core',
-  context: signedIn,
+  server: signedIn,
   routes: [
     signedIn.routes(healthContract).get('/health', ({ response, user }) => {
       expect<string>(user);
@@ -31,8 +37,8 @@ export const core = defineModule({
 
 defineModule({
   name: 'mixed',
-  context: signedIn,
-  // @ts-expect-error routes written with another context, whose handlers get another context
+  server: signedIn,
+  // @ts-expect-error routes written with another server, whose handlers get what its macros add
   routes: [anonymous.routes(healthContract).get('/health', ({ response }) => response(200, 'ok'))],
 });
 
@@ -79,11 +85,8 @@ typed.on('request', ({ entry }) => {
 // @ts-expect-error a module whose operations' meta lacks what the app's hooks read
 defineApp<{ readonly tenant: string }>().use(core);
 
-// The app's macros are typed by its meta too.
-defineApp<AppMeta>({ macros: { public: async (open, { next }) => (expect<true>(open), next()) } });
-
-// @ts-expect-error a key the app's meta doesn't have
-defineApp<AppMeta>({ macros: { open: async (_value, { next }) => next() } });
+// @ts-expect-error macros are a server's, written at its routes
+defineApp<AppMeta>({ macros: {} });
 
 // Without it, a hook reads any meta, unchecked.
 defineApp()

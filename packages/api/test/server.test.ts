@@ -5,7 +5,7 @@ import * as z from 'zod';
 
 import { defineContract, defineContracts, defineMeta, stream } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
-import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
+import { defineServer, exchangeOf, Refusal } from '@jobber-space/api/server';
 import type { Report } from '@jobber-space/api/server';
 
 import {
@@ -292,7 +292,7 @@ test("an answer the contract doesn't allow is never sent: 500 and a report", asy
   const contract = defineContract([
     { method: 'GET', path: '/bad', response: { 200: flows[0].response[200] } },
   ]);
-  const app = defineContext(defineContracts([contract]), { context: () => ({}), translate });
+  const app = defineServer(defineContracts([contract]), { translate });
   const { server, reports } = serve(app, [
     // @ts-expect-error: the types refuse it too.
     app.routes(contract).get('/bad', ({ response }) => response(200, [{ id: 1 }])),
@@ -353,7 +353,7 @@ test('events dropped one after another hold back none that follow', async () => 
   ]);
   const ticksApi = defineContracts([ticks]);
   // A keep-alive longer than the test: a stream that waits for it fails by the timer below.
-  const app = defineContext(ticksApi, { context: () => ({}), keepAliveMs: 60_000 });
+  const app = defineServer(ticksApi, { keepAliveMs: 60_000 });
   const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
   const { server } = serve(app, [
     app.routes(ticks).get('/ticks', ({ response }) =>
@@ -406,15 +406,25 @@ test('the prefix is a whole segment of the path', async () => {
 
 test("the API doesn't start when its routes and contracts differ", () => {
   const { app, flowRoutes, healthRoutes } = makeServer();
-  const healthOnly = defineContext(definers.defineContracts([health]), {
-    context: () => ({ user: 'ana', owed: undefined }),
-  });
+  const healthOnly = defineServer(definers.defineContracts([health]));
 
   assert.throws(() => serve(app, [flowRoutes]), /GET \/health has no route/);
   assert.throws(
-    () => serve(healthOnly, [healthRoutes, flowRoutes]),
+    // @ts-expect-error: the types know whose they are.
+    () => serve(healthOnly, [healthRoutes]),
+    /A module's routes are written with its server, not another/,
+  );
+  assert.throws(
+    () =>
+      serve(healthOnly, [
+        healthOnly.routes(health).get('/health', ({ response }) => response(200, 'ok')),
+        // @ts-expect-error: the types know it isn't one of the API's.
+        healthOnly.routes(flows).get('/flows', ({ response }) => response(200, [])),
+      ]),
     /GET \/flows has a route, and isn't in the API's contracts/,
   );
+  // @ts-expect-error: the types know a module's routes are made by its server.
+  assert.throws(() => serve(healthOnly, [{}]), /made by its server's `routes`/);
   assert.throws(
     () =>
       serve(healthOnly, [
@@ -458,7 +468,7 @@ test("every answer carries the request's id: the caller's when it fits, a new on
 test("the hooks know the request: its id and connection, the operation, the answer's headers", async () => {
   const seen: unknown[] = [];
   const { server } = makeServer({
-    context: (incoming, entry) => {
+    auth: (incoming, { entry }) => {
       seen.push([exchangeOf(incoming), entry.address]);
 
       return { user: 'ana', owed: undefined };
@@ -486,19 +496,21 @@ test("the hooks know the request: its id and connection, the operation, the answ
 test("an app's error is refused knowing its request and operation; the refusal's headers go with it", async () => {
   const seen: unknown[] = [];
   const reports: (Report & { readonly id: string })[] = [];
-  const context = defineContext(api, {
-    // A context that fails for every request: a database that is down.
-    context: (): Record<never, never> => {
-      throw new Error('busy');
-    },
+  const failing = defineServer(api, {
     refusalOf: (_error, incoming, entry) => {
       seen.push([exchangeOf(incoming).id, entry?.address]);
 
       return { status: 429, headers: { 'retry-after': '60' } };
     },
+    // A macro that fails for every request: a database that is down.
+  }).macro('session', {
+    default: true,
+    derive: (_on: boolean): Record<never, never> => {
+      throw new Error('busy');
+    },
   });
   const routes = [
-    context
+    failing
       .routes(flows)
       .get('/flows', ({ response }) => response(200, []))
       .get('/flows/drafts', ({ response }) => response(200, []))
@@ -507,10 +519,10 @@ test("an app's error is refused knowing its request and operation; the refusal's
       .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
       .get('/flows/:flow/recording', ({ response }) => response(200, ''))
       .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' })),
-    context.routes(health).get('/health', ({ response }) => response(200, 'ok')),
+    failing.routes(health).get('/health', ({ response }) => response(200, 'ok')),
   ];
   const busy = defineApp()
-    .use(defineModule({ name: 'flows', context, routes }))
+    .use(defineModule({ name: 'flows', server: failing, routes }))
     .on('report', ({ report, id }) => {
       reports.push({ ...report, id });
     });

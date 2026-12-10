@@ -2,7 +2,7 @@
  * An app of modules, `@jobber-space/api/app`: each module its API's server, what it starts and
  * stops, and what it wraps every request in. The app owns the process's life and the request:
  *
- *   const core = defineModule({ name: 'core', context: coreContext, routes, start, stop });
+ *   const core = defineModule({ name: 'core', server: coreServer, routes, start, stop });
  *
  *   const app = defineApp({ prefix: '/api', translate, problem, statusCodes })
  *     .use(cors({ origin: 'https://app.example.com', credentials: true }))

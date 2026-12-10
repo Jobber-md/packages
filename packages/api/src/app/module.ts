@@ -1,10 +1,10 @@
 import type { Contract } from '../contract/contract.js';
 import type { AnyApi, MetaOf } from '../contract/types.js';
-import type { Context, Routes } from '../server/index.js';
+import type { Macros, Routes, Server } from '../server/index.js';
 
 /*
  * A part of an app: what it starts and stops, what it wraps every request in, and the API it
- * serves, by its context and routes, which the app binds with its own options.
+ * serves, by its server and routes, which the app binds with its own options.
  */
 
 /** Where the app is in its life. */
@@ -53,49 +53,51 @@ export interface Module<M = unknown> {
   readonly '~meta'?: M;
 }
 
-/** A module that serves an API: its context, and a route for each of its operations. */
-export interface ModuleInit<A extends AnyApi, Ctx> extends Module {
-  /** Its API's context, with no prefix of its own: the app's is its prefix. */
-  readonly context: Context<A, Ctx>;
-  /** Its routes, written with its context: what their handlers get is what `context` returns. */
-  readonly routes: readonly Routes<Contract, NoInfer<Ctx>>[];
+/** A module that serves an API: its server, and a route for each of its operations. */
+export interface ModuleInit<A extends AnyApi, Ms extends Macros> extends Module {
+  /** Its API's server: its options, and the macros its routes take. The app's prefix is its prefix. */
+  readonly server: Server<A, Ms>;
+  /** Its routes, written with its server, of any of its API's contracts. */
+  readonly routes: readonly Pick<Routes<Contract, NoInfer<Ms>>, '~macros'>[];
 }
 
-/** Each module's context and routes, for the app that binds its operations. */
-const served = new WeakMap<
-  Module<unknown>,
-  { context: Context<AnyApi, unknown>; routes: readonly Routes<Contract, unknown>[] }
->();
+/** What the app binds of a module that serves an API: its server and its routes. */
+interface Serving {
+  readonly server: Server<AnyApi, Macros>;
+  readonly routes: readonly Routes<Contract, Macros>[];
+}
+
+/** Each module's server and routes, for the app that binds its operations. */
+const served = new WeakMap<Module<unknown>, Serving>();
 
 /**
- * A module that serves an API: the app builds its server, with the app's texts, problem and
- * limits where its context gives none.
+ * A module that serves an API: the app binds its routes, with the app's texts, problem and
+ * limits where its server gives none.
  *
  *   export const core = defineModule({
  *     name: 'core',
- *     context: coreContext,
+ *     server: coreServer,
  *     routes: [flowRoutes, peopleRoutes],
  *     start: () => db.connect(),
  *     stop: () => db.close(),
  *   });
  */
-export function defineModule<const A extends AnyApi, Ctx>(
-  init: ModuleInit<A, Ctx>,
+export function defineModule<const A extends AnyApi, Ms extends Macros>(
+  init: ModuleInit<A, Ms>,
 ): Module<MetaOf<A>> {
-  const { context, routes, ...module } = init;
+  const { server, routes, ...module } = init;
 
   served.set(module, {
-    context: context as unknown as Context<AnyApi, unknown>,
-    routes: routes as unknown as readonly Routes<Contract, unknown>[],
+    server: server as unknown as Server<AnyApi, Macros>,
+    // Every one a `Routes`: the app finds out as it binds them, if one isn't.
+    routes: routes as unknown as readonly Routes<Contract, Macros>[],
   });
 
   // Its `meta` is a type alone: nothing of it is there at run time.
   return module as Module<MetaOf<A>>;
 }
 
-/** The context and routes of a module that serves an API; none for one that serves none. */
-export function servingOf(
-  module: Module<unknown>,
-): { context: Context<AnyApi, unknown>; routes: readonly Routes<Contract, unknown>[] } | undefined {
+/** The server and routes of a module that serves an API; none for one that serves none. */
+export function servingOf(module: Module<unknown>): Serving | undefined {
   return served.get(module);
 }

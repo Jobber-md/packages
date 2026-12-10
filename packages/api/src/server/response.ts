@@ -4,14 +4,14 @@ import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
 import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
-import { Refusal } from './context.js';
-import type { ServerOptions } from './context.js';
+import { Refusal } from './options.js';
+import type { RunOptions } from './options.js';
 import type { Reply } from './routes.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
-/** The context's options and the app's: what every answer is built with. */
-export type Settings<Ctx> = ServerOptions<Ctx>;
+/** The server's options and the app's: what every answer is built with. */
+export type Settings = RunOptions;
 
 /** What the server says of a refusal: its code, its text and what it adds. The answer adds the rest. */
 type ProblemInit = Pick<Problem, 'code' | 'detail' | 'fields' | 'details'>;
@@ -42,8 +42,8 @@ export class ServerRefusal extends Error {
 }
 
 /** The handler's answer, checked: its status declared, its body passing the status's schema. */
-export async function answer<Ctx>(
-  options: Settings<Ctx>,
+export async function answer(
+  options: Settings,
   entry: Entry,
   reply: Reply,
   headers: Headers,
@@ -97,8 +97,8 @@ function jsonResponse(status: number, body: unknown, headers: Headers): Response
 }
 
 /** An `AsyncIterable` of events as `text/event-stream`, each event's data checked by its schema. */
-function eventStream<Ctx>(
-  options: Settings<Ctx>,
+function eventStream(
+  options: Settings,
   entry: Entry,
   declared: Events,
   reply: Reply,
@@ -203,8 +203,8 @@ function eventStream<Ctx>(
  * with its status's text when it doesn't (and a report), and anything else a 500. A refusal
  * without a code takes its status's only code, a common one too.
  */
-export async function refuse<Ctx>(
-  options: Settings<Ctx>,
+export async function refuse(
+  options: Settings,
   entry: Entry | undefined,
   error: unknown,
   request: Request,
@@ -288,8 +288,8 @@ export async function refuse<Ctx>(
 }
 
 /** The text of a key: the app's, or the key itself. */
-function translate<Ctx>(
-  options: Settings<Ctx>,
+function translate(
+  options: Settings,
   key: string,
   request: Request,
   values?: Readonly<Record<string, unknown>>,
@@ -298,8 +298,8 @@ function translate<Ctx>(
 }
 
 /** A 400: the status's code, the first field's text as the detail, every field's texts by path. */
-async function invalidProblem<Ctx>(
-  options: Settings<Ctx>,
+async function invalidProblem(
+  options: Settings,
   entry: Entry,
   issues: readonly Issue[],
   request: Request,
@@ -318,8 +318,8 @@ async function invalidProblem<Ctx>(
 }
 
 /** A status its operation doesn't name: the status's code, and its text. */
-export async function statusProblem<Ctx>(
-  options: Settings<Ctx>,
+export async function statusProblem(
+  options: Settings,
   status: number,
   request: Request,
   values?: Readonly<Record<string, unknown>>,
@@ -330,7 +330,7 @@ export async function statusProblem<Ctx>(
 }
 
 /** The code of a status: the app's `statusCodes`, or `http-<status>`. */
-function statusCodeOf<Ctx>(options: Settings<Ctx>, status: number): string {
+function statusCodeOf(options: Settings, status: number): string {
   return options.statusCodes[status] ?? `http-${String(status)}`;
 }
 
@@ -382,8 +382,8 @@ export function statusTitle(status: number): string {
 }
 
 /** The refusal as its problem, `about:blank` and titled by its status, then the app's `problem`. */
-export async function problemResponse<Ctx>(
-  options: Settings<Ctx>,
+export async function problemResponse(
+  options: Settings,
   request: Request,
   entry: Entry | undefined,
   status: number,

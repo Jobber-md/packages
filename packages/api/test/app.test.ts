@@ -6,8 +6,8 @@ import * as z from 'zod';
 import { defineContract, defineContracts } from '@jobber-space/api';
 import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { AppOptions, Module } from '@jobber-space/api/app';
-import { defineContext, exchangeOf, Refusal } from '@jobber-space/api/server';
-import type { ContextOptions, Report } from '@jobber-space/api/server';
+import { defineServer, exchangeOf, Refusal } from '@jobber-space/api/server';
+import type { Report, ServerOptions } from '@jobber-space/api/server';
 
 /* An app of two modules, each its own API: invented resources, invented data. */
 
@@ -47,18 +47,18 @@ const appTranslate = (
   values?: Readonly<Record<string, unknown>>,
 ) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, name: string) => String(values?.[name]));
 
-type ItemsOptions = Partial<ContextOptions<{ readonly id: string }>>;
+type ItemsOptions = ServerOptions;
 
 /** The items module: who asked is the request's id, as the app gave it. */
 function itemsModule(log: string[] = [], options: ItemsOptions = {}): Module {
-  const context = defineContext(itemsApi, {
-    context: (request) => ({ id: exchangeOf(request).id }),
-    ...options,
+  const context = defineServer(itemsApi, options).macro('asker', {
+    default: true,
+    derive: (_on: boolean, { request }) => ({ id: exchangeOf(request).id }),
   });
 
   return defineModule({
     name: 'items',
-    context,
+    server: context,
     routes: [
       context
         .routes(items)
@@ -75,11 +75,11 @@ function itemsModule(log: string[] = [], options: ItemsOptions = {}): Module {
 }
 
 function billsModule(log: string[] = []): Module {
-  const context = defineContext(billsApi, { context: () => ({}) });
+  const context = defineServer(billsApi);
 
   return defineModule({
     name: 'bills',
-    context,
+    server: context,
     routes: [
       context
         .routes(bills)
@@ -111,7 +111,7 @@ test('each request goes to the module whose routes have its path, under the app�
   const app = makeApp().use(itemsModule()).use(billsModule());
   const list = await app.fetch(at('/api/items', { headers: { 'x-request-id': 'gw-1' } }));
 
-  // The module's context knows the id the app gave: one id for the whole request.
+  // The module's macro knows the id the app gave: one id for the whole request.
   assert.deepEqual(await list.json(), ['gw-1']);
   assert.equal(list.headers.get('x-request-id'), 'gw-1');
   assert.equal(list.headers.get('x-content-type-options'), 'nosniff');
@@ -132,7 +132,7 @@ test('each request goes to the module whose routes have its path, under the app�
   assert.equal((await app.fetch(at('/items'))).status, 404);
 });
 
-test("a module's context takes the app's texts and problem where it gives none", async () => {
+test("a module's server takes the app's texts and problem where it gives none", async () => {
   const app = makeApp().use(
     itemsModule([], {
       // Its own problem wins over the app's.
@@ -160,7 +160,7 @@ test('two modules of one name, or two that share a path, refuse to join', () => 
   const lookalike = defineContract([
     { method: 'POST', path: '/bills/:id', response: { 204: null } },
   ]);
-  const context = defineContext(defineContracts([lookalike]), { context: () => ({}) });
+  const context = defineServer(defineContracts([lookalike]));
 
   assert.throws(
     () =>
@@ -169,7 +169,7 @@ test('two modules of one name, or two that share a path, refuse to join', () => 
         .use(
           defineModule({
             name: 'payments',
-            context,
+            server: context,
             routes: [context.routes(lookalike).post('/bills/:id', ({ response }) => response(204))],
           }),
         ),
@@ -350,10 +350,10 @@ test('health: live while the process runs, ready only while the app runs', async
 
 test('on: report sees every report of the app’s requests, wherever it is hooked', async () => {
   const seen: string[] = [];
-  const context = defineContext(billsApi, { context: () => ({}) });
+  const context = defineServer(billsApi);
   const strict = defineModule({
     name: 'bills',
-    context,
+    server: context,
     routes: [
       context.routes(bills).get('/bills/:bill', ({ params }) => {
         if (params.bill === 'b2') {
@@ -467,10 +467,10 @@ test('on: a hook refuses with fail, by the app’s code and text; what else it r
 
 test('on: error sees every unexpected error, a handler’s or an around’s, wherever it is hooked', async () => {
   const errors: string[] = [];
-  const context = defineContext(billsApi, { context: () => ({}) });
+  const context = defineServer(billsApi);
   const failing = defineModule({
     name: 'bills',
-    context,
+    server: context,
     routes: [
       context.routes(bills).get('/bills/:bill', () => {
         throw new Error('the ledger is down');
@@ -513,10 +513,10 @@ test('on: every hook knows the operation its request goes to, before any runs', 
       response: { 200: z.number() },
     },
   ]);
-  const context = defineContext(defineContracts([admin]), { context: () => ({}) });
+  const context = defineServer(defineContracts([admin]));
   const stats = defineModule({
     name: 'admin',
-    context,
+    server: context,
     routes: [context.routes(admin).get('/admin/stats', ({ response }) => response(200, 42))],
   });
   const app = makeApp()

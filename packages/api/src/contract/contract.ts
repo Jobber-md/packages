@@ -116,7 +116,7 @@ export type Answer = Body | string | readonly [string, ...string[]];
 export type Answers = { readonly [status: number]: Answer };
 
 /**
- * What an app says of an operation beyond HTTP, for its own context: that it is open
+ * What an app says of an operation beyond HTTP, for its hooks and tools: that it is open
  * to anyone, the roles it needs. The package knows none of it: the app's schema, given to
  * `defineMeta`, says what it may be.
  */
