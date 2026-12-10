@@ -1,6 +1,6 @@
 import * as z from 'zod';
 
-import { bytes, defineContract, defineMeta, formData, stream } from '@jobber-space/api';
+import { bytes, defineContract, defineContracts, formData, stream } from '@jobber-space/api';
 import type { Contract } from '@jobber-space/api';
 import { defineApp, defineModule } from '@jobber-space/api/app';
 import type { AppOptions } from '@jobber-space/api/app';
@@ -18,9 +18,6 @@ import type {
 /* One API for every test: invented resources, invented data. */
 
 export const flowId = '6f9c1d2e-8b7a-4c3d-9e1f-2a3b4c5d6e7f';
-
-/** What the app says of its operations: open to anyone, or not. */
-export const meta = z.object({ public: z.boolean().default(false) });
 
 export const Flow = z.object({ id: z.string(), name: z.string() });
 
@@ -75,14 +72,11 @@ export const flows = defineContract([
   },
 ]);
 
-/** The app's contracts, written and joined for its meta. */
-export const definers = defineMeta(meta);
-
-export const health = definers.defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.unknown() } },
+export const health = defineContract([
+  { method: 'GET', path: '/health', response: { 200: z.unknown() } },
 ]);
 
-export const api = definers.defineContracts([flows, health], {
+export const api = defineContracts([flows, health], {
   common: { 400: 'errors.validation', 401: 'errors.session-required' },
 });
 

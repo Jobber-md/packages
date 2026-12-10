@@ -14,7 +14,7 @@ pnpm add @jobber-space/api
 
 | Entry                      | What it is                                                                              |
 | -------------------------- | --------------------------------------------------------------------------------------- |
-| `@jobber-space/api`        | `defineContract`, `defineContracts`, `defineMeta` and the bodies: `bytes()`, `stream()` |
+| `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `bytes()`, `stream()`               |
 | `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                   |
 | `@jobber-space/api/server` | `defineServer`: a server over its API, its macros and its routes                        |
 | `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`  |
@@ -71,57 +71,19 @@ The codes of the statuses no operation names (an address that isn't there, a bod
 
 An operation:
 
-| Field      | What it is                                                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `method`   | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.                                                                                 |
-| `path`     | Absolute and whole; a `:name` is a segment: `/flows/:flow`. The same text in the route and in the call.                    |
-| `meta`     | What the app says of the operation, for its hooks and tools: open to anyone, the roles it needs. The API's schema says it. |
-| `params`   | A schema of all the path's params; without it each is a string, as the path gives it.                                      |
-| `query`    | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.                     |
-| `headers`  | A schema of the operation's own headers, lowercase.                                                                        |
-| `body`     | A schema of the JSON body, or `formData()` for an upload: read whole, or as it comes ("An upload as it comes").            |
-| `response` | By status. A success: a schema, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several.            |
+| Field      | What it is                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `method`   | `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.                                                                      |
+| `path`     | Absolute and whole; a `:name` is a segment: `/flows/:flow`. The same text in the route and in the call.         |
+| `params`   | A schema of all the path's params; without it each is a string, as the path gives it.                           |
+| `query`    | A schema of the query. Its values come as strings: coerce what isn't one, `z.coerce.number<number>()`.          |
+| `headers`  | A schema of the operation's own headers, lowercase.                                                             |
+| `body`     | A schema of the JSON body, or `formData()` for an upload: read whole, or as it comes ("An upload as it comes"). |
+| `response` | By status. A success: a schema, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several. |
 
-`meta` is the app's: the package knows no sessions, roles or plans. Its schema is given once, to `defineMeta`, which
-gives back the app's own `defineContract` and `defineContracts`. The contracts are written and joined with them, so
-every operation's `meta` is checked by the schema where it is written, in the types and as the module loads: a value it
-doesn't take, a key it doesn't know (`rols` for `roles`) and a field it requires but the operation leaves out are errors
-there. The server gets the schema's output, defaults filled in. The schema must check at once (no async refinements).
-Two APIs in one program each have their own schema; nothing is global.
-
-```ts
-// api/meta.ts
-import * as z from 'zod';
-
-import { defineMeta } from '@jobber-space/api';
-
-export const { defineContract, defineContracts } = defineMeta(
-  z.object({
-    public: z.boolean().default(false),
-    roles: z.array(z.string()).default([]),
-  }),
-);
-
-// api/health.ts
-import * as z from 'zod';
-
-import { defineContract } from './meta';
-
-export const health = defineContract([
-  { method: 'GET', path: '/health', meta: { public: true }, response: { 200: z.literal('ok') } },
-]);
-
-// api/index.ts
-import { defineContracts } from './meta';
-
-export const api = defineContracts([flows, people, health], { common });
-```
-
-What most operations say alike is the meta schema's default: `access: z.enum([…]).default('signed-in')` is what an
-operation that says nothing gets.
-
-The package's own `defineContract` and `defineContracts` take any `meta` and check none: an API without a schema for it
-keeps each operation's as written.
+A contract says what both sides know: the address, what it takes, what it answers. What a route runs on the server
+(who may call, the roles it needs, a rate) is said at the route, by its server's macros ("Macros"): it never reaches a
+page.
 
 An error's code names why it was refused, and its text says it in the caller's language: "You can't publish flows",
 not "Forbidden". Two operations may share a code (`flows.not-found`); a status refused for several reasons lists them.
@@ -419,8 +381,7 @@ export const core = defineModule({
   around: (request, next) => storage.run(new Map(), next),
 });
 
-// The `meta` its hooks read: what the app's schema (`defineMeta`) makes of an operation's.
-const app = defineApp<z.output<typeof meta>>({
+const app = defineApp({
   prefix: '/api',
   statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large' },
   translate,
@@ -472,20 +433,16 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
 
 `.on(event, hook)` is a module at its place in the chain, written as one function. `error` and `report` are the app's
 alone: they see every unexpected error, and every report, of a request, wherever they are hooked. Every event has the
-request, its `id`, its connection, and its operation as `entry`, with the `meta` its contract says: an app's rule by
-`meta` is a `request` hook.
+request, its `id`, its connection, and its operation as `entry`: its address, method and path. A rule of one route is a
+macro of its server; a hook's rule is the whole app's.
 
 ```ts
 app.on('request', ({ entry, request, fail }) => {
-  if (entry?.meta.internal && !isStaff(request)) {
+  if (entry?.path.startsWith('/admin/') && !isStaff(request)) {
     return fail(403, 'errors.staff-only');
   }
 });
 ```
-
-`defineApp<M>()` says what `entry.meta` is, as the app's schema makes it (`z.output<typeof meta>`): a key it doesn't
-have is a type error in a hook, and so is a module whose operations' `meta` lacks what the app reads, at its `use`. A
-module of no API (`cors`, `health`, one typed `Module`) fits any app. Without `M` a hook reads any `meta`, unchecked.
 
 ```ts
 app
@@ -521,7 +478,7 @@ else a hook returns is no answer, so a `cache.set(…)` returned by chance chang
 | `stop`     | as a module's `stop`, at its place in the reverse order | —                                                    |
 
 What a module's macros add (who is asking) stays inside the module: its macros and its handlers. A hook sees the
-operation's `meta`, not a route's options.
+operation, not a route's options.
 
 ### Built-in modules
 

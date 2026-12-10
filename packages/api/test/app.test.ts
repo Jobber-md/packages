@@ -509,7 +509,6 @@ test('on: every hook knows the operation its request goes to, before any runs', 
     {
       method: 'GET',
       path: '/admin/stats',
-      meta: { internal: true },
       response: { 200: z.number() },
     },
   ]);
@@ -523,8 +522,8 @@ test('on: every hook knows the operation its request goes to, before any runs', 
     .on('request', ({ entry, request, fail }) => {
       seen.push(`${request.method} ${entry?.address ?? 'none'}`);
 
-      // The app's rule, by what the operation's contract says of it.
-      if (entry?.meta['internal'] === true && !request.headers.has('x-staff')) {
+      // The app's rule, by the operation's address.
+      if (entry?.path.startsWith('/admin/') && !request.headers.has('x-staff')) {
         return fail(403, 'errors.staff-only');
       }
     })

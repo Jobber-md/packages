@@ -6,14 +6,13 @@ import * as z from 'zod';
 import {
   defineContract,
   defineContracts,
-  defineMeta,
   fieldsOf,
   PROBLEM_MEDIA_TYPE,
   ProblemSchema,
 } from '@jobber-space/api';
 import type { Api } from '@jobber-space/api';
 
-import { api, definers, flows } from './fixtures.ts';
+import { api, flows } from './fixtures.ts';
 
 function at(address: string, operations: Api['operations'] = api.operations) {
   const entry = operations[address];
@@ -24,8 +23,6 @@ function at(address: string, operations: Api['operations'] = api.operations) {
 test("an operation's answers over the common ones, by address", () => {
   const entry = at('POST /flows/:flow/publish');
 
-  // The API's meta schema made it: its default where the operation says nothing.
-  assert.deepEqual(entry.meta, { public: false });
   // Each status read once: the server, the client and the streams switch on its kind.
   assert.deepEqual(entry.answers[409], {
     kind: 'refusal',
@@ -37,7 +34,6 @@ test("an operation's answers over the common ones, by address", () => {
   assert.equal(at('GET /flows/:flow/progress').answers[200]?.kind, 'stream');
   assert.deepEqual(at('GET /flows/:flow/recording').answers[200], { kind: 'bytes' });
   assert.equal(at('GET /health').answers[200]?.kind, 'schema');
-  assert.deepEqual(at('GET /health').meta, { public: true });
 });
 
 test("an operation's codes add to the common ones of their status", () => {
@@ -78,73 +74,6 @@ test('a path that is not absolute, or one address twice, throws as the contract 
     /GET \/a is in the contracts twice/,
   );
   assert.throws(() => defineContracts([flows, flows]), /GET \/flows is in the contracts twice/);
-});
-
-test("given the app's meta schema, the API checks each operation's meta as it is joined", () => {
-  const bad = defineContract([
-    { method: 'GET', path: '/a', meta: { public: 'yes' }, response: { 204: null } },
-    { method: 'GET', path: '/b', response: { 204: null } },
-  ]);
-
-  assert.throws(
-    // @ts-expect-error: the types check the meta against the schema too.
-    () => definers.defineContracts([bad]),
-    /GET \/a: its meta public doesn't pass/,
-  );
-  assert.equal(
-    definers.defineContracts([
-      defineContract([{ method: 'GET', path: '/b', response: { 204: null } }]),
-    ]).operations['GET /b']?.meta.public,
-    false,
-  );
-});
-
-test("a contract written for the app's meta is checked where it is written", () => {
-  assert.throws(
-    () =>
-      definers.defineContract([
-        // @ts-expect-error: the types check it there too.
-        { method: 'GET', path: '/a', meta: { public: 'yes' }, response: { 204: null } },
-      ]),
-    /GET \/a: its meta public doesn't pass/,
-  );
-
-  const written = [{ method: 'GET', path: '/b', response: { 204: null } }] as const;
-
-  // The contract as written: its meta's output is the API's, made as it is joined.
-  assert.equal(definers.defineContract(written), written);
-});
-
-test('the definers are functions, taken apart as an app writes them', () => {
-  // A method taken from its object is one a linter warns of (`unbound-method`): these are none.
-  const { defineContract: write, defineContracts: join } = defineMeta(
-    z.object({ public: z.boolean().default(false) }),
-  );
-  const open = write([
-    { method: 'GET', path: '/open', meta: { public: true }, response: { 204: null } },
-  ]);
-
-  assert.equal(join([open]).operations['GET /open']?.meta.public, true);
-});
-
-test('without a schema, the API keeps each meta as written', () => {
-  const own = defineContract([
-    { method: 'GET', path: '/a', meta: { scope: 'flows' }, response: { 204: null } },
-    { method: 'GET', path: '/b', response: { 204: null } },
-  ]);
-  const { operations } = defineContracts([own]);
-
-  assert.deepEqual(at('GET /a', operations).meta, { scope: 'flows' });
-  assert.deepEqual(at('GET /b', operations).meta, {});
-});
-
-test('a schema that checks asynchronously is refused as the module loads', () => {
-  const later = defineMeta(z.object({}).refine(async () => true));
-
-  assert.throws(
-    () => later.defineContract([{ method: 'GET', path: '/a', meta: {}, response: { 204: null } }]),
-    /validates asynchronously/,
-  );
 });
 
 test('a success answers a body and an error its codes, or the contract throws', () => {

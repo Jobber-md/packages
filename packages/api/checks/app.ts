@@ -1,12 +1,9 @@
-import type * as z from 'zod';
-
 import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
 import type { App, AppStatus, Module } from '@jobber-space/api/app';
 import { defineServer, Refusal } from '@jobber-space/api/server';
 import type { Entry, Report } from '@jobber-space/api/server';
 
 import { api, expect, health as healthContract } from './contract.ts';
-import type { meta } from './contract.ts';
 import type { Same } from './contract.ts';
 
 // What an app makes of its modules, for TypeScript: type checks alone, nothing runs.
@@ -59,39 +56,26 @@ export const app: App = defineApp({ prefix: '/api', statusCodes: { 404: 'errors.
   .use(tracing)
   .use(core);
 
-// An app says the `meta` its hooks read: what the app's schema makes of an operation's.
-type AppMeta = z.output<typeof meta>;
+expect<Same<typeof core, Module>>(true);
 
-expect<Same<typeof core, Module<AppMeta>>>(true);
-
-export const typed: App<AppMeta> = defineApp<AppMeta>({ prefix: '/api' })
-  // A module of no API fits any app.
-  .use(cors({ origin: 'https://app.example.com' }))
+export const guarded: App = defineApp({ prefix: '/api' })
   .use(core)
   .on('request', ({ entry, fail }) => {
-    expect<Same<typeof entry, Entry<AppMeta> | undefined>>(true);
+    expect<Same<typeof entry, Entry | undefined>>(true);
 
-    if (entry && !entry.meta.public && entry.meta.roles.length === 0) {
-      return fail(403, 'errors.no-role');
+    // A hook knows the operation by its address; what a route runs is its server's macros'.
+    if (entry?.address.startsWith('DELETE ')) {
+      return fail(403, 'errors.read-only');
     }
-  })
-  .on('report', ({ entry }) => expect<string[] | undefined>(entry?.meta.roles));
+  });
 
-typed.on('request', ({ entry }) => {
-  // @ts-expect-error a key the app's meta doesn't have
-  expect(entry?.meta.rols);
+guarded.on('request', ({ entry }) => {
+  // @ts-expect-error an operation says no more than HTTP: a route's options are its server's
+  expect(entry?.meta);
 });
 
-// @ts-expect-error a module whose operations' meta lacks what the app's hooks read
-defineApp<{ readonly tenant: string }>().use(core);
-
 // @ts-expect-error macros are a server's, written at its routes
-defineApp<AppMeta>({ macros: {} });
-
-// Without it, a hook reads any meta, unchecked.
-defineApp()
-  .use(core)
-  .on('request', ({ entry }) => expect<unknown>(entry?.meta['tenant']));
+defineApp({ macros: {} });
 
 export async function serving(request: Request) {
   expect<Response>(await app.fetch(request, { ip: '203.0.113.7' }));
@@ -109,7 +93,7 @@ export async function serving(request: Request) {
       expect<string | undefined>(ip);
       // The operation, before anything runs: none for an address no module has.
       expect<Same<typeof event.entry, Entry | undefined>>(true);
-      expect<unknown>(event.entry?.meta['public']);
+      expect<string | undefined>(event.entry?.address);
     })
     .on('response', ({ response, ms }) => (ms > 1000 ? response : undefined))
     .on('error', ({ error }) => expect<unknown>(error))
