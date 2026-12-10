@@ -5,11 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { choiceCardStyles } from './choice-card.styles.js';
-
-const styles = choiceCardStyles();
+import { withSlot } from '#/sdk/with-slot.js';
 
 type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
 
@@ -32,34 +28,35 @@ type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
  * </RadioGroup>
  * ```
  *
- * The parts' `data-slot`s are ui-sdk's field's (`field`, `field-label`, `field-description`)
- * but the content's, `choice-card-content`.
+ * The parts are ui-sdk's field's under slots of their own (`choice-card`, `choice-card-title`,
+ * `choice-card-description`, and the content's `choice-card-content`), so a Field's look doesn't
+ * reach them; theirs is CSS (choice-card.css).
  */
-export function ChoiceCard({ className, ...props }: Loose<SdkFieldProps>) {
-  return <Sdk.Field {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function ChoiceCard({ render, ...props }: Loose<SdkFieldProps>) {
+  return <Sdk.Field {...defined(props)} render={withSlot('choice-card', 'div', render)} />;
 }
 
 /** The title and the description, one under the other, beside the control. */
-export function ChoiceCardContent({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="choice-card-content" className={cn(styles.content(), className)} {...props} />
-  );
+export function ChoiceCardContent(props: ComponentProps<'span'>) {
+  return <span data-slot="choice-card-content" {...props} />;
 }
 
 type SdkFieldLabelProps = ComponentProps<typeof Sdk.FieldLabel>;
 
 /** Names the control; an icon before the text takes the title's size. */
-export function ChoiceCardTitle({ className, ...props }: Loose<SdkFieldLabelProps>) {
-  return <Sdk.FieldLabel {...defined(props)} className={mergeClass(styles.title(), className)} />;
+export function ChoiceCardTitle({ render, ...props }: Loose<SdkFieldLabelProps>) {
+  return (
+    <Sdk.FieldLabel {...defined(props)} render={withSlot('choice-card-title', 'label', render)} />
+  );
 }
 
 type SdkFieldDescriptionProps = ComponentProps<typeof Sdk.FieldDescription>;
 
-export function ChoiceCardDescription({ className, ...props }: Loose<SdkFieldDescriptionProps>) {
+export function ChoiceCardDescription({ render, ...props }: Loose<SdkFieldDescriptionProps>) {
   return (
     <Sdk.FieldDescription
       {...defined(props)}
-      className={mergeClass(styles.description(), className)}
+      render={withSlot('choice-card-description', 'p', render)}
     />
   );
 }
