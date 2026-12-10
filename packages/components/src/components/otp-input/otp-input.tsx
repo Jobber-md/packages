@@ -7,12 +7,7 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
 import { repeat } from '#/utils/repeat.js';
-
-import { otpInputStyles } from './otp-input.styles.js';
-
-const styles = otpInputStyles();
 
 export { createOTPInputController } from '@ui-sdk/react/otp-input';
 export type { OTPInputController, OTPInputPattern } from '@ui-sdk/react/otp-input';
@@ -47,10 +42,12 @@ export type OTPInputProps = Loose<SdkOTPInputProps> & {
  *   </OTPInputGroup>
  * </OTPInput>
  * ```
+ *
+ * Its look is CSS (otp-input.css), by its parts' slots and ui-sdk's states.
  */
-export function OTPInput({ groups, className, children, ...props }: OTPInputProps) {
+export function OTPInput({ groups, children, ...props }: OTPInputProps) {
   return (
-    <Sdk.OTPInput {...defined(props)} className={mergeClass(styles.root(), className)}>
+    <Sdk.OTPInput {...defined(props)}>
       {children ?? <OTPInputSlots groups={groups ?? [props.maxLength ?? 6]} />}
     </Sdk.OTPInput>
   );
@@ -80,28 +77,23 @@ function OTPInputSlots({ groups }: { groups: readonly number[] }) {
 
 type SdkGroupProps = ComponentProps<typeof Sdk.OTPInputGroup>;
 
-export function OTPInputGroup({ className, ...props }: Loose<SdkGroupProps>) {
-  return (
-    <Sdk.OTPInputGroup {...defined(props)} className={mergeClass(styles.group(), className)} />
-  );
+export function OTPInputGroup(props: Loose<SdkGroupProps>) {
+  return <Sdk.OTPInputGroup {...defined(props)} />;
 }
 
 type SdkSlotProps = ComponentProps<typeof Sdk.OTPInputSlot>;
 
 /** One character of the code, at `index` from 0; without children it shows the character. */
-export function OTPInputSlot({ className, ...props }: Loose<SdkSlotProps>) {
-  return <Sdk.OTPInputSlot {...defined(props)} className={mergeClass(styles.slot(), className)} />;
+export function OTPInputSlot(props: Loose<SdkSlotProps>) {
+  return <Sdk.OTPInputSlot {...defined(props)} />;
 }
 
 type SdkSeparatorProps = ComponentProps<typeof Sdk.OTPInputSeparator>;
 
 /** Drawn between groups: a dash unless given children. */
-export function OTPInputSeparator({ className, children, ...props }: Loose<SdkSeparatorProps>) {
+export function OTPInputSeparator({ children, ...props }: Loose<SdkSeparatorProps>) {
   return (
-    <Sdk.OTPInputSeparator
-      {...defined(props)}
-      className={mergeClass(styles.separator(), className)}
-    >
+    <Sdk.OTPInputSeparator {...defined(props)}>
       {children ?? <MinusIcon aria-hidden />}
     </Sdk.OTPInputSeparator>
   );

@@ -4,14 +4,14 @@ import {
   PasswordInputCapsLock,
   PasswordInputControl,
   PasswordInputToggle,
+  passwordInputVariants,
 } from '@jobber-space/components/password-input';
-import { passwordInputStyles } from '@jobber-space/components/password-input/styles';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(passwordInputStyles, ['size']),
+  size: options(passwordInputVariants.size, 'md'),
   autoComplete: options(['current-password', 'new-password']),
   capsLock: boolean(true),
   disabled: boolean(),

@@ -15,6 +15,9 @@ import {
   InputGroupInput,
 } from '../dist/components/input-group/input-group.js';
 import { Input } from '../dist/components/input/input.js';
+import { NumberInput } from '../dist/components/number-input/number-input.js';
+import { OTPInput } from '../dist/components/otp-input/otp-input.js';
+import { PasswordInput } from '../dist/components/password-input/password-input.js';
 import { Status, StatusIndicator } from '../dist/components/status/status.js';
 import { Textarea } from '../dist/components/textarea/textarea.js';
 
@@ -126,6 +129,29 @@ test("InputGroupInput in a Field keeps the Field's wiring with its own slot", ()
   );
 });
 
+test("NumberInput: its size on the group, md by default, and no class of the kit's", () => {
+  const html = render(NumberInput, { size: 'sm' });
+
+  assert.match(html, /<div data-size="sm" data-slot="number-input-group"/);
+  assert.doesNotMatch(html.replace(/<svg[^>]*>/g, ''), / class=/);
+  assert.match(render(NumberInput, {}), / data-size="md" data-slot="number-input-group"/);
+});
+
+test("PasswordInput: its size on the root, its className as it is, no class of the kit's inside", () => {
+  const html = render(PasswordInput, { size: 'lg', className: 'w-60' });
+
+  assert.match(html, /^<div class="w-60" data-size="lg" data-slot="password-input">/);
+  assert.equal(html.match(/ class=/g).length, 2, 'the root and the icon only');
+});
+
+test("OTPInput: its slots with no class of the kit's", () => {
+  const html = render(OTPInput, { maxLength: 4, groups: [2, 2] });
+
+  assert.equal(html.match(/data-slot="otp-input-slot"/g).length, 4);
+  assert.match(html, /data-slot="otp-input-separator"/);
+  assert.doesNotMatch(html.replace(/<svg[^>]*>/g, ''), / class=/);
+});
+
 /*
  * A component's axes (`buttonVariants`) are read by server code, the playground's catalog among
  * it: from a 'use client' module a server gets only a reference, not the lists.
@@ -150,5 +176,5 @@ test("every `<name>Variants` lives in a module that isn't a client one", async (
     }
   }
 
-  assert.ok(found.length >= 8, found.join(', '));
+  assert.ok(found.length >= 10, found.join(', '));
 });

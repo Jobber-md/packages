@@ -7,11 +7,6 @@ import type { ComponentProps } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { passwordInputStyles } from './password-input.styles.js';
-
-const styles = passwordInputStyles();
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input';
 export type { PasswordInputController } from '@ui-sdk/react/password-input';
@@ -40,15 +35,16 @@ type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
  *   <PasswordInputCapsLock />
  * </Field>
  * ```
+ *
+ * Its look is CSS (password-input.css), by `data-size`.
  */
 export function PasswordInput({
-  size,
-  className,
+  size = 'md',
   children,
   ...props
 }: Loose<SdkPasswordInputProps> & { size?: ControlSize | undefined }) {
   return (
-    <Sdk.PasswordInput {...defined(props)} className={mergeClass(styles.root({ size }), className)}>
+    <Sdk.PasswordInput {...defined(props)} data-size={size}>
       {children ?? (
         <>
           <PasswordInputControl />
@@ -65,14 +61,13 @@ type SdkControlProps = ComponentProps<typeof Sdk.PasswordInputControl>;
  * The native input. Shown, the password is plain text: nothing capitalises, corrects or
  * spell-checks it.
  */
-export function PasswordInputControl({ className, ...props }: Loose<SdkControlProps>) {
+export function PasswordInputControl(props: Loose<SdkControlProps>) {
   return (
     <Sdk.PasswordInputControl
       autoCapitalize="none"
       autoCorrect="off"
       spellCheck={false}
       {...defined(props)}
-      className={mergeClass(styles.control(), className)}
     />
   );
 }
@@ -84,13 +79,9 @@ type SdkToggleProps = ComponentProps<typeof Sdk.PasswordInputToggle>;
  * "Show password" unless `aria-label` says otherwise, and the name stays: `aria-pressed`
  * says whether it's shown.
  */
-export function PasswordInputToggle({ className, children, ...props }: Loose<SdkToggleProps>) {
+export function PasswordInputToggle({ children, ...props }: Loose<SdkToggleProps>) {
   return (
-    <Sdk.PasswordInputToggle
-      aria-label="Show password"
-      {...defined(props)}
-      className={mergeClass(styles.toggle(), className)}
-    >
+    <Sdk.PasswordInputToggle aria-label="Show password" {...defined(props)}>
       {children ??
         ((state) => (state.visible ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />))}
     </Sdk.PasswordInputToggle>
@@ -104,9 +95,9 @@ export function PasswordInputToggle({ className, children, ...props }: Loose<Sdk
  * it isn't read. The children are its text, "Caps Lock is on." by default: people see it,
  * so an app in another language passes its own.
  */
-export function PasswordInputCapsLock({ className, children, ...props }: ComponentProps<'p'>) {
+export function PasswordInputCapsLock({ children, ...props }: ComponentProps<'p'>) {
   return (
-    <p data-slot="password-input-caps-lock" className={cn(styles.capsLock(), className)} {...props}>
+    <p data-slot="password-input-caps-lock" {...props}>
       {children ?? 'Caps Lock is on.'}
     </p>
   );

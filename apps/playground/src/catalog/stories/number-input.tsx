@@ -1,12 +1,11 @@
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { NumberInput } from '@jobber-space/components/number-input';
-import { numberInputStyles } from '@jobber-space/components/number-input/styles';
+import { NumberInput, numberInputVariants } from '@jobber-space/components/number-input';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(numberInputStyles, ['size']),
+  size: options(numberInputVariants.size, 'md'),
   step: options(['5', '1', '0.5']),
   disabled: boolean(),
   invalid: boolean(),
