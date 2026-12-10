@@ -11,7 +11,8 @@
     "dev": "next dev --port 3200",
     "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "visual": "node scripts/visual.mjs"
   },
   "dependencies": {
     "@jobber-space/components": "workspace:*",
@@ -29,6 +30,9 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "pixelmatch": "8.0.0",
+    "playwright-core": "1.65.2",
+    "pngjs": "7.0.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }

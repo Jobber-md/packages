@@ -41,6 +41,15 @@ component with its props as controls, and a page for the theme. It has no build,
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
 - **A new `@jobber-space/components` component gets a story** in the same change.
 
+## Screenshots
+
+`pnpm visual capture <name>` (in this folder, with `pnpm dev` running) shoots every story's preview into
+`.visual/<name>/`: its first values, each other value of an options control, each boolean turned over, and every
+variant against every tone, in light and in dark (`scripts/visual.mjs`, the catalog read from `/catalog.json`, in the
+Chrome installed on the machine). `pnpm visual compare <a> <b>` lists what differs and writes the diffs into
+`.visual/diff/`. A change to the kit's styles is shot before and after; `.visual/` stays out of git, and what differs
+goes into the PR's description.
+
 ## Foundations
 
 - What isn't one component: the type, the colour roles, the company colour and roundness (`/theme`).

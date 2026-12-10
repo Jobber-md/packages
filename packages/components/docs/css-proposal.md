@@ -200,8 +200,10 @@ packages/components/
 
 The `./utils` and `./recipes` entries go, and the 91 `./*/styles` ones.
 
-A component's file that depends on another (Button draws a Spinner) imports that CSS itself
-(`@import './spinner.css'`). Whether Tailwind duplicates a file imported twice is **to check in step 1**.
+A component's file that depends on another (Button draws a Spinner) can't import that CSS itself: Tailwind 4.3.5
+inlines a file each time it's imported, so `button.css` and `icon-button.css` both importing `spinner.css` give three
+copies of its rules (checked in step 0). So no component file imports another; `styles.css` holds them all, and a
+component's file names in its first comment the files it needs, which an app imports too.
 
 ### 3.5. Names and selectors
 
@@ -710,7 +712,6 @@ look didn't change" for each step after.
 - The graph for the theme at run time: text by lightness, tints from their own `*-subtle`.
 - Roles for `ring-*`, `outline-*`, `stroke-*`, or fixing the dead classes from 1.5.
 - `--ui-*` → `--_*`; `dev-agent` goes.
-- Check whether Tailwind duplicates a CSS file imported twice (dependencies between `css/<component>.css`).
 - Slots: every element a recipe styles has a `data-slot`; the list of shared slots and `withSlot` for them (3.5); a
   search in apps for styled parts nested in styled ones through `render`, whose look becomes the inner part's.
 
