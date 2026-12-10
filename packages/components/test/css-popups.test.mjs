@@ -7,6 +7,14 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSubmenu,
+  MenuSubmenuTrigger,
+} from '../dist/components/menu/menu.js';
+import { Menubar } from '../dist/components/menubar/menubar.js';
+import {
   Popover,
   PopoverArrow,
   PopoverCloseButton,
@@ -102,6 +110,11 @@ test('the theme draws the popover and the tooltip by their slots', async () => {
     'popover-arrow',
     'tooltip-content',
     'tooltip-arrow',
+    'menu-content',
+    'menu-item',
+    'menu-submenu-trigger',
+    'menu-item-reason',
+    'menubar',
   ]) {
     assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
   }
@@ -166,4 +179,35 @@ test("Tour's title and description are its own slots, not the popover's", () => 
   assert.match(html, /<h2 [^>]*data-slot="tour-title"/);
   assert.match(html, /<p [^>]*data-slot="tour-description"/);
   assert.doesNotMatch(html, /data-slot="popover-(title|description)"/);
+});
+
+test("Menu: no class of the kit; a submenu's trigger is its own slot, not ui-sdk's menu-trigger", () => {
+  const html = render(
+    Menu,
+    { defaultOpen: true },
+    h(
+      MenuContent,
+      { className: 'w-56' },
+      h(MenuItem, { disabled: true, disabledReason: 'Answer every question first.' }, 'Delete'),
+      h(MenuSubmenu, null, h(MenuSubmenuTrigger, null, 'Assign to')),
+    ),
+  );
+
+  assert.match(html, /data-slot="menu-content"/);
+  assert.match(html, /class="w-56"/);
+  assert.match(html, /<span data-slot="menu-item-reason" id="[^"]+" aria-hidden="true">/);
+  assert.match(html, /data-slot="menu-submenu-trigger"/);
+  assert.doesNotMatch(html, /data-slot="menu-trigger"/);
+  // Only the app's class and the chevron's own, which lucide writes.
+  assert.deepEqual(html.match(/class="[^"]*"/g), [
+    'class="w-56"',
+    'class="lucide lucide-chevron-right ms-auto size-icon-md rtl:rotate-180"',
+  ]);
+});
+
+test('Menubar: its slot and orientation, no class', () => {
+  const html = render(Menubar, { 'aria-label': 'Test' });
+
+  assert.match(html, /data-slot="menubar"/);
+  assert.doesNotMatch(html, /class=/);
 });
