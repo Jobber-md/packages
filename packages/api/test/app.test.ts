@@ -177,6 +177,136 @@ test('two modules of one name, or two that share a path, refuse to join', () => 
   );
 });
 
+test('a route is chosen segment by segment, an exact one first at each, however many params follow', async () => {
+  const docs = defineContract([
+    { method: 'GET', path: '/docs/drafts/:draft/:part', response: { 200: z.string() } },
+    { method: 'GET', path: '/docs/:doc/steps/one', response: { 200: z.string() } },
+    { method: 'GET', path: '/docs/drafts/latest', response: { 200: z.string() } },
+    { method: 'GET', path: '/docs/:doc/history', response: { 200: z.string() } },
+  ]);
+  const server = defineServer(defineContracts([docs]));
+  const app = makeApp().use(
+    defineModule({
+      name: 'docs',
+      server,
+      routes: [
+        server
+          .routes(docs)
+          .get('/docs/:doc/steps/one', ({ params, response }) =>
+            response(200, `steps of ${params.doc}`),
+          )
+          .get('/docs/drafts/:draft/:part', ({ params, response }) =>
+            response(200, `${params.part} of draft ${params.draft}`),
+          )
+          .get('/docs/:doc/history', ({ params, response }) =>
+            response(200, `history of ${params.doc}`),
+          )
+          .get('/docs/drafts/latest', ({ response }) => response(200, 'the latest draft')),
+      ],
+    }),
+  );
+  const answer = async (path: string) => (await app.fetch(at(`/api${path}`))).json();
+
+  // `drafts` is exact where the other has a param: the draft's route, though it has two params.
+  assert.equal(await answer('/docs/drafts/steps/one'), 'one of draft steps');
+  assert.equal(await answer('/docs/d1/steps/one'), 'steps of d1');
+  assert.equal(await answer('/docs/drafts/latest'), 'the latest draft');
+  // The exact route has no such address: the one with a param answers it.
+  assert.equal(await answer('/docs/drafts/history'), 'history of drafts');
+});
+
+test('two modules share no address where a param’s schema refuses the other’s exact segment', async () => {
+  const person = z.object({ person: z.uuid() });
+  const people = defineContract([
+    { method: 'GET', path: '/people/:person', params: person, response: { 200: z.string() } },
+    {
+      method: 'GET',
+      path: '/people/:person/notes/:note',
+      params: z.object({ person: z.uuid(), note: z.uuid() }),
+      response: { 200: z.string() },
+    },
+  ]);
+  const presets = defineContract([
+    { method: 'GET', path: '/people/export', response: { 200: z.string() } },
+    { method: 'GET', path: '/people/presets/:preset/:size', response: { 200: z.string() } },
+  ]);
+  const peopleServer = defineServer(defineContracts([people]));
+  const presetsServer = defineServer(defineContracts([presets]));
+  const peopleModule = defineModule({
+    name: 'people',
+    server: peopleServer,
+    routes: [
+      peopleServer
+        .routes(people)
+        .get('/people/:person', ({ response }) => response(200, 'a person'))
+        .get('/people/:person/notes/:note', ({ response }) => response(200, 'a note')),
+    ],
+  });
+  const presetsModule = defineModule({
+    name: 'presets',
+    server: presetsServer,
+    routes: [
+      presetsServer
+        .routes(presets)
+        .get('/people/export', ({ response }) => response(200, 'everyone'))
+        .get('/people/presets/:preset/:size', ({ params, response }) =>
+          response(200, `${params.preset} at ${params.size}`),
+        ),
+    ],
+  });
+  const app = makeApp().use(peopleModule).use(presetsModule);
+  const answer = async (path: string) => (await app.fetch(at(`/api${path}`))).json();
+
+  assert.equal(await answer('/people/export'), 'everyone');
+  assert.equal(await answer('/people/presets/notes/64'), 'notes at 64');
+  assert.equal(await answer('/people/0b6c3f2e-8a4d-4c1e-9f7a-2d5b8e1c4a90'), 'a person');
+
+  // Of any string, `:person` may be `export`: the second module would take that address.
+  const anyone = defineContract([
+    {
+      method: 'GET',
+      path: '/people/:person',
+      params: z.object({ person: z.string() }),
+      response: { 200: z.string() },
+    },
+  ]);
+  const anyoneServer = defineServer(defineContracts([anyone]));
+  const anyoneModule = defineModule({
+    name: 'people',
+    server: anyoneServer,
+    routes: [
+      anyoneServer
+        .routes(anyone)
+        .get('/people/:person', ({ response }) => response(200, 'a person')),
+    ],
+  });
+
+  assert.throws(
+    () => makeApp().use(anyoneModule).use(presetsModule),
+    /GET \/people\/export of "presets" and GET \/people\/:person of "people" may be one address/,
+  );
+
+  // A schema that validates asynchronously can't tell here.
+  const later = defineContract([
+    {
+      method: 'GET',
+      path: '/people/:person',
+      params: z.object({ person: z.string().refine(async (value) => value.length === 36) }),
+      response: { 200: z.string() },
+    },
+  ]);
+  const laterServer = defineServer(defineContracts([later]));
+  const laterModule = defineModule({
+    name: 'people',
+    server: laterServer,
+    routes: [
+      laterServer.routes(later).get('/people/:person', ({ response }) => response(200, 'a person')),
+    ],
+  });
+
+  assert.throws(() => makeApp().use(laterModule).use(presetsModule), /may be one address/);
+});
+
 test('modules start in order and stop in reverse; none is added once the app started', async () => {
   const log: string[] = [];
   const app = makeApp().use(itemsModule(log)).use(billsModule(log));
