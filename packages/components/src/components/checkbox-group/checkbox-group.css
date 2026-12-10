@@ -1,0 +1,6 @@
+/* CheckboxGroup: its checkboxes in a column. Needs theme.css. */
+@layer components {
+  [data-slot='checkbox-group'] {
+    @apply flex flex-col gap-2;
+  }
+}

@@ -1,0 +1,12 @@
+/*
+ * Radio's axes, apart from radio.tsx: that file is a client module, and a server component (the
+ * playground's catalog) gets only a reference from it, not the lists.
+ */
+
+/** `check`, a dot beside its label, or `tile`, a square holding its own content (an icon, a swatch). */
+export type RadioAppearance = 'check' | 'tile';
+
+/** Each axis's values, for the playground's controls. */
+export const radioVariants = {
+  appearance: ['check', 'tile'],
+} as const;

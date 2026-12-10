@@ -45,6 +45,11 @@
 @import '../components/number-input/number-input.css';
 @import '../components/otp-input/otp-input.css';
 @import '../components/password-input/password-input.css';
+@import '../components/checkbox/checkbox.css';
+@import '../components/checkbox-group/checkbox-group.css';
+@import '../components/radio/radio.css';
+@import '../components/radio-group/radio-group.css';
+@import '../components/switch/switch.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 
