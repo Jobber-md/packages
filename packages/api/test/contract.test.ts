@@ -6,12 +6,13 @@ import * as z from 'zod';
 import {
   defineContract,
   defineContracts,
-  fieldsOf,
   PROBLEM_MEDIA_TYPE,
   ProblemSchema,
 } from '@jobber-space/api';
 import type { Api } from '@jobber-space/api';
 
+// Internal: how the server makes a 400's fields, tested from the build.
+import { fieldsOf } from '../dist/contract/problem.js';
 import { api, flows } from './fixtures.ts';
 
 function at(address: string, operations: Api['operations'] = api.operations) {

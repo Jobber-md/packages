@@ -594,8 +594,7 @@ A call's types by its address, for a form's input, a loader's data or a Server A
 `DataOf<typeof api, 'GET', '/flows'>`, from `/client`.
 
 Code that reads a problem outside a client (a proxy's route, a test) checks it with `ProblemSchema`, a Standard Schema
-of no library, by its media type, `PROBLEM_MEDIA_TYPE`. Code that checks before the API does (a Server Action) builds
-the same `fields` as the server: `await fieldsOf(issues, (key, values) => t(key, values))`.
+of no library, by its media type, `PROBLEM_MEDIA_TYPE`.
 
 `http.href(path, input)` is the address of a GET, for a link to a file; `createHref<typeof api>('/api')` gives the same
 function without a client.
