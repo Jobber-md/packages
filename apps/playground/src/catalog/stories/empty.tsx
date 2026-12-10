@@ -9,15 +9,14 @@ import {
   EmptyTitle,
 } from '@jobber-space/components/empty';
 import { emptyStyles } from '@jobber-space/components/empty/styles';
-import { IconTile } from '@jobber-space/components/icon-tile';
-import { iconTileStyles } from '@jobber-space/components/icon-tile/styles';
+import { IconTile, iconTileVariants } from '@jobber-space/components/icon-tile';
 
-import { attributes, boolean, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text, variantsOf } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   ...variantsOf(emptyStyles, ['size', 'layout', 'appearance', 'fill']),
-  ...variantsOf(iconTileStyles, ['tone']),
+  tone: options(iconTileVariants.tone, 'neutral'),
   icon: boolean(true),
   action: boolean(true),
   title: text('No tests yet'),

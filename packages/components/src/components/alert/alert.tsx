@@ -1,13 +1,15 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
+import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
-import { alertStyles } from './alert.styles.js';
+/** Each axis's values, for the playground's controls. */
+export const alertVariants = { tone: tones } as const;
 
-const styles = alertStyles();
-
-export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof alertStyles> {}
+export interface AlertProps extends ComponentProps<'div'> {
+  /** What it says, and its colours (its tone's tint and text): neutral by default. */
+  tone?: Tone | undefined;
+}
 
 /**
  * A message that stays on the page, part by part: a hint, a warning about what's on the
@@ -16,7 +18,8 @@ export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof a
  * components render it. An icon is a direct child; actions go beside the text, or under it
  * inside AlertBody. Add `role="alert"` only to one that appears after an action: a screen
  * reader announces it, and one that is there from the start needs no announcing. One the
- * person may hide ends its actions with AlertClose (`alert-close.tsx`, a client part).
+ * person may hide ends its actions with AlertClose (`alert-close.tsx`, a client part). Its look is
+ * CSS (alert.css), by `data-tone`; what a project may set is `--alert-padding` and `--alert-radius`.
  *
  * ```tsx
  * <Alert tone="warning">
@@ -29,18 +32,18 @@ export interface AlertProps extends ComponentProps<'div'>, VariantProps<typeof a
  * </Alert>
  * ```
  */
-export function Alert({ tone, className, ...props }: AlertProps) {
-  return <div data-slot="alert" className={cn(styles.root({ tone }), className)} {...props} />;
+export function Alert({ tone = 'neutral', ...props }: AlertProps) {
+  return <div data-slot="alert" data-tone={tone} {...props} />;
 }
 
-export function AlertBody({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="alert-body" className={cn(styles.body(), className)} {...props} />;
+export function AlertBody(props: ComponentProps<'div'>) {
+  return <div data-slot="alert-body" {...props} />;
 }
 
-export function AlertTitle({ className, ...props }: ComponentProps<'p'>) {
-  return <p data-slot="alert-title" className={cn(styles.title(), className)} {...props} />;
+export function AlertTitle(props: ComponentProps<'p'>) {
+  return <p data-slot="alert-title" {...props} />;
 }
 
-export function AlertActions({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="alert-actions" className={cn(styles.actions(), className)} {...props} />;
+export function AlertActions(props: ComponentProps<'div'>) {
+  return <div data-slot="alert-actions" {...props} />;
 }

@@ -1,0 +1,80 @@
+/*
+ * Status: a record's state in a row, a dot in the state's colour and the word in the text's own,
+ * so colour is never the only carrier of meaning. The word is the root's text, not an element, so
+ * the root is a block of inline flow rather than a flex row: that is what lets a long label
+ * truncate, or wrap after the dot. Needs theme.css.
+ *
+ * The dot (StatusIndicator) takes the Status's tone and size: the root hands its colour down as
+ * --status-dot, resolved on the root, so an indicator's own `data-tone` changes nothing inside a
+ * Status. On its own (a row's urgency, the corner of an icon button) it takes its own.
+ */
+@layer components {
+  [data-slot='status'] {
+    --status-dot: var(--tone-text);
+
+    @apply inline-block max-w-full min-w-0 align-bottom text-sm text-neutral;
+
+    &[data-tone='neutral'] {
+      --status-dot: var(--text-neutral-subtle);
+    }
+
+    &[data-size='sm'] {
+      @apply text-xs;
+    }
+
+    &[data-size='lg'] {
+      @apply text-md;
+    }
+
+    /*
+     * A long label is cut with an ellipsis, or goes on the next line (`data-overflow="wrap"`) in
+     * a table that must fit a narrow box: a truncated word keeps its whole width in a table's
+     * column.
+     */
+    &:not([data-overflow='wrap']) {
+      @apply truncate;
+    }
+
+    &[data-overflow='wrap'] {
+      @apply whitespace-normal;
+    }
+  }
+
+  [data-slot='status-indicator'] {
+    @apply inline-block size-1.75 shrink-0 rounded-full bg-current text-tone;
+
+    &[data-tone='neutral'] {
+      @apply text-neutral-subtle;
+    }
+
+    &[data-size='sm'] {
+      @apply size-1.5;
+    }
+
+    &[data-size='lg'] {
+      @apply size-2;
+    }
+
+    /* The corner of an icon button (`relative`), cut out of the page by a ring of its colour. */
+    &[data-placement='corner'] {
+      @apply pointer-events-none absolute end-1 top-1 border border-surface;
+    }
+
+    /* In a Status, in the word's line: the Status's colour, and its size's dot and distance. */
+    [data-slot='status'] & {
+      @apply relative -top-px me-2 align-middle text-(--status-dot);
+    }
+
+    [data-slot='status'][data-size='sm'] & {
+      @apply me-1.5 size-1.5;
+    }
+
+    [data-slot='status'][data-size='md'] & {
+      @apply size-1.75;
+    }
+
+    [data-slot='status'][data-size='lg'] & {
+      @apply size-2;
+    }
+  }
+}

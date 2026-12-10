@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { Alert, AlertTitle } from '../dist/components/alert/alert.js';
+import { Badge } from '../dist/components/badge/badge.js';
+import { IconTile } from '../dist/components/icon-tile/icon-tile.js';
+import { Status, StatusIndicator } from '../dist/components/status/status.js';
+
+/*
+ * These components' looks are CSS keyed on the element's attributes (badge.css, alert.css …): the
+ * variant, tone and size reach it, defaults too, and a className is the app's alone.
+ */
+
+const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
+
+test('Badge: subtle, neutral and sm by default, no class of the kit', () => {
+  const html = render(Badge, {}, '3');
+
+  assert.match(
+    html,
+    /^<span data-slot="badge" data-variant="subtle" data-tone="neutral" data-size="sm">3<\/span>$/,
+  );
+});
+
+test('Badge: `appearance`, the old name, still sets the variant; `variant` wins over it', () => {
+  assert.match(render(Badge, { appearance: 'solid' }, '3'), / data-variant="solid"/);
+  assert.match(
+    render(Badge, { appearance: 'solid', variant: 'outline' }, '3'),
+    / data-variant="outline"/,
+  );
+});
+
+test('Badge: a link through `render` keeps its slot and its className as it is', () => {
+  const html = render(
+    Badge,
+    { render: h('a', { href: '/inbox' }), className: 'ms-2', tone: 'brand' },
+    '3',
+  );
+
+  assert.match(html, /^<a /);
+  assert.match(html, / class="ms-2"/);
+  assert.match(html, / data-tone="brand"/);
+  assert.match(html, / data-slot="badge"/);
+});
+
+test('Alert: its tone on the root, neutral by default; its parts by slot alone', () => {
+  const html = render(Alert, { className: 'mt-4' }, h(AlertTitle, null, 'Saved'));
+
+  assert.equal(
+    html,
+    '<div data-slot="alert" data-tone="neutral" class="mt-4"><p data-slot="alert-title">Saved</p></div>',
+  );
+});
+
+test('IconTile: outline, neutral, md and square by default', () => {
+  assert.equal(
+    render(IconTile, {}),
+    '<span data-slot="icon-tile" data-variant="outline" data-tone="neutral" data-size="md" data-radius="md"></span>',
+  );
+});
+
+test('Status: overflow only when given; the indicator writes its own look', () => {
+  const html = render(Status, { tone: 'success' }, h(StatusIndicator), 'Published');
+
+  assert.match(html, /^<span data-slot="status" data-tone="success" data-size="md">/);
+  assert.match(
+    html,
+    /<span data-slot="status-indicator" data-tone="neutral" data-size="md" data-placement="inline" aria-hidden="true"><\/span>Published/,
+  );
+  assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
+});
+
+/*
+ * A component's axes (`buttonVariants`) are read by server code, the playground's catalog among
+ * it: from a 'use client' module a server gets only a reference, not the lists.
+ */
+test("every `<name>Variants` lives in a module that isn't a client one", async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const root = new URL('../dist/components/', import.meta.url).pathname;
+  const found = [];
+
+  for (const component of readdirSync(root)) {
+    for (const file of readdirSync(`${root}${component}`)) {
+      if (!file.endsWith('.js')) {
+        continue;
+      }
+
+      const source = readFileSync(`${root}${component}/${file}`, 'utf8');
+
+      if (/^export const \w+Variants = /m.test(source)) {
+        found.push(file);
+        assert.doesNotMatch(source, /^['"]use client['"]/, `${component}/${file}`);
+      }
+    }
+  }
+
+  assert.ok(found.length >= 6, found.join(', '));
+});

@@ -2,19 +2,49 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
+import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
-import { badgeStyles } from './badge.styles.js';
+/** The kit's looks; an app adds its own in CSS (`[data-slot='badge'][data-variant='…']`). */
+export type BadgeVariant = 'subtle' | 'solid' | 'outline' | (string & {});
 
-export interface BadgeProps extends Loose<PartProps<'span'>>, VariantProps<typeof badgeStyles> {}
+/** Each axis's values, for the playground's controls. */
+export const badgeVariants = {
+  variant: ['subtle', 'solid', 'outline'],
+  tone: tones,
+  size: ['sm', 'md'],
+} as const;
 
-/** No hooks: renders on the server too. `render={<Link … />}` makes it a link. */
-export function Badge({ tone, appearance, size, className, render, ...props }: BadgeProps) {
+export interface BadgeProps extends Loose<PartProps<'span'>> {
+  /** How it looks: subtle (its tone's tint) by default, solid, or outline. */
+  variant?: BadgeVariant | undefined;
+  /** @deprecated The same as `variant`, its old name. */
+  appearance?: BadgeVariant | undefined;
+  /** What it means, and its colours: neutral by default. */
+  tone?: Tone | undefined;
+  /** 20 or 24 px tall: sm by default. */
+  size?: 'sm' | 'md' | undefined;
+}
+
+/**
+ * A count or a word in a tone. No hooks: renders on the server too. `render={<Link … />}` makes
+ * it a link. Its look is CSS (badge.css), by `data-variant`, `data-tone` and `data-size`: a
+ * `className` of the app's sits above it.
+ */
+export function Badge({
+  variant,
+  appearance,
+  tone = 'neutral',
+  size = 'sm',
+  render,
+  ...props
+}: BadgeProps) {
   return renderElement(
     'span',
     mergeProps({ 'data-slot': 'badge' }, props, {
-      className: mergeClass(badgeStyles({ tone, appearance, size }), className),
+      'data-variant': variant ?? appearance ?? 'subtle',
+      'data-tone': tone,
+      'data-size': size,
     }),
     render,
   );

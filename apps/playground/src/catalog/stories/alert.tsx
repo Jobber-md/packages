@@ -1,14 +1,13 @@
 import { CircleCheckIcon, CircleXIcon, InfoIcon, TriangleAlertIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { Alert, AlertBody, AlertTitle } from '@jobber-space/components/alert';
-import { alertStyles } from '@jobber-space/components/alert/styles';
+import { Alert, AlertBody, AlertTitle, alertVariants } from '@jobber-space/components/alert';
 
-import { attributes, boolean, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(alertStyles, ['tone']),
+  tone: options(alertVariants.tone, 'neutral'),
   icon: boolean(true),
   title: text('Changes saved'),
   body: text('The test is published and its trainees get it in the bell.'),
