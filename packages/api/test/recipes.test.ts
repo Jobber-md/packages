@@ -4,9 +4,8 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { defineApp, defineModule } from '@jobber-space/api/app';
+import { Api, defineApp } from '@jobber-space/api/app';
 import { defineClient } from '@jobber-space/api/client';
-import { defineServer } from '@jobber-space/api/server';
 
 /*
  * The README's recipes, as they are written there: an app tested through its client with no
@@ -34,34 +33,31 @@ const api = defineContracts([notes, people], { common });
 
 /** The app's module of notes, kept in memory. */
 function notesModule() {
-  const context = defineServer(api);
   const kept = new Map<string, z.output<typeof Note>>();
 
-  return defineModule({
-    name: 'notes',
-    server: context,
-    routes: [
-      context
-        .routes(notes)
-        .post('/notes', ({ body, response }) => {
-          const note = { id: `n${String(kept.size + 1)}`, text: body.text };
+  return new Api({ name: 'notes', contract: notes })
+    .post('/notes', ({ body, response }) => {
+      const note = { id: `n${String(kept.size + 1)}`, text: body.text };
 
-          kept.set(note.id, note);
+      kept.set(note.id, note);
 
-          return response(201, note);
-        })
-        .get('/notes/:note', ({ params, response, fail }) => {
-          const note = kept.get(params.note);
+      return response(201, note);
+    })
+    .get('/notes/:note', ({ params, response, fail }) => {
+      const note = kept.get(params.note);
 
-          return note ? response(200, note) : fail(404, 'notes.not-found');
-        }),
-      context.routes(people).get('/people', ({ response }) => response(200, ['Ana'])),
-    ],
-  });
+      return note ? response(200, note) : fail(404, 'notes.not-found');
+    });
 }
 
+const peopleModule = () =>
+  new Api({ name: 'people', contract: people }).get('/people', ({ response }) =>
+    response(200, ['Ana']),
+  );
+
 test('an app tested through its client: no network, every answer checked by the contract', async () => {
-  const app = defineApp().use(notesModule());
+  // The app answers with the API's common codes, as the client knows them.
+  const app = defineApp({ common }).use(notesModule()).use(peopleModule());
   const http = defineClient<typeof api>()({
     baseUrl: 'http://app.test',
     validate: api,
@@ -91,25 +87,16 @@ test('an app tested through its client: no network, every answer checked by the 
 });
 
 test('a page against a mock app: the contracts it mocks answer, the rest are a 404', async () => {
-  // The mock serves the notes alone: an API of the contracts it mocks, joined with the same common codes.
-  const mocked = defineContracts([notes], { common });
-  const context = defineServer(mocked);
+  // The mock serves the notes alone: a module of the contract it mocks, with the same common codes.
   const kept = [{ id: 'n1', text: 'Buy milk' }];
-  const mock = defineApp().use(
-    defineModule({
-      name: 'mock',
-      server: context,
-      routes: [
-        context
-          .routes(notes)
-          .post('/notes', ({ body, response }) => response(201, { id: 'n2', text: body.text }))
-          .get('/notes/:note', ({ params, response, fail }) => {
-            const note = kept.find((one) => one.id === params.note);
+  const mock = defineApp({ common }).use(
+    new Api({ name: 'mock', contract: notes })
+      .post('/notes', ({ body, response }) => response(201, { id: 'n2', text: body.text }))
+      .get('/notes/:note', ({ params, response, fail }) => {
+        const note = kept.find((one) => one.id === params.note);
 
-            return note ? response(200, note) : fail(404, 'notes.not-found');
-          }),
-      ],
-    }),
+        return note ? response(200, note) : fail(404, 'notes.not-found');
+      }),
   );
   // The page's own client, typed by the whole API, its `fetch` the mock's.
   const http = defineClient<typeof api>()({

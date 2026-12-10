@@ -3,8 +3,8 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, formData } from '@jobber-space/api';
-import { defineServer } from '@jobber-space/api/server';
+import { defineContract, formData } from '@jobber-space/api';
+import { Api } from '@jobber-space/api/app';
 import type { FormPart, HandlerInput } from '@jobber-space/api/server';
 
 import { serve } from './fixtures.ts';
@@ -20,18 +20,19 @@ const imports = defineContract([
   },
 ]);
 
-const api = defineContracts([imports], { common: { 400: 'errors.validation' } });
-const context = defineServer(api, { limits: { form: 1024 } });
-
 type Input = HandlerInput<(typeof imports)[0], object>;
 
-/** A server whose one operation is the given handler; each part it reads is said in its answer. */
+/** An app whose one operation is the given handler; each part it reads is said in its answer. */
 function serveUpload(handle: (input: Input) => Promise<string[]>) {
-  const routes = context
-    .routes(imports)
-    .post('/imports', async (input) => input.response(201, await handle(input)));
+  const module = new Api({ name: 'imports', contract: imports, limits: { form: 1024 } }).post(
+    '/imports',
+    async (input) => input.response(201, await handle(input)),
+  );
 
-  return serve(context, [routes], { statusCodes: { 413: 'errors.too-large' } }).server;
+  return serve([module], {
+    common: { 400: 'errors.validation' },
+    statusCodes: { 413: 'errors.too-large' },
+  }).server;
 }
 
 /** Every part, a file by its name and text. */

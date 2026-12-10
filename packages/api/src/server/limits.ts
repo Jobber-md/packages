@@ -1,9 +1,10 @@
-import type { BaseInput, ByInput, CheckedInput, MacroAt } from './macros.js';
+import { middleware } from './middleware.js';
+import type { Middleware, MiddlewareInput } from './middleware.js';
 import { Refusal } from './options.js';
 import type { RefusalInit } from './options.js';
 import { exchangeOf } from './request.js';
 
-/* How often a caller may ask: a route's limits, counted by the package in the app's store. */
+/* How often a caller may ask: limits counted by the package in the app's store. */
 
 /** A counter's window: how many hits it holds, and when it starts over. */
 export interface Window {
@@ -94,17 +95,18 @@ export interface Limit {
  * the input too: a caller's own rate.
  */
 export interface RateLimit<I> {
+  /**
+   * The counters' name: limits of one name count together, wherever they run (a caller's whole
+   * rate, `.use(rateLimit([{ name: 'all', … }]))`). None: each route counts on its own, by its
+   * address and the limit's place.
+   */
+  readonly name?: string;
   readonly limit: number | ((input: I) => number);
   readonly windowMs: number;
   /** Once over the limit, how long the caller is refused, counting nothing meanwhile. */
   readonly blockMs?: number;
   /** None: by the caller's address, an IPv6 one by its /64. `undefined`: the limit doesn't count the request. */
   readonly key?: (input: I) => string | undefined;
-}
-
-/** A route's limits, typed by its input: the value of `rateLimit` at a route. */
-export interface RateLimits extends ByInput {
-  readonly value: readonly RateLimit<this['input']>[];
 }
 
 /** The limit a request went over, the one it waits longest for. */
@@ -116,7 +118,7 @@ export interface RateOver {
   readonly availableAt: number;
 }
 
-export interface RateLimitOptions<I> {
+export interface RateLimitOptions {
   /** Where the counters live. Defaults to memory, for one process. */
   readonly store?: RateStore;
   /**
@@ -130,58 +132,49 @@ export interface RateLimitOptions<I> {
    *   }),
    */
   readonly refusal?: (over: RateOver) => Omit<RefusalInit, 'status' | 'headers'>;
-  /**
-   * Limits every route counts beside its own, unless it says `rateLimit: false`: a caller's
-   * whole rate. Their counters are the server's, whichever route counts them. `I` is what their
-   * functions read, a part of every route's input: `rateLimit<{ caller?: Caller }>({ every })`.
-   */
-  readonly every?: readonly RateLimit<I>[];
 }
 
+/** Limits of a store, as a middleware: what `rateLimiter` makes. */
+export type RateLimiter = <I extends object = object>(
+  limits: readonly RateLimit<MiddlewareInput & I>[],
+) => Middleware<I>;
+
 /**
- * `rateLimit: [...]` at a route: each limit counted once the request is checked, before the
- * handler, and a 429 with its `Retry-After` once one is over. Every answer of a request it
+ * Rate limits over one store, said once: each call a middleware that counts a request by its
+ * limits and answers a 429 with its `Retry-After` once one is over. Every answer of a request it
  * counted tells the caller where it stands by the limit nearest: `RateLimit-Limit`,
- * `-Remaining`, `-Reset`. A limit's counters are its route's, by its place in the list.
+ * `-Remaining`, `-Reset`. A route's own, given before its handler, read the request's checked
+ * parts; a module's (`.use`) what the middleware before it added.
  *
- *   .macro('rateLimit', rateLimit({ store: redisStore }))
+ *   export const rateLimit = rateLimiter({ store: redisStore });
  *
- *   .post('/auth/sign-in', {
- *     auth: false,
- *     rateLimit: [
+ *   .post(
+ *     '/auth/sign-in',
+ *     rateLimit([
  *       { limit: 200, windowMs: 60_000 },
  *       { limit: 10, windowMs: 900_000, key: ({ body }) => body.email.toLowerCase() },
- *     ],
- *   }, handler)
+ *     ]),
+ *     handler,
+ *   )
  */
-export function rateLimit<I extends object = BaseInput>(
-  options: RateLimitOptions<I> = {},
-): {
-  readonly default: undefined;
-  readonly beforeHandle: (value: RateLimits, input: CheckedInput, at: MacroAt) => Promise<void>;
-} {
+export function rateLimiter(options: RateLimitOptions = {}): RateLimiter {
   const store = options.store ?? memoryStore();
-  const every = options.every ?? [];
 
-  const beforeHandle = async (value: RateLimits, input: CheckedInput, at: MacroAt) => {
-    // At run time a route's value is its list, as `RateLimits` types it.
-    const own = value as unknown as readonly RateLimit<CheckedInput>[];
-    const counted = [
-      ...every.map((limit, index) => ({ limit, name: `every#${String(index)}` })),
-      ...own.map((limit, index) => ({ limit, name: `${at.entry.address}#${String(index)}` })),
-    ] as const;
+  return (limits) =>
+    middleware(async (input) => {
+      const counted = limits.map((limit, index) => ({
+        limit,
+        name: limit.name ?? `${input.entry.address}#${String(index)}`,
+      }));
 
-    await countHits(store, options.refusal, at.request, input, counted);
-  };
-
-  // With limits for every route, the macro runs at a route that says none: its own list is empty.
-  return { default: (every.length > 0 ? [] : undefined) as undefined, beforeHandle };
+      await countHits(store, options.refusal, input.request, input, counted);
+    });
 }
 
 /** Counts a request by each limit, and refuses it once one is over. */
 async function countHits(
   store: RateStore,
-  refusal: RateLimitOptions<unknown>['refusal'],
+  refusal: RateLimitOptions['refusal'],
   request: Request,
   input: object,
   limits: readonly { readonly limit: RateLimit<never>; readonly name: string }[],

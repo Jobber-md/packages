@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { defineContract, defineContracts } from '@jobber-space/api';
-import { defineCookie, defineServer, Refusal } from '@jobber-space/api/server';
+import { defineContract } from '@jobber-space/api';
+import { Api } from '@jobber-space/api/app';
+import { defineCookie, middleware, Refusal } from '@jobber-space/api/server';
 
 import { serve } from './fixtures.ts';
 
@@ -163,37 +164,37 @@ test('defineCookie: secrets rotated, the first signs and every one checks; a nul
   assert.match(await sentBack(moving, 's2'), /^session=s2\.[A-Za-z0-9_-]{43}$/);
 });
 
-test('defineCookie: set in a macro and a handler, cleared with a refusal', async () => {
+test('defineCookie: set in a handler, read in a middleware, cleared with its refusal', async () => {
   const notes = defineContract([
     { method: 'POST', path: '/sign-in', response: { 204: null } },
     { method: 'GET', path: '/me', response: { 200: null, 401: 'errors.session-required' } },
   ]);
-  const api = defineContracts([notes]);
   const session = defineCookie('session', { secrets: 'a secret of the tests, never a real one' });
-  const server = defineServer(api).macro('auth', {
-    default: true,
-    derive: async (_on: boolean, { request }, { headers }) => {
-      const id = await session.read(request);
+  const auth = middleware(async ({ request, responseHeaders }) => {
+    const id = await session.read(request);
 
-      if (id !== 's1') {
-        session.clear(headers);
+    if (id !== 's1') {
+      session.clear(responseHeaders);
 
-        throw new Refusal({ status: 401 });
-      }
+      throw new Refusal({ status: 401 });
+    }
 
-      return { id };
-    },
+    return { id };
   });
-  const { server: app } = serve(server, [
-    server
-      .routes(notes)
-      .post('/sign-in', { auth: false }, async ({ responseHeaders, response }) => {
-        await session.set(responseHeaders, 's1');
+  const module = new Api({ name: 'notes', contract: notes })
+    // Written before `.use(auth)`, signing in asks for no session.
+    .post('/sign-in', async ({ responseHeaders, response }) => {
+      await session.set(responseHeaders, 's1');
 
-        return response(204);
-      })
-      .get('/me', ({ response }) => response(200)),
-  ]);
+      return response(204);
+    })
+    .use(auth)
+    .get('/me', ({ id, response }) => {
+      assert.equal(id, 's1');
+
+      return response(200);
+    });
+  const { server: app } = serve([module]);
 
   const signedIn = await app.fetch(
     new Request('http://api.example.com/sign-in', { method: 'POST' }),

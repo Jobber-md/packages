@@ -1,6 +1,5 @@
 import { undone } from './helpers.js';
 import { rateHeaders } from './limits.js';
-import type { MacroAt } from './macros.js';
 import { Refusal } from './options.js';
 import type { RunOptions } from './options.js';
 import { checkRequest } from './request.js';
@@ -9,12 +8,12 @@ import type { Bound, Found } from './router.js';
 import type { Upload } from './upload.js';
 
 /*
- * An operation run: its macros' `around`, their `derive`, its request checked, their
- * `beforeHandle`, its handler, its duties and its answer; a request no operation takes, answered
- * as the app answers it.
+ * An operation run: its module's middleware, its request checked, its own middleware, its
+ * handler, its duties and its answer; a request no operation takes, answered as the app answers
+ * it.
  */
 
-/** The operation a request found, run through its macros and handler; a HEAD without the body. */
+/** The operation a request found, run through its middleware and handler; a HEAD without the body. */
 export async function runFound(
   found: Extract<Found, { kind: 'operation' }>,
   request: Request,
@@ -55,6 +54,14 @@ export async function noOperation(
   );
 }
 
+/** Where a route's chain checks the request's parts: after the module's middleware, before its own. */
+const check = Symbol('check');
+
+/**
+ * The route's chain: the module's middleware, the request's parts checked, its own middleware,
+ * the handler, its duties and its answer. A refusal anywhere is answered as its operation
+ * declares it; a `wrap` gets it back from `next` as a response.
+ */
 async function run(
   bound: Bound,
   rawParams: Record<string, string>,
@@ -62,73 +69,68 @@ async function run(
   url: URL,
   headers: Headers,
 ): Promise<Response> {
-  const at: MacroAt = { request, entry: bound.entry, headers };
-  // Each `around` wraps those after it, the first outermost.
-  const chain = bound.macros.reduceRight<() => Promise<Response>>(
-    (next, { macro, value }) => (macro.around ? () => macro.around!(value, next, at) : next),
-    () => handled(bound, rawParams, request, url, headers, at),
-  );
+  const { options, entry, route } = bound;
+  const chain = [...route.before, check, ...route.after] as const;
 
-  try {
-    return await chain();
-  } catch (error) {
-    rateHeaders(request, headers);
-
-    return refuse(bound.options, bound.entry, error, request, headers);
-  }
-}
-
-/** The macros' additions, the request's parts, the handler, its duties and its answer; a refusal's problem. */
-async function handled(
-  { options, entry, handle, macros }: Bound,
-  rawParams: Record<string, string>,
-  request: Request,
-  url: URL,
-  headers: Headers,
-  at: MacroAt,
-): Promise<Response> {
-  try {
-    // What each `derive` adds, the next ones and the handler get, in the order of the macros.
-    let added: object = {};
-
-    for (const { macro, value } of macros) {
-      if (macro.derive) {
-        added = { ...added, ...(await macro.derive(value, { ...added, request }, at)) };
-      }
-    }
-
-    const { parts, upload } = await checkRequest(entry, rawParams, url, request, options);
-    const input = { ...added, ...parts, request };
-
-    for (const { macro, value } of macros) {
-      await macro.beforeHandle?.(value, input, at);
-    }
-
-    const reply = await withUpload(upload, () =>
-      handle({
-        ...input,
-        responseHeaders: headers,
-        response: (status: number, body?: unknown) => ({ status, body }),
-        fail: (status: number, code: string, more?: object) => {
-          throw new Refusal({ ...more, status, code });
-        },
-      } as never),
-    );
-
-    const owed = undone(request);
-
-    if (owed.length > 0) {
-      throw new Error(`The handler of ${entry.address} didn't do its duty: ${owed.join(', ')}`);
-    }
-
-    rateHeaders(request, headers);
-
-    return await answer(options, entry, reply, headers, request);
-  } catch (error) {
+  const answered = async (error: unknown) => {
     rateHeaders(request, headers);
 
     return refuse(options, entry, error, request, headers);
+  };
+
+  const from = async (index: number, input: object): Promise<Response> => {
+    const step = chain[index];
+
+    if (step === undefined) {
+      return handled(bound, request, headers, input);
+    }
+
+    if (step === check) {
+      const { parts, upload } = await checkRequest(entry, rawParams, url, request, options);
+
+      return withUpload(upload, () => from(index + 1, { ...input, ...parts }));
+    }
+
+    if (step.kind === 'wrap') {
+      return step.run(input, () => from(index + 1, input).catch(answered));
+    }
+
+    const added = await step.run(input);
+
+    return from(index + 1, added ? { ...input, ...added } : input);
+  };
+
+  try {
+    return await from(0, { request, entry, responseHeaders: headers });
+  } catch (error) {
+    return answered(error);
   }
+}
+
+/** The handler, its duties and its answer. */
+async function handled(
+  { options, entry, route }: Bound,
+  request: Request,
+  headers: Headers,
+  input: object,
+): Promise<Response> {
+  const reply = await route.handle({
+    ...input,
+    response: (status: number, body?: unknown) => ({ status, body }),
+    fail: (status: number, code: string, more?: object) => {
+      throw new Refusal({ ...more, status, code });
+    },
+  } as never);
+
+  const owed = undone(request);
+
+  if (owed.length > 0) {
+    throw new Error(`The handler of ${entry.address} didn't do its duty: ${owed.join(', ')}`);
+  }
+
+  rateHeaders(request, headers);
+
+  return answer(options, entry, reply, headers, request);
 }
 
 /**

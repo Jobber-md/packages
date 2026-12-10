@@ -1,23 +1,17 @@
-import type { Entry } from '../contract/contract.js';
+import type { Contract, Entry } from '../contract/contract.js';
 import { exchangeOf, Refusal } from '../server/index.js';
-import type { Connection, RefusalInit, Report } from '../server/index.js';
+import type { ApiOptions, Connection, RefusalInit, Report } from '../server/index.js';
 import {
-  bindModule,
+  bind,
   createRouter,
+  join,
   exchange,
   noOperation,
   refuse,
   runFound,
 } from '../server/internal.js';
-import type {
-  AppSettings,
-  Bound,
-  Inherited,
-  Router,
-  RunOptions,
-  StatusCodes,
-} from '../server/internal.js';
-import { servingOf } from './module.js';
+import type { AppSettings, Bound, Router, RunOptions, StatusCodes } from '../server/internal.js';
+import { Api, partsOf } from './api.js';
 import type { AppState, AppStatus, Module } from './module.js';
 
 /*
@@ -106,8 +100,11 @@ export interface AppHooks {
   readonly stop: () => void | Promise<void>;
 }
 
-/** What an app says once, for all its modules and for the answers no module gives. */
-export interface AppOptions extends Inherited {
+/**
+ * What an app says once, for all its modules and for the answers no module gives: a module's
+ * own options (`new Api({ … })`) are over these.
+ */
+export interface AppOptions extends ApiOptions {
   /** A path the app is served under, cut before matching: `/api`. Its modules have none. */
   readonly prefix?: string;
   /**
@@ -281,7 +278,7 @@ async function within(
  */
 export function defineApp(options: AppOptions = {}): App {
   const { statusCodes = {}, stopMs = 10_000, requestIdHeader, prefix, ...given } = options;
-  const inherited: Inherited = given;
+  const inherited: ApiOptions = given;
   const idHeader = requestIdHeader ?? 'x-request-id';
   const modules: Module[] = [];
   const operations: { readonly module: Module; readonly bound: Bound }[] = [];
@@ -366,10 +363,8 @@ export function defineApp(options: AppOptions = {}): App {
         throw new TypeError(`The app has a module "${module.name}" already`);
       }
 
-      const serving = servingOf(module);
-
-      if (serving) {
-        const bound = bindModule(serving.server, serving.routes, inherited, settings);
+      if (module instanceof Api) {
+        const bound = joined(module);
 
         for (const { entry } of bound) {
           const shared = operations.find(
@@ -550,6 +545,22 @@ export function defineApp(options: AppOptions = {}): App {
   };
 
   /**
+   * A module's routes bound: its contract's entries, with its common errors or the app's, and its
+   * options over the app's.
+   */
+  const joined = (module: Api<Contract>): Bound[] => {
+    const { contract, options: moduleOptions, routes } = partsOf(module);
+    const run: RunOptions = { ...inherited, ...defined(moduleOptions), ...settings };
+    const joinedApi = join([contract], { common: run.common ?? {} });
+    const byOperation = contract.map((operation) => ({
+      operation,
+      entry: joinedApi.operations[`${operation.method} ${operation.path}`]!,
+    }));
+
+    return bind(run, byOperation, routes);
+  };
+
+  /**
    * A request through each module's `around` and hook, in the order of `use`, to its answer;
    * then 5. what every answer carries.
    */
@@ -600,4 +611,9 @@ function withHeaders(response: Response, idHeader: string, request: Request): Re
     statusText: response.statusText,
     headers,
   });
+}
+
+/** Options given, without those left `undefined`: a module's don't hide the app's. */
+function defined(options: ApiOptions): ApiOptions {
+  return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
 }

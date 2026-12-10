@@ -3,10 +3,10 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, stream } from '@jobber-space/api';
-import { defineApp, defineModule } from '@jobber-space/api/app';
-import { defineServer, exchangeOf, Refusal } from '@jobber-space/api/server';
-import type { Report } from '@jobber-space/api/server';
+import { defineContract, stream } from '@jobber-space/api';
+import { Api, defineApp } from '@jobber-space/api/app';
+import { exchangeOf, middleware, Refusal } from '@jobber-space/api/server';
+import type { MiddlewareInput, Report } from '@jobber-space/api/server';
 
 import {
   api,
@@ -291,11 +291,13 @@ test("an answer the contract doesn't allow is never sent: 500 and a report", asy
   const contract = defineContract([
     { method: 'GET', path: '/bad', response: { 200: flows[0].response[200] } },
   ]);
-  const app = defineServer(defineContracts([contract]), { translate });
-  const { server, reports } = serve(app, [
-    // @ts-expect-error: the types refuse it too.
-    app.routes(contract).get('/bad', ({ response }) => response(200, [{ id: 1 }])),
-  ]);
+  const { server, reports } = serve(
+    [
+      // @ts-expect-error: the types refuse it too.
+      new Api({ name: 'bad', contract }).get('/bad', ({ response }) => response(200, [{ id: 1 }])),
+    ],
+    { translate },
+  );
   const answer = await server.fetch(new Request('http://x/bad'));
 
   assert.equal(answer.status, 500);
@@ -350,12 +352,10 @@ test('events dropped one after another hold back none that follow', async () => 
       response: { 200: stream({ tick: z.object({ n: z.number() }) }) },
     },
   ]);
-  const ticksApi = defineContracts([ticks]);
-  // A keep-alive longer than the test: a stream that waits for it fails by the timer below.
-  const app = defineServer(ticksApi, { keepAliveMs: 60_000 });
   const pause = () => new Promise((resolve) => setTimeout(resolve, 5));
-  const { server } = serve(app, [
-    app.routes(ticks).get('/ticks', ({ response }) =>
+  const { server } = serve([
+    // A keep-alive longer than the test: a stream that waits for it fails by the timer below.
+    new Api({ name: 'ticks', contract: ticks, keepAliveMs: 60_000 }).get('/ticks', ({ response }) =>
       response(
         200,
         (async function* () {
@@ -391,42 +391,118 @@ test('the prefix is a whole segment of the path', async () => {
   assert.equal((await server.fetch(new Request('http://api.example.com/apix/health'))).status, 404);
 });
 
-test("the API doesn't start when its routes and contracts differ", () => {
-  const { app, flowRoutes, healthRoutes } = makeServer();
-  const healthOnly = defineServer(defineContracts([health]));
+const healthModule = () => new Api({ name: 'health', contract: health });
 
-  assert.throws(() => serve(app, [flowRoutes]), /GET \/health has no route/);
+/** A handler no test reaches: its route is refused as it is written. */
+const unreached = (): never => {
+  throw new Error('unreached');
+};
+
+test("a module's routes are its contract's, each once and each ending with its handler", () => {
+  assert.throws(() => {
+    // @ts-expect-error: the types know it isn't in the contract.
+    healthModule().get('/flows', unreached);
+  }, /GET \/flows isn't in the contract of "health"/);
+  assert.throws(() => {
+    // @ts-expect-error: the types know the method isn't the contract's.
+    healthModule().post('/health', unreached);
+  }, /POST \/health isn't in the contract of "health"/);
   assert.throws(
-    // @ts-expect-error: the types know whose they are.
-    () => serve(healthOnly, [healthRoutes]),
-    /A module's routes are written with its server, not another/,
+    () => healthModule().get('/health', unreached).get('/health', unreached),
+    /GET \/health has two routes in "health"/,
   );
+  const nothing = middleware(() => {});
+
+  assert.throws(() => {
+    // @ts-expect-error: the types know a route ends with its handler.
+    healthModule().get('/health', nothing);
+  }, /GET \/health: a route ends with its handler/);
+  // @ts-expect-error: the types know only `middleware` and `wrap` make a middleware.
+  assert.throws(() => healthModule().get('/health', {}, unreached), /Not a middleware/);
+  // @ts-expect-error: the same at a module.
+  assert.throws(() => healthModule().use({}), /Not a middleware/);
+});
+
+test("the app doesn't take a module with an operation of its contract left without a route", () => {
+  const { flowsModule } = makeServer();
+  const partial = new Api({ name: 'flows', contract: flows })
+    .get('/flows', ({ response }) => response(200, []))
+    .get('/flows/drafts', ({ response }) => response(200, []));
+
+  assert.throws(() => serve([healthModule()]), /GET \/health of the contract has no route/);
   assert.throws(
-    () =>
-      serve(healthOnly, [
-        healthOnly.routes(health).get('/health', ({ response }) => response(200, 'ok')),
-        // @ts-expect-error: the types know it isn't one of the API's.
-        healthOnly.routes(flows).get('/flows', ({ response }) => response(200, [])),
-      ]),
-    /GET \/flows has a route, and isn't in the API's contracts/,
+    () => serve([partial]),
+    /POST \/flows\/:flow\/publish, .* of the contract have no route/,
   );
-  // @ts-expect-error: the types know a module's routes are made by its server.
-  assert.throws(() => serve(healthOnly, [{}]), /made by its server's `routes`/);
-  assert.throws(
-    () =>
-      serve(healthOnly, [
-        healthOnly
-          .routes(health)
-          .get('/health', ({ response }) => response(200, 'ok'))
-          .get('/health', ({ response }) => response(200, 'ok')),
-      ]),
-    /GET \/health has two routes/,
+  assert.doesNotThrow(() => serve([flowsModule]));
+});
+
+test("a module's middleware runs before the request is checked, a route's own after, on the checked parts", async () => {
+  const seen: unknown[] = [];
+  const signIn = middleware(({ request }) => {
+    if (!request.headers.has('authorization')) {
+      throw new Refusal({ status: 401 });
+    }
+
+    return { user: 'ana' };
+  });
+  const noted = middleware(
+    ({ user, body }: MiddlewareInput & { user: string; body: { note?: string | undefined } }) => {
+      seen.push([user, body.note]);
+
+      return { note: body.note ?? '' };
+    },
   );
-  assert.throws(
-    // @ts-expect-error: the types know it isn't.
-    () => app.routes(health).post('/health', () => {}),
-    /POST \/health isn't in the contract/,
+  const module = new Api({ name: 'flows', contract: flows })
+    // Written before `.use`, it is open to anyone.
+    .get('/flows/drafts', ({ response }) => response(200, []))
+    .use(signIn)
+    .get('/flows', ({ response }) => response(200, []))
+    .post('/flows/:flow/publish', noted, ({ note, user, response }) =>
+      response(200, { id: flowId, name: `${user}: ${note}` }),
+    )
+    .delete('/flows/:flow', ({ response }) => response(204))
+    .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
+    .get('/flows/:flow/recording', ({ response }) => response(200, ''))
+    .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' }));
+  const { server } = serve([module], { prefix: '/api', translate, common: api.common });
+
+  assert.equal((await server.fetch(toRequest('GET', '/flows/drafts'))).status, 200);
+
+  // No session and a body its schema refuses: the module's middleware refuses first.
+  assert.equal(
+    (
+      await server.fetch(
+        toRequest('POST', `/flows/${flowId}/publish`, { body: { note: 'far too long a note' } }),
+      )
+    ).status,
+    401,
   );
+  assert.equal(
+    (
+      await server.fetch(
+        toRequest('POST', `/flows/${flowId}/publish`, {
+          user: 'ana',
+          body: { note: 'far too long a note' },
+        }),
+      )
+    ).status,
+    400,
+  );
+  assert.deepEqual(seen, []);
+  assert.deepEqual(
+    await read(
+      await server.fetch(
+        toRequest('POST', `/flows/${flowId}/publish`, {
+          user: 'ana',
+          body: { note: 'hi', extra: 1 },
+        }),
+      ),
+    ),
+    { status: 200, body: { id: flowId, name: 'ana: hi' } },
+  );
+  // The route's own middleware got the body as its schema made it: what it doesn't name is gone.
+  assert.deepEqual(seen, [['ana', 'hi']]);
 });
 
 test("every answer carries the request's id: the caller's when it fits, a new one when not", async () => {
@@ -455,7 +531,7 @@ test("every answer carries the request's id: the caller's when it fits, a new on
 test("the hooks know the request: its id and connection, the operation, the answer's headers", async () => {
   const seen: unknown[] = [];
   const { server } = makeServer({
-    auth: (incoming, { entry }) => {
+    auth: ({ request: incoming, entry }) => {
       seen.push([exchangeOf(incoming), entry.address]);
 
       return { user: 'ana', owed: undefined };
@@ -483,33 +559,29 @@ test("the hooks know the request: its id and connection, the operation, the answ
 test("an app's error is refused knowing its request and operation; the refusal's headers go with it", async () => {
   const seen: unknown[] = [];
   const reports: (Report & { readonly id: string })[] = [];
-  const failing = defineServer(api, {
+  // A middleware that fails for every request: a database that is down.
+  const down = middleware((): Record<never, never> => {
+    throw new Error('busy');
+  });
+  const module = new Api({
+    name: 'flows',
+    contract: flows,
     refusalOf: (_error, incoming, entry) => {
       seen.push([exchangeOf(incoming).id, entry?.address]);
 
       return { status: 429, headers: { 'retry-after': '60' } };
     },
-    // A macro that fails for every request: a database that is down.
-  }).macro('session', {
-    default: true,
-    derive: (_on: boolean): Record<never, never> => {
-      throw new Error('busy');
-    },
-  });
-  const routes = [
-    failing
-      .routes(flows)
-      .get('/flows', ({ response }) => response(200, []))
-      .get('/flows/drafts', ({ response }) => response(200, []))
-      .post('/flows/:flow/publish', ({ response }) => response(202))
-      .delete('/flows/:flow', ({ response }) => response(204))
-      .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
-      .get('/flows/:flow/recording', ({ response }) => response(200, ''))
-      .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' })),
-    failing.routes(health).get('/health', ({ response }) => response(200, 'ok')),
-  ];
-  const busy = defineApp()
-    .use(defineModule({ name: 'flows', server: failing, routes }))
+  })
+    .use(down)
+    .get('/flows', ({ response }) => response(200, []))
+    .get('/flows/drafts', ({ response }) => response(200, []))
+    .post('/flows/:flow/publish', ({ response }) => response(202))
+    .delete('/flows/:flow', ({ response }) => response(204))
+    .get('/flows/:flow/progress', ({ response }) => response(200, (async function* () {})()))
+    .get('/flows/:flow/recording', ({ response }) => response(200, ''))
+    .post('/flows/import', ({ response }) => response(201, { id: 'f', name: '' }));
+  const busy = defineApp({ common: api.common })
+    .use(module)
     .on('report', ({ report, id }) => {
       reports.push({ ...report, id });
     });

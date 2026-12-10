@@ -23,8 +23,9 @@ import * as z from 'zod';
 
 import { bytes, defineContract, defineContracts, formData, stream } from '@jobber-space/api';
 import { defineClient, subscribe } from '@jobber-space/api/client';
-import { defineApp, defineModule } from '@jobber-space/api/app';
-import { cacheControl, defineServer, rateLimit, timeout } from '@jobber-space/api/server';
+import { Api, defineApp } from '@jobber-space/api/app';
+import { cacheControl, events, memoryStore, middleware, rateLimiter, timeout, wrap } from '@jobber-space/api/server';
+import type { MiddlewareInput } from '@jobber-space/api/server';
 
 export const flows = defineContract([
   { method: 'GET', path: '/flows', response: { 200: z.array(z.object({ id: z.string() })), 403: 'flows.forbidden' } },
@@ -42,14 +43,30 @@ export const loud = defineClient<typeof api>()({ baseUrl: '/api', throw: true, f
 export const list = () => http.get('/flows');
 export const close = () => subscribe(http, '/flows/:flow/events', { params: { flow: 'f1' }, events: {} });
 
-export const app = defineServer(api)
-  .macro('auth', { default: true, derive: (_on: boolean) => ({ user: 'ana' }) })
-  .macro('rateLimit', rateLimit())
-  .macro('timeoutMs', timeout({ default: 30_000 }))
-  .macro('cache', cacheControl());
-export const flowRoutes = app.routes(flows).get('/flows', { rateLimit: [{ limit: 5, windowMs: 1000, key: ({ user }) => user }] }, ({ response }) => response(200, []));
-export const core = defineModule({ name: 'core', server: app, routes: [flowRoutes] });
-export const server = defineApp({ prefix: '/api' }).use(core).on('report', ({ report }) => console.log(report.kind));
+export const auth = middleware(() => ({ user: 'ana' }));
+export const staff = middleware(({ user }: MiddlewareInput & { readonly user: string }) => ({ staff: user === 'ana' }));
+export const logged = wrap(async (_input, next) => next());
+export const rateLimit = rateLimiter({ store: memoryStore() });
+export const perUser = rateLimit<{ readonly user: string }>([{ limit: 5, windowMs: 1000, key: ({ user }) => user }]);
+export const core = new Api({ name: 'core', contract: flows, stopMs: 1000 })
+  .use(logged)
+  .use(auth)
+  .use(timeout(30_000))
+  .get('/flows', perUser, cacheControl('private, max-age=60'), staff, ({ response }) => response(200, []))
+  .get('/flows/:flow/file', ({ response }) => response(200, 'RIFF'))
+  .post('/flows/import', rateLimit([{ limit: 1, windowMs: 1000 }]), ({ response }) => response(204))
+  .post('/flows/upload', async ({ body, response }) => {
+    for await (const _part of body) {
+      // Each part read as it comes.
+    }
+
+    return response(204);
+  })
+  .get('/flows/:flow/events', ({ response }) => response(200, events<{ event: 'done'; data: { id: string } }>((emit) => {
+    emit('done', { id: 'f1' });
+  })));
+export const healthModule = new Api({ name: 'health', contract: health }).get('/health', ({ response }) => response(200, 'ok'));
+export const server = defineApp({ prefix: '/api', common: api.common }).use(core).use(healthModule).on('report', ({ report }) => console.log(report.kind));
 `;
 
 test("an app's declarations name every type of its contracts, client and routes", async () => {

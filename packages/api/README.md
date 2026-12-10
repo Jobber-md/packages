@@ -2,7 +2,7 @@
 
 An HTTP API described a resource at a time: each operation's method and full path, the schemas of what it takes, and
 every answer it gives by status. A success is its body; an error is its code, which is also the key of its text in the
-app's languages. The server answers by the contracts, with what its macros add; the client calls by method and path and
+app's languages. The server answers by the contracts, a module a contract, with what its middleware adds; the client calls by method and path and
 gives each result as plain data, or throws where the app asks it to. Schemas are
 [Standard Schema](https://standardschema.dev): zod, valibot, arktype. Part of
 [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of the kit don't
@@ -16,8 +16,8 @@ pnpm add @jobber-space/api
 | -------------------------- | --------------------------------------------------------------------------------------- |
 | `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `bytes()`, `stream()`               |
 | `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                   |
-| `@jobber-space/api/server` | `defineServer`: a server over its API, its macros and its routes                        |
-| `@jobber-space/api/app`    | `defineApp`, `defineModule`: an app of modules, their start and stop; `cors`, `health`  |
+| `@jobber-space/api/server` | `middleware`, `wrap`, `rateLimiter`: what runs before a handler; refusals, helpers      |
+| `@jobber-space/api/app`    | `Api`, `defineApp`: a module of a contract, an app of modules; `cors`, `health`         |
 | `@jobber-space/api/node`   | `serve`, `requestListener`: an app on `node:http`, behind its proxies, stopped in order |
 
 ## A contract
@@ -82,7 +82,7 @@ An operation:
 | `response` | By status. A success: a schema, `null` (no body), `bytes()` or `stream({ … })`. An error: its code, or several. |
 
 A contract says what both sides know: the address, what it takes, what it answers. What a route runs on the server
-(who may call, the roles it needs, a rate) is said at the route, by its server's macros ("Macros"): it never reaches a
+(who may call, the roles it needs, a rate) is said at the route, by middleware ("Middleware"): it never reaches a
 page.
 
 An error's code names why it was refused, and its text says it in the caller's language: "You can't publish flows",
@@ -92,59 +92,38 @@ a body throw as the contract is made.
 
 ## The server
 
-A server is said once, over its API: its options, and its macros, what a route may run before its handler. A macro
-adds to what the handler gets (who is asking), refuses a request (a rate over its limit), or wraps the answer (a time
-limit). The routes are written a resource at a time, against its contract alone, so a route file knows the dozen paths
-of its resource, not the API's hundreds. A module of the app (`@jobber-space/api/app`) serves them.
+A module answers its contract, as a Hono app is written: `new Api({ name, contract })`, its middleware with `.use`, and
+each operation's route by its method and full path. A route file knows the dozen paths of its resource, not the API's
+hundreds. Middleware runs before a handler: it adds to what the handler gets (who is asking), refuses a request (a rate
+over its limit), or wraps the answer (a time limit). The app (`@jobber-space/api/app`) joins the modules and says once
+what every one answers with.
 
 ```ts
-import {
-  defineServer,
-  duty,
-  exchangeOf,
-  rateLimit,
-  Refusal,
-  timeout,
-} from '@jobber-space/api/server';
+import { Api } from '@jobber-space/api/app';
+import { duty, middleware, rateLimiter, Refusal, timeout } from '@jobber-space/api/server';
+import type { MiddlewareInput } from '@jobber-space/api/server';
 
-export const server = defineServer(api, {
-  // An app's own error as a refusal, with headers of its own: a `Retry-After`.
-  refusalOf: (error, request, entry) =>
-    error instanceof DomainError ? { status: error.status, code: error.code } : null,
-  translate: (key, request, values) => t(languageOf(request), key, values),
-  // Every problem before it is sent, and the answer's headers: a page about the code, a language.
-  problem: (problem, request, entry, headers) => {
-    headers.set('content-language', languageOf(request));
+// Who is asking, and what they may do. A handler that never asks `access` is a bug, answered 500.
+export const auth = middleware(async ({ request }) => {
+  const session = await sessionOf(request);
 
-    return { ...problem, traceId: exchangeOf(request).id };
-  },
-  limits: { json: 100 * 1024, form: 20 * 1024 * 1024 },
-})
-  // Who is asking, and what they may do: on for every route, unless it says `auth: false`. A
-  // handler that never asks `access` is a bug, answered 500.
-  .macro('auth', {
-    default: true,
-    derive: async (_on: boolean, { request }) => {
-      const session = await sessionOf(request);
+  // A refusal's headers go with its answer.
+  if (!session) throw new Refusal({ status: 401, headers: { 'www-authenticate': 'Bearer' } });
 
-      // A refusal's headers go with its answer.
-      if (!session) throw new Refusal({ status: 401, headers: { 'www-authenticate': 'Bearer' } });
+  return { session, access: new Access(session, duty(request, 'access')) };
+});
 
-      return { session, access: new Access(session, duty(request, 'access')) };
-    },
-  })
-  // A role a route asks for, once someone is signed in: `{ role: 'admin' }`.
-  .macro('role', {
-    needs: ['auth'],
-    beforeHandle: (role: Role, { session }) => {
-      if (!session.roles.includes(role)) throw new Refusal({ status: 403 });
-    },
-  })
-  .macro('rateLimit', rateLimit({ store: redisStore }))
-  .macro('timeoutMs', timeout({ default: 30_000 }));
+// A role a route asks for, once someone is signed in: it names what it needs of the input.
+export const role = (name: Role) =>
+  middleware(({ session }: MiddlewareInput & { session: Session }) => {
+    if (!session.roles.includes(name)) throw new Refusal({ status: 403 });
+  });
 
-export const flowRoutes = server
-  .routes(flows)
+export const rateLimit = rateLimiter({ store: redisStore });
+
+export const flowsModule = new Api({ name: 'flows', contract: flowContract })
+  .use(timeout(30_000))
+  .use(auth)
   .get('/flows', async ({ query, access, fail, response }) => {
     if (!access.can('flows.read')) return fail(403, 'flows.list.forbidden');
 
@@ -152,7 +131,7 @@ export const flowRoutes = server
   })
   .post(
     '/flows/:flow/publish',
-    { role: 'editor', timeoutMs: 120_000 },
+    role('editor'),
     async ({ params, body, access, fail, response }) => {
       if (!access.can('flows.publish')) return fail(403, 'flows.publish.forbidden');
 
@@ -160,35 +139,27 @@ export const flowRoutes = server
     },
   );
 
-export const authRoutes = server.routes(auth).post(
+// Open to anyone: no `auth` before its route.
+export const authModule = new Api({ name: 'auth', contract: authContract }).post(
   '/auth/sign-in',
-  {
-    auth: false,
-    rateLimit: [
-      { limit: 200, windowMs: millisecondsOf({ minutes: 1 }) },
-      // By the account the body names too, once it passed its schema.
-      {
-        limit: 10,
-        windowMs: millisecondsOf({ minutes: 15 }),
-        key: ({ body }) => body.email.toLowerCase(),
-      },
-    ],
-  },
+  rateLimit([
+    { limit: 200, windowMs: millisecondsOf({ minutes: 1 }) },
+    // By the account the body names too, once it passed its schema.
+    {
+      limit: 10,
+      windowMs: millisecondsOf({ minutes: 15 }),
+      key: ({ body }) => body.email.toLowerCase(),
+    },
+  ]),
   async ({ body, response }) => response(204, await signIn(body)),
 );
-
-export const core = defineModule({
-  name: 'core',
-  server,
-  routes: [flowRoutes, authRoutes, healthRoutes],
-});
 ```
 
 Every request has an id: the caller's `x-request-id` when it fits (visible ASCII, at most 128 characters), a new one
 when not. It goes back on every answer, where the client reads it, and the hooks and handlers have it, with the
 connection, from `exchangeOf(request)`: `{ id, ip, host }`.
 
-A handler gets what its route's macros add, the request's parts once they passed their schemas (`params`, `query`, `headers`, `body`),
+A handler gets what its middleware adds, the request's parts once they passed their schemas (`params`, `query`, `headers`, `body`),
 the `request` itself, the answer's `responseHeaders`, and two answers:
 
 - `response(status, body)`: a success its operation declares, the body as the status's schema takes it. It is checked
@@ -196,7 +167,7 @@ the `request` itself, the answer's `responseHeaders`, and two answers:
   A stream of events is an `AsyncIterable` of `{ event, data }`; a file a `Blob`, a stream of bytes or a string.
 - `fail(status, code)`: an error its operation declares, with one of its codes. It throws, so write `return fail(…)`.
 
-A `Refusal` without a code, as the `auth` macro's 401 above, takes its operation's one code at that status, a `common` one
+A `Refusal` without a code, as the `auth` middleware's 401 above, takes its operation's one code at that status, a `common` one
 too; at a status of no code or of several, it is undeclared. A `Refusal`, or an error that extends it, needs no
 `refusalOf`; its `headers` go with its answer.
 
@@ -240,48 +211,49 @@ and `details` (the issues), are its extension members. A problem is `about:blank
 language, an `instance`, members of its own. Without `translate` a key is its own text: an API in one language may name
 its errors by their text.
 
-A module throws as it joins its app when an operation has no route, has two, or a route's operation isn't in the API,
-or a route is another server's; `server.routes(contract)` takes only a contract the API was joined from, in the types.
-A report (a refusal not declared, an answer not allowed, a bug) goes to the app's `.on('report')`.
+A route throws as it is written when its path isn't in the module's contract, when its operation has a route already,
+or when it doesn't end with its handler; the types refuse a path outside the contract too. A module throws as it joins
+its app when an operation of its contract has no route. A report (a refusal not declared, an answer not allowed, a bug)
+goes to the app's `.on('report')`.
 
-### Macros
+### Middleware
 
-`.macro(name, init)` gives back a new server, with one more macro: a route turns it on by giving a value under its name,
-`false` turns it off, and one with a `default` is on wherever a route says nothing. Each part of `init` is optional:
+Middleware runs in the order it is written, as Hono's does:
 
-| Part           | When it runs, for a route it is on                                                        | What it gives                                 |
-| -------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `default`      | —                                                                                         | its value where a route says none             |
-| `needs`        | —                                                                                         | the macros before it whose additions it reads |
-| `derive`       | before the request's parts are checked, in the order of `.macro`                          | what it adds to the handler's input           |
-| `beforeHandle` | once the parts passed their schemas, in the order of `.macro`                             | nothing: it refuses by throwing               |
-| `around`       | around everything else, the first outermost: `(value, next, { request, entry, headers })` | the answer, `next()`'s or its own             |
+- **`.use(m)` reaches the routes written after it,** not those before: a route open to anyone is written before
+  `.use(auth)`. A module's middleware runs before the request's parts are checked, so who asks is known before what they
+  sent: a 401 before a 400.
+- **A route's own middleware** is given before its handler, up to three (`.post(path, role('editor'), handler)`), and
+  runs once the parts passed their schemas: its input has `params`, `query`, `headers` and `body`, typed by the route.
+- **`middleware(fn)`** adds what `fn` returns to the input of what comes after it, the handler's too, typed; it refuses
+  by throwing a `Refusal`, answered as its operation declares. A middleware that reads what another adds names it in
+  its parameter's type (`MiddlewareInput & { session: Session }`): `.use` before that one is a type error.
+- **`wrap((input, next) => …)`** is around everything after it, and answers by calling `next`, or by itself. A refusal
+  after it comes back from `next()` as its answer: a cache rule or a log sees every response.
 
-`derive(value, input, at)` gets the request and what the macros before it added; `beforeHandle` gets the checked
-parts too (`params`, `query`, `headers`, `body`). A macro reads another's additions only by naming it in `needs`: a
-route that turns a needed macro off is a type error, and throws as its module joins. A route's options are typed by the
-server: a name it has no macro of, a value of another type, a key of `rateLimit` that reads a field the body hasn't,
-are type errors; so is a name given twice to `.macro`. A refusal of a macro is its operation's, answered as it
-declares.
+`MiddlewareInput` is what every middleware gets: the `request`, its operation's `entry`, and the answer's
+`responseHeaders`.
 
-| Macro                                  | Its value at a route | What it does                                                                    |
-| -------------------------------------- | -------------------- | ------------------------------------------------------------------------------- |
-| `timeout({ default? })`                | milliseconds         | A 504 by its status's code once the operation takes longer; the handler goes on |
-| `cacheControl()`                       | a `Cache-Control`    | Set on a success whose handler set none; a refusal is never kept                |
-| `rateLimit({ store, refusal, every })` | its limits, a list   | Counts each limit once the request is checked; over one, a 429                  |
+| Middleware                              | What it does                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| `timeout(ms)`                           | A 504 by its status's code once the operation takes longer; the handler goes on |
+| `cacheControl(value)`                   | A `Cache-Control` on a success whose handler set none; a refusal is never kept  |
+| `rateLimiter({ store, refusal })(list)` | Counts each limit of the list; over one, a 429                                  |
 
-**`rateLimit`** counts requests in a store: `memoryStore()` for one process, the app's own (a database, Redis) for
-several, through `hit(key, { limit, windowMs, blockMs })`. A limit is `{ limit, windowMs, blockMs?, key? }`: without
-`key` it counts by the caller's address (the adapter's, `fetch(request, { ip })`, keyed as one caller: IPv4 inside IPv6
-as IPv4, IPv6 by its /64); with it, by what `key` reads of the route's input, and a `key` that gives `undefined` doesn't
-count the request. `limit` may be read of the input too: a caller's own rate. A request over a limit is a 429, its
-`Retry-After`, and `{ limit, retryAfter }` for its text; `refusal({ limit, retryAfter, availableAt })` says its values
-and details instead: when the caller may ask again, for a page that counts down. A limit with `blockMs` refuses the
-caller that went over it for that long at least (until its window ends, if it ends later), and counts nothing
-meanwhile. `every` are limits every route counts beside its own, unless it says `rateLimit: false`, read of what the
-macros before it add: `rateLimit<{ caller?: Caller }>({ every: [{ limit: ({ caller }) => caller?.rate ?? 60, … }] })`.
-Every answer of a request it counted tells the caller where it stands by the limit nearest: `RateLimit-Limit`,
-`RateLimit-Remaining`, `RateLimit-Reset` (seconds). The limits and their numbers are the app's, written at its routes.
+**`rateLimiter`** says once where requests are counted: `memoryStore()` for one process (the default), the app's own (a
+database, Redis) for several, through `hit(key, { limit, windowMs, blockMs })`. What it gives, `rateLimit(limits)`, is a
+middleware. A limit is `{ limit, windowMs, blockMs?, key?, name? }`: without `key` it counts by the caller's address
+(the adapter's, `fetch(request, { ip })`, keyed as one caller: IPv4 inside IPv6 as IPv4, IPv6 by its /64); with it, by
+what `key` reads of the input, and a `key` that gives `undefined` doesn't count the request. At a route, `key` reads the
+route's checked parts (`({ body }) => body.email`); at a module, what the middleware before it added (`({ session }) =>
+session.id`). `limit` may be read of the input too: a caller's own rate. Each route counts a limit on its own, by its
+address and the limit's place; limits of one `name` count together wherever they run, a caller's whole rate:
+`.use(rateLimit([{ name: 'all', limit: 600, windowMs: 60_000, key: ({ session }) => session.id }]))`. A request over a
+limit is a 429, its `Retry-After`, and `{ limit, retryAfter }` for its text; `refusal({ limit, retryAfter, availableAt
+})` says its values and details instead: when the caller may ask again, for a page that counts down. A limit with
+`blockMs` refuses the caller that went over it for that long at least (until its window ends, if it ends later), and
+counts nothing meanwhile. Every answer of a request it counted tells the caller where it stands by the limit nearest:
+`RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` (seconds).
 
 ### An upload as it comes
 
@@ -351,13 +323,10 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
 - **`duty(request, name)`** is what a handler must do before it succeeds. The app's own object takes it and calls
   `done()` where the work is done: asking for access, not reading the object. A success with a duty of its request not
   done is a 500 and an `error` report: a programming error, never a request that passes unchecked. A refusal owes none;
-  a macro gives the duty only where it is due: a route that turns it off owes none.
+  a middleware gives the duty only where it is due: a route it doesn't run at owes none.
 
   ```ts
-  .macro('auth', {
-    default: true,
-    derive: (_on: boolean, { request }) => ({ access: new Access(duty(request, 'access')) }),
-  })
+  const auth = middleware(({ request }) => ({ access: new Access(duty(request, 'access')) }));
   ```
 
   `owe()` owes it again once done: a check that passed, then another asked for since (a permission checked once its
@@ -366,7 +335,7 @@ What a handler answers with, and what it must do, from `@jobber-space/api/server
 ### A cookie
 
 A cookie is defined once, its name and attributes, and read of a request, set and cleared on an answer's headers, in a
-handler or a macro. A clear carries the attributes of the set, so the browser clears the cookie that was set:
+handler or a middleware. A clear carries the attributes of the set, so the browser clears the cookie that was set:
 
 ```ts
 export const sessionCookie = defineCookie('session', {
@@ -375,24 +344,25 @@ export const sessionCookie = defineCookie('session', {
   secrets: [env.COOKIE_SECRET, env.COOKIE_SECRET_BEFORE],
 });
 
-.macro('auth', {
-  default: true,
-  derive: async (_on: boolean, { request }, { headers }) => {
-    const session = await sessions.find(await sessionCookie.read(request));
+const auth = middleware(async ({ request, responseHeaders }) => {
+  const session = await sessions.find(await sessionCookie.read(request));
 
-    if (!session) {
-      sessionCookie.clear(headers); // goes with the 401
-      throw new Refusal({ status: 401 });
-    }
+  if (!session) {
+    sessionCookie.clear(responseHeaders); // goes with the 401
+    throw new Refusal({ status: 401 });
+  }
 
-    return { session };
-  },
-})
+  return { session };
+});
 
-.post('/sign-in', { auth: false }, async ({ body, responseHeaders, response }) => {
-  await sessionCookie.set(responseHeaders, await signIn(body));
-  return response(204);
-})
+new Api({ name: 'sessions', contract: sessionContract })
+  // Before `auth`: open to anyone.
+  .post('/sign-in', async ({ body, responseHeaders, response }) => {
+    await sessionCookie.set(responseHeaders, await signIn(body));
+    return response(204);
+  })
+  .use(auth)
+  .get('/me', ({ session, response }) => response(200, session.person));
 ```
 
 - **Safe unless said otherwise:** `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`, and no `Max-Age` (until the browser
@@ -414,27 +384,37 @@ export const sessionCookie = defineCookie('session', {
 
 ## An app of modules
 
-An app of several parts (a core and its extensions, each with its API) is an app of modules. The app owns the process's
-life and the request; each module is its API's server and routes, and what it starts, stops and wraps every request
-in.
+An app of several parts (its resources, an extension's) is an app of modules. The app owns the process's life and the
+request; each module is what it starts, stops and wraps every request in, and an `Api`, the contract it answers.
 
 ```ts
-import { cors, defineApp, defineModule, health } from '@jobber-space/api/app';
+import { cors, defineApp, health } from '@jobber-space/api/app';
+import type { Module } from '@jobber-space/api/app';
 
-export const core = defineModule({
-  name: 'core',
-  server: coreServer, // defineServer(coreApi, { refusalOf, … }).macro(…)
-  routes: [flowRoutes, peopleRoutes],
+// A module without routes: any object with a name.
+const database: Module = {
+  name: 'database',
   start: () => db.connect(),
   stop: () => db.close(),
   around: (request, next) => storage.run(new Map(), next),
-});
+};
 
 const app = defineApp({
   prefix: '/api',
   statusCodes: { 404: 'errors.not-found', 413: 'errors.too-large' },
-  translate,
-  problem,
+  // The errors any operation may answer, as the client's contracts say them.
+  common: api.common,
+  // An app's own error as a refusal, with headers of its own: a `Retry-After`.
+  refusalOf: (error, request, entry) =>
+    error instanceof DomainError ? { status: error.status, code: error.code } : null,
+  translate: (key, request, values) => t(languageOf(request), key, values),
+  // Every problem before it is sent, and the answer's headers: a page about the code, a language.
+  problem: (problem, request, entry, headers) => {
+    headers.set('content-language', languageOf(request));
+
+    return { ...problem, traceId: exchangeOf(request).id };
+  },
+  limits: { json: 100 * 1024, form: 20 * 1024 * 1024 },
 })
   .use(cors({ origin: 'https://app.example.com', credentials: true }))
   .use(health())
@@ -442,8 +422,10 @@ const app = defineApp({
     log.info({ id, path: new URL(request.url).pathname, status: response.status, ms }),
   )
   .on('report', ({ id, report }) => log.warn({ id, ...report }))
-  .use(core)
-  .use(billing(core)); // a module that needs another is made with it
+  .use(database)
+  .use(flowsModule)
+  .use(authModule)
+  .use(billing(database)); // a module that needs another is made with it
 
 // On Node: the app started, a server listening, both stopped on SIGTERM (On Node, below).
 await serve(app, { port: 3000, trustProxy: ['private'] });
@@ -456,12 +438,13 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
      params follow (`/flows/drafts/:draft` before `/flows/:flow/steps`); a route the rest doesn't match is passed by
      for the next;
   3. every module's `around` and hook, in the order of `use`;
-  4. the operation: its route's macros' `around`, their `derive`, the request's parts by their schemas, their
-     `beforeHandle`, the handler, its duties, the answer by its status's schema; or the app's own 405 (with `Allow`) or 404;
+  4. the operation: its module's middleware written before its route, the request's parts by their schemas, the
+     route's own middleware, the handler, its duties, the answer by its status's schema; or the app's own 405 (with
+     `Allow`) or 404;
   5. back out through each `around` and `response` hook, and every answer carries the id and
      `X-Content-Type-Options: nosniff`.
-- **What the app says once.** `translate`, `problem`, `limits` and `keepAliveMs` are every module's, unless its server
-  gives its own. The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
+- **What the app says once.** `common`, `refusalOf`, `translate`, `problem`, `limits` and `keepAliveMs` are every
+  module's, unless it gives its own (`new Api({ name, contract, problem })`). The prefix, `requestIdHeader` and `statusCodes` are the app's alone. `statusCodes` are the codes of the
   statuses no operation names: an address no module has, a body too large, a bug, `app.refuse(error, request)` for the
   adapter's own. A status without one is `http-<status>`. `prefix: '/api'` serves `/api/flows`, never `/apix/flows`.
   A path outside it that no module answers is the app's 404; a page's plain 404 is a `request` hook's, which knows the
@@ -489,7 +472,7 @@ await serve(app, { port: 3000, trustProxy: ['private'] });
 `.on(event, hook)` is a module at its place in the chain, written as one function. `error` and `report` are the app's
 alone: they see every unexpected error, and every report, of a request, wherever they are hooked. Every event has the
 request, its `id`, its connection, and its operation as `entry`: its address, method and path. A rule of one route is a
-macro of its server; a hook's rule is the whole app's.
+middleware of its module; a hook's rule is the whole app's.
 
 ```ts
 app.on('request', ({ entry, request, fail }) => {
@@ -526,14 +509,14 @@ else a hook returns is no answer, so a `cache.set(…)` returned by chance chang
 | ---------- | ------------------------------------------------------- | ---------------------------------------------------- |
 | `request`  | before the modules after it                             | a `Response` or `fail(…)`: the answer, they see none |
 | `response` | once the modules after it answered, with `ms`           | a `Response` or `fail(…)`: it replaces theirs        |
-| `error`    | an error of a handler, a macro or an `around`           | nothing: the answer is the app's 500                 |
+| `error`    | an error of a handler, a middleware or an `around`      | nothing: the answer is the app's 500                 |
 | `report`   | a refusal not declared, an answer not allowed, a bug    | nothing: the answer is made                          |
 | `start`    | as a module's `start`, at its place                     | —                                                    |
 | `drain`    | as a module's `drain`, beside the others                | —                                                    |
 | `stop`     | as a module's `stop`, at its place in the reverse order | —                                                    |
 
-What a module's macros add (who is asking) stays inside the module: its macros and its handlers. A hook sees the
-operation, not a route's options.
+What a module's middleware adds (who is asking) stays inside the module: its middleware and its handlers. A hook sees
+the operation, not a route's middleware.
 
 ### Built-in modules
 
@@ -682,7 +665,7 @@ function without a client.
 The client takes any `fetch`, and the app answers the web's `Request`, so a client over an app needs no network and no
 function of its own: `fetch: (input, init) => app.fetch(new Request(input, init))`. The base URL is any absolute one.
 
-**An app tested through its client.** Every call goes through the app's whole path (its hooks, a module's macros,
+**An app tested through its client.** Every call goes through the app's whole path (its hooks, a module's middleware,
 the handler), and a checking client checks every answer by the contract.
 
 ```ts
@@ -701,18 +684,10 @@ page needs, its handlers giving invented data, their answers checked by the same
 have is its 404 (`http-404`).
 
 ```ts
-const mocked = defineContracts([notes], { common });
-const server = defineServer(mocked);
-const mock = defineApp().use(
-  defineModule({
-    name: 'mock',
-    server,
-    routes: [
-      server
-        .routes(notes)
-        .get('/notes/:note', ({ response }) => response(200, { id: 'n1', text: 'Buy milk' })),
-    ],
-  }),
+const mock = defineApp({ common }).use(
+  new Api({ name: 'mock', contract: notes }).get('/notes/:note', ({ response }) =>
+    response(200, { id: 'n1', text: 'Buy milk' }),
+  ),
 );
 
 const http = defineClient<typeof api>()({

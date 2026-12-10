@@ -200,7 +200,7 @@ export interface Entry {
 }
 
 /** Every contract of an API, the errors any operation may answer, and every operation by address. */
-export interface Api<
+export interface ApiContracts<
   C extends readonly Contract[] = readonly Contract[],
   Common extends Answers = Answers,
 > {
@@ -209,7 +209,7 @@ export interface Api<
   readonly operations: { readonly [address: string]: Entry };
 }
 
-export interface ApiInit<Common extends Answers> {
+export interface ContractsInit<Common extends Answers> {
   /**
    * The errors any operation may answer without naming them: a request that doesn't pass its
    * schema (400), a request without the right to it (401). An operation's own codes at that
@@ -225,6 +225,6 @@ export interface ApiInit<Common extends Answers> {
 export function defineContracts<
   const C extends readonly Contract[],
   const Common extends Answers = Record<never, never>,
->(contracts: C, init: ApiInit<Common> = {}): Api<C, Common> {
+>(contracts: C, init: ContractsInit<Common> = {}): ApiContracts<C, Common> {
   return join(contracts, init);
 }

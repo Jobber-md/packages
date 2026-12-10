@@ -7,10 +7,10 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, defineContracts, stream } from '@jobber-space/api';
-import { defineApp, defineModule } from '@jobber-space/api/app';
+import { defineContract, stream } from '@jobber-space/api';
+import { Api, defineApp } from '@jobber-space/api/app';
 import { requestListener, serve } from '@jobber-space/api/node';
-import { defineServer, events, exchangeOf } from '@jobber-space/api/server';
+import { events, exchangeOf } from '@jobber-space/api/server';
 
 /* `/node`: an app on a real `node:http` server, behind proxies, stopped in order. Invented data. */
 
@@ -31,15 +31,23 @@ const ops = defineContract([
   { method: 'GET', path: '/ticks', response: { 200: stream({ tick: z.number() }) } },
 ]);
 
-const api = defineContracts([ops]);
-
 /** An app of one module, and what it saw: its start and stop, a slow request let through by hand. */
 function makeApp() {
   const seen: string[] = [];
   let release = () => {};
-  const context = defineServer(api);
-  const routes = context
-    .routes(ops)
+  const notes = new Api({
+    name: 'notes',
+    contract: ops,
+    start: () => {
+      seen.push('started');
+    },
+    drain: () => {
+      seen.push('drained');
+    },
+    stop: () => {
+      seen.push('stopped');
+    },
+  })
     .post('/notes', ({ body, response }) => response(201, body))
     .get('/who', ({ request, response }) => {
       const { ip = '', host = '' } = exchangeOf(request);
@@ -70,22 +78,7 @@ function makeApp() {
         }),
       ),
     );
-  const app = defineApp().use(
-    defineModule({
-      name: 'notes',
-      server: context,
-      routes: [routes],
-      start: () => {
-        seen.push('started');
-      },
-      drain: () => {
-        seen.push('drained');
-      },
-      stop: () => {
-        seen.push('stopped');
-      },
-    }),
-  );
+  const app = defineApp().use(notes);
 
   return { app, seen, release: () => release() };
 }

@@ -3,14 +3,15 @@ import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { bytes, defineContract, defineContracts, stream } from '@jobber-space/api';
+import { bytes, defineContract, stream } from '@jobber-space/api';
+import { Api } from '@jobber-space/api/app';
 import {
   contentDisposition,
-  defineServer,
   duty,
   events,
   memoryStore,
-  rateLimit,
+  middleware,
+  rateLimiter,
 } from '@jobber-space/api/server';
 import type { Duty } from '@jobber-space/api/server';
 
@@ -34,8 +35,6 @@ const answers = defineContract([
   },
 ]);
 
-const api = defineContracts([answers]);
-
 const at = (path: string, init: RequestInit = {}) =>
   new Request(`http://api.example.com${path}`, init);
 
@@ -44,10 +43,8 @@ const sent = async (response: Response) =>
 
 test('events: a callback’s events in order, started at the first read, ended by its promise', async () => {
   let started = false;
-  const context = defineServer(api);
-  const { server } = serve(context, [
-    context
-      .routes(answers)
+  const { server } = serve([
+    new Api({ name: 'answers', contract: answers })
       .get('/answers/:answer', ({ response }) =>
         response(
           200,
@@ -119,10 +116,8 @@ test('contentDisposition: a name in plain ASCII, and in UTF-8 when it isn’t on
     `attachment; filename="____ 42 (final).pdf"; filename*=UTF-8''%D0%A1%D1%87%D1%91%D1%82%2042%20%28final%29.pdf`,
   );
 
-  const context = defineServer(api);
-  const { server } = serve(context, [
-    context
-      .routes(answers)
+  const { server } = serve([
+    new Api({ name: 'answers', contract: answers })
       .get('/answers/:answer', ({ response }) =>
         response(
           200,
@@ -163,18 +158,15 @@ class Access {
 }
 
 test('duty: a success with a duty not done is a 500 and a report; one done, a public one, or a refusal, owes none', async () => {
-  const context = defineServer(api).macro('access', {
-    default: true,
-    derive: (_on: boolean, { request }) => ({
-      access: new Access(
-        ['invoices.read'],
-        new URL(request.url).pathname.endsWith('public') ? undefined : duty(request, 'access'),
-      ),
-    }),
-  });
-  const { server, reports } = serve(context, [
-    context
-      .routes(answers)
+  const withAccess = middleware(({ request }) => ({
+    access: new Access(
+      ['invoices.read'],
+      new URL(request.url).pathname.endsWith('public') ? undefined : duty(request, 'access'),
+    ),
+  }));
+  const { server, reports } = serve([
+    new Api({ name: 'answers', contract: answers })
+      .use(withAccess)
       .get('/answers/:answer', ({ response }) =>
         response(
           200,
@@ -204,13 +196,10 @@ test('duty: a success with a duty not done is a 500 and a report; one done, a pu
 });
 
 test('duty: owed again once done, until it is done in turn', async () => {
-  const context = defineServer(api).macro('load', {
-    default: true,
-    derive: (_on: boolean, { request }) => ({ owed: duty(request, 'load') }),
-  });
-  const { server, reports } = serve(context, [
-    context
-      .routes(answers)
+  const load = middleware(({ request }) => ({ owed: duty(request, 'load') }));
+  const { server, reports } = serve([
+    new Api({ name: 'answers', contract: answers })
+      .use(load)
       .get('/answers/:answer', ({ response }) =>
         response(
           200,
@@ -274,13 +263,14 @@ test('memoryStore: a window per key; with blockMs, over the limit is refused for
   assert.ok((await store.hit('long', long)).resetAt >= before + 600_000);
 });
 
+/** A text that says the values it was given: which limit a 429 went over. */
+const sayValues = (key: string, _request: Request, values?: Readonly<Record<string, unknown>>) =>
+  `${key} ${JSON.stringify(values)}`;
+
 test('rateLimit: refused with 429 and Retry-After once over, by address and by a key', async () => {
-  const context = defineServer(api, {
-    translate: (key, _request, values) => `${key} ${JSON.stringify(values)}`,
-  }).macro('rateLimit', rateLimit({ store: memoryStore() }));
-  const { server } = serve(context, [
-    context
-      .routes(answers)
+  const rateLimit = rateLimiter({ store: memoryStore() });
+  const { server } = serve([
+    new Api({ name: 'answers', contract: answers, translate: sayValues })
       .get('/answers/:answer', ({ response }) =>
         response(
           200,
@@ -290,16 +280,14 @@ test('rateLimit: refused with 429 and Retry-After once over, by address and by a
       .get('/invoices/:invoice', ({ response }) => response(200, ''))
       .post(
         '/sign-in',
-        {
-          rateLimit: [
-            { limit: 3, windowMs: 60_000 },
-            {
-              limit: 2,
-              windowMs: 900_000,
-              key: ({ request }) => request.headers.get('x-email') ?? '',
-            },
-          ],
-        },
+        rateLimit([
+          { limit: 3, windowMs: 60_000 },
+          {
+            limit: 2,
+            windowMs: 900_000,
+            key: ({ request }) => request.headers.get('x-email') ?? '',
+          },
+        ]),
         ({ response }) => response(204),
       ),
   ]);
@@ -323,6 +311,51 @@ test('rateLimit: refused with 429 and Retry-After once over, by address and by a
   await signIn('2001:db8:1:2:ffff::c', 'kim@example.com');
   assert.equal((await signIn('2001:db8:1:2::d', 'lee@example.com')).status, 429);
   assert.equal((await signIn('2001:db8:1:3::d', 'lee@example.com')).status, 204);
+});
+
+test('rateLimit: a limit without a name counts at each route apart, limits of one name together', async () => {
+  const rateLimit = rateLimiter();
+  // One middleware at two routes: each counts its own, by its address.
+  const perRoute = rateLimit([{ limit: 2, windowMs: 60_000 }]);
+  // Two middleware of one name: one counter for both.
+  const billing = () => rateLimit([{ name: 'billing', limit: 3, windowMs: 60_000 }]);
+  const { server } = serve([
+    new Api({ name: 'answers', contract: answers, translate: sayValues })
+      .get('/answers/:answer', ({ response }) =>
+        response(
+          200,
+          events(() => {}),
+        ),
+      )
+      .get('/invoices/:invoice', perRoute, billing(), ({ response }) => response(200, ''))
+      .post('/sign-in', perRoute, billing(), ({ response }) => response(204)),
+  ]);
+  const invoice = (ip: string) => server.fetch(at('/invoices/i1'), { ip });
+  const signIn = (ip: string) => server.fetch(at('/sign-in', { method: 'POST' }), { ip });
+
+  // Two invoices are all the route takes; signing in is counted apart.
+  assert.equal((await invoice('203.0.113.7')).status, 200);
+  assert.equal((await invoice('203.0.113.7')).status, 200);
+  assert.equal((await signIn('203.0.113.7')).status, 204);
+
+  // The fourth of the shared name is over, though signing in counted only two.
+  const shared = await signIn('203.0.113.7');
+
+  assert.equal(shared.status, 429);
+  assert.match((await shared.json()).detail, /"limit":3/);
+
+  // Another address counts from none; its third invoice is over the route's own limit.
+  const first = await invoice('203.0.113.8');
+
+  // Its standing is by the limit nearest: the route's, one left of two.
+  assert.equal(first.headers.get('ratelimit-limit'), '2');
+  assert.equal(first.headers.get('ratelimit-remaining'), '1');
+  assert.equal((await invoice('203.0.113.8')).status, 200);
+
+  const third = await invoice('203.0.113.8');
+
+  assert.equal(third.status, 429);
+  assert.match((await third.json()).detail, /"limit":2/);
 });
 
 test('ipKey: IPv4 as it is, IPv4 inside IPv6 as IPv4, IPv6 by its /64', () => {

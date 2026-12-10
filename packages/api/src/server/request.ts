@@ -1,10 +1,10 @@
 import type { Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Schema } from '../contract/schema.js';
+import type { RequestOf } from './handler.js';
 import { Refusal } from './options.js';
-import type { Connection, Exchange, ServerOptions } from './options.js';
+import type { Connection, Exchange, ApiOptions } from './options.js';
 import { InvalidRequest, ServerRefusal } from './response.js';
-import type { RequestOf } from './routes.js';
 import { openUpload } from './upload.js';
 import type { Upload } from './upload.js';
 
@@ -71,7 +71,7 @@ export async function checkRequest(
   rawParams: Record<string, string>,
   url: URL,
   request: Request,
-  options: Pick<ServerOptions, 'limits'>,
+  options: Pick<ApiOptions, 'limits'>,
 ): Promise<{ parts: RequestOf<Operation>; upload?: Upload }> {
   const { limits } = options;
   let params: unknown = rawParams;
@@ -180,10 +180,7 @@ const bodies = new WeakMap<Request, Promise<unknown>>();
  * The request's JSON body as read, before its schema: within its limit, of a JSON type,
  * `undefined` when there is none. Read once, however many ask.
  */
-export function jsonBody(
-  request: Request,
-  options: Pick<ServerOptions, 'limits'>,
-): Promise<unknown> {
+export function jsonBody(request: Request, options: Pick<ApiOptions, 'limits'>): Promise<unknown> {
   let read = bodies.get(request);
 
   if (!read) {
