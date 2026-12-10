@@ -1,6 +1,7 @@
 import type { HttpMethod, Problem } from '../contract/contract.js';
 import type { Args, AnyApi, At, OperationsOf, PathsOf } from '../contract/types.js';
 import { EVENT_STREAM, isEventStream } from '../sse.js';
+import type { ClientCookies } from './cookies.js';
 import type { CallInput, Failure, HrefInput, Outcome, Unanswered } from './types.js';
 import {
   answer,
@@ -17,10 +18,7 @@ import type { AnySuccess, CallSettings, LooseInput } from './wire.js';
 export interface ClientOptions<A extends AnyApi = AnyApi> {
   /** The API's root: `/api`, or `http://localhost:4000/api` on a server. */
   readonly baseUrl: string;
-  /**
-   * Headers for every request, asked per call: the language, the session's cookie on a server.
-   * A call's own headers win over them.
-   */
+  /** Headers for every request, asked per call: the language. A call's own headers win over them. */
   readonly headers?: () => HeadersInit | Promise<HeadersInit>;
   /** Merged into every request's `fetch` options, e.g. `{ cache: 'no-store' }`. */
   readonly init?: RequestInit;
@@ -42,9 +40,11 @@ export interface ClientOptions<A extends AnyApi = AnyApi> {
    */
   readonly fallback?: Fallback;
   /**
-   * Every response, before its result: a session's `Set-Cookie` passed on, say. What it throws
-   * is the call's to throw.
+   * The cookies of a page a server renders: sent with every call, and each one a response sets
+   * handed back for the page's answer. A browser keeps its own, and needs none.
    */
+  readonly cookies?: ClientCookies;
+  /** Every response, before its result. What it throws is the call's to throw. */
   readonly onResponse?: (response: Response) => void | Promise<void>;
   /**
    * Every failure, before it is given, with the `fallback`'s problem: what it throws (a

@@ -409,6 +409,8 @@ export const sessionCookie = defineCookie('session', {
   key goes first, the old ones after it until the cookies they signed have expired. A `null` after them lets an
   unsigned value through, while an app moves to signed cookies; a signature that doesn't check never does. A signature
   hides nothing: the browser reads the value.
+- **A server that renders a page** passes its cookies on to the API and back with the client's `cookies` ("The
+  client").
 
 ## An app of modules
 
@@ -628,12 +630,13 @@ as a digest alone, without its message or its failure: a form and a Server Actio
 | ----------------- | ------------------------------------------------------------------------------------------- |
 | `baseUrl`         | The API's root: `/api`, or `http://localhost:4000/api` on a server.                         |
 | `headers`         | Headers for every request, asked per call; a call's own win.                                |
+| `cookies`         | On a server: the page's cookies sent with every call, the API's handed back (below).        |
 | `init`            | Merged into every `fetch`: `{ cache: 'no-store' }`. A call has its own `init` too.          |
 | `fetch`           | Defaults to the global one.                                                                 |
 | `validate`        | The API (`api`): requests are checked before they go, responses by their status.            |
 | `requestIdHeader` | Defaults to `x-request-id`.                                                                 |
 | `fallback`        | The error body of a failure the server sent none for.                                       |
-| `onResponse`      | Every response, before its result: a `Set-Cookie` passed on. What it throws, the call does. |
+| `onResponse`      | Every response, before its result. What it throws, the call does.                           |
 | `onFailure`       | Every failure, before it is given, with its error body; what it throws replaces the result. |
 | `throw`           | `true`: calls give a success's data and throw an `ApiError` for a failure.                  |
 
@@ -641,6 +644,28 @@ A call's headers are never required, in the types either, even those the operati
 `headers()` gives the usual ones (a tenant, a language), which the types of a call can't see. A checking client checks
 them all, the client's and the call's, by the schema before the request goes, and gives one it lacks as `invalid`
 (`part: 'headers'`); the server refuses it with a 400.
+
+A browser sends a page's cookies and keeps what the API sets on its own (`init: { credentials: 'include' }` on another
+origin, with `cors({ credentials: true })`). A server that renders the page calls the API for it, and passes them on
+itself: `cookies.get()` gives the `Cookie` header of every call, and `cookies.set(cookie)` gets each cookie a response
+sets, in order, before `onResponse`, read as a browser reads its `Set-Cookie`. The cookie's shape is the one a
+framework sets, its value decoded, so in Next.js:
+
+```ts
+import { cookies } from 'next/headers';
+
+export const http = defineClient<typeof api>()({
+  baseUrl: 'http://localhost:4000/api',
+  cookies: {
+    get: async () => (await cookies()).toString(),
+    set: async (cookie) => (await cookies()).set(cookie),
+  },
+});
+```
+
+A call's own `cookie` header wins over `get()`, which wins over the one `headers()` gives. What `set` throws is the
+call's to throw: Next.js sets a cookie in a Server Action or a Route Handler alone, so a client a Server Component calls
+with leaves `set` out, or one of its own does.
 
 A call's types by its address, for a form's input, a loader's data or a Server Action's result:
 `CallInputOf<typeof api, 'POST', '/flows/:flow/publish'>`, `ResultOf<typeof api, 'GET', '/flows'>` and
