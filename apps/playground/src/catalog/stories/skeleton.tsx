@@ -1,15 +1,19 @@
-import { ControlSkeleton, Skeleton, TextSkeleton } from '@jobber-space/components/skeleton';
-import { controlSizeStyles, textSkeletonStyles } from '@jobber-space/components/skeleton/styles';
+import {
+  ControlSkeleton,
+  Skeleton,
+  skeletonVariants,
+  TextSkeleton,
+} from '@jobber-space/components/skeleton';
 
-import { attributes, options, variantsOf } from '../controls';
+import { attributes, options } from '../controls';
 import { defineStory } from '../story';
 
-// Two parts, two recipes, both with a `size`: renamed here, back to `size` in the code.
+// Two parts, both with a `size`: renamed here, back to `size` in the code.
 const controls = {
   part: options(['text', 'control', 'block']),
-  textSize: variantsOf(textSkeletonStyles, ['size']).size,
+  textSize: options(skeletonVariants.textSize, 'sm'),
   lines: options(['1', '3']),
-  controlSize: variantsOf(controlSizeStyles, ['size']).size,
+  controlSize: options(skeletonVariants.controlSize, 'md'),
 };
 
 export const skeletonStory = defineStory({

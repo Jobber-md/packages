@@ -1,0 +1,14 @@
+/*
+ * Kbd: a key of a shortcut, as a search's and a command menu's keys are drawn: a thin box in the
+ * divider's colour, no fill of its own, so it reads the same on the page and in the sidebar.
+ * KbdShortcut is a Kbd under a slot of its own. Needs theme.css.
+ */
+@layer components {
+  :is([data-slot='kbd'], [data-slot='kbd-shortcut']) {
+    @apply pointer-events-none inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-neutral px-1 font-sans text-xs font-medium text-neutral-muted select-none;
+  }
+
+  [data-slot='kbd-group'] {
+    @apply inline-flex items-center gap-0.5;
+  }
+}

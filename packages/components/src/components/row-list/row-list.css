@@ -1,0 +1,82 @@
+/*
+ * RowList: a list of rows. What a row is about (a test, a material, a person) at its start, its
+ * title and a line of facts beside it, a badge or an action at the end. The root's
+ * `data-appearance` reaches the rows by selector, so they stay server components. Needs
+ * theme.css.
+ *
+ * `plain` (the default): rows on a card's own padding, each one's hover reaching a little past the
+ * text (the list bleeds by its rows' inset). `divided`: rules between the rows, padded to the edge
+ * of a flush card or a TableFrame.
+ */
+@layer components {
+  [data-slot='row-list'] {
+    @apply flex min-w-0 flex-col;
+
+    &[data-appearance='plain'] {
+      @apply -mx-2;
+    }
+
+    &[data-appearance='divided'] {
+      @apply divide-y divide-neutral;
+    }
+  }
+
+  /* A row, and a RowSkeleton in its place. */
+  :is([data-slot='row'], [data-slot='row-skeleton']) {
+    @apply relative flex min-w-0 items-center gap-3 rounded-md px-2 py-2 text-md text-neutral;
+
+    [data-slot='row-list'][data-appearance='divided'] & {
+      @apply rounded-none px-4 py-3;
+    }
+
+    /* A row that opens a page: its title's LinkOverlayLink covers it, the rest stays pressable. */
+    &:has([data-slot='link-overlay-link']) {
+      @apply transition-colors duration-fast hover:bg-neutral-subtle-hover;
+    }
+
+    /* Its focus ring follows the row's corners: rounded on a card, square between rules. */
+    & [data-slot='link-overlay-link'] {
+      @apply after:rounded-md;
+
+      [data-slot='row-list'][data-appearance='divided'] & {
+        @apply after:rounded-none;
+      }
+    }
+
+    &
+      :is(a[href], button, input, select, textarea, label, [role='button']):not(
+        [data-slot='link-overlay-link']
+      ) {
+      @apply relative z-1;
+    }
+  }
+
+  [data-slot='row-media'] {
+    @apply flex shrink-0 items-center;
+  }
+
+  /* RowSkeleton's media: a square as an IconTile `sm` has, or a circle as an Avatar's. */
+  [data-slot='row-skeleton-media'] {
+    @apply size-8 shrink-0 rounded-md;
+
+    &[data-media='round'] {
+      @apply rounded-full;
+    }
+  }
+
+  :is([data-slot='row-body'], [data-slot='row-skeleton-body']) {
+    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+  }
+
+  [data-slot='row-title'] {
+    @apply line-clamp-2 text-md font-medium wrap-anywhere text-neutral;
+  }
+
+  [data-slot='row-meta'] {
+    @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-muted;
+  }
+
+  [data-slot='row-end'] {
+    @apply flex shrink-0 items-center gap-2;
+  }
+}

@@ -5,14 +5,14 @@ import { tv } from '#/utils/tv.js';
  * Button and IconButton are CSS now (button.css, icon-button/icon-button.css, utilities/button.css).
  * These recipes stay for the parts that still draw a button with its classes (AlertDialog's
  * answers, CopyButton, the date pickers, the audio player, the carousel, the image viewer, the
- * password and colour inputs) and for the skeletons, until each moves to CSS (docs/css-proposal.md,
+ * password and colour inputs), until each moves to CSS (docs/css-proposal.md,
  * step 3) and renders a Button or takes the look's attributes. Until then a change to the look
  * goes in both.
  */
 
 /**
- * Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`): the button and its
- * skeleton read the same values, and an icon button of that size is as tall.
+ * Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`): an icon button of
+ * that size is as tall.
  */
 const buttonSizes = {
   sm: 'h-control-sm text-sm gap-1.5 px-control-sm',
@@ -21,13 +21,6 @@ const buttonSizes = {
   // A page of one form (signing in): as tall as the tap target, beside xl fields.
   xl: 'h-control-xl text-md gap-2 px-control-xl',
 };
-
-/** Only the size and shape of a button, e.g. for ButtonSkeleton. */
-export const buttonSizeStyles = tv({
-  base: 'rounded-md',
-  variants: { size: buttonSizes },
-  defaultVariants: { size: 'md' },
-});
 
 /**
  * What every button shares, with or without text: the look, its two axes and the colours

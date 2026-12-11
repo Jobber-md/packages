@@ -5,40 +5,29 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { avatarStyles } from './avatar.styles.js';
+import type { AvatarSize } from './avatar-variants.js';
 
-const styles = avatarStyles();
-
-export interface AvatarProps
-  extends Loose<ComponentProps<typeof Sdk.Avatar>>, VariantProps<typeof avatarStyles> {}
+export interface AvatarProps extends Loose<ComponentProps<typeof Sdk.Avatar>> {
+  /** 32, 36 or 48 px: md by default. */
+  size?: AvatarSize | undefined;
+}
 
 /**
  * On ui-sdk. The image is a real `img` from the server's markup on, kept out of sight
- * until it loads; the fallback shows meanwhile, or for good without an image.
+ * until it loads; the fallback shows meanwhile, or for good without an image. Its look is
+ * CSS (avatar.css), by `data-size`.
  */
-export function Avatar({ size, className, ...props }: AvatarProps) {
-  return (
-    <Sdk.Avatar className={mergeClass(styles.root({ size }), className)} {...defined(props)} />
-  );
+export function Avatar({ size = 'md', ...props }: AvatarProps) {
+  return <Sdk.Avatar data-size={size} {...defined(props)} />;
 }
 
-export function AvatarImage({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AvatarImage>>) {
-  return <Sdk.AvatarImage className={mergeClass(styles.image(), className)} {...defined(props)} />;
+export function AvatarImage(props: Loose<ComponentProps<typeof Sdk.AvatarImage>>) {
+  return <Sdk.AvatarImage {...defined(props)} />;
 }
 
-export function AvatarFallback({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AvatarFallback>>) {
-  return (
-    <Sdk.AvatarFallback className={mergeClass(styles.fallback(), className)} {...defined(props)} />
-  );
+export function AvatarFallback(props: Loose<ComponentProps<typeof Sdk.AvatarFallback>>) {
+  return <Sdk.AvatarFallback {...defined(props)} />;
 }
 
 /**
@@ -46,21 +35,17 @@ export function AvatarFallback({
  * test's reviewers. The avatars are its children, `AvatarGroupCount` last for
  * those not shown; the names belong next to it or in each avatar's preview.
  */
-export function AvatarGroup({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="avatar-group" className={cn(styles.group(), className)} {...props} />;
+export function AvatarGroup(props: ComponentProps<'div'>) {
+  return <div data-slot="avatar-group" {...props} />;
 }
 
 /** How many more there are, in a circle of the avatars' size: "+3". */
 export function AvatarGroupCount({
-  size,
-  className,
+  size = 'md',
   ...props
-}: ComponentProps<'span'> & VariantProps<typeof avatarStyles>) {
-  return (
-    <span
-      data-slot="avatar-group-count"
-      className={cn(styles.root({ size }), styles.count({ size }), className)}
-      {...props}
-    />
-  );
+}: ComponentProps<'span'> & {
+  /** The avatars' size: md by default. */
+  size?: AvatarSize | undefined;
+}) {
+  return <span data-slot="avatar-group-count" data-size={size} {...props} />;
 }

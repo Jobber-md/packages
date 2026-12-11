@@ -17,18 +17,6 @@ const iconButtonCorners = {
   full: 'rounded-full',
 };
 
-/** Only the size and shape of an icon button, e.g. for IconButtonSkeleton. */
-export const iconButtonSizeStyles = tv({
-  variants: {
-    size: iconButtonSizes,
-    rounded: iconButtonCorners,
-  },
-  defaultVariants: {
-    size: 'md',
-    rounded: 'md',
-  },
-});
-
 /**
  * An icon button's classes, also for a link or a trigger with its own label: a text
  * button's variant and tone, any with any, but ghost and neutral by default.

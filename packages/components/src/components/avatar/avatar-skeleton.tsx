@@ -1,21 +1,15 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { avatarSizeStyles } from './avatar.styles.js';
+import type { AvatarSize } from './avatar-variants.js';
 
-export interface AvatarSkeletonProps
-  extends ComponentProps<'div'>, VariantProps<typeof avatarSizeStyles> {}
+export interface AvatarSkeletonProps extends ComponentProps<'div'> {
+  /** An avatar's circle: md by default. */
+  size?: AvatarSize | undefined;
+}
 
-/** An avatar's place while it loads: the same circle per `size`. */
-export function AvatarSkeleton({ size, className, ...props }: AvatarSkeletonProps) {
-  return (
-    <Skeleton
-      data-slot="avatar-skeleton"
-      className={cn(avatarSizeStyles({ size }), className)}
-      {...props}
-    />
-  );
+/** An avatar's place while it loads: the same circle per `size`. Its look is CSS (avatar.css). */
+export function AvatarSkeleton({ size = 'md', ...props }: AvatarSkeletonProps) {
+  return <Skeleton data-slot="avatar-skeleton" data-size={size} {...props} />;
 }

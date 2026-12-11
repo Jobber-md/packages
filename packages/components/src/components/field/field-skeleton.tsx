@@ -1,17 +1,17 @@
 import type { ComponentProps } from 'react';
 
 import { ControlSkeleton } from '#/components/skeleton/control-skeleton.js';
-import type { controlSizeStyles } from '#/components/skeleton/skeleton.styles.js';
+import type { ControlSkeletonSize } from '#/components/skeleton/skeleton-variants.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
 import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
 import { fieldStyles } from './field.styles.js';
 
 const styles = fieldStyles();
 
-export interface FieldSkeletonProps
-  extends ComponentProps<'div'>, VariantProps<typeof controlSizeStyles> {
+export interface FieldSkeletonProps extends ComponentProps<'div'> {
+  /** The control's height: md by default. */
+  size?: ControlSkeletonSize | undefined;
   /** Reserve the description line under the control. */
   description?: boolean;
 }
