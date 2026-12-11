@@ -1,0 +1,66 @@
+/*
+ * A conversation's lines (a call's transcript, a chat): each a message with its sender over it,
+ * its bubble and a footer under it, at the start, the end or the middle. The bubble's radius and
+ * padding are variables a project may set (`--message-bubble-radius`, `--message-bubble-padding`).
+ */
+@layer components {
+  /* A message that names its sender starts a new run, a little apart from the one before. */
+  [data-slot='message'] {
+    @apply flex max-w-[85%] min-w-0 flex-col gap-0.5 [&:has(>[data-slot=message-header]):not(:first-child)]:mt-2;
+
+    &[data-align='start'] {
+      @apply items-start self-start;
+    }
+
+    &[data-align='end'] {
+      @apply items-end self-end;
+    }
+
+    &[data-align='center'] {
+      @apply items-center self-center text-center;
+    }
+  }
+
+  [data-slot='message-header'] {
+    @apply px-1 text-xs font-medium text-neutral-muted;
+  }
+
+  /*
+   * A bubble that is a button (a line that plays the recording from its time) or a link rings on
+   * hover; the line being played or read now rings in the current-state colour.
+   */
+  [data-slot='message-bubble'] {
+    @apply min-w-0 text-start break-words whitespace-pre-wrap text-neutral focus-ring data-current:ring-2 data-current:ring-primary [&:is(button,a)]:cursor-pointer [&:is(button,a)]:transition-shadow [&:is(button,a)]:hover:ring-2 [&:is(button,a)]:hover:ring-neutral;
+
+    /* A bubble's frame, which a note of the system doesn't have: its radius and padding. */
+    &:is([data-tone='neutral'], [data-tone='primary']) {
+      @apply rounded-(--ui-message-bubble-r) [--ui-message-bubble-r:var(--message-bubble-radius,theme(--radius-lg))];
+      @apply p-(--ui-message-bubble-p) [--ui-message-bubble-p:var(--message-bubble-padding,calc(--spacing(1.5)*var(--density))_calc(--spacing(3)*var(--density)))];
+
+      &[data-size='sm'] {
+        @apply text-sm;
+      }
+
+      &[data-size='md'] {
+        @apply text-md;
+      }
+    }
+
+    &[data-tone='neutral'] {
+      @apply bg-neutral-subtle;
+    }
+
+    &[data-tone='primary'] {
+      @apply bg-primary-subtle;
+    }
+
+    /* A note keeps its own type, whatever the size. */
+    &[data-tone='muted'] {
+      @apply text-xs text-neutral-muted;
+    }
+  }
+
+  [data-slot='message-footer'] {
+    @apply px-1 text-xs text-neutral-muted tabular-nums;
+  }
+}

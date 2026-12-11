@@ -1,0 +1,22 @@
+/*
+ * Collapsible: a trigger that shows and hides its panel. The panel animates
+ * --collapsible-panel-height, as the accordion's does, so its padding goes on a child. Needs
+ * theme.css.
+ */
+@layer components {
+  [data-slot='collapsible'] {
+    @apply flex flex-col;
+  }
+
+  [data-slot='collapsible-trigger'] {
+    @apply inline-flex items-center gap-2 rounded-sm text-md font-medium;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    @apply focus-ring;
+  }
+
+  [data-slot='collapsible-panel'] {
+    @apply h-(--collapsible-panel-height) overflow-hidden transition-[height,opacity] duration-normal ease-out motion-reduce:transition-opacity;
+    @apply data-starting-style:h-0 data-starting-style:opacity-0;
+    @apply data-ending-style:h-0 data-ending-style:opacity-0;
+  }
+}

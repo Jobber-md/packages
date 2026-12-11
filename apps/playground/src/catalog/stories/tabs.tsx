@@ -1,12 +1,19 @@
-import { Tabs, TabsList, TabsPanel, TabsTab, TabsTabCount } from '@jobber-space/components/tabs';
-import { tabsStyles } from '@jobber-space/components/tabs/styles';
+import {
+  Tabs,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  TabsTabCount,
+  tabsVariants,
+} from '@jobber-space/components/tabs';
 import { cn } from '@jobber-space/components/utils';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(tabsStyles, ['variant', 'size']),
+  variant: options(tabsVariants.variant, 'segmented'),
+  size: options(tabsVariants.size, 'md'),
   orientation: options(['horizontal', 'vertical']),
   counts: boolean(),
 };

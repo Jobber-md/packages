@@ -7,21 +7,17 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { accordionStyles } from './accordion.styles.js';
 
 // Its controller, ui-sdk's: opens and closes its items from outside.
 export { createAccordionController } from '@ui-sdk/react/accordion';
 export type { AccordionController } from '@ui-sdk/react/accordion';
 
-const styles = accordionStyles();
-
 /**
  * On ui-sdk: the same parts. One item open at a time unless `multiple`; the value is
  * always an array of the open items' values (an item without `value` gets an id). The
  * trigger stands in its header, an `h3` (`level` for another), and draws its chevron; the
- * panel wraps its children in a padded div, since its height is measured.
+ * panel wraps its children in a padded div, since its height is measured. Its look is CSS
+ * (accordion.css), by ui-sdk's slots and states.
  *
  * ```tsx
  * <Accordion>
@@ -32,20 +28,14 @@ const styles = accordionStyles();
  * </Accordion>
  * ```
  */
-export function Accordion<Value extends string = string>({
-  className,
-  ...props
-}: ComponentProps<typeof Sdk.Accordion<Value>>) {
-  return (
-    <Sdk.Accordion<Value> className={mergeClass(styles.root(), className)} {...defined(props)} />
-  );
+export function Accordion<Value extends string = string>(
+  props: ComponentProps<typeof Sdk.Accordion<Value>>,
+) {
+  return <Sdk.Accordion<Value> {...defined(props)} />;
 }
 
-export function AccordionItem({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AccordionItem>>) {
-  return <Sdk.AccordionItem className={mergeClass(styles.item(), className)} {...defined(props)} />;
+export function AccordionItem(props: Loose<ComponentProps<typeof Sdk.AccordionItem>>) {
+  return <Sdk.AccordionItem {...defined(props)} />;
 }
 
 /** Set by AccordionHeader: a trigger inside it doesn't draw a header of its own. */
@@ -55,13 +45,10 @@ const InHeaderContext = createContext(false);
  * The heading around a trigger, for one with more than the trigger in it or an element of its
  * own (`render`); a trigger without it draws its own.
  */
-export function AccordionHeader({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AccordionHeader>>) {
+export function AccordionHeader(props: Loose<ComponentProps<typeof Sdk.AccordionHeader>>) {
   return (
     <InHeaderContext value>
-      <Sdk.AccordionHeader className={mergeClass(styles.header(), className)} {...defined(props)} />
+      <Sdk.AccordionHeader {...defined(props)} />
     </InHeaderContext>
   );
 }
@@ -72,15 +59,15 @@ export type AccordionTriggerProps = Loose<ComponentProps<typeof Sdk.AccordionTri
 };
 
 /** Opens and closes its item, with a chevron; it stands in a heading of its own unless in one. */
-export function AccordionTrigger({ level, className, children, ...props }: AccordionTriggerProps) {
+export function AccordionTrigger({ level, children, ...props }: AccordionTriggerProps) {
   const inHeader = use(InHeaderContext);
 
   const trigger = (
-    <Sdk.AccordionTrigger className={mergeClass(styles.trigger(), className)} {...defined(props)}>
+    <Sdk.AccordionTrigger {...defined(props)}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
-          <ChevronDownIcon aria-hidden className={styles.icon()} />
+          <ChevronDownIcon data-slot="accordion-icon" aria-hidden />
         </>
       )}
     </Sdk.AccordionTrigger>
@@ -96,14 +83,13 @@ export function AccordionTrigger({ level, className, children, ...props }: Accor
 }
 
 export function AccordionPanel({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.AccordionPanel>>) {
   return (
-    <Sdk.AccordionPanel className={mergeClass(styles.panel(), className)} {...defined(props)}>
+    <Sdk.AccordionPanel {...defined(props)}>
       {(state) => (
-        <div className={styles.content()}>
+        <div data-slot="accordion-content">
           {typeof children === 'function' ? children(state) : children}
         </div>
       )}

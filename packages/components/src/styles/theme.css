@@ -88,6 +88,13 @@
 @import '../components/skip-nav/skip-nav.css';
 @import '../components/contents/contents.css';
 @import '../components/flag/flag.css';
+@import '../components/scroll-area/scroll-area.css';
+@import '../components/scroll-fade/scroll-fade.css';
+@import '../components/accordion/accordion.css';
+@import '../components/collapsible/collapsible.css';
+@import '../components/tabs/tabs.css';
+@import '../components/message/message.css';
+@import '../components/tree/tree.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

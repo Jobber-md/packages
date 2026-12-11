@@ -3,18 +3,16 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { messageStyles } from './message.styles.js';
-
-const styles = messageStyles();
+import type { MessageAlign, MessageSize, MessageTone } from './message-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type MessagePartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
-export type MessageProps = MessagePartProps<'div'> &
-  Pick<VariantProps<typeof messageStyles>, 'align'>;
+export type MessageProps = MessagePartProps<'div'> & {
+  /** Where the message stands: `start` (the default), `end` or `center`. */
+  align?: MessageAlign | undefined;
+};
 
 /**
  * A conversation, line by line: a call's transcript, a chat, the replies of a test run. The
@@ -51,42 +49,36 @@ export type MessageProps = MessagePartProps<'div'> &
  * A conversation that grows while it is read (a chat, a run) takes `aria-live="polite"` on
  * its list.
  */
-export function Message({ align, className, render, ...props }: MessageProps) {
+export function Message({ align = 'start', render, ...props }: MessageProps) {
   return renderElement(
     'div',
-    mergeProps({ 'data-slot': 'message', 'data-align': align ?? 'start' }, props, {
-      className: mergeClass(styles.message({ align }), className),
-    }),
+    mergeProps({ 'data-slot': 'message', 'data-align': align }, props),
     render,
   );
 }
 
 /** Who says it, over the first message of their run. */
-export function MessageHeader({ className, render, ...props }: MessagePartProps<'div'>) {
-  return renderElement(
-    'div',
-    mergeProps({ 'data-slot': 'message-header' }, props, {
-      className: mergeClass(styles.header(), className),
-    }),
-    render,
-  );
+export function MessageHeader({ render, ...props }: MessagePartProps<'div'>) {
+  return renderElement('div', mergeProps({ 'data-slot': 'message-header' }, props), render);
 }
 
-export type MessageBubbleProps = MessagePartProps<'div'> &
-  Pick<VariantProps<typeof messageStyles>, 'tone' | 'size'> & {
-    /** The line being played or read now: ringed, and `aria-current` for a screen reader. */
-    current?: boolean | undefined;
-  };
+export type MessageBubbleProps = MessagePartProps<'div'> & {
+  /** `neutral` (the default) for the other side, `primary` for one's own, `muted` for a note. */
+  tone?: MessageTone | undefined;
+  /** The text: `md` (the default) in a page, `sm` in a narrow panel. */
+  size?: MessageSize | undefined;
+  /** The line being played or read now: ringed, and `aria-current` for a screen reader. */
+  current?: boolean | undefined;
+};
 
 /**
  * What is said. `tone`: `neutral` (the other side), `primary` (one's own), `muted` (a note);
  * `size`: `md`, or `sm` in a narrow panel. A `render` that is a button makes it the line's action.
  */
 export function MessageBubble({
-  tone,
-  size,
+  tone = 'neutral',
+  size = 'md',
   current,
-  className,
   render,
   ...props
 }: MessageBubbleProps) {
@@ -95,23 +87,18 @@ export function MessageBubble({
     mergeProps(
       {
         'data-slot': 'message-bubble',
+        'data-tone': tone,
+        'data-size': size,
         'data-current': current ? '' : undefined,
         'aria-current': current ? 'true' : undefined,
       },
       props,
-      { className: mergeClass(styles.bubble({ tone, size }), className) },
     ),
     render,
   );
 }
 
 /** Under the bubble: when it was said, whether it was read. */
-export function MessageFooter({ className, render, ...props }: MessagePartProps<'div'>) {
-  return renderElement(
-    'div',
-    mergeProps({ 'data-slot': 'message-footer' }, props, {
-      className: mergeClass(styles.footer(), className),
-    }),
-    render,
-  );
+export function MessageFooter({ render, ...props }: MessagePartProps<'div'>) {
+  return renderElement('div', mergeProps({ 'data-slot': 'message-footer' }, props), render);
 }

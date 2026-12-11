@@ -1,12 +1,11 @@
 import { Badge } from '@jobber-space/components/badge';
-import { ScrollFade } from '@jobber-space/components/scroll-fade';
-import { scrollFadeStyles } from '@jobber-space/components/scroll-fade/styles';
+import { ScrollFade, scrollFadeVariants } from '@jobber-space/components/scroll-fade';
 
-import { attributes, options, variantsOf } from '../controls';
+import { attributes, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(scrollFadeStyles, ['orientation']),
+  orientation: options(scrollFadeVariants.orientation, 'horizontal'),
   items: options(['many', 'few']),
 };
 

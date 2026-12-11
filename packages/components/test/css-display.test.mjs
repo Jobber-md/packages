@@ -16,6 +16,7 @@ import { DataList } from '../dist/components/data-list/data-list.js';
 import { Empty } from '../dist/components/empty/empty.js';
 import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
 import { Kbd } from '../dist/components/kbd/kbd.js';
+import { MessageBubble, Message } from '../dist/components/message/message.js';
 import { Meter } from '../dist/components/meter/meter.js';
 import { ProgressRing } from '../dist/components/progress-ring/progress-ring.js';
 import { Progress } from '../dist/components/progress/progress.js';
@@ -25,6 +26,7 @@ import { Skeleton } from '../dist/components/skeleton/skeleton.js';
 import { TextSkeleton } from '../dist/components/skeleton/text-skeleton.js';
 import { Spinner } from '../dist/components/spinner/spinner.js';
 import { Table, TableCell } from '../dist/components/table/table.js';
+import { Tabs, TabsList, TabsTab } from '../dist/components/tabs/tabs.js';
 import { TextLink } from '../dist/components/text-link/text-link.js';
 
 /*
@@ -237,28 +239,67 @@ test('Progress, Meter and ProgressRing: the primary tone by default, any of the 
   assert.doesNotMatch(render(Progress, name), / class=/);
 });
 
+test('Message: its side and its bubble as data-*, defaults too', () => {
+  assert.equal(render(Message, {}, 'Hi'), '<div data-slot="message" data-align="start">Hi</div>');
+  assert.equal(
+    render(MessageBubble, { className: 'app' }, 'Hi'),
+    '<div data-slot="message-bubble" data-tone="neutral" data-size="md" class="app">Hi</div>',
+  );
+  assert.match(
+    render(MessageBubble, { current: true }, 'Hi'),
+    /data-current="" aria-current="true"/,
+  );
+});
+
+test("Tabs: the list, each tab and the indicator carry the root's look, for tabs inside tabs", () => {
+  const tabs = (props) =>
+    render(
+      Tabs,
+      { defaultValue: 'a', ...props },
+      h(TabsList, { 'aria-label': 'Sections' }, h(TabsTab, { value: 'a' }, 'A')),
+    );
+
+  const segmented = tabs({});
+  const line = tabs({ variant: 'line', size: 'sm' });
+
+  assert.equal(attributesOf(segmented, 'tabs-list')['data-variant'], 'segmented');
+  assert.equal(attributesOf(segmented, 'tabs-indicator')['data-variant'], 'segmented');
+  assert.equal(attributesOf(segmented, 'tabs-tab')['data-variant'], 'segmented');
+  assert.equal(attributesOf(segmented, 'tabs-tab')['data-size'], 'md');
+  assert.equal(attributesOf(line, 'tabs-tab')['data-variant'], 'line');
+  assert.equal(attributesOf(line, 'tabs-tab')['data-size'], 'sm');
+  assert.doesNotMatch(segmented, / class=/);
+});
+
 test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
   const moved = [
+    'accordion',
     'avatar',
     'breadcrumb',
     'card',
     'code-block',
+    'collapsible',
     'contents',
     'data-list',
     'empty',
     'flag',
     'link-overlay',
+    'message',
     'meter',
     'pagination',
     'progress',
     'progress-ring',
     'row-list',
+    'scroll-area',
+    'scroll-fade',
     'separator',
     'skeleton',
     'skip-nav',
     'spinner',
     'table',
+    'tabs',
     'text-link',
+    'tree',
   ];
 
   const theme = await readFile(join(src, 'styles/theme.css'), 'utf8');
@@ -271,7 +312,10 @@ test('No moved component draws its look from a recipe, a class merge or a cached
 
       assert.doesNotMatch(code, /from '#\/utils\/(tv|variant-cache)\.js'|\.styles\.js'/, file);
 
-      assert.doesNotMatch(code, /mergeClass|\bcn\(/, file);
+      // Collapsible keeps `group` on its trigger, the marker an app's `group-data-open:` reads.
+      if (!file.endsWith('collapsible.tsx')) {
+        assert.doesNotMatch(code, /mergeClass|\bcn\(/, file);
+      }
     }
   }
 });
