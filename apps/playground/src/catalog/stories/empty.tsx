@@ -17,7 +17,7 @@ import { defineStory } from '../story';
 const controls = {
   size: options(emptyVariants.size, 'section'),
   layout: options(emptyVariants.layout, 'centered'),
-  appearance: options(emptyVariants.appearance, 'plain'),
+  variant: options(emptyVariants.variant, 'plain'),
   fill: boolean(false),
   tone: options(iconTileVariants.tone, 'neutral'),
   icon: boolean(true),
@@ -38,9 +38,9 @@ export const emptyStory = defineStory({
   module: '@jobber-space/components/empty',
   imports: 'Empty, EmptyActions, EmptyDescription, EmptyHeader, EmptyTitle',
   controls,
-  render: ({ size, layout, appearance, fill, tone, icon, action, title, description }) => (
+  render: ({ size, layout, variant, fill, tone, icon, action, title, description }) => (
     <div className="flex min-h-56 w-full max-w-lg flex-col">
-      <Empty size={size} layout={layout} appearance={appearance} fill={fill}>
+      <Empty size={size} layout={layout} variant={variant} fill={fill}>
         {icon && (
           <IconTile variant="soft" tone={tone} size={iconSize(layout, size)} radius="full">
             <ClipboardListIcon aria-hidden />
@@ -61,5 +61,5 @@ export const emptyStory = defineStory({
     </div>
   ),
   code: (values) =>
-    `<Empty${attributes(controls, values, ['size', 'layout', 'appearance', 'fill'])}>\n${values.icon ? `  <IconTile variant="soft"${attributes(controls, values, ['tone'])} size="${iconSize(values.layout, values.size)}" radius="full">\n    <ClipboardListIcon aria-hidden />\n  </IconTile>\n` : ''}  <EmptyHeader>\n    <EmptyTitle>${values.title}</EmptyTitle>\n    <EmptyDescription>${values.description}</EmptyDescription>\n  </EmptyHeader>${values.action ? '\n  <EmptyActions>…</EmptyActions>' : ''}\n</Empty>`,
+    `<Empty${attributes(controls, values, ['size', 'layout', 'variant', 'fill'])}>\n${values.icon ? `  <IconTile variant="soft"${attributes(controls, values, ['tone'])} size="${iconSize(values.layout, values.size)}" radius="full">\n    <ClipboardListIcon aria-hidden />\n  </IconTile>\n` : ''}  <EmptyHeader>\n    <EmptyTitle>${values.title}</EmptyTitle>\n    <EmptyDescription>${values.description}</EmptyDescription>\n  </EmptyHeader>${values.action ? '\n  <EmptyActions>…</EmptyActions>' : ''}\n</Empty>`,
 });

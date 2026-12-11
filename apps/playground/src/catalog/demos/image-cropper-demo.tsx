@@ -16,7 +16,8 @@ import {
   ImageCropperZoom,
 } from '@jobber-space/components/image-cropper';
 import type { ImageCrop } from '@jobber-space/components/image-cropper';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 /*
  * A 1600 × 1000 picture with a grid, a circle and corner marks, so a crop's edges are easy

@@ -61,7 +61,7 @@ export function CalendarMonths({
   return (
     <div data-slot="calendar-months">
       {/* Names the months shown for screen readers and announces each turn. */}
-      <Sdk.CalendarHeading className="sr-only" />
+      <Sdk.CalendarHeading />
       <div data-slot="calendar-nav">
         <Sdk.CalendarPrevious aria-label={labels.previous}>
           <ChevronLeftIcon aria-hidden />

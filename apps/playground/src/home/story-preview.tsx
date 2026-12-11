@@ -1,9 +1,8 @@
 import { Fragment } from 'react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { initialValues } from '#/catalog/controls';
 import type { StoryEntry } from '#/catalog/story';
+import { cn } from '#/lib/cn';
 
 /**
  * A stage's surface: the grey page, or the brand's strip for what sits on it. A brand stage

@@ -31,6 +31,7 @@ import type {
   PickerOptions,
   SdkValue,
 } from '#/components/date-picker/date-picker.js';
+import type { ControlSize } from '#/components/input/control-size.js';
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -39,7 +40,6 @@ import {
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 import {
   boundOf,

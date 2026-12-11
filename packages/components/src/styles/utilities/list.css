@@ -2,7 +2,6 @@
  * What a list in a popup holds: a menu's, a select's, a combobox's items, the labels of their
  * groups and the lines between them. The kit's lists apply these to their own slots
  * (components/menu/menu.css …), and an element of an app's own takes them as classes.
- * `styles/recipes.ts` keeps the same looks as class arrays until every list is in CSS.
  */
 
 /*

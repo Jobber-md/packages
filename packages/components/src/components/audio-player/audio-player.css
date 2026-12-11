@@ -1,7 +1,7 @@
 /*
  * AudioPlayer: the waveform to seek over, and under it play, the skips, the time, the speed and
  * the volume (`data-size='full'`, the default), or play, the waveform and the time in a row
- * (`compact`, a voice message). A card of its own (`data-appearance='card'`, the default), its
+ * (`compact`, a voice message). A card of its own (`data-variant='card'`, the default), its
  * padding and radius variables a project may set (`--audio-player-padding`,
  * `--audio-player-radius`), or bare inside another (a message's bubble); the skips hide in a
  * narrow one. Its parts are its own primitive's (audio-player.core.ts) and the seek bar's, which
@@ -16,7 +16,7 @@
       @apply flex-row items-center gap-2;
     }
 
-    &[data-appearance='card'] {
+    &[data-variant='card'] {
       @apply border border-neutral bg-surface;
       @apply p-(--ui-audio-player-p) [--ui-audio-player-p:var(--audio-player-padding,--spacing(2))];
       @apply rounded-(--ui-audio-player-r) [--ui-audio-player-r:var(--audio-player-radius,theme(--radius-xl))];
@@ -40,11 +40,11 @@
     @apply absolute inset-0;
 
     /* Rounded concentrically with the card: its radius less the padding. */
-    [data-slot='audio-player'][data-appearance='card'] & {
+    [data-slot='audio-player'][data-variant='card'] & {
       @apply rounded-[max(0px,calc(var(--ui-audio-player-r)-var(--ui-audio-player-p)))];
     }
 
-    [data-slot='audio-player'][data-appearance='bare'] & {
+    [data-slot='audio-player'][data-variant='bare'] & {
       @apply rounded-md;
     }
   }

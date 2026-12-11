@@ -7,7 +7,7 @@ import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  appearance: options(radioVariants.appearance, 'check'),
+  variant: options(radioVariants.variant, 'check'),
   disabled: boolean(),
 };
 
@@ -26,19 +26,19 @@ export const radioStory = defineStory({
   module: '@jobber-space/components/radio',
   imports: 'Radio',
   controls,
-  compact: 'appearance',
-  render: ({ appearance, disabled }) => (
+  compact: 'variant',
+  render: ({ variant, disabled }) => (
     <RadioGroup
       aria-label="Channel"
       defaultValue="phone"
-      className={appearance === 'tile' ? 'flex-row gap-1.5' : 'flex-row gap-4'}
+      className={variant === 'tile' ? 'flex-row gap-1.5' : 'flex-row gap-4'}
     >
       {channels.map((channel) =>
-        appearance === 'tile' ? (
+        variant === 'tile' ? (
           <Radio
             key={channel.value}
             value={channel.value}
-            appearance="tile"
+            variant="tile"
             disabled={disabled}
             aria-label={channel.label}
             title={channel.label}
@@ -55,7 +55,7 @@ export const radioStory = defineStory({
     </RadioGroup>
   ),
   code: (values) =>
-    values.appearance === 'tile'
-      ? `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <Radio value="phone" appearance="tile"${attributes(controls, values, ['disabled'])} aria-label="Phone">\n    <PhoneIcon aria-hidden />\n  </Radio>\n  …\n</RadioGroup>`
+    values.variant === 'tile'
+      ? `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <Radio value="phone" variant="tile"${attributes(controls, values, ['disabled'])} aria-label="Phone">\n    <PhoneIcon aria-hidden />\n  </Radio>\n  …\n</RadioGroup>`
       : `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <label>\n    <Radio value="phone"${attributes(controls, values, ['disabled'])} />\n    Phone\n  </label>\n  …\n</RadioGroup>`,
 });

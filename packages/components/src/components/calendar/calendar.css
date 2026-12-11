@@ -198,4 +198,9 @@
       @apply text-primary;
     }
   }
+
+  /* The months shown, named for screen readers, which it announces as they turn. */
+  [data-slot='calendar-months'] > [data-slot='calendar-heading'] {
+    @apply sr-only;
+  }
 }

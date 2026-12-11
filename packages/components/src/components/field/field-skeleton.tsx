@@ -18,9 +18,9 @@ export interface FieldSkeletonProps extends ComponentProps<'div'> {
 export function FieldSkeleton({ size, description = false, ...props }: FieldSkeletonProps) {
   return (
     <div data-slot="field-skeleton" aria-hidden {...props}>
-      <TextSkeleton size="sm" className="w-24" />
+      <TextSkeleton size="sm" />
       <ControlSkeleton size={size} />
-      {description ? <TextSkeleton size="sm" className="w-48" /> : null}
+      {description ? <TextSkeleton size="sm" /> : null}
     </div>
   );
 }

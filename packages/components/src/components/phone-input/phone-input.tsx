@@ -10,6 +10,7 @@ import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroupInput } from '#/components/input-group/input-group.js';
+import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/components/locale/locale.js';
 import {
   Select,
@@ -24,7 +25,6 @@ import {
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
@@ -214,13 +214,13 @@ export function PhoneInput({
               // ui-sdk's slot is `select-trigger`, SelectTrigger's too: ours (sdk/with-slot.ts).
               render={withSlot('phone-input-country', 'button', undefined)}
             >
-              <span id={`${id}-country-name`} className="sr-only">
+              <span id={`${id}-country-name`} data-slot="phone-input-country-name">
                 {countryLabel(chosen?.name)}
               </span>
               {chosen ? (
                 <Flag code={chosen.code} />
               ) : (
-                <GlobeIcon aria-hidden className="size-icon-md" />
+                <GlobeIcon data-slot="phone-input-globe" aria-hidden />
               )}
               <span data-slot="phone-input-dial">{chosen?.dial}</span>
               <ChevronsUpDownIcon data-slot="phone-input-chevron" aria-hidden />

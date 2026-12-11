@@ -277,9 +277,9 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
           >
             {children ??
               (side === 'end' ? (
-                <PanelRightIcon className="rtl:-scale-x-100" />
+                <PanelRightIcon data-slot="sidebar-trigger-icon" />
               ) : (
-                <PanelLeftIcon className="rtl:-scale-x-100" />
+                <PanelLeftIcon data-slot="sidebar-trigger-icon" />
               ))}
           </SidebarTriggerButton>
         }

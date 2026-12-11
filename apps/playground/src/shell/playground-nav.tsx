@@ -4,10 +4,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { componentHref, storiesByCategory } from '#/catalog/catalog';
 import { foundations } from '#/foundations/foundations';
+import { cn } from '#/lib/cn';
 
 function NavLink({
   href,

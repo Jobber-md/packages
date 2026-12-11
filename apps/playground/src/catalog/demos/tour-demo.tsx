@@ -22,7 +22,8 @@ import {
   useTour,
 } from '@jobber-space/components/tour';
 import type { TourStep } from '@jobber-space/components/tour';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 type Side = 'right' | 'bottom' | 'left' | 'top';
 

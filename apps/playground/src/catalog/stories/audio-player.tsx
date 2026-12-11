@@ -6,7 +6,7 @@ import { defineStory } from '../story';
 
 const controls = {
   size: options(audioPlayerVariants.size, 'full'),
-  appearance: options(audioPlayerVariants.appearance, 'card'),
+  variant: options(audioPlayerVariants.variant, 'card'),
   waveform: options(['file', 'given', 'none']),
   skipSeconds: options(['10', '5', '15']),
 };
@@ -20,14 +20,14 @@ export const audioPlayerStory = defineStory({
   module: '@jobber-space/components/audio-player',
   imports: 'AudioPlayer, createAudioPlayerController',
   controls,
-  render: ({ size, appearance, waveform, skipSeconds }) => (
+  render: ({ size, variant, waveform, skipSeconds }) => (
     <AudioPlayerDemo
       size={size}
-      appearance={appearance}
+      variant={variant}
       waveform={waveform}
       skipSeconds={Number(skipSeconds)}
     />
   ),
   code: (values) =>
-    `const [player] = useState(() => createAudioPlayerController());\n\n<AudioPlayer src={recording} controller={player} onTimeChange={setAt}${attributes(controls, values, ['size', 'appearance'])}${values.waveform === 'given' ? ' waveform={peaks}' : values.waveform === 'none' ? ' waveform={false}' : ''}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.seekAndPlay(line.start)}>…</button>`,
+    `const [player] = useState(() => createAudioPlayerController());\n\n<AudioPlayer src={recording} controller={player} onTimeChange={setAt}${attributes(controls, values, ['size', 'variant'])}${values.waveform === 'given' ? ' waveform={peaks}' : values.waveform === 'none' ? ' waveform={false}' : ''}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.seekAndPlay(line.start)}>…</button>`,
 });

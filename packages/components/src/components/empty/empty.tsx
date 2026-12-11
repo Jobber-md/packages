@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import type { EmptyAppearance, EmptyLayout, EmptySize } from './empty-variants.js';
+import type { EmptyVariant, EmptyLayout, EmptySize } from './empty-variants.js';
 
 export interface EmptyProps extends ComponentProps<'div'> {
   /** Inside a page (`section`, the default) or the page's own message (`page`). */
@@ -8,7 +8,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
   /** An icon on top (`centered`, the default) or one line with an action at the end (`inline`). */
   layout?: EmptyLayout | undefined;
   /** No frame (`plain`, the default) or a dashed, tinted box (`muted`). */
-  appearance?: EmptyAppearance | undefined;
+  variant?: EmptyVariant | undefined;
   /** Takes the rest of the page's height, in place of its whole content. */
   fill?: boolean | undefined;
 }
@@ -23,7 +23,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
  * It has no white panel of its own: it stands where the content would, in that
  * content's frame (a TableFrame, the sign-in panel, a CardContent under the card's
  * header), on the whole page (`size="page"`), or, when the content has no frame
- * (a grid of cards, a section of a page), in its own dashed `appearance="muted"`.
+ * (a grid of cards, a section of a page), in its own dashed `variant="muted"`.
  * Never directly in a Card, and never with Card's parts (`jobber-space/no-mixed-parts`).
  *
  * ```tsx
@@ -43,7 +43,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
  *
  * ```tsx
  * <Empty layout="inline">…</Empty>     // icon beside the text, in a CardContent
- * <Empty appearance="muted">…</Empty>  // a dashed box where a grid of cards would be
+ * <Empty variant="muted">…</Empty>  // a dashed box where a grid of cards would be
  * ```
  *
  * Its look is CSS (empty.css), by the root's `data-*`, which the parts read by selector.
@@ -51,7 +51,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
 export function Empty({
   size = 'section',
   layout = 'centered',
-  appearance = 'plain',
+  variant = 'plain',
   fill = false,
   ...props
 }: EmptyProps) {
@@ -60,7 +60,7 @@ export function Empty({
       data-slot="empty"
       data-size={size}
       data-layout={layout}
-      data-appearance={appearance}
+      data-variant={variant}
       {...(fill && { 'data-fill': '' })}
       {...props}
     />

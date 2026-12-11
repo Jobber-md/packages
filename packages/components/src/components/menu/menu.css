@@ -88,4 +88,14 @@
       @apply block;
     }
   }
+
+  /* The check is smaller than the row's icons: after list-row's rule, which sizes them. */
+  [data-slot='menu-item-indicator'] > svg:not([class*='size-']) {
+    @apply size-icon-sm;
+  }
+
+  /* The submenu's arrow, at the row's end, pointing the way the submenu opens. */
+  [data-slot='menu-submenu-icon'] {
+    @apply ms-auto rtl:rotate-180;
+  }
 }

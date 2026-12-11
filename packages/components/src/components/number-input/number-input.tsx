@@ -4,10 +4,10 @@ import * as Sdk from '@ui-sdk/react/number-input';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 export {
   createNumberInputController,
@@ -92,7 +92,7 @@ export function NumberInputDecrement({
 }: Loose<SdkDecrementProps>) {
   return (
     <Sdk.NumberInputDecrement {...defined(props)} aria-label={label}>
-      {children ?? <MinusIcon aria-hidden className="size-icon-md" />}
+      {children ?? <MinusIcon aria-hidden />}
     </Sdk.NumberInputDecrement>
   );
 }
@@ -107,7 +107,7 @@ export function NumberInputIncrement({
 }: Loose<SdkIncrementProps>) {
   return (
     <Sdk.NumberInputIncrement {...defined(props)} aria-label={label}>
-      {children ?? <PlusIcon aria-hidden className="size-icon-md" />}
+      {children ?? <PlusIcon aria-hidden />}
     </Sdk.NumberInputIncrement>
   );
 }

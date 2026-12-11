@@ -4,14 +4,14 @@ import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';
 
-import type { CardAppearance, CardSize } from './card-variants.js';
+import type { CardVariant, CardSize } from './card-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
 export type CardProps = CardPartProps<'section'> & {
   /** A white panel lifted by a shadow (`outline`, the default) or no frame at all (`plain`). */
-  appearance?: CardAppearance | undefined;
+  variant?: CardVariant | undefined;
   /** Its padding and the gap between its parts: md by default. */
   size?: CardSize | undefined;
   /** A rule between its children, no gap: rows in a flush card. */
@@ -41,14 +41,14 @@ export type CardProps = CardPartProps<'section'> & {
  * Each part renders its own element (the card a `<section>`) or the one given as `render`,
  * with the part's props and children merged into it: `<Card render={<li />}>` in a list,
  * `<Card render={<Link href="…" />}>` for a card that opens a page. Its look is CSS (card.css),
- * by `data-appearance`, `data-size`, `data-divided` and `data-align`, so it goes on any element
+ * by `data-variant`, `data-size`, `data-divided` and `data-align`, so it goes on any element
  * through the part, and a `className` of the app's sits above it.
  *
  * `size` is the card's scale, its padding and the gap between its parts at once: `sm` (p-4),
  * `md` (p-5, the default), `lg` (p-6, `md` on a phone) and `flush` (none, the content clipped to
  * the corners: a table, rows, a picture). A card's padding or gap isn't set by hand
  * (`jobber-space/card-size`). `divided` draws a rule between its children: `<Card size="flush" divided
- * render={<ul />}>` is a list of rows. `<Card appearance="plain">` is a section with no frame: the
+ * render={<ul />}>` is a list of rows. `<Card variant="plain">` is a section with no frame: the
  * size sets its gap only.
  *
  * ```tsx
@@ -65,12 +65,12 @@ export type CardProps = CardPartProps<'section'> & {
  * </Card>
  * ```
  *
- * `<Card appearance="plain" align="center">` puts its header and footer in the middle: a step
+ * `<Card variant="plain" align="center">` puts its header and footer in the middle: a step
  * of the sign-in pages with its form; `<CardTitle level={1} size="lg">` is a page's own heading
  * on a card.
  */
 export function Card({
-  appearance = 'outline',
+  variant = 'outline',
   align = 'start',
   size = 'md',
   divided = false,
@@ -83,7 +83,7 @@ export function Card({
     // render={<Card />}>`, a SortableGroup's), the element keeps the card's slot and look.
     mergeProps(props, {
       'data-slot': 'card',
-      'data-appearance': appearance,
+      'data-variant': variant,
       'data-size': size,
       'data-align': align,
       ...(divided && { 'data-divided': '' }),

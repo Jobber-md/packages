@@ -323,9 +323,6 @@ importers:
       '@ui-sdk/react':
         specifier: 0.1.0-beta.25
         version: 0.1.0-beta.25(@types/react@19.3.3)(@ui-sdk/core@0.1.0-beta.25)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      cn:
-        specifier: ^0.5.2
-        version: 0.5.2
       country-flag-icons:
         specifier: ^1.6.20
         version: 1.6.20
@@ -335,9 +332,6 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
-      tailwind-variants:
-        specifier: ^4.1.0
-        version: 4.1.0
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -1690,11 +1684,6 @@ packages:
   client-only@0.0.1:
     resolution: {integrity: sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==}
 
-  cn@0.5.2:
-    resolution: {integrity: sha512-wm10E6iuJ37rALOw3D+3cfaXXZSLNMh2uxpQn3dNICqfJM59yXqgbA9/9Iiz155j5kYNLdK6WreNdW3NQtx3OQ==}
-    engines: {node: '>=22'}
-    hasBin: true
-
   content-type@2.1.0:
     resolution: {integrity: sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag==}
     engines: {node: '>=18'}
@@ -2041,10 +2030,6 @@ packages:
         optional: true
       babel-plugin-macros:
         optional: true
-
-  tailwind-variants@4.1.0:
-    resolution: {integrity: sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ==}
-    engines: {node: '>=16.9.x', pnpm: '>=7.x'}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -2913,8 +2898,6 @@ snapshots:
 
   client-only@0.0.1: {}
 
-  cn@0.5.2: {}
-
   content-type@2.1.0: {}
 
   country-flag-icons@1.6.20: {}
@@ -3272,8 +3255,6 @@ snapshots:
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
-
-  tailwind-variants@4.1.0: {}
 
   tailwindcss@4.3.5: {}
 

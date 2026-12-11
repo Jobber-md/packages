@@ -4,7 +4,7 @@
  *   403, an error, a sign-in page's "link gone"), taller and with the page's heading;
  * - `data-layout`: `centered` (an icon on top) for a page or a list with nothing, `inline` for a
  *   block of a page with nothing: one line of text, an action at the end, no icon;
- * - `data-appearance`: `muted` frames it in a dashed, tinted box, for content that has no frame of
+ * - `data-variant`: `muted` frames it in a dashed, tinted box, for content that has no frame of
  *   its own (a grid of cards, a feed, a block of a page). Never a white panel: that look is Card's;
  * - `data-fill`: in place of a page's whole content, the box takes the rest of the page's height,
  *   as a list's TableFrame does.
@@ -39,7 +39,7 @@
       @apply flex-row justify-start text-left max-sm:flex-wrap;
     }
 
-    &[data-appearance='muted'] {
+    &[data-variant='muted'] {
       @apply border border-dashed border-neutral bg-surface-muted;
       border-radius: var(--empty-radius, theme(--radius-lg));
     }

@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 
 /*
  * Tailwind's own `compile`, as the CSS tests need it: `tailwindcss` is the stylesheet of
- * Tailwind itself, any other `@import` a file beside the one importing it. That is all theme.css
+ * Tailwind itself, any other `@import` a file beside the one importing it. That is all styles.css
  * imports, so the tests don't need `@tailwindcss/node` for a resolver.
  */
 const require = createRequire(import.meta.url);

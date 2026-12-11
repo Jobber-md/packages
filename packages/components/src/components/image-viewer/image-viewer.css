@@ -170,4 +170,10 @@
   [data-slot='image-viewer-caption'] {
     @apply shrink-0 px-4 pt-2 pb-3 text-center text-sm text-pretty text-neutral-muted;
   }
+
+  /* The arrows point the way the images go: mirrored in a right-to-left page. */
+  [data-slot='image-viewer-previous'] > svg,
+  [data-slot='image-viewer-next'] > svg {
+    @apply rtl:-scale-x-100;
+  }
 }

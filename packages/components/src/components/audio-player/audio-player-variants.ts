@@ -6,11 +6,11 @@
 /** Each axis's values, for the playground's controls. */
 export const audioPlayerVariants = {
   size: ['full', 'compact'],
-  appearance: ['card', 'bare'],
+  variant: ['card', 'bare'],
 } as const;
 
 /** `full`: the waveform over the controls; `compact`: play, the waveform and the time in a row. */
 export type AudioPlayerSize = (typeof audioPlayerVariants.size)[number];
 
 /** `card`: a card of its own; `bare`: inside another (a message's bubble). */
-export type AudioPlayerAppearance = (typeof audioPlayerVariants.appearance)[number];
+export type AudioPlayerVariant = (typeof audioPlayerVariants.variant)[number];

@@ -3,9 +3,9 @@
 import * as Sdk from '@ui-sdk/react/input';
 import type { ComponentProps } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 // Its controller, ui-sdk's: sets the value or focuses it from outside.
 export { createInputController } from '@ui-sdk/react/input';

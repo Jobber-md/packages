@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '@jobber-space/components/utils';
+import { cn } from '#/lib/cn';
 
 import { foundation } from './foundations';
 import type { FoundationSlug } from './foundations';

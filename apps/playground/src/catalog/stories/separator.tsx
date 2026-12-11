@@ -1,5 +1,6 @@
 import { Separator, separatorVariants } from '@jobber-space/components/separator';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { attributes, options } from '../controls';
 import { defineStory } from '../story';

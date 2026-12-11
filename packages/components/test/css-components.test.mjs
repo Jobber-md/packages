@@ -37,12 +37,10 @@ test('Badge: subtle, neutral and sm by default, no class of the kit', () => {
   );
 });
 
-test('Badge: `appearance`, the old name, still sets the variant; `variant` wins over it', () => {
-  assert.match(render(Badge, { appearance: 'solid' }, '3'), / data-variant="solid"/);
-  assert.match(
-    render(Badge, { appearance: 'solid', variant: 'outline' }, '3'),
-    / data-variant="outline"/,
-  );
+test('Badge: subtle unless a variant is given, and `appearance` no longer sets it', () => {
+  assert.match(render(Badge, {}, '3'), / data-variant="subtle"/);
+  assert.match(render(Badge, { variant: 'solid' }, '3'), / data-variant="solid"/);
+  assert.match(render(Badge, { appearance: 'solid' }, '3'), / data-variant="subtle"/);
 });
 
 test('Badge: a link through `render` keeps its slot and its className as it is', () => {

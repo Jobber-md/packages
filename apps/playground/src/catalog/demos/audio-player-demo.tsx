@@ -92,12 +92,12 @@ export function AudioPlayerDemo({
   waveform,
   skipSeconds,
   size,
-  appearance,
+  variant,
 }: {
   waveform: 'file' | 'given' | 'none';
   skipSeconds: number;
   size: 'full' | 'compact';
-  appearance: 'card' | 'bare';
+  variant: 'card' | 'bare';
 }) {
   const [recording] = useState(invent);
   const [at, setAt] = useState(0);
@@ -112,7 +112,7 @@ export function AudioPlayerDemo({
         waveform={waveform === 'given' ? peaks : waveform === 'file'}
         skipSeconds={skipSeconds}
         size={size}
-        appearance={appearance}
+        variant={variant}
       />
       <ol aria-label="Transcript" className="flex flex-col gap-1">
         {lines.map((line, index) => {

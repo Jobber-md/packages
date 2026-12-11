@@ -6,7 +6,8 @@ import {
   TabsTabCount,
   tabsVariants,
 } from '@jobber-space/components/tabs';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';

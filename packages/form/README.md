@@ -10,7 +10,7 @@ pnpm add @jobber-space/form @jobber-space/components
 
 ```css
 @import 'tailwindcss';
-@import '@jobber-space/components/theme.css';
+@import '@jobber-space/components/styles.css';
 @import '@jobber-space/form/form.css';
 ```
 

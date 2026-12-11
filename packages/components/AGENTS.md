@@ -18,14 +18,14 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   (`PopoverContent` around `Sdk.PopoverContent`). Parts without styles of ours are re-exported with
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Sdk.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
-- **Exports:** there is no root entry, only `@jobber-space/components/<component>`, `@jobber-space/components/utils`, `@jobber-space/components/recipes` and `theme.css`. Every `index.ts` of the
-  package (a component's and `utils/index.ts`) names what it exports:
+- **Exports:** there is no root entry, only `@jobber-space/components/<component>` and `styles.css` (the theme and
+  every component's CSS). Every component's `index.ts` names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
   the files that share pieces between parts (`calendar/calendar-months.tsx`) and the names a part exports for a sibling
-  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. `recipes` (`src/recipes/index.ts`) offers a chosen few of `styles/recipes.ts`, the shared looks, for a piece of an app's own that no part is (a popup on a canvas): its names are public API, listed in `test/exports.test.mjs` and the README, so one added or gone is a decision, and the rest of `styles/recipes.ts` stays inside. An exact entry hides a component of the same name behind `./*`: no component is named `utils` or `recipes` (the same test). An app doesn't dress an element of its own as a part (a link with a
+  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are `@utility` classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named `styles.css` (the same test). An app doesn't dress an element of its own as a part (a link with a
   button's look); it takes the part with `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
   preview), and a card that opens a page makes its action the link (`user-test-card`). A component's own primitive
@@ -36,8 +36,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `renderElement`/`usePart`) must read through the wrappers first.
 - **`src/sdk/`:** what fills a gap of ui-sdk's, inside the package and not exported: `loose.ts` (types),
   `reporting-failures.ts` (a press's error reported, which ui-sdk keeps silent in production). Each says on which
-  ui-sdk version it was last checked and what would let it go. `src/utils/` (`@jobber-space/components/utils`) is ours: `cn`, `tv`,
-  and helpers the package keeps to itself, not in its index (`repeat`, `todayDate`). `@jobber-space/form` depends on
+  ui-sdk version it was last checked and what would let it go. `src/utils/` holds helpers the package keeps to
+  itself (`repeat`); `sdk/class-name.ts` the `ClassName` type and `withClass`, for CollapsibleTrigger's `group` marker. `@jobber-space/form` depends on
   `@jobber-space/components` alone, and neither on an app.
 - **Props:** `Loose<…>` (`sdk/loose.ts`) lets a part take an explicit `undefined`, which ui-sdk's types refuse under
   our `exactOptionalPropertyTypes`; hand it on through `defined()` (same file), which drops the keys set to `undefined`:
@@ -81,16 +81,21 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
   (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): a popup in CSS applies them to its slots, and an app's own
-  element takes them as classes. `styles/recipes.ts` keeps the same pieces as arrays (`popupSurface`, `listItem` …)
-  for the `recipes` entry alone: a change to one is made to both until they go. A popup
+  element takes them as classes. A popup
   renders inside whatever opened it, so a popup's rule reaches its own parts by child (`> [data-close-button]`), never
   by descendant, and a component that draws another's ui-sdk content with a look of its own takes its own slot
   through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
+- **No classes in the TSX.** No `@source` points an app's Tailwind at the kit, so a class written in a part would
+  build no CSS and its look would drop silently: `test/no-classes.test.mjs` holds it. A part's own element, a hidden
+  text (`sr-only`) or a default icon takes a `data-slot` and its rule in the component's CSS. The one class is
+  CollapsibleTrigger's `group`, a marker for the app's `group-data-open:`, not a look.
 - **Icons** take their size from the part they sit in, by the part's size: its CSS applies
   `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
-  `icon-md` in controls of every size), so a caller writes the icon without a size. Only `size-icon-*`
+  `icon-md` in controls of every size), so a caller writes the icon without a size. A default icon of another size than the part's
+  gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
+  svg:not([class*='size-'])`). Only `size-icon-*`
   under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
-- **A control's text** is `control-text` (`utilities/control.css`; `controlText` in the `recipes` entry): 16px on a phone, or Safari on iOS zooms into the field.
+- **A control's text** is `control-text` (`utilities/control.css`): 16px on a phone, or Safari on iOS zooms into the field.
 - **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
@@ -118,8 +123,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
   contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
-  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`). `theme.css` imports
-  every component's file; the axes' values are `<name>Variants` for the playground, in a module
+  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`). `styles.css` imports
+  every component's file after `theme.css`; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

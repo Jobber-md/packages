@@ -6,10 +6,10 @@ import * as Sdk from '@ui-sdk/react/select';
 import { CheckIcon, ChevronDownIcon, MinusIcon, SearchIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
+import type { ClassName } from '#/sdk/class-name.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
-import type { ClassName } from '#/utils/cn.js';
 
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
 const NONE = '@jobber-space/components/select:none';
@@ -358,7 +358,7 @@ export function SelectItem<T = string>({
       )}
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
       <Sdk.SelectItemIndicator>
-        <CheckIcon aria-hidden className="size-icon-sm" />
+        <CheckIcon aria-hidden />
       </Sdk.SelectItemIndicator>
     </Sdk.SelectItem>
   );
@@ -384,8 +384,8 @@ export function SelectSelectAll({ children = 'Select all', ...props }: SelectSel
         <>
           <span data-slot="select-item-text">{children}</span>
           <span data-slot="select-item-indicator" aria-hidden>
-            {state.checked ? <CheckIcon className="size-icon-sm" /> : null}
-            {state.indeterminate ? <MinusIcon className="size-icon-sm" /> : null}
+            {state.checked ? <CheckIcon /> : null}
+            {state.indeterminate ? <MinusIcon /> : null}
           </span>
         </>
       )}
@@ -421,7 +421,7 @@ export function SelectStatus({
         ) : state.status === 'error' ? (
           <span data-slot="select-status-text">{errorText}</span>
         ) : (
-          <span className="sr-only">{resultsText(state.count)}</span>
+          <span data-slot="select-results-text">{resultsText(state.count)}</span>
         )
       }
     </Sdk.SelectStatus>

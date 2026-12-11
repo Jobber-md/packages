@@ -95,3 +95,11 @@
     @apply focus-visible:outline-danger-focus;
   }
 }
+
+/*
+ * Something pressed shrinks slightly while held, and eases back: an element of an app's own that
+ * acts as a button (a card, a tile) takes it as a class.
+ */
+@utility pressable {
+  @apply transition-[scale] duration-fast ease-out active:scale-press;
+}

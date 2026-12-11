@@ -167,7 +167,7 @@ test('Card, Empty and CodeBlock: their axes as data-*, defaults too, a className
       html: render(Card, { className: 'app' }),
       expected: {
         'data-slot': 'card',
-        'data-appearance': 'outline',
+        'data-variant': 'outline',
         'data-size': 'md',
         'data-align': 'start',
         class: 'app',
@@ -183,7 +183,7 @@ test('Card, Empty and CodeBlock: their axes as data-*, defaults too, a className
         'data-slot': 'empty',
         'data-size': 'section',
         'data-layout': 'centered',
-        'data-appearance': 'plain',
+        'data-variant': 'plain',
         class: 'app',
       },
     },
@@ -307,10 +307,13 @@ test('No moved component draws its look from a recipe, a class merge or a cached
     'tree',
   ];
 
-  const theme = await readFile(join(src, 'styles/theme.css'), 'utf8');
+  const theme = await readFile(join(src, 'styles/styles.css'), 'utf8');
 
   for (const name of moved) {
-    assert.ok(theme.includes(`../components/${name}/${name}.css`), `theme.css imports ${name}.css`);
+    assert.ok(
+      theme.includes(`../components/${name}/${name}.css`),
+      `styles.css imports ${name}.css`,
+    );
 
     for (const file of await sources(join(src, 'components', name))) {
       const code = await readFile(file, 'utf8');

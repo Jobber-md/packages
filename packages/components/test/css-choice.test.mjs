@@ -77,20 +77,20 @@ test('CheckboxGroup and RadioGroup: their slots, and the className as it is', ()
   assert.match(tagOf(group, 'radio-group'), / class="flex-row"/);
 });
 
-test('Radio: a check by default, a tile by `appearance`; no class of the kit', () => {
+test('Radio: a check by default, a tile by `variant`; no class of the kit', () => {
   const check = render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }));
 
-  assert.match(tagOf(check, 'radio'), / data-appearance="check"/);
+  assert.match(tagOf(check, 'radio'), / data-variant="check"/);
   assert.doesNotMatch(tagOf(check, 'radio'), / class=/);
   assert.match(check, / data-slot="radio-indicator"/);
 
   const tile = render(
     RadioGroup,
     null,
-    h(Radio, { value: 'a', appearance: 'tile', className: 'size-12' }, 'A'),
+    h(Radio, { value: 'a', variant: 'tile', className: 'size-12' }, 'A'),
   );
 
-  assert.match(tagOf(tile, 'radio'), / data-appearance="tile"/);
+  assert.match(tagOf(tile, 'radio'), / data-variant="tile"/);
   assert.match(tagOf(tile, 'radio'), / class="size-12"/);
   assert.doesNotMatch(tile, /radio-indicator/);
 });

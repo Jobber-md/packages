@@ -3,9 +3,9 @@
 import * as Sdk from '@ui-sdk/react/collapsible';
 import type { ComponentProps } from 'react';
 
+import { withClass } from '#/sdk/class-name.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible';
 export type { CollapsibleController } from '@ui-sdk/react/collapsible';
@@ -35,7 +35,7 @@ export function CollapsibleTrigger({
 }: Loose<ComponentProps<typeof Sdk.CollapsibleTrigger>>) {
   // `group` is no look but a marker the app's own chevron reads (`group-data-open:rotate-180`,
   // above), so it stays a class beside the app's.
-  return <Sdk.CollapsibleTrigger className={mergeClass('group', className)} {...defined(props)} />;
+  return <Sdk.CollapsibleTrigger className={withClass('group', className)} {...defined(props)} />;
 }
 
 /** Padding goes on a child: the panel's height is measured. */

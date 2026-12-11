@@ -23,4 +23,9 @@
     @apply cursor-grab text-neutral-subtle hover:text-neutral active:cursor-grabbing disabled:cursor-default disabled:opacity-disabled;
     @apply focus-ring;
   }
+
+  /* SortableList's root: the list is the group, and the root around it lays out nothing. */
+  [data-sortable-list] {
+    @apply contents;
+  }
 }

@@ -6,9 +6,9 @@ import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { Children, createContext, isValidElement, use } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 type Clashing = 'value' | 'defaultValue' | 'onChange' | 'onSelect';
 
@@ -378,7 +378,7 @@ export function ComboboxItemIndicator({
 }: Loose<ComponentProps<typeof Sdk.ComboboxItemIndicator>>) {
   return (
     <Sdk.ComboboxItemIndicator {...defined(props)}>
-      {children ?? <CheckIcon aria-hidden className="size-icon-sm" />}
+      {children ?? <CheckIcon aria-hidden />}
     </Sdk.ComboboxItemIndicator>
   );
 }

@@ -43,7 +43,7 @@
    */
   [data-slot='number-input-decrement'],
   [data-slot='number-input-increment'] {
-    @apply control-group-button border-control;
+    @apply control-group-button border-control [&>svg:not([class*='size-'])]:size-icon-md;
     @apply [&>svg]:transition-[scale] [&>svg]:duration-fast [&>svg]:ease-out active:[&>svg]:scale-85;
   }
 

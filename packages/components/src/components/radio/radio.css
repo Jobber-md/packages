@@ -1,6 +1,6 @@
 /*
  * Radio: as the checkbox, a 16px circle in the control border; chosen, it fills with the primary
- * colour and a dot of the label colour on it. A `tile` (`data-appearance`) holds its own content
+ * colour and a dot of the label colour on it. A `tile` (`data-variant`) holds its own content
  * instead. Needs theme.css.
  */
 @layer components {
@@ -19,7 +19,7 @@
      * chosen, it takes the current item's colours. For a palette of choices. Its own border is
      * restated under an invalid field: this rule is one attribute stronger than the circle's.
      */
-    &[data-appearance='tile'] {
+    &[data-variant='tile'] {
       @apply size-control-lg rounded-md border-neutral text-neutral-muted [&_svg]:size-icon-md;
       @apply in-data-invalid:border-danger;
       @apply hover:not-data-checked:border-control-hover hover:not-data-checked:bg-neutral-subtle-hover;

@@ -155,4 +155,9 @@
     @apply pointer-coarse:[&_svg:not([class*='size-'])]:size-icon-sm;
     @apply pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:start-0 pointer-coarse:before:-end-1;
   }
+
+  /* The check is smaller than the row's icons: after list-row's rule, which sizes them. */
+  [data-slot='combobox-item-indicator'] > svg:not([class*='size-']) {
+    @apply size-icon-sm;
+  }
 }

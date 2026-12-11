@@ -1,6 +1,7 @@
 import { chartSeriesColor } from '@jobber-space/components/chart';
 import { BarChart, BarChartSkeleton } from '@jobber-space/components/chart-bar';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';

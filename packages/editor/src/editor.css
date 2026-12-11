@@ -3,7 +3,7 @@
  * components' theme, whose tokens, utilities and `prose-article` they are written in:
  *
  *   @import 'tailwindcss';
- *   @import '@jobber-space/components/theme.css';
+ *   @import '@jobber-space/components/styles.css';
  *   @import '@jobber-space/editor/editor.css';
  *
  * Its own elements are found by their `data-slot` (`text-editor-…`); a component of the kit it

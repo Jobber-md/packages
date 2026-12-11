@@ -61,14 +61,14 @@ const moved = [
 
 /** The theme compiled as an app gets it. */
 async function compiled() {
-  const css = `@import 'tailwindcss';\n${(await readFile(`${root}src/styles/theme.css`, 'utf8')).replace(/^@source .*$/gm, '')}`;
+  const css = `@import 'tailwindcss';\n${await readFile(`${root}src/styles/styles.css`, 'utf8')}`;
   const compiler = await compileCss(css, `${root}src/styles`);
 
   return compiler.build([]);
 }
 
-test('the theme imports each moved component, and nothing of theirs builds a class', async () => {
-  const theme = await readFile(`${root}src/styles/theme.css`, 'utf8');
+test('styles.css imports each moved component, and nothing of theirs builds a class', async () => {
+  const theme = await readFile(`${root}src/styles/styles.css`, 'utf8');
 
   for (const name of moved) {
     assert.ok(theme.includes(`@import '../components/${name}/${name}.css';`), name);

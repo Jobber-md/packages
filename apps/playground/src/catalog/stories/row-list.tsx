@@ -22,7 +22,7 @@ import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  appearance: options(rowListVariants.appearance, 'plain'),
+  variant: options(rowListVariants.variant, 'plain'),
   content: options(['tests', 'people']),
   links: boolean(true),
 };
@@ -72,9 +72,9 @@ export const rowListStory = defineStory({
   module: '@jobber-space/components/row-list',
   imports: 'Row, RowBody, RowEnd, RowList, RowMedia, RowMeta, RowTitle',
   controls,
-  render: ({ appearance, content, links }) => {
+  render: ({ variant, content, links }) => {
     const list = (
-      <RowList appearance={appearance}>
+      <RowList variant={variant}>
         {content === 'tests'
           ? tests.map((test) => (
               <Row key={test.title}>
@@ -119,7 +119,7 @@ export const rowListStory = defineStory({
     );
 
     // `plain` sits on a card's padding, `divided` reaches the edges of a flush card.
-    return appearance === 'divided' ? (
+    return variant === 'divided' ? (
       <Card size="flush" className="w-96">
         {list}
       </Card>
@@ -139,9 +139,9 @@ export const rowListStory = defineStory({
         ? `  <Row>\n    <RowMedia>\n      <IconTile size="sm" variant="soft" tone="primary"><ClipboardListIcon /></IconTile>\n    </RowMedia>\n    <RowBody>\n      ${title.replaceAll('\n', '\n  ')}\n      <RowMeta>\n        <span>Due 3 December</span>\n        <span>1 of 3 attempts</span>\n      </RowMeta>\n    </RowBody>\n    <RowEnd>\n      <Badge tone="success">Passed</Badge>\n    </RowEnd>\n  </Row>`
         : `  <Row>\n    <RowMedia>\n      <Avatar size="sm"><AvatarFallback>AP</AvatarFallback></Avatar>\n    </RowMedia>\n    <RowBody>\n      ${title.replaceAll('Returns and exchanges', 'Ana Popescu').replace('/tests/returns', '/people/ana').replaceAll('\n', '\n  ')}\n      <RowMeta>Support · 2 days ago</RowMeta>\n    </RowBody>\n    <RowEnd>\n      <IconButton size="sm" variant="ghost" aria-label="Remove Ana Popescu"><MinusCircleIcon /></IconButton>\n    </RowEnd>\n  </Row>`;
 
-    const list = `<RowList${attributes(controls, values, ['appearance'])}>\n${row}\n  …\n</RowList>`;
+    const list = `<RowList${attributes(controls, values, ['variant'])}>\n${row}\n  …\n</RowList>`;
 
-    return values.appearance === 'divided'
+    return values.variant === 'divided'
       ? `<Card size="flush">\n${list.replaceAll(/^/gm, '  ')}\n</Card>`
       : `<Card>\n  <CardContent>\n${list.replaceAll(/^/gm, '    ')}\n  </CardContent>\n</Card>`;
   },

@@ -1,7 +1,8 @@
 import { Checkbox } from '@jobber-space/components/checkbox';
 import { CheckboxGroup } from '@jobber-space/components/checkbox-group';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { attributes, boolean } from '../controls';
 import { defineStory } from '../story';
