@@ -7,6 +7,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { CalendarSkeleton } from '../dist/components/calendar/calendar-skeleton.js';
 import { Calendar } from '../dist/components/calendar/calendar.js';
+import { DateInput, DateInputSegment } from '../dist/components/date-input/date-input.js';
+import { TimeInput } from '../dist/components/time-input/time-input.js';
 
 /*
  * The date components' looks are CSS keyed on their slots and on `data-size` (calendar.css …): the
@@ -129,4 +131,59 @@ test('Calendar: a skeleton of the same size while only the browser knows the mon
 
   assert.equal(attributesOf(html, 'calendar-skeleton')['data-size'], 'lg');
   assert.equal(attributesOf(html, 'calendar-skeleton').class, 'mx-auto');
+});
+
+test('DateInput and TimeInput: md by default, their size on the box, the className as it is', () => {
+  for (const [Input, slot, value] of [
+    [DateInput, 'date-input', '2026-11-12'],
+    [TimeInput, 'time-input', '09:30'],
+  ]) {
+    assert.equal(
+      attributesOf(render(Input, { defaultValue: value, locale: 'en-GB' }), slot)['data-size'],
+      'md',
+    );
+
+    const box = attributesOf(
+      render(Input, { defaultValue: value, locale: 'en-GB', size: 'xl', className: 'w-40' }),
+      slot,
+    );
+
+    assert.equal(box['data-size'], 'xl');
+    assert.equal(box.class, 'w-40');
+  }
+});
+
+test('DateInput and TimeInput: no class of the kit on the box or its parts', () => {
+  const html =
+    render(DateInput, { defaultValue: '2026-11-12', locale: 'en-GB' }) +
+    render(TimeInput, { defaultValue: '09:30', locale: 'en-US' });
+
+  assert.match(html, /data-slot="date-input-segment"/);
+  assert.match(html, /data-slot="time-input-segment"/);
+  assert.doesNotMatch(html, / class="/);
+});
+
+test('DateInput: a segment takes the className as it is', () => {
+  const html = render(DateInput, {
+    defaultValue: '2026-11-12',
+    locale: 'en-GB',
+    children: ({ segments }) =>
+      segments.map((segment) =>
+        h(DateInputSegment, { key: segment.key, segment, className: 'w-12' }),
+      ),
+  });
+
+  assert.equal(attributesOf(html, 'date-input-segment').class, 'w-12');
+});
+
+test("date-input.css: a DateTimePicker's time, ui-sdk's time input too, is left out", async () => {
+  const css = await readFile(`${src}components/date-input/date-input.css`, 'utf8');
+
+  for (const slot of ['time-input', 'time-input-segment']) {
+    assert.match(
+      css,
+      new RegExp(`\\[data-slot='${slot}'\\]:not\\(\\[data-slot='date-time-picker-group'\\] \\*\\)`),
+    );
+    assert.doesNotMatch(css, new RegExp(`\\[data-slot='${slot}'\\](?!:not)`));
+  }
 });

@@ -6,3 +6,4 @@ export type {
   HourCycle,
   TimeInputGranularity,
 } from './time-input.js';
+export { timeInputVariants } from './time-input-variants.js';

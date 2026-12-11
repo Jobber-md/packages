@@ -1,13 +1,12 @@
-import { DateInput } from '@jobber-space/components/date-input';
-import { dateInputStyles } from '@jobber-space/components/date-input/styles';
+import { DateInput, dateInputVariants } from '@jobber-space/components/date-input';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   granularity: options(['day', 'minute']),
-  ...variantsOf(dateInputStyles, ['size']),
+  size: options(dateInputVariants.size, 'md'),
   filled: boolean(true),
   weekdays: boolean(),
   disabled: boolean(),
