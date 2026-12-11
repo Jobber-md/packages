@@ -30,7 +30,18 @@ const require = createRequire(`${root}package.json`);
 const tailwind = require('@tailwindcss/node');
 
 /** The components this move covers, each with its own `<name>.css`. */
-const moved = ['toolbar', 'chart', 'chart-bar', 'chart-column', 'chart-line', 'diagram'];
+const moved = [
+  'toolbar',
+  'chart',
+  'chart-bar',
+  'chart-column',
+  'chart-line',
+  'diagram',
+  'action-bar',
+  'sortable',
+  'form',
+  'sidebar',
+];
 
 /** The theme compiled as an app gets it. */
 async function compiled() {
@@ -77,6 +88,12 @@ test('the theme draws the moved parts by their slots', async () => {
     'diagram-controls',
     'diagram-node-toolbar',
     'diagram-edge-drawing',
+    'action-bar',
+    'sortable-item',
+    'sortable-handle',
+    'form',
+    'sidebar',
+    'sidebar-nav-item',
   ]) {
     assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
   }
