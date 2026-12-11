@@ -11,7 +11,10 @@ export type ThemeSeeds = {
   info?: string;
 };
 
-/** Tokens set by hand for one scheme; the rest are the kit's, or computed from what is set. */
+/**
+ * Tokens set by hand for one scheme; the rest are the kit's, or computed from what is set. A token
+ * set in both schemes becomes one `light-dark(light, dark)` in `themeToCss`.
+ */
 export type ThemeColors = Partial<Record<SchemeToken, string>>;
 
 /**

@@ -297,8 +297,9 @@ export function ThemeFoundation() {
             </div>
             <div
               data-seed-scope
+              data-color-scheme="dark"
               style={scope}
-              className="dark rounded-lg border border-neutral bg-surface p-5 text-neutral"
+              className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Dark" />
             </div>

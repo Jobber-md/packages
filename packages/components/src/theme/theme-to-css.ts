@@ -5,9 +5,10 @@ import type { ParsedTheme, ThemeColors, ThemeSeeds } from './parse-theme.js';
 export type ThemeVariables = Record<`--${string}`, string>;
 
 /*
- * The selectors of theme.css's `dark` variant, for <html>: the scheme chosen on it, or `system`
- * while the system prefers one. A token set for light alone must not reach the dark page, which
- * keeps the kit's value, so light has selectors of its own too.
+ * The selectors of theme.css's scheme, for <html>: the one chosen on it, or `system` while the
+ * system prefers one. Only for a token a theme sets in one scheme alone: the other keeps the
+ * kit's value, which a light-dark() of the app's can't name, so that token stays per scheme. A
+ * token set for light alone must not reach the dark page, so light has selectors of its own too.
  */
 const lightRoot = ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system']))";
 
@@ -70,21 +71,42 @@ function media(query: string, selector: string, variables: ThemeVariables) {
 
 /**
  * A theme as CSS text for a `<style>` in the page's `<head>`: a `:root` block with the seeds,
- * roundness and density, then a block for light and one for dark with the tokens set by hand,
- * each by the scheme chosen on <html> or the system's. Outside layers, so it beats the kit's
- * `@layer theme` whatever the order of the stylesheets, and the formulas compute the rest from
- * it. Empty for an empty theme. It takes only what `parseTheme` returned.
+ * roundness, density and every token set in both schemes, as theme.css writes its own,
+ * `light-dark(light, dark)`, which the browser resolves by `color-scheme`. A token set in one
+ * scheme alone goes in a block of that scheme, by the scheme chosen on <html> or the system's.
+ * Outside layers, so it beats the kit's `@layer theme` whatever the order of the stylesheets, and
+ * the formulas compute the rest from it. Empty for an empty theme. It takes only what
+ * `parseTheme` returned.
  *
  * ```tsx
  * <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
  * ```
  */
 export function themeToCss(theme: ParsedTheme) {
-  const light = scheme(theme, 'light');
-  const dark = scheme(theme, 'dark');
+  const lightColors = scheme(theme, 'light');
+  const darkColors = scheme(theme, 'dark');
+  const both: ThemeVariables = {};
+  const light: ThemeVariables = {};
+  const dark: ThemeVariables = {};
+
+  for (const [name, value] of Object.entries(lightColors) as [`--${string}`, string][]) {
+    const darkValue = darkColors[name];
+
+    if (darkValue === undefined) {
+      light[name] = value;
+    } else {
+      both[name] = `light-dark(${value}, ${darkValue})`;
+    }
+  }
+
+  for (const [name, value] of Object.entries(darkColors) as [`--${string}`, string][]) {
+    if (lightColors[name] === undefined) {
+      dark[name] = value;
+    }
+  }
 
   return [
-    block(':root', shared(theme)),
+    block(':root', { ...shared(theme), ...both }),
     block(lightRoot, light),
     media('prefers-color-scheme: light', systemRoot, light),
     block(darkRoot, dark),

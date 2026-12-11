@@ -47,7 +47,11 @@ export interface ColorTokenInfo<Name extends string = string> {
   dependsOn: readonly Name[];
   /** What it must stand out from, when it is drawn on another token. */
   contrast: readonly ContrastPair<Name>[];
-  /** `both` for the seeds, one value in light and dark; `each` for a token with a value per scheme. */
+  /**
+   * `both` for the seeds, one value in light and dark; `each` for a token with a value per scheme:
+   * an input's two are one `light-dark(light, dark)` in the theme's CSS, a derived one's come from
+   * its formula in each scheme.
+   */
   scheme: 'both' | 'each';
 }
 
@@ -251,5 +255,8 @@ export const colorTokens = tokens as readonly ColorTokenInfo<ColorToken>[];
 /** A seed: one value for both schemes, set in a theme's `seeds`. */
 export type SeedToken = Extract<ColorToken, `seed-${string}`>;
 
-/** A token with a value per scheme, set in a theme's `light` and `dark`. */
+/**
+ * A token with a value per scheme, set in a theme's `light` and `dark`; set in both, `themeToCss`
+ * writes them as one `light-dark(light, dark)`.
+ */
 export type SchemeToken = Exclude<ColorToken, SeedToken>;

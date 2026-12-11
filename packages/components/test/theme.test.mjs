@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -10,6 +11,7 @@ import {
   themeToCss,
   themeToStyle,
 } from '../dist/theme/index.js';
+import { compileCss } from './tailwind.mjs';
 
 /*
  * The theme at run time (`@jobber-space/components/theme`, docs/css-proposal.md 3.10): a theme
@@ -145,6 +147,28 @@ test('themeToCss writes :root and a block per scheme, outside layers', () => {
   );
   assert.doesNotMatch(css, /@layer/);
   assert.equal(themeToCss(parseTheme({ mode: 'advanced' })), '');
+});
+
+test('themeToCss writes a token set in both schemes once, as light-dark(light, dark)', () => {
+  const css = themeToCss(
+    parseTheme({
+      mode: 'advanced',
+      seeds: { brand: '#0f766e' },
+      light: { surface: '#fafafa', 'bg-primary': '#fde047' },
+      dark: { surface: '#0a0a0a', 'text-neutral': 'rgb(240 240 240)' },
+    }),
+  );
+
+  assert.equal(
+    css,
+    [
+      ':root {\n  --seed-brand: #0f766e;\n  --surface: light-dark(#fafafa, #0a0a0a);\n}',
+      ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system'])) {\n  --bg-primary: #fde047;\n}",
+      "@media (prefers-color-scheme: light) {\n  :root:where([data-color-scheme='system']) {\n    --bg-primary: #fde047;\n  }\n}",
+      ":root:where([data-color-scheme='dark']) {\n  --text-neutral: rgb(240 240 240);\n}",
+      "@media (prefers-color-scheme: dark) {\n  :root:where([data-color-scheme='system']) {\n    --text-neutral: rgb(240 240 240);\n  }\n}",
+    ].join('\n\n'),
+  );
 });
 
 test('themeToCss writes nothing but colours, even from a theme cast by hand', () => {
@@ -288,4 +312,56 @@ test("colorTokens names the theme's colour tokens, as its CSS declares them", as
       assert.ok(known.has(name), `${info.name} names ${name}, a token`);
     }
   }
+});
+
+const root = new URL('..', import.meta.url).pathname;
+
+/** The custom properties a CSS text declares, with their values, comments taken out. */
+function declarations(css) {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[a-z][\w-]*)\s*:\s*([^;]*);/g)].map(
+    ([, name, value]) => ({ name, value: value.replace(/\s+/g, ' ').trim() }),
+  );
+}
+
+test('the neutrals are one light-dark(light, dark) each, with no dark block', () => {
+  const css = readFileSync(`${root}src/styles/themes/default.css`, 'utf8');
+
+  assert.doesNotMatch(css, /@variant dark|data-color-scheme/);
+
+  const names = declarations(css).map((declaration) => declaration.name);
+
+  assert.equal(new Set(names).size, names.length, 'each token is declared once');
+
+  for (const { name, value } of declarations(css)) {
+    if (name.startsWith('--seed-') || name === '--on-media') {
+      assert.doesNotMatch(value, /light-dark/, name);
+      continue;
+    }
+
+    assert.match(value, /light-dark\(/, name);
+    // light-dark() takes colours only: a shadow wraps each colour inside it, never itself.
+    assert.doesNotMatch(value, /light-dark\([^()]*\d+rem/, name);
+  }
+});
+
+test('color-scheme sets the scheme on <html> and the seed scopes, as the dark variant does', async () => {
+  const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/styles.css`, 'utf8')}`;
+  const compiler = await compileCss(css, `${root}src/styles`);
+  const built = compiler.build([]).replace(/\s+/g, ' ');
+
+  for (const rule of [
+    ':root { color-scheme: light; }',
+    ":where(:root, [data-seed-scope])[data-color-scheme='dark'] { color-scheme: dark; }",
+    ":where(:root, [data-seed-scope])[data-color-scheme='system'] { color-scheme: light dark; }",
+    "[data-seed-scope='light'] { color-scheme: light; }",
+  ]) {
+    assert.ok(built.includes(rule), rule);
+  }
+
+  // The last says light whatever comes before it: a light scope on a dark page stays light.
+  assert.ok(
+    built.indexOf("[data-seed-scope='light'] { color-scheme") >
+      built.indexOf("[data-color-scheme='dark'] { color-scheme"),
+  );
+  assert.equal(built.match(/[{;] color-scheme:/g).length, 4, 'no other rule sets the scheme');
 });
