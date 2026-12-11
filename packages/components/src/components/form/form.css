@@ -1,6 +1,6 @@
 /*
  * Form: the form element of our forms (useForm in @jobber-space/form), a column of its fields
- * and actions 16px apart. Needs theme.css.
+ * and actions 16px apart. Needs tokens.css.
  */
 @layer components {
   [data-slot='form'] {

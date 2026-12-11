@@ -2,7 +2,7 @@
  * CopyButton: an icon button's look (button.css, on its list of the kit's buttons) on its
  * own primitive's slot, with an icon Button's squares and corners: ghost, neutral and
  * small by default, set by `data-variant`, `data-tone`, `data-size` and `data-rounded`. Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   [data-slot='copy-button'] {

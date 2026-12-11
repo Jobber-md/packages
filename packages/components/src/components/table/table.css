@@ -1,7 +1,7 @@
 /*
  * Table: plain HTML table elements. `data-size` on the table is the rows' room (`sm`, dense, for a
  * long list read across), `data-layout` its shape on a phone, and `data-kind` on a cell what it
- * holds; the parts read the table's attributes by selector. Needs theme.css.
+ * holds; the parts read the table's attributes by selector. Needs tokens.css.
  *
  * What a project may set: --table-radius (--radius-lg otherwise) and --table-padding, the outer
  * columns' and the footer's room from a TableFrame's edge (16px by --density otherwise).

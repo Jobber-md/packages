@@ -2,7 +2,7 @@
  * Accordion: items one under another, a rule under each, the trigger a line of medium text with
  * a chevron that turns as its panel opens. ui-sdk's height pattern: --accordion-panel-height is
  * measured, so the panel's padding goes on the div inside it (`accordion-content`). Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   [data-slot='accordion'] {

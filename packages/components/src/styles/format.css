@@ -1,6 +1,9 @@
 /*
- * Only for oxfmt's Tailwind class sorting (oxfmt.config.ts): theme.css alone
- * has no utilities to sort by. Not shipped; apps import tailwindcss + theme.css.
+ * Only for oxfmt's Tailwind class sorting (oxfmt.config.ts): the tokens and the bridge alone have
+ * no utilities to sort by. Not shipped.
  */
 @import 'tailwindcss';
-@import './theme.css';
+@import './tokens.css';
+@import './themes/default.css';
+@import './utilities/index.css';
+@import './bridge.css';

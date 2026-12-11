@@ -1,6 +1,6 @@
 /*
  * Breadcrumb: the trail of pages above the current one, on one line, each link cut short before
- * the line wraps. Needs theme.css.
+ * the line wraps. Needs tokens.css.
  */
 @layer components {
   [data-slot='breadcrumb-list'] {

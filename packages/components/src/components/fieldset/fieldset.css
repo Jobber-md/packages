@@ -1,4 +1,4 @@
-/* FieldSet: its fields in a column under the legend, titled as a group on the page. Needs theme.css. */
+/* FieldSet: its fields in a column under the legend, titled as a group on the page. Needs tokens.css. */
 @layer components {
   [data-slot='field-set'] {
     @apply flex flex-col gap-4;

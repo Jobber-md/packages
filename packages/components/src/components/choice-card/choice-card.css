@@ -3,7 +3,7 @@
  * primary border and the subtle primary fill. The control's ::after covers the card, so a press
  * anywhere on it is a press on the control, and the card shows the control's keyboard focus in
  * its place (the control's own ring goes: two rings would be noise). Its parts are ui-sdk's
- * field's under slots of their own (choice-card.tsx). Needs theme.css.
+ * field's under slots of their own (choice-card.tsx). Needs tokens.css.
  *
  * What a project may set: --choice-card-padding (12px by --density otherwise) and
  * --choice-card-radius (--radius-lg otherwise).

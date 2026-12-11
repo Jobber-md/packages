@@ -1,7 +1,7 @@
 /*
  * ToggleGroup: `segmented`, one control, a quiet track 2px around and between its segments (its
  * toggles take the segment's look, toggle.css); `separate`, a row of toggle buttons 4px apart, as
- * a toolbar's (bold, italic, underline). Needs theme.css.
+ * a toolbar's (bold, italic, underline). Needs tokens.css.
  */
 @layer components {
   [data-slot='toggle-group'] {

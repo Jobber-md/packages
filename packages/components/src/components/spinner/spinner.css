@@ -1,6 +1,6 @@
 /*
  * Spinner: work in progress, as an icon of the medium size that turns, still where the reader asks
- * for less motion. Needs theme.css.
+ * for less motion. Needs tokens.css.
  */
 @layer components {
   [data-slot='spinner'] {

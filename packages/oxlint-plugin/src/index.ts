@@ -6,7 +6,7 @@
  * jobber-space/no-arbitrary-color: colours come from the theme's semantic tokens
  * (bg-surface-brand, text-on-primary, shadow-overlay …), never from arbitrary
  * values in class names such as `bg-[#067a76]`, `text-[rgb(…)]` or a colour inside
- * `shadow-[…]`. Add a token in packages/components/src/styles/theme.css instead.
+ * `shadow-[…]`. Add a token in packages/components/src/styles/tokens.css (and tokens.ts) instead.
  *
  * jobber-space/no-arbitrary-scale-value: a length or a percentage the scale already has is written
  * from the scale: `max-w-[67.5rem]` is `max-w-270` (n × --spacing, 0.25rem), `w-[1px]` is
@@ -130,7 +130,7 @@ const arbitraryColor =
   /\[[^\]\s]*?(?:#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])|(?<![a-zA-Z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\()/;
 
 const message =
-  'Arbitrary colour in a class name: use a semantic token from @jobber-space/components (theme.css), or add one there.';
+  'Arbitrary colour in a class name: use a semantic token from @jobber-space/components (tokens.css), or add one there.';
 
 const noArbitraryColor = {
   meta: {
@@ -158,7 +158,7 @@ const noArbitraryColor = {
 
 /*
  * The utilities that read --spacing (`w-4` is `calc(var(--spacing) * 4)`), and those of them that
- * also take a fraction (`w-1/2`). theme.css keeps Tailwind's --spacing, 0.25rem: Tailwind takes any
+ * also take a fraction (`w-1/2`). The kit keeps Tailwind's --spacing, 0.25rem: Tailwind takes any
  * multiple of 0.25, so every rem that is a whole number of px at 16px has a class.
  */
 const spacingUtility =

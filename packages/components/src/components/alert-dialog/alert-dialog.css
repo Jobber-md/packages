@@ -1,6 +1,6 @@
 /*
  * AlertDialog: the same panel as Dialog (dialog.css), with no scroller: it scrolls itself when
- * taller than the screen. Needs theme.css.
+ * taller than the screen. Needs tokens.css.
  */
 @layer components {
   /*

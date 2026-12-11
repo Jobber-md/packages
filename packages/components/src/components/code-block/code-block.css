@@ -2,7 +2,7 @@
  * CodeBlock: text as it is (a payload, a response, a key), in a mono face on a muted panel: a
  * header with a title and actions, the text that scrolls past its `maxHeight`, a footer.
  * `data-tone` gives the panel its tone's tint, border and text, as an Alert's; neutral is the
- * muted surface. Needs theme.css.
+ * muted surface. Needs tokens.css.
  *
  * What a project may set: --code-block-radius (--radius-md otherwise).
  */

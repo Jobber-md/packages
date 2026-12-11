@@ -8,7 +8,7 @@
  *
  * What a project may set on the root: `--carousel-per-view` (slides in view, 1 by default; a
  * breakpoint may change it), `--carousel-gap` between slides and `--carousel-radius` of the
- * viewport. Needs theme.css.
+ * viewport. Needs tokens.css.
  */
 @layer components {
   [data-slot='carousel'] {

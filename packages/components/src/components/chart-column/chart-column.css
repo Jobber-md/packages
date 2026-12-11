@@ -4,7 +4,7 @@
  * groups stand apart (chart-column.tsx keeps room on both sides of each band); the columns of a
  * group touch but for a hairline. In a horizontal plot (ChartPlot's `data-orientation`) the same
  * parts are bars: each band a row, its bars from the inline start across. Places and lengths are
- * the variables each part sets (chart-scale.ts); its paint is its inline style. Needs theme.css.
+ * the variables each part sets (chart-scale.ts); its paint is its inline style. Needs tokens.css.
  */
 @layer components {
   [data-slot='chart-columns'] {

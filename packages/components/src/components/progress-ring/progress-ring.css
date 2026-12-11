@@ -2,7 +2,7 @@
  * ProgressRing: a value of `max` as an arc round its content, drawn in SVG. `data-size` is its
  * diameter (64, 80 or 96 px) and `data-tone` the arc's colour, its tone's text (primary by
  * default). What the next step would fill (`preview`) is drawn light and stays hidden until a
- * `group/ring` around it is hovered or holds the keyboard's focus. Needs theme.css.
+ * `group/ring` around it is hovered or holds the keyboard's focus. Needs tokens.css.
  */
 @layer components {
   [data-slot='progress-ring'] {

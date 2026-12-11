@@ -2,7 +2,7 @@
  * Badge: a count or a word in a tone, at the label type of the design's counters in menus and
  * tabs. `data-variant` is the look (`subtle` by default, `solid`, `outline`) and `data-tone` gives
  * its colours, any tone with any look: the tone's tint and text, its fill and label colour when
- * solid. Needs theme.css.
+ * solid. Needs tokens.css.
  */
 @layer components {
   [data-slot='badge'] {

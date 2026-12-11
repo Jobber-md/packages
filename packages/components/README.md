@@ -11,16 +11,17 @@ pnpm add @jobber-space/components
 @layer ui-sdk;
 
 @import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/tailwind.css';
 ```
 
 ```tsx
 import { Button } from '@jobber-space/components/button';
 ```
 
-Each component is its own entry, `@jobber-space/components/<component>`. `styles.css` is the theme and every
-component's look: nested rules in `@layer components` by `data-slot`, which the app's Tailwind compiles, so the app's
-own utilities win over them. The kit has no classes in its components and needs no `@source`. React 19 and Tailwind
+Each component is its own entry, `@jobber-space/components/<component>`. `tailwind.css` is `styles.css`, the theme
+and every component's look, with the bridge that names the theme's tokens for Tailwind (`bg-surface`, `rounded-md`,
+`dark:`). The looks are nested rules in `@layer components` by `data-slot`, which the app's Tailwind compiles, so the
+app's own utilities win over them. `styles.css` after Tailwind works the same while the looks still use Tailwind. The kit has no classes in its components and needs no `@source`. React 19 and Tailwind
 CSS 4 (a peer dependency). MIT.
 
 ## Theme
@@ -52,7 +53,9 @@ import { parseTheme, themeToCss } from '@jobber-space/components/theme';
 </head>;
 ```
 
-`--roundness` and `--density` stay plain variables an app's CSS may set. `--roundness` sets every corner, a pill's too
+`--roundness` and `--density` stay plain variables an app's CSS may set, on `:root` or on an element with
+`data-color-scheme` (a preview): the radii and the controls' sizes are computed where the page and each scope declare
+them (`tokens.css`), so an element without the attribute keeps its page's. `--roundness` sets every corner, a pill's too
 (`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. `rounded-full` stays
 round, for what is round by nature (an avatar, a radio, a status dot).
 
@@ -76,7 +79,7 @@ app's own (`advanced`).
 | `generateColors` | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
 | `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
 | `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
-| `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness, density and the tones' rules; outside layers |
+| `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
 | `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
 | `contrast`       | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
 | `readTokens`     | In the browser: the colours the CSS resolved on an element                                                               |

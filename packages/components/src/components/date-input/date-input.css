@@ -3,7 +3,7 @@
  * (`@utility control-group`, utilities/control.css: the control's border, the focus outline while
  * a part has focus, red while invalid); in it each part is a small input that fills with the focus
  * colour while it has focus, and the text between parts (dots, colons) is muted. `data-size` on the
- * box is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Needs theme.css.
+ * box is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
  *
  * A DateTimePicker's time is ui-sdk's time input too, with a look of its own in the picker's box
  * (date-time-picker.css). It keeps ui-sdk's `time-input` slot, which a Field reads to find its

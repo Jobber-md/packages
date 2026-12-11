@@ -1,7 +1,7 @@
 /*
  * Avatar: a person's photo in a circle, or their initials while it loads or when there is none.
  * `data-size` is its diameter and type: sm and md are the design's two (32 and 36: a row, a
- * header), lg is for a profile. Needs theme.css.
+ * header), lg is for a profile. Needs tokens.css.
  */
 @layer components {
   /* Relative: ui-sdk keeps the image, while it loads, as an absolute 1px box inside. */

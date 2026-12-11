@@ -2,7 +2,7 @@
  * Menu: a raised panel (`@utility popup-surface`, utilities/popup.css) with 8px of room inside and
  * rows of `list-row` (utilities/list.css). A radio or checkbox item shows its check at the end of
  * the row (the language menu); the item keeps room for it, so the label never runs under the
- * check. Needs theme.css.
+ * check. Needs tokens.css.
  *
  * A menu with `presentation` (`"auto"`: on a small touch screen) can open as a bottom sheet
  * instead: `data-presentation="sheet"` on the content. ui-sdk places the sheet and slides it (and

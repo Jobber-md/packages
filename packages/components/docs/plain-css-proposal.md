@@ -303,7 +303,7 @@ lands first, the other reads the same list.
 
 ### Step 1. The manifest, the tokens and the bridge (3–4 days)
 
-- `tokens.ts`: every token of today's two `@theme` blocks, its namespace and its value; the two variants' selectors.
+- `tokens.ts`: every token of today's two `@theme` blocks and its namespace; the two variants' selectors.
 - `tokens.css` from today's `theme.css`: every value as a plain variable, the derived ones on
   `:where(:root, [data-color-scheme])` (2.4).
 - `scripts/bridge.mjs`, the generated `bridge.css` and `cn.config.mjs`, `test/bridge.test.mjs`, and `tailwind.css`.
@@ -354,3 +354,8 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
 3. **The button's look.** `@utility button-look` and its `--button-*` contract are gone: the look is the first rule
    of `components/button/button.css`, on the `:is()` list of the kit's buttons, with its states as rules of their
    own. `pressable` stays a shared look (2.6). Done with the tones.
+4. **Step 1 as built.** The manifest names the keys and the tokens they read; every value is in `tokens.css` (a
+   colour in `themes/default.css`), so the manifest holds none. The derived tokens are declared on
+   `:root, [data-color-scheme]`, the colours' selector. `tailwind.css` imports `styles.css` alone until step 5, as
+   `styles.css` imports the bridge till then. `bridge.css` and `cn.config.mjs` are left out of formatting, as
+   generated files. The safe-area utilities stay in `utilities/` until step 4.

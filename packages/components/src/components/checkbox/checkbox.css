@@ -1,6 +1,6 @@
 /*
  * Checkbox: a 16px box in the control border; checked or indeterminate, it fills with the primary
- * colour and its glyph, a tick or a dash, in the colour on it. Needs theme.css.
+ * colour and its glyph, a tick or a dash, in the colour on it. Needs tokens.css.
  */
 @layer components {
   [data-slot='checkbox'] {

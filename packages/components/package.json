@@ -28,6 +28,7 @@
   },
   "exports": {
     "./styles.css": "./src/styles/styles.css",
+    "./tailwind.css": "./src/styles/tailwind.css",
     "./async-options": {
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
@@ -71,7 +72,8 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "test": "node --test test/*.test.mjs",
-    "default-theme": "node scripts/default-theme.mjs"
+    "default-theme": "node scripts/default-theme.mjs",
+    "bridge": "node scripts/bridge.mjs"
   },
   "dependencies": {
     "@jobber-space/utils": "0.0.2",

@@ -3,7 +3,7 @@
  * kit's wrappers around them. Every size is a day cell (--cell-size): the grid, the caption and the
  * navigation follow it. `data-size` on the root is the cell, sm 28, md 32 (the default), lg 36 px.
  * A date picker's popup draws the same months under its own root (`date-picker-calendar` …), so
- * those roots take the calendar's frame here too. Needs theme.css.
+ * those roots take the calendar's frame here too. Needs tokens.css.
  */
 @layer components {
   [data-slot='calendar'],

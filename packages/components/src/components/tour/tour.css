@@ -3,7 +3,7 @@
  * it points at, the page dimmed around that element. On a phone the step is a card along the
  * bottom instead. Between steps (`data-moving`) the popup glides to its new place and height and
  * the highlight follows, at the theme's slow duration; the text fades in. With reduced motion the
- * durations are 0: the step changes at once. Needs theme.css.
+ * durations are 0: the step changes at once. Needs tokens.css.
  */
 @layer components {
   /*

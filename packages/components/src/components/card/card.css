@@ -2,7 +2,7 @@
  * Card: the frame around content that is there, and its sections. `data-variant` is the frame
  * (`outline`, a white panel lifted by the theme's light shadow, or `plain`, the parts' layout and
  * type only), `data-size` its scale: the padding of the frame and the gap between its parts, one
- * step for all of them. Needs theme.css.
+ * step for all of them. Needs tokens.css.
  *
  * What a project may set: --card-radius (--radius-lg otherwise) and --card-padding-sm, -md and
  * -lg (16, 20 and 24 px by --density otherwise). What sits inside against the padding rounds its

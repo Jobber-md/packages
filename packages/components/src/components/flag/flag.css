@@ -1,7 +1,7 @@
 /*
  * Flag: a country's flag, 3:2, as tall as a medium icon by default (`className="h-6"` for a larger
  * one), with a hairline inside so a white flag still has an edge. The frame is there from the
- * server render on, so nothing moves when the picture arrives. Needs theme.css.
+ * server render on, so nothing moves when the picture arrives. Needs tokens.css.
  */
 @layer components {
   [data-slot='flag'] {

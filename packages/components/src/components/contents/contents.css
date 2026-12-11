@@ -3,7 +3,7 @@
  * primary's colour (`aria-current="location"`), an h3 indented under its h2 (`data-level`). On a
  * touch screen the links grow to about 40 px and close up instead of taking a 44 px `tap-target`:
  * in a column 8 px apart its square would lie over the next link, as a checkbox's in a stack.
- * Needs theme.css.
+ * Needs tokens.css.
  */
 @layer components {
   [data-slot='contents'] {

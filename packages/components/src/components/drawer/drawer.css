@@ -1,7 +1,7 @@
 /*
  * Drawer: a sheet, from the bottom (the default) up to --max-height-sheet tall, or from a side the
  * window's height and a panel's width. The free edge takes the sheet's radius; the side on the
- * screen's edge stays square. Needs theme.css.
+ * screen's edge stays square. Needs tokens.css.
  *
  * ui-sdk places the sheet in a full-screen viewport and moves it itself: it slides in and follows
  * the finger with `translate`, springs back or flies off on release, fades instead of sliding

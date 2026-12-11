@@ -1,7 +1,7 @@
 /*
  * NumberInput: a number between a decrement and an increment button, in a control group's frame
  * (`@utility control-group`, utilities/control.css). `data-size` on the group is its height, sm
- * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs theme.css.
+ * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
  */
 @layer components {
   [data-slot='number-input'] {

@@ -4,7 +4,7 @@
  * which in the header would be its strongest line. It is known by its icon, its text and its key.
  * `data-variant`: `raised` (the default) on a grey page or in the sidebar, `outline` in a white
  * bar, where a white button without a line can't be seen until the pointer is on it. Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   /*

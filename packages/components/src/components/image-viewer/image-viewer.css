@@ -5,7 +5,7 @@
  * parts (image-viewer.primitive.ts), whose root slot, the stage, is `image-viewer`. The viewer is dark
  * whatever the page's scheme (`data-color-scheme` on its backdrop and content makes each a scope,
  * which declares the theme's colours again inside), as photos are best seen on black. Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   /*

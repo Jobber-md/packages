@@ -2,7 +2,7 @@
  * A line chart's marks inside ChartPlotArea: an SVG stretched over the plot, mirrored right to
  * left as the categories are, whose path keeps its stroke whatever the box's shape
  * (--chart-line-width, 2px otherwise), and a dot on each value. Their paint is the series'
- * colour, inline. Needs theme.css.
+ * colour, inline. Needs tokens.css.
  */
 @layer components {
   [data-slot='chart-line'] {

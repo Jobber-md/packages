@@ -4,7 +4,7 @@
  * that opens a list in a raised panel (`popup-surface`, utilities/popup.css) of `list-row`
  * options (utilities/list.css). `data-size` on the input or the chips is the field's height, sm
  * 32, md 36 (the default), lg 40, xl 44 px by --density. What a project may set: --popup-padding,
- * the list's room inside. Needs theme.css.
+ * the list's room inside. Needs tokens.css.
  */
 @layer components {
   [data-slot='combobox-label'] {

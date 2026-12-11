@@ -6,10 +6,23 @@
  *   @import '@jobber-space/components/styles.css';
  *
  * The components' looks are nested rules in `@layer components`, by their `data-slot`, written in
- * the theme's utilities: the app's Tailwind compiles them, and the app's own utilities, a layer
+ * the theme's utilities (through bridge.css): the app's Tailwind compiles them, and the app's own utilities, a layer
  * above, win over them. The kit's TSX has no classes, so there is no `@source` into it.
  */
-@import './theme.css';
+/*
+ * The tokens, plain: the shape, the sizes, the type, the motion and the scheme (tokens.css), and
+ * the colours (themes/default.css, generateColors' output for the kit's seeds).
+ */
+@import './tokens.css';
+@import './themes/default.css';
+/* The shared looks, one file per family, before the components that take them. */
+@import './utilities/index.css';
+/*
+ * The bridge that names the tokens for Tailwind (written from tokens.ts). The components still
+ * `@apply` the utilities, so this file imports it until their CSS is plain
+ * (docs/plain-css-proposal.md, step 5); then only tailwind.css does.
+ */
+@import './bridge.css';
 
 @import '../components/button/button.css';
 @import '../components/alert/alert.css';

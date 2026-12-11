@@ -1,6 +1,6 @@
 /*
  * HoverCard: a preview of what a link points to, on the popover's surface (`@utility
- * popup-surface`, utilities/popup.css), rendered in place next to its link. Needs theme.css.
+ * popup-surface`, utilities/popup.css), rendered in place next to its link. Needs tokens.css.
  */
 @layer components {
   /* ui-sdk sets --available-width on the content itself. */

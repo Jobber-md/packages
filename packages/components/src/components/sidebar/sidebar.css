@@ -2,11 +2,11 @@
  * Sidebar: the app's menu beside the page, which folds to its icons from a tablet up, and the
  * same <nav> in a drawer on a phone. Its look is `data-variant` (`floating` or `flush`) and
  * `data-side` (`start` or `end`) on the <nav>; the page beside it is SidebarInset's
- * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (theme.css), and
+ * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (tokens.ts), and
  * what moves with it is `sidebar-glide` and `sidebar-fade` (utilities/sidebar.css). The menu's
  * parts are sidebarNav's slots (sidebar.primitive.ts): `sidebar-nav`, `sidebar-nav-item`,
  * `sidebar-nav-sub`, `sidebar-nav-indicator`, `sidebar-nav-panel` and `sidebar-nav-flyout`.
- * Needs theme.css.
+ * Needs tokens.css.
  *
  * Sizes as CSS variables, set on the sidebar and on the phone's drawer (its sheet and its <nav>,
  * which keeps them wherever it renders); what is inside reads them, an app's header too.

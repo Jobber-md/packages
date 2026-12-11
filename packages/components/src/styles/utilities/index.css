@@ -1,6 +1,6 @@
 /*
- * Custom Tailwind utilities, one file per family. theme.css imports this file,
- * so apps get them with the theme; add new files here, not to theme.css.
+ * Custom Tailwind utilities, one file per family. styles.css imports this file, so apps get them
+ * with the components; add new files here.
  */
 @import './pressable.css';
 @import './container.css';

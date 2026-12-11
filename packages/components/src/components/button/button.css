@@ -1,7 +1,7 @@
 /*
  * Button: a button's look, which the kit's other buttons share (the list below), with a text
  * button's sizes, and `link`, an action that reads as a link in a run of text. With an
- * `aria-label` and only an icon inside it is an icon button, a square. Needs theme.css; draws a
+ * `aria-label` and only an icon inside it is an icon button, a square. Needs tokens.css; draws a
  * Spinner while pending.
  *
  * `data-variant` is how it looks: filled (`solid`, the default), tinted with its tone (`soft`),

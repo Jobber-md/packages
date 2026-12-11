@@ -7,8 +7,8 @@ import { Geist, Geist_Mono } from 'next/font/google';
  * Romanian (ș ț ă â î) and Cyrillic, which has ё and й; cyrillic-ext isn't needed for
  * ru. Not preloaded: `swap` paints the metric-matched fallback first.
  *
- * They set --font-geist-sans and --font-geist-mono, which theme.css reads for
- * `font-sans` and `font-mono`.
+ * They set --font-geist-sans and --font-geist-mono, which the kit's tokens (tokens.css) read
+ * for `font-sans` and `font-mono`.
  */
 export const geistSans = Geist({
   subsets: ['latin', 'latin-ext', 'cyrillic'],

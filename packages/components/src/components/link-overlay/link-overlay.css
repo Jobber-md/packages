@@ -3,7 +3,7 @@
  * root, and the root's own links, buttons and fields sit above it, so they stay pressable. The
  * root is often another part (`render={<Card />}`), whose slot the element keeps, so the root's
  * look goes by `data-link-overlay`, which LinkOverlay writes whatever the element is. Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   [data-link-overlay] {

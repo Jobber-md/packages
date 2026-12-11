@@ -1,7 +1,7 @@
 /*
  * DataList: labelled values (a person's department, a test's terms, an audit entry's fields). The
  * root carries `data-orientation` and `data-size`, and the parts read them by selector, so the
- * variant is given once, on the root, and every part stays a server component. Needs theme.css.
+ * variant is given once, on the root, and every part stays a server component. Needs tokens.css.
  *
  * - vertical: each label above its value, the pairs in a column;
  * - horizontal: the label beside its value. The root is a two-column grid and each item its

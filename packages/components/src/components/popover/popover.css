@@ -1,7 +1,7 @@
 /*
  * Popover: a panel against its trigger (`@utility popup-surface`, utilities/popup.css), rendered
  * in place in the top layer, and a bottom sheet where it is presented as one. Its parts are
- * ui-sdk's but the header and the footer, which are ours. Needs theme.css.
+ * ui-sdk's but the header and the footer, which are ours. Needs tokens.css.
  */
 @layer components {
   /* ui-sdk sets --available-width on the content itself. */

@@ -27,7 +27,7 @@ export type ColorTokenGroup =
  */
 export type ColorTokenLevel = 'core' | 'detail' | 'semantic';
 
-/** A threshold a token holds against another: APCA Lc, as theme.css measures it (75, 60, 45, 30). */
+/** A threshold a token holds against another: APCA Lc, as the theme measures it (75, 60, 45, 30). */
 export interface ContrastPair<Name extends string = string> {
   /** The token it is drawn on. */
   on: Name;

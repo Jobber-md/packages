@@ -3,7 +3,7 @@
  * input: two spin buttons and the colon between them, each part filling with the focus colour
  * while it has focus, as a DateInput's. The time keeps ui-sdk's `time-input` slot, which its Field
  * reads to find the control, so its rules are written by the box around it (date-input.css leaves
- * it out). Needs theme.css.
+ * it out). Needs tokens.css.
  */
 @layer components {
   /* The time's own Field takes no room: the box lays out the time's parts. */

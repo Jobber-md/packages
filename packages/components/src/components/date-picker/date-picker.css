@@ -5,7 +5,7 @@
  * field a date is typed in, the calendar button at its end, the error under the box, and a popup
  * without padding (the calendar has its own). `data-size` on the box is its height, sm 32, md 36
  * (the default), lg 40, xl 44 px by --density. The calendar in the popup is calendar.css's.
- * Needs theme.css.
+ * Needs tokens.css.
  */
 @layer components {
   /* ui-sdk's root is a <div> around the field; it takes no room, as a popover's root. */

@@ -59,7 +59,7 @@
     @apply bg-neutral-subtle text-start font-semibold;
   }
   /* Cells selected in the editor (prosemirror-tables marks them; Tiptap adds no style):
-     the text selection's tint (theme.css, ::selection). */
+     the text selection's tint (tokens.css, ::selection). */
   & .selectedCell {
     background-color: var(--bg-selection);
   }

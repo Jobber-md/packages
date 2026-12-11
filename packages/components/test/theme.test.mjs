@@ -405,10 +405,14 @@ test("colorTokens names the theme's colour tokens, as its CSS declares them", as
   );
 
   const colourish = /^(surface|text-|bg-|border-|chart-|focus|backdrop|on-media)/;
+  // The type's sizes (`--text-md`) are tokens.css's, not colours: test/bridge.test.mjs holds them.
+  const tokensCss = readFileSync(`${root}src/styles/tokens.css`, 'utf8');
+  const sizes = new Set([...declared].filter((name) => tokensCss.includes(`--${name}:`)));
 
   assert.deepEqual(
     [...declared].filter(
-      (name) => colourish.test(name) && !known.has(name) && !notOffered.includes(name),
+      (name) =>
+        colourish.test(name) && !known.has(name) && !notOffered.includes(name) && !sizes.has(name),
     ),
     [],
     'every colour token the theme layer declares is listed, or left out on purpose',
