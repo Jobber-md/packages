@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -50,6 +49,7 @@ import {
 import { ToastBody, ToastContent, ToastIcon } from '../dist/components/toast/toast.js';
 import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/tooltip.js';
 import { TourDescription, TourTitle } from '../dist/components/tour/tour.js';
+import { compileCss } from './tailwind.mjs';
 
 /*
  * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
@@ -61,14 +61,10 @@ const render = (type, props, ...children) => renderToStaticMarkup(h(type, props,
 
 const root = new URL('..', import.meta.url).pathname;
 
-const require = createRequire(`${root}package.json`);
-
-const tailwind = require('@tailwindcss/node');
-
 /** The theme compiled with the given classes, as an app that writes them would get it. */
 async function compiled(candidates) {
   const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/theme.css`, 'utf8').replace(/^@source .*$/gm, '')}`;
-  const compiler = await tailwind.compile(css, { base: `${root}src/styles`, onDependency() {} });
+  const compiler = await compileCss(css, `${root}src/styles`);
 
   return compiler.build(candidates);
 }
@@ -112,10 +108,7 @@ test('every popup and list piece is a class an app can write', async () => {
 
 test("no piece shares a name with Tailwind's own utilities", async () => {
   // Tailwind's `list-item` (display: list-item) would win over a piece of that name.
-  const compiler = await tailwind.compile("@import 'tailwindcss';", {
-    base: `${root}src/styles`,
-    onDependency() {},
-  });
+  const compiler = await compileCss("@import 'tailwindcss';", `${root}src/styles`);
   const css = compiler.build(utilities);
 
   for (const name of utilities) {

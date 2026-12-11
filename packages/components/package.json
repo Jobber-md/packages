@@ -34,7 +34,7 @@
       "types": "./dist/recipes/index.d.ts",
       "default": "./dist/recipes/index.js"
     },
-    "./theme.css": "./dist/styles/theme.css",
+    "./theme.css": "./src/styles/theme.css",
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "default": "./dist/components/*/index.js"
@@ -45,8 +45,8 @@
   },
   "scripts": {
     "generate": "cn build --css src/styles/theme.css --config cn.config.mjs --full --content src --out src/utils/cn-tables.ts --quiet",
-    "build": "rm -rf dist && pnpm generate && tsc -p tsconfig.build.json && node scripts/copy-styles.ts",
-    "dev": "node scripts/copy-styles.ts --watch & tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "build": "rm -rf dist && pnpm generate && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
@@ -62,10 +62,8 @@
     "tailwind-variants": "^4.1.0"
   },
   "devDependencies": {
-    "@tailwindcss/node": "4.3.5",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "d3-hierarchy": "3.1.3",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",

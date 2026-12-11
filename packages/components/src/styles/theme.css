@@ -124,8 +124,11 @@
 @import '../components/command-trigger/command-trigger.css';
 @import '../components/date-picker/date-picker.css';
 @import '../components/date-time-picker/date-time-picker.css';
-/* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
-@source '../**/*.js';
+/*
+ * The kit's compiled components, so Tailwind writes the classes they use. The theme is served from
+ * src as it is written, and the JavaScript that uses its classes is in dist beside it.
+ */
+@source '../../dist/**/*.js';
 
 /*
  * `dark:` and `@variant dark`: the scheme chosen on <html> (components/theme), `dark`, or
