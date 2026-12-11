@@ -7,8 +7,8 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { withSlot } from '#/sdk/with-slot.js';
 
+import { bandVars, valueAtVars } from './chart-scale.js';
 import type { ChartHighlight } from './chart-variants.js';
-import { bandVars, valueAtVars } from './chart.core.js';
 
 /** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);

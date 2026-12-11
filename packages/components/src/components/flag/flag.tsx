@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
-import { flagSource, flagStore } from './flag.core.js';
+import { flagSource, flagStore } from './flag-store.js';
 
 export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
   /** The country's ISO 3166-1 alpha-2 code, `MD`, in either case. */

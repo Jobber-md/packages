@@ -1,5 +1,5 @@
 /*
- * Sortable: items put in order, on our own primitive (sortable.core.ts), whose parts write
+ * Sortable: items put in order, on our own primitive (sortable.primitive.ts), whose parts write
  * `sortable-item` and `sortable-handle`. An item shows its state, which a row's own look can
  * build on: picked up with the keys, an outline; dragged, a faint place-holder where it will
  * land, while its copy (`data-drag-preview`) follows the pointer, raised. Needs theme.css.

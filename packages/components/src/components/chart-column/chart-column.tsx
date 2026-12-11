@@ -1,6 +1,11 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import { bandVars, COLUMN_LENGTH, COLUMN_START, valueVars } from '#/components/chart/chart.core.js';
+import {
+  bandVars,
+  COLUMN_LENGTH,
+  COLUMN_START,
+  valueVars,
+} from '#/components/chart/chart-scale.js';
 
 /*
  * The room on each side of a band, 14% of it: the groups stand apart. In the band's place,

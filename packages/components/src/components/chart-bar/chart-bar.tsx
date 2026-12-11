@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { plotVars, valueVars } from '#/components/chart/chart.core.js';
+import { plotVars, valueVars } from '#/components/chart/chart-scale.js';
 
 /**
  * Horizontal bars on 0–100 (or 0–`max`, the list's), in HTML: a list whose rows carry their

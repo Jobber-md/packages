@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
 
-import { phoneInput } from '../dist/components/phone-input/phone-input.core.js';
+import { phoneInput } from '../dist/components/phone-input/phone-input.primitive.js';
 
 /* An input with its changes kept: each value, with why it changed. */
 function create(options = {}) {

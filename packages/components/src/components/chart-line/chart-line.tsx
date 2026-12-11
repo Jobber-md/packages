@@ -8,7 +8,7 @@ import {
   plotVars,
   VALUE_TOP,
   valueVars,
-} from '#/components/chart/chart.core.js';
+} from '#/components/chart/chart-scale.js';
 
 export interface ChartLineProps extends Omit<ComponentProps<'svg'>, 'color' | 'values'> {
   /** One per category, in order; `null` leaves a gap. */
@@ -57,7 +57,7 @@ export function ChartLine({
           d={lineDataPath(values)}
           stroke={color}
           vectorEffect="non-scaling-stroke"
-          // The values to the box: the plot's range, in CSS (chart.core.ts).
+          // The values to the box: the plot's range, in CSS (chart-scale.ts).
           style={{ transform: LINE_TRANSFORM, transformBox: 'view-box', transformOrigin: '0 0' }}
         />
       </svg>

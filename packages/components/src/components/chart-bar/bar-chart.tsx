@@ -4,7 +4,7 @@ import type { ColumnChartProps } from '#/components/chart-column/column-chart.js
 import { ColumnFrame } from '#/components/chart-column/column-frame.js';
 import { seriesOf } from '#/components/chart/chart-data.js';
 import type { ChartRow } from '#/components/chart/chart-data.js';
-import { horizontalPlotHeight } from '#/components/chart/chart.core.js';
+import { horizontalPlotHeight } from '#/components/chart/chart-scale.js';
 
 export type BarChartProps<Row extends ChartRow> = ColumnChartProps<Row>;
 

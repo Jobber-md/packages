@@ -1,6 +1,6 @@
 /*
  * Diagram: a canvas of nodes and wires, on the slots of our own `diagram` primitive
- * (diagram.core.ts). The canvas fills its box and grabs while it pans; a node shows when it's
+ * (diagram.primitive.ts). The canvas fills its box and grabs while it pans; a node shows when it's
  * selected, taken by a rectangle or carried (its look is the app's); a port lights up while a
  * wire can land on it; an edge takes a tone, dashes and weight; the controls and the minimap
  * float in a corner (`data-position`). The frame holds the view as --diagram-x, --diagram-y and

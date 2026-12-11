@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checkServer, partAttrs, partPresent, partState } from '@ui-sdk/core/testing';
 
-import { imageViewer } from '../dist/components/image-viewer/image-viewer.core.js';
+import { imageViewer } from '../dist/components/image-viewer/image-viewer.primitive.js';
 
 const images = [
   { src: '/harbour.jpg', caption: 'The harbour at dawn' },

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { sortable } from '../dist/components/sortable/sortable.core.js';
+import { sortable } from '../dist/components/sortable/sortable.primitive.js';
 
 test('an item moves by code to a place in a group, with why; nowhere it can not go', () => {
   const changes = [];

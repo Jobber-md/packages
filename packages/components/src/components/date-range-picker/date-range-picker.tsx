@@ -50,8 +50,8 @@ import {
   pressDetails,
   toSdkValue,
   valueForBound,
-} from './date-range-picker.core.js';
-import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker.core.js';
+} from './date-range-picker-value.js';
+import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker-value.js';
 
 /** A closed range of days, both ends included, as ISO dates: `'2026-11-01'`. */
 export interface DateRange {
@@ -59,7 +59,7 @@ export interface DateRange {
   end: string;
 }
 
-export type { DateRangeCommit } from './date-range-picker.core.js';
+export type { DateRangeCommit } from './date-range-picker-value.js';
 
 /** A named period: "Last 7 days", "November 2026". */
 export interface DateRangePreset {
@@ -79,7 +79,7 @@ export type DateRangePickerValueDetails = DatePickerValueDetails | ChangeDetails
  */
 export type OpenDateRange = { start: string; end: null } | { start: null; end: string };
 
-export type { DateRangeBound } from './date-range-picker.core.js';
+export type { DateRangeBound } from './date-range-picker-value.js';
 
 /** The names of the switch over the calendar with `openEnd`: English by default. */
 export interface DateRangeBoundLabels {

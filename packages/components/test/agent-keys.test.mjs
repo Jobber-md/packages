@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { copyButton } from '../dist/components/copy-button/copy-button.core.js';
-import { sidebarNav } from '../dist/components/sidebar/sidebar.core.js';
-import { tour } from '../dist/components/tour/tour.core.js';
+import { copyButton } from '../dist/components/copy-button/copy-button.primitive.js';
+import { sidebarNav } from '../dist/components/sidebar/sidebar.primitive.js';
+import { tour } from '../dist/components/tour/tour.primitive.js';
 
 test('the menu opens and closes a section by its value, each change with why', () => {
   const changes = [];

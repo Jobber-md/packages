@@ -1,5 +1,5 @@
-export { createSidebarController } from './sidebar.core.js';
-export type { SidebarController, SidebarDrawerOpenReason } from './sidebar.core.js';
+export { createSidebarController } from './sidebar.primitive.js';
+export type { SidebarController, SidebarDrawerOpenReason } from './sidebar.primitive.js';
 export { sidebarVariants } from './sidebar-variants.js';
 export type {
   SidebarCollapsible,

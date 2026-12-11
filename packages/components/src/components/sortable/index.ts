@@ -3,8 +3,8 @@ export type {
   SortableReason,
   SortableValue,
   SortableController,
-} from './sortable.core.js';
-export { createSortableController } from './sortable.core.js';
+} from './sortable.primitive.js';
+export { createSortableController } from './sortable.primitive.js';
 export {
   Sortable,
   SortableGroup,
