@@ -5,11 +5,6 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { fieldsetStyles } from './fieldset.styles.js';
-
-const styles = fieldsetStyles();
 
 type SdkFieldSetProps = ComponentProps<typeof Sdk.FieldSet>;
 
@@ -25,14 +20,14 @@ type SdkFieldSetProps = ComponentProps<typeof Sdk.FieldSet>;
  * </FieldSet>
  * ```
  *
- * Their `data-slot` is ui-sdk's: `field-set`, `field-legend`.
+ * Their `data-slot` is ui-sdk's: `field-set`, `field-legend`; their look is CSS (fieldset.css).
  */
-export function FieldSet({ className, ...props }: Loose<SdkFieldSetProps>) {
-  return <Sdk.FieldSet {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function FieldSet(props: Loose<SdkFieldSetProps>) {
+  return <Sdk.FieldSet {...defined(props)} />;
 }
 
 type SdkFieldLegendProps = ComponentProps<typeof Sdk.FieldLegend>;
 
-export function FieldLegend({ className, ...props }: Loose<SdkFieldLegendProps>) {
-  return <Sdk.FieldLegend {...defined(props)} className={mergeClass(styles.legend(), className)} />;
+export function FieldLegend(props: Loose<SdkFieldLegendProps>) {
+  return <Sdk.FieldLegend {...defined(props)} />;
 }

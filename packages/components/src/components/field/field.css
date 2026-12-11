@@ -1,0 +1,73 @@
+/*
+ * Field: a label, a control, a description and an error, by `data-orientation`: `vertical` (the
+ * default) a column; `horizontal` a grid of two columns, the label and description
+ * (FieldContent) on the left and everything else in the control's column on the right
+ * (--width-field-control, 17rem by default, set per field or group); `responsive` a column on a
+ * narrow FieldGroup and that row from the group's `@md` width up. In a row a full-width control
+ * (an input, a select) fills the column, a small one (a switch, badges, a value) keeps its size at
+ * the end, and FieldError goes under the control, which lines up with the label's first line.
+ * Needs theme.css.
+ */
+@layer components {
+  [data-slot='field'],
+  [data-slot='field-skeleton'] {
+    @apply flex min-w-0 gap-2;
+  }
+
+  [data-slot='field-skeleton'],
+  [data-slot='field'][data-orientation='vertical'],
+  [data-slot='field'][data-orientation='responsive'] {
+    @apply flex-col;
+  }
+
+  [data-slot='field'][data-orientation='horizontal'] {
+    @apply grid grid-cols-[minmax(0,1fr)_minmax(0,var(--width-field-control,17rem))] items-start gap-x-6 gap-y-1.5;
+    @apply [&>:not([data-slot=field-content])]:col-start-2;
+    @apply [&>:not([data-slot=field-content]):not([data-slot=field-error])]:justify-self-end;
+    /* With an error the label's side spans both lines, so the error sits right under the control. */
+    @apply [&:has(>[data-slot=field-error])>[data-slot=field-content]]:row-span-2;
+  }
+
+  [data-slot='field'][data-orientation='responsive'] {
+    @apply @md/field-group:grid @md/field-group:grid-cols-[minmax(0,1fr)_minmax(0,var(--width-field-control,17rem))] @md/field-group:items-start @md/field-group:gap-x-6 @md/field-group:gap-y-1.5;
+    @apply @md/field-group:[&>:not([data-slot=field-content])]:col-start-2;
+    @apply @md/field-group:[&>:not([data-slot=field-content]):not([data-slot=field-error])]:justify-self-end;
+    @apply @md/field-group:[&:has(>[data-slot=field-error])>[data-slot=field-content]]:row-span-2;
+  }
+
+  /* The container a responsive field measures itself against. */
+  [data-slot='field-group'] {
+    @apply @container/field-group flex min-w-0 flex-col gap-4;
+  }
+
+  [data-slot='field-content'] {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  /* The label, and a field's name when it has no control to label (a value, a group of buttons). */
+  [data-slot='field-label'],
+  [data-slot='field-title'] {
+    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+  }
+
+  [data-slot='field-control'] {
+    @apply control;
+  }
+
+  [data-slot='field-description'] {
+    @apply text-sm text-neutral-muted;
+  }
+
+  /*
+   * Fades in when it mounts (ui-sdk renders it while the field shows as invalid), so it doesn't
+   * pop; `@starting-style`, as ui-sdk marks no first frame. It leaves at once. Several errors of
+   * one field (FieldErrors) are a list under the control.
+   */
+  [data-slot='field-error'] {
+    @apply text-sm text-danger transition-opacity duration-normal ease-out starting:opacity-0;
+
+    &:where(ul) {
+      @apply flex list-disc flex-col gap-0.5 ps-5;
+    }
+  }
+}

@@ -95,6 +95,9 @@
 @import '../components/tabs/tabs.css';
 @import '../components/message/message.css';
 @import '../components/tree/tree.css';
+@import '../components/field/field.css';
+@import '../components/fieldset/fieldset.css';
+@import '../components/file-dropzone/file-dropzone.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

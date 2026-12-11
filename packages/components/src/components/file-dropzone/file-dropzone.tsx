@@ -6,9 +6,6 @@ import { useRef } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import { cn } from '#/utils/cn.js';
-
-import { fileDropzoneStyles } from './file-dropzone.styles.js';
 
 // Its controller, ui-sdk's: opens the file chooser or sets the files from outside.
 export { createFileInputController } from '@ui-sdk/react/file-input';
@@ -18,8 +15,6 @@ export type {
   FileRejection,
   FileRejectionReason,
 } from '@ui-sdk/react/file-input';
-
-const styles = fileDropzoneStyles();
 
 /**
  * The zone keeps no files: each choice goes to `onFiles`, and the next one starts afresh. The
@@ -115,7 +110,6 @@ export function FileDropzone({
   disabled,
   invalid,
   'aria-labelledby': labelledBy,
-  className,
   children,
   ...props
 }: FileDropzoneProps) {
@@ -159,15 +153,10 @@ export function FileDropzone({
       }}
       announcement={announcement}
     >
-      <Sdk.FileInputDropzone
-        data-invalid={invalid || undefined}
-        className={cn(styles.root(), className)}
-        {...defined(props)}
-      >
+      <Sdk.FileInputDropzone data-invalid={invalid || undefined} {...defined(props)}>
         <Sdk.FileInputTrigger
           {...defined({ 'aria-labelledby': labelledBy })}
           aria-invalid={invalid || undefined}
-          className={styles.trigger()}
         >
           {children}
         </Sdk.FileInputTrigger>
@@ -177,34 +166,21 @@ export function FileDropzone({
 }
 
 /** The icon, decorative. */
-export function FileDropzoneIcon({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="file-dropzone-icon"
-      aria-hidden
-      className={cn(styles.icon(), className)}
-      {...props}
-    />
-  );
+export function FileDropzoneIcon(props: ComponentProps<'span'>) {
+  return <span data-slot="file-dropzone-icon" aria-hidden {...props} />;
 }
 
 /** "Drop files here or choose": the zone's line of text. */
-export function FileDropzoneTitle({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="file-dropzone-title" className={cn(styles.title(), className)} {...props} />
-  );
+export function FileDropzoneTitle(props: ComponentProps<'span'>) {
+  return <span data-slot="file-dropzone-title" {...props} />;
 }
 
 /** The "choose" word in the title, coloured like a link (the whole zone is the button). */
-export function FileDropzoneAction({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="file-dropzone-action" className={cn(styles.action(), className)} {...props} />
-  );
+export function FileDropzoneAction(props: ComponentProps<'span'>) {
+  return <span data-slot="file-dropzone-action" {...props} />;
 }
 
 /** What it takes: types and the size limit. */
-export function FileDropzoneHint({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="file-dropzone-hint" className={cn(styles.hint(), className)} {...props} />
-  );
+export function FileDropzoneHint(props: ComponentProps<'span'>) {
+  return <span data-slot="file-dropzone-hint" {...props} />;
 }

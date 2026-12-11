@@ -14,6 +14,25 @@ import {
   ChoiceCardDescription,
   ChoiceCardTitle,
 } from '../dist/components/choice-card/choice-card.js';
+import { FieldSkeleton } from '../dist/components/field/field-skeleton.js';
+import {
+  Field,
+  FieldContent,
+  FieldControl,
+  FieldDescription,
+  FieldErrors,
+  FieldGroup,
+  FieldLabel,
+  FieldTitle,
+} from '../dist/components/field/field.js';
+import { FieldLegend, FieldSet } from '../dist/components/fieldset/fieldset.js';
+import {
+  FileDropzone,
+  FileDropzoneAction,
+  FileDropzoneHint,
+  FileDropzoneIcon,
+  FileDropzoneTitle,
+} from '../dist/components/file-dropzone/file-dropzone.js';
 import { RadioGroup } from '../dist/components/radio-group/radio-group.js';
 import { Radio } from '../dist/components/radio/radio.js';
 import {
@@ -212,4 +231,90 @@ test("ChoiceCard: ui-sdk's field parts under slots of their own, still wired to 
   assert.match(description, /^<p /);
   assert.match(tagOf(html, 'radio'), new RegExp(` aria-labelledby="${id(label)}"`));
   assert.match(tagOf(html, 'radio'), new RegExp(` aria-describedby="${id(description)}"`));
+});
+
+test('Field: vertical by default, its orientation on the root; no part takes a class', () => {
+  const html = render(
+    FieldGroup,
+    null,
+    h(
+      Field,
+      null,
+      h(
+        FieldContent,
+        null,
+        h(FieldLabel, null, 'Name'),
+        h(FieldDescription, null, 'Shown in emails.'),
+      ),
+      h(FieldControl),
+      h(FieldTitle, null, 'Plan'),
+    ),
+  );
+
+  assert.match(tagOf(html, 'field'), / data-orientation="vertical"/);
+  assert.doesNotMatch(html, / class=/);
+
+  for (const slot of [
+    'field-group',
+    'field-content',
+    'field-label',
+    'field-description',
+    'field-control',
+    'field-title',
+  ]) {
+    assert.ok(tagOf(html, slot), slot);
+  }
+});
+
+test('Field: the orientation given, and the className as it is', () => {
+  const html = render(Field, {
+    orientation: 'responsive',
+    className: '[--width-field-control:24rem]',
+  });
+
+  assert.match(tagOf(html, 'field'), / data-orientation="responsive"/);
+  assert.match(tagOf(html, 'field'), / class="\[--width-field-control:24rem\]"/);
+});
+
+test('FieldErrors: several are a list, by its tag; the className as it is', () => {
+  const html = render(
+    Field,
+    { invalid: true },
+    h(FieldErrors, { errors: ['Too short', 'No digit'], className: 'mt-1' }),
+  );
+
+  assert.match(
+    html,
+    /<ul [^>]*class="mt-1"[^>]*data-slot="field-error"|<ul [^>]*data-slot="field-error"[^>]*class="mt-1"/,
+  );
+});
+
+test('FieldSkeleton, FieldSet and FileDropzone: their slots, and no class of the kit', () => {
+  assert.doesNotMatch(render(FieldSkeleton, {}).match(/^<div[^>]*>/)[0], / class=/);
+  assert.match(render(FieldSkeleton, {}), /^<div data-slot="field-skeleton"/);
+
+  const set = render(FieldSet, { className: 'gap-6' }, h(FieldLegend, null, 'Icon'));
+
+  assert.match(tagOf(set, 'field-set'), / class="gap-6"/);
+  assert.doesNotMatch(tagOf(set, 'field-legend'), / class=/);
+
+  const zone = render(
+    FileDropzone,
+    { onFiles() {}, className: 'min-h-40' },
+    h(FileDropzoneIcon),
+    h(FileDropzoneTitle, null, 'Drop files or ', h(FileDropzoneAction, null, 'choose')),
+    h(FileDropzoneHint, null, 'PDF, up to 10 MB'),
+  );
+
+  assert.match(tagOf(zone, 'file-input-dropzone'), / class="min-h-40"/);
+
+  for (const slot of [
+    'file-input-trigger',
+    'file-dropzone-icon',
+    'file-dropzone-title',
+    'file-dropzone-action',
+    'file-dropzone-hint',
+  ]) {
+    assert.doesNotMatch(tagOf(zone, slot), / class=/, slot);
+  }
 });

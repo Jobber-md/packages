@@ -5,15 +5,15 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  fieldVariants,
 } from '@jobber-space/components/field';
-import { fieldStyles } from '@jobber-space/components/field/styles';
 import { Input } from '@jobber-space/components/input';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(fieldStyles, ['orientation']),
+  orientation: options(fieldVariants.orientation, 'vertical'),
   description: boolean(true),
   invalid: boolean(),
   disabled: boolean(),
