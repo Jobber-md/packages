@@ -83,6 +83,7 @@ const seedNames: Record<string, keyof ThemeSeeds> = {
   'seed-bad': 'bad',
   'seed-warn': 'warn',
   'seed-info': 'info',
+  'seed-neutral': 'neutral',
 };
 
 const roundnessSteps = ['0', '1', '2', '3', '4'] as const;
@@ -169,7 +170,7 @@ export function ThemeEditor() {
   const css = themeToCss(theme);
   const invalid = new Set(issues.map((issue) => issue.path));
 
-  // The formulas live in CSS alone: what they gave is read back from the previews, for this CSS.
+  // What the browser shows is read back from the previews, for this CSS: generateColors' values as CSS resolved them.
   useEffect(() => {
     if (lightPreview.current && darkPreview.current) {
       setMeasured({
@@ -206,8 +207,8 @@ export function ThemeEditor() {
       <p className="text-body text-neutral-muted">
         What a settings screen of an app can offer with{' '}
         <code className="font-mono text-md">@jobber-space/components/theme</code>: one colour, or
-        any token by hand. Only what is set is stored; the theme&apos;s CSS computes the rest, and
-        the page reads the result back to measure contrast. Weak pairs are shown, never blocked.
+        any token by hand. Only what is set is stored; generateColors computes the rest, and the
+        page reads the result back to measure contrast. Weak pairs are shown, never blocked.
       </p>
 
       <Card>
@@ -411,7 +412,7 @@ function ColorField({
   );
 }
 
-/** The swatch of a token as it is now: set by hand, or what the CSS computed. */
+/** The swatch of a token as it is now: set by hand, or what generateColors computed. */
 function Swatch({ color }: { color: string | undefined }) {
   return (
     <span

@@ -49,8 +49,14 @@ export function contrast(text: string, background: string, base = '#ffffff') {
   }
 
   const opaqueBackground = over(backgroundColor, over(baseColor, { r: 1, g: 1, b: 1, alpha: 1 }));
-  const textY = luminance(over(textColor, opaqueBackground));
-  const backgroundY = luminance(opaqueBackground);
+
+  return lightnessContrast(over(textColor, opaqueBackground), opaqueBackground);
+}
+
+/** APCA's Lc of two opaque sRGB colours, text first: what `contrast` measures once it has them. */
+export function lightnessContrast(text: Rgba, background: Rgba) {
+  const textY = luminance(text);
+  const backgroundY = luminance(background);
 
   if (Math.abs(backgroundY - textY) < minimumDelta) {
     return 0;

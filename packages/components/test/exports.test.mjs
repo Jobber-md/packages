@@ -45,12 +45,15 @@ const internalFiles = new Set([
   'flag/flag-store.d.ts',
   'sidebar/sidebar-drawer.d.ts',
   'theme/color.d.ts',
+  'theme/color-space.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
 // Names a part exports for a sibling part of the kit alone: DatePicker's root and what it
 // holds, which DateRangePicker and DateTimePicker build on.
 const internalNames = new Set([
+  // APCA on two colours already read, for generateColors' search; `contrast` is the public one.
+  'theme/lightnessContrast',
   'date-picker/chooseDateLabel',
   'date-picker/PickerInput',
   'date-picker/PickerLayoutProps',
@@ -135,6 +138,8 @@ const publicTheme = [
   'colorScheme',
   'colorTokens',
   'contrast',
+  'defaultSeeds',
+  'generateColors',
   'parseTheme',
   'readTokens',
   'themeColors',
@@ -147,10 +152,10 @@ test('the theme entry offers the theme at run time, and loads on the server', as
   const theme = await import('@jobber-space/components/theme');
 
   assert.deepEqual(Object.keys(theme).toSorted(), publicTheme);
-  assert.equal(
-    theme.themeToCss(theme.parseTheme({ mode: 'simple', brand: '#0f766e' })),
-    ':root {\n  --seed-brand: #0f766e;\n}',
-  );
+  const css = theme.themeToCss(theme.parseTheme({ mode: 'simple', brand: '#0f766e' }));
+
+  assert.match(css, /^:root,\n\[data-seed-scope\] \{\n/);
+  assert.match(css, /--bg-primary: light-dark\(#0f766e, #[\da-f]{6}\);/);
 });
 
 test('no component is named as an entry of its own, which would hide it', () => {

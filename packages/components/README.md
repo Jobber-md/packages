@@ -25,28 +25,44 @@ CSS 4 (a peer dependency). MIT.
 
 ## Theme
 
-The theme's seeds and roles live in Tailwind's `theme` layer, so an app's own CSS outside layers sets any of them,
-whatever the order of the stylesheets:
+Every colour of the theme is computed in JavaScript, from a few seeds: `generateColors` takes the company's colour, or a
+whole theme, and gives every token, light and dark, grouped as `colorTokens` groups them. A coloured role moves from its
+seed only as far as APCA's thresholds need (body text Lc 75, a label on a fill 60, an edge 45), in the seed's own hue;
+`styles.css` holds the kit's own result (`themes/default.css`), so an app with the kit's colours needs no JavaScript for
+them.
 
-```css
-:root {
-  --seed-brand: #0f766e;
-  --roundness: 3;
-}
+```ts
+import { generateColors } from '@jobber-space/components/theme';
+
+const colors = generateColors('#3d63dd');
+
+colors.fill['bg-primary']; // { light: '#3d63dd', dark: '#…' }
+colors.text['text-primary']; // the brand's text, Lc 75 on every surface
 ```
 
-`--roundness` sets every corner, a pill's too (`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the
-kit is square throughout. `rounded-full` stays round, for what is round by nature (an avatar, a radio, a status dot).
+An app with colours of its own writes them with `themeToCss`, in its root layout, on the server: no provider, no flash.
+The values sit outside layers, so they beat the kit's `@layer theme` whatever the order of the stylesheets.
+
+```tsx
+import { parseTheme, themeToCss } from '@jobber-space/components/theme';
+
+// app/layout.tsx
+<head>
+  <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
+</head>;
+```
+
+`--roundness` and `--density` stay plain variables an app's CSS may set. `--roundness` sets every corner, a pill's too
+(`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. `rounded-full` stays
+round, for what is round by nature (an avatar, a radio, a status dot).
 
 A **tone** is `data-tone` on an element: its `--tone-*` colours, which the `bg-tone`, `bg-tone-subtle`,
 `text-tone`, `text-on-tone` and `border-tone` utilities read (with `-hover` and `-pressed`). The kit's six
-(`neutral`, `primary`, `success`, `warning`, `danger`, `info`) are its roles; an app adds one from a colour, and its
-fill, label, text and tint are computed to the same contrast:
+(`neutral`, `primary`, `success`, `warning`, `danger`, `info`) are its roles; an app adds one as a colour of its theme,
+computed to the same contrast, and `themeToCss` writes its `[data-tone='brand']` rule:
 
-```css
-[data-tone='brand'] {
-  --tone-seed: #e11d48;
-}
+```ts
+themeToCss(parseTheme({ mode: 'advanced', tones: { brand: '#e11d48' } }));
 ```
 
 ```tsx
@@ -55,32 +71,25 @@ fill, label, text and tint are computed to the same contrast:
 </span>
 ```
 
-A label on a fill is white or black by the fill's own lightness, so a role set by hand (`--bg-primary: #fde047`)
-keeps a readable label.
+A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
+'#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
 
 ### The theme at run time
 
 `@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
-the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds and any colour token by
-hand, light and dark apart (`advanced`). A token set by hand is pinned, and what the CSS computes from it follows.
+the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds (`brand`, `ok`, `bad`,
+`warn`, `info`, and `neutral`, the hue of the greys), any colour token by hand, light and dark apart, and tones of the
+app's own (`advanced`).
 
-```tsx
-import { parseTheme, themeToCss } from '@jobber-space/components/theme';
-
-// app/layout.tsx: no provider, no flash.
-<head>
-  <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
-</head>;
-```
-
-| Export         | What it does                                                                                                                      |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `colorTokens`  | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level            |
-| `parseTheme`   | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is left out     |
-| `themeToCss`   | A parsed theme as CSS: `:root` with the seeds, roundness and density, and a block per scheme; outside layers, so it beats the kit |
-| `themeToStyle` | One scheme's variables, for the `style` of a `data-seed-scope` preview                                                            |
-| `contrast`     | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders)          |
-| `readTokens`   | In the browser: the colours the CSS computed on an element, so the formulas stay in CSS alone                                     |
+| Export           | What it does                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `generateColors` | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
+| `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
+| `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
+| `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness, density and the tones' rules; outside layers |
+| `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-seed-scope` preview                                           |
+| `contrast`       | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
+| `readTokens`     | In the browser: the colours the CSS resolved on an element                                                               |
 
 `themeToCss` takes only what `parseTheme` returned, so a user's strings never reach the CSS as they are. The kit
 shows weak pairs and blocks nothing; which tokens an app opens to its users, and whether a weak pair stops a save, are

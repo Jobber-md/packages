@@ -7,11 +7,14 @@ import { test } from 'node:test';
 import {
   colorTokens,
   contrast,
+  generateColors,
   parseTheme,
   themeToCss,
   themeToStyle,
 } from '../dist/theme/index.js';
 import { compileCss } from './tailwind.mjs';
+
+const root = new URL('..', import.meta.url).pathname;
 
 /*
  * The theme at run time (`@jobber-space/components/theme`, docs/css-proposal.md 3.10): a theme
@@ -111,6 +114,29 @@ test('parseTheme keeps known tokens and colour values only', () => {
   assert.equal(Object.getPrototypeOf(theme.light), Object.prototype);
 });
 
+test("parseTheme keeps the neutral seed and an app's own tones, by a name a selector can hold", () => {
+  const { theme, paths } = parse({
+    mode: 'advanced',
+    seeds: { neutral: '#64748B' },
+    tones: {
+      brand: ' #E11D48 ',
+      'sea-2': 'oklch(0.6 0.1 200)',
+      primary: '#000',
+      Brand: '#000',
+      "x'] {": '#000',
+      bad: 'red; }',
+    },
+  });
+
+  assert.deepEqual(theme, {
+    mode: 'advanced',
+    seeds: { neutral: '#64748b' },
+    tones: { brand: '#e11d48', 'sea-2': 'oklch(0.6 0.1 200)' },
+  });
+  assert.deepEqual(paths, ['tones.primary', 'tones.Brand', "tones.x'] {", 'tones.bad']);
+  assert.deepEqual(parse({ mode: 'advanced', tones: [] }).paths, ['tones']);
+});
+
 test('parseTheme gives an empty theme for anything that is not one', () => {
   for (const input of [undefined, null, 'theme', [], { mode: 'dark' }, { brand: '#fff' }]) {
     const { theme, paths } = parse(input);
@@ -120,55 +146,75 @@ test('parseTheme gives an empty theme for anything that is not one', () => {
   }
 });
 
-test('themeToCss writes :root and a block per scheme, outside layers', () => {
+/** The custom properties a CSS block declares, by name. */
+function variablesOf(css) {
+  return Object.fromEntries(
+    [...css.matchAll(/(--[a-z][\w-]*): ([^;]*);/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+test('themeToCss writes what differs from the kit, on :root and the scopes, outside layers', () => {
+  assert.equal(themeToCss(parseTheme({ mode: 'advanced' })), '');
   assert.equal(
-    themeToCss(parseTheme({ mode: 'simple', brand: '#0F766E', roundness: 3 })),
-    ':root {\n  --seed-brand: #0f766e;\n  --roundness: 3;\n}',
+    themeToCss(parseTheme({ mode: 'advanced', roundness: 3 })),
+    ':root,\n[data-seed-scope] {\n  --roundness: 3;\n}',
   );
 
+  const css = themeToCss(parseTheme({ mode: 'simple', brand: '#0F766E' }));
+  const variables = variablesOf(css);
+  const colors = generateColors('#0f766e');
+
+  assert.match(css, /^:root,\n\[data-seed-scope\] \{\n/);
+  assert.doesNotMatch(css, /@layer|--seed-/);
+  assert.equal(
+    variables['--bg-primary'],
+    `light-dark(${colors.fill['bg-primary'].light}, ${colors.fill['bg-primary'].dark})`,
+  );
+  assert.equal(variables['--chart-1'], variables['--bg-primary']);
+  // What the brand doesn't move stays the kit's, and isn't written again.
+  assert.equal(variables['--surface'], undefined);
+  assert.equal(variables['--bg-danger'], undefined);
+});
+
+test('themeToCss follows a colour set by hand to what is computed from it', () => {
   const css = themeToCss(
     parseTheme({
       mode: 'advanced',
-      seeds: { bad: '#b91c1c' },
       light: { 'bg-primary': '#fde047' },
       dark: { surface: '#0a0a0a' },
     }),
   );
+  const variables = variablesOf(css);
 
-  assert.equal(
-    css,
-    [
-      ':root {\n  --seed-bad: #b91c1c;\n}',
-      ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system'])) {\n  --bg-primary: #fde047;\n}",
-      "@media (prefers-color-scheme: light) {\n  :root:where([data-color-scheme='system']) {\n    --bg-primary: #fde047;\n  }\n}",
-      ":root:where([data-color-scheme='dark']) {\n  --surface: #0a0a0a;\n}",
-      "@media (prefers-color-scheme: dark) {\n  :root:where([data-color-scheme='system']) {\n    --surface: #0a0a0a;\n  }\n}",
-    ].join('\n\n'),
-  );
-  assert.doesNotMatch(css, /@layer/);
-  assert.equal(themeToCss(parseTheme({ mode: 'advanced' })), '');
+  assert.match(variables['--bg-primary'], /^light-dark\(#fde047, #/);
+  // A light fill takes a black label, and its states move from it.
+  assert.match(variables['--text-on-primary'], /^(light-dark\()?#000000/);
+  assert.notEqual(variables['--bg-primary-hover'], undefined);
+  assert.match(variables['--surface'], /^light-dark\(#ffffff, #0a0a0a\)$/);
+  assert.match(variables['--text-on-neutral'], /#0a0a0a\)$/);
 });
 
-test('themeToCss writes a token set in both schemes once, as light-dark(light, dark)', () => {
-  const css = themeToCss(
-    parseTheme({
-      mode: 'advanced',
-      seeds: { brand: '#0f766e' },
-      light: { surface: '#fafafa', 'bg-primary': '#fde047' },
-      dark: { surface: '#0a0a0a', 'text-neutral': 'rgb(240 240 240)' },
-    }),
-  );
+test("themeToCss writes a rule for each of an app's own tones", () => {
+  const css = themeToCss(parseTheme({ mode: 'advanced', tones: { brand: '#e11d48' } }));
+  const rule = css.slice(css.indexOf("[data-tone='brand']"));
+  const { tones } = generateColors({ mode: 'advanced', tones: { brand: '#e11d48' } });
 
+  assert.ok(css.startsWith("[data-tone='brand'] {\n"), css);
   assert.equal(
-    css,
-    [
-      ':root {\n  --seed-brand: #0f766e;\n  --surface: light-dark(#fafafa, #0a0a0a);\n}',
-      ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system'])) {\n  --bg-primary: #fde047;\n}",
-      "@media (prefers-color-scheme: light) {\n  :root:where([data-color-scheme='system']) {\n    --bg-primary: #fde047;\n  }\n}",
-      ":root:where([data-color-scheme='dark']) {\n  --text-neutral: rgb(240 240 240);\n}",
-      "@media (prefers-color-scheme: dark) {\n  :root:where([data-color-scheme='system']) {\n    --text-neutral: rgb(240 240 240);\n  }\n}",
-    ].join('\n\n'),
+    variablesOf(rule)['--tone-bg'],
+    `light-dark(${tones.brand.bg.light}, ${tones.brand.bg.dark})`,
   );
+  assert.deepEqual(Object.keys(variablesOf(rule)), [
+    '--tone-subtle',
+    '--tone-subtle-hover',
+    '--tone-subtle-pressed',
+    '--tone-bg',
+    '--tone-bg-hover',
+    '--tone-bg-pressed',
+    '--tone-on',
+    '--tone-border',
+    '--tone-text',
+  ]);
 });
 
 test('themeToCss writes nothing but colours, even from a theme cast by hand', () => {
@@ -176,16 +222,15 @@ test('themeToCss writes nothing but colours, even from a theme cast by hand', ()
     mode: 'advanced',
     seeds: { brand: 'red; } body { display: none' },
     light: { surface: 'url(x)', 'bg-primary}': '#fff', 'bg-primary': '#fde047' },
+    tones: { "x'] { } body { display: none } [a='": '#e11d48', ok: 'red; }' },
     roundness: '1; color: red',
   });
 
-  assert.equal(
-    css,
-    ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system'])) {\n  --bg-primary: #fde047;\n}\n\n@media (prefers-color-scheme: light) {\n  :root:where([data-color-scheme='system']) {\n    --bg-primary: #fde047;\n  }\n}",
-  );
+  assert.doesNotMatch(css, /display|url|red;|\[a=/);
+  assert.match(variablesOf(css)['--bg-primary'], /^light-dark\(#fde047, /);
 });
 
-test('themeToStyle gives one scheme with the shared variables, for a preview', () => {
+test('themeToStyle gives every colour of one scheme with the shape, for a preview', () => {
   const theme = parseTheme({
     mode: 'advanced',
     seeds: { brand: '#0f766e' },
@@ -193,12 +238,148 @@ test('themeToStyle gives one scheme with the shared variables, for a preview', (
     dark: { surface: '#0a0a0a' },
     density: 0.875,
   });
+  const style = themeToStyle(theme, 'dark');
+  const colors = generateColors(theme);
 
-  assert.deepEqual(themeToStyle(theme, 'dark'), {
-    '--seed-brand': '#0f766e',
-    '--density': '0.875',
-    '--surface': '#0a0a0a',
-  });
+  assert.equal(style['--density'], '0.875');
+  assert.equal(style['--surface'], '#0a0a0a');
+  assert.equal(style['--bg-primary'], colors.fill['bg-primary'].dark);
+  assert.equal(
+    Object.keys(style).length,
+    1 +
+      Object.values(colors).flatMap((group) => Object.keys(group)).length -
+      Object.keys(colors.tones).length,
+  );
+});
+
+/** A small generator of the same random numbers on every run. */
+function random(seed) {
+  let state = seed;
+
+  return () => {
+    state = (state * 1664525 + 1013904223) % 2 ** 32;
+
+    return state / 2 ** 32;
+  };
+}
+
+function randomColor(next) {
+  const hex = () =>
+    Math.floor(next() * 256)
+      .toString(16)
+      .padStart(2, '0');
+
+  return `#${hex()}${hex()}${hex()}`;
+}
+
+/** Every token of the colours, by name, in one scheme. */
+function flat(colors, scheme) {
+  return Object.fromEntries(
+    Object.entries(colors)
+      .filter(([group]) => group !== 'tones')
+      .flatMap(([, values]) =>
+        Object.entries(values).map(([name, value]) => [name, value[scheme]]),
+      ),
+  );
+}
+
+test("generateColors holds every threshold colorTokens names, for any company's colour", () => {
+  const next = random(7);
+  const failures = [];
+
+  for (let run = 0; run < 300; run += 1) {
+    const seeds = { brand: randomColor(next) };
+
+    // A third of the themes take a tinted neutral too, and another third states of their own.
+    if (run % 3 === 0) {
+      seeds.neutral = randomColor(next);
+    }
+
+    if (run % 3 === 1) {
+      Object.assign(seeds, {
+        ok: randomColor(next),
+        bad: randomColor(next),
+        warn: randomColor(next),
+        info: randomColor(next),
+      });
+    }
+
+    const colors = generateColors({ mode: 'advanced', seeds });
+
+    for (const scheme of ['light', 'dark']) {
+      const values = flat(colors, scheme);
+
+      for (const info of colorTokens) {
+        for (const pair of info.contrast) {
+          // A translucent background (a chip's tint) is laid over the surface.
+          const lc = Math.abs(contrast(values[info.name], values[pair.on], values.surface));
+
+          if (lc < pair.lc) {
+            failures.push(
+              `${JSON.stringify(seeds)} ${scheme} ${info.name} on ${pair.on}: ${lc.toFixed(1)} < ${pair.lc}`,
+            );
+          }
+        }
+      }
+    }
+  }
+
+  assert.deepEqual(failures.slice(0, 10), []);
+});
+
+test("generateColors computes an app's tone as the roles are, to the same thresholds", () => {
+  const next = random(11);
+
+  for (let run = 0; run < 100; run += 1) {
+    const seed = randomColor(next);
+    const colors = generateColors({ mode: 'advanced', tones: { brand: seed } });
+
+    for (const scheme of ['light', 'dark']) {
+      const values = flat(colors, scheme);
+      const tone = Object.fromEntries(
+        Object.entries(colors.tones.brand).map(([part, value]) => [part, value[scheme]]),
+      );
+
+      assert.ok(Math.abs(contrast(tone.on, tone.bg)) >= 60, `${seed} ${scheme} label`);
+
+      for (const ground of [
+        values.surface,
+        values['surface-page'],
+        values['surface-muted'],
+        tone.subtle,
+      ]) {
+        assert.ok(
+          Math.abs(contrast(tone.text, ground)) >= 75,
+          `${seed} ${scheme} text on ${ground}`,
+        );
+      }
+
+      for (const ground of [values.surface, values['surface-page'], values['surface-muted']]) {
+        assert.ok(Math.abs(contrast(tone.bg, ground)) >= 45, `${seed} ${scheme} edge on ${ground}`);
+      }
+    }
+  }
+});
+
+test('generateColors keeps a seed that already holds its thresholds', () => {
+  const colors = generateColors('#3d63dd');
+
+  assert.equal(colors.fill['bg-primary'].light, '#3d63dd');
+  assert.equal(
+    colors.fill['bg-primary'].light,
+    generateColors({ mode: 'simple', brand: '#3D63DD' }).fill['bg-primary'].light,
+  );
+  assert.deepEqual(generateColors('not a colour'), generateColors());
+});
+
+test('themes/default.css is generateColors() for the kit seeds, as the script writes it', async () => {
+  const { defaultThemeCss } = await import('../scripts/default-theme.mjs');
+
+  assert.equal(
+    readFileSync(`${root}src/styles/themes/default.css`, 'utf8'),
+    defaultThemeCss(),
+    'run `pnpm --filter @jobber-space/components default-theme` after changing the generator',
+  );
 });
 
 const near = (actual, expected) =>
@@ -289,13 +470,14 @@ test("colorTokens names the theme's colour tokens, as its CSS declares them", as
   const known = new Set(names);
 
   assert.equal(known.size, names.length, 'no token is listed twice');
+  // A seed is an input of generateColors, not a custom property.
   assert.deepEqual(
-    names.filter((name) => !declared.has(name)),
+    names.filter((name) => !name.startsWith('seed-') && !declared.has(name)),
     [],
     'every token is declared in the theme layer',
   );
 
-  const colourish = /^(seed-|surface|text-|bg-|border-|chart-|focus|backdrop|on-media)/;
+  const colourish = /^(surface|text-|bg-|border-|chart-|focus|backdrop|on-media)/;
 
   assert.deepEqual(
     [...declared].filter(
@@ -314,8 +496,6 @@ test("colorTokens names the theme's colour tokens, as its CSS declares them", as
   }
 });
 
-const root = new URL('..', import.meta.url).pathname;
-
 /** The custom properties a CSS text declares, with their values, comments taken out. */
 function declarations(css) {
   return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/(--[a-z][\w-]*)\s*:\s*([^;]*);/g)].map(
@@ -323,7 +503,7 @@ function declarations(css) {
   );
 }
 
-test('the neutrals are one light-dark(light, dark) each, with no dark block', () => {
+test('the colours are one light-dark(light, dark) each, with no dark block', () => {
   const css = readFileSync(`${root}src/styles/themes/default.css`, 'utf8');
 
   assert.doesNotMatch(css, /@variant dark|data-color-scheme/);
@@ -333,12 +513,12 @@ test('the neutrals are one light-dark(light, dark) each, with no dark block', ()
   assert.equal(new Set(names).size, names.length, 'each token is declared once');
 
   for (const { name, value } of declarations(css)) {
-    if (name.startsWith('--seed-') || name === '--on-media') {
+    // A colour the same in both schemes is written once.
+    if (!value.startsWith('light-dark(')) {
       assert.doesNotMatch(value, /light-dark/, name);
       continue;
     }
 
-    assert.match(value, /light-dark\(/, name);
     // light-dark() takes colours only: a shadow wraps each colour inside it, never itself.
     assert.doesNotMatch(value, /light-dark\([^()]*\d+rem/, name);
   }

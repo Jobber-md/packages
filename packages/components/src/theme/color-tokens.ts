@@ -1,8 +1,9 @@
 /*
  * The theme's colour tokens as data, for an app's theme settings: what each one is, whether it is
- * an input or computed from others in theme.css, and what it must stand out from. The formulas
- * stay in CSS alone; this says only which tokens a formula reads, so a settings screen knows what
- * moves when a token is set by hand. Tokens one app alone needs (the brand panel, the tinted
+ * an input or computed from others by `generateColors`, and what it must stand out from. A seed is
+ * an input of `generateColors`, not a custom property; the rest are the theme's CSS. This says
+ * which tokens each is computed from, so a settings screen knows what moves when a token is set
+ * by hand. Tokens one app alone needs (the brand panel, the tinted
  * sign-in page, the coral and rose accents) are not here: they are leaving the kit
  * (docs/css-proposal.md, 3.6).
  */
@@ -41,7 +42,7 @@ export interface ColorTokenInfo<Name extends string = string> {
   label: string;
   group: ColorTokenGroup;
   level: ColorTokenLevel;
-  /** `input` is a value of its own; `derived` is computed in CSS from `dependsOn`. */
+  /** `input` is a value of its own; `derived` is computed by `generateColors` from `dependsOn`. */
   kind: 'input' | 'derived';
   /** The tokens its formula reads: one set by hand moves this one too. */
   dependsOn: readonly Name[];
@@ -157,12 +158,13 @@ const tokens = [
   token('seed-bad', 'Danger colour', 'seed', 'semantic'),
   token('seed-warn', 'Warning colour', 'seed', 'semantic'),
   token('seed-info', 'Info colour', 'seed', 'semantic'),
+  token('seed-neutral', 'Neutral colour', 'seed', 'core'),
 
-  token('surface', 'Surface', 'surface', 'core'),
-  token('surface-overlay', 'Overlay surface', 'surface', 'detail'),
-  token('surface-page', 'Page', 'surface', 'core'),
-  token('surface-muted', 'Muted surface', 'surface', 'detail'),
-  token('surface-inverse', 'Inverse surface', 'surface', 'detail'),
+  token('surface', 'Surface', 'surface', 'core', ['seed-neutral']),
+  token('surface-overlay', 'Overlay surface', 'surface', 'detail', ['seed-neutral']),
+  token('surface-page', 'Page', 'surface', 'core', ['seed-neutral']),
+  token('surface-muted', 'Muted surface', 'surface', 'detail', ['seed-neutral']),
+  token('surface-inverse', 'Inverse surface', 'surface', 'detail', ['seed-neutral']),
   token('backdrop', 'Backdrop', 'surface', 'detail'),
 
   token(
@@ -170,7 +172,7 @@ const tokens = [
     'Text',
     'text',
     'core',
-    [],
+    ['seed-neutral'],
     [...onSurfaces(75), { on: 'surface-overlay', lc: 75 }, { on: 'bg-highlight', lc: 75 }],
   ),
   token(
@@ -178,11 +180,18 @@ const tokens = [
     'Muted text',
     'text',
     'core',
-    [],
+    ['seed-neutral'],
     [...onSurfaces(75), { on: 'bg-neutral-subtle', lc: 75 }],
   ),
-  token('text-neutral-subtle', 'Subtle text', 'text', 'detail', [], onSurfaces(45)),
-  token('text-inverse', 'Inverse text', 'text', 'detail', [], [{ on: 'surface-inverse', lc: 75 }]),
+  token('text-neutral-subtle', 'Subtle text', 'text', 'detail', ['seed-neutral'], onSurfaces(45)),
+  token(
+    'text-inverse',
+    'Inverse text',
+    'text',
+    'detail',
+    ['seed-neutral'],
+    [{ on: 'surface-inverse', lc: 75 }],
+  ),
   token('on-media', 'Text on media', 'text', 'detail'),
 
   token('bg-neutral', 'Neutral fill', 'fill', 'detail', ['text-neutral-muted']),
@@ -196,15 +205,22 @@ const tokens = [
     ['surface'],
     [{ on: 'bg-neutral', lc: 60 }],
   ),
-  token('bg-neutral-subtle', 'Neutral tint', 'tint', 'detail'),
-  token('bg-neutral-subtle-hover', 'Neutral tint, hover', 'tint', 'detail'),
-  token('bg-neutral-subtle-pressed', 'Neutral tint, pressed', 'tint', 'detail'),
+  token('bg-neutral-subtle', 'Neutral tint', 'tint', 'detail', ['seed-neutral']),
+  token('bg-neutral-subtle-hover', 'Neutral tint, hover', 'tint', 'detail', ['seed-neutral']),
+  token('bg-neutral-subtle-pressed', 'Neutral tint, pressed', 'tint', 'detail', ['seed-neutral']),
 
-  token('border-neutral', 'Divider', 'border', 'detail'),
-  token('border-neutral-hover', 'Divider, hover', 'border', 'detail'),
-  token('border-neutral-pressed', 'Divider, pressed', 'border', 'detail'),
-  token('border-control', 'Control border', 'border', 'core', [], [{ on: 'surface', lc: 45 }]),
-  token('border-control-hover', 'Control border, hover', 'border', 'detail'),
+  token('border-neutral', 'Divider', 'border', 'detail', ['seed-neutral']),
+  token('border-neutral-hover', 'Divider, hover', 'border', 'detail', ['seed-neutral']),
+  token('border-neutral-pressed', 'Divider, pressed', 'border', 'detail', ['seed-neutral']),
+  token(
+    'border-control',
+    'Control border',
+    'border',
+    'core',
+    ['seed-neutral'],
+    [{ on: 'surface', lc: 45 }],
+  ),
+  token('border-control-hover', 'Control border, hover', 'border', 'detail', ['seed-neutral']),
 
   ...role('primary', 'seed-brand', 'Primary', 'core'),
   token('text-primary-hover', 'Primary text, hover', 'text', 'detail', ['text-primary']),
@@ -222,6 +238,7 @@ const tokens = [
   ...role('warning', 'seed-warn', 'Warning', 'semantic'),
   ...role('info', 'seed-info', 'Info', 'semantic'),
   token('bg-highlight', 'Highlighter', 'tint', 'detail', ['seed-warn', 'surface']),
+  token('bg-selection', 'Selected text', 'tint', 'detail', ['seed-brand', 'surface']),
 
   ...accent('teal', 'Teal'),
   ...accent('purple', 'Purple'),

@@ -3,12 +3,11 @@
  * brings it with every component, which is what an app imports, after `tailwindcss`.
  *
  * Three layers:
- *   1. Seeds, one value each: --seed-brand (the company's colour), --seed-ok,
- *      --seed-bad, --seed-warn, --seed-info (./themes/default.css), and --roundness.
- *   2. Roles: --surface, --text-neutral, --bg-primary, --border-control …
- *      Neutrals are written per theme in ./themes/default.css; everything coloured is computed here from the
- *      seeds against APCA, so a company's colour keeps the thresholds
- *      without a rebuild.
+ *   1. Shape: --roundness and --density, one value each.
+ *   2. Colours: --surface, --text-neutral, --bg-primary, --border-control …, light and dark in
+ *      one `light-dark()` each (./themes/default.css). `generateColors` computes them from a few
+ *      seeds against APCA (src/theme/generate-colors.ts); an app with colours of its own writes
+ *      them with `themeToCss`, outside layers, so they win.
  *   3. Utilities: each Tailwind namespace reads the roles (`bg-primary`,
  *      `text-neutral-muted`, `border-control`, `outline-focus`).
  *
@@ -18,17 +17,16 @@
  *
  * Dark: `data-color-scheme` on <html> (src/theme: ui-sdk's colour scheme, put there by
  * the app's Preferences), `dark`, or `system` while the system prefers dark. It sets
- * `color-scheme` (section 2, "The scheme"), and a neutral is one value, `light-dark(light, dark)`,
- * that the browser resolves by it; the `dark` variant below matches the same two, for the
- * formulas' helpers and the components' `dark:`. An element with `data-seed-scope` and its own
- * --seed-brand recomputes every colour inside it; with `data-color-scheme="dark"` too it is dark
- * on a light page, and `data-seed-scope="light"` keeps it light on a dark one (the brand
- * settings' preview shows both).
+ * `color-scheme` (section 2, "The scheme"), and every colour is one value,
+ * `light-dark(light, dark)`, that the browser resolves by it; the `dark` variant below matches
+ * the same two, for the components' `dark:`. An element with `data-seed-scope` and
+ * `data-color-scheme="dark"` is dark on a light page, and `data-seed-scope="light"` keeps it light
+ * on a dark one; `themeToStyle` gives one its own colours (the brand settings' preview shows both).
  *
  * Custom utilities (pt-safe-4 …) live in ./utilities/, one file per family.
  */
 @import './utilities/index.css';
-/* The colours of the look: values only, before the formulas that read them. */
+/* The colours of the look, generateColors' output for the kit's seeds. */
 @import './themes/default.css';
 /* data-tone and the --tone-* colours the *-tone utilities read. */
 @import './tokens/tones.css';
@@ -521,12 +519,12 @@
 }
 
 /*
- * Seeds, helpers and roles live in Tailwind's `theme` layer, the lowest: an app's own CSS outside
- * layers (`:root { --seed-brand: … }`, a tenant's `<style>` in <head>) sets any of them whatever
- * the order of the stylesheets.
+ * The theme's values live in Tailwind's `theme` layer, the lowest: an app's own CSS outside layers
+ * (`themeToCss`, a tenant's `<style>` in <head>) sets any of them whatever the order of the
+ * stylesheets.
  */
 @layer theme {
-  /* ===== 1. Seeds and motion: one value each (the colours are in ./themes/default.css) ===== */
+  /* ===== 1. Shape and motion: one value each (the colours are in ./themes/default.css) ===== */
   :root {
     /* Roundness, the one value every radius is computed from: 0 none, 1 sm, 2 md, 3 lg, 4 xl. */
     --roundness: 2;
@@ -576,327 +574,17 @@
   }
 
   /*
-   * ===== 2. Roles, light: the helpers of the formulas (the values are in ./themes/default.css) =====
-   * Numbers, percentages and channel expressions, not colours, so light-dark() can't hold them:
-   * they stay per scheme, by the `dark` variant, which matches where the rules above set dark.
+   * Elevation, in both schemes: light-dark() takes colours only, so a shadow puts it around each
+   * colour inside it. Dark has one layer where light has two: the second is transparent there.
+   * Declared on the scopes too, as the colours are (themes/default.css).
    */
   :root,
   [data-seed-scope] {
-    /*
-     * On white a black-label fill can't reach Lc 60 for its label and Lc 45 for its
-     * edge on the page at once, so the labels are white and fills darken (0: white label).
-     */
-    --_dark-label: 0;
-
-    --_lift-fill: r g b;
-
-    /*
-     * Coloured text, Lc 75 on --surface-muted (the darkest surface) and on its own tint:
-     * luminance 0.071 at most, same hue. Lc 86 on white, 80 on the page.
-     */
-    --_lift: r g b;
-    --_text: calc(r * pow(min(1, 0.071 / var(--_y)), 0.416667))
-      calc(g * pow(min(1, 0.071 / var(--_y)), 0.416667))
-      calc(b * pow(min(1, 0.071 / var(--_y)), 0.416667));
-
-    --_tint: 8%;
-    /* How much of the tint a pressed tint keeps, the rest the seed: the seed at 1.5 times the tint, (1 - 0.12) / (1 - 0.08). */
-    --_press-tint: 95.6522%;
-    /* Learning's tinted page is never darker than the grey one (L of #f4f4f5). */
-    --_page-l: max(l, 0.9674);
-  }
-
-  /* ===== 2. Roles, dark: the helpers of the formulas (the values are in ./themes/default.css) ===== */
-  :root,
-  [data-seed-scope]:not([data-seed-scope='light']) {
-    /* Dark, and system while the system prefers dark: the variant above writes both. */
-    @variant dark {
-      /* On a dark page it is the other way round: light fills, black labels (1). */
-      --_dark-label: 1;
-
-      /* A dark fill first brightens in its own hue, so it doesn't turn grey on the way to 0.40. */
-      --_lift-fill: min(1, r * pow(max(1, 0.4 / var(--_y)), 0.416667))
-        min(1, g * pow(max(1, 0.4 / var(--_y)), 0.416667))
-        min(1, b * pow(max(1, 0.4 / var(--_y)), 0.416667));
-
-      /* Coloured text on dark: brighter in its own hue to 0.45, then white up to luminance 0.65. */
-      --_lift: min(1, r * pow(max(1, 0.45 / var(--_y)), 0.416667))
-        min(1, g * pow(max(1, 0.45 / var(--_y)), 0.416667))
-        min(1, b * pow(max(1, 0.45 / var(--_y)), 0.416667));
-      --_text: pow(
-          pow(r, 2.4) + (1 - pow(r, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))),
-          0.416667
-        )
-        pow(
-          pow(g, 2.4) + (1 - pow(g, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))),
-          0.416667
-        )
-        pow(
-          pow(b, 2.4) + (1 - pow(b, 2.4)) * max(0, (0.65 - var(--_y)) / (1 - var(--_y))),
-          0.416667
-        );
-
-      --_tint: 16%;
-      /* (1 - 0.24) / (1 - 0.16) */
-      --_press-tint: 90.4762%;
-      /* …and on dark never lighter (L of #17181b). */
-      --_page-l: min(l, 0.2092);
-    }
-  }
-
-  /* ===== 2. Roles computed from the seeds, both themes: leave the formulas as they are ===== */
-  :root,
-  [data-seed-scope] {
-    /*
-     * With the default seed #64748b, light / dark (light Lc on surface / page / muted):
-     *   --bg-primary     #64748b / #98b0d3   label Lc 78 / 60, edge 73 / 66 / 62   main button
-     *   --text-primary   #4a5667 / #cad6ea   Lc 86 / 79 / 75, -81                  coloured text, current item
-     *   --bg-danger      #d92d3a / #ff8c92   label Lc 77 / 60   what takes something away
-     *   --text-success   #166035 / #a9e2b8   --text-danger #9c202a / #ffc7ca   --text-warning #734c14 / #fbcca9
-     * Thresholds (APCA, |Lc|): body text 75, button labels 60, large text, icons and
-     * element borders 45, placeholders 30. Nothing measures them automatically.
-     */
-
-    /* A colour's screen luminance as APCA reads it, inside color(from … srgb …). */
-    --_y: calc(0.2126729 * pow(r, 2.4) + 0.7151522 * pow(g, 2.4) + 0.072175 * pow(b, 2.4));
-
-    /*
-     * Labels on fills: white or black, as the fill's own luminance says, not the theme. The fills
-     * computed here stay under 0.28 in light and over 0.40 in dark, so they take the same label as
-     * the theme gave them; a fill set by hand (the theme at run time, a tone of an app's) takes
-     * black once it is lighter than 0.34, where black starts to read better than white.
-     */
-    --_on: clamp(0, (0.34 - var(--_y)) * 10000, 1) clamp(0, (0.34 - var(--_y)) * 10000, 1)
-      clamp(0, (0.34 - var(--_y)) * 10000, 1);
-
-    /*
-     * The fill moves just far enough for its label to reach Lc 60: a white-label
-     * fill darkens to luminance 0.28 at most (so its edge keeps Lc 45 on --surface-muted
-     * too), a black-label one lightens to 0.40 at least. Hover and press move it
-     * further from the label, so Lc only grows.
-     */
-    --_fill: calc(
-        var(--_dark-label) *
-          pow(
-            pow(r, 2.4) + (1 - pow(r, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
-            0.416667
-          ) +
-          (1 - var(--_dark-label)) * r * pow(min(1, 0.28 / var(--_y)), 0.416667)
-      )
-      calc(
-        var(--_dark-label) *
-          pow(
-            pow(g, 2.4) + (1 - pow(g, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
-            0.416667
-          ) +
-          (1 - var(--_dark-label)) * g * pow(min(1, 0.28 / var(--_y)), 0.416667)
-      )
-      calc(
-        var(--_dark-label) *
-          pow(
-            pow(b, 2.4) + (1 - pow(b, 2.4)) * max(0, (0.4 - var(--_y)) / (1 - var(--_y))),
-            0.416667
-          ) +
-          (1 - var(--_dark-label)) * b * pow(min(1, 0.28 / var(--_y)), 0.416667)
-      );
-    --_hover: calc(
-        var(--_dark-label) * pow(pow(r, 2.4) + (1 - pow(r, 2.4)) * 0.12, 0.416667) +
-          (1 - var(--_dark-label)) * r * 0.920705
-      )
-      calc(
-        var(--_dark-label) * pow(pow(g, 2.4) + (1 - pow(g, 2.4)) * 0.12, 0.416667) +
-          (1 - var(--_dark-label)) * g * 0.920705
-      )
-      calc(
-        var(--_dark-label) * pow(pow(b, 2.4) + (1 - pow(b, 2.4)) * 0.12, 0.416667) +
-          (1 - var(--_dark-label)) * b * 0.920705
-      );
-    --_active: calc(
-        var(--_dark-label) * pow(pow(r, 2.4) + (1 - pow(r, 2.4)) * 0.22, 0.416667) +
-          (1 - var(--_dark-label)) * r * 0.851851
-      )
-      calc(
-        var(--_dark-label) * pow(pow(g, 2.4) + (1 - pow(g, 2.4)) * 0.22, 0.416667) +
-          (1 - var(--_dark-label)) * g * 0.851851
-      )
-      calc(
-        var(--_dark-label) * pow(pow(b, 2.4) + (1 - pow(b, 2.4)) * 0.22, 0.416667) +
-          (1 - var(--_dark-label)) * b * 0.851851
-      );
-
-    /* Fills: just far enough from the label for Lc 60; hover and press only move further. */
-    --bg-primary: color(
-      from color(from var(--seed-brand) srgb var(--_lift-fill)) srgb var(--_fill)
-    );
-    --bg-primary-hover: color(from var(--bg-primary) srgb var(--_hover));
-    --bg-primary-pressed: color(from var(--bg-primary) srgb var(--_active));
-    --text-on-primary: color(from var(--bg-primary) srgb var(--_on));
-    --bg-danger: color(from color(from var(--seed-bad) srgb var(--_lift-fill)) srgb var(--_fill));
-    --bg-danger-hover: color(from var(--bg-danger) srgb var(--_hover));
-    --bg-danger-pressed: color(from var(--bg-danger) srgb var(--_active));
-    --text-on-danger: color(from var(--bg-danger) srgb var(--_on));
-    --bg-success: color(from color(from var(--seed-ok) srgb var(--_lift-fill)) srgb var(--_fill));
-    --bg-success-hover: color(from var(--bg-success) srgb var(--_hover));
-    --bg-success-pressed: color(from var(--bg-success) srgb var(--_active));
-    --text-on-success: color(from var(--bg-success) srgb var(--_on));
-    --bg-warning: color(from color(from var(--seed-warn) srgb var(--_lift-fill)) srgb var(--_fill));
-    --bg-warning-hover: color(from var(--bg-warning) srgb var(--_hover));
-    --bg-warning-pressed: color(from var(--bg-warning) srgb var(--_active));
-    --text-on-warning: color(from var(--bg-warning) srgb var(--_on));
-    /* Info has a seed of its own: with the brand's, a red company's "in progress" would read as an error. */
-    --bg-info: color(from color(from var(--seed-info) srgb var(--_lift-fill)) srgb var(--_fill));
-    --bg-info-hover: color(from var(--bg-info) srgb var(--_hover));
-    --bg-info-pressed: color(from var(--bg-info) srgb var(--_active));
-    --text-on-info: color(from var(--bg-info) srgb var(--_on));
-    /*
-     * The grey fill is the muted text, and its label the surface: dark on light, light on dark,
-     * as --_dark-label says, so its hover and press move it the same way as the coloured ones.
-     */
-    --bg-neutral: var(--text-neutral-muted);
-    --bg-neutral-hover: color(from var(--bg-neutral) srgb var(--_hover));
-    --bg-neutral-pressed: color(from var(--bg-neutral) srgb var(--_active));
-    --text-on-neutral: var(--surface);
-
-    /* Coloured text: Lc 75 on the page and on its own tint, in the seed's hue. */
-    --text-primary: color(from color(from var(--seed-brand) srgb var(--_lift)) srgb var(--_text));
-    --text-primary-hover: color(from var(--text-primary) srgb var(--_hover));
-    --text-primary-pressed: color(from var(--text-primary) srgb var(--_active));
-    --text-danger: color(from color(from var(--seed-bad) srgb var(--_lift)) srgb var(--_text));
-    --text-success: color(from color(from var(--seed-ok) srgb var(--_lift)) srgb var(--_text));
-    --text-warning: color(from color(from var(--seed-warn) srgb var(--_lift)) srgb var(--_text));
-    --text-info: color(from color(from var(--seed-info) srgb var(--_lift)) srgb var(--_text));
-
-    /*
-     * Tints (8% light, 16% dark): as strong as the coloured text on them allows, with
-     * nothing to spare. So hover goes back towards the page, where the text only gains;
-     * pressed goes further in and is held to Lc 45, as it lasts only the press. Both move from
-     * the tint itself (hover at 0.6 of it, pressed at 1.5), so a tint set by hand moves them too.
-     */
-    --bg-primary-subtle: color-mix(in oklab, var(--seed-brand) var(--_tint), var(--surface));
-    --bg-primary-subtle-hover: color-mix(in oklab, var(--bg-primary-subtle) 60%, var(--surface));
-    --bg-primary-subtle-pressed: color-mix(
-      in oklab,
-      var(--bg-primary-subtle) var(--_press-tint),
-      var(--seed-brand)
-    );
-    --bg-danger-subtle: color-mix(in oklab, var(--seed-bad) var(--_tint), var(--surface));
-    --bg-danger-subtle-hover: color-mix(in oklab, var(--bg-danger-subtle) 60%, var(--surface));
-    --bg-danger-subtle-pressed: color-mix(
-      in oklab,
-      var(--bg-danger-subtle) var(--_press-tint),
-      var(--seed-bad)
-    );
-    --bg-success-subtle: color-mix(in oklab, var(--seed-ok) var(--_tint), var(--surface));
-    --bg-success-subtle-hover: color-mix(in oklab, var(--bg-success-subtle) 60%, var(--surface));
-    --bg-success-subtle-pressed: color-mix(
-      in oklab,
-      var(--bg-success-subtle) var(--_press-tint),
-      var(--seed-ok)
-    );
-    --bg-warning-subtle: color-mix(in oklab, var(--seed-warn) var(--_tint), var(--surface));
-    --bg-warning-subtle-hover: color-mix(in oklab, var(--bg-warning-subtle) 60%, var(--surface));
-    --bg-warning-subtle-pressed: color-mix(
-      in oklab,
-      var(--bg-warning-subtle) var(--_press-tint),
-      var(--seed-warn)
-    );
-    --bg-info-subtle: color-mix(in oklab, var(--seed-info) var(--_tint), var(--surface));
-    --bg-info-subtle-hover: color-mix(in oklab, var(--bg-info-subtle) 60%, var(--surface));
-    --bg-info-subtle-pressed: color-mix(
-      in oklab,
-      var(--bg-info-subtle) var(--_press-tint),
-      var(--seed-info)
-    );
-
-    /*
-     * The highlighter in an article (prose.css, `mark`): the warning's hue at three times its
-     * tint (24% light, 48% dark), plainly stronger than a search hit's bg-warning-subtle.
-     * With the default seed: text-neutral Lc 87 / −85 on it, text-neutral-muted (a quote) 72.
-     */
-    --bg-highlight: color-mix(in oklab, var(--seed-warn) calc(var(--_tint) * 3), var(--surface));
-
-    /*
-     * The brand's tint (8% / 16%) behind the sign-in pages; the app's page is grey
-     * (--surface-page) and the sidebar white. Its lightness is held
-     * to the grey page's (--_page-l: a dark
-     * brand's tint would be darker on light, any tint lighter on dark), so every Lc
-     * measured on the page holds here too. Light / dark, five brands
-     * (turquoise, yellow, light green, navy, red):
-     *   text-neutral 98–102 / −95, text-neutral-muted 82–87 / −78 (74–78 / −75 on a chip),
-     *   text-neutral-subtle 57–62 / −64, text-primary 79–87 / −80, border-control 38–43 / −49
-     *   (its bar is the card's surface, Lc 45), a filled button's edge 52–87 / −57…−72.
-     *   On grey: 83, 74 on a chip, 58, 79–87, 39.
-     */
-    --surface-page-brand: oklab(
-      from color-mix(in oklab, var(--seed-brand) var(--_tint), var(--surface)) var(--_page-l) a b
-    );
-
-    --border-primary: var(--bg-primary);
-    --border-danger: var(--bg-danger);
-    --border-success: var(--bg-success);
-    --border-warning: var(--bg-warning);
-    --border-info: var(--bg-info);
-    --focus: var(--text-primary);
-
-    /* The brand panel (knowledge base, learning's «Continue» card): a deep shade of the brand, white on it. */
-    --surface-brand: color(
-      from oklch(from var(--seed-brand) 0.32 calc(c * 0.7) h) srgb clamp(0, r, 1) clamp(0, g, 1)
-        clamp(0, b, 1)
-    );
-    /*
-     * A highlighted panel (a learner's next step): one glow of the brand in its top corner. A fixed lightness, as the panel's own, so the panel's texts keep Lc 76 and more on
-     * its brightest point whatever the company's colour (white 93, the muted text 76 at least
-     * on the five sample brands).
-     */
-    --surface-brand-glow: color(
-      from oklch(from var(--seed-brand) 0.4 calc(c * 0.8) h) srgb clamp(0, r, 1) clamp(0, g, 1)
-        clamp(0, b, 1)
-    );
-    --surface-brand-raised: rgb(255 255 255 / 0.12);
-    /* A second button on the panel, under the pointer (the learning home's «Re-read the material») */
-    --surface-brand-raised-hover: rgb(255 255 255 / 0.2);
-    --text-on-brand: #ffffff;
-    --text-on-brand-muted: color-mix(in oklab, #ffffff 88%, var(--surface-brand));
-    --focus-on-brand: #ffffff;
-    --bg-brand-action: #ffffff;
-    --bg-brand-action-hover: color(
-      from oklch(from var(--seed-brand) 0.975 calc(c * 0.14) h) srgb clamp(0, r, 1) clamp(0, g, 1)
-        clamp(0, b, 1)
-    );
-    --text-on-brand-action: color(
-      from oklch(from var(--seed-brand) 0.24 calc(c * 0.56) h) srgb clamp(0, r, 1) clamp(0, g, 1)
-        clamp(0, b, 1)
-    );
-
-    /*
-     * Charts: the colours of series 1…6. They are categories, so only the brand and
-     * the accents, never a state colour (a red line would read as bad); a series that
-     * means something takes its role instead (`var(--bg-success)`). Teal is fifth, before
-     * the two greys: the default brand is a slate grey itself, so series 1, 5
-     * and 6 would all be grey. Pages pick one with chartSeriesColor(index) from
-     * @jobber-space/components/chart, the same for the line, its legend and its tooltip.
-     */
-    --chart-1: var(--bg-primary);
-    --chart-2: var(--bg-accent-blue-strong);
-    --chart-3: var(--bg-accent-purple-strong);
-    --chart-4: var(--bg-accent-peach-strong);
-    --chart-5: var(--bg-accent-teal-strong);
-    --chart-6: var(--text-neutral-muted);
-
-    /*
-     * The sequential scale, for an amount rather than a category: the skill matrix's levels, a
-     * heat map's cells. Five steps of the primary fill mixed into the surface,
-     * so it follows any company colour in both themes. A step is a 14 px mark beside its value,
-     * never a cell's fill behind text: text-neutral on the steps is Lc 97, 86, 73, 59, 46 light
-     * and −94, −89, −78, −60, −37 dark (measured at #09bab4), under 75 on the darker ones. Against the
-     * surface the steps go from Lc 0 to 56 (−58 dark), so the mark keeps a border-neutral edge.
-     * Pages pick one with chartSequentialColor(value, max) from @jobber-space/components/chart.
-     */
-    --chart-seq-1: color-mix(in oklab, var(--bg-primary) 12%, var(--surface));
-    --chart-seq-2: color-mix(in oklab, var(--bg-primary) 30%, var(--surface));
-    --chart-seq-3: color-mix(in oklab, var(--bg-primary) 50%, var(--surface));
-    --chart-seq-4: color-mix(in oklab, var(--bg-primary) 75%, var(--surface));
-    --chart-seq-5: var(--bg-primary);
+    --elevation-raised: 0 0.0625rem 0.125rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.4));
+    --elevation-overlay:
+      0 0.5rem 1.5rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.5)),
+      0 0.125rem 0.375rem light-dark(rgb(17 17 17 / 0.06), transparent);
+    --elevation-sheet: 0 -0.5rem 2rem light-dark(rgb(17 17 17 / 0.12), rgb(0 0 0 / 0.5));
   }
 }
 
@@ -912,9 +600,9 @@
     @apply border-neutral;
   }
 
-  /* The tint mixes from the seed, which no utility does; the text is the role's. */
+  /* The brand's tint, stronger than a role's (`--bg-selection`); the text is the page's. */
   ::selection {
     @apply text-neutral;
-    background-color: color-mix(in oklab, var(--seed-brand) 24%, var(--surface));
+    background-color: var(--bg-selection);
   }
 }

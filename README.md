@@ -65,9 +65,9 @@ see them (`packages/components/AGENTS.md`, "Texts").
 CSS variables, after the theme's import: on `:root` for the whole app, or on any element for what is inside it. Each one
 left unset keeps the theme's default.
 
-- **The look:** `--seed-brand` (the company's colour; every coloured role is computed from it), `--seed-ok`,
-  `--seed-bad`, `--seed-warn`, `--seed-info`; `--roundness` (every radius); `--density` (1 as designed, 0.875 compact,
-  1.125 roomy: the controls' sizes and the containers' default padding).
+- **The look:** `--roundness` (every radius); `--density` (1 as designed, 0.875 compact, 1.125 roomy: the controls'
+  sizes and the containers' default padding). The colours are computed from the company's colour by `generateColors`
+  and written with `themeToCss` (`packages/components/README.md`, "Theme"), not set as variables by hand.
 - **A container's padding and radius,** each `--<name>-padding` and `--<name>-radius`:
 
   | Container                                                               | Variables                                                                      |
@@ -93,7 +93,7 @@ left unset keeps the theme's default.
 
 ```css
 :root {
-  --seed-brand: #0f766e;
+  --roundness: 3;
   --card-radius: 1rem;
   --popup-padding: 0.375rem;
 }

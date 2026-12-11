@@ -2,13 +2,18 @@ import { colorTokens } from './color-tokens.js';
 import type { SchemeToken } from './color-tokens.js';
 import { normalizeColor } from './color.js';
 
-/** The seeds a theme sets, one value for both schemes: `brand` is `--seed-brand`. */
+/**
+ * The seeds a theme sets, one value for both schemes, that `generateColors` computes every colour
+ * from: `brand` the company's colour, `ok`, `bad`, `warn` and `info` the states', `neutral` the
+ * hue of the greys (a grey keeps them grey).
+ */
 export type ThemeSeeds = {
   brand?: string;
   ok?: string;
   bad?: string;
   warn?: string;
   info?: string;
+  neutral?: string;
 };
 
 /**
@@ -19,9 +24,9 @@ export type ThemeColors = Partial<Record<SchemeToken, string>>;
 
 /**
  * A theme at run time, as an app stores it for a user or a tenant: only what differs from the
- * kit's. `simple` is one colour and everything else computed; `advanced` sets seeds and any
- * colour token by hand, apart for light and dark. `roundness` is 0–4 (`--roundness`),
- * `density` 0.75–1.25 (`--density`).
+ * kit's. `simple` is one colour and everything else computed; `advanced` sets seeds, any colour
+ * token by hand, apart for light and dark, and `tones` of the app's own, a colour each
+ * (`data-tone="brand"`). `roundness` is 0–4 (`--roundness`), `density` 0.75–1.25 (`--density`).
  */
 export type Theme =
   | { mode: 'simple'; brand: string; roundness?: number; density?: number }
@@ -30,6 +35,7 @@ export type Theme =
       seeds?: ThemeSeeds;
       light?: ThemeColors;
       dark?: ThemeColors;
+      tones?: Record<string, string>;
       roundness?: number;
       density?: number;
     };
@@ -45,7 +51,12 @@ export interface ThemeIssue {
   message: string;
 }
 
-const seedNames = ['brand', 'ok', 'bad', 'warn', 'info'] as const;
+const seedNames = ['brand', 'ok', 'bad', 'warn', 'info', 'neutral'] as const;
+
+/* The kit's own tones: an app's tone takes another name. */
+const kitTones = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
+
+const toneName = /^[a-z][a-z\d-]{0,31}$/;
 
 const schemeTokens: ReadonlySet<string> = new Set(
   colorTokens.filter((info) => info.scheme === 'each').map((info) => info.name),
@@ -150,7 +161,7 @@ export function parseTheme(input: unknown, onIssue?: (issue: ThemeIssue) => void
   const known =
     input['mode'] === 'simple'
       ? ['mode', 'brand', 'roundness', 'density']
-      : ['mode', 'seeds', 'light', 'dark', 'roundness', 'density'];
+      : ['mode', 'seeds', 'light', 'dark', 'tones', 'roundness', 'density'];
 
   for (const key of Object.keys(input)) {
     if (!known.includes(key)) {
@@ -172,7 +183,7 @@ export function parseTheme(input: unknown, onIssue?: (issue: ThemeIssue) => void
 
       for (const [name, value] of Object.entries(input['seeds'])) {
         if (!(seedNames as readonly string[]).includes(name)) {
-          report(`seeds.${name}`, 'not a seed: brand, ok, bad, warn or info');
+          report(`seeds.${name}`, 'not a seed: brand, ok, bad, warn, info or neutral');
           continue;
         }
 
@@ -186,6 +197,29 @@ export function parseTheme(input: unknown, onIssue?: (issue: ThemeIssue) => void
       theme.seeds = seeds;
     } else {
       report('seeds', 'not a set of seeds');
+    }
+  }
+
+  if (input['tones'] !== undefined) {
+    if (isRecord(input['tones'])) {
+      const tones: Record<string, string> = {};
+
+      for (const [name, value] of Object.entries(input['tones'])) {
+        if (!toneName.test(name) || kitTones.includes(name)) {
+          report(`tones.${name}`, "not a tone's name: lower case, and none of the kit's six");
+          continue;
+        }
+
+        const normalized = color(`tones.${name}`, value);
+
+        if (normalized !== undefined) {
+          tones[name] = normalized;
+        }
+      }
+
+      theme.tones = tones;
+    } else {
+      report('tones', 'not a set of tones');
     }
   }
 
