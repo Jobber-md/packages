@@ -11,6 +11,7 @@
 @layer components {
   :where(
     [data-slot='skeleton'],
+    [data-slot='alert-skeleton'],
     [data-slot='avatar-skeleton'],
     [data-slot='badge-skeleton'],
     [data-slot='button-skeleton'],

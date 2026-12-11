@@ -5,15 +5,23 @@
  */
 @layer components {
   /*
+   * The box, an alert's and its skeleton's: the skeleton's lines are this type's, so it is as
+   * tall as an alert of as many lines.
+   */
+  :is([data-slot='alert'], [data-slot='alert-skeleton']) {
+    @apply text-md;
+    padding-inline: var(--alert-padding, calc(--spacing(3) * var(--density)));
+    padding-block: var(--alert-padding, calc(--spacing(2) * var(--density)));
+    border-radius: var(--alert-radius, theme(--radius-md));
+  }
+
+  /*
    * A container: whether the actions fit beside the text depends on the alert's width, not the
    * screen's (one in a narrow card on a wide screen drops them under it too).
    */
   [data-slot='alert'] {
-    @apply @container/alert flex flex-wrap items-start gap-2 text-md;
+    @apply @container/alert flex flex-wrap items-start gap-2;
     @apply bg-tone-subtle text-tone;
-    padding-inline: var(--alert-padding, calc(--spacing(3) * var(--density)));
-    padding-block: var(--alert-padding, calc(--spacing(2) * var(--density)));
-    border-radius: var(--alert-radius, theme(--radius-md));
 
     & > svg {
       @apply mt-0.5 size-icon-md shrink-0;
@@ -40,5 +48,17 @@
     [data-slot='alert'] > & {
       @apply @md/alert:-my-1.5;
     }
+  }
+
+  /*
+   * The title's line and the text's, a gap-1 apart as AlertBody puts them; the lines of one text
+   * follow each other without one. The block itself is skeleton.css's.
+   */
+  [data-slot='alert-skeleton'] {
+    @apply flex flex-col gap-1;
+  }
+
+  [data-slot='alert-skeleton-line'] {
+    @apply h-lh;
   }
 }
