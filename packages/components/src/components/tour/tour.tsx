@@ -13,8 +13,8 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import { tour } from './tour.core.js';
-import type { TourContentState, TourOptions, TourOutcome } from './tour.core.js';
+import { tour } from './tour.primitive.js';
+import type { TourContentState, TourOptions, TourOutcome } from './tour.primitive.js';
 
 const parts = createParts(tour, {
   spotlight: 'div',
@@ -62,7 +62,7 @@ export interface TourProps extends TourOptions {
  * </Tour>
  * ```
  *
- * What it does is `tour` (tour.core.ts); the step is ui-sdk's Popover without a trigger, in
+ * What it does is `tour` (tour.primitive.ts); the step is ui-sdk's Popover without a trigger, in
  * the browser's top layer (above the spotlight and the page), placed against an anchor the
  * tour moves from step to step. The step's texts are the app's, from its own step and count:
  * while the next step is `pending` the tour keeps the children it was given for the last
@@ -169,7 +169,7 @@ const noSubscription = () => () => {};
 
 /**
  * The whole page dimmed, square to the screen's edges, with a hole over the step's element
- * and the focus colour round it (tour.core.ts draws it).
+ * and the focus colour round it (tour.primitive.ts draws it).
  *
  * In `<body>`, not in the top layer: the step, in the top layer, is above it without a
  * z-index, and so is a menu or a tooltip the page opens on a step that lets it be used. Two

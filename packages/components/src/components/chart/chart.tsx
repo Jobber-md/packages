@@ -8,13 +8,13 @@ import {
   VALUE_AT,
   valueAtVars,
   valueVars,
-} from './chart.core.js';
+} from './chart-scale.js';
 /**
  * Keeps its own `data-slot` when another part renders it (`<Card render={<Chart />}>`).
  *
  * The frame around a chart: a title and description, the chart itself and a legend, and
  * the plot a line chart draws on. Server-renderable: no state, and every mark is placed in
- * percent of the plot (chart.core.ts), so nothing is measured. The points a person can
+ * percent of the plot (chart-scale.ts), so nothing is measured. The points a person can
  * hover, focus and read are ChartPoints (chart-points.tsx); the marks, @jobber-space/components/chart-line.
  *
  * ```tsx

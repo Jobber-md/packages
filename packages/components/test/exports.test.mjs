@@ -37,8 +37,12 @@ const internalFiles = new Set([
   'chart/chart-colors.d.ts',
   'chart/chart-data.d.ts',
   'chart/chart-number.d.ts',
+  'chart/chart-scale.d.ts',
   'chart-column/column-frame.d.ts',
   'date-input/segment-render.d.ts',
+  'date-range-picker/date-range-picker-value.d.ts',
+  'discard-changes/discard-changes-link.d.ts',
+  'flag/flag-store.d.ts',
   'sidebar/sidebar-drawer.d.ts',
   'theme/color.d.ts',
   'tour/tour-motion.d.ts',
@@ -105,7 +109,7 @@ test('an index exports all its files export: parts, props, types, controllers', 
       if (
         !file.endsWith('.d.ts') ||
         file === 'index.d.ts' ||
-        /\.(styles|core|primitive|preference)\.d\.ts$/.test(file) ||
+        /\.(styles|primitive|preference)\.d\.ts$/.test(file) ||
         internalFiles.has(relative)
       ) {
         continue;

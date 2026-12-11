@@ -1,7 +1,7 @@
 /*
  * Chart: the frame around a chart (a title, a description, a legend) and the plot its marks are
  * drawn on, with its axes, its grid and the points a person reaches, each with its tooltip. Every
- * mark is placed in percent of the plot by variables its part sets (chart.core.ts), so nothing is
+ * mark is placed in percent of the plot by variables its part sets (chart-scale.ts), so nothing is
  * measured. Needs theme.css.
  *
  * A plot is vertical (values up, categories across: lines, columns) or horizontal (values across
@@ -107,7 +107,7 @@
   /*
    * A category's label under its point, or a horizontal plot's value under its line. Where the
    * categories don't all fit, `data-show` lists the plot's widths it shows at (about one label
-   * per 72px, chart.core.ts): every second, third… from the first, evenly. At each width a label
+   * per 72px, chart-scale.ts): every second, third… from the first, evenly. At each width a label
    * is shown or hidden; both rules weigh the same, so a wider width's, coming after, wins.
    */
   [data-slot='chart-axis-x-tick'] {

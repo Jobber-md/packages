@@ -1,4 +1,4 @@
-export { colorScheme } from './theme.core.js';
+export { colorScheme } from './theme.preference.js';
 export { themeColors, viewportThemeColor } from './theme-color.js';
 export { ThemeColorSync } from './theme-color-sync.js';
 export { colorTokens } from './color-tokens.js';

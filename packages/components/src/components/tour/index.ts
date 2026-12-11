@@ -17,4 +17,4 @@ export { useTourAnchor } from './use-tour-anchor.js';
 export type { TourAnchorStatus, TourAnchor, UseTourAnchorOptions } from './use-tour-anchor.js';
 export { useTour } from './use-tour.js';
 export type { TourStep, UseTourOptions, UseTourResult } from './use-tour.js';
-export type { TourOutcome } from './tour.core.js';
+export type { TourOutcome } from './tour.primitive.js';

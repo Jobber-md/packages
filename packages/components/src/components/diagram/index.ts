@@ -35,8 +35,8 @@ export type {
   DiagramViewport,
   DiagramWheel,
   DiagramZoomPart,
-} from './diagram.core.js';
-export { createDiagramController } from './diagram.core.js';
+} from './diagram.primitive.js';
+export { createDiagramController } from './diagram.primitive.js';
 export { diagramVariants } from './diagram-variants.js';
 export type {
   DiagramBackground,

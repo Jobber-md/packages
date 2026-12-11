@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { lineDataPath, plotVars, valueVars } from '../dist/components/chart/chart.core.js';
+import { lineDataPath, plotVars, valueVars } from '../dist/components/chart/chart-scale.js';
 import { valueTicks } from '../dist/components/chart/index.js';
 
 test('an axis for counts steps by 1, 2 or 5 times a power of ten', () => {

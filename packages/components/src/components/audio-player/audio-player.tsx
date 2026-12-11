@@ -36,8 +36,8 @@ import { useLocale } from '#/locale/locale.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { AudioPlayerVariant, AudioPlayerSize } from './audio-player-variants.js';
-import { audioPlayer, formatTime } from './audio-player.core.js';
-import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.core.js';
+import { audioPlayer, formatTime } from './audio-player.primitive.js';
+import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.primitive.js';
 
 const defaultSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
@@ -162,7 +162,7 @@ const skip = (label: string, by: number, Icon: typeof RotateCcwIcon, disabled: b
  * <button onClick={() => player.seekAndPlay(line.start)}>…</button>
  * ```
  *
- * Its primitive (audio-player.core.ts, `audioPlayer`) keeps the element's state and does
+ * Its primitive (audio-player.primitive.ts, `audioPlayer`) keeps the element's state and does
  * what its controller and an agent ask: play, pause, seek, skip, the speed, the volume. The
  * keys, from any of its controls: Space plays and pauses, ← → move 5 seconds (with Shift,
  * 15), M mutes. The seek bar is a slider a screen reader reads as "1:05 of 3:20". The

@@ -2,7 +2,7 @@
  * ImageViewer: thumbnails that open an image over the whole screen. Its backdrop, content, title
  * and thumbnails are ui-sdk's dialog parts with slots of their own (`image-viewer-*`, through
  * withSlot), so dialog.css doesn't reach them; the stage and its buttons are its own primitive's
- * parts (image-viewer.core.ts), whose root slot, the stage, is `image-viewer`. The viewer is dark
+ * parts (image-viewer.primitive.ts), whose root slot, the stage, is `image-viewer`. The viewer is dark
  * whatever the page's scheme (`data-seed-scope` with `data-color-scheme` on its backdrop and
  * content recomputes the theme's colours inside), as photos are best seen on black. Needs
  * theme.css.

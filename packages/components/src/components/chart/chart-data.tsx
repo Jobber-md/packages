@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 
 import { ChartNumber } from './chart-number.js';
 import { ChartPoint, ChartPoints, ChartPointTooltip, ChartPointTrigger } from './chart-points.js';
-import { valueTicks } from './chart.core.js';
+import { valueTicks } from './chart-scale.js';
 import {
   Chart,
   ChartAxisX,

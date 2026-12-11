@@ -26,8 +26,8 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
-import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
+import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.primitive.js';
+import type { PhoneCountry, PhoneInputOptions } from './phone-input.primitive.js';
 
 /* A country's row in the list: its flag, its name, its calling code. */
 const renderItem = (country: PhoneCountry) => (
@@ -115,7 +115,7 @@ function PhoneInputNumber(props: InputProps) {
  * leaving the input with a number its country has none like marks it invalid
  * (`onInvalidChange`). `name` submits the E.164 in a hidden input.
  *
- * Its primitive (phone-input.core.ts, `phoneInput`) does all of it without React, and is what
+ * Its primitive (phone-input.primitive.ts, `phoneInput`) does all of it without React, and is what
  * a controller (`createPhoneInputController`) and an agent call: `setValue`, `setCountry`.
  *
  * ```tsx

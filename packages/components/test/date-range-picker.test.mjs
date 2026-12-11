@@ -11,7 +11,7 @@ import {
   pressDetails,
   toSdkValue,
   valueForBound,
-} from '../dist/components/date-range-picker/date-range-picker.core.js';
+} from '../dist/components/date-range-picker/date-range-picker-value.js';
 import { DateRangePicker } from '../dist/components/date-range-picker/date-range-picker.js';
 
 const week = { start: '2026-11-03', end: '2026-11-09' };

@@ -28,18 +28,17 @@ import type {
 } from './sidebar-variants.js';
 import {
   MOBILE_QUERY,
-  sidebar,
   sidebarCollapsed,
-  sidebarNav,
   sidebarPreference,
   TABLET_QUERY,
-} from './sidebar.core.js';
+} from './sidebar.preference.js';
+import { sidebar, sidebarNav } from './sidebar.primitive.js';
 import type {
   SidebarController,
   SidebarNavItemProps,
   SidebarNavOptions,
   SidebarOptions,
-} from './sidebar.core.js';
+} from './sidebar.primitive.js';
 
 /*
  * The phone's drawer, in a chunk of its own. On a computer the sidebar is a <nav> and never
@@ -113,7 +112,7 @@ function useCollapsed(screen: Width) {
 }
 
 /*
- * The phone's drawer open or closed is the sidebar primitive's (sidebar.core.ts), read by what
+ * The phone's drawer open or closed is the sidebar primitive's (sidebar.primitive.ts), read by what
  * shows it (the drawer) from its store. In the provider's value it would render every reader
  * again, each menu item among them, and a value that changed while boundaries still stream
  * would throw them away.
@@ -346,7 +345,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * puts on <html> before the first paint, so a reload keeps it without the server reading it.
  * Left as it is, it is the icon strip on a tablet (below `lg`) and open above.
  * Below `md` the sidebar is a drawer from its side (sidebar-drawer.tsx, loaded on a phone only).
- * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.core.ts), its
+ * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.primitive.ts), its
  * parts at the end of this file.
  *
  * Its look is sidebar.css, keyed on the parts' `data-slot`, and `data-variant` and `data-side`
@@ -534,7 +533,7 @@ export interface SidebarNavProps
  * the parents whose sub-items are open, with `onExpandedChange` (or `defaultExpanded`).
  * In the phone's drawer every parent is open.
  *
- * The sidebar's menu: one navigation tree (sidebarNav in sidebar.core.ts has its keys) around the
+ * The sidebar's menu: one navigation tree (sidebarNav in sidebar.primitive.ts has its keys) around the
  * sidebar's content and footer, its sections and their items.
  *
  * ```tsx

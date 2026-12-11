@@ -20,8 +20,8 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import { imageViewer } from './image-viewer.core.js';
-import type { ImageViewerController, ImageViewerOptions } from './image-viewer.core.js';
+import { imageViewer } from './image-viewer.primitive.js';
+import type { ImageViewerController, ImageViewerOptions } from './image-viewer.primitive.js';
 
 type Handle = PrimitiveHandle<typeof imageViewer>;
 
@@ -121,7 +121,7 @@ const thumbnailOf = (group: string, index: number) =>
  * Images that open over the whole screen from their thumbnails, on ui-sdk's dialog: the image
  * grows out of the thumbnail pressed, and shrinks back into the one of the image shown when it
  * closes. With several, the arrows and ← → (Home, End) step through them, a swipe too, and a
- * counter says where it is; the zoom is ui-sdk's canvas viewport (image-viewer.core.ts): the
+ * counter says where it is; the zoom is ui-sdk's canvas viewport (image-viewer.primitive.ts): the
  * buttons, + − 0, Ctrl or ⌘ with the wheel, a pinch, a double click, and a drag pans.
  *
  * It closes with Escape, the close button or a press beside the image, and focus returns to
@@ -141,7 +141,7 @@ const thumbnailOf = (group: string, index: number) =>
  * being the image's index. Each image takes its `width` and `height`, or numbers in its
  * proportions; without them the viewer finds its proportions itself.
  *
- * Its primitive (image-viewer.core.ts, `imageViewer`) does the steps, the keys, the swipe and
+ * Its primitive (image-viewer.primitive.ts, `imageViewer`) does the steps, the keys, the swipe and
  * the zoom without React, and is what `viewer` (`createImageViewerController`) and an agent
  * call while it is open: `show`, `next`, `previous`, `first`, `last`, `zoomIn`, `zoomOut`,
  * `resetZoom`. The stage is a group named by `label`.

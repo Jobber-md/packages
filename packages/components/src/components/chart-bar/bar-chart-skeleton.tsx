@@ -2,7 +2,7 @@ import type { ComponentProps, CSSProperties } from 'react';
 
 import { repeat } from '@jobber-space/utils/arrays';
 
-import { horizontalPlotHeight } from '#/components/chart/chart.core.js';
+import { horizontalPlotHeight } from '#/components/chart/chart-scale.js';
 import { Skeleton } from '#/components/skeleton/skeleton.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
 

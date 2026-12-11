@@ -16,7 +16,7 @@ import type {
   DiagramEdgeWeight,
   DiagramPosition,
 } from './diagram-variants.js';
-import { diagram } from './diagram.core.js';
+import { diagram } from './diagram.primitive.js';
 import type {
   DiagramBend,
   DiagramDragPreviewState,
@@ -27,7 +27,7 @@ import type {
   DiagramPortType,
   DiagramSide,
   DiagramZoomPart,
-} from './diagram.core.js';
+} from './diagram.primitive.js';
 
 /* The node a port is on. */
 const NodeContext = createContext<string | null>(null);
@@ -73,7 +73,7 @@ export interface DiagramProps extends DiagramOptions, Omit<PartProps<'div'>, 'de
  * ```
  *
  * The edges' ends are ports, by their keys; the canvas measures where each port is on its node,
- * so a node is any size and its ports anywhere on it. diagram.core.ts lists the keys.
+ * so a node is any size and its ports anywhere on it. diagram.primitive.ts lists the keys.
  *
  * A chart of a tree places its nodes with `layout`, from their measured sizes, and takes a
  * node dropped on another as a new parent:

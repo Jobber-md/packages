@@ -147,9 +147,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
   `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `sortable` (lists put in order, on
   `createTransfer`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
-- **Files of a component:** `<name>.tsx` its React parts, `<name>.css` its look, `<name>-variants.ts` its axes, and `<name>.core.ts` what
-  it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`: its primitive and preferences
-  (`sidebar/sidebar.core.ts`: `sidebarNav`, `sidebarPreference`). A part only some screens render goes in a file of
+- **Files of a component:** `<name>.tsx` its React parts, `<name>.css` its look, `<name>-variants.ts` its axes,
+  `<name>.primitive.ts` its primitive (`definePrimitive`, with its options, controller and helpers) and
+  `<name>.preference.ts` its saved preference: what it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`
+  (`sidebar/sidebar.primitive.ts`: `sidebar`, `sidebarNav`; `sidebar/sidebar.preference.ts`: `sidebarPreference`).
+  Other plain code without React is a file named by what it holds (`chart/chart-scale.ts`, `flag/flag-store.ts`). A part only some screens render goes in a file of
   its own that the component loads with `lazy()`, so it isn't in every page's first load: `sidebar-drawer.tsx`, the
   sidebar on a phone; so does a skeleton, a server component (`button-skeleton.tsx`). A file is split by what a piece
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
@@ -159,7 +161,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `<name>Variants`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
-  `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`; the theme's own, `src/theme/theme.core.ts`: `colorScheme`). It goes on `<html>`
+  `<name>.preference.ts` (`sidebar.preference.ts`: `sidebarPreference`; the theme's own, `src/theme/theme.preference.ts`: `colorScheme`). It goes on `<html>`
   through ui-sdk's `<Preferences>`, rendered where it's needed: a component's own preference by the component, as
   `SidebarProvider` renders the sidebar's, so a page without the sidebar loads none of it; one every page needs (the
   theme) in the app's own list, rendered with `Preferences` (`@jobber-space/components/preferences`) at the top of its root layout's
