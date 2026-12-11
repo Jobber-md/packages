@@ -3,7 +3,7 @@ import type { ColorToken } from './color-tokens.js';
 
 /**
  * The colours the browser computed for the theme's tokens on an element (the page's <html>, a
- * `data-seed-scope` preview), so a settings screen shows and measures what the CSS formulas gave
+ * `data-color-scheme` preview), so a settings screen shows and measures what the CSS formulas gave
  * without repeating them: each as the browser writes a computed colour (`rgb(…)`,
  * `color(srgb …)`, `oklab(…)`), which `contrast` and `parseTheme` read. In the browser only; a
  * token the element doesn't have is left out.

@@ -19,9 +19,9 @@
  * the app's Preferences), `dark`, or `system` while the system prefers dark. It sets
  * `color-scheme` (section 2, "The scheme"), and every colour is one value,
  * `light-dark(light, dark)`, that the browser resolves by it; the `dark` variant below matches
- * the same two, for the components' `dark:`. An element with `data-seed-scope` and
- * `data-color-scheme="dark"` is dark on a light page, and `data-seed-scope="light"` keeps it light
- * on a dark one; `themeToStyle` gives one its own colours (the brand settings' preview shows both).
+ * the same two, for the components' `dark:`. Any other element with `data-color-scheme` is a scope
+ * of its own: `dark` on a light page, `light` on a dark one, and the theme's tokens are declared on
+ * it again; `themeToStyle` gives one its own colours (the brand settings' preview shows both).
  *
  * Custom utilities (pt-safe-4 …) live in ./utilities/, one file per family.
  */
@@ -34,14 +34,26 @@
 /*
  * `dark:` and `@variant dark`: the scheme chosen on <html> (src/theme), `dark`, or
  * `system` while the system prefers dark, as ui-sdk's guide writes it ("Style by Preferences").
+ * A light scope inside a dark one (a light preview on a dark page) is left out, one level deep:
+ * a dark scope inside that light one is the rare case a selector can't tell without :has().
  */
 @custom-variant dark {
-  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *):not(
+      :where(
+        [data-color-scheme='dark'] [data-color-scheme='light'],
+        [data-color-scheme='dark'] [data-color-scheme='light'] *
+      )
+    ) {
     @slot;
   }
 
   @media (prefers-color-scheme: dark) {
-    &:where([data-color-scheme='system'], [data-color-scheme='system'] *) {
+    &:where([data-color-scheme='system'], [data-color-scheme='system'] *):not(
+        :where(
+          [data-color-scheme='system'] [data-color-scheme='light'],
+          [data-color-scheme='system'] [data-color-scheme='light'] *
+        )
+      ) {
       @slot;
     }
   }
@@ -551,25 +563,25 @@
 
   /*
    * ===== 2. The scheme: `color-scheme`, which every light-dark() of the theme resolves by =====
-   * Light by default; dark or the system's where <html> or a seed scope says so. Any other scope
-   * inherits its page's, and `data-seed-scope="light"` stays light on a dark page. Only <html>
-   * and the scopes: they are where the theme's tokens are declared. Each rule here is the one a
-   * build that rewrites light-dark() (Lightning CSS) gives its variables on, so the scheme is
-   * the same in both forms.
+   * Light by default; what `data-color-scheme` says on <html> or on any element inside it, which
+   * is then a scope: `light` stays light on a dark page. Only <html> and the scopes: they are
+   * where the theme's tokens are declared. Each rule here is the one a build that rewrites
+   * light-dark() (Lightning CSS) gives its variables on, so the scheme is the same in both forms.
+   * The four weigh the same, so a scope's own attribute wins over the page's by being on it.
    */
   :root {
     color-scheme: light;
   }
 
-  :where(:root, [data-seed-scope])[data-color-scheme='dark'] {
+  [data-color-scheme='dark'] {
     color-scheme: dark;
   }
 
-  :where(:root, [data-seed-scope])[data-color-scheme='system'] {
+  [data-color-scheme='system'] {
     color-scheme: light dark;
   }
 
-  [data-seed-scope='light'] {
+  [data-color-scheme='light'] {
     color-scheme: light;
   }
 
@@ -579,7 +591,7 @@
    * Declared on the scopes too, as the colours are (themes/default.css).
    */
   :root,
-  [data-seed-scope] {
+  [data-color-scheme] {
     --elevation-raised: 0 0.0625rem 0.125rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.4));
     --elevation-overlay:
       0 0.5rem 1.5rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.5)),

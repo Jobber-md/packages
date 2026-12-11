@@ -77,7 +77,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **What a project may set:** a container's padding and radius are a public
   variable with the theme's default as its fallback, never a fixed class: `[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))] p-(--ui-card-p)`.
   The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
-  arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-seed-scope` with its
+  arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-color-scheme` scope with its
   own --roundness wouldn't change. Sizes of controls come from --density (theme.css); what sits inside a padded
   container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`). A pill (a switch,
   a chip, a track and its bar, a round button) is `rounded-pill`, which follows --roundness and is square at 0;

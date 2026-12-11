@@ -297,7 +297,7 @@ export function ThemeEditor() {
           <div className="grid gap-4 md:grid-cols-2">
             <div
               ref={lightPreview}
-              data-seed-scope="light"
+              data-color-scheme="light"
               style={themeToStyle(theme, 'light') as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
@@ -305,7 +305,6 @@ export function ThemeEditor() {
             </div>
             <div
               ref={darkPreview}
-              data-seed-scope
               data-color-scheme="dark"
               style={themeToStyle(theme, 'dark') as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"

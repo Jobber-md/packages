@@ -38,14 +38,14 @@ export function defaultThemeCss() {
  *
  * Light and dark in one value, light-dark(light, dark): the scheme is \`color-scheme\` (theme.css,
  * "The scheme"), so the browser picks a side where the colour is used. Declared on every
- * [data-seed-scope] as well as :root: a build that rewrites light-dark() for older browsers
+ * [data-color-scheme] scope as well as :root: a build that rewrites light-dark() for older browsers
  * (Lightning CSS, under Next or Vite) turns it into variables that resolve where the token is
  * declared, so a scope dark on a light page declares it again. In Tailwind's \`theme\` layer, as
  * theme.css's roles: an app's own values outside layers (\`themeToCss\`) win.
  */
 @layer theme {
   :root,
-  [data-seed-scope] {
+  [data-color-scheme] {
 ${sections.join('\n\n')}
   }
 }
