@@ -1,6 +1,7 @@
 'use client';
 
 import { Field as SdkField } from '@ui-sdk/react/field';
+import { InputGroup as SdkInputGroup } from '@ui-sdk/react/input';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as SdkSelect from '@ui-sdk/react/select';
 import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
@@ -8,7 +9,7 @@ import { useId, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
-import { InputGroup, InputGroupInput } from '#/components/input-group/input-group.js';
+import { InputGroupInput } from '#/components/input-group/input-group.js';
 import { useLocale } from '#/components/locale/locale.js';
 import {
   Select,
@@ -22,14 +23,11 @@ import {
 } from '#/components/select/select.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { mergeClass } from '#/utils/cn.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.core.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.core.js';
-import { phoneInputStyles } from './phone-input.styles.js';
-
-const styles = phoneInputStyles();
 
 /* A country's row in the list: its flag, its name, its calling code. */
 const renderItem = (country: PhoneCountry) => (
@@ -200,7 +198,7 @@ export function PhoneInput({
           The country's own field: the Field the input is in takes the input alone, its label
           pointing at the number and its errors describing it; the button keeps its own name.
         */}
-        <SdkField className="contents">
+        <SdkField render={withSlot('phone-input-country-field', 'div', undefined)}>
           <Select<string>
             items={items}
             value={state.country ?? null}
@@ -213,7 +211,8 @@ export function PhoneInput({
           >
             <SdkSelect.SelectTrigger
               aria-labelledby={`${id}-country-name`}
-              className={styles.country()}
+              // ui-sdk's slot is `select-trigger`, SelectTrigger's too: ours (sdk/with-slot.ts).
+              render={withSlot('phone-input-country', 'button', undefined)}
             >
               <span id={`${id}-country-name`} className="sr-only">
                 {countryLabel(chosen?.name)}
@@ -223,10 +222,10 @@ export function PhoneInput({
               ) : (
                 <GlobeIcon aria-hidden className="size-icon-md" />
               )}
-              <span className={styles.dial()}>{chosen?.dial}</span>
-              <ChevronsUpDownIcon aria-hidden className={styles.chevron()} />
+              <span data-slot="phone-input-dial">{chosen?.dial}</span>
+              <ChevronsUpDownIcon data-slot="phone-input-chevron" aria-hidden />
             </SdkSelect.SelectTrigger>
-            <SelectContent align="start" className={styles.content()}>
+            <SelectContent align="start">
               <SelectInput aria-label={searchLabel} placeholder={searchLabel} />
               <SelectEmpty>{emptyText}</SelectEmpty>
               <SelectList>
@@ -264,7 +263,15 @@ export function PhoneInput({
     'root',
     {},
     {
-      render: <InputGroup className={mergeClass(styles.root({ size }), className)} />,
+      // ui-sdk's input group, under a slot of its own (phone-input.css): a field's sizes, not
+      // InputGroup's.
+      render: (
+        <SdkInputGroup
+          render={withSlot('phone-input', 'div', undefined)}
+          data-size={size ?? 'md'}
+          {...(className !== undefined && { className })}
+        />
+      ),
       children: (state: { country: string | undefined; value: string }) => parts(state),
     },
     'div',

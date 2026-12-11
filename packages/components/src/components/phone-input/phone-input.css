@@ -1,0 +1,56 @@
+/*
+ * PhoneInput: the country's button (its flag and calling code) at the start of a control group's
+ * frame (`@utility control-group`, utilities/control.css), the number after it, a line between
+ * them. `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Its
+ * list is Select's (select.css). Needs theme.css.
+ */
+@layer components {
+  [data-slot='phone-input'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control-group;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+
+    /* Wide enough for a long name and its calling code. */
+    & [data-slot='select-content'] {
+      @apply w-80 max-w-[calc(100vw-1rem)];
+    }
+  }
+
+  /*
+   * The country's own field, so the Field the number is in takes the number alone: no box of its
+   * own.
+   */
+  [data-slot='phone-input-country-field'] {
+    @apply contents;
+  }
+
+  /* Over the group's own border at the start, as tall as the group, its corners the group's. */
+  [data-slot='phone-input-country'] {
+    @apply relative -my-px -ms-px flex shrink-0 cursor-default items-center gap-1.5 self-stretch rounded-s-[inherit] border-e border-control ps-2.5 pe-2 text-neutral outline-none select-none;
+    @apply transition-[background-color] duration-fast ease-out;
+    @apply hover:bg-neutral-subtle-hover focus-visible:bg-neutral-subtle-hover data-open:bg-neutral-subtle-hover;
+    @apply disabled:cursor-not-allowed data-disabled:cursor-not-allowed;
+    /* A tap within 44px on a touch screen. */
+    @apply tap-target;
+  }
+
+  [data-slot='phone-input-dial'] {
+    @apply control-text tabular-nums;
+  }
+
+  [data-slot='phone-input-chevron'] {
+    @apply text-neutral-subtle [&:not([class*='size-'])]:size-icon-sm;
+  }
+}

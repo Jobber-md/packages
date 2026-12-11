@@ -45,6 +45,8 @@
 @import '../components/number-input/number-input.css';
 @import '../components/otp-input/otp-input.css';
 @import '../components/password-input/password-input.css';
+@import '../components/select/select.css';
+@import '../components/phone-input/phone-input.css';
 @import '../components/checkbox/checkbox.css';
 @import '../components/checkbox-group/checkbox-group.css';
 @import '../components/radio/radio.css';
