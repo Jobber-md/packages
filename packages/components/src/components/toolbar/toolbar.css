@@ -1,0 +1,62 @@
+/*
+ * Toolbar: a framed row of buttons, links, inputs and groups, or a column (`data-orientation`,
+ * which ui-sdk sets from `orientation`), on ui-sdk's slots. Needs theme.css.
+ */
+@layer components {
+  [data-slot='toolbar'] {
+    @apply flex items-center gap-1 rounded-lg border border-neutral bg-surface p-1;
+
+    &[data-orientation='vertical'] {
+      @apply w-fit flex-col;
+    }
+  }
+
+  /*
+   * A ghost button with the page's text; pressed (a toggle), it takes the primary tint. A
+   * ToolbarButton drawn as a trigger (`render={<MenuTrigger />}`, as ui-sdk joins a menu or a
+   * popover to the toolbar) carries the trigger's slot, which has no look of its own: the mark
+   * ToolbarButton writes gives it the toolbar's. Drawn as a part that has a look (a Button), it
+   * keeps that part's.
+   */
+  [data-slot='toolbar-button'],
+  [data-toolbar-button]:is(
+    [data-slot='menu-trigger'],
+    [data-slot='popover-trigger'],
+    [data-slot='dialog-trigger'],
+    [data-slot='hover-card-trigger']
+  ) {
+    @apply inline-flex h-control-md items-center justify-center gap-2 rounded-md px-control-sm text-md font-medium text-neutral;
+    @apply [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
+    @apply hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed;
+    @apply data-pressed:bg-primary-subtle data-pressed:text-primary hover:data-pressed:bg-primary-subtle-hover active:data-pressed:bg-primary-subtle-pressed;
+    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+    @apply transition-[scale] duration-fast ease-out active:scale-press;
+    @apply focus-ring;
+  }
+
+  [data-slot='toolbar-link'] {
+    @apply inline-flex h-control-md items-center rounded-md px-control-sm text-md font-medium text-neutral-muted hover:text-neutral;
+    @apply focus-ring;
+  }
+
+  /* Across the toolbar: a vertical line in a horizontal toolbar, and the reverse. */
+  [data-slot='toolbar-separator'] {
+    @apply mx-1 h-5 border-l border-neutral;
+
+    &[data-orientation='horizontal'] {
+      @apply mx-0 my-1 h-0 w-5 border-t border-l-0;
+    }
+  }
+
+  [data-slot='toolbar-group'] {
+    @apply flex items-center gap-1;
+
+    &[data-orientation='vertical'] {
+      @apply flex-col;
+    }
+  }
+
+  [data-slot='toolbar-input'] {
+    @apply control w-40;
+  }
+}

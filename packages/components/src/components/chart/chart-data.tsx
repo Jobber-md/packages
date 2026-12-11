@@ -71,7 +71,7 @@ export interface DataChartProps<Row extends ChartRow> {
   formatX?: ((row: Row, index: number) => string) | undefined;
   /** The points a person reaches, each with its tooltip: on by default; off, the chart is a picture. */
   points?: boolean | undefined;
-  /** The plot's height: `h-56` by default; a BarChart's as tall as its rows. */
+  /** The plot's classes, its height (`h-80`): 224px by default; a BarChart's as tall as its rows. */
   plotClassName?: string | undefined;
   className?: string | undefined;
 }
@@ -193,7 +193,7 @@ export function ChartFrame<Row extends ChartRow>({
   format,
   formatX,
   points = true,
-  plotClassName = 'h-56',
+  plotClassName,
   plotStyle,
   className,
   marks,
@@ -249,6 +249,8 @@ export function ChartFrame<Row extends ChartRow>({
         min={scale.min}
         count={count}
         orientation={orientation}
+        // Its default height, chart.css's: a class given in `plotClassName` sits above it.
+        data-frame=""
         className={plotClassName}
         style={plotStyle}
       >

@@ -1,0 +1,201 @@
+/*
+ * Diagram: a canvas of nodes and wires, on the slots of our own `diagram` primitive
+ * (diagram.core.ts). The canvas fills its box and grabs while it pans; a node shows when it's
+ * selected, taken by a rectangle or carried (its look is the app's); a port lights up while a
+ * wire can land on it; an edge takes a tone, dashes and weight; the controls and the minimap
+ * float in a corner (`data-position`). The frame holds the view as --diagram-x, --diagram-y and
+ * --diagram-zoom, which the background reads. Needs theme.css.
+ */
+@layer components {
+  [data-slot='diagram-surface'] {
+    @apply relative isolate h-full w-full touch-none overflow-clip outline-none select-none;
+    @apply data-panning:cursor-grabbing;
+    /* A palette item over it, about to land. */
+    @apply data-drop:outline-2 data-drop:-outline-offset-2 data-drop:outline-primary data-drop:outline-solid;
+  }
+
+  /*
+   * Dots by default (`data-variant`), a grid of lines, or nothing: scaled with the canvas
+   * through the variables the frame sets as it pans.
+   */
+  [data-slot='diagram-background'] {
+    @apply pointer-events-none absolute inset-0 -z-10;
+    @apply [background-position:var(--diagram-x,0)_var(--diagram-y,0)];
+    @apply [background-size:calc(var(--diagram-gap)*var(--diagram-zoom,1))_calc(var(--diagram-gap)*var(--diagram-zoom,1))];
+
+    &[data-variant='dots'] {
+      @apply bg-[radial-gradient(circle,var(--border-color-neutral)_1px,transparent_1.5px)] [--diagram-gap:20px];
+    }
+
+    &[data-variant='lines'] {
+      @apply bg-[linear-gradient(to_right,var(--border-color-neutral)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-color-neutral)_1px,transparent_1px)] opacity-60 [--diagram-gap:24px];
+    }
+
+    &[data-variant='none'] {
+      @apply hidden;
+    }
+  }
+
+  [data-slot='diagram-node'] {
+    @apply rounded-lg outline-none;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid;
+    @apply data-dragging:z-20 data-dragging:cursor-grabbing;
+  }
+
+  /*
+   * A dot on its node's edge (`data-side`), half outside it. `data-connect`: `candidate` while
+   * a wire can land on it, `target` while it would, `source` while a wire leaves it.
+   */
+  [data-slot='diagram-port'] {
+    @apply absolute z-10 size-2.5 rounded-full border border-neutral bg-surface;
+    @apply transition-[scale,background-color,border-color] duration-150 ease-out;
+    @apply data-[type=source]:cursor-crosshair;
+    @apply data-[connect=candidate]:border-primary;
+    @apply data-[connect=target]:scale-150 data-[connect=target]:border-primary data-[connect=target]:bg-primary;
+    @apply data-[connect=source]:border-primary data-[connect=source]:bg-primary;
+
+    &[data-side='left'] {
+      @apply top-1/2 left-0 -translate-1/2;
+    }
+
+    &[data-side='right'] {
+      @apply top-1/2 right-0 translate-x-1/2 -translate-y-1/2;
+    }
+
+    &[data-side='top'] {
+      @apply top-0 left-1/2 -translate-1/2;
+    }
+
+    &[data-side='bottom'] {
+      @apply bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2;
+    }
+  }
+
+  /*
+   * Each edge's own drawing, as large as the canvas, under the nodes; only its line takes the
+   * pointer. Its colour is its tone's text (`data-tone`), the line's and its arrow's: a neutral
+   * edge's is the subtle one, as a status dot's.
+   */
+  [data-slot='diagram-edge-drawing'] {
+    @apply pointer-events-none absolute top-0 left-0 size-px overflow-visible text-neutral-subtle;
+
+    &[data-tone]:not([data-tone='neutral']) {
+      @apply text-tone;
+    }
+  }
+
+  /* The line, dashed (`data-variant`) or heavier (`data-weight`) as the edge says. */
+  [data-slot='diagram-edge'] {
+    @apply fill-none stroke-current [stroke-width:1.5] [vector-effect:non-scaling-stroke];
+
+    &[data-variant='dashed'] {
+      @apply [stroke-dasharray:4_4];
+    }
+
+    &[data-weight='strong'] {
+      @apply [stroke-width:2.5];
+    }
+  }
+
+  /* A wider, unseen line over it that takes the pointer, for a label that shows on hover. */
+  [data-slot='diagram-edge-hit'] {
+    @apply [pointer-events:stroke] fill-none stroke-transparent [stroke-width:16];
+  }
+
+  [data-slot='diagram-edge-label'] {
+    @apply z-10 whitespace-nowrap;
+  }
+
+  /* The wire being drawn. */
+  [data-slot='diagram-wire'] {
+    @apply fill-none stroke-primary [stroke-width:1.5] [stroke-dasharray:5_4];
+  }
+
+  [data-slot='diagram-lasso'] {
+    @apply pointer-events-none absolute z-30 rounded-sm border border-primary bg-primary-subtle/50;
+  }
+
+  /*
+   * The controls and a node's toolbar: our Toolbar under slots of their own, so they float
+   * over the canvas with a toolbar's look, written here as toolbar.css writes it. Their buttons
+   * are the toolbar's, `toolbar-button`.
+   */
+  :is([data-slot='diagram-controls'], [data-slot='diagram-node-toolbar']) {
+    @apply flex items-center gap-1 rounded-lg border border-neutral bg-surface p-1;
+    @apply z-30 shadow-raised;
+  }
+
+  [data-slot='diagram-controls'] {
+    @apply absolute;
+  }
+
+  /*
+   * Over its node at the same size whatever the zoom (the primitive places and scales it), as
+   * wide as its buttons; it fades in.
+   */
+  [data-slot='diagram-node-toolbar'] {
+    @apply w-max transition-opacity duration-150 ease-out starting:opacity-0;
+  }
+
+  /* A column of buttons, and only as wide as they are, as a vertical toolbar. */
+  :is(
+    [data-slot='diagram-controls'],
+    [data-slot='diagram-node-toolbar']
+  )[data-orientation='vertical'] {
+    @apply w-fit flex-col;
+  }
+
+  /* The zoom as a number, at a width that doesn't jump as it changes. */
+  [data-slot='toolbar-button'][data-zoom='reset'] {
+    @apply w-12 px-0 text-xs tabular-nums;
+  }
+
+  /* A palette item for the canvas. */
+  [data-slot='diagram-source'] {
+    @apply cursor-grab touch-none select-none;
+    @apply aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-dragging:opacity-50;
+  }
+
+  /* The whole canvas, small; hidden on small screens. */
+  [data-slot='diagram-minimap'] {
+    @apply absolute z-30 h-32 w-48 overflow-hidden rounded-lg border border-neutral bg-surface shadow-raised;
+    @apply cursor-pointer max-md:hidden;
+  }
+
+  :is([data-slot='diagram-controls'], [data-slot='diagram-minimap']) {
+    &[data-position='top-left'] {
+      @apply top-3 left-3;
+    }
+
+    &[data-position='top-right'] {
+      @apply top-3 right-3;
+    }
+
+    &[data-position='bottom-left'] {
+      @apply bottom-3 left-3;
+    }
+
+    &[data-position='bottom-right'] {
+      @apply right-3 bottom-3;
+    }
+  }
+
+  [data-slot='diagram-minimap-canvas'] {
+    @apply size-full;
+  }
+
+  [data-slot='diagram-minimap-node'] {
+    @apply fill-(--background-color-neutral) [fill-opacity:0.3];
+    @apply data-selected:fill-(--background-color-primary) data-selected:[fill-opacity:1];
+  }
+
+  /* The part of the canvas on screen. */
+  [data-slot='diagram-minimap-view'] {
+    @apply fill-(--background-color-primary-subtle) [fill-opacity:0.4];
+    @apply stroke-(--border-color-primary) [stroke-width:1.5] [vector-effect:non-scaling-stroke];
+  }
+
+  [data-slot='diagram-drag-preview'] {
+    @apply z-50 w-max opacity-90;
+  }
+}

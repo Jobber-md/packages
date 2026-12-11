@@ -9,11 +9,6 @@ import {
   VALUE_TOP,
   valueVars,
 } from '#/components/chart/chart.core.js';
-import { cn } from '#/utils/cn.js';
-
-import { chartLineStyles } from './chart-line.styles.js';
-
-const styles = chartLineStyles();
 
 export interface ChartLineProps extends Omit<ComponentProps<'svg'>, 'color' | 'values'> {
   /** One per category, in order; `null` leaves a gap. */
@@ -44,7 +39,6 @@ export function ChartLine({
   min,
   color,
   dots = false,
-  className,
   style,
   ...props
 }: ChartLineProps) {
@@ -55,12 +49,11 @@ export function ChartLine({
         aria-hidden
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
-        className={cn(styles.line(), className)}
         style={{ ...plotVars(max, min), ...style }}
         {...props}
       >
         <path
-          className={styles.path()}
+          data-slot="chart-line-path"
           d={lineDataPath(values)}
           stroke={color}
           vectorEffect="non-scaling-stroke"
@@ -102,22 +95,11 @@ export interface ChartDotProps extends Omit<ComponentProps<'span'>, 'color'> {
 }
 
 /** A value's dot on its line: shows a value alone between two gaps too. */
-export function ChartDot({
-  index,
-  count,
-  value,
-  max,
-  min,
-  color,
-  className,
-  style,
-  ...props
-}: ChartDotProps) {
+export function ChartDot({ index, count, value, max, min, color, style, ...props }: ChartDotProps) {
   return (
     <span
       data-slot="chart-dot"
       aria-hidden
-      className={cn(styles.dot(), className)}
       style={{
         ...categoryVars(index, count),
         ...valueVars(value, max, min),

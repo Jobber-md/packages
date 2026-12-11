@@ -1,0 +1,73 @@
+/*
+ * A column chart's marks inside ChartPlotArea: a band per category, its columns side by side at
+ * the bottom of it, one per series, or stacked on each other (`data-stacked` on the group). The
+ * groups stand apart (chart-column.tsx keeps room on both sides of each band); the columns of a
+ * group touch but for a hairline. In a horizontal plot (ChartPlot's `data-orientation`) the same
+ * parts are bars: each band a row, its bars from the inline start across. Places and lengths are
+ * the variables each part sets (chart.core.ts); its paint is its inline style. Needs theme.css.
+ */
+@layer components {
+  [data-slot='chart-columns'] {
+    @apply pointer-events-none absolute inset-0;
+  }
+
+  [data-slot='chart-column-group'] {
+    @apply absolute flex justify-center gap-px;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply inset-y-0 start-(--ui-chart-band-at) w-(--ui-chart-band) items-end;
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply inset-x-0 top-(--ui-chart-band-at) h-(--ui-chart-band) flex-col items-start;
+    }
+  }
+
+  /*
+   * Placed from where it starts (`relative`, shifted from the axis's start to it): the zero line,
+   * or the end of the column under it in a stack, whose columns lie over each other (`absolute`,
+   * the whole band wide). Rounded at its free end, unless stacked. Above nothing, a hairline still
+   * shows it; only 0 (`data-zero`) has none.
+   */
+  [data-slot='chart-column'] {
+    @apply relative flex-1;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply inset-x-0 bottom-(--ui-chart-start) h-(--ui-chart-length);
+      @apply max-w-10 min-w-px;
+
+      &:not([data-zero]) {
+        @apply min-h-px;
+      }
+
+      &:not([data-negative]) {
+        @apply rounded-t-sm;
+      }
+
+      &[data-negative] {
+        @apply rounded-b-sm;
+      }
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply inset-y-0 start-(--ui-chart-start) w-(--ui-chart-length);
+      @apply max-h-10 min-h-px;
+
+      &:not([data-zero]) {
+        @apply min-w-px;
+      }
+
+      &:not([data-negative]) {
+        @apply rounded-e-sm;
+      }
+
+      &[data-negative] {
+        @apply rounded-s-sm;
+      }
+    }
+
+    [data-slot='chart-column-group'][data-stacked] & {
+      @apply absolute m-auto rounded-none!;
+    }
+  }
+}

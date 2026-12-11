@@ -93,27 +93,26 @@ export function linePath(values: readonly (number | null)[], max = 100, min = 0)
 
 /*
  * How many category labels fit across the plot, by its width (a container query on
- * ChartPlot), about one per 72px. Each class is written out, so Tailwind finds it.
+ * ChartPlot, chart.css), about one per 72px: the plot's widths by the names chart.css gives
+ * them, from the narrowest.
  */
 const LABEL_ROOM = [
-  { labels: 4, show: 'inline', hide: 'hidden' },
-  { labels: 5, show: '@sm/chart-plot:inline', hide: '@sm/chart-plot:hidden' },
-  { labels: 7, show: '@lg/chart-plot:inline', hide: '@lg/chart-plot:hidden' },
-  { labels: 9, show: '@2xl/chart-plot:inline', hide: '@2xl/chart-plot:hidden' },
-  { labels: 12, show: '@4xl/chart-plot:inline', hide: '@4xl/chart-plot:hidden' },
-  { labels: 16, show: '@6xl/chart-plot:inline', hide: '@6xl/chart-plot:hidden' },
+  { labels: 4, width: 'base' },
+  { labels: 5, width: 'sm' },
+  { labels: 7, width: 'lg' },
+  { labels: 9, width: '2xl' },
+  { labels: 12, width: '4xl' },
+  { labels: 16, width: '6xl' },
 ] as const;
 
 /**
- * Whether the `index`-th of `count` category labels shows, as classes for each plot width:
- * every label while they fit, else every second, third… from the first, evenly.
+ * The plot's widths at which the `index`-th of `count` category labels shows, for its
+ * `data-show`: every label while they fit, else every second, third… from the first, evenly.
  */
-export function categoryLabelClasses(index: number, count: number) {
-  return LABEL_ROOM.map(({ labels, show, hide }) => {
-    const step = Math.max(Math.ceil(count / labels), 1);
-
-    return index % step === 0 ? show : hide;
-  });
+export function categoryLabelWidths(index: number, count: number) {
+  return LABEL_ROOM.filter(({ labels }) => index % Math.max(Math.ceil(count / labels), 1) === 0)
+    .map(({ width }) => width)
+    .join(' ');
 }
 
 /*
@@ -124,9 +123,9 @@ export function categoryLabelClasses(index: number, count: number) {
  * variable on itself, which wins for it. Without either, 0–100 and one category.
  *
  * The places below are lengths along an axis, not sides: a mark sets them as its own
- * variables (`--ui-chart-at`, `--ui-chart-band-at`…), and its classes put them on the side
+ * variables (`--ui-chart-at`, `--ui-chart-band-at`…), and its rules put them on the side
  * the plot's orientation says, values up from the bottom of a vertical plot or across from
- * the inline start of a horizontal one (chart.styles.ts).
+ * the inline start of a horizontal one (chart.css).
  */
 
 /** Where `value` is between the range's ends, 0 to 1, in CSS. */
@@ -172,13 +171,13 @@ export function categoryVars(index: number, count?: number): CSSProperties {
   } as CSSProperties;
 }
 
-/** A mark's value and its place along the value axis, which its classes put on the plot's side. */
+/** A mark's value and its place along the value axis, which its rules put on the plot's side. */
 export function valueAtVars(value: number, max?: number, min?: number): CSSProperties {
   return { ...valueVars(value, max, min), '--ui-chart-at': VALUE_AT } as CSSProperties;
 }
 
 /**
- * A band's category and its place and width along the category axis, which its classes put
+ * A band's category and its place and width along the category axis, which its rules put
  * on the plot's side: the whole band by default, or a share of it (a column chart's group).
  */
 export function bandVars(

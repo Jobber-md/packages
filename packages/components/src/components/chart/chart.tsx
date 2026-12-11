@@ -1,20 +1,14 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-
 import {
   CATEGORY_MIDDLE,
-  categoryLabelClasses,
+  categoryLabelWidths,
   categoryVars,
   plotVars,
   VALUE_AT,
   valueAtVars,
   valueVars,
 } from './chart.core.js';
-import { chartStyles } from './chart.styles.js';
-
-const styles = chartStyles();
-
 /**
  * Keeps its own `data-slot` when another part renders it (`<Card render={<Chart />}>`).
  *
@@ -40,43 +34,32 @@ const styles = chartStyles();
  * The range (`max`, `min`) and the number of categories (`count`) are the plot's, given once:
  * every mark inside takes them, and sets only its value or its category's index.
  */
-export function Chart({ className, ...props }: ComponentProps<'figure'>) {
-  return <figure {...props} data-slot="chart-root" className={cn(styles.root(), className)} />;
+export function Chart(props: ComponentProps<'figure'>) {
+  return <figure {...props} data-slot="chart-root" />;
 }
 
-export function ChartHeader({ className, ...props }: ComponentProps<'figcaption'>) {
-  return (
-    <figcaption data-slot="chart-header" className={cn(styles.header(), className)} {...props} />
-  );
+export function ChartHeader(props: ComponentProps<'figcaption'>) {
+  return <figcaption data-slot="chart-header" {...props} />;
 }
 
-export function ChartTitle({ className, ...props }: ComponentProps<'span'>) {
-  return <span data-slot="chart-title" className={cn(styles.title(), className)} {...props} />;
+export function ChartTitle(props: ComponentProps<'span'>) {
+  return <span data-slot="chart-title" {...props} />;
 }
 
-export function ChartDescription({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="chart-description"
-      className={cn(styles.description(), className)}
-      {...props}
-    />
-  );
+export function ChartDescription(props: ComponentProps<'span'>) {
+  return <span data-slot="chart-description" {...props} />;
 }
 
-export function ChartLegend({ className, ...props }: ComponentProps<'ul'>) {
-  return <ul data-slot="chart-legend" className={cn(styles.legend(), className)} {...props} />;
+export function ChartLegend(props: ComponentProps<'ul'>) {
+  return <ul data-slot="chart-legend" {...props} />;
 }
 
-export function ChartLegendItem({ className, ...props }: ComponentProps<'li'>) {
-  return (
-    <li data-slot="chart-legend-item" className={cn(styles.legendItem(), className)} {...props} />
-  );
+export function ChartLegendItem(props: ComponentProps<'li'>) {
+  return <li data-slot="chart-legend-item" {...props} />;
 }
 
 /** The colour of a series: its `color` is the same paint the mark uses (`chartSeriesColor(index)` or a role). */
 export function ChartLegendSwatch({
-  className,
   color,
   style,
   ...props
@@ -85,7 +68,6 @@ export function ChartLegendSwatch({
     <span
       data-slot="chart-legend-swatch"
       aria-hidden
-      className={cn(styles.swatch(), className)}
       style={{ backgroundColor: color, ...style }}
       {...props}
     />
@@ -125,7 +107,6 @@ export function ChartPlot({
   min,
   count,
   orientation = 'vertical',
-  className,
   style,
   ...props
 }: ChartPlotProps) {
@@ -133,7 +114,6 @@ export function ChartPlot({
     <div
       data-slot="chart-plot"
       data-orientation={orientation}
-      className={cn(styles.plot(), className)}
       style={{ ...plotVars(max, min, count), ...style }}
       {...props}
     />
@@ -141,10 +121,8 @@ export function ChartPlot({
 }
 
 /** Where the marks are drawn: their positions are percent of this box. */
-export function ChartPlotArea({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="chart-plot-area" className={cn(styles.plotArea(), className)} {...props} />
-  );
+export function ChartPlotArea(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-plot-area" {...props} />;
 }
 
 /** A value's place on the value axis: `value` between the plot's `min` and `max`, or the mark's own. */
@@ -166,15 +144,8 @@ type TickProps =
   | (CategoryProps & { value?: never; max?: never; min?: never });
 
 /** The y axis's labels, beside the plot. Visual only: the points say the values. */
-export function ChartAxisY({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="chart-axis-y"
-      aria-hidden
-      className={cn(styles.axisY(), className)}
-      {...props}
-    />
-  );
+export function ChartAxisY(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-axis-y" aria-hidden {...props} />;
 }
 
 /**
@@ -188,7 +159,6 @@ export function ChartAxisYTick({
   min,
   index,
   count,
-  className,
   style,
   ...props
 }: ComponentProps<'span'> & TickProps) {
@@ -196,7 +166,7 @@ export function ChartAxisYTick({
     return (
       <span
         data-slot="chart-axis-y-tick"
-        className={cn(styles.axisYCategory(), className)}
+        data-category=""
         style={{ ...categoryVars(index, count), top: CATEGORY_MIDDLE, ...style }}
         {...props}
       />
@@ -206,7 +176,6 @@ export function ChartAxisYTick({
   return (
     <span
       data-slot="chart-axis-y-tick"
-      className={cn(styles.axisYTick(), className)}
       style={{ ...valueVars(value ?? 0, max, min), bottom: VALUE_AT, ...style }}
       {...props}
     />
@@ -214,21 +183,15 @@ export function ChartAxisYTick({
 }
 
 /** The x axis's labels, under the plot. Visual only: each point's trigger has the name. */
-export function ChartAxisX({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="chart-axis-x"
-      aria-hidden
-      className={cn(styles.axisX(), className)}
-      {...props}
-    />
-  );
+export function ChartAxisX(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-axis-x" aria-hidden {...props} />;
 }
 
 /**
  * A category's label, under its point (`index`). With `count`, where they don't all fit,
- * every second, third… shows (worked out here, so it takes the number itself); its place is
- * the plot's. Under a horizontal plot, a value's label (`value`), centred on its line.
+ * every second, third… shows (worked out here, so it takes the number itself, and written as
+ * the plot widths it shows at, `data-show`); its place is the plot's. Under a horizontal
+ * plot, a value's label (`value`), centred on its line.
  */
 export function ChartAxisXTick({
   index,
@@ -236,7 +199,6 @@ export function ChartAxisXTick({
   value,
   max,
   min,
-  className,
   style,
   ...props
 }: ComponentProps<'span'> & TickProps) {
@@ -244,7 +206,6 @@ export function ChartAxisXTick({
     return (
       <span
         data-slot="chart-axis-x-tick"
-        className={cn(styles.axisXTick(), className)}
         style={{ ...valueVars(value ?? 0, max, min), insetInlineStart: VALUE_AT, ...style }}
         {...props}
       />
@@ -254,11 +215,7 @@ export function ChartAxisXTick({
   return (
     <span
       data-slot="chart-axis-x-tick"
-      className={cn(
-        styles.axisXTick(),
-        ...(count === undefined ? [] : categoryLabelClasses(index, count)),
-        className,
-      )}
+      data-show={count === undefined ? undefined : categoryLabelWidths(index, count)}
       style={{ ...categoryVars(index, count), insetInlineStart: CATEGORY_MIDDLE, ...style }}
       {...props}
     />
@@ -266,24 +223,20 @@ export function ChartAxisXTick({
 }
 
 /** The value lines across the plot, behind the marks: across a vertical plot, down a horizontal one. */
-export function ChartGrid({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="chart-grid" aria-hidden className={cn(styles.grid(), className)} {...props} />
-  );
+export function ChartGrid(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-grid" aria-hidden {...props} />;
 }
 
 export function ChartGridLine({
   value,
   max,
   min,
-  className,
   style,
   ...props
 }: ComponentProps<'div'> & ValueProps) {
   return (
     <div
       data-slot="chart-grid-line"
-      className={cn(styles.gridLine(), className)}
       style={{ ...valueAtVars(value, max, min), ...style }}
       {...props}
     />
@@ -295,46 +248,25 @@ export function ChartGridLine({
  * ("Date: Oct 18") and a list of named values with their series' colour.
  */
 
-export function ChartTooltipTitle({ className, ...props }: ComponentProps<'p'>) {
-  return (
-    <p
-      data-slot="chart-tooltip-title"
-      className={cn(styles.tooltipTitle(), className)}
-      {...props}
-    />
-  );
+export function ChartTooltipTitle(props: ComponentProps<'p'>) {
+  return <p data-slot="chart-tooltip-title" {...props} />;
 }
 
 /** A longer text under the title, such as a question's wording; three lines at most. */
-export function ChartTooltipDescription({ className, ...props }: ComponentProps<'p'>) {
-  return (
-    <p
-      data-slot="chart-tooltip-description"
-      className={cn(styles.tooltipDescription(), className)}
-      {...props}
-    />
-  );
+export function ChartTooltipDescription(props: ComponentProps<'p'>) {
+  return <p data-slot="chart-tooltip-description" {...props} />;
 }
 
-export function ChartTooltipList({ className, ...props }: ComponentProps<'dl'>) {
-  return (
-    <dl data-slot="chart-tooltip-list" className={cn(styles.tooltipList(), className)} {...props} />
-  );
+export function ChartTooltipList(props: ComponentProps<'dl'>) {
+  return <dl data-slot="chart-tooltip-list" {...props} />;
 }
 
-export function ChartTooltipItem({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="chart-tooltip-item"
-      className={cn(styles.tooltipItem(), className)}
-      {...props}
-    />
-  );
+export function ChartTooltipItem(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-tooltip-item" {...props} />;
 }
 
 /** The series' colour, the same paint as its mark and legend swatch. */
 export function ChartTooltipSwatch({
-  className,
   color,
   style,
   ...props
@@ -343,29 +275,16 @@ export function ChartTooltipSwatch({
     <span
       data-slot="chart-tooltip-swatch"
       aria-hidden
-      className={cn(styles.swatch(), className)}
       style={{ backgroundColor: color, ...style }}
       {...props}
     />
   );
 }
 
-export function ChartTooltipLabel({ className, ...props }: ComponentProps<'dt'>) {
-  return (
-    <dt
-      data-slot="chart-tooltip-label"
-      className={cn(styles.tooltipLabel(), className)}
-      {...props}
-    />
-  );
+export function ChartTooltipLabel(props: ComponentProps<'dt'>) {
+  return <dt data-slot="chart-tooltip-label" {...props} />;
 }
 
-export function ChartTooltipValue({ className, ...props }: ComponentProps<'dd'>) {
-  return (
-    <dd
-      data-slot="chart-tooltip-value"
-      className={cn(styles.tooltipValue(), className)}
-      {...props}
-    />
-  );
+export function ChartTooltipValue(props: ComponentProps<'dd'>) {
+  return <dd data-slot="chart-tooltip-value" {...props} />;
 }

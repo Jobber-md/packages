@@ -1,0 +1,330 @@
+/*
+ * Chart: the frame around a chart (a title, a description, a legend) and the plot its marks are
+ * drawn on, with its axes, its grid and the points a person reaches, each with its tooltip. Every
+ * mark is placed in percent of the plot by variables its part sets (chart.core.ts), so nothing is
+ * measured. Needs theme.css.
+ *
+ * A plot is vertical (values up, categories across: lines, columns) or horizontal (values across
+ * from the inline start, categories down: bars): ChartPlot says which, `data-orientation`, and a
+ * part whose place depends on it takes it by the plot's selector, so the parts stay server
+ * components and are the same in either. Each side's rules are scoped to it, so none needs undoing
+ * in the other. A project sets the y axis's width (--chart-axis-y-width) and the range and number
+ * of categories reach the marks as --chart-max, --chart-min and --chart-count.
+ */
+@layer components {
+  [data-slot='chart-root'] {
+    @apply flex min-w-0 flex-col gap-3;
+  }
+
+  [data-slot='chart-header'] {
+    @apply flex flex-col gap-0.5;
+  }
+
+  [data-slot='chart-title'] {
+    @apply text-heading-3 text-neutral;
+  }
+
+  [data-slot='chart-description'] {
+    @apply text-md text-neutral-muted;
+  }
+
+  [data-slot='chart-legend'] {
+    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-muted;
+  }
+
+  [data-slot='chart-legend-item'] {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  /* A series' colour, in the legend and in a tooltip: its paint is the part's inline style. */
+  :is([data-slot='chart-legend-swatch'], [data-slot='chart-tooltip-swatch']) {
+    @apply size-2.5 shrink-0 rounded-sm;
+  }
+
+  /*
+   * The plot with its y axis's labels beside it and its x axis's under it. Its height is the
+   * caller's (`h-70`); the room at the top is for the highest label, centred on its line, and a
+   * horizontal plot's room at the end for the last value's label, centred on its line. Its width
+   * decides how many x labels show: a container query, so the server's HTML is already right.
+   */
+  [data-slot='chart-plot'] {
+    @apply @container/chart-plot grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto];
+    @apply gap-x-2 gap-y-1.5 pt-2 text-xs text-neutral-muted tabular-nums;
+
+    &[data-orientation='horizontal'] {
+      @apply pe-4;
+    }
+
+    /*
+     * A chart drawn from data (LineChart, ColumnChart): 224px tall; a BarChart's as tall as its
+     * rows, which it sets as --ui-chart-height. An app's `plotClassName` sits above both.
+     */
+    &[data-frame] {
+      @apply h-56;
+    }
+
+    &[data-frame][data-orientation='horizontal'] {
+      @apply h-(--ui-chart-height);
+    }
+  }
+
+  [data-slot='chart-plot-area'] {
+    @apply relative col-start-2 row-start-1;
+  }
+
+  /* Values' labels are short; a horizontal plot's categories take up to 40% of its width. */
+  [data-slot='chart-axis-y'] {
+    @apply relative col-start-1 row-start-1;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply w-[var(--chart-axis-y-width,--spacing(9))];
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply w-[var(--chart-axis-y-width,min(--spacing(36),40cqw))];
+    }
+  }
+
+  /*
+   * A value's label, centred on its line; or, with a category (`data-category`), a category
+   * beside its band: two lines at most, cut with an ellipsis, as its tooltip has it all. Aligned
+   * to its start: Chrome draws a clamped end-aligned line's ellipsis past the edge.
+   */
+  [data-slot='chart-axis-y-tick'] {
+    &:not([data-category]) {
+      @apply absolute end-0 translate-y-1/2 whitespace-nowrap;
+    }
+
+    &[data-category] {
+      @apply absolute inset-x-0 line-clamp-2 -translate-y-1/2 text-start leading-4 break-words;
+    }
+  }
+
+  [data-slot='chart-axis-x'] {
+    @apply relative col-start-2 row-start-2 h-4;
+  }
+
+  /*
+   * A category's label under its point, or a horizontal plot's value under its line. Where the
+   * categories don't all fit, `data-show` lists the plot's widths it shows at (about one label
+   * per 72px, chart.core.ts): every second, third… from the first, evenly. At each width a label
+   * is shown or hidden; both rules weigh the same, so a wider width's, coming after, wins.
+   */
+  [data-slot='chart-axis-x-tick'] {
+    @apply absolute top-0 -translate-x-1/2 whitespace-nowrap rtl:translate-x-1/2;
+
+    &[data-show]:not([data-show~='base']) {
+      @apply hidden;
+    }
+
+    &[data-show][data-show~='base'] {
+      @apply inline;
+    }
+
+    &[data-show]:not([data-show~='sm']) {
+      @apply @sm/chart-plot:hidden;
+    }
+
+    &[data-show][data-show~='sm'] {
+      @apply @sm/chart-plot:inline;
+    }
+
+    &[data-show]:not([data-show~='lg']) {
+      @apply @lg/chart-plot:hidden;
+    }
+
+    &[data-show][data-show~='lg'] {
+      @apply @lg/chart-plot:inline;
+    }
+
+    &[data-show]:not([data-show~='2xl']) {
+      @apply @2xl/chart-plot:hidden;
+    }
+
+    &[data-show][data-show~='2xl'] {
+      @apply @2xl/chart-plot:inline;
+    }
+
+    &[data-show]:not([data-show~='4xl']) {
+      @apply @4xl/chart-plot:hidden;
+    }
+
+    &[data-show][data-show~='4xl'] {
+      @apply @4xl/chart-plot:inline;
+    }
+
+    &[data-show]:not([data-show~='6xl']) {
+      @apply @6xl/chart-plot:hidden;
+    }
+
+    &[data-show][data-show~='6xl'] {
+      @apply @6xl/chart-plot:inline;
+    }
+  }
+
+  /* The value lines, behind the marks: across a vertical plot, down a horizontal one. */
+  [data-slot='chart-grid'] {
+    @apply pointer-events-none absolute inset-0;
+  }
+
+  [data-slot='chart-grid-line'] {
+    @apply absolute border-neutral;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply inset-x-0 bottom-(--ui-chart-at) border-t;
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply inset-y-0 start-(--ui-chart-at) border-s;
+    }
+  }
+
+  /*
+   * The points: a band per category over the whole plot (a column, or a row of a horizontal
+   * plot), ui-sdk's toolbar and its buttons under slots of their own, so toolbar.css doesn't
+   * draw them. Hovered, focused or tapped, a band shows its line across the plot, or is tinted,
+   * and rings its values.
+   */
+  [data-slot='chart-points'] {
+    @apply absolute inset-0;
+  }
+
+  [data-slot='chart-point'] {
+    @apply absolute cursor-default outline-none focus-visible:bg-neutral-subtle;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply inset-y-0 start-(--ui-chart-band-at) w-(--ui-chart-band);
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply inset-x-0 top-(--ui-chart-band-at) h-(--ui-chart-band);
+    }
+  }
+
+  /*
+   * What a hovered or focused point shows across the plot: a line through its values
+   * (`data-highlight="line"`, a line chart), or its whole band tinted (`band`, a column or bar
+   * chart's group).
+   */
+  [data-slot='chart-point-crosshair'] {
+    @apply pointer-events-none absolute opacity-0;
+
+    @media (hover: hover) {
+      [data-slot='chart-point']:hover & {
+        @apply opacity-100;
+      }
+    }
+
+    [data-slot='chart-point']:focus & {
+      @apply opacity-100;
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply inset-x-0;
+    }
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply inset-y-0;
+    }
+
+    &[data-highlight='line'] {
+      @apply bg-control;
+
+      [data-slot='chart-plot'][data-orientation='vertical'] & {
+        @apply start-1/2 w-px;
+      }
+
+      [data-slot='chart-plot'][data-orientation='horizontal'] & {
+        @apply top-1/2 h-px;
+      }
+    }
+
+    &[data-highlight='band'] {
+      @apply rounded-sm bg-neutral-subtle;
+
+      [data-slot='chart-plot'][data-orientation='horizontal'] & {
+        @apply inset-y-[6%];
+      }
+
+      [data-slot='chart-plot'][data-orientation='vertical'] & {
+        @apply inset-x-[6%];
+      }
+    }
+  }
+
+  /* Where the tooltip points: the value's place in the middle of the band. */
+  [data-slot='chart-point-mark'] {
+    @apply pointer-events-none absolute size-0;
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply start-1/2 bottom-(--ui-chart-at);
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply start-(--ui-chart-at) top-1/2;
+    }
+  }
+
+  /* A value of the point, ringed in its series' colour (the part's inline border colour). */
+  [data-slot='chart-point-dot'] {
+    @apply pointer-events-none absolute size-2.5 rounded-full border-2 bg-surface opacity-0;
+
+    @media (hover: hover) {
+      [data-slot='chart-point']:hover & {
+        @apply opacity-100;
+      }
+    }
+
+    [data-slot='chart-point']:focus & {
+      @apply opacity-100;
+    }
+
+    [data-slot='chart-plot'][data-orientation='vertical'] & {
+      @apply start-1/2 bottom-(--ui-chart-at) -translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2;
+    }
+
+    [data-slot='chart-plot'][data-orientation='horizontal'] & {
+      @apply start-(--ui-chart-at) top-1/2 -translate-1/2 rtl:translate-x-1/2;
+    }
+  }
+
+  /*
+   * A point's tooltip: ui-sdk's tooltip content under a slot of its own, as tooltip.css draws
+   * `tooltip-content` as a label. A popover's surface, rendered in place, grown out of its point.
+   */
+  [data-slot='chart-tooltip-content'] {
+    @apply in-place-popup;
+    @apply popup-surface;
+    @apply anchored-motion;
+    @apply flex max-w-64 flex-col gap-1.5 px-2.5 py-2 text-sm;
+  }
+
+  [data-slot='chart-tooltip-title'] {
+    @apply font-medium text-neutral;
+  }
+
+  [data-slot='chart-tooltip-description'] {
+    @apply line-clamp-3 text-neutral-muted;
+  }
+
+  [data-slot='chart-tooltip-list'] {
+    @apply flex flex-col gap-1;
+  }
+
+  [data-slot='chart-tooltip-item'] {
+    @apply flex items-center gap-2;
+  }
+
+  [data-slot='chart-tooltip-label'] {
+    @apply min-w-0 flex-1 text-neutral-muted;
+  }
+
+  [data-slot='chart-tooltip-value'] {
+    @apply ms-auto ps-2 font-medium text-neutral tabular-nums;
+  }
+
+  /* A chart's place while it loads, at the height the part sets: a Skeleton (skeleton.css). */
+  [data-slot='chart-skeleton'] {
+    @apply w-full rounded-lg;
+  }
+}

@@ -102,6 +102,12 @@
 @import '../components/file-dropzone/file-dropzone.css';
 @import '../components/calendar/calendar.css';
 @import '../components/date-input/date-input.css';
+@import '../components/toolbar/toolbar.css';
+@import '../components/chart/chart.css';
+@import '../components/chart-bar/chart-bar.css';
+@import '../components/chart-column/chart-column.css';
+@import '../components/chart-line/chart-line.css';
+@import '../components/diagram/diagram.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

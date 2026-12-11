@@ -6,12 +6,9 @@ import { createContext, use, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { withSlot } from '#/sdk/with-slot.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 
+import type { ChartHighlight } from './chart-variants.js';
 import { bandVars, valueAtVars } from './chart.core.js';
-import { chartStyles } from './chart.styles.js';
-
-const styles = chartStyles();
 
 /** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
@@ -44,10 +41,11 @@ const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>
  * Everything inside renders on the server: the tooltips' texts too, as children.
  */
 export function ChartPoints({
-  className,
+  render,
   ...props
 }: ComponentProps<typeof SdkToolbar.Toolbar> & { 'aria-label': string }) {
-  return <SdkToolbar.Toolbar className={mergeClass(styles.points(), className)} {...props} />;
+  // A slot of its own, not the toolbar's: toolbar.css draws `toolbar` as a framed row.
+  return <SdkToolbar.Toolbar render={withSlot('chart-points', 'div', render)} {...props} />;
 }
 
 /**
@@ -76,7 +74,7 @@ export interface ChartPointTriggerProps extends Omit<
    * What hovering or focusing it shows across the plot: a line through its values (`line`,
    * a line chart), or its band tinted (`band`, a column chart).
    */
-  highlight?: 'line' | 'band' | undefined;
+  highlight?: ChartHighlight | undefined;
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
   index: number;
   /** How many categories, when not the plot's (ChartPlot's `count`). */
@@ -96,24 +94,19 @@ export interface ChartPointTriggerProps extends Omit<
 export function ChartPointTrigger({
   index,
   count,
-  highlight,
-  className,
+  highlight = 'line',
   children,
   ...props
 }: ChartPointTriggerProps) {
   return (
     <SdkTooltip.TooltipTrigger
       ref={use(TriggerContext) ?? undefined}
-      render={<SdkToolbar.ToolbarButton />}
-      className={mergeClass(styles.point(), className)}
+      // A slot of its own, not the toolbar's button: toolbar.css draws `toolbar-button` as one.
+      render={<SdkToolbar.ToolbarButton render={withSlot('chart-point', 'button', undefined)} />}
       style={bandVars(index, count)}
       {...props}
     >
-      <span
-        data-slot="chart-point-crosshair"
-        aria-hidden
-        className={styles.pointCrosshair({ highlight })}
-      />
+      <span data-slot="chart-point-crosshair" data-highlight={highlight} aria-hidden />
       {children}
     </SdkTooltip.TooltipTrigger>
   );
@@ -125,7 +118,6 @@ export function ChartPointDot({
   max,
   min,
   color,
-  className,
   style,
   ...props
 }: ComponentProps<'span'> & {
@@ -138,7 +130,6 @@ export function ChartPointDot({
     <span
       data-slot="chart-point-dot"
       aria-hidden
-      className={cn(styles.pointDot(), className)}
       style={{ ...valueAtVars(value, max, min), borderColor: color, ...style }}
       {...props}
     />
@@ -153,7 +144,6 @@ export function ChartPointMark({
   value,
   max,
   min,
-  className,
   style,
   ...props
 }: ComponentProps<'span'> & {
@@ -165,7 +155,6 @@ export function ChartPointMark({
     <span
       data-slot="chart-point-mark"
       aria-hidden
-      className={cn(styles.pointMark(), className)}
       style={{ ...valueAtVars(value, max, min), ...style }}
       {...props}
     />
@@ -203,7 +192,6 @@ function useHighestValue() {
 
 /** The point's tooltip, above its highest value: ChartTooltipTitle, ChartTooltipList and the rest inside. */
 export function ChartPointTooltip({
-  className,
   sideOffset = 8,
   collisionPadding = 8,
   render,
@@ -216,7 +204,6 @@ export function ChartPointTooltip({
       // A slot of its own, not the tooltip's: tooltip.css draws `tooltip-content` as a label.
       render={withSlot('chart-tooltip-content', 'div', render)}
       anchor={anchor}
-      className={mergeClass(styles.pointTooltip(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...props}
