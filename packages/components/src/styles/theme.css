@@ -245,11 +245,17 @@
   --fill-tone: var(--tone-bg);
   --stroke-tone: var(--tone-bg);
 
-  /* Radii, all from --roundness (0 none … 4 xl): at 2 they are 4, 6, 8 and 12 px. `rounded-full` is Tailwind's own. */
+  /* Radii, all from --roundness (0 none … 4 xl): at 2 they are 4, 6, 8 and 12 px. */
   --radius-sm: calc(var(--roundness) * 0.125rem);
   --radius-md: calc(var(--roundness) * 0.1875rem);
   --radius-lg: calc(var(--roundness) * 0.25rem);
   --radius-xl: calc(var(--roundness) * 0.375rem);
+  /*
+   * A pill (a switch, a chip, a track and its bar, a round button): fully round at any roundness
+   * above 0, and square at 0 with the rest. `rounded-full` is Tailwind's own and always round,
+   * for what is round by nature (an avatar, a radio, a status dot, a point on a chart).
+   */
+  --radius-pill: calc(var(--roundness) * 9999px);
 
   /*
    * Controls, all from --density (1 as designed, 0.875 compact, 1.125 roomy): at 1 they are 32,

@@ -55,8 +55,4 @@
   [data-slot='autocomplete-list'] {
     @apply outline-none;
   }
-
-  [data-slot='autocomplete-item'] {
-    @apply max-md:min-h-tap;
-  }
 }

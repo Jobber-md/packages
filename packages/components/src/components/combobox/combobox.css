@@ -77,11 +77,7 @@
   }
 
   [data-slot='combobox-item'] {
-    @apply pe-8 data-selected:font-medium max-md:min-h-tap;
-  }
-
-  [data-slot='combobox-create'] {
-    @apply data-pending:cursor-progress max-md:min-h-tap;
+    @apply pe-8 data-selected:font-medium;
   }
 
   [data-slot='combobox-item-indicator'] {

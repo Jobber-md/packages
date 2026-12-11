@@ -114,7 +114,16 @@
   /* The action, like Undo, and the cancel button of a toast that has one. */
   [data-slot='toast-action'],
   [data-slot='toast-cancel'] {
-    @apply inline-flex h-control-sm shrink-0 items-center rounded-md bg-neutral-subtle px-control-sm text-md font-medium text-neutral focus-ring transition-colors duration-fast hover:bg-neutral-subtle-pressed active:bg-neutral-subtle-pressed data-pending:cursor-progress data-pending:opacity-disabled;
+    @apply inline-flex h-control-sm shrink-0 items-center rounded-md bg-neutral-subtle px-control-sm text-md font-medium text-neutral focus-ring hover:bg-neutral-subtle-pressed active:bg-neutral-subtle-pressed;
+    /* Pending dims late and briefly (`pending-dim`); its fill's own transition keeps no delay. */
+    @apply pending-dim;
+    transition:
+      background-color var(--transition-duration-fast) var(--ease-out),
+      filter 0s linear 0.3s;
+
+    &[data-pending] {
+      transition-delay: 0s, 0.15s;
+    }
   }
 
   /*

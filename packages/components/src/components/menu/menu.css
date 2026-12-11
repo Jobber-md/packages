@@ -23,13 +23,12 @@
   }
 
   /*
-   * ui-sdk marks a destructive item with `data-destructive`: text and icon both. Pending: its
-   * action returned a promise that hasn't settled. An item disabled with its reason
-   * (`disabledReason`) says it on a second line: not faded, so the reason stays readable, and
-   * greyed instead, whatever its tone.
+   * ui-sdk marks a destructive item with `data-destructive`: text and icon both. An item
+   * disabled with its reason (`disabledReason`) says it on a second line: not faded, so the
+   * reason stays readable, and greyed instead, whatever its tone.
    */
   [data-slot='menu-item'] {
-    @apply data-destructive:text-danger data-pending:cursor-progress data-destructive:[&_svg]:text-danger;
+    @apply data-destructive:text-danger data-destructive:[&_svg]:text-danger;
     @apply has-data-[slot=menu-item-reason]:max-w-72 has-data-[slot=menu-item-reason]:flex-wrap has-data-[slot=menu-item-reason]:gap-y-0.5 has-data-[slot=menu-item-reason]:py-1.5;
     @apply data-disabled:has-data-[slot=menu-item-reason]:opacity-100;
     @apply data-disabled:has-data-[slot=menu-item-reason]:text-neutral-muted data-disabled:has-data-[slot=menu-item-reason]:[&_svg]:text-neutral-subtle;

@@ -89,7 +89,7 @@
     --button-fg-hover: var(--text-neutral);
     --button-border: var(--border-control);
 
-    @apply size-control-sm rounded-full border border-(--button-border);
+    @apply size-control-sm rounded-pill border border-(--button-border);
 
     /*
      * Over a picture, an opaque surface even when hovered or pressed, where the outline's
@@ -165,7 +165,7 @@
     /* On a picture of any colour: the dots sit on a pill of the surface, over the slides. */
     [data-slot='carousel'][data-controls='overlay'] & {
       @apply z-10 col-start-1 row-start-1 mb-3 self-end justify-self-center;
-      @apply rounded-full bg-surface-overlay/80 px-2.5 py-2 backdrop-blur-sm;
+      @apply rounded-pill bg-surface-overlay/80 px-2.5 py-2 backdrop-blur-sm;
     }
 
     [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical'] & {
@@ -179,7 +179,7 @@
 
   /* A dot, the current one a pill: its width grows as it is chosen. */
   [data-slot='carousel-indicator'] {
-    @apply tap-target relative size-2 shrink-0 rounded-full;
+    @apply tap-target relative size-2 shrink-0 rounded-pill;
     @apply transition-[width,height,background-color] duration-normal ease-out;
     @apply focus-ring;
     /* In one line, so the chosen dot's colour wins over the hover's, as Tailwind orders them. */

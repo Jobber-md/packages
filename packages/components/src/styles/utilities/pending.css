@@ -1,0 +1,18 @@
+/*
+ * `pending-dim`: a part whose action returned a promise that hasn't settled (ui-sdk's
+ * `data-pending`) dims, as ui-sdk's own styles have it. Both changes are delays of a transition
+ * on `filter` with no duration: it dims only 150ms after the wait began, so a quick action never
+ * flickers, and lifts 300ms after it ended, so a wait that showed is seen. The cursor says it's
+ * busy at once. A part with transitions of its own lists `filter` among them with these delays
+ * (toast.css).
+ */
+@utility pending-dim {
+  transition: filter 0s linear 0.3s;
+
+  @apply data-pending:cursor-progress;
+
+  &[data-pending] {
+    filter: opacity(0.6);
+    transition-delay: 0.15s;
+  }
+}

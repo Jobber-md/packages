@@ -6,11 +6,12 @@
  */
 
 /*
- * The text of a control one types into or opens: 14px, and 16px on a phone (below `md`), since
- * Safari on iOS zooms the page into a focused field whose text is smaller and the layout shifts.
+ * The text of a control one types into or opens: 14px, and 16px on a touch screen, since Safari
+ * on iOS zooms the page into a focused field whose text is smaller and the layout shifts. By the
+ * pointer, not by the width: an iPad is as wide as a laptop and zooms all the same.
  */
 @utility control-text {
-  @apply text-md max-md:text-lg;
+  @apply text-md pointer-coarse:text-lg;
 }
 
 /*

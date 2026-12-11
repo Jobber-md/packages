@@ -19,6 +19,22 @@
   @apply [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit;
   /* An item's shortcut hint (a MenuItem's `shortcut`): at the row's end, small and quiet. */
   @apply [&_[data-slot$=shortcut]]:ms-auto [&_[data-slot$=shortcut]]:ps-4 [&_[data-slot$=shortcut]]:text-xs [&_[data-slot$=shortcut]]:text-neutral-muted;
+  /* A finger needs 44px, on a tablet as on a phone: by the pointer, not by the screen's width. */
+  @apply pointer-coarse:min-h-tap;
+  /* Pending (its action returned a promise): dims late and briefly, never as a flicker. */
+  @apply pending-dim;
+
+  /*
+   * The fill alone is too faint to follow with the arrow keys, so a list worked from the keyboard
+   * outlines the highlighted row too. ui-sdk writes how its popup is being used on the popup
+   * (`data-modality`), so a row the pointer highlights keeps the fill alone. An open submenu's
+   * trigger keeps its fill while focus is in the submenu; a focused row outlines by
+   * :focus-visible, unless the pointer is at work.
+   */
+  &:focus-visible:not([data-modality='pointer'] *),
+  [data-modality='keyboard'] &[data-highlighted]:not([data-open], :focus) {
+    @apply outline-2 -outline-offset-2 outline-focus outline-solid;
+  }
 }
 
 @utility list-group-label {

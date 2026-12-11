@@ -147,7 +147,7 @@
    */
   [data-slot='image-viewer-previous'],
   [data-slot='image-viewer-next'] {
-    @apply size-control-lg rounded-full;
+    @apply size-control-lg rounded-pill;
     @apply absolute top-1/2 -translate-y-1/2;
     @apply transition-opacity duration-slow ease-out;
 

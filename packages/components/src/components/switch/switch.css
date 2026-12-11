@@ -6,7 +6,7 @@
  */
 @layer components {
   [data-slot='switch'] {
-    @apply relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full bg-control p-0.5;
+    @apply relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-pill bg-control p-0.5;
     @apply tap-target;
     @apply transition-[background-color] duration-fast ease-out;
     @apply data-checked:bg-primary;
@@ -20,7 +20,7 @@
    * and it jumps; the track's colour change still marks the state.
    */
   [data-slot='switch-thumb'] {
-    @apply size-4 rounded-full bg-surface shadow-raised transition-[translate] duration-normal ease-out;
+    @apply size-4 rounded-pill bg-surface shadow-raised transition-[translate] duration-normal ease-out;
     @apply data-checked:translate-x-4 rtl:data-checked:-translate-x-4;
   }
 }

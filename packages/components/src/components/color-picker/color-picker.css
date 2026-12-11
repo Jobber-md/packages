@@ -44,7 +44,7 @@
   }
 
   [data-slot='color-picker-slider'] {
-    @apply relative cursor-pointer touch-none rounded-full select-none;
+    @apply relative cursor-pointer touch-none rounded-pill select-none;
     @apply [background:var(--color-slider-background),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
     @apply data-[orientation=horizontal]:h-3 data-[orientation=horizontal]:w-full;
     @apply data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3;

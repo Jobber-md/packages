@@ -105,12 +105,12 @@
    * Selection shows instantly: the popup closes on select, so motion here is never seen.
    */
   [data-slot='select-item'] {
-    @apply gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap;
+    @apply gap-4 pe-8 whitespace-nowrap data-selected:font-medium;
   }
 
   /* "Select all": a row like the items, its mark a check or, for some, a dash. */
   [data-slot='select-select-all'] {
-    @apply gap-4 pe-8 font-medium whitespace-nowrap max-md:min-h-tap;
+    @apply gap-4 pe-8 font-medium whitespace-nowrap;
   }
 
   [data-slot='select-item-text'] {
