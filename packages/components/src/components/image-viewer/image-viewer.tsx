@@ -26,7 +26,7 @@ import type { ImageViewerController, ImageViewerOptions } from './image-viewer.p
 type Handle = PrimitiveHandle<typeof imageViewer>;
 
 /*
- * The look of the viewer's own buttons, which image-viewer.css reads (`button-look`): the bar's
+ * The look of the viewer's own buttons, which button.css reads: the bar's
  * plain ones, and previous and next solid over the image.
  */
 interface ButtonLook {

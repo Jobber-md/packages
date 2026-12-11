@@ -1,9 +1,348 @@
 /*
- * Button: the button's look (utilities/button.css) with a text button's sizes, and `link`, an
- * action that reads as a link in a run of text. With an `aria-label` and only an icon inside it
- * is an icon button, a square. Needs theme.css; draws a Spinner while pending.
+ * Button: a button's look, which the kit's other buttons share (the list below), with a text
+ * button's sizes, and `link`, an action that reads as a link in a run of text. With an
+ * `aria-label` and only an icon inside it is an icon button, a square. Needs theme.css; draws a
+ * Spinner while pending.
+ *
+ * `data-variant` is how it looks: filled (`solid`, the default), tinted with its tone (`soft`),
+ * the page's colour inside a border (`outline`), bare until hovered (`ghost`) or a link (`link`).
+ * `data-tone` is what it means, and each tone writes its colours for every variant straight from
+ * its roles (`--bg-danger`, `--text-danger` …): no variables between them, so what a button
+ * looks like is read here, in one place.
  */
 @layer components {
+  /*
+   * What every button of the kit shares, with or without text: Button's slot and the parts that
+   * are a button of their own (a dialog's answers, a carousel's arrows, a picker's clear). Their
+   * size and corners are each part's. Every selector in the list weighs one attribute, as a
+   * part's own rule does, and this file is the first of the components' (styles.css), so a
+   * part's own rule still overrides what is shared. A part with no `data-tone` (a carousel's
+   * arrows, a password's toggle) takes no colours here and writes its own.
+   */
+  :is(
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-play'],
+    [data-slot='audio-player-skip'],
+    [data-slot='button'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='copy-button'],
+    [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-button'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='password-input-toggle']
+  ) {
+    @apply inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none;
+    /* On a touch screen a tap lands within 44px around it, however small it looks. */
+    @apply tap-target relative;
+    /* Colours follow the pointer at once; the press is a slight shrink the user feels, not watches. */
+    @apply transition-[background-color,border-color,color,scale] duration-fast ease-out active:scale-press;
+    @apply disabled:pointer-events-none disabled:opacity-disabled data-disabled:opacity-disabled;
+    /*
+     * Disabled and still focusable (`focusableWhenDisabled`, aria-disabled, as under a tooltip
+     * that says why): it keeps the pointer, so its tooltip opens on hover; ui-sdk ignores the
+     * press.
+     */
+    @apply aria-disabled:cursor-not-allowed data-disabled:not-aria-disabled:pointer-events-none;
+    /*
+     * While an onClick's promise runs (ui-sdk's pending): the cursor says it's busy, and the
+     * spinner a Button puts first stands in for a leading icon.
+     */
+    @apply data-pending:cursor-progress data-pending:[&>[data-slot=spinner]+svg]:hidden;
+    /* Icons inside get the medium icon size unless they set their own. */
+    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
+    @apply focus-ring;
+
+    &[data-variant='outline'] {
+      @apply border;
+    }
+
+    /*
+     * The colours weigh no more than the list (`:where()`), and a state one attribute more, as
+   * a variable's contract did: a part's own rule, later, still sets its colours (a pressed tool,
+   * an open picker's button).
+   *
+   * Neutral is grey: a filled button that doesn't lead is its tint, a step stronger than a
+     * ghost's hover, and its label is the page's text, not the muted one. A ghost keeps the muted
+     * label at rest and takes the text's on hover.
+     */
+    &:where([data-tone='neutral']) {
+      color: var(--text-neutral);
+
+      &:where(
+        :not([data-variant]),
+        [data-variant='solid'],
+        [data-variant='soft'],
+        [data-variant='outline'],
+        [data-variant='ghost']
+      ) {
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-neutral-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-neutral-subtle-pressed);
+        }
+      }
+
+      &:where(:not([data-variant]), [data-variant='solid'], [data-variant='soft']) {
+        background-color: var(--bg-neutral-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-control);
+      }
+
+      &:where([data-variant='ghost']) {
+        color: var(--text-neutral-muted);
+
+        @media (hover: hover) {
+          &:hover {
+            color: var(--text-neutral);
+          }
+        }
+      }
+    }
+
+    /*
+     * The other tones, each the same way: solid is the tone's fill under its label colour; soft,
+     * outline and ghost take the tone's text, and its tint under the pointer.
+     */
+    &:where([data-tone='primary']) {
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--bg-primary);
+        color: var(--text-on-primary);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-primary-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-primary-pressed);
+        }
+      }
+
+      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
+        color: var(--text-primary);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-primary-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-primary-subtle-pressed);
+        }
+      }
+
+      &:where([data-variant='soft']) {
+        background-color: var(--bg-primary-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-primary);
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--text-primary);
+      }
+    }
+
+    &:where([data-tone='success']) {
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--bg-success);
+        color: var(--text-on-success);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-success-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-success-pressed);
+        }
+      }
+
+      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
+        color: var(--text-success);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-success-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-success-subtle-pressed);
+        }
+      }
+
+      &:where([data-variant='soft']) {
+        background-color: var(--bg-success-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-success);
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--text-success);
+      }
+    }
+
+    &:where([data-tone='warning']) {
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--bg-warning);
+        color: var(--text-on-warning);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-warning-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-warning-pressed);
+        }
+      }
+
+      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
+        color: var(--text-warning);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-warning-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-warning-subtle-pressed);
+        }
+      }
+
+      &:where([data-variant='soft']) {
+        background-color: var(--bg-warning-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-warning);
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--text-warning);
+      }
+    }
+
+    &:where([data-tone='danger']) {
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--bg-danger);
+        color: var(--text-on-danger);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-danger-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-danger-pressed);
+        }
+      }
+
+      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
+        color: var(--text-danger);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-danger-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-danger-subtle-pressed);
+        }
+      }
+
+      &:where([data-variant='soft']) {
+        background-color: var(--bg-danger-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-danger);
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--text-danger);
+      }
+    }
+
+    &:where([data-tone='info']) {
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--bg-info);
+        color: var(--text-on-info);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-info-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-info-pressed);
+        }
+      }
+
+      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
+        color: var(--text-info);
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--bg-info-subtle-hover);
+          }
+        }
+
+        &:active {
+          background-color: var(--bg-info-subtle-pressed);
+        }
+      }
+
+      &:where([data-variant='soft']) {
+        background-color: var(--bg-info-subtle);
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--surface);
+        border-color: var(--border-info);
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--text-info);
+      }
+    }
+
+    /* Danger focuses in its own colour. */
+    &[data-tone='danger'] {
+      @apply focus-visible:outline-danger-focus;
+    }
+  }
+
   [data-slot='button'] {
     /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
     @apply h-control-md gap-2 px-control-md text-md;
@@ -23,21 +362,12 @@
     }
 
     /*
-     * In its tone's colour and underlined as TextLink is, at the text's own size: after the sizes,
-     * whose height, padding and type it takes back. A link to a page is a TextLink.
+     * In its tone's colour (above) and underlined as TextLink is, at the text's own size: after
+     * the sizes, whose height, padding and type it takes back. A link to a page is a TextLink.
      */
     &[data-variant='link'] {
-      --button-bg: transparent;
-      --button-bg-hover: transparent;
-      --button-bg-pressed: transparent;
-      --button-fg: var(--tone-text);
-
       @apply h-auto rounded-sm px-0 text-[length:inherit] leading-[inherit];
       @apply underline decoration-1 underline-offset-4 hover:decoration-2;
-    }
-
-    &[data-variant='link'][data-tone='neutral'] {
-      --button-fg: var(--text-neutral);
     }
 
     /*

@@ -1,6 +1,6 @@
 /*
- * Alert: a message that stays on the page, on its tone's tint in its tone's text
- * (tokens/tones.css). What a project may set: --alert-padding (both sides; 8px by 12px by
+ * Alert: a message that stays on the page, on its tone's tint in its tone's text (neutral, the
+ * default, is grey). What a project may set: --alert-padding (both sides; 8px by 12px by
  * --density otherwise) and --alert-radius (--radius-md otherwise). Needs theme.css.
  */
 @layer components {
@@ -21,10 +21,36 @@
    */
   [data-slot='alert'] {
     @apply @container/alert flex flex-wrap items-start gap-2;
-    @apply bg-tone-subtle text-tone;
+    background-color: var(--bg-neutral-subtle);
+    color: var(--text-neutral-muted);
 
     & > svg {
       @apply mt-0.5 size-icon-md shrink-0;
+    }
+
+    &[data-tone='primary'] {
+      background-color: var(--bg-primary-subtle);
+      color: var(--text-primary);
+    }
+
+    &[data-tone='success'] {
+      background-color: var(--bg-success-subtle);
+      color: var(--text-success);
+    }
+
+    &[data-tone='warning'] {
+      background-color: var(--bg-warning-subtle);
+      color: var(--text-warning);
+    }
+
+    &[data-tone='danger'] {
+      background-color: var(--bg-danger-subtle);
+      color: var(--text-danger);
+    }
+
+    &[data-tone='info'] {
+      background-color: var(--bg-info-subtle);
+      color: var(--text-info);
     }
   }
 

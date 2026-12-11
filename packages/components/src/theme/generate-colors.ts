@@ -35,8 +35,8 @@ export interface SchemeColor {
 /** The groups the colours come in: colorTokens' groups, and `brand`, the brand panel's. */
 export type ColorGroup = Exclude<ColorTokenGroup, 'seed'> | 'brand';
 
-/** A tone's colours, as `data-tone` gives them to an element (`--tone-bg` …). */
-export type ToneColorName =
+/** The parts of a coloured role, each a token of its own (`bg-primary`, `bg-primary-hover` …). */
+type RolePart =
   | 'bg'
   | 'bg-hover'
   | 'bg-pressed'
@@ -49,11 +49,9 @@ export type ToneColorName =
 
 /**
  * What `generateColors` gives: every token by its group, by its name without dashes
- * (`colors.fill['bg-primary']`), and an app's own tones by their names (`colors.tones.brand.bg`).
+ * (`colors.fill['bg-primary']`).
  */
-export type GeneratedColors = Record<ColorGroup, Record<string, SchemeColor>> & {
-  tones: Record<string, Record<ToneColorName, SchemeColor>>;
-};
+export type GeneratedColors = Record<ColorGroup, Record<string, SchemeColor>>;
 
 type SeedName = keyof ThemeSeeds;
 
@@ -308,7 +306,7 @@ interface Surfaces {
 }
 
 /**
- * A coloured role or tone from its seed. The fill moves just far enough for its label to reach
+ * A coloured role from its seed. The fill moves just far enough for its label to reach
  * Lc 60 and its edge Lc 45 on every surface: white labels on dark fills in light, black on light
  * ones in dark. The text reaches Lc 75 on every surface and on its own tint. `pick` gives a value
  * set by hand in its place, so what is computed from it follows.
@@ -317,7 +315,7 @@ function tone(
   seed: Rgba,
   scheme: ColorScheme,
   { surface, page, muted }: Surfaces,
-  pick: (name: ToneColorName, compute: () => Rgba) => Rgba,
+  pick: (name: RolePart, compute: () => Rgba) => Rgba,
 ) {
   const grounds = [surface, page, muted];
   const { tint, press } = tintSettings[scheme];
@@ -392,7 +390,6 @@ function brandShade(seed: Rgba, lightness: number, chroma: number) {
 interface Input {
   seeds: Record<SeedName, Rgba>;
   overrides: Record<ColorScheme, Map<string, { color: Rgba; text: string }>>;
-  tones: [string, Rgba][];
 }
 
 /** One scheme's colours, in the order each is computed from the ones before it. */
@@ -455,7 +452,7 @@ function scheme(input: Input, name: ColorScheme) {
   set('bg-neutral-pressed', () => state(solid(neutralFill), name, 'pressed'));
   set('text-on-neutral', () => get('surface'));
 
-  const tokenOf: Record<ToneColorName, (role: string) => string> = {
+  const tokenOf: Record<RolePart, (role: string) => string> = {
     bg: (role) => `bg-${role}`,
     'bg-hover': (role) => `bg-${role}-hover`,
     'bg-pressed': (role) => `bg-${role}-pressed`,
@@ -560,21 +557,7 @@ function scheme(input: Input, name: ColorScheme) {
 
   set('chart-seq-5', () => primary);
 
-  const tones = input.tones.map(([toneName, seed]) => {
-    const own = new Map<ToneColorName, Rgba>();
-
-    tone(seed, name, surfaces, (part, compute) => {
-      const color = compute();
-
-      own.set(part, color);
-
-      return color;
-    });
-
-    return [toneName, own] as const;
-  });
-
-  return { values, tones };
+  return values;
 }
 
 const seedNames = Object.keys(defaultSeeds) as SeedName[];
@@ -606,41 +589,24 @@ function read(input: Theme | string | undefined): Input {
     return map;
   };
 
-  const tones: [string, Rgba][] = [];
-
-  for (const [toneName, value] of Object.entries(
-    (theme.mode === 'advanced' ? theme.tones : undefined) ?? {},
-  )) {
-    const color = parseColor(normalizeColor(value) ?? '');
-
-    // Checked here too: a tone's name goes into a selector (`themeToCss`).
-    if (color && /^[a-z][a-z\d-]{0,31}$/.test(toneName)) {
-      tones.push([toneName, color]);
-    }
-  }
-
   return {
     seeds,
     overrides: {
       light: overrides(theme.mode === 'advanced' ? theme.light : undefined),
       dark: overrides(theme.mode === 'advanced' ? theme.dark : undefined),
     },
-    tones,
   };
 }
 
 /**
  * Every colour of the theme, light and dark, from its seeds: one colour (the company's), or a
- * theme as an app stores it (`Theme`), with the states' and the neutral's seeds, colours set by
- * hand (what is computed from one follows it) and tones of the app's own. A value that isn't a
- * colour is left out; check a theme from a user with `parseTheme` first.
+ * theme as an app stores it (`Theme`), with the states' and the neutral's seeds and colours set by
+ * hand (what is computed from one follows it). A value that isn't a colour is left out; check a
+ * theme from a user with `parseTheme` first.
  *
  * ```ts
  * const colors = generateColors('#3d63dd');
  * colors.fill['bg-primary']; // { light: '#3d63dd', dark: '#…' }
- *
- * generateColors({ mode: 'advanced', seeds: { brand: '#3d63dd' }, tones: { brand: '#e11d48' } })
- *   .tones.brand.bg;
  * ```
  */
 export function generateColors(theme?: Theme | string): GeneratedColors {
@@ -654,27 +620,14 @@ export function generateColors(theme?: Theme | string): GeneratedColors {
     ),
   ) as GeneratedColors;
 
-  for (const [token, value] of light.values) {
+  for (const [token, value] of light) {
     const group = groupOf.get(token) as ColorGroup;
-    const darkValue = dark.values.get(token) as { color: Rgba; text: string };
+    const darkValue = dark.get(token) as { color: Rgba; text: string };
 
     colors[group][token] = {
       light: value.text || format(value.color),
       dark: darkValue.text || format(darkValue.color),
     };
-  }
-
-  colors.tones = {};
-
-  for (const [index, [toneName, own]] of light.tones.entries()) {
-    const darkOwn = (dark.tones[index] as (typeof dark.tones)[number])[1];
-
-    colors.tones[toneName] = Object.fromEntries(
-      [...own].map(([part, color]) => [
-        part,
-        { light: format(color), dark: format(darkOwn.get(part) as Rgba) },
-      ]),
-    ) as Record<ToneColorName, SchemeColor>;
   }
 
   return colors;

@@ -84,7 +84,7 @@
     @apply flex items-center justify-end gap-2 border-t border-neutral px-3 py-2;
   }
 
-  /* A small neutral ghost button that empties the value (`@utility button-look`, as Button's). */
+  /* A small neutral ghost button that empties the value (button.css's look, as Button's). */
   [data-slot='date-picker-clear'] {
     @apply h-control-sm gap-1.5 px-control-sm text-sm;
     border-radius: var(--button-radius, theme(--radius-md));
@@ -117,9 +117,9 @@
   }
 
   /*
-   * A range's one button, among a report's filters: an outline button (`@utility button-look`, with
+   * A range's one button, among a report's filters: an outline button (button.css's look, with
    * Button's sizes), its text as wide as it needs, cut short past the screen's width; the
-   * placeholder muted.
+   * placeholder muted, and the fill of a hovered one while its calendar is open.
    */
   [data-slot='date-range-picker-button'] {
     @apply h-control-md gap-2 px-control-md text-md;

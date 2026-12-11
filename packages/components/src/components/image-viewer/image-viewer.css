@@ -67,7 +67,7 @@
   }
 
   /*
-   * The zoom's buttons in the bar: an icon button's look (`button-look`, ghost and neutral by the
+   * The zoom's buttons in the bar: an icon button's look (button.css, ghost and neutral by the
    * `data-variant` and `data-tone` on them) and its medium square.
    */
   [data-slot='image-viewer-zoomIn'],
@@ -141,7 +141,7 @@
 
   /*
    * Previous and next, over the stage's sides, out of the zoom's way: a solid round icon button
-   * (`button-look`, solid and primary by the `data-variant` and `data-tone` on them) at the large
+   * (button.css, solid and primary by the `data-variant` and `data-tone` on them) at the large
    * size. Placed after the look, whose `relative` its `absolute` replaces; and they fade with the
    * bar, so their transition is the fade's alone, as before (no colour or press easing).
    */
