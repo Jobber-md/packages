@@ -1,5 +1,6 @@
 'use client';
 
+import { renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import * as Sdk from '@ui-sdk/react/select';
 import { CheckIcon, ChevronDownIcon, MinusIcon, SearchIcon, XIcon } from 'lucide-react';
@@ -8,12 +9,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 import type { ClassName } from '#/utils/cn.js';
-
-import { selectStyles } from './select.styles.js';
-
-const styles = selectStyles();
 
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
 const NONE = '@jobber-space/components/select:none';
@@ -134,11 +130,8 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
 export { createSelectController, SelectArrow } from '@ui-sdk/react/select';
 export type { SelectController } from '@ui-sdk/react/select';
 
-export function SelectLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.SelectLabel>>) {
-  return <Sdk.SelectLabel className={mergeClass(styles.label(), className)} {...defined(props)} />;
+export function SelectLabel(props: Loose<ComponentProps<typeof Sdk.SelectLabel>>) {
+  return <Sdk.SelectLabel {...defined(props)} />;
 }
 
 export type SelectTriggerProps = Loose<ComponentProps<typeof Sdk.SelectTrigger>> & {
@@ -152,17 +145,13 @@ export type SelectTriggerProps = Loose<ComponentProps<typeof Sdk.SelectTrigger>>
  * chevron; children replace both, for a value of one's own (a SelectValue with a function).
  */
 export function SelectTrigger({
-  size,
+  size = 'md',
   placeholder,
-  className,
   children,
   ...props
 }: SelectTriggerProps) {
   return (
-    <Sdk.SelectTrigger
-      className={mergeClass(styles.trigger({ size }), className)}
-      {...defined(props)}
-    >
+    <Sdk.SelectTrigger data-size={size} {...defined(props)}>
       {children ?? (
         <>
           <SelectValue placeholder={placeholder} />
@@ -188,15 +177,22 @@ export interface SelectValueProps extends Loose<
   children?: ReactNode | ((state: Sdk.SelectValueState) => ReactNode);
 }
 
-/** The chosen item's label, or the placeholder. The null option reads as the placeholder. */
-export function SelectValue({ className, children, ...props }: SelectValueProps) {
+/**
+ * The chosen item's label, or the placeholder. The null option reads as the placeholder: the
+ * element takes `data-none` while it is chosen (select.css).
+ */
+export function SelectValue({ className, render, children, ...props }: SelectValueProps) {
   return (
     <Sdk.SelectValue
-      className={(state) =>
-        cn(
-          styles.value(),
-          state.value === NONE && styles.valueNone(),
-          typeof className === 'function' ? className(ours(state)) : className,
+      {...(className !== undefined && {
+        className: typeof className === 'function' ? (state) => className(ours(state)) : className,
+      })}
+      render={(element, state) =>
+        renderElement(
+          'span',
+          state.value === NONE ? { ...element, 'data-none': '' } : element,
+          render,
+          state,
         )
       }
       {...defined(props)}
@@ -207,9 +203,9 @@ export function SelectValue({ className, children, ...props }: SelectValueProps)
 }
 
 /** The chevron at the trigger's end: ui-sdk has no part for it. */
-export function SelectIcon({ className, children, ...props }: ComponentProps<'span'>) {
+export function SelectIcon({ children, ...props }: ComponentProps<'span'>) {
   return (
-    <span data-slot="select-icon" aria-hidden className={cn(styles.icon(), className)} {...props}>
+    <span data-slot="select-icon" aria-hidden {...props}>
       {children ?? <ChevronDownIcon />}
     </span>
   );
@@ -230,14 +226,8 @@ export function SelectIcon({ className, children, ...props }: ComponentProps<'sp
  *     </SelectContent>
  *   </Select>
  */
-export function SelectTriggerGroup({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="select-trigger-group"
-      className={cn(styles.triggerGroup(), className)}
-      {...props}
-    />
-  );
+export function SelectTriggerGroup(props: ComponentProps<'div'>) {
+  return <div data-slot="select-trigger-group" {...props} />;
 }
 
 export interface SelectClearProps extends Loose<ComponentProps<typeof Sdk.SelectClear>> {
@@ -251,13 +241,9 @@ export interface SelectClearProps extends Loose<ComponentProps<typeof Sdk.Select
  * the list. A button of its own, in the tab order after the trigger. ui-sdk shows it while
  * something is chosen; beside a null option, render it only while a real value is.
  */
-export function SelectClear({ className, children, ...props }: SelectClearProps) {
+export function SelectClear({ children, ...props }: SelectClearProps) {
   return (
-    <Sdk.SelectClear
-      title={props['aria-label']}
-      className={mergeClass(styles.clear(), className)}
-      {...defined(props)}
-    >
+    <Sdk.SelectClear title={props['aria-label']} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
     </Sdk.SelectClear>
   );
@@ -268,14 +254,12 @@ export function SelectClear({ className, children, ...props }: SelectClearProps)
  * Placement props (side, align, sideOffset, alignItemWithTrigger) and `className` go to it.
  */
 export function SelectContent({
-  className,
   sideOffset = 4,
   collisionPadding = 8,
   ...props
 }: Loose<ComponentProps<typeof Sdk.SelectContent>>) {
   return (
     <Sdk.SelectContent
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -284,8 +268,8 @@ export function SelectContent({
 }
 
 /** The listbox, for content that holds more than items (a SelectInput above them). */
-export function SelectList({ className, ...props }: Loose<ComponentProps<typeof Sdk.SelectList>>) {
-  return <Sdk.SelectList className={mergeClass(styles.list(), className)} {...defined(props)} />;
+export function SelectList(props: Loose<ComponentProps<typeof Sdk.SelectList>>) {
+  return <Sdk.SelectList {...defined(props)} />;
 }
 
 /**
@@ -294,37 +278,28 @@ export function SelectList({ className, ...props }: Loose<ComponentProps<typeof 
  * left hide, and the arrow keys move through what is left while focus stays here. Closing
  * the list empties it. Give it an `aria-label` ("Search countries") and a placeholder.
  */
-export function SelectInput({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.SelectInput>> & { 'aria-label': string }) {
+export function SelectInput(
+  props: Loose<ComponentProps<typeof Sdk.SelectInput>> & { 'aria-label': string },
+) {
   return (
-    <div data-slot="select-search" className={styles.search()}>
+    <div data-slot="select-search">
       <SearchIcon aria-hidden />
-      <Sdk.SelectInput
-        className={mergeClass(styles.searchInput(), className)}
-        {...defined(props)}
-      />
+      <Sdk.SelectInput {...defined(props)} />
     </div>
   );
 }
 
 /** What the list says while the search matches nothing: "No countries found." */
-export function SelectEmpty({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.SelectEmpty>>) {
-  return <Sdk.SelectEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />;
+export function SelectEmpty(props: Loose<ComponentProps<typeof Sdk.SelectEmpty>>) {
+  return <Sdk.SelectEmpty {...defined(props)} />;
 }
 
 /**
  * How many rows the option leaves: grey, before the
  * check. SelectItem renders it from `count`; use it directly in a custom item.
  */
-export function SelectItemCount({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="select-item-count" className={cn(styles.itemCount(), className)} {...props} />
-  );
+export function SelectItemCount(props: ComponentProps<'span'>) {
+  return <span data-slot="select-item-count" {...props} />;
 }
 
 export type SelectItemProps<T = string> = Omit<
@@ -354,7 +329,6 @@ export type SelectItemProps<T = string> = Omit<
  * selected, a check mark at the end. `value={null}` is the null option (see Select).
  */
 export function SelectItem<T = string>({
-  className,
   children,
   count,
   icon,
@@ -365,30 +339,25 @@ export function SelectItem<T = string>({
 }: SelectItemProps<T>) {
   // The text the trigger shows and typing finds: not the count's digits beside it.
   const text = label ?? (typeof children === 'string' ? children : undefined);
-  const itemText = (
-    <Sdk.SelectItemText className={styles.itemText()}>{children}</Sdk.SelectItemText>
-  );
+  const itemText = <Sdk.SelectItemText>{children}</Sdk.SelectItemText>;
 
   return (
     <Sdk.SelectItem<unknown>
-      className={mergeClass(styles.item(), className)}
       value={toSdk(value)}
       {...(text !== undefined && { label: text })}
       {...defined(props)}
     >
-      {icon ? <Sdk.SelectItemIcon className={styles.itemIcon()}>{icon}</Sdk.SelectItemIcon> : null}
+      {icon ? <Sdk.SelectItemIcon>{icon}</Sdk.SelectItemIcon> : null}
       {description === undefined || description === null ? (
         itemText
       ) : (
-        <span data-slot="select-item-body" className={styles.itemBody()}>
+        <span data-slot="select-item-body">
           {itemText}
-          <span data-slot="select-item-description" className={styles.itemDescription()}>
-            {description}
-          </span>
+          <span data-slot="select-item-description">{description}</span>
         </span>
       )}
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
-      <Sdk.SelectItemIndicator className={styles.itemIndicator()}>
+      <Sdk.SelectItemIndicator>
         <CheckIcon aria-hidden className="size-icon-sm" />
       </Sdk.SelectItemIndicator>
     </Sdk.SelectItem>
@@ -408,17 +377,13 @@ export type SelectSelectAllProps = Omit<
  * mark is a check when all are chosen, a dash when some are. In a SelectGroup it covers that
  * group's items; otherwise every item. A SelectSeparator after it sets it apart.
  */
-export function SelectSelectAll({
-  className,
-  children = 'Select all',
-  ...props
-}: SelectSelectAllProps) {
+export function SelectSelectAll({ children = 'Select all', ...props }: SelectSelectAllProps) {
   return (
-    <Sdk.SelectSelectAll className={mergeClass(styles.selectAll(), className)} {...defined(props)}>
+    <Sdk.SelectSelectAll {...defined(props)}>
       {(state) => (
         <>
-          <span className={styles.itemText()}>{children}</span>
-          <span aria-hidden className={styles.itemIndicator()}>
+          <span data-slot="select-item-text">{children}</span>
+          <span data-slot="select-item-indicator" aria-hidden>
             {state.checked ? <CheckIcon className="size-icon-sm" /> : null}
             {state.indeterminate ? <MinusIcon className="size-icon-sm" /> : null}
           </span>
@@ -443,19 +408,18 @@ export type SelectStatusProps = Omit<Loose<ComponentProps<typeof Sdk.SelectStatu
  * results show. With it, Select stops saying the counts through the page's own live region.
  */
 export function SelectStatus({
-  className,
   loadingText = 'Loading…',
   errorText = "Couldn't load the options.",
   resultsText = englishResults,
   ...props
 }: SelectStatusProps) {
   return (
-    <Sdk.SelectStatus className={mergeClass(styles.status(), className)} {...defined(props)}>
+    <Sdk.SelectStatus {...defined(props)}>
       {(state) =>
         state.loading ? (
           loadingText
         ) : state.status === 'error' ? (
-          <span className={styles.statusText()}>{errorText}</span>
+          <span data-slot="select-status-text">{errorText}</span>
         ) : (
           <span className="sr-only">{resultsText(state.count)}</span>
         )
@@ -471,26 +435,10 @@ function englishResults(count: number) {
 
 export { SelectGroup } from '@ui-sdk/react/select';
 
-export function SelectGroupLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.SelectGroupLabel>>) {
-  return (
-    <Sdk.SelectGroupLabel
-      className={mergeClass(styles.groupLabel(), className)}
-      {...defined(props)}
-    />
-  );
+export function SelectGroupLabel(props: Loose<ComponentProps<typeof Sdk.SelectGroupLabel>>) {
+  return <Sdk.SelectGroupLabel {...defined(props)} />;
 }
 
-export function SelectSeparator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.SelectSeparator>>) {
-  return (
-    <Sdk.SelectSeparator
-      className={mergeClass(styles.separator(), className)}
-      {...defined(props)}
-    />
-  );
+export function SelectSeparator(props: Loose<ComponentProps<typeof Sdk.SelectSeparator>>) {
+  return <Sdk.SelectSeparator {...defined(props)} />;
 }

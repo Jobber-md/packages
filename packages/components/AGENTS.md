@@ -116,8 +116,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
     `group-data-*`, so they stay server components; in CSS, by the root's selector (`status.css`:
     `[data-slot='status'][data-size='sm'] &`).
-- **A component in CSS** (`docs/css-proposal.md`, step 3; Button, IconButton, Badge, Alert, Status, IconTile, Input,
-  Textarea, InputGroup, NumberInput, PasswordInput and OTPInput so far): its look is
+- **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's

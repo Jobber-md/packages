@@ -1,0 +1,167 @@
+/*
+ * Select: a trigger in a text input's frame (`@utility control`, utilities/control.css) that opens
+ * a list in a raised panel (`popup-surface`, utilities/popup.css) of `list-row` options
+ * (utilities/list.css). `data-size` on the trigger is its height, sm 32, md 36 (the default), lg
+ * 40, xl 44 px by --density. What a project may set: --popup-padding, the list's room inside.
+ * Needs theme.css.
+ */
+@layer components {
+  [data-slot='select-label'] {
+    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+  }
+
+  [data-slot='select-trigger'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control;
+    @apply inline-flex cursor-default items-center justify-between gap-2 text-start;
+    @apply data-open:border-focus;
+    /* A tap within 44px on a touch screen: a list's filter or its page size. */
+    @apply tap-target relative;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  /* The null option ("All …", "Not set", `data-none`) reads as the placeholder does. */
+  [data-slot='select-value'] {
+    @apply truncate data-none:text-neutral-muted data-placeholder:text-neutral-muted;
+  }
+
+  /*
+   * The chevron. With a clear button beside the trigger, the × stands before it, and the chevron
+   * makes room for the ×'s size (6) and the gap after it (2), so the text truncates before both.
+   * ui-sdk renders the × only while something is chosen, with `data-disabled` while the select is
+   * disabled or read-only, where the chevron stands alone.
+   */
+  [data-slot='select-icon'] {
+    @apply flex shrink-0 text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-sm;
+
+    [data-slot='select-trigger-group']:has([data-slot='select-clear']:not([data-disabled])) & {
+      @apply ms-[calc(--spacing(6)+--spacing(2))];
+    }
+  }
+
+  /* Holds a trigger and its clear button; the caller sizes it as it would the trigger. */
+  [data-slot='select-trigger-group'] {
+    @apply relative inline-flex min-w-0;
+  }
+
+  /*
+   * The × lies over the trigger (a button can't hold another), before the chevron: the trigger's
+   * end padding (3), the chevron, the gap (2). On a touch screen it takes taps 44px around it,
+   * over the trigger's own.
+   */
+  [data-slot='select-clear'] {
+    @apply absolute inset-y-0 end-[calc(--spacing(5)+var(--size-icon-sm))] my-auto flex size-6 items-center justify-center rounded-sm text-neutral-muted;
+    @apply tap-target;
+    @apply transition-[background-color,color] duration-fast ease-out hover:bg-neutral-subtle-hover hover:text-neutral;
+    @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+    @apply data-disabled:hidden;
+    @apply focus-ring;
+  }
+
+  /*
+   * ui-sdk sets --available-height and --anchor-width on the content itself. A column, so a
+   * SelectList under a SelectInput shrinks to fit and scrolls; without one the content scrolls
+   * itself.
+   */
+  [data-slot='select-content'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-out-of-flow;
+    @apply anchored-motion;
+    @apply flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
+    @apply sheet-presentation;
+  }
+
+  [data-slot='select-list'] {
+    @apply min-h-0 overflow-y-auto outline-none;
+  }
+
+  /*
+   * A search over the list: the content's full width, a line under it, and it stays put while
+   * the list under it scrolls.
+   */
+  [data-slot='select-search'] {
+    @apply -mx-(--ui-popup-p) -mt-(--ui-popup-p) mb-(--ui-popup-p) flex shrink-0 items-center gap-2 border-b border-neutral px-3;
+    @apply [&>svg]:shrink-0 [&>svg]:text-neutral-subtle [&>svg:not([class*='size-'])]:size-icon-sm;
+  }
+
+  [data-slot='select-input'] {
+    @apply h-control-md min-w-0 flex-1 bg-transparent control-text text-neutral outline-none placeholder:text-neutral-subtle;
+  }
+
+  /* A live region, always in the page: it takes room only while it has something to say. */
+  [data-slot='select-empty'] {
+    @apply text-center text-sm text-neutral-muted data-empty:px-3 data-empty:py-6;
+  }
+
+  /*
+   * Text, then the count, then room for the check at the end. On a phone a row is a tap target.
+   * Selection shows instantly: the popup closes on select, so motion here is never seen.
+   */
+  [data-slot='select-item'] {
+    @apply list-row;
+    @apply gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap;
+  }
+
+  /* "Select all": a row like the items, its mark a check or, for some, a dash. */
+  [data-slot='select-select-all'] {
+    @apply list-row;
+    @apply gap-4 pe-8 font-medium whitespace-nowrap max-md:min-h-tap;
+  }
+
+  [data-slot='select-item-text'] {
+    @apply truncate;
+  }
+
+  /* An option's text with its description under it: the row grows to hold both. */
+  [data-slot='select-item-body'] {
+    @apply flex min-w-0 flex-col py-1.5;
+  }
+
+  /* Quiet and in the item's own weight while chosen; it wraps rather than widen the list. */
+  [data-slot='select-item-description'] {
+    @apply text-sm font-normal whitespace-normal text-neutral-muted;
+  }
+
+  [data-slot='select-item-count'] {
+    @apply ms-auto font-normal text-neutral-muted tabular-nums;
+  }
+
+  /* A picture before the text (a flag, a logo), apart from the text the search reads. */
+  [data-slot='select-item-icon'] {
+    @apply -me-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-icon-md;
+  }
+
+  [data-slot='select-item-indicator'] {
+    @apply absolute end-2 flex size-icon-md items-center justify-center;
+  }
+
+  /* While results load or fail: a quiet line at the list's end. Idle, only a screen reader's. */
+  [data-slot='select-status'] {
+    @apply text-sm text-neutral-muted data-loading:px-2 data-loading:py-1.5;
+  }
+
+  [data-slot='select-status-text'] {
+    @apply block px-2 py-1.5;
+  }
+
+  [data-slot='select-group-label'] {
+    @apply list-group-label;
+  }
+
+  [data-slot='select-separator'] {
+    @apply list-separator;
+  }
+}

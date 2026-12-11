@@ -12,14 +12,14 @@ import {
   SelectStatus,
   SelectTrigger,
   SelectTriggerGroup,
+  selectVariants,
 } from '@jobber-space/components/select';
-import { selectStyles } from '@jobber-space/components/select/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(selectStyles, ['size']),
+  size: options(selectVariants.size, 'md'),
   multiple: boolean(),
   chosen: boolean(true),
   clear: boolean(),
