@@ -19,6 +19,9 @@
     "@jobber-space/editor": "workspace:*",
     "@jobber-space/email-components": "workspace:*",
     "@jobber-space/form": "workspace:*",
+    "@mdx-js/loader": "3.1.1",
+    "@mdx-js/react": "3.1.1",
+    "@next/mdx": "16.5.1",
     "@tanstack/highlight": "1.2.12",
     "lucide-react": "catalog:",
     "next": "catalog:",
@@ -27,6 +30,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.5",
+    "@types/mdx": "2.0.14",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",

@@ -29,7 +29,8 @@ function WorkbenchView({
   const changed = paramsFromValues(story.controls, values) !== '';
 
   return (
-    <div className="flex flex-col gap-8">
+    // The contents beside a document point here, at the top of the page.
+    <div id="playground" className="flex scroll-mt-20 flex-col gap-8">
       <header className="flex flex-col gap-2">
         <p className="text-sm text-neutral-muted">{categories[story.category]}</p>
         <h1 className="text-heading-1 text-neutral">{story.name}</h1>
@@ -106,7 +107,12 @@ function StatefulWorkbench({ story }: { story: StoryEntry }) {
     const query = paramsFromValues(story.controls, next);
 
     setValues(next);
-    window.history.replaceState(null, '', query ? `?${query}` : window.location.pathname);
+    // The hash stays: a link to an example of the document keeps pointing at it.
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
   };
 
   return <WorkbenchView story={story} values={values} onChange={onChange} />;

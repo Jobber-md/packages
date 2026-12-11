@@ -1,3 +1,4 @@
+import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
 /*
@@ -25,6 +26,9 @@ const config: NextConfig = {
       '*.css': {
         loaders: ['@tailwindcss/turbopack'],
       },
+      // A document's or an example's source as a string (`src/docs/docs.ts`): the code under
+      // an example is its file, and the contents are the document's headings.
+      '*.{tsx,mdx}': { condition: { query: '?raw' }, type: 'text' },
     },
   },
   headers: async () => [
@@ -33,4 +37,12 @@ const config: NextConfig = {
   outputFileTracingRoot: new URL('../..', import.meta.url).pathname,
 };
 
-export default config;
+/*
+ * A component's page may have a document beside its controls, `src/catalog/docs/<slug>.mdx`, its
+ * elements drawn by `src/mdx-components.tsx`. No remark or rehype plugins: under Turbopack they
+ * take only serializable options, and the headings' ids and the contents come from one function
+ * of the playground's (`src/docs/headings.ts`) instead.
+ */
+const withMDX = createMDX();
+
+export default withMDX(config);

@@ -8,7 +8,8 @@
  * It opens the playground that runs at PLAYGROUND_URL (http://localhost:3200, `pnpm dev`) in the
  * Chrome installed on the machine, so nothing is downloaded. A story is shot with its first values,
  * with each other value of an options control, with each boolean control turned over, and, when it
- * has both, with every variant against every tone; each in light and in dark. Screenshots never go
+ * has both, with every variant against every tone; each in light and in dark. A page with a document
+ * also has each of its examples shot, once (`<slug>/example-<id>`). Screenshots never go
  * into git (`.visual/` is ignored): a PR describes what differs, and shows it in its description.
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
@@ -129,6 +130,19 @@ async function capture(name) {
         await page.evaluate(() => document.fonts.ready);
         await mkdir(join(out, job.slug), { recursive: true });
         await preview.screenshot({ path: file, animations: 'disabled', caret: 'hide' });
+
+        // A document's examples don't take the controls, so they are shot once, with the first values.
+        if (job.query === '') {
+          for (const example of await page.locator('[data-example]').all()) {
+            const id = await example.getAttribute('data-example');
+
+            await example.screenshot({
+              path: join(out, job.slug, `example-${id}.${job.scheme}.png`),
+              animations: 'disabled',
+              caret: 'hide',
+            });
+          }
+        }
       } catch (error) {
         failures.push(`${job.slug}?${job.query} (${job.scheme}): ${error.message.split('\n')[0]}`);
       }
