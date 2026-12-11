@@ -1,10 +1,19 @@
 /*
  * Kbd: a key of a shortcut, as a search's and a command menu's keys are drawn: a thin box in the
  * divider's colour, no fill of its own, so it reads the same on the page and in the sidebar.
- * KbdShortcut is a Kbd under a slot of its own. Needs theme.css.
+ * KbdShortcut is a Kbd under a slot of its own, and so are the popups' shortcuts, ui-sdk's parts that
+ * show the keys opening a dialog, a drawer, a popover or a tooltip in its trigger. Needs theme.css.
  */
 @layer components {
-  :is([data-slot='kbd'], [data-slot='kbd-shortcut']) {
+  :is(
+    [data-slot='kbd'],
+    [data-slot='kbd-shortcut'],
+    [data-slot='dialog-shortcut'],
+    [data-slot='alert-dialog-shortcut'],
+    [data-slot='drawer-shortcut'],
+    [data-slot='popover-shortcut'],
+    [data-slot='tooltip-shortcut']
+  ) {
     @apply pointer-events-none inline-flex h-5 min-w-5 items-center justify-center rounded-sm border border-neutral px-1 font-sans text-xs font-medium text-neutral-muted select-none;
   }
 

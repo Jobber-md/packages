@@ -4,7 +4,6 @@ import * as Sdk from '@ui-sdk/react/alert-dialog';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { buttonStyles } from '#/components/button/button.styles.js';
-import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
@@ -180,11 +179,6 @@ export function AlertDialogAction({
  * The keys that open the question, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function AlertDialogShortcut({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AlertDialogShortcut>>) {
-  return (
-    <Sdk.AlertDialogShortcut {...defined(props)} className={mergeClass(kbdStyles(), className)} />
-  );
+export function AlertDialogShortcut(props: Loose<ComponentProps<typeof Sdk.AlertDialogShortcut>>) {
+  return <Sdk.AlertDialogShortcut {...defined(props)} />;
 }

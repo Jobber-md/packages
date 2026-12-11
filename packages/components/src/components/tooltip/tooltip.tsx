@@ -3,10 +3,8 @@
 import * as Sdk from '@ui-sdk/react/tooltip';
 import type { ComponentProps } from 'react';
 
-import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
 
 export {
   createTooltipController,
@@ -74,11 +72,8 @@ export function TooltipContent<Payload = unknown>({
  * The keys that do what the trigger does, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function TooltipShortcut({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.TooltipShortcut>>) {
-  return <Sdk.TooltipShortcut {...defined(props)} className={mergeClass(kbdStyles(), className)} />;
+export function TooltipShortcut(props: Loose<ComponentProps<typeof Sdk.TooltipShortcut>>) {
+  return <Sdk.TooltipShortcut {...defined(props)} />;
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */

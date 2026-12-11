@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import * as AlertDialog from '../dist/components/alert-dialog/alert-dialog.js';
 import { AvatarSkeleton } from '../dist/components/avatar/avatar-skeleton.js';
 import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
 import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
@@ -13,11 +14,14 @@ import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
 import { Card, CardTitle } from '../dist/components/card/card.js';
 import { CodeBlock } from '../dist/components/code-block/code-block.js';
 import { DataList } from '../dist/components/data-list/data-list.js';
+import * as Dialog from '../dist/components/dialog/dialog.js';
+import * as Drawer from '../dist/components/drawer/drawer.js';
 import { Empty } from '../dist/components/empty/empty.js';
 import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
 import { Kbd } from '../dist/components/kbd/kbd.js';
 import { MessageBubble, Message } from '../dist/components/message/message.js';
 import { Meter } from '../dist/components/meter/meter.js';
+import * as Popover from '../dist/components/popover/popover.js';
 import { ProgressRing } from '../dist/components/progress-ring/progress-ring.js';
 import { Progress } from '../dist/components/progress/progress.js';
 import { Separator } from '../dist/components/separator/separator.js';
@@ -28,6 +32,7 @@ import { Spinner } from '../dist/components/spinner/spinner.js';
 import { Table, TableCell } from '../dist/components/table/table.js';
 import { Tabs, TabsList, TabsTab } from '../dist/components/tabs/tabs.js';
 import { TextLink } from '../dist/components/text-link/text-link.js';
+import * as Tooltip from '../dist/components/tooltip/tooltip.js';
 
 /*
  * The display components whose looks are CSS (skeleton.css, avatar.css …): their axes reach the
@@ -317,5 +322,30 @@ test('No moved component draws its look from a recipe, a class merge or a cached
         assert.doesNotMatch(code, /mergeClass|\bcn\(/, file);
       }
     }
+  }
+});
+
+test("The popups' shortcuts: ui-sdk's slot, drawn by kbd.css, no class of the kit's", async () => {
+  const kbd = await readFile(join(src, 'components/kbd/kbd.css'), 'utf8');
+
+  const popups = {
+    dialog: [Dialog.Dialog, Dialog.DialogTrigger, Dialog.DialogShortcut],
+    'alert-dialog': [
+      AlertDialog.AlertDialog,
+      AlertDialog.AlertDialogTrigger,
+      AlertDialog.AlertDialogShortcut,
+    ],
+    drawer: [Drawer.Drawer, Drawer.DrawerTrigger, Drawer.DrawerShortcut],
+    popover: [Popover.Popover, Popover.PopoverTrigger, Popover.PopoverShortcut],
+    tooltip: [Tooltip.Tooltip, Tooltip.TooltipTrigger, Tooltip.TooltipShortcut],
+  };
+
+  for (const [name, [Root, Trigger, Shortcut]] of Object.entries(popups)) {
+    const html = render(Root, { shortcut: 'mod+k' }, h(Trigger, {}, 'Open', h(Shortcut)));
+    const slot = `${name}-shortcut`;
+
+    assert.ok(attributesOf(html, slot), `${name} renders its shortcut`);
+    assert.equal(attributesOf(html, slot).class, undefined, `${slot} has no class`);
+    assert.ok(kbd.includes(`[data-slot='${slot}']`), `kbd.css draws ${slot}`);
   }
 });

@@ -6,7 +6,6 @@ import type { ComponentProps } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
 import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
-import { kbdStyles } from '#/components/kbd/kbd.styles.js';
 import {
   ScrollArea,
   ScrollAreaScrollbar,
@@ -15,7 +14,6 @@ import {
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
 
 import type { DialogSize } from './dialog-variants.js';
 
@@ -153,9 +151,6 @@ export function DialogCloseButton({
  * The keys that open the dialog, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function DialogShortcut({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.DialogShortcut>>) {
-  return <Sdk.DialogShortcut {...defined(props)} className={mergeClass(kbdStyles(), className)} />;
+export function DialogShortcut(props: Loose<ComponentProps<typeof Sdk.DialogShortcut>>) {
+  return <Sdk.DialogShortcut {...defined(props)} />;
 }
