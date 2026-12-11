@@ -3,7 +3,7 @@
 import { MoonIcon, SunIcon } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
-import { IconButton } from '@jobber-space/components/icon-button';
+import { Button } from '@jobber-space/components/button';
 import { colorScheme } from '@jobber-space/components/theme';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 
@@ -46,7 +46,9 @@ function handleClick(event: MouseEvent<HTMLElement>) {
 export function ThemeSwitch() {
   return (
     <Tooltip type="label">
-      <TooltipTrigger render={<IconButton aria-label="Theme" onClick={handleClick} />}>
+      <TooltipTrigger
+        render={<Button variant="ghost" tone="neutral" aria-label="Theme" onClick={handleClick} />}
+      >
         <SunIcon
           className={cn(
             'absolute',

@@ -1,6 +1,6 @@
 import { BellIcon } from 'lucide-react';
 
-import { IconButton } from '@jobber-space/components/icon-button';
+import { Button } from '@jobber-space/components/button';
 import { Status, StatusIndicator, statusVariants } from '@jobber-space/components/status';
 
 import { attributes, options, text } from '../controls';
@@ -25,10 +25,10 @@ export const statusStory = defineStory({
   compact: 'tone',
   render: ({ tone, placement, size, overflow, label }) =>
     placement === 'corner' ? (
-      <IconButton aria-label={`Notifications: ${label}`}>
+      <Button variant="ghost" tone="neutral" aria-label={`Notifications: ${label}`}>
         <BellIcon aria-hidden />
         <StatusIndicator tone={tone} size={size} placement="corner" />
-      </IconButton>
+      </Button>
     ) : (
       <Status tone={tone} size={size} overflow={overflow}>
         <StatusIndicator />
@@ -37,6 +37,6 @@ export const statusStory = defineStory({
     ),
   code: (values) =>
     values.placement === 'corner'
-      ? `<IconButton aria-label="Notifications: ${values.label}">\n  <BellIcon aria-hidden />\n  <StatusIndicator${attributes(controls, values, ['tone', 'size'])} placement="corner" />\n</IconButton>`
+      ? `<Button variant="ghost" tone="neutral" aria-label="Notifications: ${values.label}">\n  <BellIcon aria-hidden />\n  <StatusIndicator${attributes(controls, values, ['tone', 'size'])} placement="corner" />\n</Button>`
       : `<Status${attributes(controls, values, ['tone', 'size', 'overflow'])}>\n  <StatusIndicator />\n  ${values.label}\n</Status>`,
 });

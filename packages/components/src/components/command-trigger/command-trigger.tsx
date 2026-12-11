@@ -20,7 +20,7 @@ import type { commandTriggerVariants } from './command-trigger-variants.js';
  *
  * Its `shortcut` takes one key and no condition: an app with two keys, or keys that pause
  * on some pages, registers them with `useShortcut` and calls `controller.open()`. Where
- * there is no room for it, the same action is an `IconButton` rendered by a
+ * there is no room for it, the same action is an icon `Button` rendered by a
  * `DialogTrigger`.
  *
  * `variant`: `raised` (the default) on a grey page or in the sidebar, `outline` in a white

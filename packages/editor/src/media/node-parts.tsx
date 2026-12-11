@@ -5,7 +5,7 @@ import { ImageOffIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
-import { IconButton } from '@jobber-space/components/icon-button';
+import { Button } from '@jobber-space/components/button';
 import { Input } from '@jobber-space/components/input';
 import { Progress, ProgressIndicator, ProgressTrack } from '@jobber-space/components/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
@@ -94,7 +94,8 @@ export function NodeTool({ label, pressed, danger, onClick, children }: NodeTool
     <Tooltip type="label">
       <TooltipTrigger
         render={
-          <IconButton
+          <Button
+            variant="ghost"
             type="button"
             aria-label={label}
             aria-pressed={pressed}

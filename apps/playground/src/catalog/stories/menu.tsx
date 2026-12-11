@@ -1,7 +1,6 @@
 import { ChevronDownIcon, CopyIcon, EllipsisIcon, PencilIcon, Trash2Icon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
-import { IconButton } from '@jobber-space/components/icon-button';
 import {
   Menu,
   MenuCheckboxItem,
@@ -25,7 +24,7 @@ import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  // `row`: a row's ⋯, a ghost IconButton; the sheet's title shows once it opens as a sheet.
+  // `row`: a row's ⋯, a ghost icon Button; the sheet's title shows once it opens as a sheet.
   trigger: options(['button', 'row']),
   presentation: options(['popover', 'auto', 'sheet']),
   side: options(['bottom', 'top', 'left', 'right']),
@@ -52,7 +51,7 @@ export const menuStory = defineStory({
       {trigger === 'row' ? (
         <MenuTrigger
           render={
-            <IconButton
+            <Button
               variant="ghost"
               tone="neutral"
               size="sm"
@@ -127,5 +126,5 @@ export const menuStory = defineStory({
     </Menu>
   ),
   code: (values) =>
-    `<Menu${attributes(controls, values, ['presentation'])}>\n  ${values.trigger === 'row' ? '<MenuTrigger render={<IconButton variant="ghost" tone="neutral" size="sm" aria-label="Actions for Customer care basics" />}>\n    <EllipsisIcon aria-hidden />\n  </MenuTrigger>' : '<MenuTrigger render={<Button variant="outline" tone="neutral" />}>Test actions <ChevronDownIcon aria-hidden /></MenuTrigger>'}\n  <MenuContent${attributes(controls, values, ['side', 'align'])}>\n    <MenuSheetTitle>Customer care basics</MenuSheetTitle>\n    <MenuItem onClick={edit}>…</MenuItem>\n    <MenuItem onClick={duplicate}>…</MenuItem>${values.submenu ? '\n    <MenuSubmenu>\n      <MenuSubmenuTrigger>Assign to</MenuSubmenuTrigger>\n      <MenuSubmenuContent>…</MenuSubmenuContent>\n    </MenuSubmenu>' : ''}${values.choices ? '\n    <MenuSeparator />\n    <MenuCheckboxItem value="shuffle" defaultChecked>\n      <MenuCheckboxItemIndicator />\n      Shuffle the questions\n    </MenuCheckboxItem>\n    <MenuSeparator />\n    <MenuGroup>\n      <MenuGroupLabel>Result</MenuGroupLabel>\n      <MenuRadioGroup defaultValue="best">\n        <MenuRadioItem value="best">\n          <MenuRadioItemIndicator />\n          Best attempt\n        </MenuRadioItem>\n        …\n      </MenuRadioGroup>\n    </MenuGroup>' : ''}${values.danger ? `\n    <MenuSeparator />\n    <MenuItem tone="danger"${values.blocked ? ' disabled disabledReason="5 people have this role. Give them another one first."' : ''} onClick={remove}>…</MenuItem>` : ''}\n  </MenuContent>\n</Menu>`,
+    `<Menu${attributes(controls, values, ['presentation'])}>\n  ${values.trigger === 'row' ? '<MenuTrigger render={<Button variant="ghost" tone="neutral" size="sm" aria-label="Actions for Customer care basics" />}>\n    <EllipsisIcon aria-hidden />\n  </MenuTrigger>' : '<MenuTrigger render={<Button variant="outline" tone="neutral" />}>Test actions <ChevronDownIcon aria-hidden /></MenuTrigger>'}\n  <MenuContent${attributes(controls, values, ['side', 'align'])}>\n    <MenuSheetTitle>Customer care basics</MenuSheetTitle>\n    <MenuItem onClick={edit}>…</MenuItem>\n    <MenuItem onClick={duplicate}>…</MenuItem>${values.submenu ? '\n    <MenuSubmenu>\n      <MenuSubmenuTrigger>Assign to</MenuSubmenuTrigger>\n      <MenuSubmenuContent>…</MenuSubmenuContent>\n    </MenuSubmenu>' : ''}${values.choices ? '\n    <MenuSeparator />\n    <MenuCheckboxItem value="shuffle" defaultChecked>\n      <MenuCheckboxItemIndicator />\n      Shuffle the questions\n    </MenuCheckboxItem>\n    <MenuSeparator />\n    <MenuGroup>\n      <MenuGroupLabel>Result</MenuGroupLabel>\n      <MenuRadioGroup defaultValue="best">\n        <MenuRadioItem value="best">\n          <MenuRadioItemIndicator />\n          Best attempt\n        </MenuRadioItem>\n        …\n      </MenuRadioGroup>\n    </MenuGroup>' : ''}${values.danger ? `\n    <MenuSeparator />\n    <MenuItem tone="danger"${values.blocked ? ' disabled disabledReason="5 people have this role. Give them another one first."' : ''} onClick={remove}>…</MenuItem>` : ''}\n  </MenuContent>\n</Menu>`,
 });

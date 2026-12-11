@@ -49,8 +49,8 @@ const renamedAxis = {
 
 const KIT = '@jobber-space/components';
 
-/* `import { a, type B, c as d } from '<entry>';` and `import type { … } from …`. */
-function importsOf(source, entry) {
+/** `import { a, type B, c as d } from '<entry>';` and `import type { … } from …`. */
+export function importsOf(source, entry) {
   const pattern = new RegExp(
     `import\\s+(type\\s+)?\\{([^}]*)\\}\\s+from\\s+['"]${entry.replaceAll('/', '\\/')}['"];?\\n?`,
     'g',
@@ -77,7 +77,7 @@ function specifiers(names) {
   );
 }
 
-function importLine(names, from) {
+export function importLine(names, from) {
   const list = specifiers;
   const values = names.filter((name) => !name.typeOnly);
   const types = names.filter((name) => name.typeOnly);
@@ -178,7 +178,8 @@ export function transformStyles(source) {
   return { text, notes: [] };
 }
 
-function* files(dir) {
+/** The scripts and stylesheets under `dir`, without dependencies and builds. */
+export function* files(dir) {
   for (const name of readdirSync(dir)) {
     if (['node_modules', '.next', 'dist', '.git'].includes(name)) {
       continue;

@@ -13,12 +13,12 @@ export {
    * once) and no portal or positioner. The content is the tooltip itself, in place next to its
    * trigger and shown in the browser's top layer. It is in the page from the start, hidden, and
    * names or describes its trigger: give `type="label"` on the Tooltip when the trigger's own
-   * name says the same (an IconButton's `aria-label`), or a screen reader hears it twice; a
+   * name says the same (an icon button's `aria-label`), or a screen reader hears it twice; a
    * trigger with visible text keeps the default, a description.
    *
    * ```tsx
    * <Tooltip type="label">
-   *   <TooltipTrigger render={<IconButton aria-label={label} />}>
+   *   <TooltipTrigger render={<Button variant="ghost" tone="neutral" aria-label={label} />}>
    *     <TrashIcon aria-hidden />
    *   </TooltipTrigger>
    *   <TooltipContent>{label}</TooltipContent>

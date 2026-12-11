@@ -7,7 +7,7 @@
  * window's `error` event, the overlay) and throws it on, so the part still ends its pending
  * state and keeps the error in its state.
  *
- * Button and IconButton wrap their `onClick` in it, MenuItem its `onSelect`. Handlers still
+ * Button wraps its `onClick` in it, MenuItem its `onSelect`. Handlers still
  * show their own failures (a toast from the action's result); this is for what they didn't
  * expect.
  */

@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 
 import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
 import { Button } from '@jobber-space/components/button';
-import { IconButton } from '@jobber-space/components/icon-button';
 import {
   Tour,
   TourActions,
@@ -129,12 +128,14 @@ export function TourDemo({
         </nav>
         <div className="flex flex-col gap-3 p-3">
           <div className="flex items-center justify-end gap-2">
-            <IconButton
+            <Button
+              variant="ghost"
+              tone="neutral"
               data-tour={late === 'never' ? undefined : 'playground-tour-search'}
               aria-label="Search"
             >
               <SearchIcon aria-hidden />
-            </IconButton>
+            </Button>
             {waiting && late === 'avatar' ? null : (
               <Avatar data-tour="playground-tour-avatar" size="sm">
                 <AvatarFallback>IR</AvatarFallback>

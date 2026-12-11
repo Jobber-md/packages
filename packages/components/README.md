@@ -153,3 +153,23 @@ node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
 - `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList, and `data-appearance`
   `data-variant`;
 - `theme.css` becomes `styles.css`, and an `@source` into the kit goes.
+
+## Moving off IconButton
+
+IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a
+text button of its size, round with `rounded="full"`; a corner `StatusIndicator` and the pending spinner keep it
+square. A codemod does most of the move, then lists what it leaves to a person:
+
+```sh
+node node_modules/@jobber-space/components/codemod/icon-button.mjs src
+```
+
+- the names from `/icon-button` come from `/button` (`IconButtonSkeleton` → `ButtonSkeleton`, `iconButtonVariants` →
+  `buttonVariants`, the types alike);
+- `<IconButton>` becomes `<Button variant="ghost" tone="neutral">` where those weren't set: they were IconButton's
+  defaults, and Button's are solid and primary. `rounded`, `size` and the rest stay;
+- `<IconButtonSkeleton>` becomes `<ButtonSkeleton square>`;
+- it lists IconButton passed as a value, a re-export, and a selector on the `icon-button` slot, which is `button` now.
+
+`jobber-space/button-name` (`@jobber-space/oxlint-plugin`) holds the rest: a `Button` with only an icon has an
+`aria-label`, and one with text has none, or its CSS would make it square.

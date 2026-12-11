@@ -4,8 +4,8 @@ import * as Sdk from '@ui-sdk/react/dialog';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { IconButton } from '#/components/icon-button/icon-button.js';
-import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { Button } from '#/components/button/button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 import {
   ScrollArea,
   ScrollAreaScrollbar,
@@ -124,7 +124,7 @@ export function DialogFooter(props: ComponentProps<'div'>) {
   return <div data-slot="dialog-footer" {...props} />;
 }
 
-export type DialogCloseButtonProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
+export type DialogCloseButtonProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
   /** What the × is called for a screen reader: "Close" by default. */
   'aria-label'?: string | undefined;
 };
@@ -140,7 +140,7 @@ export function DialogCloseButton({
   return (
     <Sdk.DialogClose
       data-close-button=""
-      render={<IconButton size="sm" {...props} aria-label={label} />}
+      render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
     </Sdk.DialogClose>

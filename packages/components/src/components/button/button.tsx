@@ -10,7 +10,7 @@ import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import type { Tone } from '#/styles/tone.js';
 
-import type { ButtonSize, ButtonVariant } from './button-variants.js';
+import type { ButtonRounded, ButtonSize, ButtonVariant } from './button-variants.js';
 
 type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
 
@@ -21,6 +21,8 @@ export type ButtonProps = Loose<SdkButtonProps> & {
   tone?: Tone | undefined;
   /** 32, 36, 40 or 44 px tall: md by default. */
   size?: ButtonSize | undefined;
+  /** A text button's corners (`md`, the default) or round: an icon button's circle, a pill. */
+  rounded?: ButtonRounded | undefined;
   /**
    * The spinner it shows while pending, in place of a leading icon; `false` where the children
    * show the wait themselves (`data-show="idle"` / `"pending"`).
@@ -38,8 +40,19 @@ export type ButtonProps = Loose<SdkButtonProps> & {
 /**
  * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
  * what it means (one of the six, or an app's own), any with any; solid and primary by default.
- * They reach the element as `data-variant`, `data-tone` and `data-size`, and its look is CSS
- * (button.css), so a `className` of the app's sits above it, no merging.
+ * They reach the element as `data-variant`, `data-tone`, `data-size` and `data-rounded`, and its
+ * look is CSS (button.css), so a `className` of the app's sits above it, no merging.
+ *
+ * An icon button is a Button with an `aria-label` and only an icon inside: a square as tall as
+ * a text button of its size, round with `rounded="full"`. A corner StatusIndicator may stand
+ * beside the icon. A Button with text takes no `aria-label`: its text is its name.
+ *
+ * ```tsx
+ * <Button variant="ghost" tone="neutral" aria-label="Notifications, 3 unread">
+ *   <BellIcon aria-hidden />
+ *   <StatusIndicator tone="primary" placement="corner" />
+ * </Button>
+ * ```
  *
  * On ui-sdk. An `onClick` that returns a promise makes the button pending until it settles,
  * and so does `loading` while it is true: `aria-busy`, `data-pending`, presses ignored
@@ -63,6 +76,7 @@ export function Button({
   variant = 'solid',
   tone = 'primary',
   size = 'md',
+  rounded = 'md',
   spinner = true,
   loading = false,
   className,
@@ -89,6 +103,7 @@ export function Button({
       data-variant={variant}
       data-tone={tone}
       data-size={size}
+      data-rounded={rounded}
       {...(className !== undefined && {
         className:
           typeof className === 'function' ? (state) => className(pending.held(state)) : className,

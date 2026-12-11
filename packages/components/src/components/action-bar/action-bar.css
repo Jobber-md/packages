@@ -41,11 +41,11 @@
   }
 
   /*
-   * ActionBarClear, an IconButton of its own slot: on a phone it goes to the end of the first
-   * row, beside the count. By context, as a child of the bar, so an icon button among the
+   * ActionBarClear, a Button that is the bar's own child: on a phone it goes to the end of the
+   * first row, beside the count. By context, as a child of the bar, so a button among the
    * actions keeps its place.
    */
-  [data-slot='action-bar'] > [data-slot='icon-button'] {
+  [data-slot='action-bar'] > [data-slot='button'] {
     @apply max-md:ms-auto;
   }
 }

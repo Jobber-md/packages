@@ -5,7 +5,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Button } from '../dist/components/button/button.js';
-import { IconButton } from '../dist/components/icon-button/icon-button.js';
 
 const render = (props, children = 'Save') =>
   renderToStaticMarkup(createElement(Button, props, children));
@@ -52,7 +51,7 @@ test('`spinner={false}` leaves the wait to the children', () => {
 });
 
 /*
- * The look is CSS (button.css, icon-button.css) keyed on the element's attributes: the variant,
+ * The look is CSS (button.css) keyed on the element's attributes: the variant,
  * tone and size always reach it, defaults too, and a className is the app's alone.
  */
 test('the look reaches the element as data-*, with its defaults, and no class of the kit', () => {
@@ -73,13 +72,11 @@ test('a className reaches the element as it is, and any tone goes', () => {
   assert.match(html, / data-size="sm"/);
 });
 
-test("IconButton: ghost, neutral, md and a text button's corners by default", () => {
-  const html = renderToStaticMarkup(createElement(IconButton, { 'aria-label': 'Close' }, 'x'));
+test('an icon Button is a Button: md corners by default, `rounded` on the element', () => {
+  const html = render({ 'aria-label': 'Close', rounded: 'full' }, createElement('svg'));
 
-  assert.match(html, / data-slot="icon-button"/);
-  assert.match(html, / data-variant="ghost"/);
-  assert.match(html, / data-tone="neutral"/);
-  assert.match(html, / data-size="md"/);
-  assert.match(html, / data-rounded="md"/);
-  assert.doesNotMatch(html, / class=/);
+  assert.match(html, / data-slot="button"/);
+  assert.match(html, / aria-label="Close"/);
+  assert.match(html, / data-rounded="full"/);
+  assert.match(render({}), / data-rounded="md"/);
 });

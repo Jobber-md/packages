@@ -208,16 +208,16 @@ component's file names in its first comment the files it needs, which an app imp
 
 ### 3.5. Names and selectors
 
-| What                       | How                                                                                 | Example                                                                            |
-| -------------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Tokens                     | no prefix, as today; utilities through `@theme inline`                              | `--surface`, `--bg-primary`, `--radius-md` → `bg-surface`, `rounded-md`            |
-| The element's tone         | `--tone-*`                                                                          | `--tone-bg`, `--tone-text` → `bg-tone`, `text-tone`                                |
-| Public component variables | `--<component>-<property>[-<size>]`; the kit only reads them                        | `--button-radius`, `--card-padding-md`, `--badge-height-sm`                        |
-| A variant's contract       | `--<component>-<role>`; variant rules set them                                      | `--button-bg`, `--button-bg-hover`, `--button-fg`                                  |
-| Private variables          | `--_<name>`                                                                         | `--_h`, `--_px` (instead of today's `--ui-*`, which share ui-sdk's namespace)      |
-| **What it is**             | `data-slot`: set by ui-sdk or the kit; where ui-sdk's slot is shared, the kit's own | `[data-slot='badge']`, `[data-slot='select-trigger']`, `[data-slot='icon-button']` |
-| **How it looks**           | `data-variant`, `data-tone`, `data-size` on the root                                | `[data-slot='badge'][data-variant='solid']`                                        |
-| States                     | ui-sdk's attributes as they are                                                     | `[data-open]`, `[data-disabled]`, `[aria-pressed='true']`                          |
+| What                       | How                                                                                 | Example                                                                       |
+| -------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Tokens                     | no prefix, as today; utilities through `@theme inline`                              | `--surface`, `--bg-primary`, `--radius-md` → `bg-surface`, `rounded-md`       |
+| The element's tone         | `--tone-*`                                                                          | `--tone-bg`, `--tone-text` → `bg-tone`, `text-tone`                           |
+| Public component variables | `--<component>-<property>[-<size>]`; the kit only reads them                        | `--button-radius`, `--card-padding-md`, `--badge-height-sm`                   |
+| A variant's contract       | `--<component>-<role>`; variant rules set them                                      | `--button-bg`, `--button-bg-hover`, `--button-fg`                             |
+| Private variables          | `--_<name>`                                                                         | `--_h`, `--_px` (instead of today's `--ui-*`, which share ui-sdk's namespace) |
+| **What it is**             | `data-slot`: set by ui-sdk or the kit; where ui-sdk's slot is shared, the kit's own | `[data-slot='badge']`, `[data-slot='select-trigger']`, `[data-slot='chip']`   |
+| **How it looks**           | `data-variant`, `data-tone`, `data-size` on the root                                | `[data-slot='badge'][data-variant='solid']`                                   |
+| States                     | ui-sdk's attributes as they are                                                     | `[data-open]`, `[data-disabled]`, `[aria-pressed='true']`                     |
 
 The kit has no classes. So there's no prefix to choose and no clash with Tailwind's utilities (`.table`, `.contents`,
 `.container`), and `className` stays the app's. `[data-slot='x']` has a class's specificity (0,1,0), so layers work as
@@ -239,17 +239,17 @@ What follows:
 - **The outer part's states don't reach the look.** A `SelectTrigger` with `aria-invalid` inside a `Field` draws a red
   border; drawn as a button, it doesn't. The app chose the button.
 - **Context holds the outer part's layout.** When it needs a place (a close button in a dialog's corner), the rule
-  is written by context: `[data-slot='dialog-content'] > [data-slot='icon-button']`.
+  is written by context: `[data-slot='dialog-content'] > [data-close-button]`.
 
 #### A shared slot: the kit gives its own
 
-ui-sdk sets one `data-slot` per part: `Button` and `IconButton` both render `button`, `Toggle` and `Chip` `toggle`. A part ignores a
+ui-sdk sets one `data-slot` per part: `Toggle` and `Chip` both render `toggle`, `ToggleGroup` and `ChipGroup` `toggle-group`. A part ignores a
 `data-slot` passed to it (ui-sdk's docs say so). **The element in `render` overrides it**, though, and the kit uses
 that:
 
 ```tsx
-// IconButton: ui-sdk's Button, with a slot of its own.
-<SdkButton {...props} render={withSlot('icon-button', render)} />
+// Chip: ui-sdk's Toggle, with a slot of its own.
+<Sdk.Toggle {...props} render={withSlot('chip', 'button', render)} />
 ```
 
 ```ts
@@ -273,12 +273,13 @@ export function withSlot(slot: string, render?: RenderProp): RenderProp {
 | the same inside `TooltipTrigger render`                              | `icon-button`     | ✅    | the tooltip is linked (`aria-describedby`)  |
 | the same inside `ToolbarButton render`                               | `icon-button`     | ✅    | arrow keys move focus along the toolbar     |
 
-Where a slot is shared and what the kit sets. Step 1 gave the first three their slots (`sdk/with-slot.ts`,
-`test/with-slot.test.mjs`):
+Where a slot is shared and what the kit sets. Step 1 gave the first two their slots (`sdk/with-slot.ts`,
+`test/with-slot.test.mjs`). It gave `IconButton` one too (`icon-button`), until IconButton went: a `Button` with an
+`aria-label` and only an icon inside is square by its CSS (`button.css`), as ui-sdk's own is, so it needs no slot of its
+own.
 
 | Component            | ui-sdk's slot  | The kit's slot                                                                                 |
 | -------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| `IconButton`         | `button`       | `icon-button`                                                                                  |
 | `Chip`               | `toggle`       | `chip`                                                                                         |
 | `ChipGroup`          | `toggle-group` | `chip-group`                                                                                   |
 | a `ToggleGroup` item | `toggle`       | stays `toggle`; its look comes from context: `[data-slot='toggle-group'] [data-slot='toggle']` |
@@ -315,7 +316,7 @@ behavior reads them". ui-sdk's history shows it can: in vercel-labs/ui#1515 a di
 tooltip and the toolbar all held. Neither the kit nor the apps look for `data-slot="button"` (checked by search). But
 nothing promises it, so:
 
-- a test in the kit pins it: `IconButton` and `Chip` render their own `data-slot`, and clicks and `ToolbarButton`
+- a test in the kit pins it: `Chip` and `ChipGroup` render their own `data-slot`, and clicks and `ToolbarButton`
   work;
 - vercel-labs/ui#2159 asks for one of two things: to say renaming through `render` is supported, or a way to name a
   part. If the second comes, it replaces `withSlot`.

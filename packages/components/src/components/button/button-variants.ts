@@ -9,9 +9,12 @@ export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link' | (s
 
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
+export type ButtonRounded = 'md' | 'full';
+
 /** Each axis's values, for the playground's controls. */
 export const buttonVariants = {
   variant: ['solid', 'soft', 'outline', 'ghost', 'link'],
   tone: tones,
   size: ['sm', 'md', 'lg', 'xl'],
+  rounded: ['md', 'full'],
 } as const;

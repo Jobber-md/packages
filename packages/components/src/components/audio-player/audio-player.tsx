@@ -15,7 +15,6 @@ import {
 import { memo, useState } from 'react';
 
 import { Button } from '#/components/button/button.js';
-import { IconButton } from '#/components/icon-button/icon-button.js';
 import {
   Menu,
   MenuContent,
@@ -321,7 +320,9 @@ export function AudioPlayer({
             >
               <PopoverTrigger
                 render={
-                  <IconButton
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
                     aria-label={view.muted ? unmuteLabel : muteLabel}
                     onClick={() => api.toggleMute()}
                   />

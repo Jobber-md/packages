@@ -1,6 +1,6 @@
 /*
  * CopyButton: an icon button's look (`@utility button-look`, utilities/button.css) on its own
- * primitive's slot, with IconButton's squares and corners (icon-button.css): ghost, neutral and
+ * primitive's slot, with an icon Button's squares and corners (button.css): ghost, neutral and
  * small by default, set by `data-variant`, `data-tone`, `data-size` and `data-rounded`. Needs
  * theme.css.
  */

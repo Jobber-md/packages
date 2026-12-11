@@ -3,7 +3,7 @@
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useState } from 'react';
 
-import { IconButton } from '@jobber-space/components/icon-button';
+import { Button } from '@jobber-space/components/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 
 import { highlighter, tokenClasses } from './highlighter';
@@ -41,7 +41,9 @@ export function WorkbenchCode({ label, code }: { label: string; code: string }) 
         <Tooltip type="label">
           <TooltipTrigger
             render={
-              <IconButton
+              <Button
+                variant="ghost"
+                tone="neutral"
                 aria-label={copied ? 'Copied' : `Copy ${label}`}
                 size="sm"
                 onClick={copy}
