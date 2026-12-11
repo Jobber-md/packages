@@ -17,18 +17,18 @@
   }
 
   [data-slot='slider-track'] {
-    @apply relative h-1.5 w-full rounded-full bg-neutral-subtle;
+    @apply relative h-1.5 w-full rounded-pill bg-neutral-subtle;
     @apply data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5;
   }
 
   [data-slot='slider-indicator'] {
-    @apply rounded-full bg-primary;
+    @apply rounded-pill bg-primary;
     @apply data-[orientation=horizontal]:h-full data-[orientation=vertical]:w-full;
   }
 
   /* The focus outline goes on the thumb: the focused element is the hidden input inside it. */
   [data-slot='slider-thumb'] {
-    @apply size-4 rounded-full border-2 border-primary bg-surface shadow-raised outline-none;
+    @apply size-4 rounded-pill border-2 border-primary bg-surface shadow-raised outline-none;
     @apply transition-[scale] duration-fast ease-out;
     @apply has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid;
     /* ui-sdk has no invalid mark on the thumb: it reads the field's. */

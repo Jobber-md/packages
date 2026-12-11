@@ -18,7 +18,7 @@
   }
 
   [data-slot='progress-track'] {
-    @apply col-span-2 h-2 w-full overflow-hidden rounded-full bg-neutral-subtle;
+    @apply col-span-2 h-2 w-full overflow-hidden rounded-pill bg-neutral-subtle;
   }
 
   /*
@@ -28,7 +28,7 @@
    * slides across the track; with reduced motion the full track pulses instead.
    */
   [data-slot='progress-indicator'] {
-    @apply h-full rounded-full bg-tone transition-[width] duration-slow ease-linear;
+    @apply h-full rounded-pill bg-tone transition-[width] duration-slow ease-linear;
 
     &[data-indeterminate] {
       @apply w-2/5 animate-progress-indeterminate motion-reduce:w-full motion-reduce:animate-pulse;

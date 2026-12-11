@@ -11,7 +11,6 @@
    * motion: the durations are 0.
    */
   [data-slot='tooltip-content'] {
-    @apply in-place-popup;
     /* 18rem at most, so a sentence (why a button can't run) wraps instead of running on. */
     @apply max-w-[min(18rem,var(--available-width))] origin-(--transform-origin) rounded-sm bg-surface-inverse px-2 py-1 text-xs font-medium text-pretty text-inverse;
     @apply transition-[opacity,scale] duration-fast ease-out data-instant:transition-none;

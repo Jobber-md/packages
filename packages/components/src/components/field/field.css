@@ -50,10 +50,6 @@
     @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
   }
 
-  [data-slot='field-control'] {
-    @apply control;
-  }
-
   [data-slot='field-description'] {
     @apply text-sm text-neutral-muted;
   }

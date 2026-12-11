@@ -18,10 +18,10 @@
   }
 
   [data-slot='meter-track'] {
-    @apply col-span-2 h-2 w-full overflow-hidden rounded-full bg-neutral-subtle;
+    @apply col-span-2 h-2 w-full overflow-hidden rounded-pill bg-neutral-subtle;
   }
 
   [data-slot='meter-indicator'] {
-    @apply h-full rounded-full bg-tone;
+    @apply h-full rounded-pill bg-tone;
   }
 }

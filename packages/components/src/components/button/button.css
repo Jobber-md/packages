@@ -5,8 +5,6 @@
  */
 @layer components {
   [data-slot='button'] {
-    @apply button-look;
-
     /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
     @apply h-control-md gap-2 px-control-md text-md;
     border-radius: var(--button-radius, theme(--radius-md));

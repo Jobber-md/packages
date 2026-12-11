@@ -5,8 +5,6 @@
  */
 @layer components {
   [data-slot='input-group'] {
-    @apply control-group;
-
     /*
      * A control's height, small (32px) or the default (36, or what a field around it sets), or a
      * page's own large search: 44px, 48px from md.

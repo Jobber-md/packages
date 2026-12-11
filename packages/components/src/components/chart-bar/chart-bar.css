@@ -39,7 +39,7 @@
     [data-slot='chart-bar-track'],
     [data-slot='chart-bars-skeleton-item'] > [data-slot='skeleton']
   ) {
-    @apply relative h-2 w-full rounded-full bg-neutral-subtle;
+    @apply relative h-2 w-full rounded-pill bg-neutral-subtle;
   }
 
   /*
@@ -47,7 +47,7 @@
    * for wrong answers, `bg-warning` for what's left unread, which sit above it).
    */
   [data-slot='chart-bar-fill'] {
-    @apply h-full rounded-full bg-primary;
+    @apply h-full rounded-pill bg-primary;
   }
 
   /*
@@ -55,7 +55,7 @@
    * so it reads on any fill; the caller says what it is in words beside the chart.
    */
   [data-slot='chart-bar-mark'] {
-    @apply absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-neutral opacity-60 rtl:translate-x-1/2;
+    @apply absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-pill bg-neutral opacity-60 rtl:translate-x-1/2;
   }
 
   /*

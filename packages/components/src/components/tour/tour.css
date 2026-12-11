@@ -11,9 +11,6 @@
    * above the spotlight, and sets --available-width on it.
    */
   [data-slot='tour-content'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-motion;
     /* Its padding is a popover's: --popover-padding where a project sets one. */
     @apply flex w-84 max-w-(--available-width) flex-col gap-4 p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
     /*

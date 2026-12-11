@@ -41,9 +41,7 @@
   }
 
   [data-slot='autocomplete-content'] {
-    @apply anchored-out-of-flow anchored-motion in-place-popup popup-surface;
     @apply max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
-    @apply sheet-presentation;
   }
 
   [data-slot='autocomplete-status'] {
@@ -56,17 +54,5 @@
 
   [data-slot='autocomplete-list'] {
     @apply outline-none;
-  }
-
-  [data-slot='autocomplete-separator'] {
-    @apply list-separator;
-  }
-
-  [data-slot='autocomplete-group-label'] {
-    @apply list-group-label;
-  }
-
-  [data-slot='autocomplete-item'] {
-    @apply list-row max-md:min-h-tap;
   }
 }

@@ -8,8 +8,6 @@
   [data-slot='phone-input'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control-group;
-
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
     }

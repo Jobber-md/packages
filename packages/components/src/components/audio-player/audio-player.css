@@ -55,7 +55,7 @@
 
   /* The playhead: a thin line, its focus a ring around the whole bar. */
   [data-slot='audio-player-seek-thumb'] {
-    @apply h-full w-0.5 rounded-full bg-primary outline-none;
+    @apply h-full w-0.5 rounded-pill bg-primary outline-none;
     @apply has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid;
   }
 
@@ -69,12 +69,12 @@
   }
 
   [data-slot='audio-player-bar'] {
-    @apply min-w-px flex-1 rounded-full bg-current;
+    @apply min-w-px flex-1 rounded-pill bg-current;
   }
 
   /* Without a waveform (a long or undecodable file): one bar. */
   [data-slot='audio-player-line'] {
-    @apply h-1.5 w-full rounded-full bg-current;
+    @apply h-1.5 w-full rounded-pill bg-current;
   }
 
   [data-slot='audio-player-controls'] {
@@ -86,8 +86,7 @@
    * `data-tone` on it) at the large size, its icon filled.
    */
   [data-slot='audio-player-play'] {
-    @apply button-look;
-    @apply size-control-lg rounded-full;
+    @apply size-control-lg rounded-pill;
     @apply [&_svg]:fill-current [&_svg:not([class*='size-'])]:size-icon-md;
   }
 
@@ -97,7 +96,6 @@
    * `hidden` replaces.
    */
   [data-slot='audio-player-skip'] {
-    @apply button-look;
     @apply size-control-md;
     border-radius: var(--button-radius, theme(--radius-md));
     @apply hidden @sm:inline-flex;

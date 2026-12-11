@@ -15,7 +15,6 @@
   [data-slot='number-input-group'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control-group;
     /* ui-sdk marks the input inside an invalid field, not the frame: the frame reads the field. */
     @apply in-data-invalid:border-danger in-data-invalid:focus-within:outline-danger-focus;
 

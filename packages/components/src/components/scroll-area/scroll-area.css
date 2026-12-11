@@ -22,7 +22,7 @@
 
   /* The theme's scrollbar colour (Lc 53), the one native scrollbars use too. */
   [data-slot='scroll-area-thumb'] {
-    @apply flex-1 rounded-full bg-control;
+    @apply flex-1 rounded-pill bg-control;
   }
 
   /*
@@ -30,6 +30,6 @@
    * end (ui-sdk's data-visible), and inert and gone otherwise.
    */
   [data-slot='scroll-area-scroll-to-end'] {
-    @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex size-control-md -translate-x-1/2 translate-y-2 items-center justify-center rounded-full border border-neutral bg-surface-overlay text-neutral opacity-0 shadow-raised focus-ring transition-[opacity,translate] duration-fast ease-out hover:bg-neutral-subtle-hover data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-none [&_svg:not([class*='size-'])]:size-icon-md;
+    @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex size-control-md -translate-x-1/2 translate-y-2 items-center justify-center rounded-pill border border-neutral bg-surface-overlay text-neutral opacity-0 shadow-raised focus-ring transition-[opacity,translate] duration-fast ease-out hover:bg-neutral-subtle-hover data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-none [&_svg:not([class*='size-'])]:size-icon-md;
   }
 }

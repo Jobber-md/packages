@@ -58,7 +58,7 @@
 
   /* The grab bar: a short pill at the sheet's top, a tap within 44px on a touch screen. */
   [data-slot='drawer-handle'] {
-    @apply relative mx-auto my-2 block h-1.5 w-10 shrink-0 rounded-full bg-neutral-subtle-pressed;
+    @apply relative mx-auto my-2 block h-1.5 w-10 shrink-0 rounded-pill bg-neutral-subtle-pressed;
     @apply tap-target cursor-grab focus-ring active:cursor-grabbing;
   }
 

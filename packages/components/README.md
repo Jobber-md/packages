@@ -35,6 +35,9 @@ whatever the order of the stylesheets:
 }
 ```
 
+`--roundness` sets every corner, a pill's too (`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the
+kit is square throughout. `rounded-full` stays round, for what is round by nature (an avatar, a radio, a status dot).
+
 A **tone** is `data-tone` on an element: its `--tone-*` colours, which the `bg-tone`, `bg-tone-subtle`,
 `text-tone`, `text-on-tone` and `border-tone` utilities read (with `-hover` and `-pressed`). The kit's six
 (`neutral`, `primary`, `success`, `warning`, `danger`, `info`) are its roles; an app adds one from a colour, and its
@@ -105,8 +108,9 @@ classes:
 | `backdrop`                                       | The dimmed layer behind a modal                                                                                                             |
 | `popup-arrow`, `popup-arrow-border`              | A popup's arrow, and its frame on a framed popup                                                                                            |
 | `list-row`, `list-group-label`, `list-separator` | An option in a menu or list, a group's label, a line between groups                                                                         |
+| `pending-dim`                                    | A pending part (`data-pending`) dims 150ms after the wait begins and lifts 300ms after it ends                                              |
 | `pressable`                                      | The slight shrink while something is pressed                                                                                                |
-| `control-text`                                   | A control's text: 14px, 16px on a phone so Safari on iOS doesn't zoom                                                                       |
+| `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                                |
 | `button-look`, `focus-ring`, `tap-target`        | A button's colours and states by `data-variant` and `data-tone`, the focus outline, a 44px tap area on a touch screen                       |
 
 These names are stable: a rename or a removal is a breaking change, said in the changelog. What they draw follows the

@@ -103,3 +103,34 @@
 @utility pressable {
   @apply transition-[scale] duration-fast ease-out active:scale-press;
 }
+
+/*
+ * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
+ * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
+ * part's own rule does, and this file comes before the components' files (theme.css), so a
+ * part's own rule still overrides it. A part that takes a look under a longer selector (a
+ * dialog's content, a `time-input` outside a picker) applies it in its own file.
+ */
+@layer components {
+  :is(
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-play'],
+    [data-slot='audio-player-skip'],
+    [data-slot='button'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='copy-button'],
+    [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-button'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='password-input-toggle']
+  ) {
+    @apply button-look;
+  }
+}

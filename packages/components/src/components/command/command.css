@@ -58,7 +58,7 @@
   }
 
   [data-slot='command-item'] {
-    @apply list-row min-h-control-lg max-md:min-h-tap [&_svg]:text-neutral-muted;
+    @apply min-h-control-lg pointer-coarse:min-h-tap [&_svg]:text-neutral-muted;
   }
 
   /* The part of the name that matches the query, in bold. */

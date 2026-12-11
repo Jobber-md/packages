@@ -19,6 +19,22 @@
   @apply [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit;
   /* An item's shortcut hint (a MenuItem's `shortcut`): at the row's end, small and quiet. */
   @apply [&_[data-slot$=shortcut]]:ms-auto [&_[data-slot$=shortcut]]:ps-4 [&_[data-slot$=shortcut]]:text-xs [&_[data-slot$=shortcut]]:text-neutral-muted;
+  /* A finger needs 44px, on a tablet as on a phone: by the pointer, not by the screen's width. */
+  @apply pointer-coarse:min-h-tap;
+  /* Pending (its action returned a promise): dims late and briefly, never as a flicker. */
+  @apply pending-dim;
+
+  /*
+   * The fill alone is too faint to follow with the arrow keys, so a list worked from the keyboard
+   * outlines the highlighted row too. ui-sdk writes how its popup is being used on the popup
+   * (`data-modality`), so a row the pointer highlights keeps the fill alone. An open submenu's
+   * trigger keeps its fill while focus is in the submenu; a focused row outlines by
+   * :focus-visible, unless the pointer is at work.
+   */
+  &:focus-visible:not([data-modality='pointer'] *),
+  [data-modality='keyboard'] &[data-highlighted]:not([data-open], :focus) {
+    @apply outline-2 -outline-offset-2 outline-focus outline-solid;
+  }
 }
 
 @utility list-group-label {
@@ -27,4 +43,45 @@
 
 @utility list-separator {
   @apply -mx-1 my-1 border-t border-neutral;
+}
+
+/*
+ * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
+ * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
+ * part's own rule does, and this file comes before the components' files (theme.css), so a
+ * part's own rule still overrides it. A part that takes a look under a longer selector (a
+ * dialog's content, a `time-input` outside a picker) applies it in its own file.
+ */
+@layer components {
+  :is(
+    [data-slot='autocomplete-item'],
+    [data-slot='combobox-create'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='menu-submenu-trigger'],
+    [data-slot='select-item'],
+    [data-slot='select-select-all']
+  ) {
+    @apply list-row;
+  }
+
+  :is(
+    [data-slot='autocomplete-group-label'],
+    [data-slot='combobox-group-label'],
+    [data-slot='menu-group-label'],
+    [data-slot='select-group-label']
+  ) {
+    @apply list-group-label;
+  }
+
+  :is(
+    [data-slot='autocomplete-separator'],
+    [data-slot='combobox-separator'],
+    [data-slot='select-separator']
+  ) {
+    @apply list-separator;
+  }
 }

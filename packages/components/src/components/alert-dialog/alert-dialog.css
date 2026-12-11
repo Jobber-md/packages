@@ -66,7 +66,6 @@
    */
   [data-slot='alert-dialog-cancel'],
   [data-slot='alert-dialog-action'] {
-    @apply button-look;
     @apply h-control-md gap-2 px-control-md text-md;
     border-radius: var(--button-radius, theme(--radius-md));
   }

@@ -6,11 +6,12 @@
  */
 
 /*
- * The text of a control one types into or opens: 14px, and 16px on a phone (below `md`), since
- * Safari on iOS zooms the page into a focused field whose text is smaller and the layout shifts.
+ * The text of a control one types into or opens: 14px, and 16px on a touch screen, since Safari
+ * on iOS zooms the page into a focused field whose text is smaller and the layout shifts. By the
+ * pointer, not by the width: an iPad is as wide as a laptop and zooms all the same.
  */
 @utility control-text {
-  @apply text-md max-md:text-lg;
+  @apply text-md pointer-coarse:text-lg;
 }
 
 /*
@@ -135,4 +136,38 @@
   @apply [&_svg]:size-icon-md;
   @apply data-[align=start]:start-[calc(1px+--spacing(2.5))];
   @apply data-[align=end]:end-[calc(1px+--spacing(2.5)+var(--clear,0px)+var(--trigger,0px))];
+}
+
+/*
+ * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
+ * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
+ * part's own rule does, and this file comes before the components' files (theme.css), so a
+ * part's own rule still overrides it. A part that takes a look under a longer selector (a
+ * dialog's content, a `time-input` outside a picker) applies it in its own file.
+ */
+@layer components {
+  :is(
+    [data-slot='color-picker-channel-input'],
+    [data-slot='color-picker-input'],
+    [data-slot='field-control'],
+    [data-slot='input'],
+    [data-slot='password-input-control'],
+    [data-slot='select-trigger'],
+    [data-slot='textarea'],
+    [data-slot='toolbar-input']
+  ) {
+    @apply control;
+  }
+
+  :is(
+    [data-slot='combobox-chips'],
+    [data-slot='date-picker-group'],
+    [data-slot='date-range-picker-group'],
+    [data-slot='date-time-picker-group'],
+    [data-slot='input-group'],
+    [data-slot='number-input-group'],
+    [data-slot='phone-input']
+  ) {
+    @apply control-group;
+  }
 }

@@ -7,8 +7,6 @@
   [data-slot='input'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control;
-
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
     }

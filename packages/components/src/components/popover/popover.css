@@ -6,13 +6,8 @@
 @layer components {
   /* ui-sdk sets --available-width on the content itself. */
   [data-slot='popover-content'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-out-of-flow;
-    @apply anchored-motion;
     /* Its padding: --popover-padding where a project sets one, 16px by --density otherwise. */
     @apply max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
-    @apply sheet-presentation;
 
     /*
      * The × (PopoverCloseButton, a ghost icon Button): 8px from the corner, within the popover's 16px

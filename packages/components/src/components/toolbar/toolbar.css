@@ -57,6 +57,6 @@
   }
 
   [data-slot='toolbar-input'] {
-    @apply control w-40;
+    @apply w-40;
   }
 }

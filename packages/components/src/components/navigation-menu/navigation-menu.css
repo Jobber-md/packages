@@ -71,9 +71,6 @@
 
   /* The one popup the open content shows in, clipped to the content's size. */
   [data-slot='navigation-menu-viewport'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-motion;
     @apply h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) overflow-hidden [--panel-height:var(--available-height)];
     @apply transition-[opacity,scale,width,height,left,top] duration-normal;
   }
