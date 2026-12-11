@@ -3,14 +3,15 @@ import {
   DataListItem,
   DataListItemLabel,
   DataListItemValue,
+  dataListVariants,
 } from '@jobber-space/components/data-list';
-import { dataListStyles } from '@jobber-space/components/data-list/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(dataListStyles, ['orientation', 'size']),
+  orientation: options(dataListVariants.orientation, 'vertical'),
+  size: options(dataListVariants.size, 'md'),
   end: boolean(),
 };
 

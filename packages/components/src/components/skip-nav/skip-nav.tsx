@@ -1,9 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-import { cn } from '#/utils/cn.js';
-
-import { skipNavStyles } from './skip-nav.styles.js';
-
 export interface SkipNavProps extends ComponentProps<'a'> {
   /** The fragment of the page's main content, `#content`: give that element the id and `tabIndex={-1}`. */
   href: `#${string}`;
@@ -22,10 +18,12 @@ export interface SkipNavProps extends ComponentProps<'a'> {
  * …
  * <main id="content" tabIndex={-1}>…</main>
  * ```
+ *
+ * Its look is CSS (skip-nav.css).
  */
-export function SkipNav({ className, children = 'Skip to content', ...props }: SkipNavProps) {
+export function SkipNav({ children = 'Skip to content', ...props }: SkipNavProps) {
   return (
-    <a data-slot="skip-nav" className={cn(skipNavStyles(), className)} {...props}>
+    <a data-slot="skip-nav" {...props}>
       {children}
     </a>
   );

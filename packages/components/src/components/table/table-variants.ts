@@ -1,0 +1,12 @@
+/** Each axis's values, for the playground's controls. */
+export const tableVariants = {
+  layout: ['table', 'cards'],
+  size: ['md', 'sm'],
+  kind: ['default', 'name', 'meta', 'fact', 'check', 'menu'],
+} as const;
+
+/** The table's shape on a phone: a table (the default), or a block per row (`cards`). */
+export type TableLayout = (typeof tableVariants.layout)[number];
+
+/** What a cell holds; see TableCell. */
+export type TableCellKind = (typeof tableVariants.kind)[number];

@@ -1,0 +1,19 @@
+/*
+ * TextLink: a link in a run of text or under a form, in the brand's colour. In a run of text it
+ * is underlined too (`data-underline="always"`, the default), so it doesn't stand apart by its
+ * colour alone; one on its own line ("Forgot password?") may keep the line for hover. Needs
+ * theme.css.
+ */
+@layer components {
+  [data-slot='text-link'] {
+    @apply rounded-sm font-medium text-primary underline-offset-4 focus-ring outline-none;
+
+    &[data-underline='always'] {
+      @apply underline decoration-1 hover:decoration-2;
+    }
+
+    &[data-underline='hover'] {
+      @apply hover:underline;
+    }
+  }
+}

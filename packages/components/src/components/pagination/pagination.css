@@ -1,0 +1,45 @@
+/*
+ * Pagination: page links on ui-sdk's parts. A page is quiet until hovered and the current one
+ * (ui-sdk's `data-current`) sits on the pressed chip; Back and Next are small outline buttons
+ * whose label hides on a phone. Needs theme.css.
+ */
+@layer components {
+  [data-slot='pagination'] {
+    @apply flex w-full justify-center;
+  }
+
+  [data-slot='pagination-list'] {
+    @apply flex flex-row items-center gap-1;
+  }
+
+  /* A page number, and the frame Back and Next start from. A tap within 44px on a touch screen. */
+  :is(
+    [data-slot='pagination-link'],
+    [data-slot='pagination-previous'],
+    [data-slot='pagination-next']
+  ) {
+    @apply inline-flex h-control-sm min-w-7 items-center justify-center gap-1 rounded-md px-2 text-sm text-neutral tabular-nums select-none;
+    @apply tap-target relative;
+    @apply transition-[background-color,color,scale] duration-fast ease-out;
+    @apply hover:bg-neutral-subtle-hover active:scale-press;
+    @apply data-current:bg-neutral-subtle-pressed data-current:font-medium;
+    @apply [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100;
+    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+    @apply focus-ring;
+  }
+
+  /* Back and Next: a small outline button. */
+  :is([data-slot='pagination-previous'], [data-slot='pagination-next']) {
+    @apply rounded-md border border-control bg-surface px-control-sm text-md font-medium;
+    @apply hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed;
+  }
+
+  /* Their label: hidden on a phone, where it still names the link. */
+  [data-slot='pagination-step-label'] {
+    @apply max-sm:sr-only;
+  }
+
+  [data-slot='pagination-ellipsis'] {
+    @apply flex size-7 items-center justify-center text-neutral-subtle [&_svg]:size-icon-sm;
+  }
+}
