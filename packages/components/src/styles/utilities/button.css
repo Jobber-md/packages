@@ -1,7 +1,7 @@
 /*
- * What every button shares, with or without text: Button and IconButton apply it to their own
- * slot (components/button/button.css, components/icon-button/icon-button.css), and an element of
- * an app's own takes it as a class. Its size and corners are each component's.
+ * What every button shares, with or without text: Button applies it to its slot
+ * (components/button/button.css), and an element of an app's own takes it as a class. Its size
+ * and corners are each component's.
  *
  * `data-variant` is how it looks: filled (`solid`, the default), tinted with its tone (`soft`),
  * the page's colour inside a border (`outline`), or bare until hovered (`ghost`). `data-tone` is

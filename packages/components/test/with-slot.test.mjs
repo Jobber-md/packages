@@ -5,7 +5,6 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Chip, ChipGroup } from '../dist/components/chip/chip.js';
-import { IconButton } from '../dist/components/icon-button/icon-button.js';
 import { Toolbar, ToolbarButton } from '../dist/components/toolbar/toolbar.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../dist/components/tooltip/tooltip.js';
 
@@ -18,51 +17,35 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '../dist/components/tool
 
 const slots = (html) => [...html.matchAll(/data-slot="([^"]+)"/g)].map((match) => match[1]);
 
-test("IconButton is `icon-button`, not ui-sdk's `button`", () => {
-  const html = renderToStaticMarkup(h(IconButton, { 'aria-label': 'Close' }, 'x'));
-
-  assert.match(html, /^<button [^>]*data-slot="icon-button"/);
-  assert.match(html, / type="button"/);
-  assert.ok(!slots(html).includes('button'));
-});
-
-test("IconButton keeps its slot on the caller's element and through a render function", () => {
-  const link = renderToStaticMarkup(
-    h(IconButton, { 'aria-label': 'Docs', render: h('a', { href: '/docs' }) }, 'd'),
-  );
-  const fn = renderToStaticMarkup(
-    h(
-      IconButton,
-      { 'aria-label': 'Docs', render: (props) => h('a', { ...props, href: '/docs' }) },
-      'd',
-    ),
+test("a Chip keeps its slot through the caller's render function", () => {
+  const html = renderToStaticMarkup(
+    h(Chip, { value: 'open', render: (props) => h('button', { ...props, title: 'Open' }) }, 'Open'),
   );
 
-  for (const html of [link, fn]) {
-    assert.match(html, /^<a [^>]*href="\/docs"/);
-    assert.match(html, /data-slot="icon-button"/);
-  }
+  assert.match(html, /^<button [^>]*title="Open"/);
+  assert.match(html, /data-slot="chip"/);
+  assert.ok(!slots(html).includes('toggle'));
 });
 
-test('IconButton inside a TooltipTrigger and a ToolbarButton: the inner part wins', () => {
+test('a Chip inside a TooltipTrigger and a ToolbarButton: the inner part wins', () => {
   const tooltip = renderToStaticMarkup(
     h(
       Tooltip,
       null,
-      h(TooltipTrigger, { render: h(IconButton, { 'aria-label': 'Undo' }) }, 'u'),
-      h(TooltipContent, null, 'Undo'),
+      h(TooltipTrigger, { render: h(Chip, { value: 'open' }) }, 'Open'),
+      h(TooltipContent, null, 'Open ones'),
     ),
   );
   const toolbar = renderToStaticMarkup(
     h(
       Toolbar,
-      { 'aria-label': 'Format' },
-      h(ToolbarButton, { render: h(IconButton, { 'aria-label': 'Bold' }) }, 'b'),
+      { 'aria-label': 'Filters' },
+      h(ToolbarButton, { render: h(Chip, { value: 'open' }) }, 'Open'),
     ),
   );
 
-  assert.match(tooltip, /<button [^>]*data-slot="icon-button"/);
-  assert.match(toolbar, /<button [^>]*data-slot="icon-button"/);
+  assert.match(tooltip, /<button [^>]*data-slot="chip"/);
+  assert.match(toolbar, /<button [^>]*data-slot="chip"/);
   assert.ok(!slots(toolbar).includes('toolbar-button'));
 });
 

@@ -17,7 +17,6 @@ import { DataList } from '../dist/components/data-list/data-list.js';
 import * as Dialog from '../dist/components/dialog/dialog.js';
 import * as Drawer from '../dist/components/drawer/drawer.js';
 import { Empty } from '../dist/components/empty/empty.js';
-import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
 import { Kbd } from '../dist/components/kbd/kbd.js';
 import { MessageBubble, Message } from '../dist/components/message/message.js';
 import { Meter } from '../dist/components/meter/meter.js';
@@ -98,11 +97,16 @@ test("The skeletons of components: their own slot and size, no class of the kit'
     },
     {
       html: render(ButtonSkeleton, { size: 'lg' }),
-      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg' },
+      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg', 'data-rounded': 'md' },
     },
     {
-      html: render(IconButtonSkeleton),
-      expected: { 'data-slot': 'icon-button-skeleton', 'data-size': 'md', 'data-rounded': 'md' },
+      html: render(ButtonSkeleton, { square: true, rounded: 'full' }),
+      expected: {
+        'data-slot': 'button-skeleton',
+        'data-size': 'md',
+        'data-rounded': 'full',
+        'data-square': '',
+      },
     },
     {
       html: render(AvatarSkeleton),

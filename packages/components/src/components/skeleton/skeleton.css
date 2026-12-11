@@ -20,7 +20,6 @@
     [data-slot='date-picker-skeleton'],
     [data-slot='date-range-picker-skeleton'],
     [data-slot='date-time-picker-skeleton'],
-    [data-slot='icon-button-skeleton'],
     [data-slot='row-skeleton-media']
   ) {
     @apply animate-pulse rounded-md bg-neutral-subtle motion-reduce:animate-none;

@@ -50,6 +50,13 @@
  * strings in `className`, through cn() and conditions, and a constant of the same file the
  * className names (`const panel = 'gap-4 p-5'`).
  *
+ * jobber-space/button-name: a Button is named once. With only an icon inside (an element named
+ * `…Icon`, an `svg`, a corner StatusIndicator) it takes an `aria-label`, all a screen reader
+ * hears; with text it takes none, its text is its name. The kit's CSS makes a Button with an
+ * `aria-label` and only an icon square, and `:has()` can't see text: a label beside text would
+ * square it. A trigger drawn as a Button (`render={<Button … />}`) is judged with the trigger's
+ * children; an expression it can't read is left alone.
+ *
  * jobber-space/separate-type-exports: types are exported apart from what the code runs, as they
  * are imported (`import/consistent-type-specifier-style`): `export type { ButtonProps }` beside
  * `export { Button }`, never `export { Button, type ButtonProps }`. `oxlint --fix` splits the
@@ -997,6 +1004,112 @@ const clientLanguageName = {
   },
 };
 
+// ---------------------------------------------------------------- a button's name
+
+/** An icon: an element named `…Icon`, an `svg`, or a mark that stands beside one. */
+const isIconElement = (node: AnyNode) => {
+  const name = elementName(node);
+
+  return (
+    name.endsWith('Icon') || name === 'svg' || name === 'Spinner' || name === 'StatusIndicator'
+  );
+};
+
+/**
+ * What a Button's children show: `text` (words a reader sees), `icon` (icons alone), or
+ * `unknown` (an expression or an element of another kind, which the rule leaves alone).
+ */
+function childrenShow(children: AnyNode[]): 'text' | 'icon' | 'unknown' | 'none' {
+  let icon = false;
+  let unknown = false;
+
+  for (const child of children) {
+    if (child.type === 'JSXText') {
+      if (String(child.value).trim() !== '') {
+        return 'text';
+      }
+    } else if (child.type === 'JSXExpressionContainer') {
+      const expression = child['expression'] as AnyNode;
+
+      if (isText(expression)) {
+        return 'text';
+      }
+
+      if (expression.type !== 'JSXEmptyExpression') {
+        unknown = true;
+      }
+    } else if (child.type === 'JSXElement' && isIconElement(child)) {
+      icon = true;
+    } else if (child.type === 'JSXElement' || child.type === 'JSXFragment') {
+      const inside = childrenShow((child['children'] as AnyNode[] | undefined) ?? []);
+
+      if (inside === 'text') {
+        return 'text';
+      }
+
+      unknown = true;
+    }
+  }
+
+  return unknown ? 'unknown' : icon ? 'icon' : 'none';
+}
+
+const buttonName = {
+  meta: {
+    type: 'problem',
+    docs: {
+      description:
+        'A Button with only an icon is named by `aria-label`, and one with text takes none.',
+    },
+  },
+  create(context: Context) {
+    /** The Button's attributes, judged with the children it shows (its own, or its trigger's). */
+    const check = (button: AnyNode, children: AnyNode[]) => {
+      const attributes = (button['openingElement'] as AnyNode)['attributes'] as AnyNode[];
+      const spread = attributes.some((attribute) => attribute.type === 'JSXSpreadAttribute');
+      const label = attributeOf(button, 'aria-label');
+      const shows = childrenShow(children);
+
+      if (shows === 'text' && label) {
+        context.report({
+          node: label,
+          message:
+            "A Button with text takes no `aria-label`: its text is its name, and with an `aria-label` and an icon its CSS can't tell it from an icon button (square). Say more in the text, or describe it with `aria-describedby` or a Tooltip.",
+        });
+      }
+
+      if (shows === 'icon' && !label && !spread) {
+        context.report({
+          node: button,
+          message:
+            'A Button with only an icon takes an `aria-label`: it is all a screen reader hears, and it makes the button square. A label shown in a Tooltip says the same (`type="label"`).',
+        });
+      }
+    };
+
+    return {
+      JSXElement(node: AnyNode) {
+        const children = (node['children'] as AnyNode[] | undefined) ?? [];
+
+        if (elementName(node) === 'Button' && children.length > 0) {
+          check(node, children);
+        }
+
+        // A trigger drawn as a Button (`render={<Button … />}`) gives it its own children.
+        const rendered = renderOf(node);
+
+        if (
+          rendered &&
+          elementName(rendered) === 'Button' &&
+          ((rendered['children'] as AnyNode[] | undefined) ?? []).length === 0
+        ) {
+          check(rendered, children);
+        }
+      },
+    };
+  },
+};
+
 export default {
   meta: { name: 'jobber-space' },
   rules: {
@@ -1009,6 +1122,7 @@ export default {
     'no-mixed-parts': noMixedParts,
     'icon-size-token': iconSizeToken,
     'card-size': cardSize,
+    'button-name': buttonName,
     'separate-type-exports': separateTypeExports,
     'no-export-all': noExportAll,
     'no-restricted-text': noRestrictedText,

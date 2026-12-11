@@ -1,7 +1,6 @@
 import { InfoIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
-import { IconButton } from '@jobber-space/components/icon-button';
 import {
   Tooltip,
   TooltipArrow,
@@ -36,7 +35,15 @@ export const tooltipStory = defineStory({
       // An icon button's tooltip is its name while it can run, the reason while it can't.
       <Tooltip type={disabled ? 'description' : 'label'}>
         <TooltipTrigger
-          render={<IconButton aria-label={content} disabled={disabled} focusableWhenDisabled />}
+          render={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              aria-label={content}
+              disabled={disabled}
+              focusableWhenDisabled
+            />
+          }
         >
           <InfoIcon aria-hidden />
         </TooltipTrigger>
@@ -66,7 +73,7 @@ export const tooltipStory = defineStory({
     const state = values.disabled ? ' disabled focusableWhenDisabled' : '';
 
     return values.icon
-      ? `<Tooltip type=${values.disabled ? "{disabled ? 'description' : 'label'}" : '"label"'}>\n  <TooltipTrigger render={<IconButton aria-label="${values.content}"${state} />}>\n    <InfoIcon aria-hidden />\n  </TooltipTrigger>\n  <TooltipContent${side}>${tip}</TooltipContent>\n</Tooltip>`
+      ? `<Tooltip type=${values.disabled ? "{disabled ? 'description' : 'label'}" : '"label"'}>\n  <TooltipTrigger render={<Button variant="ghost" tone="neutral" aria-label="${values.content}"${state} />}>\n    <InfoIcon aria-hidden />\n  </TooltipTrigger>\n  <TooltipContent${side}>${tip}</TooltipContent>\n</Tooltip>`
       : `<Tooltip>\n  <TooltipTrigger render={<Button variant="outline" tone="neutral"${state} />}>Start the test</TooltipTrigger>\n  <TooltipContent${side}>${tip}</TooltipContent>\n</Tooltip>`;
   },
 });

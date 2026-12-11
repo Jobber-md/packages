@@ -4,14 +4,14 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { CheckIcon, CopyIcon } from 'lucide-react';
 
-import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 
 import { copyButton } from './copy-button.core.js';
 import type { CopyButtonOptions } from './copy-button.core.js';
 
 export type CopyButtonProps = CopyButtonOptions &
   Omit<PartProps<'button', { copied: boolean }>, 'children'> &
-  Pick<IconButtonProps, 'variant' | 'tone' | 'size' | 'rounded'> & {
+  Pick<ButtonProps, 'variant' | 'tone' | 'size' | 'rounded'> & {
     /** It has no text: what a screen reader calls it, "Copy" by default ("Copy the payload"). */
     'aria-label'?: string | undefined;
   };

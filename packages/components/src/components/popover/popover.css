@@ -15,7 +15,7 @@
     @apply sheet-presentation;
 
     /*
-     * The × (PopoverCloseButton, an IconButton): 8px from the corner, within the popover's 16px
+     * The × (PopoverCloseButton, a ghost icon Button): 8px from the corner, within the popover's 16px
      * padding. A child only, since a popup opened from inside this one renders in it.
      */
     & > [data-close-button] {

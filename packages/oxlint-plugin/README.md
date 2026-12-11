@@ -31,6 +31,7 @@ export default defineConfig({
 | `jobber-space/no-mixed-parts`             | Card's parts in a `Card`, Empty's in an `Empty`, and no Card only to frame an Empty             |
 | `jobber-space/icon-size-token`            | An icon takes no `size-3`, `size-3.5` or `size-4`: its part sizes it                            |
 | `jobber-space/card-size`                  | A `Card`'s padding and gap come from its `size`, never `p-*` or `gap-*`                         |
+| `jobber-space/button-name`                | A `Button` with only an icon has an `aria-label`, and one with text has none                    |
 | `jobber-space/separate-type-exports`      | Types are exported apart from values: `export type { X }` beside `export { y }` (fixable)       |
 | `jobber-space/no-export-all`              | A module re-exports by name, never `export * from` (not in `recommended`)                       |
 | `jobber-space/no-restricted-text`         | Text a project keeps out of its files, by pattern (off unless configured; not in `recommended`) |

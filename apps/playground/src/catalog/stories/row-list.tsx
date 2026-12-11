@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 
 import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
 import { Badge } from '@jobber-space/components/badge';
+import { Button } from '@jobber-space/components/button';
 import { Card, CardContent } from '@jobber-space/components/card';
-import { IconButton } from '@jobber-space/components/icon-button';
 import { IconTile } from '@jobber-space/components/icon-tile';
 import { LinkOverlayLink } from '@jobber-space/components/link-overlay';
 import {
@@ -109,9 +109,14 @@ export const rowListStory = defineStory({
                   <RowMeta>{person.meta}</RowMeta>
                 </RowBody>
                 <RowEnd>
-                  <IconButton size="sm" variant="ghost" aria-label={`Remove ${person.name}`}>
+                  <Button
+                    tone="neutral"
+                    size="sm"
+                    variant="ghost"
+                    aria-label={`Remove ${person.name}`}
+                  >
                     <MinusCircleIcon />
-                  </IconButton>
+                  </Button>
                 </RowEnd>
               </Row>
             ))}
@@ -137,7 +142,7 @@ export const rowListStory = defineStory({
     const row =
       values.content === 'tests'
         ? `  <Row>\n    <RowMedia>\n      <IconTile size="sm" variant="soft" tone="primary"><ClipboardListIcon /></IconTile>\n    </RowMedia>\n    <RowBody>\n      ${title.replaceAll('\n', '\n  ')}\n      <RowMeta>\n        <span>Due 3 December</span>\n        <span>1 of 3 attempts</span>\n      </RowMeta>\n    </RowBody>\n    <RowEnd>\n      <Badge tone="success">Passed</Badge>\n    </RowEnd>\n  </Row>`
-        : `  <Row>\n    <RowMedia>\n      <Avatar size="sm"><AvatarFallback>AP</AvatarFallback></Avatar>\n    </RowMedia>\n    <RowBody>\n      ${title.replaceAll('Returns and exchanges', 'Ana Popescu').replace('/tests/returns', '/people/ana').replaceAll('\n', '\n  ')}\n      <RowMeta>Support · 2 days ago</RowMeta>\n    </RowBody>\n    <RowEnd>\n      <IconButton size="sm" variant="ghost" aria-label="Remove Ana Popescu"><MinusCircleIcon /></IconButton>\n    </RowEnd>\n  </Row>`;
+        : `  <Row>\n    <RowMedia>\n      <Avatar size="sm"><AvatarFallback>AP</AvatarFallback></Avatar>\n    </RowMedia>\n    <RowBody>\n      ${title.replaceAll('Returns and exchanges', 'Ana Popescu').replace('/tests/returns', '/people/ana').replaceAll('\n', '\n  ')}\n      <RowMeta>Support · 2 days ago</RowMeta>\n    </RowBody>\n    <RowEnd>\n      <Button variant="ghost" tone="neutral" size="sm" aria-label="Remove Ana Popescu"><MinusCircleIcon /></Button>\n    </RowEnd>\n  </Row>`;
 
     const list = `<RowList${attributes(controls, values, ['variant'])}>\n${row}\n  …\n</RowList>`;
 

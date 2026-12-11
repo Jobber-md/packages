@@ -9,8 +9,8 @@ import { ChevronRightIcon, PanelLeftIcon, PanelRightIcon } from 'lucide-react';
 import { createContext, lazy, Suspense, use, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
-import { IconButton } from '#/components/icon-button/icon-button.js';
-import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { Button } from '#/components/button/button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 import { KbdShortcut } from '#/components/kbd/kbd-shortcut.js';
 import {
   createTooltipController,
@@ -240,14 +240,14 @@ export function SidebarProvider({
 
 // ---------------------------------------------------------------- trigger
 
-export interface SidebarTriggerProps extends Omit<IconButtonProps, 'aria-label'> {
+export interface SidebarTriggerProps extends Omit<ButtonProps, 'aria-label'> {
   /** What it does ("Toggle the menu"), in the page's language: its name and its tooltip. */
   label: string;
 }
 
 /**
  * Collapses the sidebar (from a tablet up) or opens the drawer (a phone), from the page's
- * header: an IconButton named by `label`, with a tooltip of the label and the provider's key
+ * header: a ghost icon Button named by `label`, with a tooltip of the label and the provider's key
  * (⌘B, Ctrl+B), which `aria-keyshortcuts` gives screen readers by the platform. A caller's
  * `onClick` that prevents the default keeps the sidebar as it is.
  */
@@ -296,12 +296,18 @@ function SidebarTriggerButton({
   handle,
   children,
   ...props
-}: IconButtonProps & { handle: SidebarHandle }) {
+}: ButtonProps & { handle: SidebarHandle }) {
   return usePart(
     handle,
     'trigger',
     {},
-    { render: <IconButton {...props}>{children}</IconButton> },
+    {
+      render: (
+        <Button variant="ghost" tone="neutral" {...props}>
+          {children}
+        </Button>
+      ),
+    },
     'button',
   );
 }

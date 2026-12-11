@@ -30,7 +30,7 @@ export type { MenuController } from '@ui-sdk/react/menu';
  *
  * ```tsx
  * <Menu>
- *   <MenuTrigger render={<IconButton aria-label="More" />}>…</MenuTrigger>
+ *   <MenuTrigger render={<Button variant="ghost" tone="neutral" aria-label="More" />}>…</MenuTrigger>
  *   <MenuContent side="bottom" align="end">
  *     <MenuLinkItem render={<Link href="/account" />}>…</MenuLinkItem>
  *     <MenuItem onClick={archive}>…</MenuItem>
@@ -41,7 +41,7 @@ export type { MenuController } from '@ui-sdk/react/menu';
  * ```
  *
  * A row's ⋯ (a table's, a list's) is this menu with `presentation="auto"`, a bottom sheet
- * on a small touch screen, under a ghost `sm` IconButton (32px, so the row stays 56px) and
+ * on a small touch screen, under a ghost `sm` icon Button (32px, so the row stays 56px) and
  * aligned to its end, so it stays inside the table. The sheet's heading is the row's name,
  * a MenuSheetTitle; items that take the row away go last, after a separator, `danger`
  * where they can't be undone:
@@ -49,7 +49,7 @@ export type { MenuController } from '@ui-sdk/react/menu';
  * ```tsx
  * <Menu presentation="auto">
  *   <MenuTrigger
- *     render={<IconButton variant="ghost" tone="neutral" size="sm" aria-label={`Actions for ${title}`} />}
+ *     render={<Button variant="ghost" tone="neutral" size="sm" aria-label={`Actions for ${title}`} />}
  *   >
  *     <EllipsisIcon aria-hidden />
  *   </MenuTrigger>

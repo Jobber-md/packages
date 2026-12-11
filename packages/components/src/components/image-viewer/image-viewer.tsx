@@ -15,7 +15,7 @@ import {
 } from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from 'react';
 
-import { IconButton } from '#/components/icon-button/icon-button.js';
+import { Button } from '#/components/button/button.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
@@ -91,7 +91,7 @@ export interface ImageViewerProps extends DialogPropsTaken, ImageViewerTexts {
   onIndexChange?: ImageViewerOptions['onIndexChange'];
   /**
    * Buttons of the app's own in the bar, before the zoom (download, share, delete), for the
-   * image on show: `(index) => <IconButton aria-label="Download" … />`. Its own handlers;
+   * image on show: `(index) => <Button variant="ghost" aria-label="Download" … />`. Its own handlers;
    * the viewer stays open unless one closes it.
    */
   actions?: ((index: number) => ReactNode) | undefined;
@@ -384,7 +384,9 @@ function ImageViewerContent({
           <ImageViewerButton handle={handle} slot="zoomIn" label={texts.zoomInLabel} look={barLook}>
             <ZoomInIcon aria-hidden />
           </ImageViewerButton>
-          <Sdk.DialogClose render={<IconButton aria-label={texts.closeLabel} />}>
+          <Sdk.DialogClose
+            render={<Button variant="ghost" tone="neutral" aria-label={texts.closeLabel} />}
+          >
             <XIcon aria-hidden />
           </Sdk.DialogClose>
         </div>

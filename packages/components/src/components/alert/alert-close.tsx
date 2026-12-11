@@ -2,19 +2,19 @@
 
 import { XIcon } from 'lucide-react';
 
-import { IconButton } from '#/components/icon-button/icon-button.js';
-import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { Button } from '#/components/button/button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 
-type CloseArgs = Parameters<NonNullable<IconButtonProps['onClick']>>;
+type CloseArgs = Parameters<NonNullable<ButtonProps['onClick']>>;
 
-export type AlertCloseProps = Omit<IconButtonProps, 'aria-label' | 'children'> & {
+export type AlertCloseProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
   /** What the cross is called, in its tooltip too; "Dismiss" by default. */
   'aria-label'?: string;
 };
 
 /**
- * The cross that hides an Alert, last in its AlertActions: a small IconButton with its name in
+ * The cross that hides an Alert, last in its AlertActions: a small ghost icon Button with its name in
  * a tooltip. `onClick` hides the alert (and remembers it, if it should stay hidden): the cross
  * only gives the button. Once the alert is gone, focus goes on to the next tab stop after it,
  * unless `onClick` has put it somewhere already, so the keyboard doesn't fall back to the top
@@ -58,7 +58,16 @@ export function AlertClose({
   return (
     <Tooltip type="label">
       <TooltipTrigger
-        render={<IconButton {...props} size={size ?? 'sm'} aria-label={name} onClick={close} />}
+        render={
+          <Button
+            variant="ghost"
+            tone="neutral"
+            {...props}
+            size={size ?? 'sm'}
+            aria-label={name}
+            onClick={close}
+          />
+        }
       >
         <XIcon aria-hidden />
       </TooltipTrigger>

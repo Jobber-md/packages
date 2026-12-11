@@ -189,10 +189,10 @@ test('Popover: its parts carry no class of the kit; a className stays the app’
   assert.match(html, /<div data-slot="popover-header" class="gap-2">/);
   assert.match(html, /<div data-slot="popover-footer"><\/div>/);
   assert.doesNotMatch(html, /class="[^"]*(popup|rounded|p-\(|text-heading)/);
-  // The × is an IconButton, placed by the content's rule for its `data-close-button`.
+  // The × is a ghost icon Button, placed by the content's rule for its `data-close-button`.
   assert.match(
     html,
-    /data-slot="icon-button"[^>]*data-close-button=""|data-close-button=""[^>]*data-slot="icon-button"/,
+    /data-slot="button"[^>]*data-close-button=""|data-close-button=""[^>]*data-slot="button"/,
   );
 });
 

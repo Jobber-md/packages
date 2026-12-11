@@ -12,7 +12,6 @@
 @import './theme.css';
 
 @import '../components/button/button.css';
-@import '../components/icon-button/icon-button.css';
 @import '../components/alert/alert.css';
 @import '../components/badge/badge.css';
 @import '../components/icon-tile/icon-tile.css';

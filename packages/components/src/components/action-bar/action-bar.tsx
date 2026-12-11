@@ -3,8 +3,8 @@
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { IconButton } from '#/components/icon-button/icon-button.js';
-import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
+import { Button } from '#/components/button/button.js';
+import type { ButtonProps } from '#/components/button/button.js';
 
 export interface ActionBarProps extends ComponentProps<'section'> {
   /** A region of the page: "3 chosen". */
@@ -51,12 +51,18 @@ export function ActionBarActions(props: ComponentProps<'div'>) {
 
 /**
  * The × that lets go of every chosen row (Escape does the same, if the page wires it). An
- * IconButton, placed by the bar's CSS as its child (action-bar.css).
+ * icon Button, ghost and neutral, placed by the bar's CSS as its child (action-bar.css).
  */
-export function ActionBarClear({ children, ...props }: IconButtonProps) {
+export function ActionBarClear({
+  children,
+  ...props
+}: ButtonProps & {
+  /** It has no text, so this is all a screen reader gets, and its tooltip. */
+  'aria-label': string;
+}) {
   return (
-    <IconButton title={props['aria-label']} {...props}>
+    <Button variant="ghost" tone="neutral" title={props['aria-label']} {...props}>
       {children ?? <XIcon aria-hidden />}
-    </IconButton>
+    </Button>
   );
 }

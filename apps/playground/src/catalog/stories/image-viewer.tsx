@@ -1,7 +1,7 @@
 import { DownloadIcon } from 'lucide-react';
 import Image from 'next/image';
 
-import { IconButton } from '@jobber-space/components/icon-button';
+import { Button } from '@jobber-space/components/button';
 import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
 
 import { boolean, options } from '../controls';
@@ -44,7 +44,9 @@ export const imageViewerStory = defineStory({
         // A button of the app's own, for the image on show: here, saving it.
         {...(download && {
           actions: (index: number) => (
-            <IconButton
+            <Button
+              variant="ghost"
+              tone="neutral"
               aria-label="Download"
               // A function, so the link visibly gets the button's name (and the linter sees it).
               render={({ children, ...props }) => (
@@ -54,7 +56,7 @@ export const imageViewerStory = defineStory({
               )}
             >
               <DownloadIcon aria-hidden />
-            </IconButton>
+            </Button>
           ),
         })}
       >
@@ -76,5 +78,5 @@ export const imageViewerStory = defineStory({
     );
   },
   code: (values) =>
-    `const photos: ImageViewerImage[] = [\n  { src: '/photos/sunrise.jpg', alt: 'Hills at sunrise under an orange sky', width: 1600, height: 1000${values.captions ? ", caption: 'Sunrise over the hills'" : ''} },\n  …\n];\n\n<ImageViewer images={photos}${values.loop ? ' loop' : ''}${values.zoom ? '' : ' maxZoom={1}'}${values.colorScheme === 'light' ? ' colorScheme="light"' : ''}${values.download ? '\n  actions={(index) => (\n    <IconButton aria-label="Download" render={<a href={photos[index].src} download />}>\n      <DownloadIcon aria-hidden />\n    </IconButton>\n  )}\n' : ''}>\n  {photos.map((photo, index) => (\n    <ImageViewerTrigger key={photo.src} index={index} className="aspect-square">\n      <Image src={photo.thumbnail} alt={photo.alt} width={photo.width} height={photo.height} sizes="10rem" />\n    </ImageViewerTrigger>\n  ))}\n</ImageViewer>`,
+    `const photos: ImageViewerImage[] = [\n  { src: '/photos/sunrise.jpg', alt: 'Hills at sunrise under an orange sky', width: 1600, height: 1000${values.captions ? ", caption: 'Sunrise over the hills'" : ''} },\n  …\n];\n\n<ImageViewer images={photos}${values.loop ? ' loop' : ''}${values.zoom ? '' : ' maxZoom={1}'}${values.colorScheme === 'light' ? ' colorScheme="light"' : ''}${values.download ? '\n  actions={(index) => (\n    <Button variant="ghost" tone="neutral" aria-label="Download" render={<a href={photos[index].src} download />}>\n      <DownloadIcon aria-hidden />\n    </Button>\n  )}\n' : ''}>\n  {photos.map((photo, index) => (\n    <ImageViewerTrigger key={photo.src} index={index} className="aspect-square">\n      <Image src={photo.thumbnail} alt={photo.alt} width={photo.width} height={photo.height} sizes="10rem" />\n    </ImageViewerTrigger>\n  ))}\n</ImageViewer>`,
 });

@@ -338,11 +338,11 @@
   }
 
   /*
-   * The trigger, an IconButton in the page's header (it keeps IconButton's slot and look). A
+   * The trigger, an icon button in the page's header (a Button's slot and look). A
    * sidebar that doesn't fold has the phone's drawer alone to open, so from the tablet up there
    * is nothing for it to do.
    */
-  [data-slot='icon-button'][data-collapsible='none'] {
+  [data-slot='button'][data-collapsible='none'] {
     @apply md:hidden;
   }
 

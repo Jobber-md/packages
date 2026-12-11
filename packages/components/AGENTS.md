@@ -48,16 +48,19 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   types still narrow by it: `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
 - **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours. A part of ours on another component's
-  ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): IconButton
-  is `icon-button`, not `button`; Chip and ChipGroup are `chip` and `chip-group`, not a toggle's. One value per
-  element: in `render` composition the inner part's slot wins.
+  ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): Chip and
+  ChipGroup are `chip` and `chip-group`, not a toggle's. One value per element: in `render` composition the inner
+  part's slot wins. A look the DOM can tell needs no slot: an icon button is a `Button` with an `aria-label` and only
+  an icon inside, square by `button.css`.
 - **A default layout:** a part whose children are nearly always the same draws them when given none (a Switch its
   thumb, a SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
   them all, for a layout of one's own. What only the default uses is a prop of the part (`placeholder`, `groups`,
   `thumbLabels`); a part that also stands inside another draws nothing more there (an AccordionTrigger inside an
   AccordionHeader, an AutocompleteInput inside its group).
-- **Names:** a part with no text of its own takes its name in its type: `IconButton` and `Breadcrumb` an `aria-label`,
-  `TabsList` an `aria-label` or `aria-labelledby` (the page's heading). A `Progress` or `Meter` is named by its
+- **Names:** a part with no text of its own takes its name in its type: `Breadcrumb` an `aria-label`, `TabsList` an
+  `aria-label` or `aria-labelledby` (the page's heading). A `Button` with only an icon takes an `aria-label`, and one
+  with text none (`jobber-space/button-name`): its CSS tells the two by it. An icon button is mostly
+  `variant="ghost" tone="neutral"`, written out: Button's defaults are solid and primary. A `Progress` or `Meter` is named by its
   `ProgressLabel`/`MeterLabel` or an `aria-label`, never hidden (`jobber-space/gauge-name`). A tooltip's trigger that can be
   disabled takes `focusableWhenDisabled` (`jobber-space/focusable-disabled-trigger`). In `next dev` ui-sdk prints `[ui-sdk] …` warnings for an unnamed trigger, select or
   gauge, and `globalThis.__UI_SDK__.warnings()` lists them for the page.

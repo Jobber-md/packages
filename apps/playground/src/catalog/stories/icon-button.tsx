@@ -1,39 +1,49 @@
-import { SettingsIcon } from 'lucide-react';
+import { BellIcon } from 'lucide-react';
 
-import { IconButton, iconButtonVariants } from '@jobber-space/components/icon-button';
+import { Button, buttonVariants } from '@jobber-space/components/button';
+import { StatusIndicator } from '@jobber-space/components/status';
 
 import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(iconButtonVariants.variant, 'ghost'),
-  tone: options(iconButtonVariants.tone, 'neutral'),
-  size: options(iconButtonVariants.size, 'md'),
-  rounded: options(iconButtonVariants.rounded, 'md'),
+  variant: options(buttonVariants.variant, 'ghost'),
+  tone: options(buttonVariants.tone, 'neutral'),
+  size: options(buttonVariants.size, 'md'),
+  rounded: options(buttonVariants.rounded, 'md'),
   disabled: boolean(),
+  loading: boolean(),
+  slow: boolean(),
+  unread: boolean(),
 };
 
 export const iconButtonStory = defineStory({
   slug: 'icon-button',
-  name: 'IconButton',
+  name: 'Icon button',
   category: 'actions',
-  about: 'A square button with an icon and its name in aria-label: ghost and neutral by default',
-  module: '@jobber-space/components/icon-button',
-  imports: 'IconButton',
+  about:
+    'A Button with only an icon and its name in aria-label: square by its CSS, mostly ghost and neutral',
+  module: '@jobber-space/components/button',
+  imports: 'Button',
   controls,
   compact: 'variant',
-  render: ({ variant, tone, size, rounded, disabled }) => (
-    <IconButton
-      aria-label="Settings"
+  render: ({ variant, tone, size, rounded, disabled, loading, slow, unread }) => (
+    <Button
+      aria-label={unread ? 'Notifications, 3 unread' : 'Notifications'}
       variant={variant}
       tone={tone}
       size={size}
       rounded={rounded}
       disabled={disabled}
+      loading={loading}
+      // A press that takes two seconds: the spinner stands in for the icon meanwhile.
+      {...(slow && { onClick: () => new Promise<void>((done) => setTimeout(done, 2000)) })}
     >
-      <SettingsIcon />
-    </IconButton>
+      <BellIcon aria-hidden />
+      {unread && <StatusIndicator tone="primary" placement="corner" />}
+    </Button>
   ),
+  // Button's own defaults are solid and primary, so an icon button writes its look out.
   code: (values) =>
-    `<IconButton aria-label="Settings"${attributes(controls, values, ['variant', 'tone', 'size', 'rounded', 'disabled'])}>\n  <SettingsIcon />\n</IconButton>`,
+    `<Button aria-label="${values.unread ? 'Notifications, 3 unread' : 'Notifications'}" variant="${values.variant}" tone="${values.tone}"${attributes(controls, values, ['size', 'rounded', 'disabled', 'loading'])}${values.slow ? ' onClick={open}' : ''}>\n  <BellIcon aria-hidden />${values.unread ? '\n  <StatusIndicator tone="primary" placement="corner" />' : ''}\n</Button>`,
 });

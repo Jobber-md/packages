@@ -9,7 +9,6 @@ import type { MouseEvent } from 'react';
 
 import { Button } from '@jobber-space/components/button';
 import { Field, FieldError, FieldLabel } from '@jobber-space/components/field';
-import { IconButton } from '@jobber-space/components/icon-button';
 import { Input } from '@jobber-space/components/input';
 import {
   Popover,
@@ -293,7 +292,9 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
             </TextLink>
             <Tooltip type="label">
               <TooltipTrigger
-                render={<IconButton size="sm" aria-label={texts.linkEdit} />}
+                render={
+                  <Button variant="ghost" tone="neutral" size="sm" aria-label={texts.linkEdit} />
+                }
                 onMouseDown={keepFocus}
                 onClick={() => {
                   const anchor = linkElement(editor);
@@ -306,7 +307,9 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
             </Tooltip>
             <Tooltip type="label">
               <TooltipTrigger
-                render={<IconButton size="sm" aria-label={texts.linkRemove} />}
+                render={
+                  <Button variant="ghost" tone="neutral" size="sm" aria-label={texts.linkRemove} />
+                }
                 onMouseDown={keepFocus}
                 onClick={() =>
                   editor.chain().focus().extendMarkRange(MarkName.Link).unsetLink().run()
