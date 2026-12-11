@@ -6,7 +6,7 @@ import recommended from '@jobber-space/oxlint-plugin/recommended';
 
 import { lintBase } from './oxlint-base.js';
 
-export { devAgentImportPatterns, lintBase, recipeImportPatterns } from './oxlint-base.js';
+export { devAgentImportPatterns, lintBase } from './oxlint-base.js';
 
 /**
  * The shared lint rules with the kit's plugin (`@jobber-space/oxlint-plugin`) and its recommended

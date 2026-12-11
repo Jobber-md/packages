@@ -27,8 +27,8 @@ function EmbedView(props: ReactNodeViewProps) {
         label={texts.embed}
         tools={
           <>
-            <ClapperboardIcon className="ms-1.5 size-icon-md text-neutral-muted" aria-hidden />
-            <span className="ms-auto flex gap-0.5">
+            <ClapperboardIcon data-slot="text-editor-media-icon" aria-hidden />
+            <span data-slot="text-editor-media-actions">
               <NodeTool label={texts.remove} danger onClick={() => props.deleteNode()}>
                 <Trash2Icon aria-hidden />
               </NodeTool>

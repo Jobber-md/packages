@@ -168,7 +168,7 @@ function ComboboxFieldOf<V extends ComboboxPath>(props: ComboboxFieldProps<V>) {
     control = (
       <>
         <ControlSkeleton />
-        <span className="sr-only">{loadingText}</span>
+        <span data-slot="form-loading-text">{loadingText}</span>
       </>
     );
   } else {

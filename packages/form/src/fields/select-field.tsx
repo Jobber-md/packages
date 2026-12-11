@@ -140,7 +140,7 @@ function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
     control = (
       <>
         <ControlSkeleton />
-        <span className="sr-only">{loadingText}</span>
+        <span data-slot="form-loading-text">{loadingText}</span>
       </>
     );
   } else if (props.multiple) {

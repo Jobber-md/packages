@@ -26,7 +26,7 @@ export function EditorTool({ label, shortcut, render, children }: EditorToolProp
       <TooltipTrigger
         render={render}
         aria-label={label}
-        className="size-7 min-w-0 px-0 pointer-coarse:size-9"
+        data-editor-part="tool"
         // Keeps the selection in the text while the mouse presses the control.
         onMouseDown={(event) => event.preventDefault()}
       >

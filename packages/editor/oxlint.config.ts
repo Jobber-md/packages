@@ -1,6 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import { kitBase as base, recipeImportPatterns } from '../../oxlint.config.ts';
+import { kitBase as base } from '../../oxlint.config.ts';
 
 /** What a screen needs: React, the kit's components, Tiptap's React side, icons. */
 const screenLibraries = [
@@ -41,7 +41,6 @@ export default defineConfig({
           'error',
           {
             patterns: [
-              ...recipeImportPatterns,
               {
                 group: screenLibraries,
                 message: '`/schema` runs in Node, without React and the components.',
@@ -61,7 +60,6 @@ export default defineConfig({
           'error',
           {
             patterns: [
-              ...recipeImportPatterns,
               {
                 group: [...screenLibraries, '@tiptap/*'],
                 message: '`/document` is plain TypeScript: no Tiptap, no React, no components.',

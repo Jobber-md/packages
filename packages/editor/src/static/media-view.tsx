@@ -88,8 +88,8 @@ function mediaFigure(
   return (
     <figure data-size={name === MediaNode.Image ? size : undefined}>
       {body ?? (
-        <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-lg bg-neutral-subtle text-md text-neutral-muted">
-          <ImageOffIcon className="size-5" aria-hidden />
+        <div data-slot="text-view-unavailable">
+          <ImageOffIcon aria-hidden />
           {unavailableText}
         </div>
       )}

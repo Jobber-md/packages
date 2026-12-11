@@ -36,16 +36,16 @@ function CheckboxFieldOf<V extends boolean | undefined>({
 
   return (
     <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
-      <div className="flex items-start gap-2.5">
+      <div data-slot="form-checkbox-row">
         <Checkbox
           checked={value ?? false}
           onCheckedChange={(checked) => onValueChange((checked === true) as V)}
-          className="mt-0.5"
+          data-form-part="checkbox"
         >
           <CheckboxIndicator />
         </Checkbox>
-        <div className="flex min-w-0 flex-col gap-1">
-          <FieldLabel className="text-md font-normal">{label}</FieldLabel>
+        <div data-slot="form-checkbox-text">
+          <FieldLabel data-form-part="checkbox-label">{label}</FieldLabel>
           {description ? <FieldDescription>{description}</FieldDescription> : null}
         </div>
       </div>

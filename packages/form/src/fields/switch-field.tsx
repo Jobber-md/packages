@@ -39,14 +39,14 @@ function SwitchFieldOf<V extends boolean | undefined>({
   const root = useFieldRoot(status);
 
   return (
-    // The switch's column as wide as the switch, so the words take the rest of the row.
+    // form.css: the switch's column as wide as the switch, so the words take the rest of the row.
     <Field
       {...root}
       name={name}
       invalid={errors.length > 0}
       disabled={disabled}
       orientation="horizontal"
-      className="[--width-field-control:max-content]"
+      data-form-part="switch"
     >
       <FieldContent>
         <FieldLabel>{label}</FieldLabel>

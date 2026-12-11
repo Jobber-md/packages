@@ -80,5 +80,8 @@ fill) turns them into elements there. The kit knows no marker.
 
 ## Styles
 
-The classes the components use are in their files, and `editor.css` (`@source './**/*.js'`) has Tailwind generate them:
-an app imports it after the components' theme. The text itself is the components' `prose-article`.
+The look is `src/editor.css`, nested rules in `@layer components` as the components' own
+(`packages/components/docs/css-proposal.md`): an app imports it after the components' theme. The editor's own elements
+are found by their `data-slot` (`text-editor-…`, `text-view`); a kit component it draws with a look of its own, whose
+slot is the kit's, by `data-editor-part` (`tool`, `link-bubble`, `media-text` …). No `className` in the files, no
+`cn` or `tv`. The text itself is the components' `prose-article`.

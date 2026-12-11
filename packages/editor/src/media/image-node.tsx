@@ -5,8 +5,6 @@ import type { ReactNodeViewProps } from '@tiptap/react';
 import { ImageIcon, RectangleHorizontalIcon, SquareIcon } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { ImageSize, MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
@@ -68,7 +66,7 @@ function ImageView(props: ReactNodeViewProps) {
                 </NodeTool>
               );
             })}
-            <span className="ms-auto flex gap-0.5">
+            <span data-slot="text-editor-media-actions">
               <FileTools props={props} kind={MediaNode.Image} />
             </span>
           </>
@@ -79,13 +77,14 @@ function ImageView(props: ReactNodeViewProps) {
           <img
             src={source.url}
             alt={(props.node.attrs['alt'] as string) || ''}
-            className={cn(upload && 'opacity-60')}
+            data-slot="text-editor-media-file"
+            data-uploading={upload ? '' : undefined}
             draggable={false}
           />
         ) : source.state === 'missing' || (!fileId && !upload) ? (
           <Unavailable>{fileId ? texts.missing : texts.notUploaded}</Unavailable>
         ) : (
-          <div className="aspect-video w-full animate-pulse rounded-md bg-neutral-subtle" />
+          <div data-slot="text-editor-media-loading" />
         )}
         {upload ? <UploadProgress upload={upload} /> : null}
         <TextAttribute props={props} name="alt" label={texts.alt} />

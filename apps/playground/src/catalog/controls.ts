@@ -1,9 +1,7 @@
-import type { VariantProps } from '@jobber-space/components/utils';
-
 /*
- * A component page's controls: a prop each, its choices and its value when the page opens.
- * The variants come off the component's recipe (`@jobber-space/components/<component>/styles`),
- * so a variant added to the kit shows up here without a line of the playground changing.
+ * A component page's controls: a prop each, its choices and its value when the page opens. A
+ * component's variants come off its `<name>Variants` (`options(buttonVariants.tone, 'primary')`), so
+ * a value added to the kit shows up here without a line of the playground changing.
  */
 
 /** One of a few values. */
@@ -36,61 +34,7 @@ export type ControlValue = string | boolean;
 /** The values a story renders with, a key per control. */
 export type ControlValues<C extends Controls> = { [Key in keyof C]: ValueOf<C[Key]> };
 
-/** What `tv()` returns: a function of the variants, which also carries them. */
-type Recipe = ((props?: never) => unknown) & {
-  variants: unknown;
-  defaultVariants: unknown;
-};
-
-type VariantKey<R extends Recipe> = Extract<keyof VariantProps<R>, string>;
-
-// A variant of `true` and `false` is a switch; any other is a choice of its keys.
-type VariantControl<Value> = [NonNullable<Value>] extends [boolean]
-  ? BooleanControl
-  : OptionsControl<Extract<NonNullable<Value>, string>>;
-
-type VariantControls<R extends Recipe, Key extends VariantKey<R>> = {
-  [K in Key]: VariantControl<VariantProps<R>[K]>;
-};
-
-const booleanKeys = new Set(['true', 'false']);
-
-/**
- * The controls of a recipe's variants, `keys` the ones the component takes as props: their
- * values from `variants`, the first one from `defaultVariants` (or the first value, for a
- * variant without a default: a control always passes its prop).
- *
- *   controls: { ...variantsOf(buttonStyles, ['variant', 'tone', 'size']), disabled: boolean(false) }
- */
-export function variantsOf<R extends Recipe, const Key extends VariantKey<R>>(
-  recipe: R,
-  keys: readonly Key[],
-): VariantControls<R, Key> {
-  const variants = recipe.variants as Record<string, Record<string, unknown>>;
-  const defaults = recipe.defaultVariants as Record<string, ControlValue | undefined>;
-
-  const entries = keys.map((key): [string, Control] => {
-    const values = Object.keys(variants[key] ?? {});
-    const initial = defaults[key];
-
-    if (values.length > 0 && values.every((value) => booleanKeys.has(value))) {
-      return [key, { kind: 'boolean', initial: initial === true || initial === 'true' }];
-    }
-
-    return [
-      key,
-      {
-        kind: 'options',
-        options: values,
-        initial: initial === undefined ? (values[0] ?? '') : String(initial),
-      },
-    ];
-  });
-
-  return Object.fromEntries(entries) as VariantControls<R, Key>;
-}
-
-/** A choice that isn't a variant of the recipe: a part's prop, a demo's content. */
+/** One of a few values: a variant's (`buttonVariants.tone`), a part's prop, a demo's content. */
 export function options<const Value extends string>(
   values: readonly [Value, ...Value[]],
   initial: Value = values[0],

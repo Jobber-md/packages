@@ -1,10 +1,157 @@
 /*
- * The editor's styles: the Tailwind classes its components use, generated from its compiled
- * files. An app imports it after the components' theme, whose tokens and `prose-article` the
- * classes are written in:
+ * The editor's styles, in `@layer components` as the components' own: an app imports it after the
+ * components' theme, whose tokens, utilities and `prose-article` they are written in:
  *
  *   @import 'tailwindcss';
  *   @import '@jobber-space/components/theme.css';
  *   @import '@jobber-space/editor/editor.css';
+ *
+ * Its own elements are found by their `data-slot` (`text-editor-…`); a component of the kit it
+ * draws with a look of its own, whose slot is the kit's, by `data-editor-part`.
  */
-@source './**/*.js';
+@layer components {
+  /*
+   * The editor's frame. `overflow-clip`, not `-hidden`, keeps the rounded corners without making
+   * this a scroll container: the toolbar stays sticky to the page's.
+   */
+  [data-slot='text-editor'] {
+    @apply overflow-clip rounded-lg border border-neutral bg-surface transition-[border-color,box-shadow] duration-150 ease-out;
+    @apply focus-within:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus focus-within:outline-solid;
+    @apply data-invalid:border-danger;
+
+    /* The kit's toolbar, over the text and stuck to the page's top while it scrolls. */
+    & > [data-slot='toolbar'] {
+      @apply sticky top-0 z-10 flex-wrap gap-0.5 rounded-none border-0 border-b border-neutral bg-surface-muted px-1.5 py-1;
+    }
+  }
+
+  /*
+   * ProseMirror's editing area: a few lines tall (`data-size='sm'`) or a page (md). The
+   * placeholder is Tiptap's `is-editor-empty` class with the text in `data-placeholder`, shown by
+   * its first block.
+   */
+  [data-slot='text-editor-content'] {
+    @apply prose-article min-h-64 px-4 py-3 text-neutral outline-none;
+    @apply [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-neutral-subtle [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)];
+
+    &[data-size='sm'] {
+      @apply min-h-24;
+    }
+  }
+
+  /* A tool of the toolbar: 28px under a mouse, 36px under a finger. */
+  [data-slot='text-editor'] [data-editor-part='tool'] {
+    @apply size-7 min-w-0 px-0 pointer-coarse:size-9;
+  }
+
+  /* Undo and redo, at the toolbar's end. */
+  [data-slot='text-editor-history'] {
+    @apply ms-auto flex gap-0.5;
+  }
+
+  /* A menu row's key, at its end (the table menu's Escape). */
+  [data-editor-part='shortcut'] {
+    @apply ms-auto;
+  }
+
+  [data-slot='popover-content'][data-editor-part='link-form'] {
+    @apply w-80;
+  }
+
+  /* Not a <form>: the editor is inside the page's form, and Enter here mustn't send it. */
+  [data-slot='text-editor-link-fields'],
+  [data-slot='text-editor-embed-fields'] {
+    @apply flex flex-col gap-4;
+  }
+
+  [data-slot='text-editor-link-actions'] {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
+  [data-slot='text-editor-link-buttons'] {
+    @apply ms-auto flex gap-2;
+  }
+
+  /* The link under the caret: its address, then its tools. */
+  [data-slot='popover-content'][data-editor-part='link-bubble'] {
+    @apply flex max-w-80 items-center gap-1 py-1 ps-3 pe-1;
+  }
+
+  [data-editor-part='link-address'] {
+    @apply min-w-0 truncate text-sm;
+  }
+
+  /* A picker of files the tools open: not seen, not in the tab order. */
+  [data-slot='text-editor-file-input'] {
+    @apply sr-only;
+  }
+
+  /* An image, a video or an embed in the text: its tools over it, then the file and its texts. */
+  [data-slot='text-editor-media'] {
+    @apply flex min-w-0 flex-col gap-2 rounded-lg border border-neutral bg-surface p-2;
+    @apply data-selected:border-primary data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-focus data-selected:outline-solid;
+  }
+
+  [data-slot='text-editor-media-tools'] {
+    @apply flex items-center gap-0.5;
+  }
+
+  /* What the node is: an image, a video, an embed. */
+  [data-slot='text-editor-media-icon'] {
+    @apply ms-1.5 size-icon-md text-neutral-muted;
+  }
+
+  [data-slot='text-editor-media-actions'] {
+    @apply ms-auto flex gap-0.5;
+  }
+
+  /* A tool that is on (an image's size) keeps a fill. */
+  [data-editor-part='media-tool'][aria-pressed='true'] {
+    @apply bg-neutral-subtle text-neutral;
+  }
+
+  /* The file, faded while it uploads. */
+  [data-slot='text-editor-media-file'][data-uploading] {
+    @apply opacity-60;
+  }
+
+  [data-slot='text-editor-media-loading'] {
+    @apply aspect-video w-full animate-pulse rounded-md bg-neutral-subtle;
+  }
+
+  [data-slot='text-editor-media-unavailable'],
+  [data-slot='text-view-unavailable'] {
+    @apply flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-md bg-neutral-subtle text-md text-neutral-muted;
+
+    & > svg {
+      @apply size-5;
+    }
+  }
+
+  /* In the reader, the figure's own corners. */
+  [data-slot='text-view-unavailable'] {
+    @apply rounded-lg;
+  }
+
+  [data-slot='text-editor-media-progress'] {
+    @apply flex items-center gap-2;
+
+    & > [data-slot='progress'] {
+      @apply flex-1;
+    }
+  }
+
+  [data-slot='text-editor-media-percent'] {
+    @apply text-xs text-neutral-muted tabular-nums;
+  }
+
+  /* An image's alternative text or a caption: a field shorter than the page's. */
+  [data-slot='input'][data-editor-part='media-text'] {
+    @apply h-8 text-md;
+  }
+
+  /* The reader: a stored text as an article. */
+  [data-slot='text-view'] {
+    @apply prose-article text-neutral;
+  }
+}

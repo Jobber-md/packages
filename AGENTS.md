@@ -45,7 +45,7 @@ read the one of the part you change.
 ## Code style
 
 - Blank lines between constants, conditions and blocks.
-- A new look for a component is a `tv` variant in its `*.styles.ts`, not a className at the call.
+- A new look for a component is a `data-variant` value in its `<name>.css`, not a className at the call.
 - Comments say why, in full sentences.
 - A module re-exports by name, `export { a } from …` and `export type { B } from …`, never `export * from …`: what it
   offers is written where it is offered (`jobber-space/no-export-all`).
