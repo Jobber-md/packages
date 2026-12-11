@@ -1,21 +1,14 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-
+import type { ControlSkeletonSize } from './skeleton-variants.js';
 import { Skeleton } from './skeleton.js';
-import { controlSizeStyles } from './skeleton.styles.js';
 
-export interface ControlSkeletonProps
-  extends ComponentProps<'div'>, VariantProps<typeof controlSizeStyles> {}
+export interface ControlSkeletonProps extends ComponentProps<'div'> {
+  /** The control's height: md by default. */
+  size?: ControlSkeletonSize | undefined;
+}
 
 /** An input, select or combobox while it loads: full width, the control's height per `size`. */
-export function ControlSkeleton({ size, className, ...props }: ControlSkeletonProps) {
-  return (
-    <Skeleton
-      data-slot="control-skeleton"
-      className={cn(controlSizeStyles({ size }), className)}
-      {...props}
-    />
-  );
+export function ControlSkeleton({ size = 'md', ...props }: ControlSkeletonProps) {
+  return <Skeleton data-slot="control-skeleton" data-size={size} {...props} />;
 }

@@ -1,26 +1,24 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { iconButtonSizeStyles } from './icon-button.styles.js';
+export interface IconButtonSkeletonProps extends ComponentProps<'div'> {
+  /** The square of an icon button of this size: md by default. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  /** A text button's corners (`md`, the default) or round. */
+  rounded?: 'md' | 'full' | undefined;
+}
 
-export interface IconButtonSkeletonProps
-  extends ComponentProps<'div'>, VariantProps<typeof iconButtonSizeStyles> {}
-
-/** An icon button's place while it loads: the same square per `size`. */
+/**
+ * An icon button's place while it loads: the same square per `size`. Its look is CSS
+ * (skeleton.css and icon-button.css).
+ */
 export function IconButtonSkeleton({
-  size,
-  rounded,
-  className,
+  size = 'md',
+  rounded = 'md',
   ...props
 }: IconButtonSkeletonProps) {
   return (
-    <Skeleton
-      data-slot="icon-button-skeleton"
-      className={cn(iconButtonSizeStyles({ size, rounded }), className)}
-      {...props}
-    />
+    <Skeleton data-slot="icon-button-skeleton" data-size={size} data-rounded={rounded} {...props} />
   );
 }

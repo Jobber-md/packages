@@ -25,4 +25,26 @@
       @apply rounded-full;
     }
   }
+
+  /* IconButtonSkeleton: an icon button's square and corners per size (skeleton.css). */
+  [data-slot='icon-button-skeleton'] {
+    @apply size-control-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+
+    &[data-size='sm'] {
+      @apply size-control-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply size-control-lg;
+    }
+
+    &[data-size='xl'] {
+      @apply size-control-xl;
+    }
+
+    &[data-rounded='full'] {
+      @apply rounded-full;
+    }
+  }
 }

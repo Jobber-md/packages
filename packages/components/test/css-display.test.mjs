@@ -1,0 +1,157 @@
+import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { test } from 'node:test';
+
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { AvatarSkeleton } from '../dist/components/avatar/avatar-skeleton.js';
+import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
+import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
+import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
+import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
+import { Kbd } from '../dist/components/kbd/kbd.js';
+import { Separator } from '../dist/components/separator/separator.js';
+import { ControlSkeleton } from '../dist/components/skeleton/control-skeleton.js';
+import { Skeleton } from '../dist/components/skeleton/skeleton.js';
+import { TextSkeleton } from '../dist/components/skeleton/text-skeleton.js';
+import { Spinner } from '../dist/components/spinner/spinner.js';
+
+/*
+ * The display components whose looks are CSS (skeleton.css, avatar.css …): their axes reach the
+ * element as `data-*`, defaults too, and a className is the app's alone.
+ */
+
+const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
+
+const src = new URL('../src/', import.meta.url).pathname;
+
+/** The attributes of the first element in `html`, or of the first with the slot given, by name. */
+function attributesOf(html, slot) {
+  const start = slot ? html.search(new RegExp(`<[a-z]+ [^>]*data-slot="${slot}"`)) : 0;
+  const tag = html.slice(start, html.indexOf('>', start));
+
+  return Object.fromEntries(
+    [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+/** Every .tsx file under a folder. */
+async function sources(dir) {
+  const entries = await readdir(dir, { withFileTypes: true, recursive: true });
+
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx'))
+    .map((entry) => join(entry.parentPath, entry.name));
+}
+
+test('Skeleton: its slot, the page by default, hidden, and a className as it is', () => {
+  assert.equal(
+    render(Skeleton, { className: 'h-32 w-full' }),
+    '<div data-slot="skeleton" data-surface="page" aria-hidden="true" class="h-32 w-full"></div>',
+  );
+});
+
+test('TextSkeleton: a line per `lines`, each a bar, sm by default', () => {
+  const html = render(TextSkeleton, { lines: 3, className: 'w-48' });
+
+  assert.match(
+    html,
+    /^<div data-slot="text-skeleton" data-size="sm" aria-hidden="true" class="w-48">/,
+  );
+  assert.equal(html.match(/data-slot="text-skeleton-line"/g)?.length, 3);
+  assert.equal(html.match(/data-slot="skeleton"/g)?.length, 3);
+  assert.doesNotMatch(html, /class="(?!w-48)/);
+});
+
+test("The skeletons of components: their own slot and size, no class of the kit's", () => {
+  const shown = { 'data-surface': 'page', 'aria-hidden': 'true' };
+
+  const cases = [
+    {
+      html: render(BadgeSkeleton),
+      expected: { 'data-slot': 'badge-skeleton', 'data-size': 'sm' },
+    },
+    {
+      html: render(ButtonSkeleton, { size: 'lg' }),
+      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg' },
+    },
+    {
+      html: render(IconButtonSkeleton),
+      expected: { 'data-slot': 'icon-button-skeleton', 'data-size': 'md', 'data-rounded': 'md' },
+    },
+    {
+      html: render(AvatarSkeleton),
+      expected: { 'data-slot': 'avatar-skeleton', 'data-size': 'md' },
+    },
+    {
+      html: render(ControlSkeleton),
+      expected: { 'data-slot': 'control-skeleton', 'data-size': 'md' },
+    },
+  ];
+
+  for (const { html, expected } of cases) {
+    assert.deepEqual(attributesOf(html), { ...expected, ...shown });
+  }
+});
+
+test('skeleton.css draws the block for every slot a skeleton of the kit renders a Skeleton under', async () => {
+  const css = await readFile(join(src, 'components/skeleton/skeleton.css'), 'utf8');
+  const block = css.slice(css.indexOf(':where('), css.indexOf(') {'));
+  const slots = new Set();
+
+  for (const file of await sources(join(src, 'components'))) {
+    const code = await readFile(file, 'utf8');
+
+    for (const [, slot] of code.matchAll(/<(?:Skeleton|ControlSkeleton)\s+data-slot="([^"]+)"/g)) {
+      slots.add(slot);
+    }
+  }
+
+  assert.ok(slots.size > 5);
+
+  for (const slot of slots) {
+    assert.ok(block.includes(`[data-slot='${slot}']`), `${slot} is missing from skeleton.css`);
+  }
+});
+
+test('Avatar and its count: md by default, no class of the kit', () => {
+  assert.match(render(Avatar, {}), /data-slot="avatar"/);
+  assert.match(render(Avatar, {}), /data-size="md"/);
+  assert.doesNotMatch(render(Avatar, {}), / class=/);
+  assert.equal(
+    render(AvatarGroupCount, { size: 'sm' }, '+3'),
+    '<span data-slot="avatar-group-count" data-size="sm">+3</span>',
+  );
+});
+
+test("Kbd, Separator and Spinner: their slots, ui-sdk's orientation, a className as it is", () => {
+  assert.equal(render(Kbd, {}, 'K'), '<kbd data-slot="kbd">K</kbd>');
+  assert.match(render(Separator, {}), /data-orientation="horizontal"/);
+  assert.match(render(Separator, { orientation: 'vertical' }), /data-orientation="vertical"/);
+  assert.doesNotMatch(render(Separator, {}), / class=/);
+  assert.match(render(Spinner, { className: 'size-6' }), /data-slot="spinner"/);
+  assert.match(
+    render(Spinner, { className: 'size-6' }),
+    /class="lucide lucide-loader-circle[^"]*size-6"/,
+  );
+});
+
+test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
+  const moved = ['avatar', 'link-overlay', 'row-list', 'separator', 'skeleton', 'spinner'];
+
+  const theme = await readFile(join(src, 'styles/theme.css'), 'utf8');
+
+  for (const name of moved) {
+    assert.ok(theme.includes(`../components/${name}/${name}.css`), `theme.css imports ${name}.css`);
+
+    for (const file of await sources(join(src, 'components', name))) {
+      const code = await readFile(file, 'utf8');
+
+      assert.doesNotMatch(code, /from '#\/utils\/(tv|variant-cache)\.js'|\.styles\.js'/, file);
+
+      assert.doesNotMatch(code, /mergeClass|\bcn\(/, file);
+    }
+  }
+});

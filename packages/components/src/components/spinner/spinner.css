@@ -1,0 +1,9 @@
+/*
+ * Spinner: work in progress, as an icon of the medium size that turns, still where the reader asks
+ * for less motion. Needs theme.css.
+ */
+@layer components {
+  [data-slot='spinner'] {
+    @apply size-icon-md shrink-0 animate-spin motion-reduce:animate-none;
+  }
+}

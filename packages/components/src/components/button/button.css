@@ -41,4 +41,22 @@
       --button-fg: var(--text-neutral);
     }
   }
+
+  /* ButtonSkeleton: a button's height and corners per size, 96px wide until a className sets it. */
+  [data-slot='button-skeleton'] {
+    @apply h-control-md w-24;
+    border-radius: var(--button-radius, theme(--radius-md));
+
+    &[data-size='sm'] {
+      @apply h-control-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply h-control-lg;
+    }
+
+    &[data-size='xl'] {
+      @apply h-control-xl;
+    }
+  }
 }

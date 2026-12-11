@@ -1,0 +1,44 @@
+/*
+ * LinkOverlay: a card or a row whose whole area opens one page. The link's ::after covers the
+ * root, and the root's own links, buttons and fields sit above it, so they stay pressable. The
+ * root is often another part (`render={<Card />}`), whose slot the element keeps, so the root's
+ * look goes by `data-link-overlay`, which LinkOverlay writes whatever the element is. Needs
+ * theme.css.
+ */
+@layer components {
+  [data-link-overlay] {
+    @apply relative;
+
+    &
+      :is(a[href], button, input, select, textarea, label, [role='button']):not(
+        [data-slot='link-overlay-link']
+      ) {
+      @apply relative z-1;
+    }
+  }
+
+  /*
+   * Where keyboard focus shows (`data-focus`). `card` (the default): around the whole card, its
+   * own gap away, rounded as a card is: the card's own radius (`--ui-card-r`, which a project's
+   * --card-radius sets), --radius-lg on a root that isn't a Card. `row`: inside the row's edges
+   * (a list's rows touch each other). `text`: on the link's text, underlined on hover, as a
+   * table's name is.
+   */
+  [data-slot='link-overlay-link'] {
+    @apply after:absolute after:inset-0;
+
+    &[data-focus='card'] {
+      @apply outline-none after:rounded-[var(--ui-card-r,theme(--radius-lg))];
+      @apply focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
+    }
+
+    &[data-focus='row'] {
+      @apply outline-none;
+      @apply focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
+    }
+
+    &[data-focus='text'] {
+      @apply rounded-sm underline-offset-4 focus-ring hover:underline;
+    }
+  }
+}

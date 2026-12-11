@@ -63,6 +63,13 @@
 @import '../components/dialog/dialog.css';
 @import '../components/alert-dialog/alert-dialog.css';
 @import '../components/drawer/drawer.css';
+@import '../components/skeleton/skeleton.css';
+@import '../components/spinner/spinner.css';
+@import '../components/kbd/kbd.css';
+@import '../components/separator/separator.css';
+@import '../components/avatar/avatar.css';
+@import '../components/row-list/row-list.css';
+@import '../components/link-overlay/link-overlay.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 
