@@ -57,9 +57,9 @@ function kit() {
  * A theme as CSS text for a `<style>` in the page's `<head>`: every colour `generateColors`
  * computes from it that differs from the kit's, one `light-dark(light, dark)` each, which the
  * browser resolves by `color-scheme`, with its roundness and density; and a `[data-tone='…']`
- * rule for each tone of the app's own. On `:root` and on the seed scopes, where the kit declares
- * its colours, and outside layers, so it beats the kit's `@layer theme` whatever the order of the
- * stylesheets. Empty for an empty theme. It takes only what `parseTheme` returned.
+ * rule for each tone of the app's own. On `:root` and on the scopes (`[data-color-scheme]`), where
+ * the kit declares its colours, and outside layers, so it beats the kit's `@layer theme` whatever
+ * the order of the stylesheets. Empty for an empty theme. It takes only what `parseTheme` returned.
  *
  * ```tsx
  * <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
@@ -86,20 +86,20 @@ export function themeToCss(theme: ParsedTheme) {
     ),
   );
 
-  return [block(':root,\n[data-seed-scope]', variables), ...tones]
+  return [block(':root,\n[data-color-scheme]', variables), ...tones]
     .filter((part) => part !== '')
     .join('\n\n');
 }
 
 /**
  * A theme's variables for one scheme, for a preview's `style`: every colour, so the element shows
- * the theme whatever the page's own is, with its roundness and density. On an element with
- * `data-seed-scope` (`data-seed-scope="light"` keeps it light on a dark page;
- * `data-color-scheme="dark"` makes it dark on a light one). An app's own tones need their rules
- * (`themeToCss`): a `style` can't hold them.
+ * the theme whatever the page's own is, with its roundness and density. On an element whose
+ * `data-color-scheme` is the same scheme, which makes it a scope: `light` keeps it light on a dark
+ * page, `dark` makes it dark on a light one. An app's own tones need their rules (`themeToCss`): a
+ * `style` can't hold them.
  *
  * ```tsx
- * <div data-seed-scope="light" style={themeToStyle(theme, 'light')}>
+ * <div data-color-scheme="light" style={themeToStyle(theme, 'light')}>
  *   <Button>Preview</Button>
  * </div>
  * ```

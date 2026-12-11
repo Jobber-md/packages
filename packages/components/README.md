@@ -87,7 +87,7 @@ app's own (`advanced`).
 | `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
 | `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
 | `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness, density and the tones' rules; outside layers |
-| `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-seed-scope` preview                                           |
+| `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
 | `contrast`       | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
 | `readTokens`     | In the browser: the colours the CSS resolved on an element                                                               |
 

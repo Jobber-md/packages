@@ -154,7 +154,7 @@ test('the theme entry offers the theme at run time, and loads on the server', as
   assert.deepEqual(Object.keys(theme).toSorted(), publicTheme);
   const css = theme.themeToCss(theme.parseTheme({ mode: 'simple', brand: '#0f766e' }));
 
-  assert.match(css, /^:root,\n\[data-seed-scope\] \{\n/);
+  assert.match(css, /^:root,\n\[data-color-scheme\] \{\n/);
   assert.match(css, /--bg-primary: light-dark\(#0f766e, #[\da-f]{6}\);/);
 });
 

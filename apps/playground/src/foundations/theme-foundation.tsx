@@ -136,7 +136,7 @@ const densitySteps = [
 /**
  * The theme itself: type in three languages, the role colours, and the same
  * controls under another company colour, roundness and density, light and dark side
- * by side. Each preview is a `data-seed-scope` with the colours `generateColors` computes
+ * by side. Each preview is a `data-color-scheme` scope with the colours `generateColors` computes
  * from the company colour (`themeToStyle`), as company settings will; the radii and the
  * controls' sizes follow its --roundness and --density.
  */
@@ -291,14 +291,13 @@ export function ThemeFoundation() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div
-              data-seed-scope="light"
+              data-color-scheme="light"
               style={themeToStyle(theme, 'light') as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Light" />
             </div>
             <div
-              data-seed-scope
               data-color-scheme="dark"
               style={themeToStyle(theme, 'dark') as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"

@@ -157,14 +157,14 @@ test('themeToCss writes what differs from the kit, on :root and the scopes, outs
   assert.equal(themeToCss(parseTheme({ mode: 'advanced' })), '');
   assert.equal(
     themeToCss(parseTheme({ mode: 'advanced', roundness: 3 })),
-    ':root,\n[data-seed-scope] {\n  --roundness: 3;\n}',
+    ':root,\n[data-color-scheme] {\n  --roundness: 3;\n}',
   );
 
   const css = themeToCss(parseTheme({ mode: 'simple', brand: '#0F766E' }));
   const variables = variablesOf(css);
   const colors = generateColors('#0f766e');
 
-  assert.match(css, /^:root,\n\[data-seed-scope\] \{\n/);
+  assert.match(css, /^:root,\n\[data-color-scheme\] \{\n/);
   assert.doesNotMatch(css, /@layer|--seed-/);
   assert.equal(
     variables['--bg-primary'],
@@ -506,7 +506,7 @@ function declarations(css) {
 test('the colours are one light-dark(light, dark) each, with no dark block', () => {
   const css = readFileSync(`${root}src/styles/themes/default.css`, 'utf8');
 
-  assert.doesNotMatch(css, /@variant dark|data-color-scheme/);
+  assert.doesNotMatch(css, /@variant dark|data-color-scheme=/);
 
   const names = declarations(css).map((declaration) => declaration.name);
 
@@ -524,23 +524,23 @@ test('the colours are one light-dark(light, dark) each, with no dark block', () 
   }
 });
 
-test('color-scheme sets the scheme on <html> and the seed scopes, as the dark variant does', async () => {
+test('color-scheme sets the scheme on <html> and the scopes, as the dark variant does', async () => {
   const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/styles.css`, 'utf8')}`;
   const compiler = await compileCss(css, `${root}src/styles`);
   const built = compiler.build([]).replace(/\s+/g, ' ');
 
   for (const rule of [
     ':root { color-scheme: light; }',
-    ":where(:root, [data-seed-scope])[data-color-scheme='dark'] { color-scheme: dark; }",
-    ":where(:root, [data-seed-scope])[data-color-scheme='system'] { color-scheme: light dark; }",
-    "[data-seed-scope='light'] { color-scheme: light; }",
+    "[data-color-scheme='dark'] { color-scheme: dark; }",
+    "[data-color-scheme='system'] { color-scheme: light dark; }",
+    "[data-color-scheme='light'] { color-scheme: light; }",
   ]) {
     assert.ok(built.includes(rule), rule);
   }
 
   // The last says light whatever comes before it: a light scope on a dark page stays light.
   assert.ok(
-    built.indexOf("[data-seed-scope='light'] { color-scheme") >
+    built.indexOf("[data-color-scheme='light'] { color-scheme") >
       built.indexOf("[data-color-scheme='dark'] { color-scheme"),
   );
   assert.equal(built.match(/[{;] color-scheme:/g).length, 4, 'no other rule sets the scheme');

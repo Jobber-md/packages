@@ -125,7 +125,7 @@ the page and on every scope, as the colours already are:
 
 ```css
 @layer theme {
-  :where(:root, [data-seed-scope]) {
+  :where(:root, [data-color-scheme]) {
     --radius-md: calc(var(--roundness) * 0.1875rem);
     --height-control-md: calc(2.25rem * var(--density));
     --padding-control-md: calc(0.875rem * var(--density));
@@ -134,8 +134,11 @@ the page and on every scope, as the colours already are:
 }
 ```
 
-A part of a page with a roundness or density of its own takes `data-seed-scope` beside the variable. That is the one
-change in what an app writes: `--density` set on an element without the marker no longer moves its controls.
+A scope is any element with `data-color-scheme`: the scheme changes there, so the tokens are declared there again
+anyway (`light-dark()` rewritten by Lightning CSS resolves where a token is declared). A part of a page with a
+roundness or density of its own takes `data-color-scheme` with its scheme beside the variable, as a preview does
+(`themeToStyle(theme, scheme)` takes one). That is the one change in what an app writes: `--density` set on an element
+without the attribute no longer moves its controls.
 
 ### 2.5. The bridge
 
@@ -278,7 +281,7 @@ The CSS tests that compile a component through Tailwind today (`test/css-*.test.
 
 ### 2.9. What changes for an app
 
-- A part of a page with its own `--roundness` or `--density` takes `data-seed-scope` (2.4).
+- A part of a page with its own `--roundness` or `--density` takes `data-color-scheme` (2.4).
 - A shared class under a variant (`focus-visible:focus-ring`) is written without it, or as the app's own rule.
 - `@import '@jobber-space/components/styles.css'` after Tailwind becomes `@import '@jobber-space/components/tailwind.css'`.
 - Nothing else: utilities, `dark:`, `sidebar-collapsed:`, `var(--…)` and the apps' seven `@apply` work as they are.
@@ -303,7 +306,7 @@ lands first, the other reads the same list.
 
 - `tokens.ts`: every token of today's two `@theme` blocks, its namespace and its value; the two variants' selectors.
 - `tokens.css` from today's `theme.css`: every value as a plain variable, the derived ones on
-  `:where(:root, [data-seed-scope])` (2.4).
+  `:where(:root, [data-color-scheme])` (2.4).
 - `scripts/bridge.mjs`, the generated `bridge.css` and `cn.config.mjs`, `test/bridge.test.mjs`, and `tailwind.css`.
 - A one-off check: every utility of the theme, compiled with today's theme and with the bridge, gives the same value
   (a formula inline today, its variable after).
@@ -342,8 +345,7 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
 
 ---
 
-## 4. Open decisions
+## 4. Decided since
 
-1. **The scope's marker.** `data-seed-scope` already marks where the colours are computed again; with this proposal
-   it also marks roundness, density and type. Keep its name, or rename it to a general one (`data-theme-scope`) in the
-   same release. _For now: kept._
+1. **The scope's marker.** `data-seed-scope` is gone: a scope is `data-color-scheme` itself, on any element, as on
+   <html> (`data-seed-scope="light"` is `data-color-scheme="light"`). Done before this migration, in its own change.

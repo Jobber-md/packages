@@ -180,12 +180,10 @@ export function ImageViewer({
         {/* Slots of its own, not the dialog's: dialog.css draws `dialog-backdrop` and `dialog-content`. */}
         <Sdk.DialogBackdrop
           render={withSlot('image-viewer-backdrop', 'div', undefined)}
-          data-seed-scope=""
           data-color-scheme={colorScheme}
         />
         <Sdk.DialogContent
           render={withSlot('image-viewer-content', 'div', undefined)}
-          data-seed-scope=""
           data-color-scheme={colorScheme}
           initialFocus="content"
           finalFocus={() => thumbnailOf(group, shownRef.current)}
