@@ -6,22 +6,38 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-import { variantCache } from '#/utils/variant-cache.js';
 
-import { tabsStyles } from './tabs.styles.js';
+import { tabsVariants } from './tabs-variants.js';
+import type { TabsSize, TabsVariant } from './tabs-variants.js';
 
 // Its controller, ui-sdk's: selects a tab from outside.
 export { createTabsController } from '@ui-sdk/react/tabs';
 export type { TabsController } from '@ui-sdk/react/tabs';
 
-/** One look's styles, made once and kept, so the root's re-render doesn't re-render its parts. */
-const lookOf = variantCache(tabsStyles);
+type TabsLook = { 'data-variant': TabsVariant; 'data-size': TabsSize };
+
+/*
+ * Each look's attributes, made once at module level: the context's value is the same object for
+ * the same look, so the root's re-render doesn't re-render its parts.
+ */
+const looks = new Map<string, TabsLook>(
+  tabsVariants.variant.flatMap((variant) =>
+    tabsVariants.size.map((size) => [
+      `${variant} ${size}`,
+      { 'data-variant': variant, 'data-size': size },
+    ]),
+  ),
+);
+
+const defaultLook: TabsLook = { 'data-variant': 'segmented', 'data-size': 'md' };
+
+function lookOf(variant: TabsVariant = 'segmented', size: TabsSize = 'md'): TabsLook {
+  return looks.get(`${variant} ${size}`) ?? defaultLook;
+}
 
 const TabsLookContext = createContext(lookOf());
 
-function useTabsStyles() {
+function useTabsLook() {
   return use(TabsLookContext);
 }
 
@@ -50,18 +66,17 @@ function useTabsStyles() {
 export function Tabs<Value extends string = string>({
   variant,
   size,
-  className,
   ...props
 }: ComponentProps<typeof Sdk.Tabs<Value>> & {
-  variant?: VariantProps<typeof tabsStyles>['variant'];
+  variant?: TabsVariant | undefined;
   /** The tabs' height and type: md (the default) or sm. */
-  size?: VariantProps<typeof tabsStyles>['size'];
+  size?: TabsSize | undefined;
 }) {
-  const styles = lookOf({ variant, size });
+  const look = lookOf(variant, size);
 
   return (
-    <TabsLookContext value={styles}>
-      <Sdk.Tabs<Value> className={mergeClass(styles.root(), className)} {...defined(props)} />
+    <TabsLookContext value={look}>
+      <Sdk.Tabs<Value> {...look} {...defined(props)} />
     </TabsLookContext>
   );
 }
@@ -78,13 +93,13 @@ export type TabsListProps = Loose<ComponentProps<typeof Sdk.TabsList>> &
     indicator?: boolean | undefined;
   };
 
-export function TabsList({ indicator = true, className, children, ...props }: TabsListProps) {
-  const styles = useTabsStyles();
+export function TabsList({ indicator = true, children, ...props }: TabsListProps) {
+  const look = useTabsLook();
 
   // The name is one of the list's own props: `defined` takes them as the part's.
   return (
     <Sdk.TabsList
-      className={mergeClass(styles.list(), className)}
+      data-variant={look['data-variant']}
       {...defined<ComponentProps<typeof Sdk.TabsList>>(props)}
     >
       {(state) => (
@@ -97,49 +112,34 @@ export function TabsList({ indicator = true, className, children, ...props }: Ta
   );
 }
 
-export function TabsTab({ className, ...props }: Loose<ComponentProps<typeof Sdk.TabsTab>>) {
-  const styles = useTabsStyles();
+export function TabsTab(props: Loose<ComponentProps<typeof Sdk.TabsTab>>) {
+  const look = useTabsLook();
 
-  return <Sdk.TabsTab className={mergeClass(styles.tab(), className)} {...defined(props)} />;
+  return <Sdk.TabsTab {...look} {...defined(props)} />;
 }
 
 /** The line under the tabs, holding the list and, optionally, a TabsEnd. */
-export function TabsBar({ className, ...props }: ComponentProps<'div'>) {
-  const styles = useTabsStyles();
-
-  return <div data-slot="tabs-bar" className={cn(styles.bar(), className)} {...props} />;
+export function TabsBar(props: ComponentProps<'div'>) {
+  return <div data-slot="tabs-bar" {...props} />;
 }
 
 /** The end of the TabsBar: something about the whole page, such as a view switch. */
-export function TabsEnd({ className, ...props }: ComponentProps<'div'>) {
-  const styles = useTabsStyles();
-
-  return <div data-slot="tabs-end" className={cn(styles.end(), className)} {...props} />;
+export function TabsEnd(props: ComponentProps<'div'>) {
+  return <div data-slot="tabs-end" {...props} />;
 }
 
 /** A count after the tab's label ("Answers 12"), muted in either state. */
-export function TabsTabCount({ className, ...props }: ComponentProps<'span'>) {
-  const styles = useTabsStyles();
-
-  return (
-    <span data-slot="tabs-tab-count" className={cn(styles.tabCount(), className)} {...props} />
-  );
+export function TabsTabCount(props: ComponentProps<'span'>) {
+  return <span data-slot="tabs-tab-count" {...props} />;
 }
 
 /** Follows the selected tab, from the `--active-tab-*` variables ui-sdk measures. */
-export function TabsIndicator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.TabsIndicator>>) {
-  const styles = useTabsStyles();
+export function TabsIndicator(props: Loose<ComponentProps<typeof Sdk.TabsIndicator>>) {
+  const look = useTabsLook();
 
-  return (
-    <Sdk.TabsIndicator className={mergeClass(styles.indicator(), className)} {...defined(props)} />
-  );
+  return <Sdk.TabsIndicator data-variant={look['data-variant']} {...defined(props)} />;
 }
 
-export function TabsPanel({ className, ...props }: Loose<ComponentProps<typeof Sdk.TabsPanel>>) {
-  const styles = useTabsStyles();
-
-  return <Sdk.TabsPanel className={mergeClass(styles.panel(), className)} {...defined(props)} />;
+export function TabsPanel(props: Loose<ComponentProps<typeof Sdk.TabsPanel>>) {
+  return <Sdk.TabsPanel {...defined(props)} />;
 }

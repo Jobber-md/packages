@@ -6,11 +6,6 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { scrollAreaStyles } from './scroll-area.styles.js';
-
-const styles = scrollAreaStyles();
 
 export {
   createScrollAreaController,
@@ -55,9 +50,9 @@ export type ScrollAreaProps = Loose<ComponentProps<typeof Sdk.ScrollArea>> & {
  * </ScrollArea>
  * ```
  */
-export function ScrollArea({ orientation, label, className, children, ...props }: ScrollAreaProps) {
+export function ScrollArea({ orientation, label, children, ...props }: ScrollAreaProps) {
   return (
-    <Sdk.ScrollArea className={mergeClass(styles.root(), className)} {...defined(props)}>
+    <Sdk.ScrollArea {...defined(props)}>
       {orientation ? (
         <>
           <ScrollAreaViewport {...(label ? { role: 'region', 'aria-label': label } : {})}>
@@ -83,37 +78,16 @@ export function ScrollArea({ orientation, label, className, children, ...props }
   );
 }
 
-export function ScrollAreaViewport({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ScrollAreaViewport>>) {
-  return (
-    <Sdk.ScrollAreaViewport
-      className={mergeClass(styles.viewport(), className)}
-      {...defined(props)}
-    />
-  );
+export function ScrollAreaViewport(props: Loose<ComponentProps<typeof Sdk.ScrollAreaViewport>>) {
+  return <Sdk.ScrollAreaViewport {...defined(props)} />;
 }
 
-export function ScrollAreaScrollbar({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ScrollAreaScrollbar>>) {
-  return (
-    <Sdk.ScrollAreaScrollbar
-      className={mergeClass(styles.scrollbar(), className)}
-      {...defined(props)}
-    />
-  );
+export function ScrollAreaScrollbar(props: Loose<ComponentProps<typeof Sdk.ScrollAreaScrollbar>>) {
+  return <Sdk.ScrollAreaScrollbar {...defined(props)} />;
 }
 
-export function ScrollAreaThumb({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ScrollAreaThumb>>) {
-  return (
-    <Sdk.ScrollAreaThumb className={mergeClass(styles.thumb(), className)} {...defined(props)} />
-  );
+export function ScrollAreaThumb(props: Loose<ComponentProps<typeof Sdk.ScrollAreaThumb>>) {
+  return <Sdk.ScrollAreaThumb {...defined(props)} />;
 }
 
 export type ScrollAreaScrollToEndProps = Loose<ComponentProps<typeof Sdk.ScrollAreaScrollToEnd>> & {
@@ -128,16 +102,11 @@ export type ScrollAreaScrollToEndProps = Loose<ComponentProps<typeof Sdk.ScrollA
  */
 export function ScrollAreaScrollToEnd({
   'aria-label': label = 'Scroll to the end',
-  className,
   children,
   ...props
 }: ScrollAreaScrollToEndProps) {
   return (
-    <Sdk.ScrollAreaScrollToEnd
-      aria-label={label}
-      className={mergeClass(styles.scrollToEnd(), className)}
-      {...defined(props)}
-    >
+    <Sdk.ScrollAreaScrollToEnd aria-label={label} {...defined(props)}>
       {children ?? <ArrowDownIcon aria-hidden />}
     </Sdk.ScrollAreaScrollToEnd>
   );

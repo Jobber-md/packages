@@ -7,10 +7,6 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { mergeClass } from '#/utils/cn.js';
 
-import { collapsibleStyles } from './collapsible.styles.js';
-
-const styles = collapsibleStyles();
-
 export { createCollapsibleController } from '@ui-sdk/react/collapsible';
 export type { CollapsibleController } from '@ui-sdk/react/collapsible';
 
@@ -26,32 +22,23 @@ export type { CollapsibleController } from '@ui-sdk/react/collapsible';
  *   <CollapsiblePanel>…</CollapsiblePanel>
  * </Collapsible>
  * ```
+ *
+ * Its look is CSS (collapsible.css), by ui-sdk's slots and states.
  */
-export function Collapsible({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.Collapsible>>) {
-  return <Sdk.Collapsible className={mergeClass(styles.root(), className)} {...defined(props)} />;
+export function Collapsible(props: Loose<ComponentProps<typeof Sdk.Collapsible>>) {
+  return <Sdk.Collapsible {...defined(props)} />;
 }
 
 export function CollapsibleTrigger({
   className,
   ...props
 }: Loose<ComponentProps<typeof Sdk.CollapsibleTrigger>>) {
-  return (
-    <Sdk.CollapsibleTrigger
-      className={mergeClass(styles.trigger(), className)}
-      {...defined(props)}
-    />
-  );
+  // `group` is no look but a marker the app's own chevron reads (`group-data-open:rotate-180`,
+  // above), so it stays a class beside the app's.
+  return <Sdk.CollapsibleTrigger className={mergeClass('group', className)} {...defined(props)} />;
 }
 
 /** Padding goes on a child: the panel's height is measured. */
-export function CollapsiblePanel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.CollapsiblePanel>>) {
-  return (
-    <Sdk.CollapsiblePanel className={mergeClass(styles.panel(), className)} {...defined(props)} />
-  );
+export function CollapsiblePanel(props: Loose<ComponentProps<typeof Sdk.CollapsiblePanel>>) {
+  return <Sdk.CollapsiblePanel {...defined(props)} />;
 }

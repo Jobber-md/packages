@@ -1,0 +1,35 @@
+/*
+ * A scroller whose scrollbars sit over its edges. The parts are ui-sdk's, with their own slots.
+ */
+@layer components {
+  [data-slot='scroll-area'] {
+    @apply relative overflow-hidden;
+  }
+
+  /* The root clips overflow, so the ring is drawn inside. */
+  [data-slot='scroll-area-viewport'] {
+    @apply size-full overscroll-contain rounded-[inherit] focus-ring focus-visible:-outline-offset-2;
+  }
+
+  /*
+   * Shown under ui-sdk's data-visible: at once when scrolling starts and quickly on hover; fades
+   * out slower, after ui-sdk's pause (scrollHideDelay), so only the hiding waits. Not clickable
+   * while hidden.
+   */
+  [data-slot='scroll-area-scrollbar'] {
+    @apply pointer-events-none flex touch-none p-0.5 opacity-0 transition-opacity duration-slow ease-out select-none data-scrolling:transition-none data-visible:pointer-events-auto data-visible:opacity-100 data-visible:duration-fast data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5;
+  }
+
+  /* The theme's scrollbar colour (Lc 53), the one native scrollbars use too. */
+  [data-slot='scroll-area-thumb'] {
+    @apply flex-1 rounded-full bg-control;
+  }
+
+  /*
+   * Back to the end, at the bottom's middle over the content: in while the view is away from the
+   * end (ui-sdk's data-visible), and inert and gone otherwise.
+   */
+  [data-slot='scroll-area-scroll-to-end'] {
+    @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex size-control-md -translate-x-1/2 translate-y-2 items-center justify-center rounded-full border border-neutral bg-surface-overlay text-neutral opacity-0 shadow-raised focus-ring transition-[opacity,translate] duration-fast ease-out hover:bg-neutral-subtle-hover data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-none [&_svg:not([class*='size-'])]:size-icon-md;
+  }
+}

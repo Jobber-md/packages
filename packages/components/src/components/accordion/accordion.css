@@ -1,0 +1,45 @@
+/*
+ * Accordion: items one under another, a rule under each, the trigger a line of medium text with
+ * a chevron that turns as its panel opens. ui-sdk's height pattern: --accordion-panel-height is
+ * measured, so the panel's padding goes on the div inside it (`accordion-content`). Needs
+ * theme.css.
+ */
+@layer components {
+  [data-slot='accordion'] {
+    @apply flex w-full flex-col;
+  }
+
+  [data-slot='accordion-item'] {
+    @apply border-b border-neutral;
+  }
+
+  [data-slot='accordion-header'] {
+    @apply flex;
+  }
+
+  [data-slot='accordion-trigger'] {
+    @apply flex min-w-0 flex-1 items-center justify-between gap-4 rounded-sm py-3 text-start text-md font-medium text-neutral hover:not-data-disabled:underline;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    @apply focus-ring;
+  }
+
+  /* Turns with the panel: same duration and curve, so both read as one motion. */
+  [data-slot='accordion-icon'] {
+    @apply size-icon-md shrink-0 text-neutral-subtle transition-transform duration-normal ease-out motion-reduce:transition-none;
+
+    [data-slot='accordion-trigger'][data-open] & {
+      @apply rotate-180;
+    }
+  }
+
+  /* Reduced motion drops the height change and keeps the fade. */
+  [data-slot='accordion-panel'] {
+    @apply h-(--accordion-panel-height) overflow-hidden transition-[height,opacity] duration-normal ease-out motion-reduce:transition-opacity;
+    @apply data-starting-style:h-0 data-starting-style:opacity-0;
+    @apply data-ending-style:h-0 data-ending-style:opacity-0;
+  }
+
+  [data-slot='accordion-content'] {
+    @apply pb-3 text-md text-neutral-muted;
+  }
+}

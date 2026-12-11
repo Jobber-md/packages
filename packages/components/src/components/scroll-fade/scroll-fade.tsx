@@ -1,12 +1,9 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-
-import { scrollFadeStyles } from './scroll-fade.styles.js';
-
-export interface ScrollFadeProps
-  extends ComponentProps<'div'>, VariantProps<typeof scrollFadeStyles> {}
+export interface ScrollFadeProps extends ComponentProps<'div'> {
+  /** The axis it scrolls along: horizontal by default. */
+  orientation?: 'horizontal' | 'vertical' | undefined;
+}
 
 /**
  * A scrolling box whose edges fade where there is more to see: a bar of tabs on a phone, a
@@ -21,14 +18,9 @@ export interface ScrollFadeProps
  *   <TabsList aria-label="Sections">…</TabsList>
  * </ScrollFade>
  * ```
+ *
+ * Its look is CSS (scroll-fade.css), by `data-orientation`.
  */
-export function ScrollFade({ orientation, className, ...props }: ScrollFadeProps) {
-  return (
-    <div
-      data-slot="scroll-fade"
-      data-orientation={orientation ?? 'horizontal'}
-      className={cn(scrollFadeStyles({ orientation }), className)}
-      {...props}
-    />
-  );
+export function ScrollFade({ orientation = 'horizontal', ...props }: ScrollFadeProps) {
+  return <div data-slot="scroll-fade" data-orientation={orientation} {...props} />;
 }

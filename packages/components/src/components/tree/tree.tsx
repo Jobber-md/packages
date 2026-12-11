@@ -6,11 +6,6 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { treeStyles } from './tree.styles.js';
-
-const styles = treeStyles();
 
 export { createTreeController, TreeGroup } from '@ui-sdk/react/tree';
 import { TreeGroup } from '@ui-sdk/react/tree';
@@ -39,15 +34,11 @@ export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
  * The indicator and the group are ui-sdk's own, styled from the label and the item.
  */
 export function Tree<Mode extends Sdk.TreeMode = 'single'>({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.Tree<Mode>>>) {
   return (
-    <Sdk.Tree<Mode>
-      {...defined<ComponentProps<typeof Sdk.Tree<Mode>>>(props)}
-      className={mergeClass(styles.root(), className)}
-    >
+    <Sdk.Tree<Mode> {...defined<ComponentProps<typeof Sdk.Tree<Mode>>>(props)}>
       {children ?? (props.items ? <TreeItems items={props.items} /> : null)}
     </Sdk.Tree>
   );
@@ -62,7 +53,7 @@ export function TreeItems({ items }: { items: readonly TreeItemData[] }) {
   return items.map((item) => (
     <TreeItem key={item.value} value={item.value}>
       <TreeItemLabel>
-        {item.children ? <TreeItemIndicator /> : <span aria-hidden className={styles.leaf()} />}
+        {item.children ? <TreeItemIndicator /> : <span aria-hidden data-slot="tree-leaf" />}
         {item.label}
       </TreeItemLabel>
       {item.children ? (
@@ -74,26 +65,13 @@ export function TreeItems({ items }: { items: readonly TreeItemData[] }) {
   ));
 }
 
-export function TreeItem({ className, ...props }: Loose<ComponentProps<typeof Sdk.TreeItem>>) {
-  return (
-    <Sdk.TreeItem
-      {...defined<ComponentProps<typeof Sdk.TreeItem>>(props)}
-      className={mergeClass(styles.item(), className)}
-    />
-  );
+export function TreeItem(props: Loose<ComponentProps<typeof Sdk.TreeItem>>) {
+  return <Sdk.TreeItem {...defined<ComponentProps<typeof Sdk.TreeItem>>(props)} />;
 }
 
 /** The item's row: what names it, with its indicator first, indented by its depth. */
-export function TreeItemLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.TreeItemLabel>>) {
-  return (
-    <Sdk.TreeItemLabel
-      {...defined<ComponentProps<typeof Sdk.TreeItemLabel>>(props)}
-      className={mergeClass(styles.label(), className)}
-    />
-  );
+export function TreeItemLabel(props: Loose<ComponentProps<typeof Sdk.TreeItemLabel>>) {
+  return <Sdk.TreeItemLabel {...defined<ComponentProps<typeof Sdk.TreeItemLabel>>(props)} />;
 }
 
 /** A branch's mark in its label, turned as it opens: a chevron unless given children. */

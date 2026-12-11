@@ -3,14 +3,14 @@ import {
   MessageBubble,
   MessageFooter,
   MessageHeader,
+  messageVariants,
 } from '@jobber-space/components/message';
-import { messageStyles } from '@jobber-space/components/message/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(messageStyles, ['size']),
+  size: options(messageVariants.size, 'md'),
   footers: boolean(true),
 };
 

@@ -1,0 +1,47 @@
+/*
+ * A tree's rows. The focus stays on the item, whose own background would cover its children too,
+ * so a row is its label: the hover, the chosen one and the keyboard's ring are the label's, of the
+ * item focused (`>`: not the labels of the items inside it). The label is indented by the item's
+ * depth (`--tree-level`, 1 at the top); the indicator turns with its branch, and the group
+ * animates its height (`--tree-group-height`), clipped rather than hidden: a row scrolled into view
+ * as its branch opens moves the page, not the group.
+ */
+@layer components {
+  [data-slot='tree'] {
+    @apply flex flex-col text-md text-neutral;
+  }
+
+  [data-slot='tree-item'] {
+    @apply outline-none;
+
+    &:focus-visible > [data-slot='tree-label'] {
+      @apply outline-2 -outline-offset-2 outline-focus outline-solid;
+    }
+
+    & > [data-slot='tree-group'] {
+      @apply h-(--tree-group-height) overflow-clip transition-[height] duration-normal ease-out motion-reduce:transition-none;
+      @apply data-ending-style:h-0 data-starting-style:h-0;
+    }
+  }
+
+  /* A leaf's room for the chevron its branches have, so the labels line up. */
+  [data-slot='tree-leaf'] {
+    @apply size-6 shrink-0;
+  }
+
+  [data-slot='tree-label'] {
+    @apply flex min-h-11 min-w-0 cursor-default items-center gap-2 rounded-md pe-2 select-none;
+    @apply ps-[calc((var(--tree-level,1)-1)*1.25rem+0.25rem)];
+    @apply transition-colors duration-150 ease-out hover:bg-neutral-subtle;
+    @apply data-current:bg-primary-subtle data-current:font-medium data-selected:bg-primary-subtle;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+
+    /* The indicator: a chevron that turns as its branch opens. */
+    & > [data-slot='tree-indicator'] {
+      @apply tap-target relative flex size-6 shrink-0 items-center justify-center rounded-sm text-neutral-subtle;
+      @apply transition-transform duration-normal ease-out motion-reduce:transition-none;
+      @apply data-expanded:rotate-90 rtl:not-data-expanded:rotate-180;
+      @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+    }
+  }
+}
