@@ -2,12 +2,8 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { linkOverlayStyles } from './link-overlay.styles.js';
-
-const styles = linkOverlayStyles();
+import type { LinkOverlayFocus } from './link-overlay-variants.js';
 
 type LinkOverlayProps = Loose<PartProps<'div'>>;
 
@@ -30,25 +26,27 @@ type LinkOverlayProps = Loose<PartProps<'div'>>;
  * A row that is `relative` already and lifts what is pressable in it itself takes the link
  * alone: a table's (`TableRow`, a cell's `kind` lifts the checkbox and the menu) with
  * `focus="text"`, a list's with `focus="row"`.
+ *
+ * Its look is CSS (link-overlay.css). The root's goes by `data-link-overlay`, not by its slot:
+ * rendered as another part (`render={<Card />}`), the element keeps that part's slot and look.
  */
-export function LinkOverlay({ className, render, ...rest }: LinkOverlayProps) {
+export function LinkOverlay({ render, ...rest }: LinkOverlayProps) {
   return renderElement(
     'div',
-    mergeProps({ 'data-slot': 'link-overlay' }, rest, {
-      className: mergeClass(styles.root(), className),
-    }),
+    mergeProps({ 'data-slot': 'link-overlay' }, rest, { 'data-link-overlay': '' }),
     render,
   );
 }
 
-type LinkOverlayLinkProps = Loose<PartProps<'a'>> & VariantProps<typeof linkOverlayStyles>;
+type LinkOverlayLinkProps = Loose<PartProps<'a'>> & {
+  /** Where keyboard focus shows: around the card (the default), inside the row, on the text. */
+  focus?: LinkOverlayFocus | undefined;
+};
 
-export function LinkOverlayLink({ focus, className, render, ...rest }: LinkOverlayLinkProps) {
+export function LinkOverlayLink({ focus = 'card', render, ...rest }: LinkOverlayLinkProps) {
   return renderElement(
     'a',
-    mergeProps({ 'data-slot': 'link-overlay-link' }, rest, {
-      className: mergeClass(styles.link({ focus }), className),
-    }),
+    mergeProps({ 'data-slot': 'link-overlay-link' }, rest, { 'data-focus': focus }),
     render,
   );
 }

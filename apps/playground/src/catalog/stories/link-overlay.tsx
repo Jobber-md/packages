@@ -2,8 +2,11 @@ import { StarIcon } from 'lucide-react';
 
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
-import { LinkOverlay, LinkOverlayLink } from '@jobber-space/components/link-overlay';
-import { linkOverlayStyles } from '@jobber-space/components/link-overlay/styles';
+import {
+  LinkOverlay,
+  LinkOverlayLink,
+  linkOverlayVariants,
+} from '@jobber-space/components/link-overlay';
 import {
   Table,
   TableBody,
@@ -15,11 +18,11 @@ import {
 } from '@jobber-space/components/table';
 import { toast } from '@jobber-space/components/toast';
 
-import { variantsOf } from '../controls';
+import { options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(linkOverlayStyles, ['focus']),
+  focus: options(linkOverlayVariants.focus, 'card'),
 };
 
 const course = { id: 'returns', title: 'Returns and refunds for the electronics client' };

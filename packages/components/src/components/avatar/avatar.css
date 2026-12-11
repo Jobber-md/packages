@@ -1,0 +1,57 @@
+/*
+ * Avatar: a person's photo in a circle, or their initials while it loads or when there is none.
+ * `data-size` is its diameter and type: sm and md are the design's two (32 and 36: a row, a
+ * header), lg is for a profile. Needs theme.css.
+ */
+@layer components {
+  /* Relative: ui-sdk keeps the image, while it loads, as an absolute 1px box inside. */
+  :is([data-slot='avatar'], [data-slot='avatar-group-count']) {
+    @apply relative inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full align-middle text-xs font-medium select-none;
+    @apply bg-neutral-subtle-pressed text-neutral;
+    /* An avatar that is a link or a button (a profile, a menu): the keyboard's ring, a pointer. */
+    @apply focus-ring [&:is(a,button)]:cursor-pointer;
+
+    &[data-size='sm'] {
+      @apply size-8;
+    }
+
+    &[data-size='lg'] {
+      @apply size-12 text-md;
+    }
+  }
+
+  /*
+   * Fades in once loaded, over the fallback's colour: until then ui-sdk gives it an inline
+   * `opacity: 0` (with data-loading-status="loading"), which it drops on load.
+   */
+  [data-slot='avatar-image'] {
+    @apply size-full object-cover transition-opacity duration-normal ease-out;
+  }
+
+  [data-slot='avatar-fallback'] {
+    @apply flex size-full items-center justify-center;
+  }
+
+  /* Each over the edge of the one before, a ring of the surface between them. */
+  [data-slot='avatar-group'] {
+    @apply flex items-center -space-x-1.5 *:border-2 *:border-surface;
+  }
+
+  /* Those not shown, as one more circle: "+3". */
+  [data-slot='avatar-group-count'] {
+    @apply bg-neutral-subtle text-neutral-muted tabular-nums;
+  }
+
+  /* AvatarSkeleton: the same circle per size (skeleton.css). */
+  [data-slot='avatar-skeleton'] {
+    @apply size-9 rounded-full;
+
+    &[data-size='sm'] {
+      @apply size-8;
+    }
+
+    &[data-size='lg'] {
+      @apply size-12;
+    }
+  }
+}

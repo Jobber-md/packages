@@ -1,0 +1,74 @@
+/*
+ * Tour: a product tour's step, the popover's surface (`@utility popup-surface`) beside the element
+ * it points at, the page dimmed around that element. On a phone the step is a card along the
+ * bottom instead. Between steps (`data-moving`) the popup glides to its new place and height and
+ * the highlight follows, at the theme's slow duration; the text fades in. With reduced motion the
+ * durations are 0: the step changes at once. Needs theme.css.
+ */
+@layer components {
+  /*
+   * The step, ui-sdk's popover content under a slot of its own. ui-sdk shows it in the top layer,
+   * above the spotlight, and sets --available-width on it.
+   */
+  [data-slot='tour-content'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-motion;
+    /* Its padding is a popover's: --popover-padding where a project sets one. */
+    @apply flex w-84 max-w-(--available-width) flex-col gap-4 p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
+    /*
+     * ui-sdk places it with an inline `inset` (top and left), which glides between steps; only
+     * then, so that it keeps up with its element when the page scrolls.
+     */
+    @apply data-moving:transition-[inset,opacity,scale,height] data-moving:duration-slow data-moving:ease-out;
+    /* A card (a phone): the whole width less the page's gutters, and no arrow. */
+    @apply data-[layout=card]:w-[calc(100vw-2rem)] data-[layout=card]:max-w-none;
+  }
+
+  /*
+   * The whole screen dimmed, square to its edges whatever the element's shape; the hole over the
+   * element is its clip-path. Clicks pass through it, except on a modal step. Above the page; the
+   * step, in the top layer, is above it.
+   */
+  [data-slot='tour-spotlight'] {
+    @apply pointer-events-none fixed inset-0 z-50 bg-backdrop;
+    @apply transition-opacity duration-normal ease-out data-hidden:opacity-0 starting:opacity-0;
+    @apply data-modal:pointer-events-auto;
+  }
+
+  /* The focus colour round the hole; `rounded-lg` is the least a hole is rounded. */
+  [data-slot='tour-ring'] {
+    @apply absolute top-0 left-0 rounded-lg outline-2 outline-offset-2 outline-focus outline-solid;
+  }
+
+  /* While the popup grows to a longer text, the text is cut, not the footer. */
+  [data-slot='tour-header'] {
+    @apply flex min-h-0 flex-col gap-1 overflow-hidden;
+  }
+
+  /* A new step's text fades in where the last one was. */
+  [data-slot='tour-text'] {
+    @apply contents *:transition-opacity *:duration-normal *:ease-out *:starting:opacity-0;
+  }
+
+  [data-slot='tour-progress'] {
+    @apply text-xs font-medium text-neutral-subtle tabular-nums;
+  }
+
+  [data-slot='tour-title'] {
+    @apply popup-title;
+  }
+
+  [data-slot='tour-description'] {
+    @apply popup-description;
+  }
+
+  /* Skip on the start, back and next on the end; on the popup's bottom edge as it resizes. */
+  [data-slot='tour-footer'] {
+    @apply mt-auto flex items-center gap-2;
+  }
+
+  [data-slot='tour-actions'] {
+    @apply ms-auto flex items-center gap-2;
+  }
+}

@@ -15,14 +15,14 @@ import {
   RowMedia,
   RowMeta,
   RowTitle,
+  rowListVariants,
 } from '@jobber-space/components/row-list';
-import { rowListStyles } from '@jobber-space/components/row-list/styles';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(rowListStyles, ['appearance']),
+  appearance: options(rowListVariants.appearance, 'plain'),
   content: options(['tests', 'people']),
   links: boolean(true),
 };

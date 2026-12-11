@@ -128,10 +128,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   writes the start of a component's file. Its old recipe stays only while a part that hasn't moved still uses it.
 - **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
   across parts; a variant that styles one part names its slot (`{ root: 'text-xs' }`). It is called once at module
-  level (`const styles = dataListStyles()`), and a slot takes the variants where it is used
+  level (`const styles = sortableStyles()`), and a slot takes the variants where it is used
   (`styles.root({ orientation, size })`). A recipe of its own only for a piece used outside the component: by another
-  component (`baseButtonStyles`, while parts that haven't moved draw a button with it), or by a skeleton
-  (`buttonSizeStyles`). The name is always `<name>Styles`.
+  component (`baseButtonStyles`, while parts that haven't moved draw a button with it). The name is always
+  `<name>Styles`.
 - **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

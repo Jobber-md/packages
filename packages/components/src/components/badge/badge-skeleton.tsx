@@ -1,21 +1,16 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { badgeSizeStyles } from './badge.styles.js';
+export interface BadgeSkeletonProps extends ComponentProps<'div'> {
+  /** A badge's height: sm by default. */
+  size?: 'sm' | 'md' | undefined;
+}
 
-export interface BadgeSkeletonProps
-  extends ComponentProps<'div'>, VariantProps<typeof badgeSizeStyles> {}
-
-/** A badge's place while it loads: the same height per `size`; set the width with className. */
-export function BadgeSkeleton({ size, className, ...props }: BadgeSkeletonProps) {
-  return (
-    <Skeleton
-      data-slot="badge-skeleton"
-      className={cn(badgeSizeStyles({ size }), 'w-12', className)}
-      {...props}
-    />
-  );
+/**
+ * A badge's place while it loads: the same height per `size`; set the width with className. Its
+ * look is CSS (skeleton.css and badge.css).
+ */
+export function BadgeSkeleton({ size = 'sm', ...props }: BadgeSkeletonProps) {
+  return <Skeleton data-slot="badge-skeleton" data-size={size} {...props} />;
 }
