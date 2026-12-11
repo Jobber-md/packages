@@ -1,14 +1,14 @@
 import { AwardIcon } from 'lucide-react';
 
 import { IconTile } from '@jobber-space/components/icon-tile';
-import { ProgressRing } from '@jobber-space/components/progress-ring';
-import { progressRingStyles } from '@jobber-space/components/progress-ring/styles';
+import { ProgressRing, progressRingVariants } from '@jobber-space/components/progress-ring';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(progressRingStyles, ['size', 'tone']),
+  size: options(progressRingVariants.size, 'md'),
+  tone: options(progressRingVariants.tone, 'primary'),
   kind: options(['score', 'levels']),
   progress: options(['high', 'low', 'full']),
   mark: boolean(true),
