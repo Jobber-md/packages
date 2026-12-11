@@ -8,11 +8,6 @@ import type { ComponentProps } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { autocompleteStyles } from './autocomplete.styles.js';
-
-const styles = autocompleteStyles();
 
 /**
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
@@ -49,13 +44,8 @@ export {
 } from '@ui-sdk/react/autocomplete';
 export type { AutocompleteController } from '@ui-sdk/react/autocomplete';
 
-export function AutocompleteLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteLabel>>) {
-  return (
-    <Sdk.AutocompleteLabel className={mergeClass(styles.label(), className)} {...defined(props)} />
-  );
+export function AutocompleteLabel(props: Loose<ComponentProps<typeof Sdk.AutocompleteLabel>>) {
+  return <Sdk.AutocompleteLabel {...defined(props)} />;
 }
 
 /** Set by AutocompleteInputGroup: an input inside it leaves the buttons to the group. */
@@ -66,14 +56,10 @@ const InGroupContext = createContext(false);
  * input is the frame, since ui-sdk places the suggestions against it. For buttons of one's
  * own; AutocompleteInput's `showClear` and `showTrigger` draw the usual ones without it.
  */
-export function AutocompleteInputGroup({ className, ...props }: ComponentProps<'div'>) {
+export function AutocompleteInputGroup(props: ComponentProps<'div'>) {
   return (
     <InGroupContext value>
-      <div
-        data-slot="autocomplete-input-group"
-        className={cn(styles.inputGroup(), className)}
-        {...props}
-      />
+      <div data-slot="autocomplete-input-group" {...props} />
     </InGroupContext>
   );
 }
@@ -97,22 +83,16 @@ export type AutocompleteInputProps = Loose<
  * buttons over its end; in an AutocompleteInputGroup it leaves them to the group.
  */
 export function AutocompleteInput({
-  size,
+  size = 'md',
   showClear = false,
   showTrigger = false,
   clearLabel = 'Clear',
   triggerLabel = 'Show suggestions',
-  className,
   ...props
 }: AutocompleteInputProps) {
   const inGroup = use(InGroupContext);
 
-  const input = (
-    <Sdk.AutocompleteInput
-      className={mergeClass(styles.input({ size }), className)}
-      {...defined(props)}
-    />
-  );
+  const input = <Sdk.AutocompleteInput data-size={size} {...defined(props)} />;
 
   if (inGroup || (!showClear && !showTrigger)) {
     return input;
@@ -129,15 +109,11 @@ export function AutocompleteInput({
 
 /** Opens and closes the suggestions, out of the tab order; a chevron unless given children. */
 export function AutocompleteTrigger({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.AutocompleteTrigger>>) {
   return (
-    <Sdk.AutocompleteTrigger
-      className={mergeClass(styles.trigger(), className)}
-      {...defined(props)}
-    >
+    <Sdk.AutocompleteTrigger {...defined(props)}>
       {children ?? <ChevronDownIcon aria-hidden />}
     </Sdk.AutocompleteTrigger>
   );
@@ -158,18 +134,12 @@ export interface AutocompleteClearProps extends Loose<
  * chevron stays at the end.
  */
 export function AutocompleteClear({
-  className,
   children,
   'aria-label': label = 'Clear',
   ...props
 }: AutocompleteClearProps) {
   return (
-    <Sdk.AutocompleteClear
-      aria-label={label}
-      title={label}
-      className={mergeClass(styles.clear(), className)}
-      {...defined(props)}
-    >
+    <Sdk.AutocompleteClear aria-label={label} title={label} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
     </Sdk.AutocompleteClear>
   );
@@ -180,14 +150,12 @@ export function AutocompleteClear({
  * viewport edges. Placement props (side, align, sideOffset, anchor) and `className` go to it.
  */
 export function AutocompleteContent({
-  className,
   sideOffset = 4,
   collisionPadding = 8,
   ...props
 }: Loose<ComponentProps<typeof Sdk.AutocompleteContent>>) {
   return (
     <Sdk.AutocompleteContent
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -195,66 +163,31 @@ export function AutocompleteContent({
   );
 }
 
-export function AutocompleteStatus({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteStatus>>) {
-  return (
-    <Sdk.AutocompleteStatus
-      className={mergeClass(styles.status(), className)}
-      {...defined(props)}
-    />
-  );
+export function AutocompleteStatus(props: Loose<ComponentProps<typeof Sdk.AutocompleteStatus>>) {
+  return <Sdk.AutocompleteStatus {...defined(props)} />;
 }
 
-export function AutocompleteEmpty({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteEmpty>>) {
-  return (
-    <Sdk.AutocompleteEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />
-  );
+export function AutocompleteEmpty(props: Loose<ComponentProps<typeof Sdk.AutocompleteEmpty>>) {
+  return <Sdk.AutocompleteEmpty {...defined(props)} />;
 }
 
-export function AutocompleteList({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteList>>) {
-  return (
-    <Sdk.AutocompleteList className={mergeClass(styles.list(), className)} {...defined(props)} />
-  );
+export function AutocompleteList(props: Loose<ComponentProps<typeof Sdk.AutocompleteList>>) {
+  return <Sdk.AutocompleteList {...defined(props)} />;
 }
 
-export function AutocompleteSeparator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteSeparator>>) {
-  return (
-    <Sdk.AutocompleteSeparator
-      className={mergeClass(styles.separator(), className)}
-      {...defined(props)}
-    />
-  );
+export function AutocompleteSeparator(
+  props: Loose<ComponentProps<typeof Sdk.AutocompleteSeparator>>,
+) {
+  return <Sdk.AutocompleteSeparator {...defined(props)} />;
 }
 
-export function AutocompleteGroupLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteGroupLabel>>) {
-  return (
-    <Sdk.AutocompleteGroupLabel
-      className={mergeClass(styles.groupLabel(), className)}
-      {...defined(props)}
-    />
-  );
+export function AutocompleteGroupLabel(
+  props: Loose<ComponentProps<typeof Sdk.AutocompleteGroupLabel>>,
+) {
+  return <Sdk.AutocompleteGroupLabel {...defined(props)} />;
 }
 
 /** One suggestion: choosing it fills the field with its text. */
-export function AutocompleteItem({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteItem>>) {
-  return (
-    <Sdk.AutocompleteItem className={mergeClass(styles.item(), className)} {...defined(props)} />
-  );
+export function AutocompleteItem(props: Loose<ComponentProps<typeof Sdk.AutocompleteItem>>) {
+  return <Sdk.AutocompleteItem {...defined(props)} />;
 }

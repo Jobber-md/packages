@@ -1,11 +1,11 @@
-import { commandTriggerStyles } from '@jobber-space/components/command-trigger/styles';
+import { commandTriggerVariants } from '@jobber-space/components/command-trigger';
 
-import { boolean, text, variantsOf } from '../controls';
+import { boolean, options, text } from '../controls';
 import { CommandDemo } from '../demos/command-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(commandTriggerStyles, ['variant']),
+  variant: options(commandTriggerVariants.variant, 'raised'),
   hints: boolean(true),
   footer: boolean(true),
   placeholder: text('Page, material or person'),

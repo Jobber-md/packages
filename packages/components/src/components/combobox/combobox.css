@@ -1,0 +1,158 @@
+/*
+ * Combobox: an input in a text input's frame with its buttons over its end (`overlay-group` and
+ * `overlay-*`, utilities/control.css), or among the chips of what is chosen (`control-group`),
+ * that opens a list in a raised panel (`popup-surface`, utilities/popup.css) of `list-row`
+ * options (utilities/list.css). `data-size` on the input or the chips is the field's height, sm
+ * 32, md 36 (the default), lg 40, xl 44 px by --density. What a project may set: --popup-padding,
+ * the list's room inside. Needs theme.css.
+ */
+@layer components {
+  [data-slot='combobox-label'] {
+    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+  }
+
+  [data-slot='combobox-input-group'] {
+    @apply overlay-group;
+  }
+
+  [data-slot='combobox-input'] {
+    --ui-control-h: var(--height-control-md);
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+
+    /* Alone, its own frame; among chips, a bare input that the chips' frame holds. */
+    &:not([data-slot='combobox-chips'] > *) {
+      @apply overlay-input;
+    }
+
+    [data-slot='combobox-chips'] > & {
+      @apply control-group-input h-6 min-w-12 px-1;
+    }
+  }
+
+  [data-slot='combobox-trigger'] {
+    @apply overlay-trigger;
+
+    [data-slot='combobox-chips'] > & {
+      @apply inset-y-0 end-0;
+    }
+  }
+
+  [data-slot='combobox-clear'] {
+    @apply overlay-clear;
+
+    [data-slot='combobox-chips'] > & {
+      @apply inset-y-0 end-[var(--trigger,0px)];
+    }
+  }
+
+  [data-slot='combobox-addon'] {
+    @apply overlay-addon;
+  }
+
+  [data-slot='combobox-content'] {
+    @apply anchored-out-of-flow anchored-motion in-place-popup popup-surface;
+    @apply max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
+    @apply sheet-presentation;
+  }
+
+  [data-slot='combobox-status'] {
+    @apply px-2 py-1.5 text-sm text-neutral-muted;
+  }
+
+  [data-slot='combobox-empty'] {
+    @apply px-2 py-6 text-center text-md text-neutral-muted empty:hidden;
+  }
+
+  [data-slot='combobox-list'] {
+    @apply outline-none;
+  }
+
+  [data-slot='combobox-separator'] {
+    @apply list-separator;
+  }
+
+  [data-slot='combobox-group-label'] {
+    @apply list-group-label;
+  }
+
+  [data-slot='combobox-item'] {
+    @apply list-row pe-8 data-selected:font-medium max-md:min-h-tap;
+  }
+
+  [data-slot='combobox-create'] {
+    @apply list-row data-pending:cursor-progress max-md:min-h-tap;
+  }
+
+  [data-slot='combobox-item-indicator'] {
+    @apply absolute end-2 flex size-icon-md items-center justify-center;
+  }
+
+  [data-slot='combobox-item-body'] {
+    @apply flex min-w-0 flex-col py-1.5;
+  }
+
+  [data-slot='combobox-item-description'] {
+    @apply text-sm font-normal whitespace-normal text-neutral-muted;
+  }
+
+  /*
+   * The chips and the input after them in a control's frame, as tall as the field and growing a
+   * row at a time; its end leaves room for the buttons over it.
+   */
+  [data-slot='combobox-chips'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control-group;
+    @apply has-[[data-slot=combobox-input][aria-invalid=true]]:border-danger has-[[data-slot=combobox-input][aria-invalid=true]]:focus-within:outline-danger-focus;
+    @apply has-[[data-slot=combobox-input][data-disabled]]:cursor-not-allowed has-[[data-slot=combobox-input][data-disabled]]:opacity-disabled;
+    @apply relative h-auto min-h-[var(--ui-control-h,var(--height-control-md))] flex-wrap gap-1 ps-1;
+    @apply py-[min(--spacing(1),calc((var(--ui-control-h,var(--height-control-md))-var(--spacing)*6-2px)/2))];
+    @apply pe-[calc(--spacing(1)+var(--clear,0px)+var(--trigger,0px))];
+    @apply has-[>[data-slot=combobox-trigger]]:[--trigger:--spacing(8)];
+    @apply has-[>[data-slot=combobox-clear]]:[--clear:--spacing(8)];
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  [data-slot='combobox-chip'] {
+    @apply inline-flex items-center gap-1 rounded-sm bg-neutral-subtle px-2 py-0.5 text-xs font-medium text-neutral outline-none;
+    @apply max-w-full wrap-anywhere;
+    @apply focus:bg-neutral-subtle-pressed focus-visible:bg-neutral-subtle-pressed;
+    @apply pointer-coarse:min-h-8 pointer-coarse:has-data-[slot=combobox-chip-remove]:pe-0;
+  }
+
+  [data-slot='combobox-chip-remove'] {
+    @apply rounded-sm text-neutral-muted outline-none hover:text-neutral;
+    @apply [&_svg:not([class*='size-'])]:size-icon-xs;
+    /*
+     * On a touch screen a plain `tap-target` would cover the chip's label and its neighbours, so a
+     * tap on a name would remove it. Instead the × takes the chip's end at full height, 32×32, and
+     * its hit area reaches into the 4px gaps around it (half the gap between rows, the whole gap to
+     * the next chip): about 36×36, never over a label.
+     */
+    @apply pointer-coarse:relative pointer-coarse:-my-0.5 pointer-coarse:flex pointer-coarse:w-8 pointer-coarse:shrink-0 pointer-coarse:items-center pointer-coarse:justify-center pointer-coarse:self-stretch;
+    @apply pointer-coarse:[&_svg:not([class*='size-'])]:size-icon-sm;
+    @apply pointer-coarse:before:absolute pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:start-0 pointer-coarse:before:-end-1;
+  }
+}

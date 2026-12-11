@@ -1,0 +1,72 @@
+/*
+ * Autocomplete: an input in a text input's frame with its buttons over its end (`overlay-group`
+ * and `overlay-*`, utilities/control.css) whose suggestions open in a raised panel
+ * (`popup-surface`, utilities/popup.css) of `list-row` options (utilities/list.css). `data-size`
+ * on the input is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. What a
+ * project may set: --popup-padding, the list's room inside. Needs theme.css.
+ */
+@layer components {
+  [data-slot='autocomplete-label'] {
+    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+  }
+
+  [data-slot='autocomplete-input-group'] {
+    @apply overlay-group;
+  }
+
+  [data-slot='autocomplete-input'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply overlay-input;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  [data-slot='autocomplete-trigger'] {
+    @apply overlay-trigger;
+  }
+
+  [data-slot='autocomplete-clear'] {
+    @apply overlay-clear;
+  }
+
+  [data-slot='autocomplete-content'] {
+    @apply anchored-out-of-flow anchored-motion in-place-popup popup-surface;
+    @apply max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
+    @apply sheet-presentation;
+  }
+
+  [data-slot='autocomplete-status'] {
+    @apply px-2 py-1.5 text-sm text-neutral-muted;
+  }
+
+  [data-slot='autocomplete-empty'] {
+    @apply px-2 py-6 text-center text-md text-neutral-muted empty:hidden;
+  }
+
+  [data-slot='autocomplete-list'] {
+    @apply outline-none;
+  }
+
+  [data-slot='autocomplete-separator'] {
+    @apply list-separator;
+  }
+
+  [data-slot='autocomplete-group-label'] {
+    @apply list-group-label;
+  }
+
+  [data-slot='autocomplete-item'] {
+    @apply list-row max-md:min-h-tap;
+  }
+}

@@ -106,7 +106,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:
   - **a state** (open, chosen, disabled; whether a part ui-sdk renders is there) is read from the DOM by CSS: ui-sdk's
-    attributes, `group-*`, `:has()` (`select.styles.ts`: the chevron makes room for a `SelectClear` while it is
+    attributes, `group-*`, `:has()` (`select.css`: the chevron makes room for a `SelectClear` while it is
     enabled). Not a context: a state changes after hydration (the rule below), and whether ui-sdk rendered a part only
     the DOM knows;
   - **a variant of the root that client parts read** (`variant` of `Tabs`, `size` of `SegmentedControl`) goes through a
