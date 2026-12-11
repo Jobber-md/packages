@@ -17,6 +17,7 @@ const internalFiles = new Set([
   'chart-column/column-frame.d.ts',
   'date-input/segment-render.d.ts',
   'sidebar/sidebar-drawer.d.ts',
+  'theme/color.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
@@ -131,6 +132,33 @@ test('the recipes entry offers the stable shared looks, and only them', async ()
       `${name} is a class list`,
     );
   }
+});
+
+/*
+ * The theme at run time (`@jobber-space/components/theme`): plain functions and data an app runs
+ * on the server too, beside the colour scheme's preference. Public API, as the recipes are.
+ */
+const publicTheme = [
+  'ThemeColorSync',
+  'colorScheme',
+  'colorTokens',
+  'contrast',
+  'parseTheme',
+  'readTokens',
+  'themeColors',
+  'themeToCss',
+  'themeToStyle',
+  'viewportThemeColor',
+];
+
+test('the theme entry offers the theme at run time, and loads on the server', async () => {
+  const theme = await import('@jobber-space/components/theme');
+
+  assert.deepEqual(Object.keys(theme).toSorted(), publicTheme);
+  assert.equal(
+    theme.themeToCss(theme.parseTheme({ mode: 'simple', brand: '#0f766e' })),
+    ':root {\n  --seed-brand: #0f766e;\n}',
+  );
 });
 
 test('no component is named as an entry of its own, which would hide it', () => {
