@@ -1,0 +1,51 @@
+/*
+ * ActionBar: the bar of chosen rows (a list's bulk actions). Its dock is sticky to the bottom of
+ * the page's scrolling area: over the rows while the list runs past the window, in its own place
+ * under the pages once the list ends, so it never covers the last row and needs no spacer.
+ * Centred in the page's column, whatever the sidebar's width; across the column on a phone.
+ *
+ * What a project may set on it: `--action-bar-padding` (all sides; 16px at the start and 8px
+ * above and below by --density otherwise) and `--action-bar-radius` (--radius-lg otherwise).
+ * Needs theme.css.
+ */
+@layer components {
+  [data-slot='action-bar-dock'] {
+    @apply pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center max-md:bottom-3;
+    /* It rises into place when the first row is chosen; reduced motion just shows it. */
+    @apply transition-[opacity,translate] duration-normal ease-out;
+    @apply motion-reduce:transition-none starting:translate-y-2 starting:opacity-0;
+  }
+
+  [data-slot='action-bar'] {
+    --ui-action-bar-r: var(--action-bar-radius, theme(--radius-lg));
+    --ui-action-bar-ps: var(--action-bar-padding, calc(--spacing(4) * var(--density)));
+    --ui-action-bar-py: var(--action-bar-padding, calc(--spacing(2) * var(--density)));
+
+    @apply pointer-events-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 max-md:w-full;
+    @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay;
+    @apply rounded-(--ui-action-bar-r) py-(--ui-action-bar-py) ps-(--ui-action-bar-ps);
+    /*
+     * The end holds buttons, which bring their own room around their text and icon: it takes
+     * the start's padding less 8px by --density, so the × sits about as far in as the count.
+     */
+    @apply pe-[max(0px,calc(var(--ui-action-bar-ps)-calc(--spacing(2)*var(--density))))];
+  }
+
+  [data-slot='action-bar-count'] {
+    @apply text-md font-medium tabular-nums;
+  }
+
+  /* The buttons for the chosen rows; on a phone they take a row of their own. */
+  [data-slot='action-bar-actions'] {
+    @apply flex flex-wrap items-center gap-2 max-md:order-3 max-md:w-full;
+  }
+
+  /*
+   * ActionBarClear, an IconButton of its own slot: on a phone it goes to the end of the first
+   * row, beside the count. By context, as a child of the bar, so an icon button among the
+   * actions keeps its place.
+   */
+  [data-slot='action-bar'] > [data-slot='icon-button'] {
+    @apply max-md:ms-auto;
+  }
+}

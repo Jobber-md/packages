@@ -19,8 +19,13 @@ import {
   TooltipTrigger,
 } from '#/components/tooltip/tooltip.js';
 import type { TooltipController } from '#/components/tooltip/tooltip.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 
+import type {
+  SidebarCollapsible,
+  SidebarInsetVariant,
+  SidebarSide,
+  SidebarVariant,
+} from './sidebar-variants.js';
 import {
   MOBILE_QUERY,
   sidebar,
@@ -35,7 +40,6 @@ import type {
   SidebarNavOptions,
   SidebarOptions,
 } from './sidebar.core.js';
-import { sidebarStyles } from './sidebar.styles.js';
 
 /*
  * The phone's drawer, in a chunk of its own. On a computer the sidebar is a <nav> and never
@@ -128,9 +132,9 @@ interface SidebarContextValue {
   /** The keys that toggle it, for the trigger's tooltip. */
   shortcut: string;
   /** The edge of the page it stands at: the writing's start or end. */
-  side: 'start' | 'end';
+  side: SidebarSide;
   /** Whether it folds to its icons from a tablet up (`icon`) or always shows its labels (`none`). */
-  collapsible: 'icon' | 'none';
+  collapsible: SidebarCollapsible;
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -158,8 +162,6 @@ export function useSidebar(): { isMobile: boolean; collapsed: boolean } {
   return { isMobile: screen.mobile, collapsed };
 }
 
-const styles = sidebarStyles();
-
 // ---------------------------------------------------------------- provider
 
 // One list for every render: <Preferences> applies the attributes again whenever the list's
@@ -181,13 +183,13 @@ export interface SidebarProviderProps extends Pick<SidebarOptions, 'onDrawerOpen
    * The edge of the page the sidebar stands at, the writing's `start` (the default: the left
    * in English, the right in Arabic) or `end`; the phone's drawer comes from it.
    */
-  side?: 'start' | 'end' | undefined;
+  side?: SidebarSide | undefined;
   /**
    * `icon` (the default): it folds to its icons from a tablet up, by the trigger, the keys or
    * the width (`auto` below 64rem). `none`: it always shows its labels, and the trigger is
    * the phone's alone.
    */
-  collapsible?: 'icon' | 'none' | undefined;
+  collapsible?: SidebarCollapsible | undefined;
 }
 
 export function SidebarProvider({
@@ -249,13 +251,7 @@ export interface SidebarTriggerProps extends Omit<IconButtonProps, 'aria-label'>
  * (⌘B, Ctrl+B), which `aria-keyshortcuts` gives screen readers by the platform. A caller's
  * `onClick` that prevents the default keeps the sidebar as it is.
  */
-export function SidebarTrigger({
-  label,
-  className,
-  onClick,
-  children,
-  ...props
-}: SidebarTriggerProps) {
+export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTriggerProps) {
   const { handle, shortcut, side, collapsible } = useSidebarContext();
   const hint = useShortcutHint(shortcut);
 
@@ -267,8 +263,9 @@ export function SidebarTrigger({
             handle={handle}
             aria-label={label}
             aria-keyshortcuts={hint.ariaKeyshortcuts}
-            // A sidebar that doesn't fold has the phone's drawer alone to open.
-            className={mergeClass(styles.trigger({ collapsible }), className)}
+            // A sidebar that doesn't fold has the phone's drawer alone to open: sidebar.css hides
+            // the trigger from the tablet up by this.
+            data-collapsible={collapsible}
             onClick={(event, details) => {
               onClick?.(event, details);
 
@@ -318,7 +315,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
    * `floating` (the default): a framed, raised panel 8px off the page's edges, for a grey page.
    * `flush`: against the page's edge, set off by a line, for a page of the surface's colour.
    */
-  variant?: 'floating' | 'flush' | undefined;
+  variant?: SidebarVariant | undefined;
 }
 
 /**
@@ -346,13 +343,13 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.core.ts), its
  * parts at the end of this file.
  *
- * Only the markup and its behaviour; its styles stay here. The header's brand is SidebarBrand;
+ * Its look is sidebar.css, keyed on the parts' `data-slot`, and `data-variant` and `data-side`
+ * on the <nav>, so an app's `className` sits above it. The header's brand is SidebarBrand;
  * what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar leaves it: with
  * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
  * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */
 export function Sidebar({
-  className,
   children,
   drawerLabel = 'Navigation',
   variant = 'floating',
@@ -372,14 +369,8 @@ export function Sidebar({
           onOpenChange={(open) => handle.api.setDrawerOpen(open, { reason: 'dismiss' })}
           aria-label={drawerLabel}
           side={side}
-          className={styles.mobilePopup()}
         >
-          <SidebarNavElement
-            handle={handle}
-            data-side={side}
-            className={cn(styles.mobileSidebar(), className)}
-            {...props}
-          >
+          <SidebarNavElement handle={handle} data-side={side} {...props}>
             {children}
           </SidebarNavElement>
         </SidebarDrawer>
@@ -390,9 +381,9 @@ export function Sidebar({
   return (
     <SidebarNavElement
       handle={handle}
+      data-variant={variant}
       data-side={side}
       data-collapsible={collapsible}
-      className={cn(styles.sidebar({ variant, side }), className)}
       {...props}
     >
       {children}
@@ -409,7 +400,7 @@ export interface SidebarInsetProps extends ComponentProps<'main'> {
    * window's edges and the sidebar's, rounded by --sidebar-inset-radius (--radius-lg
    * otherwise); on a phone, where the sidebar is a drawer, it fills the screen.
    */
-  variant?: 'flush' | 'inset' | undefined;
+  variant?: SidebarInsetVariant | undefined;
 }
 
 /**
@@ -435,32 +426,22 @@ export interface SidebarInsetProps extends ComponentProps<'main'> {
  * `data-side` and `data-variant` on it say where the sidebar stands and how the page looks,
  * for what an app's own page reads.
  */
-export function SidebarInset({ variant = 'flush', className, ...props }: SidebarInsetProps) {
+export function SidebarInset({ variant = 'flush', ...props }: SidebarInsetProps) {
   const { side } = useSidebarContext();
 
-  return (
-    <main
-      data-slot="sidebar-inset"
-      data-side={side}
-      data-variant={variant}
-      className={cn(styles.inset({ insetVariant: variant }), className)}
-      {...props}
-    />
-  );
+  return <main data-slot="sidebar-inset" data-side={side} data-variant={variant} {...props} />;
 }
 
 /* The <nav>, the primitive's root (`data-slot="sidebar"`): beside the page or in the drawer. */
 function SidebarNavElement({
   handle,
   ...props
-}: Omit<ComponentProps<'nav'>, 'className'> & { handle: SidebarHandle; className: string }) {
+}: ComponentProps<'nav'> & { handle: SidebarHandle }) {
   return usePart(handle, 'root', {}, { render: <nav {...props} /> }, 'nav');
 }
 
-export function SidebarHeader({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="sidebar-header" className={cn(styles.sidebarHeader(), className)} {...props} />
-  );
+export function SidebarHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="sidebar-header" {...props} />;
 }
 
 export interface SidebarBrandProps extends Omit<PartProps<'div'>, 'children'> {
@@ -477,16 +458,15 @@ export interface SidebarBrandProps extends Omit<PartProps<'div'>, 'children'> {
  * makes it a link (framed by the app, as web's company is), a tooltip's trigger its `render`
  * around it. Also in a server skeleton, with skeletons for the mark and the name.
  */
-export function SidebarBrand({ mark, children, className, render, ...props }: SidebarBrandProps) {
+export function SidebarBrand({ mark, children, render, ...props }: SidebarBrandProps) {
   return renderElement(
     'div',
     mergeProps({ 'data-slot': 'sidebar-brand' }, props, {
-      className: mergeClass(styles.brand(), className),
       children: (
         <>
-          <span className={styles.brandMark()}>{mark}</span>
-          <span className={styles.brandName()}>
-            <span className={styles.brandText()}>
+          <span data-slot="sidebar-brand-mark">{mark}</span>
+          <span data-slot="sidebar-brand-name">
+            <span data-slot="sidebar-brand-text">
               {typeof children === 'string' ? <span>{children}</span> : children}
             </span>
           </span>
@@ -497,24 +477,16 @@ export function SidebarBrand({ mark, children, className, render, ...props }: Si
   );
 }
 
-export function SidebarContent({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="sidebar-content"
-      className={cn(styles.sidebarContent(), className)}
-      {...props}
-    />
-  );
+export function SidebarContent(props: ComponentProps<'div'>) {
+  return <div data-slot="sidebar-content" {...props} />;
 }
 
-export function SidebarFooter({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="sidebar-footer" className={cn(styles.sidebarFooter(), className)} {...props} />
-  );
+export function SidebarFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="sidebar-footer" {...props} />;
 }
 
-export function SidebarGroup({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="sidebar-group" className={cn(styles.group(), className)} {...props} />;
+export function SidebarGroup(props: ComponentProps<'div'>) {
+  return <div data-slot="sidebar-group" {...props} />;
 }
 
 /**
@@ -522,15 +494,8 @@ export function SidebarGroup({ className, ...props }: ComponentProps<'div'>) {
  * section's SidebarMenu takes the same text as its `aria-label`, which names its group in
  * the menu's tree.
  */
-export function SidebarGroupLabel({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      aria-hidden
-      data-slot="sidebar-group-label"
-      className={cn(styles.groupLabel(), className)}
-      {...props}
-    />
-  );
+export function SidebarGroupLabel(props: ComponentProps<'div'>) {
+  return <div aria-hidden data-slot="sidebar-group-label" {...props} />;
 }
 
 // ---------------------------------------------------------------- menu
@@ -591,7 +556,6 @@ export function SidebarNav({
   expanded,
   defaultExpanded,
   onExpandedChange,
-  className,
   ...props
 }: SidebarNavProps) {
   const { side, collapsible } = useSidebarContext();
@@ -608,13 +572,7 @@ export function SidebarNav({
     fixed: collapsible === 'none',
   });
 
-  const root = usePart(
-    handle,
-    'root',
-    {},
-    { ...props, className: mergeClass(styles.nav(), className) },
-    'div',
-  );
+  const root = usePart(handle, 'root', {}, props, 'div');
 
   /*
    * One tooltip for every item of the icon strip, where their labels are hidden: each item is
@@ -639,28 +597,14 @@ export function SidebarNav({
 }
 
 /** A section's items. With an `aria-label` (its SidebarGroupLabel's text) it is a named group. */
-export function SidebarMenu({ className, ...props }: ComponentProps<'ul'>) {
+export function SidebarMenu(props: ComponentProps<'ul'>) {
   const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
 
-  return (
-    <ul
-      role={named ? 'group' : 'none'}
-      data-slot="sidebar-menu"
-      className={cn(styles.menu(), className)}
-      {...props}
-    />
-  );
+  return <ul role={named ? 'group' : 'none'} data-slot="sidebar-menu" {...props} />;
 }
 
-export function SidebarMenuItem({ className, ...props }: ComponentProps<'li'>) {
-  return (
-    <li
-      role="none"
-      data-slot="sidebar-menu-item"
-      className={cn(styles.menuItem(), className)}
-      {...props}
-    />
-  );
+export function SidebarMenuItem(props: ComponentProps<'li'>) {
+  return <li role="none" data-slot="sidebar-menu-item" {...props} />;
 }
 
 /** The tree's node: a link (or a button) with the item's keys and state. */
@@ -691,7 +635,7 @@ function closeDrawer(handle: SidebarHandle, event: ReactMouseEvent) {
  * An item: an icon and an SidebarMenuLabel. Pass `render={<Link href="…" />}` to make it
  * a link. Choosing it closes the mobile drawer. Inside an SidebarMenuSub it is the parent.
  */
-export function SidebarMenuButton({ value, tooltip, className, ...props }: SidebarMenuButtonProps) {
+export function SidebarMenuButton({ value, tooltip, ...props }: SidebarMenuButtonProps) {
   const { handle } = useSidebarContext();
   const tip = use(TipContext);
   const sub = use(SubContext);
@@ -700,14 +644,7 @@ export function SidebarMenuButton({ value, tooltip, className, ...props }: Sideb
   // onClick runs first; its preventDefault() keeps the drawer open.
   const own = { onClick: (event: ReactMouseEvent) => closeDrawer(handle, event) };
 
-  const item = (
-    <SidebarNavItem
-      value={value}
-      branch={sub !== null}
-      {...mergeProps(own, props)}
-      className={mergeClass(styles.menuButton(), className)}
-    />
-  );
+  const item = <SidebarNavItem value={value} branch={sub !== null} {...mergeProps(own, props)} />;
 
   if (tooltip === undefined || tip === null) {
     return item;
@@ -722,10 +659,8 @@ export function SidebarMenuButton({ value, tooltip, className, ...props }: Sideb
 }
 
 /** Fades out in the icon strip, where the sidebar's edge clips it. */
-export function SidebarMenuLabel({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="sidebar-menu-label" className={cn(styles.menuLabel(), className)} {...props} />
-  );
+export function SidebarMenuLabel(props: ComponentProps<'span'>) {
+  return <span data-slot="sidebar-menu-label" {...props} />;
 }
 
 /**
@@ -733,15 +668,8 @@ export function SidebarMenuLabel({ className, ...props }: ComponentProps<'span'>
  * not read: say what it means in the item's text for screen readers (a visually hidden phrase,
  * the item's label hidden instead) and in its `tooltip`, which shows in the strip.
  */
-export function SidebarMenuBadge({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      aria-hidden
-      data-slot="sidebar-menu-badge"
-      className={cn(styles.menuBadge(), className)}
-      {...props}
-    />
-  );
+export function SidebarMenuBadge(props: ComponentProps<'span'>) {
+  return <span aria-hidden data-slot="sidebar-menu-badge" {...props} />;
 }
 
 // ---------------------------------------------------------------- sub-items
@@ -775,14 +703,13 @@ export interface SidebarMenuSubProps extends Omit<PartProps<'div'>, 'children'> 
  * `data-current` on it while a sub-item is the current page: in the strip, where only the
  * parent is seen, the parent shows as current.
  */
-export function SidebarMenuSub({ value, className, children, ...props }: SidebarMenuSubProps) {
+export function SidebarMenuSub({ value, children, ...props }: SidebarMenuSubProps) {
   const element = usePart(
     sidebarNav,
     'sub',
     { value },
     {
       ...props,
-      className: mergeClass(styles.menuSub(), className),
       children: (
         <>
           {children}
@@ -808,7 +735,7 @@ function SubTrigger() {
     sidebarNav,
     'indicator',
     { value: sub },
-    { className: styles.menuSubTrigger(), children: <ChevronRightIcon aria-hidden /> },
+    { children: <ChevronRightIcon aria-hidden /> },
     'span',
   );
 }
@@ -821,36 +748,23 @@ function SubTrigger() {
  * says enough.
  */
 export function SidebarMenuSubPanel({
-  className,
   children,
   ...props
 }: Omit<PartProps<'ul'>, 'children'> & { children?: ReactNode }) {
   const sub = useSub('SidebarMenuSubPanel');
   const label = props['aria-label'];
-  const panel = usePart(
-    sidebarNav,
-    'panel',
-    { value: sub },
-    { ...props, children, className: mergeClass(styles.menuSubPanel(), className) },
-    'ul',
-  );
+  const panel = usePart(sidebarNav, 'panel', { value: sub }, { ...props, children }, 'ul');
   const flyout = usePart(
     sidebarNav,
     'flyout',
     { value: sub },
     {
       ...(label === undefined ? {} : { 'aria-label': label }),
-      className: styles.menuFlyout(),
       children: (
         <>
           {label === undefined ? null : (
             // Seen, not read: the flyout's `aria-label` names it.
-            <li
-              aria-hidden
-              role="presentation"
-              data-slot="sidebar-menu-flyout-label"
-              className={styles.menuFlyoutLabel()}
-            >
+            <li aria-hidden role="presentation" data-slot="sidebar-menu-flyout-label">
               {label}
             </li>
           )}
@@ -877,21 +791,14 @@ export interface SidebarMenuSubItemProps extends ComponentProps<'li'> {
   show?: 'flyout' | undefined;
 }
 
-export function SidebarMenuSubItem({ show, className, ...props }: SidebarMenuSubItemProps) {
+export function SidebarMenuSubItem({ show, ...props }: SidebarMenuSubItemProps) {
   const place = use(PlaceContext);
 
   if (show !== undefined && show !== place) {
     return null;
   }
 
-  return (
-    <li
-      role="none"
-      data-slot="sidebar-menu-sub-item"
-      className={cn(styles.menuSubItem(), className)}
-      {...props}
-    />
-  );
+  return <li role="none" data-slot="sidebar-menu-sub-item" {...props} />;
 }
 
 export interface SidebarMenuSubButtonProps extends Omit<PartProps<'button'>, 'value'> {
@@ -900,7 +807,7 @@ export interface SidebarMenuSubButtonProps extends Omit<PartProps<'button'>, 'va
 }
 
 /** A sub-item: its label (an icon too, if any). `render={<Link href="…" />}`; closes the drawer. */
-export function SidebarMenuSubButton({ value, className, ...props }: SidebarMenuSubButtonProps) {
+export function SidebarMenuSubButton({ value, ...props }: SidebarMenuSubButtonProps) {
   const { handle } = useSidebarContext();
   const parent = useSub('SidebarMenuSubButton');
   const place = use(PlaceContext);
@@ -915,7 +822,6 @@ export function SidebarMenuSubButton({ value, className, ...props }: SidebarMenu
       parent={parent}
       place={place}
       {...mergeProps(own, props)}
-      className={mergeClass(styles.menuSubButton(), className)}
     />
   );
 }

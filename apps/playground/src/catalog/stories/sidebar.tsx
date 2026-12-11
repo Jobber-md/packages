@@ -1,11 +1,14 @@
-import { sidebarStyles } from '@jobber-space/components/sidebar/styles';
+import { sidebarVariants } from '@jobber-space/components/sidebar';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { SidebarDemo } from '../demos/sidebar-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(sidebarStyles, ['variant', 'side', 'collapsible', 'insetVariant']),
+  variant: options(sidebarVariants.variant, 'floating'),
+  side: options(sidebarVariants.side, 'start'),
+  collapsible: options(sidebarVariants.collapsible, 'icon'),
+  insetVariant: options(sidebarVariants.insetVariant, 'flush'),
   subItems: boolean(true),
   badge: boolean(true),
   team: boolean(true),

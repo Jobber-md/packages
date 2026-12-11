@@ -5,11 +5,6 @@ import type { ComponentProps } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
 import type { IconButtonProps } from '#/components/icon-button/icon-button.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { actionBarStyles } from './action-bar.styles.js';
-
-const styles = actionBarStyles();
 
 export interface ActionBarProps extends ComponentProps<'section'> {
   /** A region of the page: "3 chosen". */
@@ -36,41 +31,31 @@ export interface ActionBarProps extends ComponentProps<'section'> {
  * ) : null}
  * ```
  */
-export function ActionBar({ className, ...props }: ActionBarProps) {
+export function ActionBar(props: ActionBarProps) {
   return (
-    <div data-slot="action-bar-dock" className={styles.dock()}>
-      <section data-slot="action-bar" className={cn(styles.root(), className)} {...props} />
+    <div data-slot="action-bar-dock">
+      <section data-slot="action-bar" {...props} />
     </div>
   );
 }
 
 /** "3 chosen": announced as it changes. */
-export function ActionBarCount({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="action-bar-count"
-      aria-live="polite"
-      className={cn(styles.count(), className)}
-      {...props}
-    />
-  );
+export function ActionBarCount(props: ComponentProps<'span'>) {
+  return <span data-slot="action-bar-count" aria-live="polite" {...props} />;
 }
 
 /** The buttons for the chosen rows; on a phone they take a row of their own. */
-export function ActionBarActions({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div data-slot="action-bar-actions" className={cn(styles.actions(), className)} {...props} />
-  );
+export function ActionBarActions(props: ComponentProps<'div'>) {
+  return <div data-slot="action-bar-actions" {...props} />;
 }
 
-/** The × that lets go of every chosen row (Escape does the same, if the page wires it). */
-export function ActionBarClear({ className, children, ...props }: IconButtonProps) {
+/**
+ * The × that lets go of every chosen row (Escape does the same, if the page wires it). An
+ * IconButton, placed by the bar's CSS as its child (action-bar.css).
+ */
+export function ActionBarClear({ children, ...props }: IconButtonProps) {
   return (
-    <IconButton
-      title={props['aria-label']}
-      className={mergeClass(styles.clear(), className)}
-      {...props}
-    >
+    <IconButton title={props['aria-label']} {...props}>
       {children ?? <XIcon aria-hidden />}
     </IconButton>
   );

@@ -1,5 +1,12 @@
 export { createSidebarController } from './sidebar.core.js';
 export type { SidebarController, SidebarDrawerOpenReason } from './sidebar.core.js';
+export { sidebarVariants } from './sidebar-variants.js';
+export type {
+  SidebarCollapsible,
+  SidebarInsetVariant,
+  SidebarSide,
+  SidebarVariant,
+} from './sidebar-variants.js';
 export {
   Sidebar,
   SidebarBrand,

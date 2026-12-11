@@ -7,8 +7,6 @@ import { GripVerticalIcon } from 'lucide-react';
 import { createContext, use, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { mergeClass } from '#/utils/cn.js';
-
 import { sortable } from './sortable.core.js';
 import type {
   SortableOptions,
@@ -16,10 +14,6 @@ import type {
   SortableReason,
   SortableValue,
 } from './sortable.core.js';
-import { sortableStyles } from './sortable.styles.js';
-
-const styles = sortableStyles();
-
 /* The id of the keys' hint the root keeps, which each handle is described by. */
 const HintContext = createContext<string | undefined>(undefined);
 
@@ -109,16 +103,9 @@ export function SortableGroup({
 /** An item: put its handle inside. It shows when it's picked up or dragged. */
 export function SortableItem({
   value,
-  className,
   ...props
 }: SortablePartProps & Omit<PartProps<'div'>, 'value'>) {
-  return usePart(
-    sortable,
-    'item',
-    { value },
-    { ...props, className: mergeClass(styles.item(), className) },
-    'div',
-  );
+  return usePart(sortable, 'item', { value }, props, 'div');
 }
 
 /**
@@ -128,7 +115,6 @@ export function SortableItem({
  */
 export function SortableHandle({
   value,
-  className,
   children,
   'aria-label': name = 'Move',
   ...props
@@ -143,7 +129,6 @@ export function SortableHandle({
       'aria-describedby': hint,
       ...props,
       'aria-label': name,
-      className: mergeClass(styles.handle(), className),
       children: children ?? <GripVerticalIcon aria-hidden />,
     },
     'button',

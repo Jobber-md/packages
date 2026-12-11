@@ -1,0 +1,26 @@
+/*
+ * Sortable: items put in order, on our own primitive (sortable.core.ts), whose parts write
+ * `sortable-item` and `sortable-handle`. An item shows its state, which a row's own look can
+ * build on: picked up with the keys, an outline; dragged, a faint place-holder where it will
+ * land, while its copy (`data-drag-preview`) follows the pointer, raised. Needs theme.css.
+ */
+@layer components {
+  [data-slot='sortable-item'] {
+    @apply rounded-md;
+    @apply data-moving:not-data-dragging:outline-2 data-moving:not-data-dragging:outline-offset-1 data-moving:not-data-dragging:outline-focus data-moving:not-data-dragging:outline-solid;
+    @apply data-dragging:opacity-40;
+    @apply data-drag-preview:shadow-overlay;
+  }
+
+  /*
+   * A grip beside the row's text. A finger on it drags rather than scrolls the page; a tap
+   * lands within 44px on a touch screen.
+   */
+  [data-slot='sortable-handle'] {
+    @apply tap-target relative inline-flex shrink-0 items-center justify-center rounded-sm;
+    @apply touch-none select-none [&_svg:not([class*='size-'])]:size-icon-md;
+    /* In one line, so the cursor and the colour keep Tailwind's order of the states. */
+    @apply cursor-grab text-neutral-subtle hover:text-neutral active:cursor-grabbing disabled:cursor-default disabled:opacity-disabled;
+    @apply focus-ring;
+  }
+}
