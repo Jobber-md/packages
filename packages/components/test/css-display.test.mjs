@@ -7,6 +7,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import * as AlertDialog from '../dist/components/alert-dialog/alert-dialog.js';
+import { AlertSkeleton } from '../dist/components/alert/alert-skeleton.js';
 import { AvatarSkeleton } from '../dist/components/avatar/avatar-skeleton.js';
 import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
 import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
@@ -109,6 +110,10 @@ test("The skeletons of components: their own slot and size, no class of the kit'
       },
     },
     {
+      html: render(AlertSkeleton),
+      expected: { 'data-slot': 'alert-skeleton' },
+    },
+    {
       html: render(AvatarSkeleton),
       expected: { 'data-slot': 'avatar-skeleton', 'data-size': 'md' },
     },
@@ -121,6 +126,15 @@ test("The skeletons of components: their own slot and size, no class of the kit'
   for (const { html, expected } of cases) {
     assert.deepEqual(attributesOf(html), { ...expected, ...shown });
   }
+});
+
+test("AlertSkeleton: the title's line apart, then the text's lines together", () => {
+  const one = render(AlertSkeleton);
+  const titled = render(AlertSkeleton, { titled: true, lines: 2 });
+
+  assert.equal(one.match(/data-slot="alert-skeleton-line"/g)?.length, 1);
+  assert.equal(titled.match(/data-slot="alert-skeleton-line"/g)?.length, 3);
+  assert.ok(titled.indexOf('alert-skeleton-line') < titled.indexOf('alert-skeleton-text'));
 });
 
 test('skeleton.css draws the block for every slot a skeleton of the kit renders a Skeleton under', async () => {
