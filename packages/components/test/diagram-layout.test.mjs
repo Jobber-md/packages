@@ -1,37 +1,33 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-
-import { stratify, tree } from 'd3-hierarchy';
 
 import { layoutLayered, layoutTree } from '../dist/components/diagram-layout/index.js';
 
 const WIDTH = 200;
 const GAP = 24;
 
-/* d3's tidy tree of the same nodes: each node's middle along its row, by key. */
-function d3Middles(nodes, separation = (a, b) => (a.parent === b.parent ? 1 : 1.25)) {
-  const root = stratify()
-    .id((node) => node.key)
-    .parentId((node) => node.parent)(nodes);
-  const laid = tree()
-    .nodeSize([WIDTH + GAP, 1])
-    .separation(separation)(root);
-
-  return new Map(laid.descendants().map((node) => [node.data.key, node.x]));
-}
+/*
+ * d3's tidy tree of the trees below: each node's middle along its row, measured from the root's,
+ * in the order the tree lists its nodes. Recorded from d3-hierarchy 3.1.3,
+ * `tree().nodeSize([WIDTH + GAP, 1]).separation(…)` over `stratify()` of the same nodes, so the
+ * test keeps d3 as its reference without depending on it. A tree added here needs its row too.
+ */
+const d3 = JSON.parse(readFileSync(new URL('./diagram-layout.d3.json', import.meta.url), 'utf8'));
 
 /* Ours, as middles along the row, measured from the root's, as d3's are compared. */
-function assertSameAsD3(nodes, options = {}) {
+function assertSameAsD3(nodes, theirs, options = {}) {
   const { positions } = layoutTree(nodes, { nodeSize: [WIDTH, 80], gap: GAP, ...options });
-  const theirs = d3Middles(nodes, options.d3Separation);
   const root = nodes.find((node) => node.parent === null).key;
   const ours = (key) => positions[key].x + WIDTH / 2;
 
-  for (const node of nodes) {
-    const expected = theirs.get(node.key) - theirs.get(root);
+  assert.equal(theirs.length, nodes.length);
+
+  nodes.forEach((node, index) => {
+    const expected = theirs[index];
     const actual = ours(node.key) - ours(root);
     assert.ok(Math.abs(expected - actual) < 1e-6, `${node.key}: d3 ${expected}, ours ${actual}`);
-  }
+  });
 }
 
 /* A seeded random, so a failing tree can be found again. */
@@ -85,12 +81,12 @@ test('a tidy tree places every node where d3 tree().nodeSize().separation() does
     ],
   ];
 
-  for (const nodes of trees) {
-    assertSameAsD3(nodes);
-  }
+  trees.forEach((nodes, index) => {
+    assertSameAsD3(nodes, d3.trees[index]);
+  });
 
   for (let seed = 1; seed <= 40; seed += 1) {
-    assertSameAsD3(randomTree(seed, 5 + (seed % 7) * 9));
+    assertSameAsD3(randomTree(seed, 5 + (seed % 7) * 9), d3.random[seed - 1]);
   }
 });
 
@@ -100,7 +96,7 @@ const byName = (a, b) => a.localeCompare(b);
 const wide = (a, b) => (a.parent === b.parent ? 1 : 2);
 
 test('separation is the app’s, as d3’s is', () => {
-  assertSameAsD3(randomTree(7, 40), { separation: wide, d3Separation: wide });
+  assertSameAsD3(randomTree(7, 40), d3.wide, { separation: wide });
 });
 
 test('rows are as deep as their deepest node, with the row gap between', () => {

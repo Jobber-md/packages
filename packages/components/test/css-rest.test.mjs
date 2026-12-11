@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -28,6 +27,7 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from '../dist/components/toolbar/toolbar.js';
+import { compileCss } from './tailwind.mjs';
 
 /*
  * The last components whose looks moved from recipes to CSS (toolbar.css, sidebar.css, chart.css
@@ -38,10 +38,6 @@ import {
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
 
 const root = new URL('..', import.meta.url).pathname;
-
-const require = createRequire(`${root}package.json`);
-
-const tailwind = require('@tailwindcss/node');
 
 /** The components this move covers, each with its own `<name>.css`. */
 const moved = [
@@ -66,7 +62,7 @@ const moved = [
 /** The theme compiled as an app gets it. */
 async function compiled() {
   const css = `@import 'tailwindcss';\n${(await readFile(`${root}src/styles/theme.css`, 'utf8')).replace(/^@source .*$/gm, '')}`;
-  const compiler = await tailwind.compile(css, { base: `${root}src/styles`, onDependency() {} });
+  const compiler = await compileCss(css, `${root}src/styles`);
 
   return compiler.build([]);
 }
