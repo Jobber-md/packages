@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/components",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "React components on ui-sdk and Tailwind CSS 4, with their theme.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {
@@ -76,7 +76,7 @@
     "bridge": "node scripts/bridge.mjs"
   },
   "dependencies": {
-    "@jobber-space/utils": "0.0.2",
+    "@jobber-space/utils": "0.0.3",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",
     "country-flag-icons": "^1.6.20",

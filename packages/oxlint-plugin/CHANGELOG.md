@@ -1,5 +1,37 @@
 # @jobber-space/oxlint-plugin
 
+## 0.0.8
+
+### Patch Changes
+
+- e5af161: IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a text button of its size, by its CSS (`button.css`). A corner `StatusIndicator` beside the icon keeps it square, and so does the spinner while it is pending.
+  
+  - `@jobber-space/components` removes the `@jobber-space/components/icon-button` entry: `IconButton`, `IconButtonSkeleton`, `iconButtonVariants` and their types, `icon-button.css`, and the `icon-button` and `icon-button-skeleton` slots. `Button` takes `rounded` (`md`, the default, or `full`), as `data-rounded`; `ButtonSkeleton` takes `square` (`data-square`) and `rounded`; `buttonVariants` lists `rounded`, and `ButtonRounded` is exported. The kit's own icon buttons (the popups' ×, `AlertClose`, `ActionBarClear`, `SidebarTrigger`, the audio player's volume, the image viewer's close) are Buttons, ghost and neutral as before, and their props types are `ButtonProps`'s. A codemod moves an app: `node node_modules/@jobber-space/components/codemod/icon-button.mjs src` rewrites the imports to `/button`, `<IconButton>` to `<Button variant="ghost" tone="neutral">` where those weren't set (Button's own defaults are solid and primary) and `<IconButtonSkeleton>` to `<ButtonSkeleton square>`, keeping `rounded`, `size` and the rest, and lists IconButton passed as a value, a re-export and a selector on the `icon-button` slot (README, "Moving off IconButton").
+  - `@jobber-space/editor`'s link popover and media tools are Buttons too.
+  - `@jobber-space/oxlint-plugin` has `jobber-space/button-name`, in `recommended`: a `Button` with only an icon has an `aria-label`, which replaces IconButton's required one, and a `Button` with text has none, since its CSS would read the label as an icon button's.
+- f53d153: The theme's values are plain CSS, and Tailwind reads them through a generated bridge, the first step of the kit's CSS
+  without Tailwind (`docs/plain-css-proposal.md`). `theme.css` is gone:
+  
+  - `styles/tokens.css` declares every token that isn't a colour (the radii, the controls' sizes, the type, the motion,
+    the elevation, the scheme), and the keyframes; the colours stay in `themes/default.css`;
+  - `styles/tokens.ts`, the manifest, names which Tailwind offers as utilities, under which key, and the selectors of
+    `dark:` and `sidebar-collapsed:`;
+  - `styles/bridge.css` and `codemod/cn.config.mjs` are written from it (`pnpm bridge`): `@theme inline reference`,
+    each key reading the kit's variable (`rounded-md` is `border-radius: var(--radius-md)`), and the two variants.
+  
+  Every utility, `dark:` and `sidebar-collapsed:` give what they gave, and the playground's screenshots are the same. A
+  new entry, `@jobber-space/components/tailwind.css`, is the one to import after Tailwind; it is `styles.css` for now, so
+  either works until the looks are plain CSS too.
+  
+  What changes for an app: the radii, the controls' sizes and the type are computed where the page (`:root`) and each
+  scope (`data-color-scheme`) declare them, not on every element. `--roundness`, `--density` or `--font-scale` set on an
+  element without `data-color-scheme` no longer change the radii and sizes inside it (a container's padding still
+  follows `--density`). Search the app's CSS and `style` props for `--roundness` and `--density`: on `:root` nothing
+  changes; on another element, add `data-color-scheme` with the scheme it should have (`themeToStyle(theme, scheme)`
+  takes one). `--font-family-sans` and `--font-family-mono` are read on `:root` and the scopes too.
+  
+  The lint rule against arbitrary colours names `tokens.css` where it named `theme.css`.
+
 ## 0.0.7
 
 ### Patch Changes

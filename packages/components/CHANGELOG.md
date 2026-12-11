@@ -1,5 +1,299 @@
 # @jobber-space/components
 
+## 0.0.12
+
+### Patch Changes
+
+- c557bfa: ActionBar takes `open`, `onOpenChange(open, { reason })` and `onOpenChangeComplete`: it rises into place when opened and fades out before it leaves the page. Its × (`ActionBarClear`) and Escape inside the bar ask to close (`clear-press`, `escape-key`), and focus inside a leaving bar goes back where it came from. It is our own primitive now (`actionBar`, action-bar.primitive.ts). Breaking: `ActionBarActions` is gone (the buttons are the bar's own children, with a vertical `Separator` between groups), `ActionBarCount` is `ActionBarLabel` (`data-slot="action-bar-label"`), and a bar without `open` stays closed.
+- 5ed44e3: AlertSkeleton: an alert's place while it loads, one block with the alert's padding and corners, as tall as an alert of `lines` lines and a title's if `titled`.
+- d2b539e: Button and IconButton draw their look from CSS in `@layer components` (`button.css`, `icon-button.css`, which
+  `theme.css` brings), by `data-variant`, `data-tone` and `data-size` on the element, and add no classes of their own:
+  a `className` reaches the element as it is, and an app's utilities sit above the kit's rules, no merging. Their
+  colours come from the tone, so all six tones work in every variant (`success`, `warning`, `info` are new), and an
+  app's own tone or variant is a rule in its CSS (`utilities/button.css`). `--button-radius` sets their corners.
+  `buttonVariants` and `iconButtonVariants` list the axes' values; `ButtonVariant`, `IconButtonVariant` and
+  `ButtonSize` are exported.
+- 304f9c5: Calendar and CalendarSkeleton draw their look from CSS in `@layer components` (`theme.css` brings it), by `data-size`
+  on the root and ui-sdk's day states, and add no classes of their own: a `className` reaches the element as it is. The
+  kit's wrappers in a month take slots of their own (`calendar-months`, `calendar-caption`, `calendar-day-label` …), and
+  a date picker's calendar keeps the same look under its own root. `calendarVariants` lists the sizes.
+- 1b1ca3e: Chip, ChipGroup and ChoiceCard draw their looks from nested CSS in `@layer components` (`chip.css`,
+  `choice-card.css`, imported by `theme.css`) instead of `tv` recipes, and look the same. A className passed to them is
+  the app's alone, and wins by layer. ChipGroup writes `data-variant`, `data-tone` and `data-size` (defaults too) and its
+  chips read the look from there, so its context goes; a Chip outside a group looks as the defaults. ChoiceCard's parts
+  are ui-sdk's field's under slots of their own, `choice-card`, `choice-card-title` and `choice-card-description`
+  (`field`, `field-label` and `field-description` before), so a Field's look doesn't reach them: an app's selector on
+  those slots inside a card changes to them. `chipVariants` lists the axes' values; `chip/styles` is gone with the
+  recipes.
+- 085be9c: Checkbox, CheckboxGroup, Radio, RadioGroup and Switch draw their looks from nested CSS in
+  `@layer components` (`checkbox.css`, `radio.css` …, imported by `theme.css`) instead of `tv`
+  recipes, and look the same. A className passed to them is the app's alone, and wins by layer. The
+  checkbox's tick and dash take the slots `checkbox-check` and `checkbox-dash`. Radio's axis is
+  `radioVariants` (`@jobber-space/components/radio`); `radio/styles` is gone with the other recipes.
+- 09295fc: `data-seed-scope` is gone: a scope is any element with `data-color-scheme`, as <html> is. The theme's tokens are
+  declared on `:root, [data-color-scheme]`, and `data-color-scheme="light"` keeps an element light on a dark page, where
+  `data-seed-scope="light"` did. `themeToCss` writes its block for `:root,\n[data-color-scheme]`, and a `themeToStyle`
+  preview takes `data-color-scheme` with the same scheme. The `dark` variant leaves out a light scope inside a dark one,
+  so `dark:` no longer applies inside a light preview on a dark page.
+  
+  In an app, search for `data-seed-scope`: `data-seed-scope="light"` becomes `data-color-scheme="light"`, a bare
+  `data-seed-scope` beside `data-color-scheme` goes, and a CSS selector `[data-seed-scope]` becomes
+  `[data-color-scheme]` (`:not([data-seed-scope='light'])` becomes `:not([data-color-scheme='light'])`).
+- 8a8adee: Combobox, Autocomplete, Command and CommandTrigger draw their look from CSS in `@layer components` (`theme.css`
+  brings it), and add no classes of their own: a `className` on any of their parts reaches the element as it is. A field
+  with buttons over its end is `@utility overlay-group`, `overlay-input`, `overlay-trigger`, `overlay-clear` and
+  `overlay-addon` (`utilities/control.css`), for an element of an app's own too. ComboboxInput, ComboboxChips and
+  AutocompleteInput write `data-size`. CommandTrigger takes a slot of its own, `command-trigger`, no longer
+  `dialog-trigger`, and writes `data-variant`. `comboboxVariants`, `autocompleteVariants` and `commandTriggerVariants`
+  list the axes.
+- 639234c: DateInput and TimeInput draw their look from CSS in `@layer components` (`theme.css` brings it), by `data-size` on the
+  box and ui-sdk's states, and add no classes of their own: a `className` on the box or a segment reaches the element as
+  it is. The box is a control group's frame (`@utility control-group`). `dateInputVariants` and `timeInputVariants` list
+  the sizes.
+- c4d560e: DatePicker holds the pieces DateRangePicker and DateTimePicker build on: `date-picker/picker` and `date-picker.core` are gone, and `DateErrorText` and `DateFieldError` come from `date-picker.tsx`. Nothing changes for an app.
+- 66629c8: DatePicker, DateRangePicker and DateTimePicker draw their look from CSS in `@layer components` (`theme.css` brings
+  it), by `data-size` on the field's box and ui-sdk's states, and add no classes of their own: a `className` on any of
+  their parts reaches the element as it is. Their Clear button and DateRangePicker's one button are buttons by the
+  button's contract (`--button-bg`, `--button-fg` …); that button's slot is `date-range-picker-button`. A DateRangePicker
+  with presets lays them out beside the calendar by itself. `datePickerVariants`, `dateRangePickerVariants` and
+  `dateTimePickerVariants` list the sizes.
+- f4d18c0: Dialog, AlertDialog and Drawer are drawn by nested CSS on their slots (`dialog.css`, `alert-dialog.css`, `drawer.css`), with no classes of the kit on their elements: an app's `className` sits above them by layer, and a dialog's and an alert dialog's `size` reaches the popup as `data-size`. A nested dialog's step back is `@utility nested-dialog-motion`. `dialogVariants` lists Dialog's sizes. ImageViewer's backdrop, popup and title and Command's title take slots of their own (`image-viewer-backdrop`, `image-viewer-content`, `image-viewer-title`, `command-title`), so a dialog's look doesn't reach them.
+- 76e313a: ScrollArea, ScrollFade, Accordion, Collapsible, Tabs, Message and Tree draw their look from CSS in
+  `@layer components` (`theme.css` brings it), by `data-*` attributes and ui-sdk's states, and add no classes of their
+  own: a `className` reaches the element as it is. Tabs' list, tabs and indicator write the root's `data-variant` (and
+  a tab its `data-size`), so tabs inside another's panel keep their own look. MessageBubble writes `data-tone` and
+  `data-size`. CollapsibleTrigger keeps the `group` class an app's `group-data-open:` reads. `tabsVariants`,
+  `messageVariants` and `scrollFadeVariants` list the axes' values.
+- a8a9da5: Card, Empty, Progress, Meter, ProgressRing and CodeBlock draw their look from CSS in `@layer components`
+  (`theme.css` brings it), by `data-*` attributes they write with their defaults, and add no classes of their own: a
+  `className` reaches the element as it is. Progress, Meter, ProgressRing and CodeBlock colour by `data-tone` with the
+  `--tone-*` colours. Card writes its `data-slot` over one passed in, so a Card that is another part's `render` keeps
+  its look. `cardVariants`, `emptyVariants`, `progressVariants`, `meterVariants`, `progressRingVariants` and
+  `codeBlockVariants` list the axes' values.
+- e5af161: IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a text button of its size, by its CSS (`button.css`). A corner `StatusIndicator` beside the icon keeps it square, and so does the spinner while it is pending.
+  
+  - `@jobber-space/components` removes the `@jobber-space/components/icon-button` entry: `IconButton`, `IconButtonSkeleton`, `iconButtonVariants` and their types, `icon-button.css`, and the `icon-button` and `icon-button-skeleton` slots. `Button` takes `rounded` (`md`, the default, or `full`), as `data-rounded`; `ButtonSkeleton` takes `square` (`data-square`) and `rounded`; `buttonVariants` lists `rounded`, and `ButtonRounded` is exported. The kit's own icon buttons (the popups' ×, `AlertClose`, `ActionBarClear`, `SidebarTrigger`, the audio player's volume, the image viewer's close) are Buttons, ghost and neutral as before, and their props types are `ButtonProps`'s. A codemod moves an app: `node node_modules/@jobber-space/components/codemod/icon-button.mjs src` rewrites the imports to `/button`, `<IconButton>` to `<Button variant="ghost" tone="neutral">` where those weren't set (Button's own defaults are solid and primary) and `<IconButtonSkeleton>` to `<ButtonSkeleton square>`, keeping `rounded`, `size` and the rest, and lists IconButton passed as a value, a re-export and a selector on the `icon-button` slot (README, "Moving off IconButton").
+  - `@jobber-space/editor`'s link popover and media tools are Buttons too.
+  - `@jobber-space/oxlint-plugin` has `jobber-space/button-name`, in `recommended`: a `Button` with only an icon has an `aria-label`, which replaces IconButton's required one, and a `Button` with text has none, since its CSS would read the label as an icon button's.
+- bdb25e2: Field (with FieldGroup, FieldContent, FieldLabel, FieldTitle, FieldControl, FieldDescription, FieldError, FieldErrors and
+  FieldSkeleton), FieldSet with FieldLegend, and FileDropzone draw their looks from nested CSS in `@layer components`
+  (`field.css`, `fieldset.css`, `file-dropzone.css`, imported by `theme.css`) instead of `tv` recipes, and look the same.
+  A className passed to them is the app's alone, and wins by layer. Field's look follows its `data-orientation`
+  (`vertical` by default, as before); several errors in FieldErrors are a `<ul>`, which the CSS draws as a list.
+  `fieldVariants` lists the orientations; `field/styles` is gone with the recipes.
+- c12395a: Input, Textarea and InputGroup draw their look from CSS in `@layer components` (`theme.css` brings it), by
+  `data-size` and InputGroup's `data-surface`, and add no classes of their own: a `className` reaches the element as it
+  is, and InputGroup's parts take the look from the group without a context. InputGroupInput's `data-slot` is
+  `input-group-input` now, not Input's `input`, so a style for Input doesn't reach it: a selector of an app's on
+  `[data-slot=input]` inside a group changes to it. The frames are utilities an app's own element can take too:
+  `control`, `control-group`, `control-group-input`, `control-group-button` and `control-text`. `inputVariants` and
+  `inputGroupVariants` list the axes' values.
+- 9e31388: Theme: every colour is computed in JavaScript, by `generateColors`, not by formulas in CSS.
+  
+  - `generateColors(theme)` (`@jobber-space/components/theme`) gives every colour of a theme, light and dark, by group
+    (`colors.fill['bg-primary'].dark`), from one colour or a whole theme. A coloured role moves from its seed only as far
+    as APCA's thresholds need, in the seed's own hue; a test holds every threshold `colorTokens` names for hundreds of
+    random seeds. `themes/default.css` is its output for the kit's own seeds.
+  - **Breaking:** the theme's colours can no longer be set in CSS alone. `--seed-brand`, `--seed-ok`, `--seed-bad`,
+    `--seed-warn`, `--seed-info` and a tone's `--tone-seed` are gone, with the formulas that read them. An app with colours
+    of its own writes them with `themeToCss(parseTheme(theme))`, which now writes every colour that differs from the
+    kit's; a stored theme reads as before.
+  - A theme takes a `neutral` seed, the hue of the greys, and `tones` of the app's own
+    (`tones: { brand: '#e11d48' }`), for which `themeToCss` writes a `[data-tone='brand']` rule. A tone no rule defines
+    looks neutral.
+  - `themeToStyle` gives every colour of a scheme, so a `data-seed-scope` preview shows the theme whatever the page's.
+  - `--bg-selection`, a new token: the text selection's tint and a table's selected cells in the editor.
+  - Dark coloured text (`text-primary`, `text-danger` …) stops at Lc 75 where the formulas went on towards white: a little
+    more of its colour, same contrast.
+- 5bedefd: ui-sdk's parts are imported as `Headless` (`Headless.Tabs`), not `Sdk`: the name says what they are next to the kit's, behaviour without a look. Nothing the package exports changes.
+- 4100485: The shortcuts of Dialog, AlertDialog, Drawer, Popover and Tooltip (`DialogShortcut` …) draw their key from `kbd.css`
+  by ui-sdk's slots (`dialog-shortcut` …), as Kbd does, and add no classes of their own: a `className` reaches the
+  element as it is. `kbd.styles.ts` goes.
+- 3ec54c5: DataList, Table, Breadcrumb, Pagination, TextLink, SkipNav, Contents and Flag draw their look from CSS in
+  `@layer components` (`theme.css` brings it), by `data-*` attributes they write with their defaults, and add no
+  classes of their own: a `className` reaches the element as it is. TextLink, BreadcrumbLink and BreadcrumbEllipsis
+  write their `data-slot` over one passed in, so as another part's `render` they keep their look. `dataListVariants`,
+  `tableVariants` and `textLinkVariants` list the axes' values.
+- 3cdb87e: Accordion and NavigationMenu take an explicit `undefined` in their props, as the other parts do (`disabled={busy || undefined}`, `container={undefined}`); `Value` is still inferred from `value`.
+- f161279: Carousel, ImageViewer, ImageCropper, AudioPlayer, ColorPicker and CopyButton draw their looks from nested CSS in
+  `@layer components` (`carousel.css`, `image-viewer.css`, `image-cropper.css`, `audio-player.css`, `color-picker.css`,
+  `copy-button.css`, imported by `theme.css`) instead of `tv` recipes, and look the same. A className passed to them is
+  the app's alone, and wins by layer. Their buttons are the button's look (`@utility button-look`) on their own slots,
+  and AlertDialog's Cancel and action take `alert-dialog-cancel` and `alert-dialog-action`, no longer the button's
+  classes. A carousel's `controls` and `effect` and an audio player's `size` and `appearance` reach the root as
+  `data-*`, defaults too; `carouselVariants` and `audioPlayerVariants` list the values. An image viewer's thumbnail takes
+  `image-viewer-trigger`, so a dialog's trigger look doesn't apply to it.
+- 3b73e90: Menu and Menubar are drawn by nested CSS on their slots (`menu.css`, `menubar.css`), with no classes of the kit on their elements: an app's `className` sits above them by layer. Their items are `@utility list-row`. A submenu's trigger has its own `data-slot`, `menu-submenu-trigger`, not ui-sdk's `menu-trigger`, which the menu's own trigger and a menubar's have too.
+- 11602e6: NumberInput, PasswordInput and OTPInput draw their look from CSS in `@layer components` (`theme.css` brings it), by
+  `data-size` (on NumberInputGroup and PasswordInput's root) and ui-sdk's states, and add no classes of their own: a
+  `className` on any of their parts reaches the element as it is. PasswordInputToggle is a ghost icon button by the
+  button's contract (`--button-bg`, `--button-fg` …), so an app recolours it the way it does a button.
+  `numberInputVariants` and `passwordInputVariants` list the sizes.
+- 284e288: HoverCard, Toast, Tour and NavigationMenu are drawn by nested CSS on their slots (`hover-card.css`, `toast.css`, `tour.css`, `navigation-menu.css`), with no classes of the kit on their elements: an app's `className` sits above them by layer. A NavigationMenu trigger's and link's `variant` reaches the element as `data-variant` (`default` written too), and `navigationMenuVariants` lists the values; the trigger's chevron is `navigation-menu-chevron`. A toast's icon carries its type as `data-type`, and a toast's cancel button takes its own slot, `toast-cancel`. The tour's highlight ring and its step's text take `tour-ring` and `tour-text`. The `group/toast` class on a toast is gone.
+- c12a6aa: IconButton, Chip and ChipGroup carry slots of their own: `data-slot="icon-button"` instead of ui-sdk's `button`, and
+  `chip` and `chip-group` instead of a toggle's, so a style by slot tells them from Button, Toggle and ToggleGroup. An app
+  that selected them by `[data-slot=button]`, `[data-slot=toggle]` or `[data-slot=toggle-group]` selects the new names.
+- d0dabbd: The entries that are no component (`theme`, `locale`, `preferences`, `shortcuts`, `async-options`, `primitive`,
+  `diagram-layout`) move out of `src/components/` into folders of their own under `src/`, each with an exact entry in
+  `exports`. The entries are unchanged: `@jobber-space/components/theme` and the others import as before, with the same
+  names.
+- 99e3177: Popover and Tooltip are drawn by nested CSS on their slots (`popover.css`, `tooltip.css`), with no classes of the kit on their elements: an app's `className` sits above them by layer. What popups and their lists share is now `@utility` an app can write as classes: `popup-surface`, `in-place-popup`, `anchored-motion`, `sheet-presentation`, `popup-arrow`, `list-row` and the rest (`styles/utilities/popup.css`, `list.css`). A tour's popup, title and description and a chart point's tooltip take slots of their own (`tour-content`, `tour-title`, `tour-description`, `chart-tooltip-content`).
+- aab90ec: A component's files without React are named by what they hold: `<name>.primitive.ts` its primitive (`copy-button.primitive.ts`, `sidebar.primitive.ts`) and `<name>.preference.ts` its saved preference (`sidebar.preference.ts`, `theme/theme.preference.ts`), in place of `<name>.core.ts`; plain helpers by their content (`chart-scale.ts`, `date-range-picker-value.ts`, `discard-changes-link.ts`, `flag-store.ts`). Nothing changes for an app: the entries and what they export are the same.
+- bc38d14: `@jobber-space/components/dev-agent` is gone: the kit is the interface, not its tooling. An app that wants ui-sdk's
+  agent bridge in `next dev` builds it in its own `src/lib/dev-agent.ts` from `createAgent` and `agentTools` of
+  `@ui-sdk/react/agent` (with `@ui-sdk/react` in its own dependencies, at the kit's version), and still injects that
+  file from next.config.ts. `devAgentImportPatterns` now guards `@ui-sdk/*/agent` alone.
+- 38a9c75: Select and PhoneInput draw their look from CSS in `@layer components` (`theme.css` brings it), on the control, popup
+  and list utilities, and add no classes of their own: a `className` on any of their parts reaches the element as it is.
+  SelectTrigger writes `data-size`, and SelectValue `data-none` while the null option ("All …") is chosen. PhoneInput's
+  root, country button and country field take slots of their own (`phone-input`, `phone-input-country`,
+  `phone-input-country-field`), no longer InputGroup's and Select's, so a style for a Select's trigger doesn't reach its
+  country button. `selectVariants` and `phoneInputVariants` list the sizes.
+- 2e122d8: Sidebar, ActionBar, Sortable and Form draw their looks from nested CSS in `@layer components` (`sidebar.css`,
+  `action-bar.css`, `sortable.css`, `form.css`, imported by `theme.css`) instead of `tv` recipes, and look the same. A
+  className passed to them is the app's alone, and wins by layer. The sidebar's `<nav>` carries its `variant` as
+  `data-variant` (`floating` written too), its brand's mark and name take `sidebar-brand-mark`, `sidebar-brand-name` and
+  `sidebar-brand-text`, and `sidebarVariants` lists the values. The `peer/sidebar`, `group/menu-button` and
+  `group/menu-sub` classes are gone.
+- d92f708: Skeleton and every skeleton of the kit (TextSkeleton, ControlSkeleton, BadgeSkeleton, ButtonSkeleton,
+  IconButtonSkeleton, AvatarSkeleton, RowSkeleton), Spinner, Kbd, Separator, Avatar, RowList and LinkOverlay draw their
+  look from CSS in `@layer components` (`theme.css` brings it), by `data-*` attributes they write with their defaults,
+  and add no classes of their own: a `className` reaches the element as it is. A skeleton of a component keeps its own
+  `data-slot` (`badge-skeleton`, `button-skeleton` …) and takes its size from that component's file. LinkOverlay's look
+  goes by `data-link-overlay`, so `render={<Card />}` keeps the card's slot. `skeletonVariants`, `avatarVariants`,
+  `separatorVariants`, `rowListVariants` and `linkOverlayVariants` list the axes' values.
+- 66d0946: Skeletons as tall as what they stand for. Calendar shows six weeks in every month (`fixedWeeks`, on by default), so it keeps the height of its skeleton and from month to month, and a week whose days another month shows keeps a day's height; CalendarSkeleton takes `months`. FieldSkeleton's lines are the label's and the description's text-sm, and the description's line sits under the label, as FieldContent puts it, not under the control.
+- 9a9351f: `@jobber-space/components/theme` gets the theme at run time, plain functions and data that run on the server too:
+  `colorTokens` (every colour token an app may set, with its group, inputs, contrast pairs and level), `parseTheme` (known
+  tokens and colour values only), `themeToCss` (a `:root` block and a block per scheme, outside layers), `themeToStyle`
+  (one scheme's variables for a `data-seed-scope` preview), `contrast` (APCA Lc) and `readTokens` (the colours the
+  browser computed).
+- fc3287c: `@jobber-space/components/theme.css` is served from `src/styles/theme.css`, as it is written, and its `@source` reads the compiled components in `dist`: the stylesheets are no longer copied into `dist`. The import stays the same for an app.
+- 1b3c748: The theme's seeds and roles move into Tailwind's `theme` layer, so an app's own values outside layers win whatever the
+  order of the stylesheets. `data-tone` gives an element `--tone-*` colours and the `bg-tone`, `text-tone`,
+  `text-on-tone`, `border-tone` utilities; an app adds a tone with one `--tone-seed`. A label on a fill is white or black
+  by the fill's own lightness, and a tint's hover and press follow the tint. `ring-primary`, `ring-neutral`
+  and `outline-primary` take their colour instead of the text's (a colour picker's chosen swatch, a message being read, a
+  diagram's drop target); `stroke-primary` draws a diagram's wire, and the calendar's dropdown shows its focus.
+- 6a6194a: The theme's neutrals are one value each, `light-dark(light, dark)`, and the scheme is `color-scheme`: light on `:root`,
+  dark on `[data-color-scheme='dark']`, the system's on `[data-color-scheme='system']`, on <html> and on a
+  `data-seed-scope` (`data-seed-scope="light"` stays light on a dark page). The `dark` block of `themes/default.css` is
+  gone; a theme of an app's own writes its neutrals the same way. A shadow (`--elevation-*`) wraps each colour inside it.
+  The formulas' helpers (numbers, not colours) stay per scheme, by the `dark` variant, which components' `dark:` keeps
+  using. `themeToCss` writes a token set in both schemes as one `light-dark()`; one set in a scheme alone keeps a block
+  of that scheme. A build that rewrites `light-dark()` (Lightning CSS under Next or Vite) gives the same colours.
+- 0cc74fe: Calendar and the date pickers take today's date from ui-sdk's `todayDate` (`@ui-sdk/core/date`) instead of a copy of their own. Nothing changes for an app: the copy wasn't exported, and both give the same ISO date in the given time zone.
+- 6bc929d: Slider, Toggle, ToggleGroup and SegmentedControl draw their looks from nested CSS in `@layer components`
+  (`slider.css`, `toggle.css`, `toggle-group.css`, `segmented-control.css`, imported by `theme.css`) instead of `tv`
+  recipes, and look the same. A className passed to them is the app's alone, and wins by layer. ToggleGroup writes
+  `data-variant` and SegmentedControl `data-size` (defaults too); their toggles and items read the look from there, so
+  their contexts go: a Toggle is a segment inside a segmented ToggleGroup by CSS alone. AudioPlayer's seek bar, which is
+  ui-sdk's slider, takes the slots `audio-player-seek`, `audio-player-seek-control`, `audio-player-seek-track` and
+  `audio-player-seek-thumb`, so the slider's look doesn't reach it. `toggleGroupVariants` and `segmentedControlVariants`
+  list the axes' values; `slider/styles`, `toggle/styles`, `toggle-group/styles` and `segmented-control/styles` are gone
+  with the recipes.
+- f53d153: The theme's values are plain CSS, and Tailwind reads them through a generated bridge, the first step of the kit's CSS
+  without Tailwind (`docs/plain-css-proposal.md`). `theme.css` is gone:
+  
+  - `styles/tokens.css` declares every token that isn't a colour (the radii, the controls' sizes, the type, the motion,
+    the elevation, the scheme), and the keyframes; the colours stay in `themes/default.css`;
+  - `styles/tokens.ts`, the manifest, names which Tailwind offers as utilities, under which key, and the selectors of
+    `dark:` and `sidebar-collapsed:`;
+  - `styles/bridge.css` and `codemod/cn.config.mjs` are written from it (`pnpm bridge`): `@theme inline reference`,
+    each key reading the kit's variable (`rounded-md` is `border-radius: var(--radius-md)`), and the two variants.
+  
+  Every utility, `dark:` and `sidebar-collapsed:` give what they gave, and the playground's screenshots are the same. A
+  new entry, `@jobber-space/components/tailwind.css`, is the one to import after Tailwind; it is `styles.css` for now, so
+  either works until the looks are plain CSS too.
+  
+  What changes for an app: the radii, the controls' sizes and the type are computed where the page (`:root`) and each
+  scope (`data-color-scheme`) declare them, not on every element. `--roundness`, `--density` or `--font-scale` set on an
+  element without `data-color-scheme` no longer change the radii and sizes inside it (a container's padding still
+  follows `--density`). Search the app's CSS and `style` props for `--roundness` and `--density`: on `:root` nothing
+  changes; on another element, add `data-color-scheme` with the scheme it should have (`themeToStyle(theme, scheme)`
+  takes one). `--font-family-sans` and `--font-family-mono` are read on `:root` and the scopes too.
+  
+  The lint rule against arbitrary colours names `tokens.css` where it named `theme.css`.
+- 58a88fb: Badge, Alert, Status (with StatusIndicator) and IconTile draw their look from CSS in `@layer components` (`theme.css`
+  brings it), by `data-variant`, `data-tone` and `data-size` on the element, and add no classes of their own: a
+  `className` reaches the element as it is. Their colours come from the tone, so an app's own tone works in them too.
+  Badge takes `variant`, as every other component; `appearance` stays as its deprecated old name. `--badge-radius` and
+  `--icon-tile-radius` set their corners. `badgeVariants`, `alertVariants`, `statusVariants` and `iconTileVariants`
+  list the axes' values; `BadgeVariant` and `IconTileVariant` are exported. `buttonVariants` and `iconButtonVariants`
+  move out of the client modules, so a server component reads the lists, not a reference.
+- 86672ae: Tones are written in each component: `data-tone` is only an attribute, and every component that takes a tone writes
+  its colours per tone and variant straight from the roles (`--bg-danger-subtle`, `--text-danger`), neutral as its
+  base. Gone with it:
+  
+  - the `--tone-*` variables and `styles/tokens/tones.css`, and the `bg-tone`, `bg-tone-subtle`, `text-tone`,
+    `text-on-tone`, `border-tone`, `outline-tone`, `ring-tone`, `fill-tone` and `stroke-tone` utilities (with their
+    `-hover` and `-pressed`);
+  - an app's own tones: `tones` is no part of a theme, so `parseTheme` reports it, `generateColors` gives no `tones`
+    and `themeToCss` writes no `[data-tone='…']` rule; the `ToneColorName` type is gone;
+  - `@utility button-look` and its contract (`--button-bg`, `--button-bg-hover`, `--button-bg-pressed`, `--button-fg`,
+    `--button-fg-hover`, `--button-border`): the button's look is the first rule of `button/button.css`, on the list of
+    the kit's buttons, with hover and press as rules of their own. `--button-radius` stays, and so does `pressable`
+    (now `utilities/pressable.css`).
+  
+  In an app, search for `--tone-`, `-tone` in classes (`bg-tone`, `text-tone` …), `button-look`, `--button-` and
+  `tones:` in a stored theme. An element in a tone takes the role's utilities (`bg-danger-subtle text-danger`); an
+  element with a button's look is a `Button` with `render`; a button recoloured through `--button-*` sets its colours
+  in a rule of its own, with its `:hover` and `:active`.
+- cdc9d03: Toolbar, the charts (`chart`, `chart-bar`, `chart-column`, `chart-line`) and Diagram draw their looks from nested CSS in
+  `@layer components` (`toolbar.css`, `chart.css`, `chart-bar.css`, `chart-column.css`, `chart-line.css`, `diagram.css`,
+  imported by `theme.css`) instead of `tv` recipes, and look the same. A className passed to them is the app's alone,
+  and wins by layer. The chart's points and each point take slots of their own, `chart-points` and `chart-point`, and a
+  diagram's controls and node toolbar `diagram-controls` and `diagram-node-toolbar`, so the toolbar's look doesn't apply
+  under them. A ToolbarButton writes `data-toolbar-button`, which keeps the toolbar's look on a trigger it is drawn as
+  (`render={<MenuTrigger />}`). A point's crosshair carries `data-highlight`, a diagram's background, edges, controls and minimap their
+  axes as `data-*`; `chartVariants` and `diagramVariants` list the values. The `--chart-*` variables stay as they are.
+  A plot given a `plotClassName` without a height now keeps its default height.
+- bf031e0: ui-sdk `0.1.0-beta.25`. What an app may notice: a `SegmentedControl` inside a `Toolbar` joins the toolbar's single tab stop, where arrow keys only move focus and Space or Enter checks the item; a part rendered as a link through `render` no longer carries `type="button"`; a control with an `aria-label` of its own inside a `Field` is named by it instead of by the field's label; a dialog or drawer opened with `open` from inside another stacks above it like one opened from a trigger.
+- 6592b37: Styles: a few techniques of ui-sdk's own stylesheet.
+  
+  - A look several parts share (`button-look`, `control`, `control-group`, `list-row`, the popup looks) is one
+    `:is()` rule listing the kit's parts, not a copy in each part's rule: the compiled CSS holds each look once, and
+    nothing looks different. The utilities stay for an app's own elements.
+  - A list's highlighted row is outlined when the list is used from the keyboard (ui-sdk's `data-modality`), where
+    the fill alone was too faint to follow. With the pointer it keeps the fill alone.
+  - A control's 16px text and a list row's 44px height go by the pointer (`pointer-coarse:`), not by the screen's
+    width: an iPad, as wide as a laptop, no longer zooms into a field, and a narrow window with a mouse keeps the
+    desktop sizes. A menu's items now take 44px on a touch screen too.
+  - `pending-dim`, a new utility: a pending row or toast action dims 150ms after the wait begins and lifts 300ms
+    after it ends, so a quick action no longer flickers.
+  - `rounded-pill` (`--radius-pill`) follows `--roundness`: a switch, a chip, a slider, a progress or meter bar and
+    a round player or viewer button are square at `--roundness: 0` with the rest of the kit. `rounded-full` stays
+    for what is round by nature (an avatar, a radio, a status dot, a point on a chart) and for a part's
+    `rounded="full"`.
+- 1965a68: An axis's type comes from its list in `<name>Variants`, so the two can't drift: `ButtonSize` is `(typeof buttonVariants.size)[number]`, and a prop that wrote its values by hand takes the type. New types for the props that had none: `BadgeSize`, `CardAlign`, `CardHeading`, `CommandTriggerVariant`, `DataListOrientation`, `DataListSize`, `IconTileRadius`, `IconTileSize`, `InputGroupSize`, `InputGroupSurface`, `ProgressRingSize`, `ScrollFadeOrientation`, `SkeletonSurface`, `StatusOverflow`, `StatusPlacement`, `StatusSize`, `TableSize`, `TextLinkUnderline`. The fields' `size` lists are Input's (`ControlSize`), and Diagram's `tone` list is the kit's tones. Breaking: `Tone`, `ButtonVariant`, `BadgeVariant` and `IconTileVariant` are closed to the kit's own values; an app's own tone or look in CSS (`[data-tone='brand']`) still works on its own elements, but a prop no longer takes it.
+- ed60915: The rest of the move to nested CSS:
+  
+  - `@jobber-space/editor` draws TextEditor, its toolbar, link popover and media, and TextView from `editor.css`, in `@layer components`. Its elements are found by `data-slot` (`text-editor-…`, `text-view`), and the kit's parts it styles by `data-editor-part`. It uses no `cn` or `tv` any more.
+  - `@jobber-space/form` draws its fields' own pieces (a checkbox's row, a switch's column, a number's width) from `form.css` the same way, by `data-slot` (`form-…`) and `data-form-part`.
+  - `@jobber-space/components` drops the `@jobber-space/components/<component>/styles` entry and the last two recipes, `button.styles.ts` and `icon-button.styles.ts`, which no part used any more. A story or a tool reads a component's axes from `<name>Variants`.
+  - `@jobber-space/config` drops `recipeImportPatterns`, which forbade that entry in apps. An app that spread it into its own `no-restricted-imports` removes it.
+- d320ded: **Breaking:** the move of the kit's looks to CSS is finished. Run the codemod after the upgrade, which does most of the steps below and lists what it leaves:
+  
+  ```sh
+  node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
+  ```
+  
+  - **One stylesheet.** An app imports `@jobber-space/components/styles.css`, the theme and every component, after `tailwindcss`. `theme.css` is no longer an entry, and the kit needs no `@source`: its components write no classes.
+  - **`tailwindcss` is a peer dependency** (`^4.3.5`). The app's Tailwind compiles the kit's CSS.
+  - **`@jobber-space/components/utils` is gone** (`cn`, `tv`, `mergeClass`, `ClassName`, `VariantProps`). An app takes `cn` itself, built over its own CSS with the kit's `codemod/cn.config.mjs`, and `tailwind-variants` directly (README, "Classes in an app"). The kit no longer depends on `cn` or `tailwind-variants`.
+  - **`@jobber-space/components/recipes` is gone.** Each look is a utility class: `popupSurface` → `popup-surface`, `listItem` → `list-row`, and so on (README, "Shared looks"). `pressable` is a new utility.
+  - **`appearance` is `variant`** on Card, Radio, Empty, AudioPlayer and RowList, as on Button and Badge. The `data-appearance` attribute is `data-variant`, and the `…Appearance` types are `…Variant`. Badge's deprecated `appearance` is gone.
+  - **The font stack no longer reads `--font-geist-sans`.** An app sets its families as `--font-family-sans` and `--font-family-mono`.
+  
+  `@jobber-space/editor` and `@jobber-space/form` document `styles.css` as the import before their own CSS.
+- b4c465a: `Diagram` with `glide`: a glide is no longer cut short when the app renders again and hands in its positions as a new object with the same places, as React does. A node already gliding when another node is handed a new place goes on from where it is drawn instead of jumping to its place.
+- 3c1e394: `layoutLayered` lines up chains of steps and the rows of a card.
+  
+  - **`LayeredLayoutEdge` takes `fromOffset` and `toOffset`:** where the edge leaves and enters its nodes, from the top (from the left, `down`), as `anchor` is given, like a card's row for each answer. The node an edge leads to lines up with its port, not the anchor, and a card's targets keep the order of its rows.
+  - **`layoutLayered`'s `straighten`** lines up the nodes linked one after another, and a long edge's run, so a chain of steps runs straight where the layers leave room, as dagre's do; the rest of the nodes are drawn to their neighbours around them. Off by default: without it, and without ports, the places are the same as before. `layoutTree` doesn't change.
+- Updated dependencies [4e1032a]
+  - @jobber-space/utils@0.0.3
+
 ## 0.0.11
 
 ### Patch Changes
