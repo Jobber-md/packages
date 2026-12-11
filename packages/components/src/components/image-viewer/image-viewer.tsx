@@ -16,28 +16,27 @@ import {
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from 'react';
 
 import { IconButton } from '#/components/icon-button/icon-button.js';
-import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 
 import { imageViewer } from './image-viewer.core.js';
 import type { ImageViewerController, ImageViewerOptions } from './image-viewer.core.js';
-import { imageViewerStyles } from './image-viewer.styles.js';
-
-const styles = imageViewerStyles();
 
 type Handle = PrimitiveHandle<typeof imageViewer>;
 
-/* The bar's buttons: the plain ones; previous and next: solid and round over the image. */
-const barLook = iconButtonStyles({ variant: 'ghost', tone: 'neutral' });
-const stepLook = iconButtonStyles({
-  variant: 'solid',
-  tone: 'primary',
-  size: 'lg',
-  rounded: 'full',
-});
+/*
+ * The look of the viewer's own buttons, which image-viewer.css reads (`button-look`): the bar's
+ * plain ones, and previous and next solid over the image.
+ */
+interface ButtonLook {
+  'data-variant': 'ghost' | 'solid';
+  'data-tone': 'neutral' | 'primary';
+}
+
+const barLook: ButtonLook = { 'data-variant': 'ghost', 'data-tone': 'neutral' };
+
+const stepLook: ButtonLook = { 'data-variant': 'solid', 'data-tone': 'primary' };
 
 /** An image the viewer shows, at full size. */
 export interface ImageViewerImage {
@@ -181,13 +180,11 @@ export function ImageViewer({
         {/* Slots of its own, not the dialog's: dialog.css draws `dialog-backdrop` and `dialog-content`. */}
         <Sdk.DialogBackdrop
           render={withSlot('image-viewer-backdrop', 'div', undefined)}
-          className={styles.backdrop()}
           data-seed-scope=""
           data-color-scheme={colorScheme}
         />
         <Sdk.DialogContent
           render={withSlot('image-viewer-content', 'div', undefined)}
-          className={styles.popup()}
           data-seed-scope=""
           data-color-scheme={colorScheme}
           initialFocus="content"
@@ -236,7 +233,7 @@ export type ImageViewerTriggerProps = Loose<
  * cropped to it, and whose `alt` names it. Give it its size (`className="aspect-square"`,
  * `size-24`); the image grows out of its box.
  */
-export function ImageViewerTrigger({ index, className, ...props }: ImageViewerTriggerProps) {
+export function ImageViewerTrigger({ index, render, ...props }: ImageViewerTriggerProps) {
   const group = use(ImageViewerGroup);
 
   if (group === null) {
@@ -249,7 +246,8 @@ export function ImageViewerTrigger({ index, className, ...props }: ImageViewerTr
       payload={index}
       data-image-viewer={group}
       data-image-viewer-index={index}
-      className={mergeClass(styles.trigger(), className)}
+      // ui-sdk's slot is `dialog-trigger`, any dialog's: the thumbnail takes its own (image-viewer.css).
+      render={withSlot('image-viewer-trigger', 'button', render)}
     />
   );
 }
@@ -368,27 +366,22 @@ function ImageViewerContent({
 
   return (
     <>
-      <Sdk.DialogTitle render={withSlot('image-viewer-title', 'h2', undefined)} className="sr-only">
+      <Sdk.DialogTitle render={withSlot('image-viewer-title', 'h2', undefined)}>
         {texts.label}
       </Sdk.DialogTitle>
-      <div className={styles.bar()}>
+      <div data-slot="image-viewer-bar">
         <ImageViewerCounter handle={handle} counter={texts.counter} />
-        <div className={styles.actions()}>
+        <div data-slot="image-viewer-actions">
           {actions ? <ImageViewerActions handle={handle} actions={actions} /> : null}
           <ImageViewerButton
             handle={handle}
             slot="zoomOut"
             label={texts.zoomOutLabel}
-            className={barLook}
+            look={barLook}
           >
             <ZoomOutIcon aria-hidden />
           </ImageViewerButton>
-          <ImageViewerButton
-            handle={handle}
-            slot="zoomIn"
-            label={texts.zoomInLabel}
-            className={barLook}
-          >
+          <ImageViewerButton handle={handle} slot="zoomIn" label={texts.zoomInLabel} look={barLook}>
             <ZoomInIcon aria-hidden />
           </ImageViewerButton>
           <Sdk.DialogClose render={<IconButton aria-label={texts.closeLabel} />}>
@@ -407,16 +400,11 @@ function ImageViewerContent({
         handle={handle}
         slot="previous"
         label={texts.previousLabel}
-        className={cn(stepLook, styles.previous())}
+        look={stepLook}
       >
         <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
       </ImageViewerButton>
-      <ImageViewerButton
-        handle={handle}
-        slot="next"
-        label={texts.nextLabel}
-        className={cn(stepLook, styles.next())}
-      >
+      <ImageViewerButton handle={handle} slot="next" label={texts.nextLabel} look={stepLook}>
         <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
       </ImageViewerButton>
       <ImageViewerCaption handle={handle} images={images} />
@@ -454,7 +442,6 @@ function ImageViewerCounter({
     'counter',
     {},
     {
-      className: styles.counter(),
       children: (state) => (state.count > 1 ? counter(state.index, state.count) : null),
     },
     'p',
@@ -466,16 +453,16 @@ function ImageViewerButton({
   handle,
   slot,
   label,
-  className,
+  look,
   children,
 }: {
   handle: Handle;
   slot: 'previous' | 'next' | 'zoomIn' | 'zoomOut';
   label: string;
-  className: string;
+  look: ButtonLook;
   children: ReactNode;
 }) {
-  return usePart(handle, slot, {}, { 'aria-label': label, className, children }, 'button');
+  return usePart(handle, slot, {}, { 'aria-label': label, ...look, children }, 'button');
 }
 
 function ImageViewerCaption({
@@ -489,12 +476,15 @@ function ImageViewerCaption({
     handle,
     'caption',
     {},
-    { className: styles.caption(), children: (state) => images[state.index]?.caption },
+    { children: (state) => images[state.index]?.caption },
     'div',
   );
 }
 
-/* The stage, the primitive's root: the frame the zoom pans in, a press beside the image closes. */
+/*
+ * The stage, the primitive's root, so its slot is `image-viewer`: the frame the zoom pans in, a
+ * press beside the image closes.
+ */
 function ImageViewerStage({
   handle,
   images,
@@ -514,7 +504,6 @@ function ImageViewerStage({
     {},
     {
       'aria-label': label,
-      className: styles.stage(),
       children: (state) => (
         <ImageViewerWorld>
           <ImageViewerPicture
@@ -533,7 +522,7 @@ function ImageViewerStage({
 
 /* What the zoom moves: its transform is written straight to it as the image pans. */
 function ImageViewerWorld(props: PartProps<'div'>) {
-  return usePart(imageViewer, 'world', {}, { ...props, className: styles.world() }, 'div');
+  return usePart(imageViewer, 'world', {}, props, 'div');
 }
 
 /*
@@ -606,7 +595,7 @@ function ImageViewerPicture({
   }, [group, index, zoomed, ratio]);
 
   return (
-    <div ref={fitRef} className={styles.fit()}>
+    <div ref={fitRef} data-slot="image-viewer-fit">
       {image && (
         <ImageViewerImg
           key={index}
@@ -618,7 +607,6 @@ function ImageViewerPicture({
           {...(image.width && image.height && { width: image.width, height: image.height })}
           decoding="async"
           data-sizing={ratio === null ? '' : undefined}
-          className={styles.image()}
           style={(ratio === null ? {} : { '--ui-image-viewer-ratio': ratio }) as CSSProperties}
           onLoad={(event) => {
             const loaded = event.currentTarget;

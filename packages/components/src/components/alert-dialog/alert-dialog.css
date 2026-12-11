@@ -58,4 +58,16 @@
   [data-slot='alert-dialog-footer'] {
     @apply mt-6 popup-footer;
   }
+
+  /*
+   * The answers are a medium Button's look (`@utility button-look`, button.css's sizes) on the
+   * dialog's close parts, under slots of their own; their `data-variant` and `data-tone` pick the
+   * colours as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
+   */
+  [data-slot='alert-dialog-cancel'],
+  [data-slot='alert-dialog-action'] {
+    @apply button-look;
+    @apply h-control-md gap-2 px-control-md text-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+  }
 }

@@ -1,0 +1,144 @@
+/*
+ * AudioPlayer: the waveform to seek over, and under it play, the skips, the time, the speed and
+ * the volume (`data-size='full'`, the default), or play, the waveform and the time in a row
+ * (`compact`, a voice message). A card of its own (`data-appearance='card'`, the default), its
+ * padding and radius variables a project may set (`--audio-player-padding`,
+ * `--audio-player-radius`), or bare inside another (a message's bubble); the skips hide in a
+ * narrow one. Its parts are its own primitive's (audio-player.core.ts) and the seek bar's, which
+ * are ui-sdk's slider with slots of their own (`audio-player-seek*`, through withSlot), so
+ * slider.css doesn't reach them. Needs theme.css.
+ */
+@layer components {
+  [data-slot='audio-player'] {
+    @apply @container flex min-w-0 flex-col gap-1.5;
+
+    &[data-size='compact'] {
+      @apply flex-row items-center gap-2;
+    }
+
+    &[data-appearance='card'] {
+      @apply border border-neutral bg-surface;
+      @apply p-(--ui-audio-player-p) [--ui-audio-player-p:var(--audio-player-padding,--spacing(2))];
+      @apply rounded-(--ui-audio-player-r) [--ui-audio-player-r:var(--audio-player-radius,theme(--radius-xl))];
+    }
+  }
+
+  /* The seek bar: the waveform fills it, the slider's own range input lies over it. */
+  [data-slot='audio-player-seek'] {
+    @apply relative w-full touch-none select-none data-disabled:opacity-disabled;
+
+    [data-slot='audio-player'][data-size='full'] & {
+      @apply h-12;
+    }
+
+    [data-slot='audio-player'][data-size='compact'] & {
+      @apply h-8 min-w-0 flex-1;
+    }
+  }
+
+  [data-slot='audio-player-seek-control'] {
+    @apply absolute inset-0;
+
+    /* Rounded concentrically with the card: its radius less the padding. */
+    [data-slot='audio-player'][data-appearance='card'] & {
+      @apply rounded-[max(0px,calc(var(--ui-audio-player-r)-var(--ui-audio-player-p)))];
+    }
+
+    [data-slot='audio-player'][data-appearance='bare'] & {
+      @apply rounded-md;
+    }
+  }
+
+  [data-slot='audio-player-seek-track'] {
+    @apply absolute inset-0;
+  }
+
+  /* The playhead: a thin line, its focus a ring around the whole bar. */
+  [data-slot='audio-player-seek-thumb'] {
+    @apply h-full w-0.5 rounded-full bg-primary outline-none;
+    @apply has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid;
+  }
+
+  /* The bars twice: grey, then in the primary colour clipped to what has played. */
+  [data-slot='audio-player-wave'] {
+    @apply pointer-events-none absolute inset-0 flex items-center gap-px text-neutral-subtle;
+
+    &[data-played] {
+      @apply text-primary;
+    }
+  }
+
+  [data-slot='audio-player-bar'] {
+    @apply min-w-px flex-1 rounded-full bg-current;
+  }
+
+  /* Without a waveform (a long or undecodable file): one bar. */
+  [data-slot='audio-player-line'] {
+    @apply h-1.5 w-full rounded-full bg-current;
+  }
+
+  [data-slot='audio-player-controls'] {
+    @apply flex items-center gap-1.5;
+  }
+
+  /*
+   * Play: a solid round icon button (`button-look`, solid and primary by the `data-variant` and
+   * `data-tone` on it) at the large size, its icon filled.
+   */
+  [data-slot='audio-player-play'] {
+    @apply button-look;
+    @apply size-control-lg rounded-full;
+    @apply [&_svg]:fill-current [&_svg:not([class*='size-'])]:size-icon-md;
+  }
+
+  /*
+   * The skips: plain icon buttons (`button-look`, ghost and neutral by the `data-variant` and
+   * `data-tone` on them), hidden in a narrow player. After the look, whose `inline-flex` the
+   * `hidden` replaces.
+   */
+  [data-slot='audio-player-skip'] {
+    @apply button-look;
+    @apply size-control-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+    @apply hidden @sm:inline-flex;
+  }
+
+  [data-slot='audio-player-time'] {
+    @apply shrink-0 text-xs text-neutral-muted tabular-nums;
+
+    [data-slot='audio-player'][data-size='full'] & {
+      @apply ms-1;
+    }
+  }
+
+  [data-slot='audio-player-spacer'] {
+    @apply flex-1;
+  }
+
+  /*
+   * The speed: a small ghost Button, narrower at its sides and as wide for every speed, its
+   * label muted under the pointer too, as the player's other controls are. With `[data-size]`,
+   * so it outranks Button's own size and tone, whose padding and hover it changes.
+   */
+  [data-slot='audio-player-controls'] [data-slot='button'][data-size] {
+    --button-fg-hover: var(--button-fg);
+
+    @apply min-w-12 px-2 tabular-nums;
+  }
+
+  /*
+   * The volume: a popover's surface, a narrow column with the vertical slider over its value.
+   * Its padding is the popover's at the sides only.
+   */
+  [data-slot='audio-player-controls'] [data-slot='popover-content'] {
+    @apply flex w-14 flex-col items-center gap-2 py-1;
+
+    & > [data-slot='slider'] {
+      @apply h-36;
+    }
+  }
+
+  [data-slot='audio-player-volume-value'] {
+    @apply text-xs text-neutral-muted tabular-nums;
+  }
+}

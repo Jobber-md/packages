@@ -3,11 +3,9 @@ import { tv } from '#/utils/tv.js';
 
 /*
  * Button and IconButton are CSS now (button.css, icon-button/icon-button.css, utilities/button.css).
- * These recipes stay for the parts that still draw a button with its classes (AlertDialog's
- * answers, CopyButton, the date pickers, the audio player, the carousel, the image viewer, the
- * password and colour inputs), until each moves to CSS (docs/css-proposal.md,
- * step 3) and renders a Button or takes the look's attributes. Until then a change to the look
- * goes in both.
+ * These recipes stay for the parts that still draw a button with its classes (the date pickers),
+ * until they move to CSS (docs/css-proposal.md, step 3) and render a Button or take the look's
+ * attributes. Until then a change to the look goes in both.
  */
 
 /**

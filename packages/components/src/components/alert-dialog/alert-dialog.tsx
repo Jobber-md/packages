@@ -3,12 +3,11 @@
 import * as Sdk from '@ui-sdk/react/alert-dialog';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { buttonStyles } from '#/components/button/button.styles.js';
 import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
-import { mergeClass } from '#/utils/cn.js';
+import { withSlot } from '#/sdk/with-slot.js';
 
 export {
   AlertDialogClose,
@@ -94,14 +93,18 @@ export type AlertDialogCancelProps = Omit<
  * the AlertDialogAction, and closes the dialog with nothing done (a confirm resolves `false`).
  */
 export function AlertDialogCancel({
-  className,
   children = 'Cancel',
+  render,
   ...props
 }: AlertDialogCancelProps) {
   return (
     <Sdk.AlertDialogClose
-      className={mergeClass(buttonStyles({ variant: 'outline', tone: 'neutral' }), className)}
+      data-variant="outline"
+      data-tone="neutral"
       {...defined(props)}
+      // ui-sdk's slot is `alert-dialog-close`, any close's: the element takes ours, which
+      // alert-dialog.css draws as an outline button (sdk/with-slot.ts).
+      render={withSlot('alert-dialog-cancel', 'button', render)}
     >
       {children}
     </Sdk.AlertDialogClose>
@@ -139,9 +142,9 @@ export interface AlertDialogActionProps extends Omit<
  * `data-agent-confirm="…"` where the name doesn't say it.
  */
 export function AlertDialogAction({
-  tone,
+  tone = 'primary',
   action,
-  className,
+  render,
   children,
   ...props
 }: AlertDialogActionProps) {
@@ -161,9 +164,12 @@ export function AlertDialogAction({
     <Sdk.AlertDialogClose
       value="confirm"
       data-agent-confirm=""
-      className={mergeClass(buttonStyles({ tone }), className)}
+      data-variant="solid"
+      data-tone={tone}
       {...(run && { action: run })}
       {...defined(props)}
+      // A solid button in its tone (alert-dialog.css), under a slot of its own (sdk/with-slot.ts).
+      render={withSlot('alert-dialog-action', 'button', render)}
     >
       {(state) => (
         <>

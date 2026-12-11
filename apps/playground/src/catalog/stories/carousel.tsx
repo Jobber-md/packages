@@ -9,17 +9,18 @@ import {
   CarouselPlayToggle,
   CarouselPrevious,
   CarouselViewport,
+  carouselVariants,
 } from '@jobber-space/components/carousel';
-import { carouselStyles } from '@jobber-space/components/carousel/styles';
 import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
 import { cn } from '@jobber-space/components/utils';
 
-import { boolean, options, variantsOf } from '../controls';
+import { boolean, options } from '../controls';
 import { photos } from '../demos/photos';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(carouselStyles, ['controls', 'effect']),
+  controls: options(carouselVariants.controls, 'below'),
+  effect: options(carouselVariants.effect, 'none'),
   orientation: options(['horizontal', 'vertical']),
   perView: options(['1', '2', '3']),
   loop: boolean(false),

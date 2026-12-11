@@ -1,11 +1,12 @@
-import { audioPlayerStyles } from '@jobber-space/components/audio-player/styles';
+import { audioPlayerVariants } from '@jobber-space/components/audio-player';
 
-import { attributes, options, variantsOf } from '../controls';
+import { attributes, options } from '../controls';
 import { AudioPlayerDemo } from '../demos/audio-player-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(audioPlayerStyles, ['size', 'appearance']),
+  size: options(audioPlayerVariants.size, 'full'),
+  appearance: options(audioPlayerVariants.appearance, 'card'),
   waveform: options(['file', 'given', 'none']),
   skipSeconds: options(['10', '5', '15']),
 };

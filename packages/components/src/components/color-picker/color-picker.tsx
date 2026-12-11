@@ -6,12 +6,6 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { colorPickerStyles } from './color-picker.styles.js';
-
-const styles = colorPickerStyles();
-
 export { createColorPickerController } from '@ui-sdk/react/color-picker';
 export type { ColorPickerController, ColorPickerSpace } from '@ui-sdk/react/color-picker';
 
@@ -25,7 +19,8 @@ export type ColorPickerProps = Loose<SdkColorPickerProps>;
  * `onValueChange` runs on every step of a drag, `onValueCommit` once it ends, to save by.
  * Named by a FieldLabel in a Field around it, or by `aria-label`. The thumbs, inputs and
  * presets are named in English; `aria-label` on each gives another name. Its parts'
- * `data-slot` are `color-picker`, `color-picker-area`, `color-picker-slider`…
+ * `data-slot` are `color-picker`, `color-picker-area`, `color-picker-slider`…, and their
+ * look is CSS (color-picker.css), so a `className` of the app's sits above it.
  *
  * ```tsx
  * <Field>
@@ -44,8 +39,8 @@ export type ColorPickerProps = Loose<SdkColorPickerProps>;
  *
  * In a popup, a `Popover` goes inside the picker, with a ColorPickerSwatch in its trigger.
  */
-export function ColorPicker({ className, ...props }: ColorPickerProps) {
-  return <Sdk.ColorPicker {...defined(props)} className={mergeClass(styles.root(), className)} />;
+export function ColorPicker(props: ColorPickerProps) {
+  return <Sdk.ColorPicker {...defined(props)} />;
 }
 
 type SdkAreaProps = ComponentProps<typeof Sdk.ColorPickerArea>;
@@ -54,62 +49,41 @@ type SdkAreaProps = ComponentProps<typeof Sdk.ColorPickerArea>;
  * Two channels at once: saturation across and brightness up, unless `x` and `y` say others.
  * Where no gradient draws them (`srgb`, `oklch`) it takes a ColorPickerAreaCanvas.
  */
-export function ColorPickerArea({ className, ...props }: Loose<SdkAreaProps>) {
-  return (
-    <Sdk.ColorPickerArea {...defined(props)} className={mergeClass(styles.area(), className)} />
-  );
+export function ColorPickerArea(props: Loose<SdkAreaProps>) {
+  return <Sdk.ColorPickerArea {...defined(props)} />;
 }
 
 type SdkAreaCanvasProps = ComponentProps<typeof Sdk.ColorPickerAreaCanvas>;
 
 /** Paints the area pixel by pixel; before the thumb. */
-export function ColorPickerAreaCanvas({ className, ...props }: Loose<SdkAreaCanvasProps>) {
-  return (
-    <Sdk.ColorPickerAreaCanvas
-      {...defined(props)}
-      className={mergeClass(styles.areaCanvas(), className)}
-    />
-  );
+export function ColorPickerAreaCanvas(props: Loose<SdkAreaCanvasProps>) {
+  return <Sdk.ColorPickerAreaCanvas {...defined(props)} />;
 }
 
 type SdkAreaThumbProps = ComponentProps<typeof Sdk.ColorPickerAreaThumb>;
 
-export function ColorPickerAreaThumb({ className, ...props }: Loose<SdkAreaThumbProps>) {
-  return (
-    <Sdk.ColorPickerAreaThumb
-      {...defined(props)}
-      className={mergeClass(styles.areaThumb(), className)}
-    />
-  );
+export function ColorPickerAreaThumb(props: Loose<SdkAreaThumbProps>) {
+  return <Sdk.ColorPickerAreaThumb {...defined(props)} />;
 }
 
 type SdkSliderProps = ComponentProps<typeof Sdk.ColorPickerSlider>;
 
 /** One `channel` (`hue`, `alpha`…). */
-export function ColorPickerSlider({ className, ...props }: Loose<SdkSliderProps>) {
-  return (
-    <Sdk.ColorPickerSlider {...defined(props)} className={mergeClass(styles.slider(), className)} />
-  );
+export function ColorPickerSlider(props: Loose<SdkSliderProps>) {
+  return <Sdk.ColorPickerSlider {...defined(props)} />;
 }
 
 type SdkSliderThumbProps = ComponentProps<typeof Sdk.ColorPickerSliderThumb>;
 
-export function ColorPickerSliderThumb({ className, ...props }: Loose<SdkSliderThumbProps>) {
-  return (
-    <Sdk.ColorPickerSliderThumb
-      {...defined(props)}
-      className={mergeClass(styles.sliderThumb(), className)}
-    />
-  );
+export function ColorPickerSliderThumb(props: Loose<SdkSliderThumbProps>) {
+  return <Sdk.ColorPickerSliderThumb {...defined(props)} />;
 }
 
 type SdkSwatchProps = ComponentProps<typeof Sdk.ColorPickerSwatch>;
 
 /** The colour itself, named for a screen reader ("vivid blue"). */
-export function ColorPickerSwatch({ className, ...props }: Loose<SdkSwatchProps>) {
-  return (
-    <Sdk.ColorPickerSwatch {...defined(props)} className={mergeClass(styles.swatch(), className)} />
-  );
+export function ColorPickerSwatch(props: Loose<SdkSwatchProps>) {
+  return <Sdk.ColorPickerSwatch {...defined(props)} />;
 }
 
 type SdkInputProps = ComponentProps<typeof Sdk.ColorPickerInput>;
@@ -119,36 +93,23 @@ type SdkInputProps = ComponentProps<typeof Sdk.ColorPickerInput>;
  * "Color value" unless named.
  */
 export function ColorPickerInput({
-  className,
   'aria-label': label = 'Color value',
   ...props
 }: Loose<SdkInputProps>) {
-  return (
-    <Sdk.ColorPickerInput
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(styles.input(), className)}
-    />
-  );
+  return <Sdk.ColorPickerInput {...defined(props)} aria-label={label} />;
 }
 
 type SdkChannelInputProps = ComponentProps<typeof Sdk.ColorPickerChannelInput>;
 
 /** One `channel` as a number, in the units people read it in: 0 to 255 for red. */
-export function ColorPickerChannelInput({ className, ...props }: Loose<SdkChannelInputProps>) {
-  return (
-    <Sdk.ColorPickerChannelInput
-      {...defined(props)}
-      className={mergeClass(styles.channelInput(), className)}
-    />
-  );
+export function ColorPickerChannelInput(props: Loose<SdkChannelInputProps>) {
+  return <Sdk.ColorPickerChannelInput {...defined(props)} />;
 }
 
 type SdkEyeDropperProps = ComponentProps<typeof Sdk.ColorPickerEyeDropper>;
 
 /** Picks a colour from the screen; not shown where the browser can't. "Pick from screen" unless named. */
 export function ColorPickerEyeDropper({
-  className,
   children,
   'aria-label': label = 'Pick from screen',
   ...props
@@ -157,7 +118,9 @@ export function ColorPickerEyeDropper({
     <Sdk.ColorPickerEyeDropper
       {...defined(props)}
       aria-label={label}
-      className={mergeClass(styles.eyeDropper(), className)}
+      // An outline icon button's look, which color-picker.css reads (`button-look`).
+      data-variant="outline"
+      data-tone="neutral"
     >
       {children ?? <PipetteIcon aria-hidden />}
     </Sdk.ColorPickerEyeDropper>
@@ -168,27 +131,15 @@ type SdkSwatchesProps = ComponentProps<typeof Sdk.ColorPickerSwatches>;
 
 /** The presets: one tab stop, the arrow keys between them. "Presets" unless named. */
 export function ColorPickerSwatches({
-  className,
   'aria-label': label = 'Presets',
   ...props
 }: Loose<SdkSwatchesProps>) {
-  return (
-    <Sdk.ColorPickerSwatches
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(styles.swatches(), className)}
-    />
-  );
+  return <Sdk.ColorPickerSwatches {...defined(props)} aria-label={label} />;
 }
 
 type SdkSwatchItemProps = ComponentProps<typeof Sdk.ColorPickerSwatchItem>;
 
 /** A preset, `value` any CSS colour; selected while it is the picker's, however either is written. */
-export function ColorPickerSwatchItem({ className, ...props }: Loose<SdkSwatchItemProps>) {
-  return (
-    <Sdk.ColorPickerSwatchItem
-      {...defined(props)}
-      className={mergeClass(styles.swatchItem(), className)}
-    />
-  );
+export function ColorPickerSwatchItem(props: Loose<SdkSwatchItemProps>) {
+  return <Sdk.ColorPickerSwatchItem {...defined(props)} />;
 }

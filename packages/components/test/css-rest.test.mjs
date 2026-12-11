@@ -7,6 +7,20 @@ import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogTitle,
+} from '../dist/components/alert-dialog/alert-dialog.js';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselViewport,
+} from '../dist/components/carousel/carousel.js';
+import { CopyButton } from '../dist/components/copy-button/copy-button.js';
 import { Menu, MenuTrigger } from '../dist/components/menu/menu.js';
 import {
   Toolbar,
@@ -41,6 +55,12 @@ const moved = [
   'sortable',
   'form',
   'sidebar',
+  'copy-button',
+  'carousel',
+  'image-viewer',
+  'image-cropper',
+  'audio-player',
+  'color-picker',
 ];
 
 /** The theme compiled as an app gets it. */
@@ -94,6 +114,18 @@ test('the theme draws the moved parts by their slots', async () => {
     'form',
     'sidebar',
     'sidebar-nav-item',
+    'copy-button',
+    'alert-dialog-cancel',
+    'alert-dialog-action',
+    'carousel',
+    'carousel-previous',
+    'carousel-indicator',
+    'image-viewer-trigger',
+    'image-viewer-content',
+    'image-cropper',
+    'audio-player',
+    'audio-player-play',
+    'color-picker',
   ]) {
     assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
   }
@@ -122,4 +154,62 @@ test("ToolbarButton drawn as a trigger: the trigger's slot, and the mark that ke
   );
 
   assert.match(html, /<button(?=[^>]*data-slot="menu-trigger")(?=[^>]*data-toolbar-button="")/);
+});
+
+test('CopyButton: an icon button ghost, neutral, sm and md-cornered by default, on its own slot', () => {
+  const html = render(CopyButton, { text: 'ana@example.com', className: 'app' });
+
+  assert.match(html, /data-slot="copy-button"/);
+  assert.match(html, /data-variant="ghost"/);
+  assert.match(html, /data-tone="neutral"/);
+  assert.match(html, /data-size="sm"/);
+  assert.match(html, /data-rounded="md"/);
+  assert.match(html, /class="app"/);
+  assert.match(
+    render(CopyButton, { text: 'x', variant: 'outline', rounded: 'full' }),
+    /data-variant="outline"[^>]*data-rounded="full"|data-rounded="full"[^>]*data-variant="outline"/,
+  );
+});
+
+test("AlertDialog: Cancel and the action are a button's look under slots of their own", () => {
+  const html = render(
+    AlertDialog,
+    { defaultOpen: true },
+    h(
+      AlertDialogContent,
+      null,
+      h(AlertDialogTitle, null, 'Void this attempt?'),
+      h(
+        AlertDialogFooter,
+        null,
+        h(AlertDialogCancel),
+        h(AlertDialogAction, { tone: 'danger' }, 'Void'),
+      ),
+    ),
+  );
+
+  assert.match(html, /data-slot="alert-dialog-cancel"/);
+  assert.match(html, /data-slot="alert-dialog-action"/);
+  assert.match(
+    html,
+    /data-variant="outline" data-tone="neutral"|data-tone="neutral"[^>]*data-variant="outline"/,
+  );
+  assert.match(html, /data-tone="danger"/);
+  assert.doesNotMatch(html, /class=/);
+});
+
+test('Carousel: below and no effect by default, on the root; the parts take no class', () => {
+  const html = render(
+    Carousel,
+    { 'aria-label': 'Featured products' },
+    h(CarouselViewport, null, h(CarouselContent)),
+  );
+
+  assert.match(html, /data-controls="below"/);
+  assert.match(html, /data-effect="none"/);
+  assert.doesNotMatch(html, /class=/);
+  assert.match(
+    render(Carousel, { 'aria-label': 'Photos', controls: 'overlay', effect: 'scale' }),
+    /data-controls="overlay"[^>]*data-effect="scale"|data-effect="scale"[^>]*data-controls="overlay"/,
+  );
 });
