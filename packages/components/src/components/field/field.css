@@ -40,7 +40,7 @@
     @apply @container/field-group flex min-w-0 flex-col gap-4;
   }
 
-  [data-slot='field-content'] {
+  :is([data-slot='field-content'], [data-slot='field-skeleton-content']) {
     @apply flex min-w-0 flex-col gap-1;
   }
 
@@ -67,11 +67,14 @@
     }
   }
 
-  /* A label's line and a description's, of the lengths such texts have. */
-  [data-slot='field-skeleton'] > [data-slot='text-skeleton'] {
+  /*
+   * A label's line and a description's, of the lengths such texts have; each as tall as the
+   * label's and the description's text-sm line (`size="text-sm"`).
+   */
+  [data-slot='field-skeleton-content'] > [data-slot='text-skeleton'] {
     @apply w-24;
 
-    &:last-child {
+    & + [data-slot='text-skeleton'] {
       @apply w-48;
     }
   }

@@ -51,6 +51,9 @@ export type CalendarProps = Omit<
  * `onValueChange`, `min`, `max`, `unavailable`, `months` …): values are ISO
  * strings, `'2026-11-01'`, and `['2026-11-01', '2026-11-07']` for a range.
  *
+ * Every month shows six weeks (`fixedWeeks`, on by default), so the calendar keeps its height
+ * from month to month and its skeleton's. `fixedWeeks={false}` shows only a month's own weeks.
+ *
  * Today is marked once the calendar runs in the browser, and the default years
  * follow it then: a calendar rendered on the server shows the same on both sides,
  * and one with nothing chosen and no month is a skeleton there. `today` pins it
@@ -70,6 +73,7 @@ export function Calendar({
   timeZone,
   weekStartsOn,
   showOutsideDays = true,
+  fixedWeeks = true,
   monthFormat = 'short',
   weekdayFormat = 'short',
   ...props
@@ -101,6 +105,7 @@ export function Calendar({
     return (
       <CalendarSkeleton
         size={size}
+        months={months}
         className={typeof className === 'string' ? className : undefined}
       />
     );
@@ -112,6 +117,7 @@ export function Calendar({
       months={months}
       {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
       showOutsideDays={showOutsideDays}
+      fixedWeeks={fixedWeeks}
       monthFormat={monthFormat}
       weekdayFormat={weekdayFormat}
       data-size={size}

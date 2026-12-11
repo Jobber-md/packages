@@ -293,6 +293,12 @@ test('FieldSkeleton, FieldSet and FileDropzone: their slots, and no class of the
   assert.doesNotMatch(render(FieldSkeleton, {}).match(/^<div[^>]*>/)[0], / class=/);
   assert.match(render(FieldSkeleton, {}), /^<div data-slot="field-skeleton"/);
 
+  // The label's and the description's lines in FieldContent's column, at their text-sm, then the control.
+  const field = render(FieldSkeleton, { description: true });
+
+  assert.equal(field.match(/data-slot="text-skeleton" data-size="text-sm"/g).length, 2);
+  assert.ok(field.indexOf('field-skeleton-content') < field.indexOf('control-skeleton'));
+
   const set = render(FieldSet, { className: 'gap-6' }, h(FieldLegend, null, 'Icon'));
 
   assert.match(tagOf(set, 'field-set'), / class="gap-6"/);

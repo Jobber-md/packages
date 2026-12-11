@@ -134,6 +134,27 @@ test('CalendarSkeleton: a month at md by default, its size, the className as it 
   );
 });
 
+test('Calendar: six weeks in every month, its own weeks with fixedWeeks={false}', () => {
+  // December 2026 has five weeks of its own, whichever day the week starts on.
+  const december = { defaultMonth: '2026-12', today: '2026-12-03' };
+  const weeks = (html) => html.match(/data-slot="calendar-week"/g).length;
+
+  assert.equal(weeks(render(Calendar, december)), 6);
+  assert.equal(weeks(render(Calendar, { ...december, fixedWeeks: false })), 5);
+});
+
+test('CalendarSkeleton: its months as a variable from two, none for one', () => {
+  assert.equal(attributesOf(render(CalendarSkeleton, {}), 'calendar-skeleton').style, undefined);
+  assert.equal(
+    attributesOf(render(CalendarSkeleton, { months: 2 }), 'calendar-skeleton').style,
+    '--ui-calendar-months:2',
+  );
+  assert.equal(
+    attributesOf(render(Calendar, { months: 2 }), 'calendar-skeleton').style,
+    '--ui-calendar-months:2',
+  );
+});
+
 test('Calendar: a skeleton of the same size while only the browser knows the month', () => {
   const html = render(Calendar, { size: 'lg', className: 'mx-auto' });
 
