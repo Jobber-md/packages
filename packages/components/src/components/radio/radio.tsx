@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/radio';
+import * as Headless from '@ui-sdk/react/radio';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -8,9 +8,9 @@ import type { Loose } from '#/sdk/loose.js';
 
 import type { RadioVariant } from './radio-variants.js';
 
-type SdkRadioProps = ComponentProps<typeof Sdk.Radio>;
+type HeadlessRadioProps = ComponentProps<typeof Headless.Radio>;
 
-export type RadioProps = Loose<SdkRadioProps> & {
+export type RadioProps = Loose<HeadlessRadioProps> & {
   /** `tile`: a square with its own content (an icon, a swatch) as children, no dot. */
   variant?: RadioVariant | undefined;
 };
@@ -22,15 +22,15 @@ export type RadioProps = Loose<SdkRadioProps> & {
  */
 export function Radio({ variant = 'check', children, ...props }: RadioProps) {
   return (
-    <Sdk.Radio {...defined(props)} data-variant={variant}>
+    <Headless.Radio {...defined(props)} data-variant={variant}>
       {/* A check draws its dot unless given children; a tile holds what it is given. */}
       {children ?? (variant === 'check' ? <RadioIndicator /> : null)}
-    </Sdk.Radio>
+    </Headless.Radio>
   );
 }
 
-type SdkIndicatorProps = ComponentProps<typeof Sdk.RadioIndicator>;
+type HeadlessIndicatorProps = ComponentProps<typeof Headless.RadioIndicator>;
 
-export function RadioIndicator(props: Loose<SdkIndicatorProps>) {
-  return <Sdk.RadioIndicator {...defined(props)} />;
+export function RadioIndicator(props: Loose<HeadlessIndicatorProps>) {
+  return <Headless.RadioIndicator {...defined(props)} />;
 }

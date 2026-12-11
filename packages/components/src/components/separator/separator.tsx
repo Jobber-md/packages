@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/separator';
+import * as Headless from '@ui-sdk/react/separator';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -13,6 +13,6 @@ import type { Loose } from '#/sdk/loose.js';
 export function Separator({
   orientation = 'horizontal',
   ...props
-}: Loose<ComponentProps<typeof Sdk.Separator>>) {
-  return <Sdk.Separator orientation={orientation} {...defined(props)} />;
+}: Loose<ComponentProps<typeof Headless.Separator>>) {
+  return <Headless.Separator orientation={orientation} {...defined(props)} />;
 }

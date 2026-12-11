@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/number-input';
+import * as Headless from '@ui-sdk/react/number-input';
 import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -15,9 +15,9 @@ export {
 } from '@ui-sdk/react/number-input';
 export type { NumberInputController } from '@ui-sdk/react/number-input';
 
-type SdkNumberInputProps = ComponentProps<typeof Sdk.NumberInput>;
+type HeadlessNumberInputProps = ComponentProps<typeof Headless.NumberInput>;
 
-export type NumberInputProps = Loose<SdkNumberInputProps> & {
+export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
   /** The box's height when it draws its own (no children): sm, md, lg, xl. */
   size?: ControlSize | undefined;
 };
@@ -49,7 +49,7 @@ export type NumberInputProps = Loose<SdkNumberInputProps> & {
  */
 export function NumberInput({ size, locale, children, ...props }: NumberInputProps) {
   return (
-    <Sdk.NumberInput {...defined(props)} locale={useLocale(locale)}>
+    <Headless.NumberInput {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <NumberInputGroup size={size}>
           <NumberInputDecrement />
@@ -57,57 +57,57 @@ export function NumberInput({ size, locale, children, ...props }: NumberInputPro
           <NumberInputIncrement />
         </NumberInputGroup>
       )}
-    </Sdk.NumberInput>
+    </Headless.NumberInput>
   );
 }
 
-type SdkScrubAreaProps = ComponentProps<typeof Sdk.NumberInputScrubArea>;
+type HeadlessScrubAreaProps = ComponentProps<typeof Headless.NumberInputScrubArea>;
 
-export function NumberInputScrubArea(props: Loose<SdkScrubAreaProps>) {
-  return <Sdk.NumberInputScrubArea {...defined(props)} />;
+export function NumberInputScrubArea(props: Loose<HeadlessScrubAreaProps>) {
+  return <Headless.NumberInputScrubArea {...defined(props)} />;
 }
 
-type SdkGroupProps = ComponentProps<typeof Sdk.NumberInputGroup>;
+type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 
 export function NumberInputGroup({
   size = 'md',
   ...props
-}: Loose<SdkGroupProps> & { size?: ControlSize | undefined }) {
-  return <Sdk.NumberInputGroup {...defined(props)} data-size={size} />;
+}: Loose<HeadlessGroupProps> & { size?: ControlSize | undefined }) {
+  return <Headless.NumberInputGroup {...defined(props)} data-size={size} />;
 }
 
-type SdkControlProps = ComponentProps<typeof Sdk.NumberInputControl>;
+type HeadlessControlProps = ComponentProps<typeof Headless.NumberInputControl>;
 
-export function NumberInputControl(props: Loose<SdkControlProps>) {
-  return <Sdk.NumberInputControl {...defined(props)} />;
+export function NumberInputControl(props: Loose<HeadlessControlProps>) {
+  return <Headless.NumberInputControl {...defined(props)} />;
 }
 
-type SdkDecrementProps = ComponentProps<typeof Sdk.NumberInputDecrement>;
+type HeadlessDecrementProps = ComponentProps<typeof Headless.NumberInputDecrement>;
 
 /** Steps down, repeating while held; named "Decrease" unless given another name. */
 export function NumberInputDecrement({
   children,
   'aria-label': label = 'Decrease',
   ...props
-}: Loose<SdkDecrementProps>) {
+}: Loose<HeadlessDecrementProps>) {
   return (
-    <Sdk.NumberInputDecrement {...defined(props)} aria-label={label}>
+    <Headless.NumberInputDecrement {...defined(props)} aria-label={label}>
       {children ?? <MinusIcon aria-hidden />}
-    </Sdk.NumberInputDecrement>
+    </Headless.NumberInputDecrement>
   );
 }
 
-type SdkIncrementProps = ComponentProps<typeof Sdk.NumberInputIncrement>;
+type HeadlessIncrementProps = ComponentProps<typeof Headless.NumberInputIncrement>;
 
 /** Steps up, repeating while held; named "Increase" unless given another name. */
 export function NumberInputIncrement({
   children,
   'aria-label': label = 'Increase',
   ...props
-}: Loose<SdkIncrementProps>) {
+}: Loose<HeadlessIncrementProps>) {
   return (
-    <Sdk.NumberInputIncrement {...defined(props)} aria-label={label}>
+    <Headless.NumberInputIncrement {...defined(props)} aria-label={label}>
       {children ?? <PlusIcon aria-hidden />}
-    </Sdk.NumberInputIncrement>
+    </Headless.NumberInputIncrement>
   );
 }

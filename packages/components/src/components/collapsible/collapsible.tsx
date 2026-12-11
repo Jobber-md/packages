@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/collapsible';
+import * as Headless from '@ui-sdk/react/collapsible';
 import type { ComponentProps } from 'react';
 
 import { withClass } from '#/sdk/class-name.js';
@@ -25,20 +25,22 @@ export type { CollapsibleController } from '@ui-sdk/react/collapsible';
  *
  * Its look is CSS (collapsible.css), by ui-sdk's slots and states.
  */
-export function Collapsible(props: Loose<ComponentProps<typeof Sdk.Collapsible>>) {
-  return <Sdk.Collapsible {...defined(props)} />;
+export function Collapsible(props: Loose<ComponentProps<typeof Headless.Collapsible>>) {
+  return <Headless.Collapsible {...defined(props)} />;
 }
 
 export function CollapsibleTrigger({
   className,
   ...props
-}: Loose<ComponentProps<typeof Sdk.CollapsibleTrigger>>) {
+}: Loose<ComponentProps<typeof Headless.CollapsibleTrigger>>) {
   // `group` is no look but a marker the app's own chevron reads (`group-data-open:rotate-180`,
   // above), so it stays a class beside the app's.
-  return <Sdk.CollapsibleTrigger className={withClass('group', className)} {...defined(props)} />;
+  return (
+    <Headless.CollapsibleTrigger className={withClass('group', className)} {...defined(props)} />
+  );
 }
 
 /** Padding goes on a child: the panel's height is measured. */
-export function CollapsiblePanel(props: Loose<ComponentProps<typeof Sdk.CollapsiblePanel>>) {
-  return <Sdk.CollapsiblePanel {...defined(props)} />;
+export function CollapsiblePanel(props: Loose<ComponentProps<typeof Headless.CollapsiblePanel>>) {
+  return <Headless.CollapsiblePanel {...defined(props)} />;
 }

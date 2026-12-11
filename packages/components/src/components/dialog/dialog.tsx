@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/dialog';
+import * as Headless from '@ui-sdk/react/dialog';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -43,25 +43,25 @@ export type { DialogController, DialogOpenChangeDetails } from '@ui-sdk/react/di
  * Opened from elsewhere (a menu item): `const [dialog] = useState(() => createDialogController())`,
  * `<Dialog controller={dialog}>` and `dialog.open()`, or `<DialogTrigger controller={dialog}>`.
  */
-export function Dialog(props: Loose<ComponentProps<typeof Sdk.Dialog>>) {
-  return <Sdk.Dialog {...defined(props)} />;
+export function Dialog(props: Loose<ComponentProps<typeof Headless.Dialog>>) {
+  return <Headless.Dialog {...defined(props)} />;
 }
 
-export function DialogBackdrop(props: Loose<ComponentProps<typeof Sdk.DialogBackdrop>>) {
-  return <Sdk.DialogBackdrop {...defined(props)} />;
+export function DialogBackdrop(props: Loose<ComponentProps<typeof Headless.DialogBackdrop>>) {
+  return <Headless.DialogBackdrop {...defined(props)} />;
 }
 
 /**
  * The dialog itself, without the body: for a layout of its own (a window whose parts
  * scroll, the command menu), next to a DialogBackdrop.
  */
-export type DialogPopupProps = Loose<ComponentProps<typeof Sdk.DialogContent>> & {
+export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> & {
   /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
   size?: DialogSize | undefined;
 };
 
 export function DialogPopup({ size = 'md', ...props }: DialogPopupProps) {
-  return <Sdk.DialogContent data-size={size} {...defined(props)} />;
+  return <Headless.DialogContent data-size={size} {...defined(props)} />;
 }
 
 /**
@@ -89,12 +89,12 @@ export function DialogHeader(props: ComponentProps<'div'>) {
   return <div data-slot="dialog-header" {...props} />;
 }
 
-export function DialogTitle(props: Loose<ComponentProps<typeof Sdk.DialogTitle>>) {
-  return <Sdk.DialogTitle {...defined(props)} />;
+export function DialogTitle(props: Loose<ComponentProps<typeof Headless.DialogTitle>>) {
+  return <Headless.DialogTitle {...defined(props)} />;
 }
 
-export function DialogDescription(props: Loose<ComponentProps<typeof Sdk.DialogDescription>>) {
-  return <Sdk.DialogDescription {...defined(props)} />;
+export function DialogDescription(props: Loose<ComponentProps<typeof Headless.DialogDescription>>) {
+  return <Headless.DialogDescription {...defined(props)} />;
 }
 
 /**
@@ -138,12 +138,12 @@ export function DialogCloseButton({
   ...props
 }: DialogCloseButtonProps) {
   return (
-    <Sdk.DialogClose
+    <Headless.DialogClose
       data-close-button=""
       render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
-    </Sdk.DialogClose>
+    </Headless.DialogClose>
   );
 }
 
@@ -151,6 +151,6 @@ export function DialogCloseButton({
  * The keys that open the dialog, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function DialogShortcut(props: Loose<ComponentProps<typeof Sdk.DialogShortcut>>) {
-  return <Sdk.DialogShortcut {...defined(props)} />;
+export function DialogShortcut(props: Loose<ComponentProps<typeof Headless.DialogShortcut>>) {
+  return <Headless.DialogShortcut {...defined(props)} />;
 }

@@ -1,12 +1,12 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/field';
+import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
-type SdkFieldSetProps = ComponentProps<typeof Sdk.FieldSet>;
+type HeadlessFieldSetProps = ComponentProps<typeof Headless.FieldSet>;
 
 /**
  * On ui-sdk: a native `<fieldset>` and its `<legend>`, so the set is named, and disabled with
@@ -22,12 +22,12 @@ type SdkFieldSetProps = ComponentProps<typeof Sdk.FieldSet>;
  *
  * Their `data-slot` is ui-sdk's: `field-set`, `field-legend`; their look is CSS (fieldset.css).
  */
-export function FieldSet(props: Loose<SdkFieldSetProps>) {
-  return <Sdk.FieldSet {...defined(props)} />;
+export function FieldSet(props: Loose<HeadlessFieldSetProps>) {
+  return <Headless.FieldSet {...defined(props)} />;
 }
 
-type SdkFieldLegendProps = ComponentProps<typeof Sdk.FieldLegend>;
+type HeadlessFieldLegendProps = ComponentProps<typeof Headless.FieldLegend>;
 
-export function FieldLegend(props: Loose<SdkFieldLegendProps>) {
-  return <Sdk.FieldLegend {...defined(props)} />;
+export function FieldLegend(props: Loose<HeadlessFieldLegendProps>) {
+  return <Headless.FieldLegend {...defined(props)} />;
 }

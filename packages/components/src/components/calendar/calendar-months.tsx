@@ -1,7 +1,7 @@
 'use client';
 
 import { monthNames } from '@ui-sdk/core/date';
-import * as Sdk from '@ui-sdk/react/calendar';
+import * as Headless from '@ui-sdk/react/calendar';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { repeat } from '@jobber-space/utils/arrays';
@@ -61,17 +61,17 @@ export function CalendarMonths({
   return (
     <div data-slot="calendar-months">
       {/* Names the months shown for screen readers and announces each turn. */}
-      <Sdk.CalendarHeading />
+      <Headless.CalendarHeading />
       <div data-slot="calendar-nav">
-        <Sdk.CalendarPrevious aria-label={labels.previous}>
+        <Headless.CalendarPrevious aria-label={labels.previous}>
           <ChevronLeftIcon aria-hidden />
-        </Sdk.CalendarPrevious>
-        <Sdk.CalendarNext aria-label={labels.next}>
+        </Headless.CalendarPrevious>
+        <Headless.CalendarNext aria-label={labels.next}>
           <ChevronRightIcon aria-hidden />
-        </Sdk.CalendarNext>
+        </Headless.CalendarNext>
       </div>
       {repeat(months, (offset) => (
-        <Sdk.CalendarGrid
+        <Headless.CalendarGrid
           key={offset}
           offset={offset}
           // The month's caption sits above its grid, from the grid's own state.
@@ -80,7 +80,7 @@ export function CalendarMonths({
               <div data-slot="calendar-caption">
                 {offset === 0 && caption === 'selects' ? (
                   <>
-                    <Sdk.CalendarMonthSelect
+                    <Headless.CalendarMonthSelect
                       aria-label={labels.month}
                       // The native <select> lies invisible over the label, which shows its value.
                       render={(select, state) => (
@@ -93,7 +93,7 @@ export function CalendarMonths({
                         </span>
                       )}
                     />
-                    <Sdk.CalendarYearSelect
+                    <Headless.CalendarYearSelect
                       aria-label={labels.year}
                       render={(select, state) => (
                         <span data-slot="calendar-dropdown">
@@ -116,20 +116,20 @@ export function CalendarMonths({
             </div>
           )}
         >
-          <Sdk.CalendarWeekdays>
-            {(index) => <Sdk.CalendarWeekday index={index} />}
-          </Sdk.CalendarWeekdays>
-          <Sdk.CalendarWeeks>
+          <Headless.CalendarWeekdays>
+            {(index) => <Headless.CalendarWeekday index={index} />}
+          </Headless.CalendarWeekdays>
+          <Headless.CalendarWeeks>
             {(cell) => (
-              <Sdk.CalendarDay
+              <Headless.CalendarDay
                 value={cell.date}
                 data-marked={markedDays.has(cell.date) ? '' : undefined}
               >
                 {(day) => <span data-slot="calendar-day-label">{day.label}</span>}
-              </Sdk.CalendarDay>
+              </Headless.CalendarDay>
             )}
-          </Sdk.CalendarWeeks>
-        </Sdk.CalendarGrid>
+          </Headless.CalendarWeeks>
+        </Headless.CalendarGrid>
       ))}
     </div>
   );

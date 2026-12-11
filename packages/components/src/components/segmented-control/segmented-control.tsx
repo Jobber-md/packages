@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/segmented-control';
+import * as Headless from '@ui-sdk/react/segmented-control';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -15,9 +15,13 @@ export type {
   SegmentedControlValueChangeReason,
 } from '@ui-sdk/react/segmented-control';
 
-type SdkRootProps<Value extends string> = ComponentProps<typeof Sdk.SegmentedControl<Value>>;
+type HeadlessRootProps<Value extends string> = ComponentProps<
+  typeof Headless.SegmentedControl<Value>
+>;
 
-export type SegmentedControlProps<Value extends string = string> = Loose<SdkRootProps<Value>> & {
+export type SegmentedControlProps<Value extends string = string> = Loose<
+  HeadlessRootProps<Value>
+> & {
   /** The whole control's height: 28, 36 (beside a field or an `md` button, the default) or 40 px. */
   size?: SegmentedControlSize | undefined;
 };
@@ -45,21 +49,21 @@ export function SegmentedControl<Value extends string = string>({
   size = 'md',
   ...props
 }: SegmentedControlProps<Value>) {
-  return <Sdk.SegmentedControl<Value> {...defined(props)} data-size={size} />;
+  return <Headless.SegmentedControl<Value> {...defined(props)} data-size={size} />;
 }
 
-type SdkItemProps = ComponentProps<typeof Sdk.SegmentedControlItem>;
+type HeadlessItemProps = ComponentProps<typeof Headless.SegmentedControlItem>;
 
-export type SegmentedControlItemProps = Loose<Omit<SdkItemProps, 'value'>> &
-  Pick<SdkItemProps, 'value'>;
+export type SegmentedControlItemProps = Loose<Omit<HeadlessItemProps, 'value'>> &
+  Pick<HeadlessItemProps, 'value'>;
 
 export function SegmentedControlItem(props: SegmentedControlItemProps) {
-  return <Sdk.SegmentedControlItem {...defined(props)} />;
+  return <Headless.SegmentedControlItem {...defined(props)} />;
 }
 
-type SdkIndicatorProps = ComponentProps<typeof Sdk.SegmentedControlIndicator>;
+type HeadlessIndicatorProps = ComponentProps<typeof Headless.SegmentedControlIndicator>;
 
 /** The checked item's surface, from the `--segmented-control-indicator-*` variables ui-sdk measures. */
-export function SegmentedControlIndicator(props: Loose<SdkIndicatorProps>) {
-  return <Sdk.SegmentedControlIndicator {...defined(props)} />;
+export function SegmentedControlIndicator(props: Loose<HeadlessIndicatorProps>) {
+  return <Headless.SegmentedControlIndicator {...defined(props)} />;
 }

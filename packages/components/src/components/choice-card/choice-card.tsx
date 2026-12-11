@@ -1,13 +1,13 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/field';
+import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
+type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
 
 /**
  * An option as a card: a title, a line on what it means, an icon in the title. The control is
@@ -32,8 +32,8 @@ type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
  * `choice-card-description`, and the content's `choice-card-content`), so a Field's look doesn't
  * reach them; theirs is CSS (choice-card.css).
  */
-export function ChoiceCard({ render, ...props }: Loose<SdkFieldProps>) {
-  return <Sdk.Field {...defined(props)} render={withSlot('choice-card', 'div', render)} />;
+export function ChoiceCard({ render, ...props }: Loose<HeadlessFieldProps>) {
+  return <Headless.Field {...defined(props)} render={withSlot('choice-card', 'div', render)} />;
 }
 
 /** The title and the description, one under the other, beside the control. */
@@ -41,20 +41,23 @@ export function ChoiceCardContent(props: ComponentProps<'span'>) {
   return <span data-slot="choice-card-content" {...props} />;
 }
 
-type SdkFieldLabelProps = ComponentProps<typeof Sdk.FieldLabel>;
+type HeadlessFieldLabelProps = ComponentProps<typeof Headless.FieldLabel>;
 
 /** Names the control; an icon before the text takes the title's size. */
-export function ChoiceCardTitle({ render, ...props }: Loose<SdkFieldLabelProps>) {
+export function ChoiceCardTitle({ render, ...props }: Loose<HeadlessFieldLabelProps>) {
   return (
-    <Sdk.FieldLabel {...defined(props)} render={withSlot('choice-card-title', 'label', render)} />
+    <Headless.FieldLabel
+      {...defined(props)}
+      render={withSlot('choice-card-title', 'label', render)}
+    />
   );
 }
 
-type SdkFieldDescriptionProps = ComponentProps<typeof Sdk.FieldDescription>;
+type HeadlessFieldDescriptionProps = ComponentProps<typeof Headless.FieldDescription>;
 
-export function ChoiceCardDescription({ render, ...props }: Loose<SdkFieldDescriptionProps>) {
+export function ChoiceCardDescription({ render, ...props }: Loose<HeadlessFieldDescriptionProps>) {
   return (
-    <Sdk.FieldDescription
+    <Headless.FieldDescription
       {...defined(props)}
       render={withSlot('choice-card-description', 'p', render)}
     />

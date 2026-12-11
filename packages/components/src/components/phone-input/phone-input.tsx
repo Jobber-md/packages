@@ -1,9 +1,9 @@
 'use client';
 
-import { Field as SdkField } from '@ui-sdk/react/field';
-import { InputGroup as SdkInputGroup } from '@ui-sdk/react/input';
+import { Field as HeadlessField } from '@ui-sdk/react/field';
+import { InputGroup as HeadlessInputGroup } from '@ui-sdk/react/input';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import * as SdkSelect from '@ui-sdk/react/select';
+import * as HeadlessSelect from '@ui-sdk/react/select';
 import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
 import { useId, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
@@ -198,7 +198,7 @@ export function PhoneInput({
           The country's own field: the Field the input is in takes the input alone, its label
           pointing at the number and its errors describing it; the button keeps its own name.
         */}
-        <SdkField render={withSlot('phone-input-country-field', 'div', undefined)}>
+        <HeadlessField render={withSlot('phone-input-country-field', 'div', undefined)}>
           <Select<string>
             items={items}
             value={state.country ?? null}
@@ -209,7 +209,7 @@ export function PhoneInput({
             }}
             disabled={disabled}
           >
-            <SdkSelect.SelectTrigger
+            <HeadlessSelect.SelectTrigger
               aria-labelledby={`${id}-country-name`}
               // ui-sdk's slot is `select-trigger`, SelectTrigger's too: ours (sdk/with-slot.ts).
               render={withSlot('phone-input-country', 'button', undefined)}
@@ -224,7 +224,7 @@ export function PhoneInput({
               )}
               <span data-slot="phone-input-dial">{chosen?.dial}</span>
               <ChevronsUpDownIcon data-slot="phone-input-chevron" aria-hidden />
-            </SdkSelect.SelectTrigger>
+            </HeadlessSelect.SelectTrigger>
             <SelectContent align="start">
               <SelectInput aria-label={searchLabel} placeholder={searchLabel} />
               <SelectEmpty>{emptyText}</SelectEmpty>
@@ -246,7 +246,7 @@ export function PhoneInput({
               </SelectList>
             </SelectContent>
           </Select>
-        </SdkField>
+        </HeadlessField>
         <PhoneInputNumber
           {...props}
           ref={inputRef}
@@ -266,7 +266,7 @@ export function PhoneInput({
       // ui-sdk's input group, under a slot of its own (phone-input.css): a field's sizes, not
       // InputGroup's.
       render: (
-        <SdkInputGroup
+        <HeadlessInputGroup
           render={withSlot('phone-input', 'div', undefined)}
           data-size={size ?? 'md'}
           {...(className !== undefined && { className })}

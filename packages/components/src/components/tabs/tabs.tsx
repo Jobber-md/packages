@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/tabs';
+import * as Headless from '@ui-sdk/react/tabs';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -67,7 +67,7 @@ export function Tabs<Value extends string = string>({
   variant,
   size,
   ...props
-}: ComponentProps<typeof Sdk.Tabs<Value>> & {
+}: ComponentProps<typeof Headless.Tabs<Value>> & {
   variant?: TabsVariant | undefined;
   /** The tabs' height and type: md (the default) or sm. */
   size?: TabsSize | undefined;
@@ -76,7 +76,7 @@ export function Tabs<Value extends string = string>({
 
   return (
     <TabsLookContext value={look}>
-      <Sdk.Tabs<Value> {...look} {...defined(props)} />
+      <Headless.Tabs<Value> {...look} {...defined(props)} />
     </TabsLookContext>
   );
 }
@@ -87,7 +87,7 @@ export function Tabs<Value extends string = string>({
  */
 export type TabsListName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export type TabsListProps = Loose<ComponentProps<typeof Sdk.TabsList>> &
+export type TabsListProps = Loose<ComponentProps<typeof Headless.TabsList>> &
   TabsListName & {
     /** The mark of the chosen tab (a line, a raised segment), after the tabs; `false` for none. */
     indicator?: boolean | undefined;
@@ -98,9 +98,9 @@ export function TabsList({ indicator = true, children, ...props }: TabsListProps
 
   // The name is one of the list's own props: `defined` takes them as the part's.
   return (
-    <Sdk.TabsList
+    <Headless.TabsList
       data-variant={look['data-variant']}
-      {...defined<ComponentProps<typeof Sdk.TabsList>>(props)}
+      {...defined<ComponentProps<typeof Headless.TabsList>>(props)}
     >
       {(state) => (
         <>
@@ -108,14 +108,14 @@ export function TabsList({ indicator = true, children, ...props }: TabsListProps
           {indicator ? <TabsIndicator /> : null}
         </>
       )}
-    </Sdk.TabsList>
+    </Headless.TabsList>
   );
 }
 
-export function TabsTab(props: Loose<ComponentProps<typeof Sdk.TabsTab>>) {
+export function TabsTab(props: Loose<ComponentProps<typeof Headless.TabsTab>>) {
   const look = useTabsLook();
 
-  return <Sdk.TabsTab {...look} {...defined(props)} />;
+  return <Headless.TabsTab {...look} {...defined(props)} />;
 }
 
 /** The line under the tabs, holding the list and, optionally, a TabsEnd. */
@@ -134,12 +134,12 @@ export function TabsTabCount(props: ComponentProps<'span'>) {
 }
 
 /** Follows the selected tab, from the `--active-tab-*` variables ui-sdk measures. */
-export function TabsIndicator(props: Loose<ComponentProps<typeof Sdk.TabsIndicator>>) {
+export function TabsIndicator(props: Loose<ComponentProps<typeof Headless.TabsIndicator>>) {
   const look = useTabsLook();
 
-  return <Sdk.TabsIndicator data-variant={look['data-variant']} {...defined(props)} />;
+  return <Headless.TabsIndicator data-variant={look['data-variant']} {...defined(props)} />;
 }
 
-export function TabsPanel(props: Loose<ComponentProps<typeof Sdk.TabsPanel>>) {
-  return <Sdk.TabsPanel {...defined(props)} />;
+export function TabsPanel(props: Loose<ComponentProps<typeof Headless.TabsPanel>>) {
+  return <Headless.TabsPanel {...defined(props)} />;
 }

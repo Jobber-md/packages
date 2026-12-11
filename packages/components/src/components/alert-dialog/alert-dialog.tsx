@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/alert-dialog';
+import * as Headless from '@ui-sdk/react/alert-dialog';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
@@ -18,7 +18,7 @@ export {
 export type { AlertDialogController } from '@ui-sdk/react/alert-dialog';
 
 /** What `createConfirm<Payload>()` returns: `confirm(payload)`, and its `controller`. */
-export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;
+export type Confirm<Payload> = ReturnType<typeof Headless.createConfirm<Payload>>;
 
 /**
  * The root. A screen reader hears `pendingAnnouncement` (ui-sdk's "Loading" by default) once
@@ -36,12 +36,14 @@ export type Confirm<Payload> = ReturnType<typeof Sdk.createConfirm<Payload>>;
  * resolves `true` when AlertDialogAction (`value="confirm"`) closes it. The work itself
  * goes in AlertDialogAction's `action`: the dialog waits for it and stays on a failure.
  */
-export function AlertDialog(props: Loose<ComponentProps<typeof Sdk.AlertDialog>>) {
-  return <Sdk.AlertDialog {...defined(props)} />;
+export function AlertDialog(props: Loose<ComponentProps<typeof Headless.AlertDialog>>) {
+  return <Headless.AlertDialog {...defined(props)} />;
 }
 
-export function AlertDialogBackdrop(props: Loose<ComponentProps<typeof Sdk.AlertDialogBackdrop>>) {
-  return <Sdk.AlertDialogBackdrop {...defined(props)} />;
+export function AlertDialogBackdrop(
+  props: Loose<ComponentProps<typeof Headless.AlertDialogBackdrop>>,
+) {
+  return <Headless.AlertDialogBackdrop {...defined(props)} />;
 }
 
 /**
@@ -51,14 +53,14 @@ export function AlertDialogBackdrop(props: Loose<ComponentProps<typeof Sdk.Alert
 export function AlertDialogContent<Payload = unknown>({
   size = 'md',
   ...props
-}: ComponentProps<typeof Sdk.AlertDialogContent<Payload>> & {
+}: ComponentProps<typeof Headless.AlertDialogContent<Payload>> & {
   /** sm 24rem, for a short question with its answers side by side; md 32rem (the default). */
   size?: 'sm' | 'md' | undefined;
 }) {
   return (
     <>
       <AlertDialogBackdrop />
-      <Sdk.AlertDialogContent<Payload> data-size={size} {...defined(props)} />
+      <Headless.AlertDialogContent<Payload> data-size={size} {...defined(props)} />
     </>
   );
 }
@@ -68,14 +70,14 @@ export function AlertDialogHeader(props: ComponentProps<'div'>) {
   return <div data-slot="alert-dialog-header" {...props} />;
 }
 
-export function AlertDialogTitle(props: Loose<ComponentProps<typeof Sdk.AlertDialogTitle>>) {
-  return <Sdk.AlertDialogTitle {...defined(props)} />;
+export function AlertDialogTitle(props: Loose<ComponentProps<typeof Headless.AlertDialogTitle>>) {
+  return <Headless.AlertDialogTitle {...defined(props)} />;
 }
 
 export function AlertDialogDescription(
-  props: Loose<ComponentProps<typeof Sdk.AlertDialogDescription>>,
+  props: Loose<ComponentProps<typeof Headless.AlertDialogDescription>>,
 ) {
-  return <Sdk.AlertDialogDescription {...defined(props)} />;
+  return <Headless.AlertDialogDescription {...defined(props)} />;
 }
 
 /** The actions: the main one last, so it ends up on the right (and on top on a phone). */
@@ -84,7 +86,7 @@ export function AlertDialogFooter(props: ComponentProps<'div'>) {
 }
 
 export type AlertDialogCancelProps = Omit<
-  Loose<ComponentProps<typeof Sdk.AlertDialogClose>>,
+  Loose<ComponentProps<typeof Headless.AlertDialogClose>>,
   'value' | 'action'
 >;
 
@@ -98,7 +100,7 @@ export function AlertDialogCancel({
   ...props
 }: AlertDialogCancelProps) {
   return (
-    <Sdk.AlertDialogClose
+    <Headless.AlertDialogClose
       data-variant="outline"
       data-tone="neutral"
       {...defined(props)}
@@ -107,7 +109,7 @@ export function AlertDialogCancel({
       render={withSlot('alert-dialog-cancel', 'button', render)}
     >
       {children}
-    </Sdk.AlertDialogClose>
+    </Headless.AlertDialogClose>
   );
 }
 
@@ -115,7 +117,7 @@ export function AlertDialogCancel({
 const declined = Symbol('declined');
 
 export interface AlertDialogActionProps extends Omit<
-  Loose<ComponentProps<typeof Sdk.AlertDialogClose>>,
+  Loose<ComponentProps<typeof Headless.AlertDialogClose>>,
   'value' | 'action' | 'children'
 > {
   /** Primary by default; `danger` for what deletes, archives or takes something away. */
@@ -161,7 +163,7 @@ export function AlertDialogAction({
     : undefined;
 
   return (
-    <Sdk.AlertDialogClose
+    <Headless.AlertDialogClose
       value="confirm"
       data-agent-confirm=""
       data-variant="solid"
@@ -177,7 +179,7 @@ export function AlertDialogAction({
           {children}
         </>
       )}
-    </Sdk.AlertDialogClose>
+    </Headless.AlertDialogClose>
   );
 }
 
@@ -185,6 +187,8 @@ export function AlertDialogAction({
  * The keys that open the question, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function AlertDialogShortcut(props: Loose<ComponentProps<typeof Sdk.AlertDialogShortcut>>) {
-  return <Sdk.AlertDialogShortcut {...defined(props)} />;
+export function AlertDialogShortcut(
+  props: Loose<ComponentProps<typeof Headless.AlertDialogShortcut>>,
+) {
+  return <Headless.AlertDialogShortcut {...defined(props)} />;
 }

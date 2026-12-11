@@ -1,7 +1,7 @@
 'use client';
 
-import * as SdkToolbar from '@ui-sdk/react/toolbar';
-import * as SdkTooltip from '@ui-sdk/react/tooltip';
+import * as HeadlessToolbar from '@ui-sdk/react/toolbar';
+import * as HeadlessTooltip from '@ui-sdk/react/tooltip';
 import { createContext, use, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
@@ -43,9 +43,9 @@ const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>
 export function ChartPoints({
   render,
   ...props
-}: ComponentProps<typeof SdkToolbar.Toolbar> & { 'aria-label': string }) {
+}: ComponentProps<typeof HeadlessToolbar.Toolbar> & { 'aria-label': string }) {
   // A slot of its own, not the toolbar's: toolbar.css draws `toolbar` as a framed row.
-  return <SdkToolbar.Toolbar render={withSlot('chart-points', 'div', render)} {...props} />;
+  return <HeadlessToolbar.Toolbar render={withSlot('chart-points', 'div', render)} {...props} />;
 }
 
 /**
@@ -56,18 +56,18 @@ export function ChartPoint({
   delay = 0,
   toggleable = true,
   ...props
-}: ComponentProps<typeof SdkTooltip.Tooltip>) {
+}: ComponentProps<typeof HeadlessTooltip.Tooltip>) {
   const trigger = useRef<HTMLButtonElement | null>(null);
 
   return (
     <TriggerContext value={trigger}>
-      <SdkTooltip.Tooltip delay={delay} toggleable={toggleable} {...props} />
+      <HeadlessTooltip.Tooltip delay={delay} toggleable={toggleable} {...props} />
     </TriggerContext>
   );
 }
 
 export interface ChartPointTriggerProps extends Omit<
-  ComponentProps<typeof SdkTooltip.TooltipTrigger>,
+  ComponentProps<typeof HeadlessTooltip.TooltipTrigger>,
   'aria-label' | 'style' | 'render' | 'children'
 > {
   /**
@@ -99,16 +99,18 @@ export function ChartPointTrigger({
   ...props
 }: ChartPointTriggerProps) {
   return (
-    <SdkTooltip.TooltipTrigger
+    <HeadlessTooltip.TooltipTrigger
       ref={use(TriggerContext) ?? undefined}
       // A slot of its own, not the toolbar's button: toolbar.css draws `toolbar-button` as one.
-      render={<SdkToolbar.ToolbarButton render={withSlot('chart-point', 'button', undefined)} />}
+      render={
+        <HeadlessToolbar.ToolbarButton render={withSlot('chart-point', 'button', undefined)} />
+      }
       style={bandVars(index, count)}
       {...props}
     >
       <span data-slot="chart-point-crosshair" data-highlight={highlight} aria-hidden />
       {children}
-    </SdkTooltip.TooltipTrigger>
+    </HeadlessTooltip.TooltipTrigger>
   );
 }
 
@@ -196,11 +198,11 @@ export function ChartPointTooltip({
   collisionPadding = 8,
   render,
   ...props
-}: ComponentProps<typeof SdkTooltip.TooltipContent<unknown>>) {
+}: ComponentProps<typeof HeadlessTooltip.TooltipContent<unknown>>) {
   const anchor = useHighestValue();
 
   return (
-    <SdkTooltip.TooltipContent
+    <HeadlessTooltip.TooltipContent
       // A slot of its own, not the tooltip's: tooltip.css draws `tooltip-content` as a label.
       render={withSlot('chart-tooltip-content', 'div', render)}
       anchor={anchor}

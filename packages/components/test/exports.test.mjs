@@ -59,7 +59,7 @@ const internalNames = new Set([
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',
   'date-picker/PickerRoot',
-  'date-picker/SdkValue',
+  'date-picker/HeadlessValue',
   'date-picker/usePicker',
 ]);
 

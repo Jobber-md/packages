@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/accordion';
+import * as Headless from '@ui-sdk/react/accordion';
 import { ChevronDownIcon } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
@@ -29,13 +29,13 @@ export type { AccordionController } from '@ui-sdk/react/accordion';
  * ```
  */
 export function Accordion<Value extends string = string>(
-  props: Loose<ComponentProps<typeof Sdk.Accordion<Value>>>,
+  props: Loose<ComponentProps<typeof Headless.Accordion<Value>>>,
 ) {
-  return <Sdk.Accordion<Value> {...defined(props)} />;
+  return <Headless.Accordion<Value> {...defined(props)} />;
 }
 
-export function AccordionItem(props: Loose<ComponentProps<typeof Sdk.AccordionItem>>) {
-  return <Sdk.AccordionItem {...defined(props)} />;
+export function AccordionItem(props: Loose<ComponentProps<typeof Headless.AccordionItem>>) {
+  return <Headless.AccordionItem {...defined(props)} />;
 }
 
 /** Set by AccordionHeader: a trigger inside it doesn't draw a header of its own. */
@@ -45,15 +45,15 @@ const InHeaderContext = createContext(false);
  * The heading around a trigger, for one with more than the trigger in it or an element of its
  * own (`render`); a trigger without it draws its own.
  */
-export function AccordionHeader(props: Loose<ComponentProps<typeof Sdk.AccordionHeader>>) {
+export function AccordionHeader(props: Loose<ComponentProps<typeof Headless.AccordionHeader>>) {
   return (
     <InHeaderContext value>
-      <Sdk.AccordionHeader {...defined(props)} />
+      <Headless.AccordionHeader {...defined(props)} />
     </InHeaderContext>
   );
 }
 
-export type AccordionTriggerProps = Loose<ComponentProps<typeof Sdk.AccordionTrigger>> & {
+export type AccordionTriggerProps = Loose<ComponentProps<typeof Headless.AccordionTrigger>> & {
   /** The level of the heading it stands in, when it draws its own: 3 by default. */
   level?: 2 | 3 | 4 | 5 | 6 | undefined;
 };
@@ -63,14 +63,14 @@ export function AccordionTrigger({ level, children, ...props }: AccordionTrigger
   const inHeader = use(InHeaderContext);
 
   const trigger = (
-    <Sdk.AccordionTrigger {...defined(props)}>
+    <Headless.AccordionTrigger {...defined(props)}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
           <ChevronDownIcon data-slot="accordion-icon" aria-hidden />
         </>
       )}
-    </Sdk.AccordionTrigger>
+    </Headless.AccordionTrigger>
   );
 
   if (inHeader) {
@@ -85,14 +85,14 @@ export function AccordionTrigger({ level, children, ...props }: AccordionTrigger
 export function AccordionPanel({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.AccordionPanel>>) {
+}: Loose<ComponentProps<typeof Headless.AccordionPanel>>) {
   return (
-    <Sdk.AccordionPanel {...defined(props)}>
+    <Headless.AccordionPanel {...defined(props)}>
       {(state) => (
         <div data-slot="accordion-content">
           {typeof children === 'function' ? children(state) : children}
         </div>
       )}
-    </Sdk.AccordionPanel>
+    </Headless.AccordionPanel>
   );
 }

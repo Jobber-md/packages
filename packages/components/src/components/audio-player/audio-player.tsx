@@ -2,7 +2,7 @@
 
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import * as SdkSlider from '@ui-sdk/react/slider';
+import * as HeadlessSlider from '@ui-sdk/react/slider';
 import {
   PauseIcon,
   PlayIcon,
@@ -228,7 +228,7 @@ export function AudioPlayer({
         {size === 'compact' ? (
           <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
         ) : null}
-        <SdkSlider.Slider
+        <HeadlessSlider.Slider
           data-audio-seek=""
           min={0}
           max={view.duration || 1}
@@ -252,15 +252,19 @@ export function AudioPlayer({
           >
             <Bars peaks={view.peaks} />
           </div>
-          <SdkSlider.SliderControl render={withSlot('audio-player-seek-control', 'div', undefined)}>
-            <SdkSlider.SliderTrack render={withSlot('audio-player-seek-track', 'div', undefined)}>
-              <SdkSlider.SliderThumb
+          <HeadlessSlider.SliderControl
+            render={withSlot('audio-player-seek-control', 'div', undefined)}
+          >
+            <HeadlessSlider.SliderTrack
+              render={withSlot('audio-player-seek-track', 'div', undefined)}
+            >
+              <HeadlessSlider.SliderThumb
                 aria-label={positionLabel}
                 render={withSlot('audio-player-seek-thumb', 'div', undefined)}
               />
-            </SdkSlider.SliderTrack>
-          </SdkSlider.SliderControl>
-        </SdkSlider.Slider>
+            </HeadlessSlider.SliderTrack>
+          </HeadlessSlider.SliderControl>
+        </HeadlessSlider.Slider>
         {size === 'compact' ? (
           <span data-slot="audio-player-time">
             {formatTime(view.current)} / {formatTime(view.duration)}

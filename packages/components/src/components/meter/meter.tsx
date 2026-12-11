@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/meter';
+import * as Headless from '@ui-sdk/react/meter';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
@@ -18,35 +18,35 @@ import type { Tone } from '#/styles/tone.js';
  * draws its track and fill, named by `aria-label`; with a MeterLabel or a MeterValue, give the
  * MeterTrack too.
  */
-export type MeterProps = Loose<ComponentProps<typeof Sdk.Meter>> & {
+export type MeterProps = Loose<ComponentProps<typeof Headless.Meter>> & {
   /** The fill's colour: primary by default. */
   tone?: Tone | undefined;
 };
 
 export function Meter({ tone = 'primary', locale, children, ...props }: MeterProps) {
   return (
-    <Sdk.Meter data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
+    <Headless.Meter data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <MeterTrack>
           <MeterIndicator />
         </MeterTrack>
       )}
-    </Sdk.Meter>
+    </Headless.Meter>
   );
 }
 
-export function MeterLabel(props: Loose<ComponentProps<typeof Sdk.MeterLabel>>) {
-  return <Sdk.MeterLabel {...defined(props)} />;
+export function MeterLabel(props: Loose<ComponentProps<typeof Headless.MeterLabel>>) {
+  return <Headless.MeterLabel {...defined(props)} />;
 }
 
-export function MeterValue(props: Loose<ComponentProps<typeof Sdk.MeterValue>>) {
-  return <Sdk.MeterValue {...defined(props)} />;
+export function MeterValue(props: Loose<ComponentProps<typeof Headless.MeterValue>>) {
+  return <Headless.MeterValue {...defined(props)} />;
 }
 
-export function MeterTrack(props: Loose<ComponentProps<typeof Sdk.MeterTrack>>) {
-  return <Sdk.MeterTrack {...defined(props)} />;
+export function MeterTrack(props: Loose<ComponentProps<typeof Headless.MeterTrack>>) {
+  return <Headless.MeterTrack {...defined(props)} />;
 }
 
-export function MeterIndicator(props: Loose<ComponentProps<typeof Sdk.MeterIndicator>>) {
-  return <Sdk.MeterIndicator {...defined(props)} />;
+export function MeterIndicator(props: Loose<ComponentProps<typeof Headless.MeterIndicator>>) {
+  return <Headless.MeterIndicator {...defined(props)} />;
 }

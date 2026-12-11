@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/toggle';
+import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -10,7 +10,7 @@ import { withSlot } from '#/sdk/with-slot.js';
 import type { ChipSize, ChipTone, ChipVariant } from './chip-variants.js';
 
 export type ChipGroupProps<Value extends string = string> = Loose<
-  ComponentProps<typeof Sdk.ToggleGroup<Value>>
+  ComponentProps<typeof Headless.ToggleGroup<Value>>
 > & {
   /** How a chip looks before it's pressed: `outline` (the default) or `subtle`. */
   variant?: ChipVariant | undefined;
@@ -51,7 +51,7 @@ export function ChipGroup<Value extends string = string>({
   ...props
 }: ChipGroupProps<Value>) {
   return (
-    <Sdk.ToggleGroup<Value>
+    <Headless.ToggleGroup<Value>
       deselectable={deselectable}
       {...defined(props)}
       data-variant={variant}
@@ -63,17 +63,17 @@ export function ChipGroup<Value extends string = string>({
   );
 }
 
-type SdkChipProps = ComponentProps<typeof Sdk.Toggle>;
+type HeadlessChipProps = ComponentProps<typeof Headless.Toggle>;
 
 // `value` stays strict: inside a group a chip needs one.
-export type ChipProps = Loose<Omit<SdkChipProps, 'value'>> & Pick<SdkChipProps, 'value'>;
+export type ChipProps = Loose<Omit<HeadlessChipProps, 'value'>> & Pick<HeadlessChipProps, 'value'>;
 
 /**
  * A chip: its label, then an optional ChipCount. Inside a group it needs a `value`; outside one
  * it looks as the group's defaults.
  */
 export function Chip({ render, ...props }: ChipProps) {
-  return <Sdk.Toggle {...defined(props)} render={withSlot('chip', 'button', render)} />;
+  return <Headless.Toggle {...defined(props)} render={withSlot('chip', 'button', render)} />;
 }
 
 /** How many things the chip stands for: quieter than the label until it's pressed. */

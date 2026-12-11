@@ -1,7 +1,7 @@
 'use client';
 
 import type { PartProps } from '@ui-sdk/react/primitive';
-import * as Sdk from '@ui-sdk/react/slider';
+import * as Headless from '@ui-sdk/react/slider';
 import type { SliderOptions, SliderState } from '@ui-sdk/react/slider';
 import type { ComponentProps } from 'react';
 
@@ -14,11 +14,11 @@ import type { Loose } from '#/sdk/loose.js';
 export { createSliderController } from '@ui-sdk/react/slider';
 export type { SliderController } from '@ui-sdk/react/slider';
 
-type SdkSliderProps<Value extends number | number[]> = SliderOptions<Value> &
+type HeadlessSliderProps<Value extends number | number[]> = SliderOptions<Value> &
   Omit<PartProps<'div', SliderState>, 'defaultValue' | 'onChange' | 'onSelect'>;
 
 export type SliderProps<Value extends number | number[] = number | number[]> = Loose<
-  SdkSliderProps<Value>
+  HeadlessSliderProps<Value>
 > & {
   /**
    * Without children, the names of the thumbs it draws, one per value: a range's are
@@ -70,7 +70,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
   const count = Array.isArray(given) ? given.length : 1;
 
   return (
-    <Sdk.Slider<Value> {...defined(props)} locale={useLocale(locale)}>
+    <Headless.Slider<Value> {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <SliderControl>
           <SliderTrack>
@@ -86,7 +86,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
           </SliderTrack>
         </SliderControl>
       )}
-    </Sdk.Slider>
+    </Headless.Slider>
   );
 }
 
@@ -105,33 +105,33 @@ function thumbLabel(labels: readonly string[] | undefined, index: number, count:
   return `Value ${index + 1}`;
 }
 
-type SdkValueProps = ComponentProps<typeof Sdk.SliderValue>;
+type HeadlessValueProps = ComponentProps<typeof Headless.SliderValue>;
 
-export function SliderValue(props: Loose<SdkValueProps>) {
-  return <Sdk.SliderValue {...defined(props)} />;
+export function SliderValue(props: Loose<HeadlessValueProps>) {
+  return <Headless.SliderValue {...defined(props)} />;
 }
 
-type SdkControlProps = ComponentProps<typeof Sdk.SliderControl>;
+type HeadlessControlProps = ComponentProps<typeof Headless.SliderControl>;
 
-export function SliderControl(props: Loose<SdkControlProps>) {
-  return <Sdk.SliderControl {...defined(props)} />;
+export function SliderControl(props: Loose<HeadlessControlProps>) {
+  return <Headless.SliderControl {...defined(props)} />;
 }
 
-type SdkTrackProps = ComponentProps<typeof Sdk.SliderTrack>;
+type HeadlessTrackProps = ComponentProps<typeof Headless.SliderTrack>;
 
-export function SliderTrack(props: Loose<SdkTrackProps>) {
-  return <Sdk.SliderTrack {...defined(props)} />;
+export function SliderTrack(props: Loose<HeadlessTrackProps>) {
+  return <Headless.SliderTrack {...defined(props)} />;
 }
 
-type SdkIndicatorProps = ComponentProps<typeof Sdk.SliderIndicator>;
+type HeadlessIndicatorProps = ComponentProps<typeof Headless.SliderIndicator>;
 
-export function SliderIndicator(props: Loose<SdkIndicatorProps>) {
-  return <Sdk.SliderIndicator {...defined(props)} />;
+export function SliderIndicator(props: Loose<HeadlessIndicatorProps>) {
+  return <Headless.SliderIndicator {...defined(props)} />;
 }
 
-type SdkThumbProps = ComponentProps<typeof Sdk.SliderThumb>;
+type HeadlessThumbProps = ComponentProps<typeof Headless.SliderThumb>;
 
 /** Its `aria-label`, `aria-labelledby` and `aria-describedby` go to the range input inside. */
-export function SliderThumb(props: Loose<SdkThumbProps>) {
-  return <Sdk.SliderThumb {...defined(props)} />;
+export function SliderThumb(props: Loose<HeadlessThumbProps>) {
+  return <Headless.SliderThumb {...defined(props)} />;
 }

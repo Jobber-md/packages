@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/input';
+import * as Headless from '@ui-sdk/react/input';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -9,9 +9,9 @@ import { withSlot } from '#/sdk/with-slot.js';
 
 import type { InputGroupSize, InputGroupSurface } from './input-group-variants.js';
 
-type SdkInputGroupProps = ComponentProps<typeof Sdk.InputGroup>;
+type HeadlessInputGroupProps = ComponentProps<typeof Headless.InputGroup>;
 
-export type InputGroupProps = Loose<SdkInputGroupProps> & {
+export type InputGroupProps = Loose<HeadlessInputGroupProps> & {
   /** Where the group sits: the page (the default) or the brand's strip. */
   surface?: InputGroupSurface | undefined;
   /** A control's height, small or the default (`md`), or `lg`: a page's own large search. */
@@ -36,18 +36,18 @@ export type InputGroupProps = Loose<SdkInputGroupProps> & {
  * `size="lg"` for a page's own large search (`<InputGroup surface="brand" size="lg">`).
  */
 export function InputGroup({ surface = 'page', size = 'md', ...props }: InputGroupProps) {
-  return <Sdk.InputGroup {...defined(props)} data-surface={surface} data-size={size} />;
+  return <Headless.InputGroup {...defined(props)} data-surface={surface} data-size={size} />;
 }
 
 export function InputGroupAddon(props: ComponentProps<'span'>) {
   return <span data-slot="input-group-addon" {...props} />;
 }
 
-type SdkInputProps = ComponentProps<typeof Sdk.Input>;
+type HeadlessInputProps = ComponentProps<typeof Headless.Input>;
 
-export function InputGroupInput({ render, ...props }: Loose<SdkInputProps>) {
+export function InputGroupInput({ render, ...props }: Loose<HeadlessInputProps>) {
   return (
-    <Sdk.Input
+    <Headless.Input
       {...defined(props)}
       // ui-sdk's slot is `input`, Input's too: the element takes ours (sdk/with-slot.ts).
       render={withSlot('input-group-input', 'input', render)}

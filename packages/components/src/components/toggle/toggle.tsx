@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/toggle';
+import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -14,6 +14,6 @@ export type { ToggleController } from '@ui-sdk/react/toggle';
  * On ui-sdk: a button that stays pressed (`data-pressed`); inside a segmented ToggleGroup, a
  * segment. Its look is CSS (toggle.css), which reads the group around it.
  */
-export function Toggle(props: Loose<ComponentProps<typeof Sdk.Toggle>>) {
-  return <Sdk.Toggle {...defined(props)} />;
+export function Toggle(props: Loose<ComponentProps<typeof Headless.Toggle>>) {
+  return <Headless.Toggle {...defined(props)} />;
 }

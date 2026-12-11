@@ -14,9 +14,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 
 ## A wrapper
 
-- **Import:** `import * as Sdk from '@ui-sdk/react/<component>'` when the wrapper declares parts under the same names
-  (`PopoverContent` around `Sdk.PopoverContent`). Parts without styles of ours are re-exported with
-  `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Sdk.X` (TS2883 in the declaration build).
+- **Import:** `import * as Headless from '@ui-sdk/react/<component>'` when the wrapper declares parts under the same names
+  (`PopoverContent` around `Headless.PopoverContent`): the name says what ui-sdk's part is next to ours, its behaviour
+  without a look. A second one in the same file takes its component's name, `import * as HeadlessDialog from …`, and a
+  type of its props is `Headless<Part>Props`. Parts without styles of ours are re-exported with
+  `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Headless.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>` (`src/components/<component>/`),
   `styles.css` (the theme and every component's CSS) and the plumbing that is no component, each a folder of `src/`

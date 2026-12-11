@@ -2,7 +2,7 @@
 
 import type { ChangeDetails } from '@ui-sdk/core';
 import { datePattern, formatDate as formatIsoDate, parseDate, todayDate } from '@ui-sdk/core/date';
-import * as Sdk from '@ui-sdk/react/date-picker';
+import * as Headless from '@ui-sdk/react/date-picker';
 import type { DatePickerValueChangeReason } from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
 import { CalendarIcon } from 'lucide-react';
@@ -164,9 +164,9 @@ export function DatePickerGroup({ size = 'md', children, ...props }: DatePickerG
       {...props}
     >
       {/* Before the fields, so the calendar button is the box's last part and rounds its corner. */}
-      <Sdk.DatePickerHint>
+      <Headless.DatePickerHint>
         {inField || !message ? example : `${message} ${example}`}
-      </Sdk.DatePickerHint>
+      </Headless.DatePickerHint>
       <span data-slot="date-picker-status" aria-live="polite">
         {message}
       </span>
@@ -175,7 +175,9 @@ export function DatePickerGroup({ size = 'md', children, ...props }: DatePickerG
   );
 }
 
-export type DatePickerInputProps = Loose<Omit<ComponentProps<typeof Sdk.DatePickerInput>, 'end'>>;
+export type DatePickerInputProps = Loose<
+  Omit<ComponentProps<typeof Headless.DatePickerInput>, 'end'>
+>;
 
 /**
  * The text field: a Field's control (its label names it). The date is typed in the format of
@@ -189,7 +191,7 @@ export function DatePickerInput(props: DatePickerInputProps) {
   return <PickerInput {...props} />;
 }
 
-export type DatePickerTriggerProps = Loose<ComponentProps<typeof Sdk.DatePickerTrigger>>;
+export type DatePickerTriggerProps = Loose<ComponentProps<typeof Headless.DatePickerTrigger>>;
 
 /**
  * The calendar button at the box's end, named "Choose date, 30 Oct 2026" (the date as the
@@ -200,9 +202,9 @@ export function DatePickerTrigger({ children, ...props }: DatePickerTriggerProps
   const shown = useShownDate();
 
   return (
-    <Sdk.DatePickerTrigger aria-label={chooseDateLabel(shown)} {...defined(props)}>
+    <Headless.DatePickerTrigger aria-label={chooseDateLabel(shown)} {...defined(props)}>
       {children ?? <CalendarIcon aria-hidden />}
-    </Sdk.DatePickerTrigger>
+    </Headless.DatePickerTrigger>
   );
 }
 
@@ -231,7 +233,7 @@ export function DatePickerContent({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Sdk.DatePickerContent>>) {
+}: Loose<ComponentProps<typeof Headless.DatePickerContent>>) {
   const { groupRef } = usePicker();
   // The box rather than the text field: a range's popup lines up with both its fields.
   const [anchor] = useState(() => ({
@@ -239,7 +241,7 @@ export function DatePickerContent({
   }));
 
   return (
-    <Sdk.DatePickerContent
+    <Headless.DatePickerContent
       aria-label="Choose date"
       anchor={anchor}
       sideOffset={sideOffset}
@@ -307,11 +309,11 @@ export function DatePickerClear({
   onClick,
   children = 'Clear',
   ...props
-}: Loose<ComponentProps<typeof Sdk.DatePickerClear>>) {
+}: Loose<ComponentProps<typeof Headless.DatePickerClear>>) {
   const { setOpen } = usePicker();
 
   return (
-    <Sdk.DatePickerClear
+    <Headless.DatePickerClear
       {...defined(props)}
       onClick={(event) => {
         onClick?.(event);
@@ -322,7 +324,7 @@ export function DatePickerClear({
       data-tone="neutral"
     >
       {children}
-    </Sdk.DatePickerClear>
+    </Headless.DatePickerClear>
   );
 }
 
@@ -360,7 +362,7 @@ export type DateErrorText = (
 /** The calendar's options and the popup's, as ui-sdk's DatePicker takes them on its root. */
 export type PickerOptions = Loose<
   Omit<
-    ComponentProps<typeof Sdk.DatePicker>,
+    ComponentProps<typeof Headless.DatePicker>,
     | 'mode'
     | 'value'
     | 'defaultValue'
@@ -404,7 +406,7 @@ export interface PickerLayoutProps {
 }
 
 /** The root's value as ui-sdk holds it: a day, `[start, end]`, or `null`. */
-export type SdkValue = Exclude<ComponentProps<typeof Sdk.DatePicker>['value'], undefined>;
+export type HeadlessValue = Exclude<ComponentProps<typeof Headless.DatePicker>['value'], undefined>;
 
 /** A picker's trigger as a screen reader names it: "Choose date", "Choose date, 30 Oct 2026". */
 export function chooseDateLabel(value: string | null): string {
@@ -416,7 +418,7 @@ type End = 0 | 1;
 
 interface PickerContextValue {
   /** The root's value as ui-sdk holds it: a day, `[start, end]`, or `null`. */
-  value: SdkValue;
+  value: HeadlessValue;
   /** The locale the picker formats and reads dates in (`en-GB`, `de`), and the calendar's. */
   locale: string;
   language: string;
@@ -454,7 +456,7 @@ export function usePicker() {
 /** The month ui-sdk is given on the server, where nothing is chosen yet (see PickerRoot). */
 const UNSHOWN_MONTH = '2000-01';
 
-const valueKey = (value: SdkValue | undefined) => JSON.stringify(value ?? null);
+const valueKey = (value: HeadlessValue | undefined) => JSON.stringify(value ?? null);
 
 /** The picker's own words for a refusal, in English. */
 const englishErrorText: DateErrorText = (error, { example, min, max }) => {
@@ -490,9 +492,9 @@ const NO_ERRORS = [null, null] as const;
 
 interface PickerRootProps extends PickerOptions {
   mode: 'single' | 'range';
-  value: SdkValue | undefined;
-  defaultValue: SdkValue | undefined;
-  onValueChange: (value: SdkValue, details: DatePickerValueDetails) => void;
+  value: HeadlessValue | undefined;
+  defaultValue: HeadlessValue | undefined;
+  onValueChange: (value: HeadlessValue, details: DatePickerValueDetails) => void;
   /** Whether picking a day (or a range's end) closes the popup. */
   closeOnSelect?: boolean;
   /** The first month shown when the popup opens; else the chosen day's, else today's. */
@@ -544,7 +546,7 @@ export function PickerRoot({
   const language = useLocale(locale);
   const { min, max, today, timeZone } = props;
 
-  const monthToShow = (shown: SdkValue | undefined, now: string | null) => {
+  const monthToShow = (shown: HeadlessValue | undefined, now: string | null) => {
     const day = typeof shown === 'string' ? shown : (shown?.[0] ?? now);
 
     if (defaultMonth) {
@@ -563,7 +565,7 @@ export function PickerRoot({
     monthToShow(value ?? defaultValue, typeof window === 'undefined' ? null : todayDate(timeZone)),
   );
   // The caller's controller, or one of our own: the check reads the value through it.
-  const [ownController] = useState(Sdk.createDatePickerController);
+  const [ownController] = useState(Headless.createDatePickerController);
   const controller = given ?? ownController;
   const [setOpen] = useState(() => (open: boolean) => {
     controller.setOpen(open);
@@ -588,7 +590,7 @@ export function PickerRoot({
   };
 
   return (
-    <Sdk.DatePicker
+    <Headless.DatePicker
       {...defined(props)}
       {...defined({ value, defaultValue })}
       mode={mode}
@@ -615,7 +617,11 @@ export function PickerRoot({
         const own = refusals.key === valueKey(state.value) ? refusals.errors : NO_ERRORS;
         // What ui-sdk refuses after our check: a range's end before its start (or past its
         // limits), a day `unavailable` names.
-        const refusedBySdk = state.invalid ? (mode === 'range' ? 'order' : 'unavailable') : null;
+        const refusedByHeadless = state.invalid
+          ? mode === 'range'
+            ? 'order'
+            : 'unavailable'
+          : null;
 
         return (
           <PickerContextProvider
@@ -629,7 +635,7 @@ export function PickerRoot({
             setOpen={setOpen}
             check={check}
             own={own}
-            error={own[0] ?? own[1] ?? refusedBySdk ?? error}
+            error={own[0] ?? own[1] ?? refusedByHeadless ?? error}
             bounds={{ min, max }}
             onErrorChange={onErrorChange}
             errorText={errorText}
@@ -640,7 +646,7 @@ export function PickerRoot({
           </PickerContextProvider>
         );
       }}
-    </Sdk.DatePicker>
+    </Headless.DatePicker>
   );
 }
 
@@ -821,7 +827,7 @@ export function PickerInput({
   }, [refusing]);
 
   return (
-    <Sdk.DatePickerInput
+    <Headless.DatePickerInput
       inputMode="decimal"
       enterKeyHint="done"
       {...defined(props)}

@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/hover-card';
+import * as Headless from '@ui-sdk/react/hover-card';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -36,9 +36,9 @@ export function HoverCardContent<Payload = unknown>({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Sdk.HoverCardContent<Payload>>) {
+}: ComponentProps<typeof Headless.HoverCardContent<Payload>>) {
   return (
-    <Sdk.HoverCardContent<Payload>
+    <Headless.HoverCardContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -47,6 +47,6 @@ export function HoverCardContent<Payload = unknown>({
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */
-export function HoverCardArrow(props: Loose<ComponentProps<typeof Sdk.HoverCardArrow>>) {
-  return <Sdk.HoverCardArrow {...defined(props)} />;
+export function HoverCardArrow(props: Loose<ComponentProps<typeof Headless.HoverCardArrow>>) {
+  return <Headless.HoverCardArrow {...defined(props)} />;
 }

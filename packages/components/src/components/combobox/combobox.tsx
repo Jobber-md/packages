@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/combobox';
+import * as Headless from '@ui-sdk/react/combobox';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { Children, createContext, isValidElement, use } from 'react';
@@ -20,11 +20,11 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
  * read `undefined` as unset.
  */
 export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> = Loose<
-  DistributiveOmit<Sdk.ComboboxProps<T, Multiple>, 'items'>,
+  DistributiveOmit<Headless.ComboboxProps<T, Multiple>, 'items'>,
   'multiple'
 > & {
   /** The items as data (`{ value, label }`), for the labels before the list opens. */
-  items?: readonly Sdk.ListData<T>[number][] | undefined;
+  items?: readonly Headless.ListData<T>[number][] | undefined;
 };
 
 /** Whether a part sits among a multiple combobox's chips, which are its frame. */
@@ -34,7 +34,7 @@ const InChipsContext = createContext(false);
 const InGroupContext = createContext(false);
 
 /** Every form of the root's props at once, as the wrapper hands them on. */
-type AnyComboboxProps = Sdk.ComboboxProps<unknown, boolean>;
+type AnyComboboxProps = Headless.ComboboxProps<unknown, boolean>;
 
 /**
  * The root. A screen reader hears `announcement` after typing pauses ("3 results") and when
@@ -90,7 +90,7 @@ export function Combobox<T = string, Multiple extends boolean | undefined = fals
 ) {
   const { children, ...options } = props as unknown as AnyComboboxProps;
 
-  return <Sdk.Combobox<unknown, boolean> {...options}>{children}</Sdk.Combobox>;
+  return <Headless.Combobox<unknown, boolean> {...options}>{children}</Headless.Combobox>;
 }
 
 export {
@@ -102,8 +102,8 @@ export {
 } from '@ui-sdk/react/combobox';
 export type { ComboboxController } from '@ui-sdk/react/combobox';
 
-export function ComboboxLabel(props: Loose<ComponentProps<typeof Sdk.ComboboxLabel>>) {
-  return <Sdk.ComboboxLabel {...defined(props)} />;
+export function ComboboxLabel(props: Loose<ComponentProps<typeof Headless.ComboboxLabel>>) {
+  return <Headless.ComboboxLabel {...defined(props)} />;
 }
 
 /**
@@ -131,7 +131,9 @@ export function ComboboxAddon({ align = 'start', ...props }: ComboboxAddonProps)
   return <span data-slot="combobox-addon" data-align={align} {...props} />;
 }
 
-export type ComboboxInputProps = Loose<Omit<ComponentProps<typeof Sdk.ComboboxInput>, 'size'>> & {
+export type ComboboxInputProps = Loose<
+  Omit<ComponentProps<typeof Headless.ComboboxInput>, 'size'>
+> & {
   /**
    * The chevron that opens the list, after the input: on by default for a single combobox
    * (whose ComboboxInput brings its frame), off among chips. Ignored in a ComboboxInputGroup,
@@ -164,7 +166,7 @@ export function ComboboxInput({
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
-  const input = <Sdk.ComboboxInput data-size={size} {...defined(props)} />;
+  const input = <Headless.ComboboxInput data-size={size} {...defined(props)} />;
 
   if (inGroup) {
     return input;
@@ -200,15 +202,15 @@ export function ComboboxInput({
 export function ComboboxTrigger({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxTrigger>>) {
+}: Loose<ComponentProps<typeof Headless.ComboboxTrigger>>) {
   return (
-    <Sdk.ComboboxTrigger {...defined(props)}>
+    <Headless.ComboboxTrigger {...defined(props)}>
       {children ?? <ChevronDownIcon aria-hidden />}
-    </Sdk.ComboboxTrigger>
+    </Headless.ComboboxTrigger>
   );
 }
 
-export interface ComboboxClearProps extends Loose<ComponentProps<typeof Sdk.ComboboxClear>> {
+export interface ComboboxClearProps extends Loose<ComponentProps<typeof Headless.ComboboxClear>> {
   /**
    * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by
    * default; better the field's own ("Clear department").
@@ -226,17 +228,17 @@ export function ComboboxClear({
   ...props
 }: ComboboxClearProps) {
   return (
-    <Sdk.ComboboxClear aria-label={label} title={label} {...defined(props)}>
+    <Headless.ComboboxClear aria-label={label} title={label} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
-    </Sdk.ComboboxClear>
+    </Headless.ComboboxClear>
   );
 }
 
-type SdkContentProps = ComponentProps<typeof Sdk.ComboboxContent>;
+type HeadlessContentProps = ComponentProps<typeof Headless.ComboboxContent>;
 
-export type ComboboxContentProps = Loose<Omit<SdkContentProps, 'anchor'>> & {
+export type ComboboxContentProps = Loose<Omit<HeadlessContentProps, 'anchor'>> & {
   /** What it opens against instead of the frame: an element, a ref to one, a selector, a point. */
-  anchor?: SdkContentProps['anchor'] | RefObject<HTMLElement | null> | undefined;
+  anchor?: HeadlessContentProps['anchor'] | RefObject<HTMLElement | null> | undefined;
 };
 
 /**
@@ -250,7 +252,7 @@ export function ComboboxContent({
   ...props
 }: ComboboxContentProps) {
   return (
-    <Sdk.ComboboxContent
+    <Headless.ComboboxContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -271,18 +273,18 @@ function boxOf(ref: RefObject<HTMLElement | null>) {
   };
 }
 
-export function ComboboxStatus(props: Loose<ComponentProps<typeof Sdk.ComboboxStatus>>) {
-  return <Sdk.ComboboxStatus {...defined(props)} />;
+export function ComboboxStatus(props: Loose<ComponentProps<typeof Headless.ComboboxStatus>>) {
+  return <Headless.ComboboxStatus {...defined(props)} />;
 }
 
-export function ComboboxEmpty(props: Loose<ComponentProps<typeof Sdk.ComboboxEmpty>>) {
-  return <Sdk.ComboboxEmpty {...defined(props)} />;
+export function ComboboxEmpty(props: Loose<ComponentProps<typeof Headless.ComboboxEmpty>>) {
+  return <Headless.ComboboxEmpty {...defined(props)} />;
 }
 
-type SdkListProps = ComponentProps<typeof Sdk.ComboboxList>;
+type HeadlessListProps = ComponentProps<typeof Headless.ComboboxList>;
 
-export type ComboboxListProps<Item = Sdk.ListData<unknown>[number]> = Loose<
-  Omit<SdkListProps, 'children'>
+export type ComboboxListProps<Item = Headless.ListData<unknown>[number]> = Loose<
+  Omit<HeadlessListProps, 'children'>
 > & {
   /**
    * The items, or a function that renders each of the list's items now (the root's `items`,
@@ -292,30 +294,32 @@ export type ComboboxListProps<Item = Sdk.ListData<unknown>[number]> = Loose<
 };
 
 /** The options; with the root's `items`, `children` may render each: `(item) => …`. */
-export function ComboboxList<Item = Sdk.ListData<unknown>[number]>({
+export function ComboboxList<Item = Headless.ListData<unknown>[number]>({
   children,
   ...props
 }: ComboboxListProps<Item>) {
   return (
-    <Sdk.ComboboxList {...defined(props)}>
+    <Headless.ComboboxList {...defined(props)}>
       {typeof children === 'function'
         ? (state) =>
             (state.items as unknown as readonly Item[]).map((item, index) => children(item, index))
         : children}
-    </Sdk.ComboboxList>
+    </Headless.ComboboxList>
   );
 }
 
-export function ComboboxSeparator(props: Loose<ComponentProps<typeof Sdk.ComboboxSeparator>>) {
-  return <Sdk.ComboboxSeparator {...defined(props)} />;
+export function ComboboxSeparator(props: Loose<ComponentProps<typeof Headless.ComboboxSeparator>>) {
+  return <Headless.ComboboxSeparator {...defined(props)} />;
 }
 
-export function ComboboxGroupLabel(props: Loose<ComponentProps<typeof Sdk.ComboboxGroupLabel>>) {
-  return <Sdk.ComboboxGroupLabel {...defined(props)} />;
+export function ComboboxGroupLabel(
+  props: Loose<ComponentProps<typeof Headless.ComboboxGroupLabel>>,
+) {
+  return <Headless.ComboboxGroupLabel {...defined(props)} />;
 }
 
 export type ComboboxItemProps<T = string> = Loose<
-  Omit<PartProps<'div', Sdk.ComboboxItemState>, Clashing> & Sdk.ComboboxItemProps<T>
+  Omit<PartProps<'div', Headless.ComboboxItemState>, Clashing> & Headless.ComboboxItemProps<T>
 >;
 
 /**
@@ -346,9 +350,9 @@ export function ComboboxItem<T = string>({
     );
 
   return (
-    <Sdk.ComboboxItem<T> {...defined(props)}>
+    <Headless.ComboboxItem<T> {...defined(props)}>
       {typeof children === 'function' ? (
-        (state: Sdk.ComboboxItemState) => (
+        (state: Headless.ComboboxItemState) => (
           <>
             {children(state)}
             {indicator ? <ComboboxItemIndicator /> : null}
@@ -360,7 +364,7 @@ export function ComboboxItem<T = string>({
           {own ? <ComboboxItemIndicator /> : null}
         </>
       )}
-    </Sdk.ComboboxItem>
+    </Headless.ComboboxItem>
   );
 }
 
@@ -375,11 +379,11 @@ function hasIndicator(children: unknown) {
 export function ComboboxItemIndicator({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxItemIndicator>>) {
+}: Loose<ComponentProps<typeof Headless.ComboboxItemIndicator>>) {
   return (
-    <Sdk.ComboboxItemIndicator {...defined(props)}>
+    <Headless.ComboboxItemIndicator {...defined(props)}>
       {children ?? <CheckIcon aria-hidden />}
-    </Sdk.ComboboxItemIndicator>
+    </Headless.ComboboxItemIndicator>
   );
 }
 
@@ -387,8 +391,8 @@ export function ComboboxItemIndicator({
  * "Create «…»": an option for the typed text when no item's label matches it. `onCreate`
  * saves it (a promise keeps the option pending) and chooses the new item itself.
  */
-export function ComboboxCreate(props: Loose<ComponentProps<typeof Sdk.ComboboxCreate>>) {
-  return <Sdk.ComboboxCreate {...defined(props)} />;
+export function ComboboxCreate(props: Loose<ComponentProps<typeof Headless.ComboboxCreate>>) {
+  return <Headless.ComboboxCreate {...defined(props)} />;
 }
 
 /**
@@ -399,16 +403,16 @@ export function ComboboxCreate(props: Loose<ComponentProps<typeof Sdk.ComboboxCr
 export function ComboboxChips({
   size = 'md',
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxChips>> & { size?: ControlSize | undefined }) {
+}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: ControlSize | undefined }) {
   return (
     <InChipsContext value>
-      <Sdk.ComboboxChips data-size={size} {...defined(props)} />
+      <Headless.ComboboxChips data-size={size} {...defined(props)} />
     </InChipsContext>
   );
 }
 
 export type ComboboxChipProps<T = string> = Loose<
-  Omit<PartProps<'div', Sdk.ComboboxChipState>, Clashing> & Sdk.ComboboxChipProps<T>
+  Omit<PartProps<'div', Headless.ComboboxChipState>, Clashing> & Headless.ComboboxChipProps<T>
 >;
 
 /**
@@ -421,7 +425,7 @@ export function ComboboxChip<T = string>({
   ...props
 }: ComboboxChipProps<T> & { removeLabel?: string | undefined }) {
   return (
-    <Sdk.ComboboxChip<T> {...defined(props)}>
+    <Headless.ComboboxChip<T> {...defined(props)}>
       {removeLabel === undefined ? (
         children
       ) : (
@@ -430,7 +434,7 @@ export function ComboboxChip<T = string>({
           <ComboboxChipRemove aria-label={removeLabel} />
         </>
       )}
-    </Sdk.ComboboxChip>
+    </Headless.ComboboxChip>
   );
 }
 
@@ -438,10 +442,10 @@ export function ComboboxChip<T = string>({
 export function ComboboxChipRemove({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxChipRemove>>) {
+}: Loose<ComponentProps<typeof Headless.ComboboxChipRemove>>) {
   return (
-    <Sdk.ComboboxChipRemove {...defined(props)}>
+    <Headless.ComboboxChipRemove {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
-    </Sdk.ComboboxChipRemove>
+    </Headless.ComboboxChipRemove>
   );
 }

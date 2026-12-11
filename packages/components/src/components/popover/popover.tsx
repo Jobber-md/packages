@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/popover';
+import * as Headless from '@ui-sdk/react/popover';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -40,9 +40,9 @@ export function PopoverContent({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverContent>>) {
+}: Loose<ComponentProps<typeof Headless.PopoverContent>>) {
   return (
-    <Sdk.PopoverContent
+    <Headless.PopoverContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -50,12 +50,14 @@ export function PopoverContent({
   );
 }
 
-export function PopoverTitle(props: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
-  return <Sdk.PopoverTitle {...defined(props)} />;
+export function PopoverTitle(props: Loose<ComponentProps<typeof Headless.PopoverTitle>>) {
+  return <Headless.PopoverTitle {...defined(props)} />;
 }
 
-export function PopoverDescription(props: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
-  return <Sdk.PopoverDescription {...defined(props)} />;
+export function PopoverDescription(
+  props: Loose<ComponentProps<typeof Headless.PopoverDescription>>,
+) {
+  return <Headless.PopoverDescription {...defined(props)} />;
 }
 
 /** The title and description, one block at the popover's top. */
@@ -82,12 +84,12 @@ export function PopoverCloseButton({
   ...props
 }: PopoverCloseButtonProps) {
   return (
-    <Sdk.PopoverClose
+    <Headless.PopoverClose
       data-close-button=""
       render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
-    </Sdk.PopoverClose>
+    </Headless.PopoverClose>
   );
 }
 
@@ -95,11 +97,11 @@ export function PopoverCloseButton({
  * The keys that open the popover, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function PopoverShortcut(props: Loose<ComponentProps<typeof Sdk.PopoverShortcut>>) {
-  return <Sdk.PopoverShortcut {...defined(props)} />;
+export function PopoverShortcut(props: Loose<ComponentProps<typeof Headless.PopoverShortcut>>) {
+  return <Headless.PopoverShortcut {...defined(props)} />;
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */
-export function PopoverArrow(props: Loose<ComponentProps<typeof Sdk.PopoverArrow>>) {
-  return <Sdk.PopoverArrow {...defined(props)} />;
+export function PopoverArrow(props: Loose<ComponentProps<typeof Headless.PopoverArrow>>) {
+  return <Headless.PopoverArrow {...defined(props)} />;
 }

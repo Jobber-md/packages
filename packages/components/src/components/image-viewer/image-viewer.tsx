@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/dialog';
+import * as Headless from '@ui-sdk/react/dialog';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
@@ -57,11 +57,11 @@ export interface ImageViewerImage {
   caption?: ReactNode;
 }
 
-type SdkDialogProps = ComponentProps<typeof Sdk.Dialog>;
+type HeadlessDialogProps = ComponentProps<typeof Headless.Dialog>;
 
 type DialogPropsTaken = Loose<
-  Pick<SdkDialogProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'onOpenChangeComplete'>
-> & { controller?: SdkDialogProps['controller'] | undefined };
+  Pick<HeadlessDialogProps, 'open' | 'defaultOpen' | 'onOpenChange' | 'onOpenChangeComplete'>
+> & { controller?: HeadlessDialogProps['controller'] | undefined };
 
 /** What the viewer says: English by default, the app's own words in another language. */
 interface ImageViewerTexts {
@@ -168,21 +168,21 @@ export function ImageViewer({
   ...props
 }: ImageViewerProps) {
   const group = useId();
-  const [own] = useState(() => Sdk.createDialogController());
+  const [own] = useState(() => Headless.createDialogController());
   const dialog = controller ?? own;
   // The image on show, for where focus goes back to when it closes.
   const shownRef = useRef(0);
 
   return (
     <ImageViewerGroup value={group}>
-      <Sdk.Dialog {...defined(props)} controller={dialog}>
+      <Headless.Dialog {...defined(props)} controller={dialog}>
         {children}
         {/* Slots of its own, not the dialog's: dialog.css draws `dialog-backdrop` and `dialog-content`. */}
-        <Sdk.DialogBackdrop
+        <Headless.DialogBackdrop
           render={withSlot('image-viewer-backdrop', 'div', undefined)}
           data-color-scheme={colorScheme}
         />
-        <Sdk.DialogContent
+        <Headless.DialogContent
           render={withSlot('image-viewer-content', 'div', undefined)}
           data-color-scheme={colorScheme}
           initialFocus="content"
@@ -213,14 +213,14 @@ export function ImageViewer({
               }}
             />
           )}
-        </Sdk.DialogContent>
-      </Sdk.Dialog>
+        </Headless.DialogContent>
+      </Headless.Dialog>
     </ImageViewerGroup>
   );
 }
 
 export type ImageViewerTriggerProps = Loose<
-  Omit<ComponentProps<typeof Sdk.DialogTrigger>, 'payload'>
+  Omit<ComponentProps<typeof Headless.DialogTrigger>, 'payload'>
 > & {
   /** Which of the `images` it opens. */
   index: number;
@@ -239,7 +239,7 @@ export function ImageViewerTrigger({ index, render, ...props }: ImageViewerTrigg
   }
 
   return (
-    <Sdk.DialogTrigger
+    <Headless.DialogTrigger
       {...defined(props)}
       payload={index}
       data-image-viewer={group}
@@ -364,9 +364,9 @@ function ImageViewerContent({
 
   return (
     <>
-      <Sdk.DialogTitle render={withSlot('image-viewer-title', 'h2', undefined)}>
+      <Headless.DialogTitle render={withSlot('image-viewer-title', 'h2', undefined)}>
         {texts.label}
-      </Sdk.DialogTitle>
+      </Headless.DialogTitle>
       <div data-slot="image-viewer-bar">
         <ImageViewerCounter handle={handle} counter={texts.counter} />
         <div data-slot="image-viewer-actions">
@@ -382,11 +382,11 @@ function ImageViewerContent({
           <ImageViewerButton handle={handle} slot="zoomIn" label={texts.zoomInLabel} look={barLook}>
             <ZoomInIcon aria-hidden />
           </ImageViewerButton>
-          <Sdk.DialogClose
+          <Headless.DialogClose
             render={<Button variant="ghost" tone="neutral" aria-label={texts.closeLabel} />}
           >
             <XIcon aria-hidden />
-          </Sdk.DialogClose>
+          </Headless.DialogClose>
         </div>
       </div>
       <ImageViewerStage

@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/image-cropper';
+import * as Headless from '@ui-sdk/react/image-cropper';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -23,7 +23,7 @@ export type {
   ImageCropperShape,
 } from '@ui-sdk/react/image-cropper';
 
-export type ImageCropperProps = Loose<ComponentProps<typeof Sdk.ImageCropper>>;
+export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCropper>>;
 
 /**
  * Holds the crop and the picture's `src`: a group, named by its `aria-label`.
@@ -71,51 +71,51 @@ export type ImageCropperProps = Loose<ComponentProps<typeof Sdk.ImageCropper>>;
  * "resize handle") and the selection's `aria-valuetext` ("300 by 300 pixels, at 50, 0").
  */
 export function ImageCropper(props: ImageCropperProps) {
-  return <Sdk.ImageCropper {...defined(props)} />;
+  return <Headless.ImageCropper {...defined(props)} />;
 }
 
-type SdkViewportProps = ComponentProps<typeof Sdk.ImageCropperViewport>;
+type HeadlessViewportProps = ComponentProps<typeof Headless.ImageCropperViewport>;
 
 /** Where the picture shows: a box fits it whole; a frame takes the size it is given. */
-export function ImageCropperViewport(props: Loose<SdkViewportProps>) {
-  return <Sdk.ImageCropperViewport {...defined(props)} />;
+export function ImageCropperViewport(props: Loose<HeadlessViewportProps>) {
+  return <Headless.ImageCropperViewport {...defined(props)} />;
 }
 
-type SdkImageProps = ComponentProps<typeof Sdk.ImageCropperImage>;
+type HeadlessImageProps = ComponentProps<typeof Headless.ImageCropperImage>;
 
 /**
  * The picture, turned and flipped. No text of its own by default (`alt=""`): the cropper is
  * named, and the selection says the crop. `onLoad` and `onError` are the image's own.
  */
-export function ImageCropperImage({ alt, ...props }: Loose<SdkImageProps>) {
-  return <Sdk.ImageCropperImage {...defined(props)} alt={alt ?? ''} />;
+export function ImageCropperImage({ alt, ...props }: Loose<HeadlessImageProps>) {
+  return <Headless.ImageCropperImage {...defined(props)} alt={alt ?? ''} />;
 }
 
-type SdkSelectionProps = ComponentProps<typeof Sdk.ImageCropperSelection>;
+type HeadlessSelectionProps = ComponentProps<typeof Headless.ImageCropperSelection>;
 
 /** The crop over the picture: a slider the pointer drags and the arrows move. */
 export function ImageCropperSelection({
   'aria-label': label = 'Crop',
   ...props
-}: Loose<SdkSelectionProps>) {
-  return <Sdk.ImageCropperSelection {...defined(props)} aria-label={label} />;
+}: Loose<HeadlessSelectionProps>) {
+  return <Headless.ImageCropperSelection {...defined(props)} aria-label={label} />;
 }
 
-type SdkGridProps = ComponentProps<typeof Sdk.ImageCropperGrid>;
+type HeadlessGridProps = ComponentProps<typeof Headless.ImageCropperGrid>;
 
 /** Lines across the selection in thirds, shown while a pointer drags. */
-export function ImageCropperGrid(props: Loose<SdkGridProps>) {
-  return <Sdk.ImageCropperGrid {...defined(props)} />;
+export function ImageCropperGrid(props: Loose<HeadlessGridProps>) {
+  return <Headless.ImageCropperGrid {...defined(props)} />;
 }
 
-type SdkHandleProps = ComponentProps<typeof Sdk.ImageCropperHandle>;
+type HeadlessHandleProps = ComponentProps<typeof Headless.ImageCropperHandle>;
 
-export type ImageCropperHandleProps = Loose<Omit<SdkHandleProps, 'position'>> & {
-  position: Sdk.ImageCropperHandlePosition;
+export type ImageCropperHandleProps = Loose<Omit<HeadlessHandleProps, 'position'>> & {
+  position: Headless.ImageCropperHandlePosition;
 };
 
 /** A handle's name by where it sits, unless `aria-label` gives another. */
-const HANDLE_NAMES: Record<Sdk.ImageCropperHandlePosition, string> = {
+const HANDLE_NAMES: Record<Headless.ImageCropperHandlePosition, string> = {
   n: 'Top edge',
   e: 'Right edge',
   s: 'Bottom edge',
@@ -132,16 +132,19 @@ const HANDLE_NAMES: Record<Sdk.ImageCropperHandlePosition, string> = {
  */
 export function ImageCropperHandle({ 'aria-label': label, ...props }: ImageCropperHandleProps) {
   return (
-    <Sdk.ImageCropperHandle
+    <Headless.ImageCropperHandle
       {...defined(props)}
       aria-label={label ?? HANDLE_NAMES[props.position]}
     />
   );
 }
 
-type SdkZoomProps = ComponentProps<typeof Sdk.ImageCropperZoom>;
+type HeadlessZoomProps = ComponentProps<typeof Headless.ImageCropperZoom>;
 
 /** A range input for the zoom, from 1 to the cropper's `maxZoom`. */
-export function ImageCropperZoom({ 'aria-label': label = 'Zoom', ...props }: Loose<SdkZoomProps>) {
-  return <Sdk.ImageCropperZoom {...defined(props)} aria-label={label} />;
+export function ImageCropperZoom({
+  'aria-label': label = 'Zoom',
+  ...props
+}: Loose<HeadlessZoomProps>) {
+  return <Headless.ImageCropperZoom {...defined(props)} aria-label={label} />;
 }

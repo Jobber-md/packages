@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/toolbar';
+import * as Headless from '@ui-sdk/react/toolbar';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -15,8 +15,8 @@ export type { ToolbarController } from '@ui-sdk/react/toolbar';
  * join it by themselves; menu and select triggers join through ToolbarButton's `render`. Its
  * look is CSS (toolbar.css), so a `className` of the app's sits above it.
  */
-export function Toolbar(props: Loose<ComponentProps<typeof Sdk.Toolbar>>) {
-  return <Sdk.Toolbar {...defined(props)} />;
+export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>>) {
+  return <Headless.Toolbar {...defined(props)} />;
 }
 
 /**
@@ -24,23 +24,23 @@ export function Toolbar(props: Loose<ComponentProps<typeof Sdk.Toolbar>>) {
  * (`<ToolbarButton render={<MenuTrigger />} />`): the element is then the trigger's, with the
  * trigger's slot, and `data-toolbar-button` keeps the toolbar's look on it (toolbar.css).
  */
-export function ToolbarButton(props: Loose<ComponentProps<typeof Sdk.ToolbarButton>>) {
-  return <Sdk.ToolbarButton data-toolbar-button="" {...defined(props)} />;
+export function ToolbarButton(props: Loose<ComponentProps<typeof Headless.ToolbarButton>>) {
+  return <Headless.ToolbarButton data-toolbar-button="" {...defined(props)} />;
 }
 
-export function ToolbarLink(props: Loose<ComponentProps<typeof Sdk.ToolbarLink>>) {
-  return <Sdk.ToolbarLink {...defined(props)} />;
+export function ToolbarLink(props: Loose<ComponentProps<typeof Headless.ToolbarLink>>) {
+  return <Headless.ToolbarLink {...defined(props)} />;
 }
 
 /** Across the toolbar: a vertical line in a horizontal toolbar, and the reverse. */
-export function ToolbarSeparator(props: Loose<ComponentProps<typeof Sdk.ToolbarSeparator>>) {
-  return <Sdk.ToolbarSeparator {...defined(props)} />;
+export function ToolbarSeparator(props: Loose<ComponentProps<typeof Headless.ToolbarSeparator>>) {
+  return <Headless.ToolbarSeparator {...defined(props)} />;
 }
 
-export function ToolbarGroup(props: Loose<ComponentProps<typeof Sdk.ToolbarGroup>>) {
-  return <Sdk.ToolbarGroup {...defined(props)} />;
+export function ToolbarGroup(props: Loose<ComponentProps<typeof Headless.ToolbarGroup>>) {
+  return <Headless.ToolbarGroup {...defined(props)} />;
 }
 
-export function ToolbarInput(props: Loose<ComponentProps<typeof Sdk.ToolbarInput>>) {
-  return <Sdk.ToolbarInput {...defined(props)} />;
+export function ToolbarInput(props: Loose<ComponentProps<typeof Headless.ToolbarInput>>) {
+  return <Headless.ToolbarInput {...defined(props)} />;
 }

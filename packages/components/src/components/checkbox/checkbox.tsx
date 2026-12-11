@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/checkbox';
+import * as Headless from '@ui-sdk/react/checkbox';
 import { CheckIcon, MinusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -9,9 +9,9 @@ import type { Loose } from '#/sdk/loose.js';
 export { createCheckboxController } from '@ui-sdk/react/checkbox';
 export type { CheckboxController, CheckedState } from '@ui-sdk/react/checkbox';
 
-type SdkCheckboxProps = ComponentProps<typeof Sdk.Checkbox>;
+type HeadlessCheckboxProps = ComponentProps<typeof Headless.Checkbox>;
 
-export type CheckboxProps = Loose<SdkCheckboxProps>;
+export type CheckboxProps = Loose<HeadlessCheckboxProps>;
 
 /**
  * On ui-sdk: a button and the hidden native checkbox the form submits. `checked` is
@@ -22,21 +22,23 @@ export type CheckboxProps = Loose<SdkCheckboxProps>;
  * Without children it draws its indicator (a tick, a dash); children replace it.
  */
 export function Checkbox({ children, ...props }: CheckboxProps) {
-  return <Sdk.Checkbox {...defined(props)}>{children ?? <CheckboxIndicator />}</Sdk.Checkbox>;
+  return (
+    <Headless.Checkbox {...defined(props)}>{children ?? <CheckboxIndicator />}</Headless.Checkbox>
+  );
 }
 
-type SdkIndicatorProps = ComponentProps<typeof Sdk.CheckboxIndicator>;
+type HeadlessIndicatorProps = ComponentProps<typeof Headless.CheckboxIndicator>;
 
 /** A tick when checked, a dash when indeterminate (pass children to replace both). */
-export function CheckboxIndicator({ children, ...props }: Loose<SdkIndicatorProps>) {
+export function CheckboxIndicator({ children, ...props }: Loose<HeadlessIndicatorProps>) {
   return (
-    <Sdk.CheckboxIndicator {...defined(props)}>
+    <Headless.CheckboxIndicator {...defined(props)}>
       {children ?? (
         <>
           <CheckIcon data-slot="checkbox-check" />
           <MinusIcon data-slot="checkbox-dash" />
         </>
       )}
-    </Sdk.CheckboxIndicator>
+    </Headless.CheckboxIndicator>
   );
 }

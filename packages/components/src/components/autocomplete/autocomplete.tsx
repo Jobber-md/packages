@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/autocomplete';
+import * as Headless from '@ui-sdk/react/autocomplete';
 import { ChevronDownIcon, XIcon } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
@@ -32,8 +32,8 @@ import type { Loose } from '#/sdk/loose.js';
  * </Autocomplete>
  * ```
  */
-export function Autocomplete(props: Loose<ComponentProps<typeof Sdk.Autocomplete>>) {
-  return <Sdk.Autocomplete {...defined(props)} />;
+export function Autocomplete(props: Loose<ComponentProps<typeof Headless.Autocomplete>>) {
+  return <Headless.Autocomplete {...defined(props)} />;
 }
 
 export {
@@ -44,8 +44,8 @@ export {
 } from '@ui-sdk/react/autocomplete';
 export type { AutocompleteController } from '@ui-sdk/react/autocomplete';
 
-export function AutocompleteLabel(props: Loose<ComponentProps<typeof Sdk.AutocompleteLabel>>) {
-  return <Sdk.AutocompleteLabel {...defined(props)} />;
+export function AutocompleteLabel(props: Loose<ComponentProps<typeof Headless.AutocompleteLabel>>) {
+  return <Headless.AutocompleteLabel {...defined(props)} />;
 }
 
 /** Set by AutocompleteInputGroup: an input inside it leaves the buttons to the group. */
@@ -65,7 +65,7 @@ export function AutocompleteInputGroup(props: ComponentProps<'div'>) {
 }
 
 export type AutocompleteInputProps = Loose<
-  Omit<ComponentProps<typeof Sdk.AutocompleteInput>, 'size'>
+  Omit<ComponentProps<typeof Headless.AutocompleteInput>, 'size'>
 > & {
   size?: ControlSize | undefined;
   /** The button that empties the field, over its end while there is text. */
@@ -92,7 +92,7 @@ export function AutocompleteInput({
 }: AutocompleteInputProps) {
   const inGroup = use(InGroupContext);
 
-  const input = <Sdk.AutocompleteInput data-size={size} {...defined(props)} />;
+  const input = <Headless.AutocompleteInput data-size={size} {...defined(props)} />;
 
   if (inGroup || (!showClear && !showTrigger)) {
     return input;
@@ -111,16 +111,16 @@ export function AutocompleteInput({
 export function AutocompleteTrigger({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteTrigger>>) {
+}: Loose<ComponentProps<typeof Headless.AutocompleteTrigger>>) {
   return (
-    <Sdk.AutocompleteTrigger {...defined(props)}>
+    <Headless.AutocompleteTrigger {...defined(props)}>
       {children ?? <ChevronDownIcon aria-hidden />}
-    </Sdk.AutocompleteTrigger>
+    </Headless.AutocompleteTrigger>
   );
 }
 
 export interface AutocompleteClearProps extends Loose<
-  Loose<ComponentProps<typeof Sdk.AutocompleteClear>>
+  Loose<ComponentProps<typeof Headless.AutocompleteClear>>
 > {
   /**
    * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by
@@ -139,9 +139,9 @@ export function AutocompleteClear({
   ...props
 }: AutocompleteClearProps) {
   return (
-    <Sdk.AutocompleteClear aria-label={label} title={label} {...defined(props)}>
+    <Headless.AutocompleteClear aria-label={label} title={label} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
-    </Sdk.AutocompleteClear>
+    </Headless.AutocompleteClear>
   );
 }
 
@@ -153,9 +153,9 @@ export function AutocompleteContent({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Sdk.AutocompleteContent>>) {
+}: Loose<ComponentProps<typeof Headless.AutocompleteContent>>) {
   return (
-    <Sdk.AutocompleteContent
+    <Headless.AutocompleteContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -163,31 +163,33 @@ export function AutocompleteContent({
   );
 }
 
-export function AutocompleteStatus(props: Loose<ComponentProps<typeof Sdk.AutocompleteStatus>>) {
-  return <Sdk.AutocompleteStatus {...defined(props)} />;
+export function AutocompleteStatus(
+  props: Loose<ComponentProps<typeof Headless.AutocompleteStatus>>,
+) {
+  return <Headless.AutocompleteStatus {...defined(props)} />;
 }
 
-export function AutocompleteEmpty(props: Loose<ComponentProps<typeof Sdk.AutocompleteEmpty>>) {
-  return <Sdk.AutocompleteEmpty {...defined(props)} />;
+export function AutocompleteEmpty(props: Loose<ComponentProps<typeof Headless.AutocompleteEmpty>>) {
+  return <Headless.AutocompleteEmpty {...defined(props)} />;
 }
 
-export function AutocompleteList(props: Loose<ComponentProps<typeof Sdk.AutocompleteList>>) {
-  return <Sdk.AutocompleteList {...defined(props)} />;
+export function AutocompleteList(props: Loose<ComponentProps<typeof Headless.AutocompleteList>>) {
+  return <Headless.AutocompleteList {...defined(props)} />;
 }
 
 export function AutocompleteSeparator(
-  props: Loose<ComponentProps<typeof Sdk.AutocompleteSeparator>>,
+  props: Loose<ComponentProps<typeof Headless.AutocompleteSeparator>>,
 ) {
-  return <Sdk.AutocompleteSeparator {...defined(props)} />;
+  return <Headless.AutocompleteSeparator {...defined(props)} />;
 }
 
 export function AutocompleteGroupLabel(
-  props: Loose<ComponentProps<typeof Sdk.AutocompleteGroupLabel>>,
+  props: Loose<ComponentProps<typeof Headless.AutocompleteGroupLabel>>,
 ) {
-  return <Sdk.AutocompleteGroupLabel {...defined(props)} />;
+  return <Headless.AutocompleteGroupLabel {...defined(props)} />;
 }
 
 /** One suggestion: choosing it fills the field with its text. */
-export function AutocompleteItem(props: Loose<ComponentProps<typeof Sdk.AutocompleteItem>>) {
-  return <Sdk.AutocompleteItem {...defined(props)} />;
+export function AutocompleteItem(props: Loose<ComponentProps<typeof Headless.AutocompleteItem>>) {
+  return <Headless.AutocompleteItem {...defined(props)} />;
 }

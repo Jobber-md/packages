@@ -249,7 +249,7 @@ that:
 
 ```tsx
 // Chip: ui-sdk's Toggle, with a slot of its own.
-<Sdk.Toggle {...props} render={withSlot('chip', 'button', render)} />
+<Headless.Toggle {...props} render={withSlot('chip', 'button', render)} />
 ```
 
 ```ts
@@ -747,7 +747,7 @@ component, regenerated from its recipes as they are then; nothing loads it.
   `[data-slot='…']`, a variant a nested `&[data-<axis>='<value>']`, and a default value matches with no attribute too:
   `:is([data-size='md'], :not([data-size]))`. Classes stay as `@apply`, checked against Tailwind's design system.
 - **Which element.** The script reads the TSX: the element whose `className` calls `styles.trigger()` gives the slot its
-  `data-slot`, which is the attribute on a `<div>`, ui-sdk's for a `Sdk.PopoverTrigger`, a kit part's root
+  `data-slot`, which is the attribute on a `<div>`, ui-sdk's for a `Headless.PopoverTrigger`, a kit part's root
   (`<DialogPopup>` is ui-sdk's `dialog-content`), or `withSlot`'s. A slot whose element has none gets the name it should
   take (`chip-count`), marked **new** in the report.
 - **Variants on the root.** They sit on the element the TSX hands them to; where a context hands them on (Chip's look

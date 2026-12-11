@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/menubar';
+import * as Headless from '@ui-sdk/react/menubar';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -14,6 +14,6 @@ export type { MenubarController } from '@ui-sdk/react/menubar';
  * open menus. Each `Menu` inside joins it; its menus are always popovers. Its look is CSS
  * (menubar.css), so a `className` of the app's sits above it.
  */
-export function Menubar(props: Loose<ComponentProps<typeof Sdk.Menubar>>) {
-  return <Sdk.Menubar {...defined(props)} />;
+export function Menubar(props: Loose<ComponentProps<typeof Headless.Menubar>>) {
+  return <Headless.Menubar {...defined(props)} />;
 }

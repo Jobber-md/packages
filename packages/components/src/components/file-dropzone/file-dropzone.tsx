@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/file-input';
+import * as Headless from '@ui-sdk/react/file-input';
 import type { FileInputChange, FileRejection } from '@ui-sdk/react/file-input';
 import { useRef } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
@@ -136,7 +136,7 @@ export function FileDropzone({
   };
 
   return (
-    <Sdk.FileInput
+    <Headless.FileInput
       {...defined({ accept, multiple, maxFiles, maxSize, minSize, validate, disabled })}
       value={NO_FILES}
       onValueChange={(_, details) => {
@@ -153,15 +153,15 @@ export function FileDropzone({
       }}
       announcement={announcement}
     >
-      <Sdk.FileInputDropzone data-invalid={invalid || undefined} {...defined(props)}>
-        <Sdk.FileInputTrigger
+      <Headless.FileInputDropzone data-invalid={invalid || undefined} {...defined(props)}>
+        <Headless.FileInputTrigger
           {...defined({ 'aria-labelledby': labelledBy })}
           aria-invalid={invalid || undefined}
         >
           {children}
-        </Sdk.FileInputTrigger>
-      </Sdk.FileInputDropzone>
-    </Sdk.FileInput>
+        </Headless.FileInputTrigger>
+      </Headless.FileInputDropzone>
+    </Headless.FileInput>
   );
 }
 

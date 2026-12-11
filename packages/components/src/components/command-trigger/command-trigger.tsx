@@ -1,6 +1,6 @@
 'use client';
 
-import * as SdkDialog from '@ui-sdk/react/dialog';
+import * as HeadlessDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
 import { withSlot } from '#/sdk/with-slot.js';
@@ -33,12 +33,12 @@ export function CommandTrigger({
   variant = 'raised',
   render,
   ...props
-}: ComponentProps<typeof SdkDialog.DialogTrigger> & {
+}: ComponentProps<typeof HeadlessDialog.DialogTrigger> & {
   /** `raised` (the default) on a grey page or in the sidebar, `outline` in a white bar. */
   variant?: CommandTriggerVariant | undefined;
 }) {
   return (
-    <SdkDialog.DialogTrigger
+    <HeadlessDialog.DialogTrigger
       data-variant={variant}
       {...props}
       // ui-sdk's slot is `dialog-trigger`, which a dialog's own trigger keeps: ours (sdk/with-slot.ts).

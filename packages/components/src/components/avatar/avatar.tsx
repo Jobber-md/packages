@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/avatar';
+import * as Headless from '@ui-sdk/react/avatar';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -8,7 +8,7 @@ import type { Loose } from '#/sdk/loose.js';
 
 import type { AvatarSize } from './avatar-variants.js';
 
-export interface AvatarProps extends Loose<ComponentProps<typeof Sdk.Avatar>> {
+export interface AvatarProps extends Loose<ComponentProps<typeof Headless.Avatar>> {
   /** 32, 36 or 48 px: md by default. */
   size?: AvatarSize | undefined;
 }
@@ -19,15 +19,15 @@ export interface AvatarProps extends Loose<ComponentProps<typeof Sdk.Avatar>> {
  * CSS (avatar.css), by `data-size`.
  */
 export function Avatar({ size = 'md', ...props }: AvatarProps) {
-  return <Sdk.Avatar data-size={size} {...defined(props)} />;
+  return <Headless.Avatar data-size={size} {...defined(props)} />;
 }
 
-export function AvatarImage(props: Loose<ComponentProps<typeof Sdk.AvatarImage>>) {
-  return <Sdk.AvatarImage {...defined(props)} />;
+export function AvatarImage(props: Loose<ComponentProps<typeof Headless.AvatarImage>>) {
+  return <Headless.AvatarImage {...defined(props)} />;
 }
 
-export function AvatarFallback(props: Loose<ComponentProps<typeof Sdk.AvatarFallback>>) {
-  return <Sdk.AvatarFallback {...defined(props)} />;
+export function AvatarFallback(props: Loose<ComponentProps<typeof Headless.AvatarFallback>>) {
+  return <Headless.AvatarFallback {...defined(props)} />;
 }
 
 /**

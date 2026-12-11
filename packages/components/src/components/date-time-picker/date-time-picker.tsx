@@ -1,8 +1,8 @@
 'use client';
 
 import type { ChangeDetails } from '@ui-sdk/core';
-import * as SdkField from '@ui-sdk/react/field';
-import * as Sdk from '@ui-sdk/react/time-input';
+import * as HeadlessField from '@ui-sdk/react/field';
+import * as Headless from '@ui-sdk/react/time-input';
 import type { TimeInputValueChangeReason } from '@ui-sdk/react/time-input';
 import { createContext, use, useCallback, useMemo, useState } from 'react';
 import type { ComponentProps, FocusEvent, ReactNode } from 'react';
@@ -256,7 +256,7 @@ export function DateTimePickerClear(props: ComponentProps<typeof DatePickerClear
 }
 
 export type DateTimePickerTimeProps = Omit<
-  ComponentProps<typeof Sdk.TimeInput>,
+  ComponentProps<typeof Headless.TimeInput>,
   | 'value'
   | 'defaultValue'
   | 'onValueChange'
@@ -285,8 +285,8 @@ export function DateTimePickerTime({
   const { disabled, readOnly } = usePicker();
 
   return (
-    <SdkField.Field render={withSlot('date-time-picker-time-field', 'div', undefined)}>
-      <Sdk.TimeInput
+    <HeadlessField.Field render={withSlot('date-time-picker-time-field', 'div', undefined)}>
+      <Headless.TimeInput
         aria-label={label}
         locale={locale}
         disabled={disabled}
@@ -316,10 +316,12 @@ export function DateTimePickerTime({
         {...props}
       >
         {({ segments }) =>
-          segments.map((segment) => <Sdk.TimeInputSegment key={segment.key} segment={segment} />)
+          segments.map((segment) => (
+            <Headless.TimeInputSegment key={segment.key} segment={segment} />
+          ))
         }
-      </Sdk.TimeInput>
-    </SdkField.Field>
+      </Headless.TimeInput>
+    </HeadlessField.Field>
   );
 }
 
