@@ -1,0 +1,29 @@
+/*
+ * CopyButton: an icon button's look (`@utility button-look`, utilities/button.css) on its own
+ * primitive's slot, with IconButton's squares and corners (icon-button.css): ghost, neutral and
+ * small by default, set by `data-variant`, `data-tone`, `data-size` and `data-rounded`. Needs
+ * theme.css.
+ */
+@layer components {
+  [data-slot='copy-button'] {
+    @apply button-look;
+    @apply size-control-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+
+    &[data-size='sm'] {
+      @apply size-control-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply size-control-lg;
+    }
+
+    &[data-size='xl'] {
+      @apply size-control-xl;
+    }
+
+    &[data-rounded='full'] {
+      @apply rounded-full;
+    }
+  }
+}

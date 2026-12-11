@@ -112,6 +112,12 @@
 @import '../components/sortable/sortable.css';
 @import '../components/form/form.css';
 @import '../components/sidebar/sidebar.css';
+@import '../components/copy-button/copy-button.css';
+@import '../components/carousel/carousel.css';
+@import '../components/image-viewer/image-viewer.css';
+@import '../components/image-cropper/image-cropper.css';
+@import '../components/audio-player/audio-player.css';
+@import '../components/color-picker/color-picker.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

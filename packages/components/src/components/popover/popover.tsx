@@ -18,7 +18,7 @@ export {
    *
    * ```tsx
    * <Popover>
-   *   <PopoverTrigger className={buttonStyles({ variant: 'outline', tone: 'neutral' })}>…</PopoverTrigger>
+   *   <PopoverTrigger render={<Button variant="outline" tone="neutral" />}>…</PopoverTrigger>
    *   <PopoverContent align="end">
    *     <PopoverTitle>…</PopoverTitle>
    *   </PopoverContent>

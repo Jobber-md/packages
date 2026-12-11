@@ -5,14 +5,10 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-r
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
-import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-import { variantCache } from '#/utils/variant-cache.js';
 
-import { carouselStyles } from './carousel.styles.js';
-import type { CarouselStyles } from './carousel.styles.js';
+import type { CarouselControls, CarouselEffect } from './carousel-variants.js';
 
 export { createCarouselController } from '@ui-sdk/react/carousel';
 export type {
@@ -24,28 +20,24 @@ export type {
   CarouselSlidesPerPage,
 } from '@ui-sdk/react/carousel';
 
-/** One look's styles, made once and kept, so the root's re-render doesn't re-render its parts. */
-const lookOf = variantCache(carouselStyles);
-
-const CarouselLookContext = createContext(lookOf());
-
 /* Whether a step pages several slides (`slidesPerPage` other than 1): the arrows' names say "page". */
 const ByPageContext = createContext(false);
-
-/* Previous, Next and the play button: a small round icon button, on a picture or beside cards. */
-const control = iconButtonStyles({
-  variant: 'outline',
-  tone: 'neutral',
-  size: 'sm',
-  rounded: 'full',
-});
 
 type SdkCarouselProps = ComponentProps<typeof Sdk.Carousel>;
 
 /** Its name, as a carousel has no text of its own: "Featured products". */
 type CarouselName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export type CarouselProps = Loose<SdkCarouselProps> & CarouselStyles & CarouselName;
+export type CarouselProps = Loose<SdkCarouselProps> &
+  CarouselName & {
+    /**
+     * Where Previous, Next, the dots and the play button go: in a row under the slides (`below`,
+     * the default, beside cards with text) or over them (`overlay`, a picture).
+     */
+    controls?: CarouselControls | undefined;
+    /** How slides come and go as they scroll: `scale` shrinks and dims those leaving. */
+    effect?: CarouselEffect | undefined;
+  };
 
 /**
  * Slides shown a view at a time, on ui-sdk's Carousel: the slides scroll natively and snap, so
@@ -70,49 +62,33 @@ export type CarouselProps = Loose<SdkCarouselProps> & CarouselStyles & CarouselN
  * </Carousel>
  * ```
  *
- * The look goes on the root: `controls` puts the arrows and dots over the slides or in a row
- * under them, `effect="scale"` shrinks and dims slides as they leave. How many slides show is
+ * The look goes on the root, as `data-controls` and `data-effect` its parts read in CSS
+ * (carousel.css): `controls` puts the arrows and dots over the slides or in a row under them,
+ * `effect="scale"` shrinks and dims slides as they leave. How many slides show is
  * `--carousel-per-view` on the root (`className="[--carousel-per-view:1] md:[--carousel-per-view:3]"`),
  * the gap `--carousel-gap`. Vertical (`orientation="vertical"`), the viewport needs a height.
  * Each slide is named by its place ("2 of 5") unless it has an `aria-label` of its own.
  */
-export function Carousel({ controls, effect, className, ...props }: CarouselProps) {
-  const look = lookOf({ controls, effect });
-
+export function Carousel({ controls = 'below', effect = 'none', ...props }: CarouselProps) {
   return (
-    <CarouselLookContext value={look}>
-      <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
-        <Sdk.Carousel
-          {...defined<SdkCarouselProps>(props)}
-          className={mergeClass(look.root(), className)}
-        />
-      </ByPageContext>
-    </CarouselLookContext>
+    <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
+      <Sdk.Carousel
+        {...defined<SdkCarouselProps>(props)}
+        data-controls={controls}
+        data-effect={effect}
+      />
+    </ByPageContext>
   );
 }
 
 /** The window the slides scroll in; focused, the arrow keys page. */
-export function CarouselViewport({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselViewport>>) {
-  const look = use(CarouselLookContext);
-
-  return (
-    <Sdk.CarouselViewport {...defined(props)} className={mergeClass(look.viewport(), className)} />
-  );
+export function CarouselViewport(props: Loose<ComponentProps<typeof Sdk.CarouselViewport>>) {
+  return <Sdk.CarouselViewport {...defined(props)} />;
 }
 
 /** The row of slides (a column when vertical), `--carousel-gap` apart. */
-export function CarouselContent({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselContent>>) {
-  const look = use(CarouselLookContext);
-
-  return (
-    <Sdk.CarouselContent {...defined(props)} className={mergeClass(look.content(), className)} />
-  );
+export function CarouselContent(props: Loose<ComponentProps<typeof Sdk.CarouselContent>>) {
+  return <Sdk.CarouselContent {...defined(props)} />;
 }
 
 /**
@@ -120,24 +96,15 @@ export function CarouselContent({
  * own, which the effect moves, so the slide itself keeps still where ui-sdk measures it.
  */
 export function CarouselItem({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.CarouselItem>>) {
-  const look = use(CarouselLookContext);
-
   return (
-    <Sdk.CarouselItem {...defined(props)} className={mergeClass(look.item(), className)}>
+    <Sdk.CarouselItem {...defined(props)}>
       {typeof children === 'function' ? (
-        (state) => (
-          <div data-slot="carousel-item-body" className={look.body()}>
-            {children(state)}
-          </div>
-        )
+        (state) => <div data-slot="carousel-item-body">{children(state)}</div>
       ) : (
-        <div data-slot="carousel-item-body" className={look.body()}>
-          {children}
-        </div>
+        <div data-slot="carousel-item-body">{children}</div>
       )}
     </Sdk.CarouselItem>
   );
@@ -151,20 +118,14 @@ type SdkPreviousProps = ComponentProps<typeof Sdk.CarouselPrevious>;
  * pages: "Previous slide" by default, "Previous page" with several to a page.
  */
 export function CarouselPrevious({
-  className,
   children,
   'aria-label': given,
   ...props
 }: Loose<SdkPreviousProps>) {
-  const look = use(CarouselLookContext);
   const label = given ?? (use(ByPageContext) ? 'Previous page' : 'Previous slide');
 
   return (
-    <Sdk.CarouselPrevious
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(cn(control, look.arrow(), look.previous()), className)}
-    >
+    <Sdk.CarouselPrevious {...defined(props)} aria-label={label}>
       {children ?? <ChevronLeftIcon aria-hidden />}
     </Sdk.CarouselPrevious>
   );
@@ -172,20 +133,14 @@ export function CarouselPrevious({
 
 /** The next page, as CarouselPrevious: "Next slide" by default, "Next page" by pages. */
 export function CarouselNext({
-  className,
   children,
   'aria-label': given,
   ...props
 }: Loose<ComponentProps<typeof Sdk.CarouselNext>>) {
-  const look = use(CarouselLookContext);
   const label = given ?? (use(ByPageContext) ? 'Next page' : 'Next slide');
 
   return (
-    <Sdk.CarouselNext
-      {...defined(props)}
-      aria-label={label}
-      className={mergeClass(cn(control, look.arrow(), look.next()), className)}
-    >
+    <Sdk.CarouselNext {...defined(props)} aria-label={label}>
       {children ?? <ChevronRightIcon aria-hidden />}
     </Sdk.CarouselNext>
   );
@@ -195,33 +150,17 @@ export function CarouselNext({
  * The dots, a tablist: one tab stop on the current page's, the arrows move between them. For
  * dots of your own (thumbnails), `CarouselIndicatorGroup` and `CarouselIndicator`.
  */
-export function CarouselIndicatorGroup({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselIndicatorGroup>>) {
-  const look = use(CarouselLookContext);
-
-  return (
-    <Sdk.CarouselIndicatorGroup
-      {...defined(props)}
-      className={mergeClass(look.indicators(), className)}
-    />
-  );
+export function CarouselIndicatorGroup(
+  props: Loose<ComponentProps<typeof Sdk.CarouselIndicatorGroup>>,
+) {
+  return <Sdk.CarouselIndicatorGroup {...defined(props)} />;
 }
 
 /** A dot for a page, the current one a pill. It has no text: give it an `aria-label`. */
-export function CarouselIndicator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselIndicator>> & { 'aria-label': string }) {
-  const look = use(CarouselLookContext);
-
-  return (
-    <Sdk.CarouselIndicator
-      {...defined(props)}
-      className={mergeClass(look.indicator(), className)}
-    />
-  );
+export function CarouselIndicator(
+  props: Loose<ComponentProps<typeof Sdk.CarouselIndicator>> & { 'aria-label': string },
+) {
+  return <Sdk.CarouselIndicator {...defined(props)} />;
 }
 
 export type CarouselIndicatorsProps = Omit<
@@ -266,13 +205,10 @@ export type CarouselPlayToggleProps = Loose<
 
 /** Starts and stops the rotation: a round button, a pause or a play mark as it is. */
 export function CarouselPlayToggle({
-  className,
   playLabel = 'Play slides',
   pauseLabel = 'Pause slides',
   ...props
 }: CarouselPlayToggleProps) {
-  const look = use(CarouselLookContext);
-
   return (
     <Sdk.CarouselPlayToggle
       {...defined(props)}
@@ -280,7 +216,6 @@ export function CarouselPlayToggle({
       render={(partProps, state) => (
         <button {...partProps} aria-label={state.playing ? pauseLabel : playLabel} />
       )}
-      className={mergeClass(cn(control, look.play()), className)}
     >
       {(state) => (state.playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />)}
     </Sdk.CarouselPlayToggle>

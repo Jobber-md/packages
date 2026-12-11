@@ -1,0 +1,98 @@
+/*
+ * ColorPicker: an area and sliders over the colour's gradients (which ui-sdk writes as
+ * `--color-area-background` and `--color-slider-background`), thumbs that read on any colour,
+ * a swatch, text and channel inputs in a field's frame (`@utility control`), an eye dropper in an
+ * outline icon button's look (`@utility button-look`) and presets. Every part is ui-sdk's, with
+ * its own slot. Needs theme.css.
+ *
+ * Under a colour that lets light through lie squares, so how much of it is transparent shows.
+ */
+@layer components {
+  /* Each part dims itself when disabled: the inputs and the button do so already. */
+  [data-slot='color-picker'] {
+    @apply flex w-full min-w-0 flex-col gap-3;
+  }
+
+  /* Touch moves the thumb, so it mustn't scroll the page. */
+  [data-slot='color-picker-area'] {
+    @apply relative h-40 w-full cursor-crosshair touch-none rounded-md select-none;
+    @apply [background:var(--color-area-background)];
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-readonly:cursor-default;
+  }
+
+  /* Paints the area pixel by pixel where no gradient can (`srgb`, `oklch`). */
+  [data-slot='color-picker-area-canvas'] {
+    @apply absolute inset-0 size-full rounded-[inherit];
+  }
+
+  /*
+   * A thumb lies on any colour: a light ring in a dark one, whatever the theme, centred on its
+   * point. ui-sdk places it (inline left and top).
+   */
+  [data-slot='color-picker-area-thumb'],
+  [data-slot='color-picker-slider-thumb'] {
+    @apply size-4 -translate-1/2 rounded-full border-2 border-(--on-media) shadow-raised;
+    @apply bg-(--color-picker-color) outline-1 outline-(--backdrop) outline-solid;
+    @apply tap-target focus-ring;
+    @apply transition-[scale] duration-fast ease-out active:scale-110;
+    @apply data-disabled:cursor-not-allowed;
+  }
+
+  /* A slider's thumb sits on the middle of its track, across it. */
+  [data-slot='color-picker-slider-thumb'] {
+    @apply data-[orientation=horizontal]:top-1/2 data-[orientation=vertical]:left-1/2;
+  }
+
+  [data-slot='color-picker-slider'] {
+    @apply relative cursor-pointer touch-none rounded-full select-none;
+    @apply [background:var(--color-slider-background),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
+    @apply data-[orientation=horizontal]:h-3 data-[orientation=horizontal]:w-full;
+    @apply data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3;
+    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-readonly:cursor-default;
+  }
+
+  /* The colour as a gradient over the squares, since a plain colour can only be the last layer. */
+  [data-slot='color-picker-swatch'] {
+    @apply size-control-md shrink-0 rounded-md border border-control data-disabled:opacity-disabled;
+    @apply [background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
+  }
+
+  [data-slot='color-picker-input'] {
+    @apply control tabular-nums;
+  }
+
+  /* After the frame, whose padding it narrows. */
+  [data-slot='color-picker-channel-input'] {
+    @apply control;
+    @apply px-2 text-center tabular-nums;
+  }
+
+  /*
+   * An outline icon button, neutral (`data-variant` and `data-tone` on it, read by
+   * `button-look`), as tall as a field. The browsers that can't pick from the screen show none.
+   */
+  [data-slot='color-picker-eye-dropper'] {
+    @apply button-look;
+    @apply size-control-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+
+    &[data-unsupported] {
+      @apply hidden;
+    }
+  }
+
+  /* On the list, not its items: ui-sdk marks an item disabled in a read-only picker too. */
+  [data-slot='color-picker-swatches'] {
+    @apply flex flex-wrap gap-2 data-disabled:opacity-disabled;
+  }
+
+  [data-slot='color-picker-swatch-item'] {
+    @apply relative size-7 shrink-0 rounded-md border border-control outline-none;
+    @apply [background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
+    @apply transition-[scale] duration-fast ease-out active:scale-press;
+    /* The chosen one: a ring with a gap, so it reads beside a preset of any colour. */
+    @apply data-selected:border-surface data-selected:ring-2 data-selected:ring-primary;
+    @apply focus-ring;
+    @apply data-disabled:cursor-not-allowed;
+  }
+}

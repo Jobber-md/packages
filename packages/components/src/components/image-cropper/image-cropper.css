@@ -1,0 +1,71 @@
+/*
+ * ImageCropper: a picture in a padded well, the crop over it (the rest dimmed by its shadow),
+ * thirds while a pointer drags, handles for a box, and a zoom in the look of our Slider. Every
+ * part is ui-sdk's, with its own slot; `data-shape`, `data-position`, `data-dragging` are
+ * ui-sdk's too. Needs theme.css.
+ */
+@layer components {
+  [data-slot='image-cropper'] {
+    @apply flex w-full flex-col items-center gap-4;
+  }
+
+  /*
+   * A box fits the whole picture, at its ratio once loaded (16:9 before); a frame is sized by the
+   * caller (`aspect-square w-64`). The padding keeps the handles, or the dimmed picture round a
+   * frame's selection, inside it.
+   */
+  [data-slot='image-cropper-viewport'] {
+    @apply isolate w-full rounded-lg bg-neutral-subtle-pressed p-3;
+    @apply aspect-[var(--image-cropper-aspect-ratio,16/9)];
+    @apply data-disabled:opacity-disabled;
+  }
+
+  /* Until it loads it shows at its own size: hidden, so a large photo doesn't flash by. */
+  [data-slot='image-cropper-image'] {
+    @apply data-error:invisible data-loading:invisible;
+  }
+
+  /* The picture outside the crop is dimmed by its shadow. */
+  [data-slot='image-cropper-selection'] {
+    @apply border border-(--on-media) shadow-[0_0_0_100vmax_var(--backdrop)];
+    @apply data-[shape=circle]:rounded-full;
+    @apply focus-ring;
+  }
+
+  /* Thirds, while a pointer drags. */
+  [data-slot='image-cropper-grid'] {
+    @apply opacity-0 transition-opacity duration-fast ease-out data-dragging:opacity-100;
+    @apply data-[shape=circle]:overflow-hidden data-[shape=circle]:rounded-full;
+    @apply before:absolute before:inset-y-0 before:right-1/3 before:left-1/3 before:border-x before:border-(--on-media)/60;
+    @apply after:absolute after:inset-x-0 after:top-1/3 after:bottom-1/3 after:border-y after:border-(--on-media)/60;
+  }
+
+  /*
+   * Larger than they look, for a finger; the visible mark is the ::after. ui-sdk places each
+   * handle at the point of its edge or corner (inline left and top, since 0.1.0-beta.9), so it is
+   * centred on that point.
+   */
+  [data-slot='image-cropper-handle'] {
+    @apply absolute z-10 flex size-6 -translate-1/2 items-center justify-center outline-none;
+    @apply after:block after:rounded-full after:bg-(--on-media) after:shadow-raised;
+    @apply focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
+    @apply data-[position=n]:after:h-1 data-[position=n]:after:w-5 data-[position=s]:after:h-1 data-[position=s]:after:w-5;
+    @apply data-[position=e]:after:h-5 data-[position=e]:after:w-1 data-[position=w]:after:h-5 data-[position=w]:after:w-1;
+    @apply data-[position=ne]:after:size-2.5 data-[position=nw]:after:size-2.5 data-[position=se]:after:size-2.5 data-[position=sw]:after:size-2.5;
+  }
+
+  /*
+   * A native range input, in the look of our Slider (track and thumb; no filled part: ui-sdk
+   * doesn't give the zoom to CSS).
+   */
+  [data-slot='image-cropper-zoom'] {
+    @apply h-6 w-full min-w-0 cursor-pointer appearance-none bg-transparent outline-none;
+    @apply disabled:cursor-not-allowed disabled:opacity-disabled;
+    @apply [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-neutral-subtle;
+    @apply [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-neutral-subtle;
+    @apply [&::-webkit-slider-thumb]:-mt-1.25 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface [&::-webkit-slider-thumb]:shadow-raised;
+    @apply [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-thumb]:shadow-raised;
+    @apply focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-offset-2 focus-visible:[&::-webkit-slider-thumb]:outline-focus focus-visible:[&::-webkit-slider-thumb]:outline-solid;
+    @apply focus-visible:[&::-moz-range-thumb]:outline-2 focus-visible:[&::-moz-range-thumb]:outline-offset-2 focus-visible:[&::-moz-range-thumb]:outline-focus focus-visible:[&::-moz-range-thumb]:outline-solid;
+  }
+}

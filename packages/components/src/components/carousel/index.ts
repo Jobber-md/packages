@@ -11,6 +11,8 @@ export {
   CarouselViewport,
   createCarouselController,
 } from './carousel.js';
+export { carouselVariants } from './carousel-variants.js';
+export type { CarouselControls, CarouselEffect } from './carousel-variants.js';
 export type {
   CarouselAlign,
   CarouselController,

@@ -1,0 +1,194 @@
+/*
+ * Carousel: ui-sdk's slides that scroll natively and snap, with the kit's arrows, dots and play
+ * button, on ui-sdk's slots. Its parts share one grid cell with the viewport
+ * (`data-controls="overlay"`, over a picture) or take a row under it (`below`, the default,
+ * beside cards), wherever they are in the markup; `data-effect="scale"` shrinks and dims the
+ * slides leaving the view. Both go on the root, and ui-sdk's `data-orientation` there turns the
+ * arrows and dots for slides that go up and down.
+ *
+ * What a project may set on the root: `--carousel-per-view` (slides in view, 1 by default; a
+ * breakpoint may change it), `--carousel-gap` between slides and `--carousel-radius` of the
+ * viewport. Needs theme.css.
+ */
+@layer components {
+  [data-slot='carousel'] {
+    --ui-carousel-per-view: var(--carousel-per-view, 1);
+    --ui-carousel-gap: var(--carousel-gap, --spacing(4));
+    --ui-carousel-r: var(--carousel-radius, theme(--radius-lg));
+
+    @apply grid min-w-0;
+
+    &[data-controls='overlay'] {
+      @apply grid-cols-1 grid-rows-1;
+    }
+
+    &[data-controls='below'] {
+      @apply grid-cols-[auto_1fr_auto_auto] gap-x-2 gap-y-3;
+    }
+  }
+
+  /*
+   * The window that scrolls (ui-sdk writes its overflow and snapping inline), without a
+   * scrollbar; it takes focus for the arrow keys. Vertical, it needs a height.
+   */
+  [data-slot='carousel-viewport'] {
+    @apply col-start-1 row-start-1 min-h-0 min-w-0 [scrollbar-width:none] rounded-(--ui-carousel-r);
+    @apply focus-ring data-dragging:cursor-grabbing;
+
+    [data-slot='carousel'][data-controls='below'] & {
+      @apply col-span-full;
+    }
+  }
+
+  [data-slot='carousel-content'] {
+    @apply flex gap-(--ui-carousel-gap) data-[orientation=vertical]:flex-col;
+  }
+
+  /* As wide as a view's share, the gaps between taken out (`--carousel-per-view`). */
+  [data-slot='carousel-item'] {
+    @apply min-h-0 min-w-0;
+    @apply basis-[calc((100%-(var(--ui-carousel-per-view)-1)*var(--ui-carousel-gap))/var(--ui-carousel-per-view))];
+
+    [data-slot='carousel'][data-effect='scale'] & {
+      @apply overflow-clip;
+    }
+  }
+
+  /*
+   * What the slide holds, which an effect moves: never the slide itself, which ui-sdk measures
+   * (a looping carousel would wrap in the wrong place). The scale effect reads how far the slide
+   * is from its resting place, either way: ui-sdk's `--carousel-item-progress` runs from -1 a
+   * page behind to 1 a page ahead, on every frame of a scroll or a spring.
+   */
+  [data-slot='carousel-item-body'] {
+    --ui-carousel-away: max(
+      var(--carousel-item-progress, 0),
+      -1 * var(--carousel-item-progress, 0)
+    );
+
+    @apply h-full;
+
+    [data-slot='carousel'][data-effect='scale'] & {
+      @apply motion-safe:[scale:calc(1_-_0.08*var(--ui-carousel-away))];
+      @apply motion-safe:[opacity:calc(1_-_0.45*var(--ui-carousel-away))];
+    }
+  }
+
+  /*
+   * Previous, Next and the play button: a small round icon button, outlined and neutral (the
+   * button's look, utilities/button.css, with that variant's contract), on a picture or beside
+   * cards.
+   */
+  [data-slot='carousel-previous'],
+  [data-slot='carousel-next'],
+  [data-slot='carousel-play-toggle'] {
+    @apply button-look;
+
+    --button-bg: var(--surface);
+    --button-bg-hover: var(--bg-neutral-subtle-hover);
+    --button-bg-pressed: var(--bg-neutral-subtle-pressed);
+    --button-fg: var(--text-neutral);
+    --button-fg-hover: var(--text-neutral);
+    --button-border: var(--border-control);
+
+    @apply size-control-sm rounded-full border border-(--button-border);
+
+    /*
+     * Over a picture, an opaque surface even when hovered or pressed, where the outline's
+     * translucent grey would sink into a dark picture; above the slides, in their grid cell.
+     */
+    [data-slot='carousel'][data-controls='overlay'] & {
+      --button-bg-hover: var(--surface-muted);
+      --button-bg-pressed: var(--surface-muted);
+
+      @apply z-10 col-start-1 row-start-1;
+    }
+  }
+
+  [data-slot='carousel-previous'],
+  [data-slot='carousel-next'] {
+    /*
+     * Mirrored right to left, where Previous is on the right; an up or down chevron, being
+     * symmetric, stays as it is.
+     */
+    @apply rtl:[&_svg]:-scale-x-100;
+
+    /* Up and down when the slides go that way. */
+    [data-slot='carousel'][data-orientation='vertical'] & {
+      @apply [&_svg]:rotate-90;
+    }
+  }
+
+  [data-slot='carousel-previous'] {
+    [data-slot='carousel'][data-controls='overlay'] & {
+      @apply ms-3 self-center justify-self-start;
+    }
+
+    [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical'] & {
+      @apply ms-0 mt-3 self-start justify-self-center;
+    }
+
+    [data-slot='carousel'][data-controls='below'] & {
+      @apply col-start-1 row-start-2;
+    }
+  }
+
+  [data-slot='carousel-next'] {
+    [data-slot='carousel'][data-controls='overlay'] & {
+      @apply me-3 self-center justify-self-end;
+    }
+
+    [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical'] & {
+      @apply me-0 mb-3 self-end justify-self-center;
+    }
+
+    [data-slot='carousel'][data-controls='below'] & {
+      @apply col-start-4 row-start-2;
+    }
+  }
+
+  [data-slot='carousel-play-toggle'] {
+    [data-slot='carousel'][data-controls='overlay'] & {
+      @apply me-3 mt-3 self-start justify-self-end;
+    }
+
+    [data-slot='carousel'][data-controls='below'] & {
+      @apply col-start-3 row-start-2;
+    }
+  }
+
+  [data-slot='carousel-indicator-group'] {
+    @apply flex items-center gap-1.5;
+
+    [data-slot='carousel'][data-orientation='vertical'] & {
+      @apply flex-col;
+    }
+
+    /* On a picture of any colour: the dots sit on a pill of the surface, over the slides. */
+    [data-slot='carousel'][data-controls='overlay'] & {
+      @apply z-10 col-start-1 row-start-1 mb-3 self-end justify-self-center;
+      @apply rounded-full bg-surface-overlay/80 px-2.5 py-2 backdrop-blur-sm;
+    }
+
+    [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical'] & {
+      @apply me-3 mb-0 self-center justify-self-end px-2 py-2.5;
+    }
+
+    [data-slot='carousel'][data-controls='below'] & {
+      @apply col-start-2 row-start-2 justify-self-center;
+    }
+  }
+
+  /* A dot, the current one a pill: its width grows as it is chosen. */
+  [data-slot='carousel-indicator'] {
+    @apply tap-target relative size-2 shrink-0 rounded-full;
+    @apply transition-[width,height,background-color] duration-normal ease-out;
+    @apply focus-ring;
+    /* In one line, so the chosen dot's colour wins over the hover's, as Tailwind orders them. */
+    @apply bg-surface-inverse/30 hover:bg-surface-inverse/50 data-selected:w-5 data-selected:bg-surface-inverse;
+
+    [data-slot='carousel'][data-orientation='vertical'] & {
+      @apply data-selected:h-5 data-selected:w-2;
+    }
+  }
+}

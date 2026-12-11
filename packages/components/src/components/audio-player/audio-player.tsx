@@ -16,7 +16,6 @@ import { memo, useState } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import { IconButton } from '#/components/icon-button/icon-button.js';
-import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
 import { useLocale } from '#/components/locale/locale.js';
 import {
   Menu,
@@ -36,25 +35,20 @@ import {
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
+import type { AudioPlayerAppearance, AudioPlayerSize } from './audio-player-variants.js';
 import { audioPlayer, formatTime } from './audio-player.core.js';
 import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.core.js';
-import { audioPlayerStyles } from './audio-player.styles.js';
-
-const styles = audioPlayerStyles();
 
 const defaultSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
-/* Play: the solid round button; the skips: the plain ones. */
-const playLook = iconButtonStyles({
-  variant: 'solid',
-  tone: 'primary',
-  size: 'lg',
-  rounded: 'full',
-});
-const skipLook = iconButtonStyles({ variant: 'ghost', tone: 'neutral' });
+/*
+ * Play: the solid round button; the skips: the plain ones. Their look is audio-player.css's
+ * (`button-look`), which reads these.
+ */
+const playLook = { 'data-variant': 'solid', 'data-tone': 'primary' } as const;
+
+const skipLook = { 'data-variant': 'ghost', 'data-tone': 'neutral' } as const;
 
 /** What the player says: English by default, each the app's own in another language. */
 export interface AudioPlayerTexts {
@@ -77,11 +71,11 @@ export interface AudioPlayerTexts {
   unmuteLabel?: string | undefined;
 }
 
-export interface AudioPlayerProps
-  extends
-    Omit<AudioPlayerOptions, 'src'>,
-    AudioPlayerTexts,
-    VariantProps<typeof audioPlayerStyles> {
+export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts {
+  /** `full` (the default): the waveform over the controls; `compact`: play, the waveform and the time in a row. */
+  size?: AudioPlayerSize | undefined;
+  /** `card` (the default): a card of its own; `bare`: inside another (a message's bubble). */
+  appearance?: AudioPlayerAppearance | undefined;
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
   /** The speeds offered, `1` among them: 0.5× to 2× by default. */
@@ -97,7 +91,7 @@ export interface AudioPlayerProps
 /* The waveform's bars, or one bar when there is none; drawn twice, the played part clipped. */
 const Bars = memo(function Bars({ peaks }: { peaks: readonly number[] | null }) {
   if (!peaks) {
-    return <div className={styles.line()} />;
+    return <div data-slot="audio-player-line" />;
   }
 
   return (
@@ -107,7 +101,7 @@ const Bars = memo(function Bars({ peaks }: { peaks: readonly number[] | null }) 
           // The bars are a picture in a fixed order: its place is its key.
           // oxlint-disable-next-line react/no-array-index-key
           key={index}
-          className={styles.bar()}
+          data-slot="audio-player-bar"
           style={{ height: `${String(Math.max(10, Math.round(peak * 100)))}%` }}
         />
       ))}
@@ -127,7 +121,7 @@ function AudioPlayerPlay({ playLabel, pauseLabel }: { playLabel: string; pauseLa
     'play',
     {},
     {
-      className: cn(playLook, styles.play()),
+      ...playLook,
       render: (props, state) => (
         <button {...props} aria-label={state.playing ? pauseLabel : playLabel} />
       ),
@@ -138,17 +132,8 @@ function AudioPlayerPlay({ playLabel, pauseLabel }: { playLabel: string; pauseLa
 }
 
 /* A skip back or forward; a tooltip's trigger renders it, with its own props. */
-function AudioPlayerSkip({ by, className, ...props }: PartProps<'button'> & { by: number }) {
-  return usePart(
-    audioPlayer,
-    'skip',
-    { by },
-    {
-      ...props,
-      className: cn(skipLook, styles.skip(), typeof className === 'string' ? className : undefined),
-    },
-    'button',
-  );
+function AudioPlayerSkip({ by, ...props }: PartProps<'button'> & { by: number }) {
+  return usePart(audioPlayer, 'skip', { by }, { ...props, ...skipLook }, 'button');
 }
 
 /* A skip with its tooltip, which names it to the eye as its aria-label does to the ear. */
@@ -195,7 +180,7 @@ export function AudioPlayer({
   skipSeconds = 10,
   waveform,
   size = 'full',
-  appearance,
+  appearance = 'card',
   locale: given,
   onTimeChange,
   controller,
@@ -253,56 +238,48 @@ export function AudioPlayer({
           disabled={!view.duration}
           format={() => positionText(formatTime(view.current), formatTime(view.duration))}
           onValueChange={(next) => api.seek(Array.isArray(next) ? (next[0] ?? 0) : next)}
-          className={styles.seek({ size })}
           // ui-sdk's slots are the slider's, which slider.css draws: the seek bar's parts take
-          // their own (sdk/with-slot.ts), so only this recipe styles them.
+          // their own (sdk/with-slot.ts), so only audio-player.css styles them.
           render={withSlot('audio-player-seek', 'div', undefined)}
         >
-          <div aria-hidden className={styles.wave()}>
+          <div aria-hidden data-slot="audio-player-wave">
             <Bars peaks={view.peaks} />
           </div>
           <div
             aria-hidden
-            className={cn(styles.wave(), styles.played())}
+            data-slot="audio-player-wave"
+            data-played=""
             style={{ clipPath: `inset(0 ${String((1 - progress) * 100)}% 0 0)` }}
           >
             <Bars peaks={view.peaks} />
           </div>
-          <SdkSlider.SliderControl
-            className={styles.seekControl({ appearance })}
-            render={withSlot('audio-player-seek-control', 'div', undefined)}
-          >
-            <SdkSlider.SliderTrack
-              className={styles.seekTrack()}
-              render={withSlot('audio-player-seek-track', 'div', undefined)}
-            >
+          <SdkSlider.SliderControl render={withSlot('audio-player-seek-control', 'div', undefined)}>
+            <SdkSlider.SliderTrack render={withSlot('audio-player-seek-track', 'div', undefined)}>
               <SdkSlider.SliderThumb
                 aria-label={positionLabel}
-                className={styles.seekThumb()}
                 render={withSlot('audio-player-seek-thumb', 'div', undefined)}
               />
             </SdkSlider.SliderTrack>
           </SdkSlider.SliderControl>
         </SdkSlider.Slider>
         {size === 'compact' ? (
-          <span className={styles.time({ size })}>
+          <span data-slot="audio-player-time">
             {formatTime(view.current)} / {formatTime(view.duration)}
           </span>
         ) : null}
         {size === 'compact' ? null : (
-          <div className={styles.controls()}>
+          <div data-slot="audio-player-controls">
             <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
             {skip(backLabel(skipSeconds), -skipSeconds, RotateCcwIcon, !view.duration)}
             {skip(forwardLabel(skipSeconds), skipSeconds, RotateCwIcon, !view.duration)}
-            <span className={styles.time({ size })}>
+            <span data-slot="audio-player-time">
               {formatTime(view.current)} / {formatTime(view.duration)}
             </span>
-            <span className={styles.spacer()} />
+            <span data-slot="audio-player-spacer" />
             <Menu>
               <MenuTrigger
-                render={
-                  <Button variant="ghost" tone="neutral" size="sm" className={styles.speed()} />
-                }
+                // Narrower at its sides, as wide for every speed: audio-player.css, by context.
+                render={<Button variant="ghost" tone="neutral" size="sm" />}
                 aria-label={speedLabel(view.speed)}
               >
                 {rateText(view.speed)}
@@ -352,7 +329,8 @@ export function AudioPlayer({
               >
                 <VolumeIcon aria-hidden />
               </PopoverTrigger>
-              <PopoverContent side="top" className={styles.volume()}>
+              {/* A narrow column: audio-player.css, by context. */}
+              <PopoverContent side="top">
                 <Slider
                   orientation="vertical"
                   min={0}
@@ -364,7 +342,6 @@ export function AudioPlayer({
                   onValueChange={(next) =>
                     api.setVolume(Array.isArray(next) ? (next[0] ?? 0) : next)
                   }
-                  className={styles.volumeSlider()}
                 >
                   <SliderControl>
                     <SliderTrack>
@@ -373,7 +350,7 @@ export function AudioPlayer({
                     </SliderTrack>
                   </SliderControl>
                 </Slider>
-                <span className={styles.volumeValue()}>
+                <span data-slot="audio-player-volume-value">
                   {percent.format(view.muted ? 0 : view.volume)}
                 </span>
               </PopoverContent>
@@ -384,13 +361,17 @@ export function AudioPlayer({
     );
   };
 
+  // Its look, read by audio-player.css; apart, as PartProps names no data-* of its own.
+  const look = { 'data-size': size, 'data-appearance': appearance };
+
   return usePart(
     handle,
     'root',
     {},
     {
       'aria-label': label,
-      className: cn(styles.root({ size, appearance }), className),
+      ...look,
+      ...(className !== undefined && { className }),
       children: (view: AudioPlayerView) => body(view),
     },
     'div',

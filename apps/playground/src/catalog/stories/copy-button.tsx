@@ -1,11 +1,13 @@
 import { CopyButton } from '@jobber-space/components/copy-button';
-import { iconButtonStyles } from '@jobber-space/components/icon-button/styles';
+import { iconButtonVariants } from '@jobber-space/components/icon-button';
 
-import { text, variantsOf } from '../controls';
+import { options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(iconButtonStyles, ['variant', 'tone', 'size']),
+  variant: options(iconButtonVariants.variant, 'ghost'),
+  tone: options(iconButtonVariants.tone, 'neutral'),
+  size: options(iconButtonVariants.size, 'md'),
   value: text('ana@example.com'),
 };
 
