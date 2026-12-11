@@ -1,0 +1,201 @@
+/*
+ * Calendar: a month grid on ui-sdk's calendar parts (`calendar-grid`, `calendar-day` …) and the
+ * kit's wrappers around them. Every size is a day cell (--cell-size): the grid, the caption and the
+ * navigation follow it. `data-size` on the root is the cell, sm 28, md 32 (the default), lg 36 px.
+ * A date picker's popup draws the same months under its own root (`date-picker-calendar` …), so
+ * those roots take the calendar's frame here too. Needs theme.css.
+ */
+@layer components {
+  [data-slot='calendar'],
+  [data-slot='date-picker-calendar'],
+  [data-slot='date-range-picker-calendar'],
+  [data-slot='date-time-picker-calendar'] {
+    --cell-size: --spacing(8);
+
+    /* Its padding: --calendar-padding where a project sets one, 12px by --density otherwise. */
+    @apply relative w-fit text-neutral;
+    @apply p-(--ui-calendar-p) [--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))];
+
+    &[data-size='sm'] {
+      --cell-size: --spacing(7);
+    }
+
+    &[data-size='lg'] {
+      --cell-size: --spacing(9);
+    }
+  }
+
+  /*
+   * The calendar while it loads: the size of one month at each `size`, from the same day cell.
+   * Wide: 7 cells and the root's padding twice (the same --calendar-padding). Tall: the caption,
+   * the weekdays and 6 weeks (8 cells), the caption's gap (gap-3), each week's mt-1 (3 + 6 × 1
+   * spacing steps) and the padding.
+   */
+  [data-slot='calendar-skeleton'] {
+    --cell-size: --spacing(8);
+
+    @apply rounded-lg;
+    @apply [--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))];
+    @apply h-[calc(var(--cell-size)*8+--spacing(9)+2*var(--ui-calendar-p))];
+    @apply w-[calc(var(--cell-size)*7+2*var(--ui-calendar-p))];
+
+    &[data-size='sm'] {
+      --cell-size: --spacing(7);
+    }
+
+    &[data-size='lg'] {
+      --cell-size: --spacing(9);
+    }
+  }
+
+  [data-slot='calendar-months'] {
+    @apply relative flex flex-col gap-4 md:flex-row;
+  }
+
+  [data-slot='calendar-month'] {
+    @apply flex w-full flex-col gap-3;
+  }
+
+  [data-slot='calendar-nav'] {
+    @apply absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1;
+  }
+
+  /* Previous / next month: a square ghost button the size of a day. */
+  [data-slot='calendar-previous'],
+  [data-slot='calendar-next'] {
+    @apply text-neutral-muted hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
+    @apply focus-ring;
+    @apply inline-flex size-(--cell-size) items-center justify-center rounded-md text-neutral-muted;
+    @apply select-none data-disabled:pointer-events-none data-disabled:opacity-disabled;
+
+    & > svg {
+      @apply size-icon-md;
+    }
+  }
+
+  [data-slot='calendar-caption'] {
+    @apply flex h-(--cell-size) w-full items-center justify-center gap-1 px-(--cell-size);
+  }
+
+  [data-slot='calendar-caption-label'] {
+    @apply text-md font-medium select-none;
+  }
+
+  /*
+   * The month's or the year's select: the native <select> lies invisible over the label, which
+   * shows the value; the select takes the click and the keyboard and opens the platform's picker.
+   */
+  [data-slot='calendar-dropdown'] {
+    @apply relative rounded-md transition-[background-color] duration-fast ease-out hover:bg-neutral-subtle-hover;
+    /* The select inside takes the focus; the dropdown shows it, as focus-ring would on itself. */
+    @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-focus-visible:outline-solid;
+  }
+
+  [data-slot='calendar-month-select'],
+  [data-slot='calendar-year-select'] {
+    @apply absolute inset-0 w-full cursor-pointer appearance-none bg-surface-overlay opacity-0;
+  }
+
+  [data-slot='calendar-dropdown-label'] {
+    @apply flex h-(--cell-size) items-center gap-1 rounded-md ps-2 pe-1 text-md font-medium select-none;
+    @apply [&>svg]:size-icon-sm [&>svg]:text-neutral-subtle;
+  }
+
+  [data-slot='calendar-grid'] {
+    @apply w-full border-collapse;
+  }
+
+  /*
+   * ui-sdk renders the rows itself (its `calendar-weekdays` row in a `thead`, a `calendar-week` row
+   * per week in a `tbody`). Cells share the width (the caption can be the widest row) and keep
+   * their height; an empty cell (a day another month shows) too. A week is reached from the grid:
+   * an app's own element may carry `calendar-week` too.
+   */
+  [data-slot='calendar-weekdays'] {
+    @apply flex;
+  }
+
+  [data-slot='calendar-weekday'] {
+    @apply flex h-(--cell-size) min-w-(--cell-size) flex-1 items-center justify-center text-xs font-normal text-neutral-muted select-none;
+  }
+
+  [data-slot='calendar-grid'] > tbody > [data-slot='calendar-week'] {
+    @apply mt-1 flex w-full;
+
+    & > td {
+      @apply min-w-(--cell-size) flex-1;
+    }
+  }
+
+  /*
+   * ui-sdk's day is the cell itself, which takes the focus. The cell carries the range band; the
+   * label inside it carries the day, its focus ring included.
+   */
+  [data-slot='calendar-day'] {
+    @apply relative h-(--cell-size) cursor-default p-0 text-center outline-none select-none;
+    @apply data-range-start:rounded-s-md data-range-start:bg-primary-subtle;
+    @apply data-range-middle:bg-primary-subtle data-range-middle:hover:bg-primary-subtle-hover;
+    @apply data-range-end:rounded-e-md data-range-end:bg-primary-subtle;
+    @apply data-disabled:pointer-events-none;
+  }
+
+  /*
+   * The label reads its day's states. Each rule weighs as much as a state on a class did (the day
+   * in `:where()`, its state counted), and they stand in the order the recipe's did: a press over
+   * a hover, and today's colour over a day of another month's.
+   */
+  [data-slot='calendar-day-label'] {
+    @apply inline-flex size-full items-center justify-center rounded-md text-md text-neutral tabular-nums;
+    @apply transition-[background-color,color] duration-fast ease-out;
+
+    @media (hover: hover) {
+      :where([data-slot='calendar-day']):not([data-selected]):hover & {
+        @apply bg-neutral-subtle-hover;
+      }
+    }
+
+    :where([data-slot='calendar-day']):focus-visible & {
+      @apply outline-2 outline-offset-2 outline-focus outline-solid;
+    }
+
+    :where([data-slot='calendar-day']):not([data-selected]):active & {
+      @apply bg-neutral-subtle-pressed;
+    }
+
+    :where([data-slot='calendar-day'])[data-disabled] & {
+      @apply line-through opacity-disabled;
+    }
+
+    /* Days with something on them (`marked`). */
+    :where([data-slot='calendar-day'])[data-marked] & {
+      @apply font-semibold underline underline-offset-4;
+    }
+
+    :where([data-slot='calendar-day']):not([data-selected])[data-outside] & {
+      @apply text-neutral-subtle;
+    }
+
+    :where([data-slot='calendar-day'])[data-range-middle] & {
+      @apply rounded-none;
+    }
+
+    /* A single day and the ends of a range are solid; the middle shows the cell's band. */
+    :where([data-slot='calendar-day'])[data-selected]:not([data-range-middle]) & {
+      @apply bg-primary text-on-primary;
+    }
+
+    @media (hover: hover) {
+      :where([data-slot='calendar-day'])[data-selected]:not([data-range-middle]):hover & {
+        @apply bg-primary-hover;
+      }
+    }
+
+    :where([data-slot='calendar-day'])[data-today] & {
+      @apply font-semibold;
+    }
+
+    :where([data-slot='calendar-day']):not([data-selected])[data-today] & {
+      @apply text-primary;
+    }
+  }
+}

@@ -5,13 +5,6 @@ import * as Sdk from '@ui-sdk/react/calendar';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
 import { repeat } from '#/utils/repeat.js';
-import type { VariantProps } from '#/utils/tv.js';
-import { variantCache } from '#/utils/variant-cache.js';
-
-import { calendarStyles } from './calendar.styles.js';
-
-// One look per size, made once: its slots are read all over a month's grid.
-const lookOf = variantCache(calendarStyles);
 
 /** The calendar's accessible names: English by default, each the app's own in another language. */
 export interface CalendarLabels {
@@ -35,7 +28,7 @@ const englishLabels: CalendarLabels = {
 
 export type CalendarMonthFormat = 'long' | 'short' | 'narrow';
 
-export interface CalendarMonthsProps extends VariantProps<typeof calendarStyles> {
+export interface CalendarMonthsProps {
   /** How many months show, as the calendar's (or the date picker's) own `months`. */
   months: number;
   /** The `Intl` locale: the month names under the selects. */
@@ -60,44 +53,40 @@ export function CalendarMonths({
   labels: given,
   caption,
   marked,
-  size,
 }: CalendarMonthsProps) {
   const labels = { ...englishLabels, ...given };
-  const styles = lookOf({ size });
   const markedDays = new Set(marked);
   const names = monthNames(language, monthFormat);
 
   return (
-    <div className={styles.months()}>
+    <div data-slot="calendar-months">
       {/* Names the months shown for screen readers and announces each turn. */}
       <Sdk.CalendarHeading className="sr-only" />
-      <div className={styles.nav()}>
-        <Sdk.CalendarPrevious aria-label={labels.previous} className={styles.previous()}>
-          <ChevronLeftIcon aria-hidden className={styles.chevron()} />
+      <div data-slot="calendar-nav">
+        <Sdk.CalendarPrevious aria-label={labels.previous}>
+          <ChevronLeftIcon aria-hidden />
         </Sdk.CalendarPrevious>
-        <Sdk.CalendarNext aria-label={labels.next} className={styles.next()}>
-          <ChevronRightIcon aria-hidden className={styles.chevron()} />
+        <Sdk.CalendarNext aria-label={labels.next}>
+          <ChevronRightIcon aria-hidden />
         </Sdk.CalendarNext>
       </div>
       {repeat(months, (offset) => (
         <Sdk.CalendarGrid
           key={offset}
           offset={offset}
-          className={styles.grid()}
           // The month's caption sits above its grid, from the grid's own state.
           render={(props, grid) => (
-            <div className={styles.month()}>
-              <div className={styles.caption()}>
+            <div data-slot="calendar-month">
+              <div data-slot="calendar-caption">
                 {offset === 0 && caption === 'selects' ? (
                   <>
                     <Sdk.CalendarMonthSelect
                       aria-label={labels.month}
-                      className={styles.select()}
                       // The native <select> lies invisible over the label, which shows its value.
                       render={(select, state) => (
-                        <span className={styles.dropdown()}>
+                        <span data-slot="calendar-dropdown">
                           <select {...select} />
-                          <span aria-hidden className={styles.dropdownLabel()}>
+                          <span data-slot="calendar-dropdown-label" aria-hidden>
                             {names[state.value - 1]}
                             <ChevronDownIcon />
                           </span>
@@ -106,11 +95,10 @@ export function CalendarMonths({
                     />
                     <Sdk.CalendarYearSelect
                       aria-label={labels.year}
-                      className={styles.select()}
                       render={(select, state) => (
-                        <span className={styles.dropdown()}>
+                        <span data-slot="calendar-dropdown">
                           <select {...select} />
-                          <span aria-hidden className={styles.dropdownLabel()}>
+                          <span data-slot="calendar-dropdown-label" aria-hidden>
                             {state.value}
                             <ChevronDownIcon />
                           </span>
@@ -119,7 +107,7 @@ export function CalendarMonths({
                     />
                   </>
                 ) : (
-                  <span aria-hidden className={styles.captionLabel()}>
+                  <span data-slot="calendar-caption-label" aria-hidden>
                     {grid.label}
                   </span>
                 )}
@@ -128,17 +116,16 @@ export function CalendarMonths({
             </div>
           )}
         >
-          <Sdk.CalendarWeekdays className={styles.weekdays()}>
-            {(index) => <Sdk.CalendarWeekday index={index} className={styles.weekday()} />}
+          <Sdk.CalendarWeekdays>
+            {(index) => <Sdk.CalendarWeekday index={index} />}
           </Sdk.CalendarWeekdays>
-          <Sdk.CalendarWeeks className={styles.weeks()}>
+          <Sdk.CalendarWeeks>
             {(cell) => (
               <Sdk.CalendarDay
                 value={cell.date}
                 data-marked={markedDays.has(cell.date) ? '' : undefined}
-                className={styles.day()}
               >
-                {(day) => <span className={styles.dayLabel()}>{day.label}</span>}
+                {(day) => <span data-slot="calendar-day-label">{day.label}</span>}
               </Sdk.CalendarDay>
             )}
           </Sdk.CalendarWeeks>
