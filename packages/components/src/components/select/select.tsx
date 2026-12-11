@@ -2,7 +2,7 @@
 
 import { renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import * as Sdk from '@ui-sdk/react/select';
+import * as Headless from '@ui-sdk/react/select';
 import { CheckIcon, ChevronDownIcon, MinusIcon, SearchIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -14,37 +14,37 @@ import type { Loose } from '#/sdk/loose.js';
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
 const NONE = '@jobber-space/components/select:none';
 
-type ListEntry = Sdk.ListData<unknown>[number];
+type ListEntry = Headless.ListData<unknown>[number];
 
-function isGroup(entry: ListEntry): entry is Sdk.ListGroup<unknown> {
+function isGroup(entry: ListEntry): entry is Headless.ListGroup<unknown> {
   return typeof entry === 'object' && entry !== null && 'type' in entry && entry.type === 'group';
 }
 
-function isItem(entry: ListEntry): entry is Sdk.ListItem<unknown> {
+function isItem(entry: ListEntry): entry is Headless.ListItem<unknown> {
   return typeof entry === 'object' && entry !== null && !('type' in entry);
 }
 
-function hasNone(items: Sdk.ListData<unknown>): boolean {
+function hasNone(items: Headless.ListData<unknown>): boolean {
   return items.some((entry) =>
     isGroup(entry) ? hasNone(entry.items) : isItem(entry) && entry.value === null,
   );
 }
 
-function withNone(items: Sdk.ListData<unknown>): Sdk.ListData<unknown> {
+function withNone(items: Headless.ListData<unknown>): Headless.ListData<unknown> {
   return items.map((entry) => {
     if (isGroup(entry)) {
-      return { ...entry, items: withNone(entry.items) as Sdk.ListGroup<unknown>['items'] };
+      return { ...entry, items: withNone(entry.items) as Headless.ListGroup<unknown>['items'] };
     }
 
     return isItem(entry) && entry.value === null ? { ...entry, value: NONE } : entry;
   });
 }
 
-function toSdk(value: unknown): unknown {
+function toHeadless(value: unknown): unknown {
   return value === null ? NONE : value;
 }
 
-function fromSdk(value: unknown): unknown {
+function fromHeadless(value: unknown): unknown {
   return value === NONE ? null : value;
 }
 
@@ -56,15 +56,15 @@ type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K>
  * read `undefined` as unset.
  */
 export type SelectProps<T = string, Multiple extends boolean | undefined = false> = Loose<
-  DistributiveOmit<Sdk.SelectProps<T, Multiple>, 'items'>,
+  DistributiveOmit<Headless.SelectProps<T, Multiple>, 'items'>,
   'multiple'
 > & {
   /** The items as data (`{ value, label }`), for the labels before the list opens. */
-  items?: readonly Sdk.ListData<T>[number][] | undefined;
+  items?: readonly Headless.ListData<T>[number][] | undefined;
 };
 
 /** Every form of the root's props at once, as the wrapper hands them on. */
-type AnySelectProps = Sdk.SelectProps<unknown, boolean>;
+type AnySelectProps = Headless.SelectProps<unknown, boolean>;
 
 /**
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
@@ -108,20 +108,20 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
   const options = props as unknown as AnySelectProps;
 
   if (options.multiple === true || !options.items || !hasNone(options.items)) {
-    return <Sdk.Select<unknown, boolean> {...options} />;
+    return <Headless.Select<unknown, boolean> {...options} />;
   }
 
   const { items, value, defaultValue, onValueChange, ...rest } = options;
 
   return (
-    <Sdk.Select<unknown, boolean>
+    <Headless.Select<unknown, boolean>
       {...rest}
       items={withNone(items)}
-      {...('value' in options && { value: toSdk(value) })}
-      {...('defaultValue' in options && { defaultValue: toSdk(defaultValue) })}
+      {...('value' in options && { value: toHeadless(value) })}
+      {...('defaultValue' in options && { defaultValue: toHeadless(defaultValue) })}
       {...(onValueChange && {
         onValueChange: (next: unknown, details: Parameters<typeof onValueChange>[1]) =>
-          onValueChange(fromSdk(next), details),
+          onValueChange(fromHeadless(next), details),
       })}
     />
   );
@@ -130,11 +130,11 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
 export { createSelectController, SelectArrow } from '@ui-sdk/react/select';
 export type { SelectController } from '@ui-sdk/react/select';
 
-export function SelectLabel(props: Loose<ComponentProps<typeof Sdk.SelectLabel>>) {
-  return <Sdk.SelectLabel {...defined(props)} />;
+export function SelectLabel(props: Loose<ComponentProps<typeof Headless.SelectLabel>>) {
+  return <Headless.SelectLabel {...defined(props)} />;
 }
 
-export type SelectTriggerProps = Loose<ComponentProps<typeof Sdk.SelectTrigger>> & {
+export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrigger>> & {
   size?: ControlSize | undefined;
   /** What the trigger shows while nothing is chosen, when it draws its own value. */
   placeholder?: string | undefined;
@@ -151,30 +151,30 @@ export function SelectTrigger({
   ...props
 }: SelectTriggerProps) {
   return (
-    <Sdk.SelectTrigger data-size={size} {...defined(props)}>
+    <Headless.SelectTrigger data-size={size} {...defined(props)}>
       {children ?? (
         <>
           <SelectValue placeholder={placeholder} />
           <SelectIcon />
         </>
       )}
-    </Sdk.SelectTrigger>
+    </Headless.SelectTrigger>
   );
 }
 
 /** The value's state as our callers see it: `null` for the null option. */
-function ours(state: Sdk.SelectValueState): Sdk.SelectValueState {
+function ours(state: Headless.SelectValueState): Headless.SelectValueState {
   return state.value === NONE ? { ...state, value: null } : state;
 }
 
 export interface SelectValueProps extends Loose<
-  Omit<Loose<ComponentProps<typeof Sdk.SelectValue>>, 'children'>
+  Omit<Loose<ComponentProps<typeof Headless.SelectValue>>, 'children'>
 > {
   /**
    * The chosen label by default; or a function of the state (`value`, `label`, `labels`,
    * `placeholder`), whose `value` is `null` for the null option.
    */
-  children?: ReactNode | ((state: Sdk.SelectValueState) => ReactNode);
+  children?: ReactNode | ((state: Headless.SelectValueState) => ReactNode);
 }
 
 /**
@@ -183,7 +183,7 @@ export interface SelectValueProps extends Loose<
  */
 export function SelectValue({ className, render, children, ...props }: SelectValueProps) {
   return (
-    <Sdk.SelectValue
+    <Headless.SelectValue
       {...(className !== undefined && {
         className: typeof className === 'function' ? (state) => className(ours(state)) : className,
       })}
@@ -198,7 +198,7 @@ export function SelectValue({ className, render, children, ...props }: SelectVal
       {...defined(props)}
     >
       {typeof children === 'function' ? (state) => children(ours(state)) : children}
-    </Sdk.SelectValue>
+    </Headless.SelectValue>
   );
 }
 
@@ -230,7 +230,7 @@ export function SelectTriggerGroup(props: ComponentProps<'div'>) {
   return <div data-slot="select-trigger-group" {...props} />;
 }
 
-export interface SelectClearProps extends Loose<ComponentProps<typeof Sdk.SelectClear>> {
+export interface SelectClearProps extends Loose<ComponentProps<typeof Headless.SelectClear>> {
   /** It has only an icon, so this is all a screen reader gets ("Show all statuses"). */
   'aria-label': string;
 }
@@ -243,9 +243,9 @@ export interface SelectClearProps extends Loose<ComponentProps<typeof Sdk.Select
  */
 export function SelectClear({ children, ...props }: SelectClearProps) {
   return (
-    <Sdk.SelectClear title={props['aria-label']} {...defined(props)}>
+    <Headless.SelectClear title={props['aria-label']} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
-    </Sdk.SelectClear>
+    </Headless.SelectClear>
   );
 }
 
@@ -257,9 +257,9 @@ export function SelectContent({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Sdk.SelectContent>>) {
+}: Loose<ComponentProps<typeof Headless.SelectContent>>) {
   return (
-    <Sdk.SelectContent
+    <Headless.SelectContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -268,8 +268,8 @@ export function SelectContent({
 }
 
 /** The listbox, for content that holds more than items (a SelectInput above them). */
-export function SelectList(props: Loose<ComponentProps<typeof Sdk.SelectList>>) {
-  return <Sdk.SelectList {...defined(props)} />;
+export function SelectList(props: Loose<ComponentProps<typeof Headless.SelectList>>) {
+  return <Headless.SelectList {...defined(props)} />;
 }
 
 /**
@@ -279,19 +279,19 @@ export function SelectList(props: Loose<ComponentProps<typeof Sdk.SelectList>>) 
  * the list empties it. Give it an `aria-label` ("Search countries") and a placeholder.
  */
 export function SelectInput(
-  props: Loose<ComponentProps<typeof Sdk.SelectInput>> & { 'aria-label': string },
+  props: Loose<ComponentProps<typeof Headless.SelectInput>> & { 'aria-label': string },
 ) {
   return (
     <div data-slot="select-search">
       <SearchIcon aria-hidden />
-      <Sdk.SelectInput {...defined(props)} />
+      <Headless.SelectInput {...defined(props)} />
     </div>
   );
 }
 
 /** What the list says while the search matches nothing: "No countries found." */
-export function SelectEmpty(props: Loose<ComponentProps<typeof Sdk.SelectEmpty>>) {
-  return <Sdk.SelectEmpty {...defined(props)} />;
+export function SelectEmpty(props: Loose<ComponentProps<typeof Headless.SelectEmpty>>) {
+  return <Headless.SelectEmpty {...defined(props)} />;
 }
 
 /**
@@ -303,11 +303,11 @@ export function SelectItemCount(props: ComponentProps<'span'>) {
 }
 
 export type SelectItemProps<T = string> = Omit<
-  PartProps<'div', Sdk.SelectItemState>,
+  PartProps<'div', Headless.SelectItemState>,
   'value' | 'defaultValue' | 'onChange' | 'onSelect' | 'className' | 'children'
 > &
-  Sdk.SelectItemProps<T> & {
-    className?: ClassName<Sdk.SelectItemState>;
+  Headless.SelectItemProps<T> & {
+    className?: ClassName<Headless.SelectItemState>;
     /** The option's text; a string is also its label, unless `label` says otherwise. */
     children?: ReactNode;
     /** The option's count, shown grey before the check: a filter's rows, or the total on "All …". */
@@ -339,15 +339,15 @@ export function SelectItem<T = string>({
 }: SelectItemProps<T>) {
   // The text the trigger shows and typing finds: not the count's digits beside it.
   const text = label ?? (typeof children === 'string' ? children : undefined);
-  const itemText = <Sdk.SelectItemText>{children}</Sdk.SelectItemText>;
+  const itemText = <Headless.SelectItemText>{children}</Headless.SelectItemText>;
 
   return (
-    <Sdk.SelectItem<unknown>
-      value={toSdk(value)}
+    <Headless.SelectItem<unknown>
+      value={toHeadless(value)}
       {...(text !== undefined && { label: text })}
       {...defined(props)}
     >
-      {icon ? <Sdk.SelectItemIcon>{icon}</Sdk.SelectItemIcon> : null}
+      {icon ? <Headless.SelectItemIcon>{icon}</Headless.SelectItemIcon> : null}
       {description === undefined || description === null ? (
         itemText
       ) : (
@@ -357,15 +357,15 @@ export function SelectItem<T = string>({
         </span>
       )}
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
-      <Sdk.SelectItemIndicator>
+      <Headless.SelectItemIndicator>
         <CheckIcon aria-hidden />
-      </Sdk.SelectItemIndicator>
-    </Sdk.SelectItem>
+      </Headless.SelectItemIndicator>
+    </Headless.SelectItem>
   );
 }
 
 export type SelectSelectAllProps = Omit<
-  Loose<ComponentProps<typeof Sdk.SelectSelectAll>>,
+  Loose<ComponentProps<typeof Headless.SelectSelectAll>>,
   'children'
 > & {
   /** Its text: "Select all" unless given. */
@@ -379,7 +379,7 @@ export type SelectSelectAllProps = Omit<
  */
 export function SelectSelectAll({ children = 'Select all', ...props }: SelectSelectAllProps) {
   return (
-    <Sdk.SelectSelectAll {...defined(props)}>
+    <Headless.SelectSelectAll {...defined(props)}>
       {(state) => (
         <>
           <span data-slot="select-item-text">{children}</span>
@@ -389,11 +389,14 @@ export function SelectSelectAll({ children = 'Select all', ...props }: SelectSel
           </span>
         </>
       )}
-    </Sdk.SelectSelectAll>
+    </Headless.SelectSelectAll>
   );
 }
 
-export type SelectStatusProps = Omit<Loose<ComponentProps<typeof Sdk.SelectStatus>>, 'children'> & {
+export type SelectStatusProps = Omit<
+  Loose<ComponentProps<typeof Headless.SelectStatus>>,
+  'children'
+> & {
   /** What it says while results load: "Loading…" by default. */
   loadingText?: string | undefined;
   /** What it says when they failed to load: "Couldn't load the options." by default. */
@@ -414,7 +417,7 @@ export function SelectStatus({
   ...props
 }: SelectStatusProps) {
   return (
-    <Sdk.SelectStatus {...defined(props)}>
+    <Headless.SelectStatus {...defined(props)}>
       {(state) =>
         state.loading ? (
           loadingText
@@ -424,7 +427,7 @@ export function SelectStatus({
           <span data-slot="select-results-text">{resultsText(state.count)}</span>
         )
       }
-    </Sdk.SelectStatus>
+    </Headless.SelectStatus>
   );
 }
 
@@ -435,10 +438,10 @@ function englishResults(count: number) {
 
 export { SelectGroup } from '@ui-sdk/react/select';
 
-export function SelectGroupLabel(props: Loose<ComponentProps<typeof Sdk.SelectGroupLabel>>) {
-  return <Sdk.SelectGroupLabel {...defined(props)} />;
+export function SelectGroupLabel(props: Loose<ComponentProps<typeof Headless.SelectGroupLabel>>) {
+  return <Headless.SelectGroupLabel {...defined(props)} />;
 }
 
-export function SelectSeparator(props: Loose<ComponentProps<typeof Sdk.SelectSeparator>>) {
-  return <Sdk.SelectSeparator {...defined(props)} />;
+export function SelectSeparator(props: Loose<ComponentProps<typeof Headless.SelectSeparator>>) {
+  return <Headless.SelectSeparator {...defined(props)} />;
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/scroll-area';
+import * as Headless from '@ui-sdk/react/scroll-area';
 import { ArrowDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -14,7 +14,7 @@ export {
 } from '@ui-sdk/react/scroll-area';
 export type { ScrollAreaController } from '@ui-sdk/react/scroll-area';
 
-export type ScrollAreaProps = Loose<ComponentProps<typeof Sdk.ScrollArea>> & {
+export type ScrollAreaProps = Loose<ComponentProps<typeof Headless.ScrollArea>> & {
   /**
    * The way it scrolls, for the layout it draws itself: the children go in the viewport and
    * a scrollbar goes on each edge that scrolls (`both`: the two and their corner); with
@@ -52,7 +52,7 @@ export type ScrollAreaProps = Loose<ComponentProps<typeof Sdk.ScrollArea>> & {
  */
 export function ScrollArea({ orientation, label, children, ...props }: ScrollAreaProps) {
   return (
-    <Sdk.ScrollArea {...defined(props)}>
+    <Headless.ScrollArea {...defined(props)}>
       {orientation ? (
         <>
           <ScrollAreaViewport {...(label ? { role: 'region', 'aria-label': label } : {})}>
@@ -68,29 +68,35 @@ export function ScrollArea({ orientation, label, children, ...props }: ScrollAre
               <ScrollAreaThumb />
             </ScrollAreaScrollbar>
           )}
-          {orientation === 'both' ? <Sdk.ScrollAreaCorner /> : null}
+          {orientation === 'both' ? <Headless.ScrollAreaCorner /> : null}
           {props.stickToEnd ? <ScrollAreaScrollToEnd /> : null}
         </>
       ) : (
         children
       )}
-    </Sdk.ScrollArea>
+    </Headless.ScrollArea>
   );
 }
 
-export function ScrollAreaViewport(props: Loose<ComponentProps<typeof Sdk.ScrollAreaViewport>>) {
-  return <Sdk.ScrollAreaViewport {...defined(props)} />;
+export function ScrollAreaViewport(
+  props: Loose<ComponentProps<typeof Headless.ScrollAreaViewport>>,
+) {
+  return <Headless.ScrollAreaViewport {...defined(props)} />;
 }
 
-export function ScrollAreaScrollbar(props: Loose<ComponentProps<typeof Sdk.ScrollAreaScrollbar>>) {
-  return <Sdk.ScrollAreaScrollbar {...defined(props)} />;
+export function ScrollAreaScrollbar(
+  props: Loose<ComponentProps<typeof Headless.ScrollAreaScrollbar>>,
+) {
+  return <Headless.ScrollAreaScrollbar {...defined(props)} />;
 }
 
-export function ScrollAreaThumb(props: Loose<ComponentProps<typeof Sdk.ScrollAreaThumb>>) {
-  return <Sdk.ScrollAreaThumb {...defined(props)} />;
+export function ScrollAreaThumb(props: Loose<ComponentProps<typeof Headless.ScrollAreaThumb>>) {
+  return <Headless.ScrollAreaThumb {...defined(props)} />;
 }
 
-export type ScrollAreaScrollToEndProps = Loose<ComponentProps<typeof Sdk.ScrollAreaScrollToEnd>> & {
+export type ScrollAreaScrollToEndProps = Loose<
+  ComponentProps<typeof Headless.ScrollAreaScrollToEnd>
+> & {
   /** What the button is called for a screen reader: "Scroll to the end" by default. */
   'aria-label'?: string | undefined;
 };
@@ -106,8 +112,8 @@ export function ScrollAreaScrollToEnd({
   ...props
 }: ScrollAreaScrollToEndProps) {
   return (
-    <Sdk.ScrollAreaScrollToEnd aria-label={label} {...defined(props)}>
+    <Headless.ScrollAreaScrollToEnd aria-label={label} {...defined(props)}>
       {children ?? <ArrowDownIcon aria-hidden />}
-    </Sdk.ScrollAreaScrollToEnd>
+    </Headless.ScrollAreaScrollToEnd>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/progress';
+import * as Headless from '@ui-sdk/react/progress';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
@@ -19,35 +19,35 @@ import type { Tone } from '#/styles/tone.js';
  * draws its track and fill, named by `aria-label`; with a ProgressLabel or a ProgressValue, give the
  * ProgressTrack too.
  */
-export type ProgressProps = Loose<ComponentProps<typeof Sdk.Progress>> & {
+export type ProgressProps = Loose<ComponentProps<typeof Headless.Progress>> & {
   /** The fill's colour: primary by default. */
   tone?: Tone | undefined;
 };
 
 export function Progress({ tone = 'primary', locale, children, ...props }: ProgressProps) {
   return (
-    <Sdk.Progress data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
+    <Headless.Progress data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
         <ProgressTrack>
           <ProgressIndicator />
         </ProgressTrack>
       )}
-    </Sdk.Progress>
+    </Headless.Progress>
   );
 }
 
-export function ProgressLabel(props: Loose<ComponentProps<typeof Sdk.ProgressLabel>>) {
-  return <Sdk.ProgressLabel {...defined(props)} />;
+export function ProgressLabel(props: Loose<ComponentProps<typeof Headless.ProgressLabel>>) {
+  return <Headless.ProgressLabel {...defined(props)} />;
 }
 
-export function ProgressValue(props: Loose<ComponentProps<typeof Sdk.ProgressValue>>) {
-  return <Sdk.ProgressValue {...defined(props)} />;
+export function ProgressValue(props: Loose<ComponentProps<typeof Headless.ProgressValue>>) {
+  return <Headless.ProgressValue {...defined(props)} />;
 }
 
-export function ProgressTrack(props: Loose<ComponentProps<typeof Sdk.ProgressTrack>>) {
-  return <Sdk.ProgressTrack {...defined(props)} />;
+export function ProgressTrack(props: Loose<ComponentProps<typeof Headless.ProgressTrack>>) {
+  return <Headless.ProgressTrack {...defined(props)} />;
 }
 
-export function ProgressIndicator(props: Loose<ComponentProps<typeof Sdk.ProgressIndicator>>) {
-  return <Sdk.ProgressIndicator {...defined(props)} />;
+export function ProgressIndicator(props: Loose<ComponentProps<typeof Headless.ProgressIndicator>>) {
+  return <Headless.ProgressIndicator {...defined(props)} />;
 }

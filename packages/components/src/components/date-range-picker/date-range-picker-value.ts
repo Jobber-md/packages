@@ -89,7 +89,7 @@ export function boundOf(value: DateRangeEnds | null): DateRangeBound {
  * A value as ui-sdk's DatePicker holds it for a bound: `[start, end]` in range mode for
  * `between`, one day in single mode for the others (the start, or the end).
  */
-export function toSdkValue(
+export function toHeadlessValue(
   value: DateRangeEnds | null,
   bound: DateRangeBound,
 ): [string, string] | string | null {
@@ -105,7 +105,7 @@ export function toSdkValue(
 }
 
 /** ui-sdk's value back as ends, for the bound it was picked in. */
-export function fromSdkValue(next: unknown, bound: DateRangeBound): DateRangeEnds | null {
+export function fromHeadlessValue(next: unknown, bound: DateRangeBound): DateRangeEnds | null {
   if (Array.isArray(next)) {
     return { start: String(next[0]), end: String(next[1]) };
   }

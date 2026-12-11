@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/menu';
+import * as Headless from '@ui-sdk/react/menu';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
@@ -69,8 +69,8 @@ export type { MenuController } from '@ui-sdk/react/menu';
  * In place, the menu is inside whatever holds its trigger: that element's descendant
  * selectors reach it, and its events bubble through it (popups.md).
  */
-export function Menu(props: Loose<ComponentProps<typeof Sdk.Menu>>) {
-  return <Sdk.Menu {...defined(props)} />;
+export function Menu(props: Loose<ComponentProps<typeof Headless.Menu>>) {
+  return <Headless.Menu {...defined(props)} />;
 }
 
 /**
@@ -82,9 +82,9 @@ export function MenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Sdk.MenuContent<Payload>>) {
+}: ComponentProps<typeof Headless.MenuContent<Payload>>) {
   return (
-    <Sdk.MenuContent<Payload>
+    <Headless.MenuContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -93,13 +93,13 @@ export function MenuContent<Payload = unknown>({
 }
 
 export interface MenuItemProps extends Omit<
-  Loose<ComponentProps<typeof Sdk.MenuItem>>,
+  Loose<ComponentProps<typeof Headless.MenuItem>>,
   'onClick' | 'onSelect' | 'destructive' | 'disabled' | 'className'
 > {
   /** `danger` for what ends or removes something ("Sign out", "Delete"): ui-sdk's `destructive`. */
   tone?: 'neutral' | 'danger' | undefined;
   disabled?: boolean | undefined;
-  className?: ComponentProps<typeof Sdk.MenuItem>['className'] | undefined;
+  className?: ComponentProps<typeof Headless.MenuItem>['className'] | undefined;
   /**
    * Runs when the item is chosen, by the pointer or the keyboard (ui-sdk's `onSelect`). A
    * promise keeps the item pending and the menu open until it settles.
@@ -142,7 +142,7 @@ export function MenuItem({
   );
 
   return (
-    <Sdk.MenuItem
+    <Headless.MenuItem
       {...(tone === 'danger' && { destructive: true })}
       {...(disabled !== undefined && { disabled })}
       {...(reason && { 'aria-describedby': reasonId })}
@@ -162,7 +162,7 @@ export function MenuItem({
           {reason}
         </>
       )}
-    </Sdk.MenuItem>
+    </Headless.MenuItem>
   );
 }
 
@@ -185,31 +185,31 @@ export function MenuSheetTitle(props: ComponentProps<'div'>) {
   return <div aria-hidden data-slot="menu-sheet-title" {...props} />;
 }
 
-export function MenuSeparator(props: Loose<ComponentProps<typeof Sdk.MenuSeparator>>) {
-  return <Sdk.MenuSeparator {...defined(props)} />;
+export function MenuSeparator(props: Loose<ComponentProps<typeof Headless.MenuSeparator>>) {
+  return <Headless.MenuSeparator {...defined(props)} />;
 }
 
-export function MenuGroupLabel(props: Loose<ComponentProps<typeof Sdk.MenuGroupLabel>>) {
-  return <Sdk.MenuGroupLabel {...defined(props)} />;
+export function MenuGroupLabel(props: Loose<ComponentProps<typeof Headless.MenuGroupLabel>>) {
+  return <Headless.MenuGroupLabel {...defined(props)} />;
 }
 
-export function MenuRadioItem(props: Loose<ComponentProps<typeof Sdk.MenuRadioItem>>) {
-  return <Sdk.MenuRadioItem {...defined(props)} />;
+export function MenuRadioItem(props: Loose<ComponentProps<typeof Headless.MenuRadioItem>>) {
+  return <Headless.MenuRadioItem {...defined(props)} />;
 }
 
-export function MenuCheckboxItem(props: Loose<ComponentProps<typeof Sdk.MenuCheckboxItem>>) {
-  return <Sdk.MenuCheckboxItem {...defined(props)} />;
+export function MenuCheckboxItem(props: Loose<ComponentProps<typeof Headless.MenuCheckboxItem>>) {
+  return <Headless.MenuCheckboxItem {...defined(props)} />;
 }
 
 /** The check at the end of a radio or checkbox item, while it's checked. */
 export function MenuItemIndicator({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.MenuItemIndicator>>) {
+}: Loose<ComponentProps<typeof Headless.MenuItemIndicator>>) {
   return (
-    <Sdk.MenuItemIndicator {...defined(props)}>
+    <Headless.MenuItemIndicator {...defined(props)}>
       {children ?? <CheckIcon aria-hidden />}
-    </Sdk.MenuItemIndicator>
+    </Headless.MenuItemIndicator>
   );
 }
 
@@ -226,9 +226,9 @@ export function MenuSubmenuTrigger({
   children,
   render,
   ...props
-}: Loose<ComponentProps<typeof Sdk.MenuSubTrigger>>) {
+}: Loose<ComponentProps<typeof Headless.MenuSubTrigger>>) {
   return (
-    <Sdk.MenuSubTrigger
+    <Headless.MenuSubTrigger
       {...defined(props)}
       render={withSlot('menu-submenu-trigger', 'div', render)}
     >
@@ -238,7 +238,7 @@ export function MenuSubmenuTrigger({
           <ChevronRightIcon data-slot="menu-submenu-icon" aria-hidden />
         </>
       )}
-    </Sdk.MenuSubTrigger>
+    </Headless.MenuSubTrigger>
   );
 }
 
@@ -247,9 +247,9 @@ export function MenuSubmenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Sdk.MenuSubContent<Payload>>) {
+}: ComponentProps<typeof Headless.MenuSubContent<Payload>>) {
   return (
-    <Sdk.MenuSubContent<Payload>
+    <Headless.MenuSubContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}

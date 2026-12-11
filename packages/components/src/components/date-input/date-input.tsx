@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/date-input';
+import * as Headless from '@ui-sdk/react/date-input';
 import type { ComponentProps } from 'react';
 
 import type { ControlSize } from '#/components/input/control-size.js';
@@ -18,9 +18,9 @@ export type {
   HourCycle,
 } from '@ui-sdk/react/date-input';
 
-type SdkDateInputProps = ComponentProps<typeof Sdk.DateInput>;
+type HeadlessDateInputProps = ComponentProps<typeof Headless.DateInput>;
 
-export type DateInputProps = Loose<SdkDateInputProps> & {
+export type DateInputProps = Loose<HeadlessDateInputProps> & {
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
   size?: ControlSize | undefined;
 };
@@ -52,18 +52,18 @@ export function DateInput({ locale, size = 'md', children, ...props }: DateInput
   const language = useLocale(locale);
 
   return (
-    <Sdk.DateInput {...defined(props)} locale={language} data-size={size}>
+    <Headless.DateInput {...defined(props)} locale={language} data-size={size}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <DateInputSegment key={segment.key} segment={segment} />))}
-    </Sdk.DateInput>
+    </Headless.DateInput>
   );
 }
 
-type SdkSegmentProps = ComponentProps<typeof Sdk.DateInputSegment>;
+type HeadlessSegmentProps = ComponentProps<typeof Headless.DateInputSegment>;
 
-export type DateInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
-  Pick<SdkSegmentProps, 'segment'> & {
+export type DateInputSegmentProps = Loose<Omit<HeadlessSegmentProps, 'segment'>> &
+  Pick<HeadlessSegmentProps, 'segment'> & {
     /** What a screen reader hears for the part while it is empty; ui-sdk's "Empty" by default. */
     emptyText?: string | undefined;
   };
@@ -71,7 +71,7 @@ export type DateInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
 /** One part, from the root's `segments`: an input, or the text between two of them. */
 export function DateInputSegment({ emptyText, ...props }: DateInputSegmentProps) {
   return (
-    <Sdk.DateInputSegment
+    <Headless.DateInputSegment
       {...(emptyText ? segmentRender(props.segment, emptyText) : {})}
       {...defined(props)}
     />

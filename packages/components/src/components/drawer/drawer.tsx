@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/drawer';
+import * as Headless from '@ui-sdk/react/drawer';
 import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -40,16 +40,16 @@ export {
 export type { DrawerController, DrawerSide } from '@ui-sdk/react/drawer';
 
 /** Dims the page; the drawer sets its opacity as the sheet moves. */
-export function DrawerBackdrop(props: Loose<ComponentProps<typeof Sdk.DrawerBackdrop>>) {
-  return <Sdk.DrawerBackdrop {...defined(props)} />;
+export function DrawerBackdrop(props: Loose<ComponentProps<typeof Headless.DrawerBackdrop>>) {
+  return <Headless.DrawerBackdrop {...defined(props)} />;
 }
 
 /**
  * The sheet itself, without the body: for a layout of its own (the app shell's menu),
  * next to a DrawerBackdrop.
  */
-export function DrawerPopup(props: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
-  return <Sdk.DrawerContent {...defined(props)} />;
+export function DrawerPopup(props: Loose<ComponentProps<typeof Headless.DrawerContent>>) {
+  return <Headless.DrawerContent {...defined(props)} />;
 }
 
 /**
@@ -60,7 +60,7 @@ export function DrawerPopup(props: Loose<ComponentProps<typeof Sdk.DrawerContent
 export function DrawerContent({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerContent>>) {
+}: Loose<ComponentProps<typeof Headless.DrawerContent>>) {
   return (
     <>
       <DrawerBackdrop />
@@ -100,16 +100,16 @@ export function DrawerBody({ children, ...props }: ComponentProps<typeof ScrollA
 export function DrawerHandle({
   'aria-label': label = 'Resize',
   ...props
-}: Loose<ComponentProps<typeof Sdk.DrawerHandle>>) {
-  return <Sdk.DrawerHandle aria-label={label} {...defined(props)} />;
+}: Loose<ComponentProps<typeof Headless.DrawerHandle>>) {
+  return <Headless.DrawerHandle aria-label={label} {...defined(props)} />;
 }
 
-export function DrawerTitle(props: Loose<ComponentProps<typeof Sdk.DrawerTitle>>) {
-  return <Sdk.DrawerTitle {...defined(props)} />;
+export function DrawerTitle(props: Loose<ComponentProps<typeof Headless.DrawerTitle>>) {
+  return <Headless.DrawerTitle {...defined(props)} />;
 }
 
-export function DrawerDescription(props: Loose<ComponentProps<typeof Sdk.DrawerDescription>>) {
-  return <Sdk.DrawerDescription {...defined(props)} />;
+export function DrawerDescription(props: Loose<ComponentProps<typeof Headless.DrawerDescription>>) {
+  return <Headless.DrawerDescription {...defined(props)} />;
 }
 
 /** The title and description, one block at the sheet's top. */
@@ -136,12 +136,12 @@ export function DrawerCloseButton({
   ...props
 }: DrawerCloseButtonProps) {
   return (
-    <Sdk.DrawerClose
+    <Headless.DrawerClose
       data-close-button=""
       render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
     >
       <XIcon aria-hidden />
-    </Sdk.DrawerClose>
+    </Headless.DrawerClose>
   );
 }
 
@@ -149,6 +149,6 @@ export function DrawerCloseButton({
  * The keys that open the drawer, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function DrawerShortcut(props: Loose<ComponentProps<typeof Sdk.DrawerShortcut>>) {
-  return <Sdk.DrawerShortcut {...defined(props)} />;
+export function DrawerShortcut(props: Loose<ComponentProps<typeof Headless.DrawerShortcut>>) {
+  return <Headless.DrawerShortcut {...defined(props)} />;
 }

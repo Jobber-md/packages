@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/popover';
+import * as Headless from '@ui-sdk/react/popover';
 import { createParts, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { useState, useSyncExternalStore } from 'react';
@@ -89,7 +89,7 @@ export function Tour({ children, ...options }: TourProps) {
     {},
     {
       render: (_props, { open }) => (
-        <Sdk.Popover
+        <Headless.Popover
           open={open}
           // Tab stays in the step; the page still scrolls and takes clicks, except on a modal
           // step, whose spotlight takes them.
@@ -109,7 +109,7 @@ export function Tour({ children, ...options }: TourProps) {
           }}
         >
           {options.pending ? held : children}
-        </Sdk.Popover>
+        </Headless.Popover>
       ),
     },
   );
@@ -118,7 +118,7 @@ export function Tour({ children, ...options }: TourProps) {
 /** The popup's props: a div's, and where an anchored step stands beside its element. */
 export type TourContentProps = Loose<PartProps<'div', TourContentState>> &
   Pick<
-    Loose<ComponentProps<typeof Sdk.PopoverContent>>,
+    Loose<ComponentProps<typeof Headless.PopoverContent>>,
     'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'
   >;
 
@@ -149,7 +149,7 @@ export function TourContent({
     {
       ...defined(props),
       render: (partProps, state) => (
-        <Sdk.PopoverContent
+        <Headless.PopoverContent
           {...partProps}
           // A slot of its own, not the popover's: popover.css draws `popover-content`.
           render={withSlot('tour-content', 'div', undefined)}
@@ -220,17 +220,22 @@ export function TourProgress(props: ComponentProps<'p'>) {
 }
 
 /** Names the step, an `h2`. */
-export function TourTitle({ render, ...props }: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
-  return <Sdk.PopoverTitle {...defined(props)} render={withSlot('tour-title', 'h2', render)} />;
+export function TourTitle({
+  render,
+  ...props
+}: Loose<ComponentProps<typeof Headless.PopoverTitle>>) {
+  return (
+    <Headless.PopoverTitle {...defined(props)} render={withSlot('tour-title', 'h2', render)} />
+  );
 }
 
 /** Describes the step, a `p`. */
 export function TourDescription({
   render,
   ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
+}: Loose<ComponentProps<typeof Headless.PopoverDescription>>) {
   return (
-    <Sdk.PopoverDescription
+    <Headless.PopoverDescription
       {...defined(props)}
       render={withSlot('tour-description', 'p', render)}
     />
@@ -252,11 +257,11 @@ export function TourActions(props: ComponentProps<'div'>) {
  */
 export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
-    <Sdk.PopoverClose
+    <Headless.PopoverClose
       render={<Button variant="ghost" tone="neutral" size="sm" {...defined(props)} />}
     >
       {children}
-    </Sdk.PopoverClose>
+    </Headless.PopoverClose>
   );
 }
 

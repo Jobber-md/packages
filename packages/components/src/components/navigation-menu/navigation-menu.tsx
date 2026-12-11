@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/navigation-menu';
+import * as Headless from '@ui-sdk/react/navigation-menu';
 import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -33,47 +33,49 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
  * ```
  */
 export function NavigationMenu<T extends string = string>(
-  props: Loose<ComponentProps<typeof Sdk.NavigationMenu<T>>>,
+  props: Loose<ComponentProps<typeof Headless.NavigationMenu<T>>>,
 ) {
-  return <Sdk.NavigationMenu<T> {...defined(props)} />;
+  return <Headless.NavigationMenu<T> {...defined(props)} />;
 }
 
-export function NavigationMenuList(props: Loose<ComponentProps<typeof Sdk.NavigationMenuList>>) {
-  return <Sdk.NavigationMenuList {...defined(props)} />;
+export function NavigationMenuList(
+  props: Loose<ComponentProps<typeof Headless.NavigationMenuList>>,
+) {
+  return <Headless.NavigationMenuList {...defined(props)} />;
 }
 
 export function NavigationMenuTrigger({
   variant = 'default',
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuTrigger>> & {
+}: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & {
   variant?: NavigationMenuVariant | undefined;
 }) {
   return (
-    <Sdk.NavigationMenuTrigger data-variant={variant} {...defined(props)}>
+    <Headless.NavigationMenuTrigger data-variant={variant} {...defined(props)}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
           <ChevronDownIcon data-slot="navigation-menu-chevron" aria-hidden />
         </>
       )}
-    </Sdk.NavigationMenuTrigger>
+    </Headless.NavigationMenuTrigger>
   );
 }
 
 export function NavigationMenuContent(
-  props: Loose<ComponentProps<typeof Sdk.NavigationMenuContent>>,
+  props: Loose<ComponentProps<typeof Headless.NavigationMenuContent>>,
 ) {
-  return <Sdk.NavigationMenuContent {...defined(props)} />;
+  return <Headless.NavigationMenuContent {...defined(props)} />;
 }
 
 export function NavigationMenuLink({
   variant = 'default',
   ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuLink>> & {
+}: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & {
   variant?: NavigationMenuVariant | undefined;
 }) {
-  return <Sdk.NavigationMenuLink data-variant={variant} {...defined(props)} />;
+  return <Headless.NavigationMenuLink data-variant={variant} {...defined(props)} />;
 }
 
 /** The popup: 8px below the trigger, 8px clear of the viewport edges. */
@@ -81,9 +83,9 @@ export function NavigationMenuViewport({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuViewport>>) {
+}: Loose<ComponentProps<typeof Headless.NavigationMenuViewport>>) {
   return (
-    <Sdk.NavigationMenuViewport
+    <Headless.NavigationMenuViewport
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}

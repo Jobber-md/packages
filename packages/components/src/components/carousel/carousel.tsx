@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/carousel';
+import * as Headless from '@ui-sdk/react/carousel';
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
@@ -23,12 +23,12 @@ export type {
 /* Whether a step pages several slides (`slidesPerPage` other than 1): the arrows' names say "page". */
 const ByPageContext = createContext(false);
 
-type SdkCarouselProps = ComponentProps<typeof Sdk.Carousel>;
+type HeadlessCarouselProps = ComponentProps<typeof Headless.Carousel>;
 
 /** Its name, as a carousel has no text of its own: "Featured products". */
 type CarouselName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export type CarouselProps = Loose<SdkCarouselProps> &
+export type CarouselProps = Loose<HeadlessCarouselProps> &
   CarouselName & {
     /**
      * Where Previous, Next, the dots and the play button go: in a row under the slides (`below`,
@@ -72,8 +72,8 @@ export type CarouselProps = Loose<SdkCarouselProps> &
 export function Carousel({ controls = 'below', effect = 'none', ...props }: CarouselProps) {
   return (
     <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
-      <Sdk.Carousel
-        {...defined<SdkCarouselProps>(props)}
+      <Headless.Carousel
+        {...defined<HeadlessCarouselProps>(props)}
         data-controls={controls}
         data-effect={effect}
       />
@@ -82,13 +82,13 @@ export function Carousel({ controls = 'below', effect = 'none', ...props }: Caro
 }
 
 /** The window the slides scroll in; focused, the arrow keys page. */
-export function CarouselViewport(props: Loose<ComponentProps<typeof Sdk.CarouselViewport>>) {
-  return <Sdk.CarouselViewport {...defined(props)} />;
+export function CarouselViewport(props: Loose<ComponentProps<typeof Headless.CarouselViewport>>) {
+  return <Headless.CarouselViewport {...defined(props)} />;
 }
 
 /** The row of slides (a column when vertical), `--carousel-gap` apart. */
-export function CarouselContent(props: Loose<ComponentProps<typeof Sdk.CarouselContent>>) {
-  return <Sdk.CarouselContent {...defined(props)} />;
+export function CarouselContent(props: Loose<ComponentProps<typeof Headless.CarouselContent>>) {
+  return <Headless.CarouselContent {...defined(props)} />;
 }
 
 /**
@@ -98,19 +98,19 @@ export function CarouselContent(props: Loose<ComponentProps<typeof Sdk.CarouselC
 export function CarouselItem({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselItem>>) {
+}: Loose<ComponentProps<typeof Headless.CarouselItem>>) {
   return (
-    <Sdk.CarouselItem {...defined(props)}>
+    <Headless.CarouselItem {...defined(props)}>
       {typeof children === 'function' ? (
         (state) => <div data-slot="carousel-item-body">{children(state)}</div>
       ) : (
         <div data-slot="carousel-item-body">{children}</div>
       )}
-    </Sdk.CarouselItem>
+    </Headless.CarouselItem>
   );
 }
 
-type SdkPreviousProps = ComponentProps<typeof Sdk.CarouselPrevious>;
+type HeadlessPreviousProps = ComponentProps<typeof Headless.CarouselPrevious>;
 
 /**
  * The previous page: a round button with a chevron (up when vertical, mirrored right to left).
@@ -121,13 +121,13 @@ export function CarouselPrevious({
   children,
   'aria-label': given,
   ...props
-}: Loose<SdkPreviousProps>) {
+}: Loose<HeadlessPreviousProps>) {
   const label = given ?? (use(ByPageContext) ? 'Previous page' : 'Previous slide');
 
   return (
-    <Sdk.CarouselPrevious {...defined(props)} aria-label={label}>
+    <Headless.CarouselPrevious {...defined(props)} aria-label={label}>
       {children ?? <ChevronLeftIcon aria-hidden />}
-    </Sdk.CarouselPrevious>
+    </Headless.CarouselPrevious>
   );
 }
 
@@ -136,13 +136,13 @@ export function CarouselNext({
   children,
   'aria-label': given,
   ...props
-}: Loose<ComponentProps<typeof Sdk.CarouselNext>>) {
+}: Loose<ComponentProps<typeof Headless.CarouselNext>>) {
   const label = given ?? (use(ByPageContext) ? 'Next page' : 'Next slide');
 
   return (
-    <Sdk.CarouselNext {...defined(props)} aria-label={label}>
+    <Headless.CarouselNext {...defined(props)} aria-label={label}>
       {children ?? <ChevronRightIcon aria-hidden />}
-    </Sdk.CarouselNext>
+    </Headless.CarouselNext>
   );
 }
 
@@ -151,20 +151,20 @@ export function CarouselNext({
  * dots of your own (thumbnails), `CarouselIndicatorGroup` and `CarouselIndicator`.
  */
 export function CarouselIndicatorGroup(
-  props: Loose<ComponentProps<typeof Sdk.CarouselIndicatorGroup>>,
+  props: Loose<ComponentProps<typeof Headless.CarouselIndicatorGroup>>,
 ) {
-  return <Sdk.CarouselIndicatorGroup {...defined(props)} />;
+  return <Headless.CarouselIndicatorGroup {...defined(props)} />;
 }
 
 /** A dot for a page, the current one a pill. It has no text: give it an `aria-label`. */
 export function CarouselIndicator(
-  props: Loose<ComponentProps<typeof Sdk.CarouselIndicator>> & { 'aria-label': string },
+  props: Loose<ComponentProps<typeof Headless.CarouselIndicator>> & { 'aria-label': string },
 ) {
-  return <Sdk.CarouselIndicator {...defined(props)} />;
+  return <Headless.CarouselIndicator {...defined(props)} />;
 }
 
 export type CarouselIndicatorsProps = Omit<
-  Loose<ComponentProps<typeof Sdk.CarouselIndicatorGroup>>,
+  Loose<ComponentProps<typeof Headless.CarouselIndicatorGroup>>,
   'children'
 > & {
   /**
@@ -195,7 +195,7 @@ export function CarouselIndicators({
 }
 
 export type CarouselPlayToggleProps = Loose<
-  Omit<ComponentProps<typeof Sdk.CarouselPlayToggle>, 'render' | 'children'>
+  Omit<ComponentProps<typeof Headless.CarouselPlayToggle>, 'render' | 'children'>
 > & {
   /** Its name while stopped: "Play slides" by default. */
   playLabel?: string | undefined;
@@ -210,7 +210,7 @@ export function CarouselPlayToggle({
   ...props
 }: CarouselPlayToggleProps) {
   return (
-    <Sdk.CarouselPlayToggle
+    <Headless.CarouselPlayToggle
       {...defined(props)}
       // Its name follows the rotation, which only the part's state knows.
       render={(partProps, state) => (
@@ -218,6 +218,6 @@ export function CarouselPlayToggle({
       )}
     >
       {(state) => (state.playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />)}
-    </Sdk.CarouselPlayToggle>
+    </Headless.CarouselPlayToggle>
   );
 }

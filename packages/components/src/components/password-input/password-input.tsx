@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/password-input';
+import * as Headless from '@ui-sdk/react/password-input';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -11,7 +11,7 @@ import type { Loose } from '#/sdk/loose.js';
 export { createPasswordInputController } from '@ui-sdk/react/password-input';
 export type { PasswordInputController } from '@ui-sdk/react/password-input';
 
-type SdkPasswordInputProps = ComponentProps<typeof Sdk.PasswordInput>;
+type HeadlessPasswordInputProps = ComponentProps<typeof Headless.PasswordInput>;
 
 /**
  * A password, on ui-sdk: a native password input and a toggle that shows it (`aria-pressed`
@@ -42,28 +42,28 @@ export function PasswordInput({
   size = 'md',
   children,
   ...props
-}: Loose<SdkPasswordInputProps> & { size?: ControlSize | undefined }) {
+}: Loose<HeadlessPasswordInputProps> & { size?: ControlSize | undefined }) {
   return (
-    <Sdk.PasswordInput {...defined(props)} data-size={size}>
+    <Headless.PasswordInput {...defined(props)} data-size={size}>
       {children ?? (
         <>
           <PasswordInputControl />
           <PasswordInputToggle />
         </>
       )}
-    </Sdk.PasswordInput>
+    </Headless.PasswordInput>
   );
 }
 
-type SdkControlProps = ComponentProps<typeof Sdk.PasswordInputControl>;
+type HeadlessControlProps = ComponentProps<typeof Headless.PasswordInputControl>;
 
 /**
  * The native input. Shown, the password is plain text: nothing capitalises, corrects or
  * spell-checks it.
  */
-export function PasswordInputControl(props: Loose<SdkControlProps>) {
+export function PasswordInputControl(props: Loose<HeadlessControlProps>) {
   return (
-    <Sdk.PasswordInputControl
+    <Headless.PasswordInputControl
       autoCapitalize="none"
       autoCorrect="off"
       spellCheck={false}
@@ -72,19 +72,19 @@ export function PasswordInputControl(props: Loose<SdkControlProps>) {
   );
 }
 
-type SdkToggleProps = ComponentProps<typeof Sdk.PasswordInputToggle>;
+type HeadlessToggleProps = ComponentProps<typeof Headless.PasswordInputToggle>;
 
 /**
  * Shows and hides the password: an eye, crossed out while it's shown. Named by what it does,
  * "Show password" unless `aria-label` says otherwise, and the name stays: `aria-pressed`
  * says whether it's shown.
  */
-export function PasswordInputToggle({ children, ...props }: Loose<SdkToggleProps>) {
+export function PasswordInputToggle({ children, ...props }: Loose<HeadlessToggleProps>) {
   return (
-    <Sdk.PasswordInputToggle aria-label="Show password" {...defined(props)}>
+    <Headless.PasswordInputToggle aria-label="Show password" {...defined(props)}>
       {children ??
         ((state) => (state.visible ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />))}
-    </Sdk.PasswordInputToggle>
+    </Headless.PasswordInputToggle>
   );
 }
 

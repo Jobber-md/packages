@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/button';
+import * as Headless from '@ui-sdk/react/button';
 import type { ComponentProps } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
@@ -12,9 +12,9 @@ import type { Tone } from '#/styles/tone.js';
 
 import type { ButtonRounded, ButtonSize, ButtonVariant } from './button-variants.js';
 
-type SdkButtonProps = ComponentProps<typeof Sdk.Button>;
+type HeadlessButtonProps = ComponentProps<typeof Headless.Button>;
 
-export type ButtonProps = Loose<SdkButtonProps> & {
+export type ButtonProps = Loose<HeadlessButtonProps> & {
   /** How it looks: solid by default. */
   variant?: ButtonVariant | undefined;
   /** What it means, and its colours: primary by default. */
@@ -95,7 +95,7 @@ export function Button({
   });
 
   return (
-    <Sdk.Button
+    <Headless.Button
       {...defined(props)}
       {...pending.attributes}
       pendingAnnouncement={pending.pendingAnnouncement}
@@ -129,6 +129,6 @@ export function Button({
               </>
             )
           : children}
-    </Sdk.Button>
+    </Headless.Button>
   );
 }

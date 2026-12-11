@@ -1,7 +1,7 @@
 'use client';
 
 import type { ChangeDetails } from '@ui-sdk/core';
-import * as Sdk from '@ui-sdk/react/date-picker';
+import * as Headless from '@ui-sdk/react/date-picker';
 import { CalendarIcon, CheckIcon } from 'lucide-react';
 import { createContext, use, useMemo, useState } from 'react';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
@@ -29,7 +29,7 @@ import type {
   DatePickerValueDetails,
   PickerLayoutProps,
   PickerOptions,
-  SdkValue,
+  HeadlessValue,
 } from '#/components/date-picker/date-picker.js';
 import type { ControlSize } from '#/components/input/control-size.js';
 import {
@@ -46,9 +46,9 @@ import {
   changeIsDraft,
   endsKey,
   formatShortRange,
-  fromSdkValue,
+  fromHeadlessValue,
   pressDetails,
-  toSdkValue,
+  toHeadlessValue,
   valueForBound,
 } from './date-range-picker-value.js';
 import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker-value.js';
@@ -266,7 +266,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   const range = useEndsValue(value);
   const initial = useEndsValue(defaultValue);
   // Apply and Cancel close the popup through it, and a change asks it whether it's open.
-  const [ownController] = useState(Sdk.createDatePickerController);
+  const [ownController] = useState(Headless.createDatePickerController);
   const controller = given ?? ownController;
   // A draft, or an end left open, which ui-sdk's range can't hold: ui-sdk is then given what
   // to show, and an uncontrolled value is kept here.
@@ -295,8 +295,8 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
     }
   };
 
-  const change = (next: SdkValue, details: DatePickerValueDetails) => {
-    const ends = fromSdkValue(next, bound);
+  const change = (next: HeadlessValue, details: DatePickerValueDetails) => {
+    const ends = fromHeadlessValue(next, bound);
 
     if (!managed) {
       emit(ends, details);
@@ -400,8 +400,8 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
     <RangeContext value={context}>
       <PickerRoot
         mode={bound === 'between' ? 'range' : 'single'}
-        value={managed ? toSdkValue(shown, bound) : sdkRange(range)}
-        defaultValue={sdkRange(initial)}
+        value={managed ? toHeadlessValue(shown, bound) : headlessRange(range)}
+        defaultValue={headlessRange(initial)}
         onValueChange={change}
         closeOnSelect={!drafting}
         controller={controller}
@@ -464,8 +464,8 @@ const englishBoundLabels: DateRangeBoundLabels = {
 };
 
 /** A whole range as ui-sdk's range mode holds it; `null` for none or one with an open end. */
-const sdkRange = (value: DateRangeEnds | null | undefined) =>
-  value === undefined ? undefined : (toSdkValue(value, 'between') as [string, string] | null);
+const headlessRange = (value: DateRangeEnds | null | undefined) =>
+  value === undefined ? undefined : (toHeadlessValue(value, 'between') as [string, string] | null);
 
 interface RangeContextValue {
   /** The value when the picker keeps it (a draft, an open end), which the draft doesn't change; else unset (ui-sdk's is). */
@@ -593,7 +593,9 @@ export function DateRangePickerTrigger(props: DateRangePickerTriggerProps) {
   return <DatePickerTrigger aria-label={chooseDatesLabel(useShownRange())} {...props} />;
 }
 
-export type DateRangePickerButtonProps = Loose<ComponentProps<typeof Sdk.DatePickerTrigger>> & {
+export type DateRangePickerButtonProps = Loose<
+  ComponentProps<typeof Headless.DatePickerTrigger>
+> & {
   /** Its height, as a Button's: sm 32, md 36 (the default), lg 40 px. */
   size?: ControlSize | undefined;
   /** Its text while no range is chosen: "Any date" unless given. */
@@ -626,7 +628,7 @@ export function DateRangePickerButton({
   const shown = preset?.label ?? text(value, (start, end) => formatShortRange(start, end, locale));
 
   return (
-    <Sdk.DatePickerTrigger
+    <Headless.DatePickerTrigger
       aria-label={chooseDatesLabel(shown)}
       {...defined(props)}
       // The popup lines up with it, as with the fields' box.
@@ -647,7 +649,7 @@ export function DateRangePickerButton({
           <span data-slot="date-range-picker-button-text">{shown ?? placeholder}</span>
         </>
       )}
-    </Sdk.DatePickerTrigger>
+    </Headless.DatePickerTrigger>
   );
 }
 
@@ -727,7 +729,7 @@ export function DateRangePickerPresets(props: ComponentProps<'fieldset'>) {
 }
 
 export interface DateRangePickerPresetProps extends Loose<
-  Omit<ComponentProps<typeof Sdk.DatePickerPreset>, 'value' | 'children'>
+  Omit<ComponentProps<typeof Headless.DatePickerPreset>, 'value' | 'children'>
 > {
   /** The period it picks. */
   value: DateRange;
@@ -768,14 +770,14 @@ export function DateRangePickerPreset({
   }
 
   return (
-    <Sdk.DatePickerPreset {...defined(props)} value={range} {...defined({ className })}>
+    <Headless.DatePickerPreset {...defined(props)} value={range} {...defined({ className })}>
       {(state) => (
         <>
           <span data-slot="date-range-picker-preset-text">{children}</span>
           {state.selected ? <CheckIcon aria-hidden /> : null}
         </>
       )}
-    </Sdk.DatePickerPreset>
+    </Headless.DatePickerPreset>
   );
 }
 
@@ -811,7 +813,7 @@ export function DateRangePickerDraft(props: Omit<ComponentProps<'p'>, 'children'
   return (
     <p data-slot="date-range-picker-draft" aria-live="polite" aria-atomic {...props}>
       {text(
-        fromSdkValue(value, bound),
+        fromHeadlessValue(value, bound),
         (start, end) => formatDateRange({ start, end }, locale) ?? '',
       )}
     </p>

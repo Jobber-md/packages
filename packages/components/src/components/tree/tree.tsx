@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/tree';
+import * as Headless from '@ui-sdk/react/tree';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
@@ -33,14 +33,14 @@ export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
  *
  * The indicator and the group are ui-sdk's own, styled from the label and the item.
  */
-export function Tree<Mode extends Sdk.TreeMode = 'single'>({
+export function Tree<Mode extends Headless.TreeMode = 'single'>({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.Tree<Mode>>>) {
+}: Loose<ComponentProps<typeof Headless.Tree<Mode>>>) {
   return (
-    <Sdk.Tree<Mode> {...defined<ComponentProps<typeof Sdk.Tree<Mode>>>(props)}>
+    <Headless.Tree<Mode> {...defined<ComponentProps<typeof Headless.Tree<Mode>>>(props)}>
       {children ?? (props.items ? <TreeItems items={props.items} /> : null)}
-    </Sdk.Tree>
+    </Headless.Tree>
   );
 }
 
@@ -65,23 +65,25 @@ export function TreeItems({ items }: { items: readonly TreeItemData[] }) {
   ));
 }
 
-export function TreeItem(props: Loose<ComponentProps<typeof Sdk.TreeItem>>) {
-  return <Sdk.TreeItem {...defined<ComponentProps<typeof Sdk.TreeItem>>(props)} />;
+export function TreeItem(props: Loose<ComponentProps<typeof Headless.TreeItem>>) {
+  return <Headless.TreeItem {...defined<ComponentProps<typeof Headless.TreeItem>>(props)} />;
 }
 
 /** The item's row: what names it, with its indicator first, indented by its depth. */
-export function TreeItemLabel(props: Loose<ComponentProps<typeof Sdk.TreeItemLabel>>) {
-  return <Sdk.TreeItemLabel {...defined<ComponentProps<typeof Sdk.TreeItemLabel>>(props)} />;
+export function TreeItemLabel(props: Loose<ComponentProps<typeof Headless.TreeItemLabel>>) {
+  return (
+    <Headless.TreeItemLabel {...defined<ComponentProps<typeof Headless.TreeItemLabel>>(props)} />
+  );
 }
 
 /** A branch's mark in its label, turned as it opens: a chevron unless given children. */
 export function TreeItemIndicator({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.TreeItemIndicator>>) {
+}: Loose<ComponentProps<typeof Headless.TreeItemIndicator>>) {
   return (
-    <Sdk.TreeItemIndicator {...defined(props)}>
+    <Headless.TreeItemIndicator {...defined(props)}>
       {children ?? <ChevronRightIcon aria-hidden />}
-    </Sdk.TreeItemIndicator>
+    </Headless.TreeItemIndicator>
   );
 }

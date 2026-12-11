@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/toggle';
+import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -13,7 +13,7 @@ export { createToggleGroupController } from '@ui-sdk/react/toggle';
 export type { ToggleGroupController } from '@ui-sdk/react/toggle';
 
 export type ToggleGroupProps<Value extends string = string> = Loose<
-  ComponentProps<typeof Sdk.ToggleGroup<Value>>
+  ComponentProps<typeof Headless.ToggleGroup<Value>>
 > & {
   /** `segmented` (the default): one control of segments; `separate`: a row of toggle buttons. */
   variant?: ToggleGroupVariant | undefined;
@@ -45,7 +45,7 @@ export function ToggleGroup<Value extends string = string>({
   ...props
 }: ToggleGroupProps<Value>) {
   return (
-    <Sdk.ToggleGroup<Value>
+    <Headless.ToggleGroup<Value>
       deselectable={deselectable}
       {...defined(props)}
       data-variant={variant}

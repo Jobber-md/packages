@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/toast';
+import * as Headless from '@ui-sdk/react/toast';
 import {
   CircleAlertIcon,
   CircleCheckIcon,
@@ -18,14 +18,14 @@ import { withSlot } from '#/sdk/with-slot.js';
 
 export type { ToastData, ToastOptions, ToastType } from '@ui-sdk/react/toast';
 
-type ToastMessage = ReactNode | Sdk.ToastOptions<ReactNode>;
+type ToastMessage = ReactNode | Headless.ToastOptions<ReactNode>;
 
 /**
  * What the app calls: ui-sdk's toaster without `toasts` and `subscribe`, which only a region
  * reads, so `toast` can't be handed to a `ToastRegion` (that one takes the queue itself).
  */
-type AppToaster = ((message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) => string) &
-  Omit<Sdk.Toaster<ReactNode>, 'toasts' | 'subscribe'>;
+type AppToaster = ((message: ToastMessage, options?: Headless.ToastOptions<ReactNode>) => string) &
+  Omit<Headless.Toaster<ReactNode>, 'toasts' | 'subscribe'>;
 
 /*
  * Our own queue rather than ui-sdk's shared `toast`:
@@ -34,10 +34,10 @@ type AppToaster = ((message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>
  * it) made a region with the shared one throw "Expected a toaster from createToaster()"
  * (vercel-labs/ui#908).
  */
-const queue = Sdk.createToaster<ReactNode>();
+const queue = Headless.createToaster<ReactNode>();
 
 /** As ui-sdk tells a toast's options from its title: a plain object that isn't an element. */
-function isOptions(value: unknown): value is Sdk.ToastOptions<ReactNode> {
+function isOptions(value: unknown): value is Headless.ToastOptions<ReactNode> {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -53,9 +53,9 @@ function isOptions(value: unknown): value is Sdk.ToastOptions<ReactNode> {
  */
 function withErrorDuration(
   message: ToastMessage,
-  options?: Sdk.ToastOptions<ReactNode>,
-  type?: Sdk.ToastType,
-): Sdk.ToastOptions<ReactNode> {
+  options?: Headless.ToastOptions<ReactNode>,
+  type?: Headless.ToastType,
+): Headless.ToastOptions<ReactNode> {
   const merged = { ...(isOptions(message) ? message : { title: message }), ...options };
   const error = (type ?? merged.type) === 'error' && merged.duration === undefined;
 
@@ -63,7 +63,7 @@ function withErrorDuration(
 }
 
 /** An error's id from its text, or none for a title or description that isn't plain text. */
-function errorId({ title, description }: Sdk.ToastOptions<ReactNode>) {
+function errorId({ title, description }: Headless.ToastOptions<ReactNode>) {
   const texts = [title, description].filter((text) => text !== undefined && text !== null);
   const plain = texts.every((text) => typeof text === 'string' || typeof text === 'number');
 
@@ -78,9 +78,9 @@ function errorId({ title, description }: Sdk.ToastOptions<ReactNode>) {
  */
 function newToast(
   message: ToastMessage,
-  options?: Sdk.ToastOptions<ReactNode>,
-  type?: Sdk.ToastType,
-): Sdk.ToastOptions<ReactNode> {
+  options?: Headless.ToastOptions<ReactNode>,
+  type?: Headless.ToastType,
+): Headless.ToastOptions<ReactNode> {
   const merged = withErrorDuration(message, options, type);
   const id = (type ?? merged.type) === 'error' && merged.id === undefined && errorId(merged);
 
@@ -113,7 +113,7 @@ function newToast(
  * its own `data-slot` (`toast-region`, `toast`, `toast-title`, …).
  */
 export const toast: AppToaster = Object.assign(
-  (message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) =>
+  (message: ToastMessage, options?: Headless.ToastOptions<ReactNode>) =>
     queue(newToast(message, options)),
   {
     // ui-sdk's toaster declares these as methods, but each is a function of its own that never
@@ -125,14 +125,14 @@ export const toast: AppToaster = Object.assign(
     loading: queue.loading,
     dismiss: queue.dismiss,
     // oxlint-enable typescript/unbound-method
-    error: (message: ToastMessage, options?: Sdk.ToastOptions<ReactNode>) =>
+    error: (message: ToastMessage, options?: Headless.ToastOptions<ReactNode>) =>
       queue.error(newToast(message, options, 'error')),
     // A loading toast turned into an error stays too.
     update: (id: string, message: ToastMessage) => queue.update(id, withErrorDuration(message)),
     promise: <Value,>(
       promise: Promise<Value> | (() => Promise<Value>),
-      messages: Parameters<Sdk.Toaster<ReactNode>['promise']>[1],
-      options?: Sdk.ToastOptions<ReactNode>,
+      messages: Parameters<Headless.Toaster<ReactNode>['promise']>[1],
+      options?: Headless.ToastOptions<ReactNode>,
     ) => {
       const { error } = messages;
 
@@ -165,9 +165,9 @@ export function ToastRegion({
   align = 'center',
   'aria-label': label = 'Messages',
   ...props
-}: Loose<ComponentProps<typeof Sdk.ToastRegion>>) {
+}: Loose<ComponentProps<typeof Headless.ToastRegion>>) {
   return (
-    <Sdk.ToastRegion
+    <Headless.ToastRegion
       toaster={toaster}
       side={side}
       align={align}
@@ -202,12 +202,12 @@ export function Toaster({
             </ToastBody>
             <ToastAction />
             {item.cancel && (
-              <Sdk.ToastClose
+              <Headless.ToastClose
                 render={withSlot('toast-cancel', 'button', undefined)}
                 {...(item.cancel.onCancel ? { action: item.cancel.onCancel } : {})}
               >
                 {item.cancel.label}
-              </Sdk.ToastClose>
+              </Headless.ToastClose>
             )}
             {/* Last in the row, at its end: the toast stays over popups, so it is always closable. */}
             {item.dismissible !== false && <ToastClose aria-label={closeLabel} />}
@@ -219,8 +219,8 @@ export function Toaster({
 }
 
 /** One toast. Swipe it up, or press Escape on it, to dismiss it. */
-export function Toast(props: Loose<ComponentProps<typeof Sdk.Toast>>) {
-  return <Sdk.Toast {...defined(props)} />;
+export function Toast(props: Loose<ComponentProps<typeof Headless.Toast>>) {
+  return <Headless.Toast {...defined(props)} />;
 }
 
 /** The toast's row: icon, body, action and close button. Hidden behind the newest toast. */
@@ -229,7 +229,7 @@ export function ToastContent(props: ComponentProps<'div'>) {
 }
 
 // Its colour, and the loader's spin, come from toast.css by `data-type`.
-const icons: Partial<Record<Sdk.ToastType, LucideIcon>> = {
+const icons: Partial<Record<Headless.ToastType, LucideIcon>> = {
   success: CircleCheckIcon,
   error: CircleAlertIcon,
   warning: TriangleAlertIcon,
@@ -244,7 +244,7 @@ const icons: Partial<Record<Sdk.ToastType, LucideIcon>> = {
 export function ToastIcon({
   type,
   ...props
-}: ComponentProps<'svg'> & { type: Sdk.ToastType | undefined }) {
+}: ComponentProps<'svg'> & { type: Headless.ToastType | undefined }) {
   const Icon = type ? icons[type] : undefined;
 
   if (!Icon) {
@@ -260,24 +260,31 @@ export function ToastBody(props: ComponentProps<'div'>) {
 }
 
 /** The toast's title; without children, the toast's own. */
-export function ToastTitle(props: Loose<ComponentProps<typeof Sdk.ToastTitle>>) {
-  return <Sdk.ToastTitle {...defined(props)} />;
+export function ToastTitle(props: Loose<ComponentProps<typeof Headless.ToastTitle>>) {
+  return <Headless.ToastTitle {...defined(props)} />;
 }
 
 /** The toast's description; without children, the toast's own, or nothing. */
-export function ToastDescription(props: Loose<ComponentProps<typeof Sdk.ToastDescription>>) {
-  return <Sdk.ToastDescription {...defined(props)} />;
+export function ToastDescription(props: Loose<ComponentProps<typeof Headless.ToastDescription>>) {
+  return <Headless.ToastDescription {...defined(props)} />;
 }
 
 /**
  * The toast's action, like Undo; without children, its label, and nothing for a toast
  * without one. A Promise from its handler keeps the toast open and the button pending.
  */
-export function ToastAction(props: Loose<ComponentProps<typeof Sdk.ToastAction>>) {
-  return <Sdk.ToastAction {...defined(props)} />;
+export function ToastAction(props: Loose<ComponentProps<typeof Headless.ToastAction>>) {
+  return <Headless.ToastAction {...defined(props)} />;
 }
 
 /** Dismisses the toast; a cross unless given children. Needs an `aria-label` then. */
-export function ToastClose({ children, ...props }: Loose<ComponentProps<typeof Sdk.ToastClose>>) {
-  return <Sdk.ToastClose {...defined(props)}>{children ?? <XIcon aria-hidden />}</Sdk.ToastClose>;
+export function ToastClose({
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Headless.ToastClose>>) {
+  return (
+    <Headless.ToastClose {...defined(props)}>
+      {children ?? <XIcon aria-hidden />}
+    </Headless.ToastClose>
+  );
 }

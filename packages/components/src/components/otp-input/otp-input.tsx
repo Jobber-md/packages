@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/otp-input';
+import * as Headless from '@ui-sdk/react/otp-input';
 import { MinusIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import type { ComponentProps } from 'react';
@@ -13,9 +13,9 @@ import type { Loose } from '#/sdk/loose.js';
 export { createOTPInputController } from '@ui-sdk/react/otp-input';
 export type { OTPInputController, OTPInputPattern } from '@ui-sdk/react/otp-input';
 
-type SdkOTPInputProps = ComponentProps<typeof Sdk.OTPInput>;
+type HeadlessOTPInputProps = ComponentProps<typeof Headless.OTPInput>;
 
-export type OTPInputProps = Loose<SdkOTPInputProps> & {
+export type OTPInputProps = Loose<HeadlessOTPInputProps> & {
   /**
    * Without children, how the slots it draws are grouped, with a dash between groups:
    * `[3, 3]` for `123-456`. One group of `maxLength` slots by default.
@@ -48,9 +48,9 @@ export type OTPInputProps = Loose<SdkOTPInputProps> & {
  */
 export function OTPInput({ groups, children, ...props }: OTPInputProps) {
   return (
-    <Sdk.OTPInput {...defined(props)}>
+    <Headless.OTPInput {...defined(props)}>
       {children ?? <OTPInputSlots groups={groups ?? [props.maxLength ?? 6]} />}
-    </Sdk.OTPInput>
+    </Headless.OTPInput>
   );
 }
 
@@ -76,26 +76,26 @@ function OTPInputSlots({ groups }: { groups: readonly number[] }) {
   });
 }
 
-type SdkGroupProps = ComponentProps<typeof Sdk.OTPInputGroup>;
+type HeadlessGroupProps = ComponentProps<typeof Headless.OTPInputGroup>;
 
-export function OTPInputGroup(props: Loose<SdkGroupProps>) {
-  return <Sdk.OTPInputGroup {...defined(props)} />;
+export function OTPInputGroup(props: Loose<HeadlessGroupProps>) {
+  return <Headless.OTPInputGroup {...defined(props)} />;
 }
 
-type SdkSlotProps = ComponentProps<typeof Sdk.OTPInputSlot>;
+type HeadlessSlotProps = ComponentProps<typeof Headless.OTPInputSlot>;
 
 /** One character of the code, at `index` from 0; without children it shows the character. */
-export function OTPInputSlot(props: Loose<SdkSlotProps>) {
-  return <Sdk.OTPInputSlot {...defined(props)} />;
+export function OTPInputSlot(props: Loose<HeadlessSlotProps>) {
+  return <Headless.OTPInputSlot {...defined(props)} />;
 }
 
-type SdkSeparatorProps = ComponentProps<typeof Sdk.OTPInputSeparator>;
+type HeadlessSeparatorProps = ComponentProps<typeof Headless.OTPInputSeparator>;
 
 /** Drawn between groups: a dash unless given children. */
-export function OTPInputSeparator({ children, ...props }: Loose<SdkSeparatorProps>) {
+export function OTPInputSeparator({ children, ...props }: Loose<HeadlessSeparatorProps>) {
   return (
-    <Sdk.OTPInputSeparator {...defined(props)}>
+    <Headless.OTPInputSeparator {...defined(props)}>
       {children ?? <MinusIcon aria-hidden />}
-    </Sdk.OTPInputSeparator>
+    </Headless.OTPInputSeparator>
   );
 }

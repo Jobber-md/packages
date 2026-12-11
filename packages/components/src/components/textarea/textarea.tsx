@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/textarea';
+import * as Headless from '@ui-sdk/react/textarea';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -10,9 +10,9 @@ import type { Loose } from '#/sdk/loose.js';
 export { createInputController } from '@ui-sdk/react/textarea';
 export type { InputController } from '@ui-sdk/react/textarea';
 
-type SdkTextareaProps = ComponentProps<typeof Sdk.Textarea>;
+type HeadlessTextareaProps = ComponentProps<typeof Headless.Textarea>;
 
-export type TextareaProps = Loose<SdkTextareaProps>;
+export type TextareaProps = Loose<HeadlessTextareaProps>;
 
 /**
  * On ui-sdk: a native `<textarea>`, wired to the Field it's in like Input (`value`,
@@ -23,5 +23,5 @@ export type TextareaProps = Loose<SdkTextareaProps>;
  * look is CSS (textarea.css).
  */
 export function Textarea({ autoResize = true, ...props }: TextareaProps) {
-  return <Sdk.Textarea {...defined(props)} autoResize={autoResize} />;
+  return <Headless.Textarea {...defined(props)} autoResize={autoResize} />;
 }

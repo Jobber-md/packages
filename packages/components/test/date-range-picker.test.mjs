@@ -7,9 +7,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   boundOf,
   changeIsDraft,
-  fromSdkValue,
+  fromHeadlessValue,
   pressDetails,
-  toSdkValue,
+  toHeadlessValue,
   valueForBound,
 } from '../dist/components/date-range-picker/date-range-picker-value.js';
 import { DateRangePicker } from '../dist/components/date-range-picker/date-range-picker.js';
@@ -164,16 +164,16 @@ test('a value has the bound of its open end', () => {
 });
 
 test('ui-sdk holds a range in range mode and an open end as its one day', () => {
-  assert.deepEqual(toSdkValue(week, 'between'), ['2026-11-03', '2026-11-09']);
-  assert.equal(toSdkValue(from16, 'from'), '2026-11-16');
-  assert.equal(toSdkValue(until20, 'until'), '2026-11-20');
+  assert.deepEqual(toHeadlessValue(week, 'between'), ['2026-11-03', '2026-11-09']);
+  assert.equal(toHeadlessValue(from16, 'from'), '2026-11-16');
+  assert.equal(toHeadlessValue(until20, 'until'), '2026-11-20');
   // An open value can't show as both ends.
-  assert.equal(toSdkValue(from16, 'between'), null);
+  assert.equal(toHeadlessValue(from16, 'between'), null);
 
-  assert.deepEqual(fromSdkValue('2026-11-16', 'from'), from16);
-  assert.deepEqual(fromSdkValue('2026-11-20', 'until'), until20);
-  assert.deepEqual(fromSdkValue(['2026-11-03', '2026-11-09'], 'between'), week);
-  assert.equal(fromSdkValue(null, 'from'), null);
+  assert.deepEqual(fromHeadlessValue('2026-11-16', 'from'), from16);
+  assert.deepEqual(fromHeadlessValue('2026-11-20', 'until'), until20);
+  assert.deepEqual(fromHeadlessValue(['2026-11-03', '2026-11-09'], 'between'), week);
+  assert.equal(fromHeadlessValue(null, 'from'), null);
 });
 
 test('turning the switch keeps the day it can', () => {

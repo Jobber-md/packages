@@ -1,7 +1,7 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/command';
-import * as SdkDialog from '@ui-sdk/react/dialog';
+import * as Headless from '@ui-sdk/react/command';
+import * as HeadlessDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
 import { DialogBackdrop, DialogPopup } from '#/components/dialog/dialog.js';
@@ -85,9 +85,12 @@ export function CommandContent(props: ComponentProps<typeof DialogPopup>) {
  * The dialog's name, as a dialog needs one: read by screen readers, hidden on screen (the
  * field heads the menu). A class can show it.
  */
-export function CommandTitle({ render, ...props }: ComponentProps<typeof SdkDialog.DialogTitle>) {
+export function CommandTitle({
+  render,
+  ...props
+}: ComponentProps<typeof HeadlessDialog.DialogTitle>) {
   return (
-    <SdkDialog.DialogTitle
+    <HeadlessDialog.DialogTitle
       {...props}
       // A slot of its own, not the dialog's: dialog.css draws `dialog-title` as a heading.
       render={withSlot('command-title', 'h2', render)}
@@ -101,8 +104,8 @@ export function CommandTitle({ render, ...props }: ComponentProps<typeof SdkDial
  * typing pauses (`announcement`, ui-sdk's "3 results" by default) when no CommandStatus is
  * rendered, and `pendingAnnouncement` while a command's action runs.
  */
-export function Command(props: Loose<ComponentProps<typeof Sdk.Command>>) {
-  return <Sdk.Command {...defined(props)} />;
+export function Command(props: Loose<ComponentProps<typeof Headless.Command>>) {
+  return <Headless.Command {...defined(props)} />;
 }
 
 /** The field's row at the top: an icon, then `CommandInput`. */
@@ -110,8 +113,8 @@ export function CommandInputGroup(props: ComponentProps<'div'>) {
   return <div data-slot="command-input-group" {...props} />;
 }
 
-export function CommandInput(props: Loose<ComponentProps<typeof Sdk.CommandInput>>) {
-  return <Sdk.CommandInput {...defined(props)} />;
+export function CommandInput(props: Loose<ComponentProps<typeof Headless.CommandInput>>) {
+  return <Headless.CommandInput {...defined(props)} />;
 }
 
 /** What scrolls under the field: the status, the empty text and the list. */
@@ -124,27 +127,27 @@ export function CommandBody(props: ComponentProps<'div'>) {
  * read by screen readers ("5 results"), usually a function of its state. Rendered, it
  * takes the place of Command's `announcement`. Hidden while empty.
  */
-export function CommandStatus(props: Loose<ComponentProps<typeof Sdk.CommandStatus>>) {
-  return <Sdk.CommandStatus {...defined(props)} />;
+export function CommandStatus(props: Loose<ComponentProps<typeof Headless.CommandStatus>>) {
+  return <Headless.CommandStatus {...defined(props)} />;
 }
 
 /** Shown while nothing is found. */
-export function CommandEmpty(props: Loose<ComponentProps<typeof Sdk.CommandEmpty>>) {
-  return <Sdk.CommandEmpty {...defined(props)} />;
+export function CommandEmpty(props: Loose<ComponentProps<typeof Headless.CommandEmpty>>) {
+  return <Headless.CommandEmpty {...defined(props)} />;
 }
 
 /** The listbox: groups and commands, mapped from the data at the call site. */
-export function CommandList(props: Loose<ComponentProps<typeof Sdk.CommandList>>) {
-  return <Sdk.CommandList {...defined(props)} />;
+export function CommandList(props: Loose<ComponentProps<typeof Headless.CommandList>>) {
+  return <Headless.CommandList {...defined(props)} />;
 }
 
 /** A group of commands; it hides while none of them matches the search. */
-export function CommandGroup(props: Loose<ComponentProps<typeof Sdk.CommandGroup>>) {
-  return <Sdk.CommandGroup {...defined(props)} />;
+export function CommandGroup(props: Loose<ComponentProps<typeof Headless.CommandGroup>>) {
+  return <Headless.CommandGroup {...defined(props)} />;
 }
 
-export function CommandGroupLabel(props: Loose<ComponentProps<typeof Sdk.CommandGroupLabel>>) {
-  return <Sdk.CommandGroupLabel {...defined(props)} />;
+export function CommandGroupLabel(props: Loose<ComponentProps<typeof Headless.CommandGroupLabel>>) {
+  return <Headless.CommandGroupLabel {...defined(props)} />;
 }
 
 /**
@@ -152,13 +155,13 @@ export function CommandGroupLabel(props: Loose<ComponentProps<typeof Sdk.Command
  * `value` identifies it, `label` is what the search matches when the content isn't plain
  * text, `onSelect` (or Command's `onAction`) runs it on a click, Enter or its shortcut.
  */
-export function CommandItem(props: Loose<ComponentProps<typeof Sdk.CommandItem>>) {
-  return <Sdk.CommandItem {...defined(props)} />;
+export function CommandItem(props: Loose<ComponentProps<typeof Headless.CommandItem>>) {
+  return <Headless.CommandItem {...defined(props)} />;
 }
 
 /** The command's name, with what the search matched marked. */
-export function CommandItemText(props: Loose<ComponentProps<typeof Sdk.CommandItemText>>) {
-  return <Sdk.CommandItemText {...defined(props)} />;
+export function CommandItemText(props: Loose<ComponentProps<typeof Headless.CommandItemText>>) {
+  return <Headless.CommandItemText {...defined(props)} />;
 }
 
 /** Where the result is or what it is, after its name: a section, a status. */

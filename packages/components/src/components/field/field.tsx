@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/field';
+import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
 import { Separator } from '#/components/separator/separator.js';
@@ -21,9 +21,9 @@ export type {
 } from '@ui-sdk/react/field';
 export type { RenderProp } from '@ui-sdk/react/primitive';
 
-type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
+type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
 
-export type FieldProps = Loose<SdkFieldProps> & {
+export type FieldProps = Loose<HeadlessFieldProps> & {
   /** `vertical` (the default), `horizontal`, or `responsive`: a row from its FieldGroup's `@md` width up. */
   orientation?: FieldOrientation | undefined;
 };
@@ -64,7 +64,7 @@ export type FieldProps = Loose<SdkFieldProps> & {
  * (`noValidate`) never has.
  */
 export function Field({ orientation = 'vertical', ...props }: FieldProps) {
-  return <Sdk.Field {...defined(props)} data-orientation={orientation} />;
+  return <Headless.Field {...defined(props)} data-orientation={orientation} />;
 }
 
 /** Fields one under another; a responsive field inside switches to a row by this group's width. */
@@ -87,46 +87,46 @@ export function FieldSeparator(props: ComponentProps<typeof Separator>) {
   return <Separator {...props} />;
 }
 
-type SdkFieldLabelProps = ComponentProps<typeof Sdk.FieldLabel>;
+type HeadlessFieldLabelProps = ComponentProps<typeof Headless.FieldLabel>;
 
 /**
  * Names the field's control; pressing it focuses the control, or toggles a checkbox or a
  * switch. For a control that isn't a labelable element (a date picker's trigger, a group
  * of buttons) it can be another element, `render={<div />}`, and still names it.
  */
-export function FieldLabel(props: Loose<SdkFieldLabelProps>) {
-  return <Sdk.FieldLabel {...defined(props)} />;
+export function FieldLabel(props: Loose<HeadlessFieldLabelProps>) {
+  return <Headless.FieldLabel {...defined(props)} />;
 }
 
-type SdkFieldControlProps = ComponentProps<typeof Sdk.FieldControl>;
+type HeadlessFieldControlProps = ComponentProps<typeof Headless.FieldControl>;
 
-export type FieldControlProps = Loose<SdkFieldControlProps>;
+export type FieldControlProps = Loose<HeadlessFieldControlProps>;
 
 /**
  * A native control ui-sdk doesn't ship, wired to the field: an `<input>`, or another element
  * through `render` (`render={<select />}`). A text input is `Input`, a multi-line one `Textarea`.
  */
 export function FieldControl(props: FieldControlProps) {
-  return <Sdk.FieldControl {...defined(props)} />;
+  return <Headless.FieldControl {...defined(props)} />;
 }
 
-type SdkFieldDescriptionProps = ComponentProps<typeof Sdk.FieldDescription>;
+type HeadlessFieldDescriptionProps = ComponentProps<typeof Headless.FieldDescription>;
 
 /** Named, so a package that wraps it can declare its own props without naming ui-sdk's types. */
-export type FieldDescriptionProps = Loose<SdkFieldDescriptionProps>;
+export type FieldDescriptionProps = Loose<HeadlessFieldDescriptionProps>;
 
 export function FieldDescription(props: FieldDescriptionProps) {
-  return <Sdk.FieldDescription {...defined(props)} />;
+  return <Headless.FieldDescription {...defined(props)} />;
 }
 
-type SdkFieldErrorProps = ComponentProps<typeof Sdk.FieldError>;
+type HeadlessFieldErrorProps = ComponentProps<typeof Headless.FieldError>;
 
 /** Named, so a package that wraps it can declare its own props without naming ui-sdk's types. */
-export type FieldErrorProps = Loose<SdkFieldErrorProps>;
+export type FieldErrorProps = Loose<HeadlessFieldErrorProps>;
 
 /** The field's error while it shows as invalid; `match` with the form's own text. */
 export function FieldError(props: FieldErrorProps) {
-  return <Sdk.FieldError {...defined(props)} />;
+  return <Headless.FieldError {...defined(props)} />;
 }
 
 /**

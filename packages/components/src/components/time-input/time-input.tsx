@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/time-input';
+import * as Headless from '@ui-sdk/react/time-input';
 import type { ComponentProps } from 'react';
 
 import { segmentRender } from '#/components/date-input/segment-render.js';
@@ -16,9 +16,9 @@ export type {
   TimeInputGranularity,
 } from '@ui-sdk/react/time-input';
 
-type SdkTimeInputProps = ComponentProps<typeof Sdk.TimeInput>;
+type HeadlessTimeInputProps = ComponentProps<typeof Headless.TimeInput>;
 
-export type TimeInputProps = Loose<SdkTimeInputProps> & {
+export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
   size?: ControlSize | undefined;
 };
@@ -45,18 +45,18 @@ export function TimeInput({ locale, size = 'md', children, ...props }: TimeInput
   const language = useLocale(locale);
 
   return (
-    <Sdk.TimeInput {...defined(props)} locale={language} data-size={size}>
+    <Headless.TimeInput {...defined(props)} locale={language} data-size={size}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <TimeInputSegment key={segment.key} segment={segment} />))}
-    </Sdk.TimeInput>
+    </Headless.TimeInput>
   );
 }
 
-type SdkSegmentProps = ComponentProps<typeof Sdk.TimeInputSegment>;
+type HeadlessSegmentProps = ComponentProps<typeof Headless.TimeInputSegment>;
 
-export type TimeInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
-  Pick<SdkSegmentProps, 'segment'> & {
+export type TimeInputSegmentProps = Loose<Omit<HeadlessSegmentProps, 'segment'>> &
+  Pick<HeadlessSegmentProps, 'segment'> & {
     /** What a screen reader hears for the part while it is empty; ui-sdk's "Empty" by default. */
     emptyText?: string | undefined;
   };
@@ -64,7 +64,7 @@ export type TimeInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
 /** One part, from the root's `segments`: an input, or the colon between two of them. */
 export function TimeInputSegment({ emptyText, ...props }: TimeInputSegmentProps) {
   return (
-    <Sdk.TimeInputSegment
+    <Headless.TimeInputSegment
       {...(emptyText ? segmentRender(props.segment, emptyText) : {})}
       {...defined(props)}
     />

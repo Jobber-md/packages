@@ -1,7 +1,7 @@
 'use client';
 
 import { todayDate } from '@ui-sdk/core/date';
-import * as Sdk from '@ui-sdk/react/calendar';
+import * as Headless from '@ui-sdk/react/calendar';
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -21,7 +21,7 @@ export type { CalendarController } from '@ui-sdk/react/calendar';
 export type { CalendarLabels } from './calendar-months.js';
 
 export type CalendarProps = Omit<
-  Loose<ComponentProps<typeof Sdk.Calendar>>,
+  Loose<ComponentProps<typeof Headless.Calendar>>,
   'children' | 'locale'
 > & {
   /** The day cell, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
@@ -112,7 +112,7 @@ export function Calendar({
   }
 
   return (
-    <Sdk.Calendar
+    <Headless.Calendar
       locale={language}
       months={months}
       {...(weekStartsOn === undefined ? {} : { weekStartsOn })}
@@ -133,7 +133,7 @@ export function Calendar({
         caption={caption}
         marked={marked}
       />
-    </Sdk.Calendar>
+    </Headless.Calendar>
   );
 }
 

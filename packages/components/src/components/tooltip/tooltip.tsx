@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/tooltip';
+import * as Headless from '@ui-sdk/react/tooltip';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -58,9 +58,9 @@ export function TooltipContent<Payload = unknown>({
   sideOffset = 6,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Sdk.TooltipContent<Payload>>) {
+}: ComponentProps<typeof Headless.TooltipContent<Payload>>) {
   return (
-    <Sdk.TooltipContent<Payload>
+    <Headless.TooltipContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -72,11 +72,11 @@ export function TooltipContent<Payload = unknown>({
  * The keys that do what the trigger does, as the person's keyboard shows them (⌘K, Ctrl+K): put it in the
  * trigger that has a `shortcut`, after its text.
  */
-export function TooltipShortcut(props: Loose<ComponentProps<typeof Sdk.TooltipShortcut>>) {
-  return <Sdk.TooltipShortcut {...defined(props)} />;
+export function TooltipShortcut(props: Loose<ComponentProps<typeof Headless.TooltipShortcut>>) {
+  return <Headless.TooltipShortcut {...defined(props)} />;
 }
 
 /** Points at the trigger from the side the popup landed on: a corner of its surface. */
-export function TooltipArrow(props: Loose<ComponentProps<typeof Sdk.TooltipArrow>>) {
-  return <Sdk.TooltipArrow {...defined(props)} />;
+export function TooltipArrow(props: Loose<ComponentProps<typeof Headless.TooltipArrow>>) {
+  return <Headless.TooltipArrow {...defined(props)} />;
 }

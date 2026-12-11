@@ -1,6 +1,6 @@
 'use client';
 
-import * as Sdk from '@ui-sdk/react/pagination';
+import * as Headless from '@ui-sdk/react/pagination';
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -51,40 +51,45 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
  *
  * Its look is CSS (pagination.css), by ui-sdk's slots and states.
  */
-export function Pagination({ children, ...props }: Loose<ComponentProps<typeof Sdk.Pagination>>) {
-  return <Sdk.Pagination {...defined(props)}>{children ?? <PaginationList />}</Sdk.Pagination>;
+export function Pagination({
+  children,
+  ...props
+}: Loose<ComponentProps<typeof Headless.Pagination>>) {
+  return (
+    <Headless.Pagination {...defined(props)}>{children ?? <PaginationList />}</Headless.Pagination>
+  );
 }
 
 /** The links in a row: without children Previous, the pages with their gaps, and Next. */
 export function PaginationList({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.PaginationList>>) {
+}: Loose<ComponentProps<typeof Headless.PaginationList>>) {
   return (
-    <Sdk.PaginationList {...defined(props)}>
+    <Headless.PaginationList {...defined(props)}>
       {children ??
         (({ items }) => (
           <>
-            <Sdk.PaginationItem>
+            <Headless.PaginationItem>
               <PaginationPrevious />
-            </Sdk.PaginationItem>
+            </Headless.PaginationItem>
             {items.map((item) => (
-              <Sdk.PaginationItem key={item}>
+              <Headless.PaginationItem key={item}>
                 {typeof item === 'number' ? <PaginationLink page={item} /> : <PaginationEllipsis />}
-              </Sdk.PaginationItem>
+              </Headless.PaginationItem>
             ))}
-            <Sdk.PaginationItem>
+            <Headless.PaginationItem>
               <PaginationNext />
-            </Sdk.PaginationItem>
+            </Headless.PaginationItem>
           </>
         ))}
-    </Sdk.PaginationList>
+    </Headless.PaginationList>
   );
 }
 
 /** A page's link: its number unless children say otherwise. */
-export function PaginationLink(props: Loose<ComponentProps<typeof Sdk.PaginationLink>>) {
-  return <Sdk.PaginationLink {...defined(props)} />;
+export function PaginationLink(props: Loose<ComponentProps<typeof Headless.PaginationLink>>) {
+  return <Headless.PaginationLink {...defined(props)} />;
 }
 
 /**
@@ -92,7 +97,7 @@ export function PaginationLink(props: Loose<ComponentProps<typeof Sdk.Pagination
  * beside it, the label hidden on a phone, where it still names the link.
  */
 export type PaginationStepProps = Loose<
-  Omit<ComponentProps<typeof Sdk.PaginationPrevious>, 'children'>
+  Omit<ComponentProps<typeof Headless.PaginationPrevious>, 'children'>
 > & {
   children?: ReactNode;
 };
@@ -100,20 +105,20 @@ export type PaginationStepProps = Loose<
 /** "Back": a chevron before its label. */
 export function PaginationPrevious({ children = 'Previous', ...props }: PaginationStepProps) {
   return (
-    <Sdk.PaginationPrevious {...defined(props)}>
+    <Headless.PaginationPrevious {...defined(props)}>
       <ChevronLeftIcon aria-hidden />
       <span data-slot="pagination-step-label">{children}</span>
-    </Sdk.PaginationPrevious>
+    </Headless.PaginationPrevious>
   );
 }
 
 /** "Next": its label, then a chevron. */
 export function PaginationNext({ children = 'Next', ...props }: PaginationStepProps) {
   return (
-    <Sdk.PaginationNext {...defined(props)}>
+    <Headless.PaginationNext {...defined(props)}>
       <span data-slot="pagination-step-label">{children}</span>
       <ChevronRightIcon aria-hidden />
-    </Sdk.PaginationNext>
+    </Headless.PaginationNext>
   );
 }
 
@@ -121,10 +126,10 @@ export function PaginationNext({ children = 'Next', ...props }: PaginationStepPr
 export function PaginationEllipsis({
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.PaginationEllipsis>>) {
+}: Loose<ComponentProps<typeof Headless.PaginationEllipsis>>) {
   return (
-    <Sdk.PaginationEllipsis {...defined(props)}>
+    <Headless.PaginationEllipsis {...defined(props)}>
       {children ?? <EllipsisIcon aria-hidden />}
-    </Sdk.PaginationEllipsis>
+    </Headless.PaginationEllipsis>
   );
 }
