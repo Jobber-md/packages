@@ -33,7 +33,7 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
  * ```
  */
 export function NavigationMenu<T extends string = string>(
-  props: ComponentProps<typeof Sdk.NavigationMenu<T>>,
+  props: Loose<ComponentProps<typeof Sdk.NavigationMenu<T>>>,
 ) {
   return <Sdk.NavigationMenu<T> {...defined(props)} />;
 }

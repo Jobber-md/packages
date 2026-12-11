@@ -29,7 +29,7 @@ export type { AccordionController } from '@ui-sdk/react/accordion';
  * ```
  */
 export function Accordion<Value extends string = string>(
-  props: ComponentProps<typeof Sdk.Accordion<Value>>,
+  props: Loose<ComponentProps<typeof Sdk.Accordion<Value>>>,
 ) {
   return <Sdk.Accordion<Value> {...defined(props)} />;
 }
