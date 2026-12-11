@@ -1,0 +1,132 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { test } from 'node:test';
+
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { CalendarSkeleton } from '../dist/components/calendar/calendar-skeleton.js';
+import { Calendar } from '../dist/components/calendar/calendar.js';
+
+/*
+ * The date components' looks are CSS keyed on their slots and on `data-size` (calendar.css …): the
+ * axes reach the element as `data-*`, defaults too, the kit puts no class of its own on a part, and
+ * a className is the app's alone.
+ */
+
+const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
+
+const src = new URL('../src/', import.meta.url).pathname;
+
+/** The attributes of the first element with the slot given, by name. */
+function attributesOf(html, slot) {
+  const start = html.search(new RegExp(`<[a-z0-9]+ [^>]*data-slot="${slot}"`));
+  const tag = html.slice(start, html.indexOf('>', start));
+
+  return Object.fromEntries(
+    [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]),
+  );
+}
+
+/** Every class in `html` but the ones given: the kit's own would show here. */
+function classesBut(html, allowed) {
+  return [...html.matchAll(/ class="([^"]*)"/g)]
+    .flatMap(([, value]) => value.split(' '))
+    .filter(
+      (name) =>
+        !allowed.some((allow) => (allow instanceof RegExp ? allow.test(name) : allow === name)),
+    );
+}
+
+/** The slots a component's CSS selects, read from its file. */
+async function slotsOf(file) {
+  const css = await readFile(`${src}components/${file}`, 'utf8');
+
+  return [...new Set([...css.matchAll(/\[data-slot='([^']+)'\]/g)].map(([, slot]) => slot))];
+}
+
+// A month and a value, so the calendar renders its grid on the server rather than its skeleton.
+const month = { defaultMonth: '2026-11', defaultValue: '2026-11-12', today: '2026-11-03' };
+
+test('Calendar: md by default, its size on the root, the className as it is', () => {
+  assert.equal(attributesOf(render(Calendar, month), 'calendar')['data-size'], 'md');
+
+  const root = attributesOf(
+    render(Calendar, { ...month, size: 'lg', className: 'shadow-sm' }),
+    'calendar',
+  );
+
+  assert.equal(root['data-size'], 'lg');
+  assert.equal(root.class, 'shadow-sm');
+});
+
+test("Calendar: no class of the kit on its parts; the kit's wrappers take slots", () => {
+  const html = render(Calendar, { ...month, marked: ['2026-11-20'] });
+
+  // The heading is for screen readers alone; the icons keep lucide's own classes.
+  assert.deepEqual(classesBut(html, ['sr-only', 'lucide', /^lucide-/]), []);
+
+  for (const slot of [
+    'calendar-months',
+    'calendar-nav',
+    'calendar-month',
+    'calendar-caption',
+    'calendar-dropdown',
+    'calendar-dropdown-label',
+    'calendar-day-label',
+  ]) {
+    assert.match(html, new RegExp(`data-slot="${slot}"`), slot);
+  }
+
+  assert.match(html, /data-marked=""/);
+});
+
+test("Calendar: its caption's label when asked, rather than the selects", () => {
+  const html = render(Calendar, { ...month, caption: 'label' });
+
+  assert.match(html, /data-slot="calendar-caption-label"/);
+  assert.doesNotMatch(html, /data-slot="calendar-dropdown"/);
+});
+
+test('Calendar: every slot calendar.css selects is one a calendar renders', async () => {
+  const html =
+    render(Calendar, month) +
+    render(Calendar, { ...month, caption: 'label' }) +
+    render(CalendarSkeleton);
+  // A date picker's popup draws the same months under its own root: its tests are the picker's.
+  const pickers = [
+    'date-picker-calendar',
+    'date-range-picker-calendar',
+    'date-time-picker-calendar',
+  ];
+
+  for (const slot of await slotsOf('calendar/calendar.css')) {
+    if (!pickers.includes(slot)) {
+      assert.match(html, new RegExp(`data-slot="${slot}"`), slot);
+    }
+  }
+});
+
+test('CalendarSkeleton: a month at md by default, its size, the className as it is', () => {
+  assert.deepEqual(
+    attributesOf(render(CalendarSkeleton, { className: 'mx-auto' }), 'calendar-skeleton'),
+    {
+      'data-slot': 'calendar-skeleton',
+      'data-surface': 'page',
+      'aria-hidden': 'true',
+      'data-size': 'md',
+      class: 'mx-auto',
+    },
+  );
+  assert.equal(
+    attributesOf(render(CalendarSkeleton, { size: 'sm' }), 'calendar-skeleton')['data-size'],
+    'sm',
+  );
+});
+
+test('Calendar: a skeleton of the same size while only the browser knows the month', () => {
+  const html = render(Calendar, { size: 'lg', className: 'mx-auto' });
+
+  assert.equal(attributesOf(html, 'calendar-skeleton')['data-size'], 'lg');
+  assert.equal(attributesOf(html, 'calendar-skeleton').class, 'mx-auto');
+});

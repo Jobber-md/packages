@@ -20,7 +20,7 @@ import type { ComponentProps, ReactNode, Ref, RefObject } from 'react';
 import { buttonStyles } from '#/components/button/button.styles.js';
 import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
-import { calendarStyles } from '#/components/calendar/calendar.styles.js';
+import type { CalendarSize } from '#/components/calendar/calendar-variants.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
@@ -33,8 +33,6 @@ import { dateFormatOf, readDateText } from './date-picker.core.js';
 import { datePickerStyles } from './date-picker.styles.js';
 
 const styles = datePickerStyles();
-
-const calendar = calendarStyles();
 
 /**
  * A value that is controlled when `value` is given and kept here otherwise: a
@@ -752,7 +750,9 @@ export function PickerContent({
   );
 }
 
-export interface PickerCalendarProps extends VariantProps<typeof calendarStyles> {
+export interface PickerCalendarProps {
+  /** The day cell, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
+  size?: CalendarSize | undefined;
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
   /**
@@ -771,13 +771,13 @@ export function PickerCalendar({
   labels,
   caption = 'selects',
   marked = [],
-  size,
+  size = 'md',
   className,
 }: PickerCalendarProps & { dataSlot: string }) {
   const { months, language, monthFormat } = usePicker();
 
   return (
-    <div data-slot={dataSlot} className={cn(calendar.root({ size }), className)}>
+    <div data-slot={dataSlot} data-size={size} className={className}>
       <CalendarMonths
         months={months}
         language={language}
@@ -785,7 +785,6 @@ export function PickerCalendar({
         labels={labels}
         caption={caption}
         marked={marked}
-        size={size}
       />
     </div>
   );

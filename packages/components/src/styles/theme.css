@@ -100,6 +100,7 @@
 @import '../components/field/field.css';
 @import '../components/fieldset/fieldset.css';
 @import '../components/file-dropzone/file-dropzone.css';
+@import '../components/calendar/calendar.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 
