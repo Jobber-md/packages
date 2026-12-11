@@ -66,7 +66,7 @@ export function MediaTools({ editor }: MediaToolsProps) {
           type="file"
           tabIndex={-1}
           aria-hidden
-          className="sr-only"
+          data-slot="text-editor-file-input"
           accept={image.types.join(',')}
           multiple
           onChange={pick}
@@ -78,7 +78,7 @@ export function MediaTools({ editor }: MediaToolsProps) {
           type="file"
           tabIndex={-1}
           aria-hidden
-          className="sr-only"
+          data-slot="text-editor-file-input"
           accept={video.types.join(',')}
           onChange={pick}
         />

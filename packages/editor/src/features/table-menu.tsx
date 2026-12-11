@@ -70,7 +70,7 @@ export function TableMenu({ editor }: EditorToolsProps) {
             {/* Mostly to say Escape does it: the keyboard's way out of a table. */}
             <MenuItem onClick={() => chain()?.leaveTable().run()}>
               {texts.tableLeave}
-              <KbdShortcut shortcut="escape" className="ms-auto" aria-hidden />
+              <KbdShortcut shortcut="escape" data-editor-part="shortcut" aria-hidden />
             </MenuItem>
             <MenuSeparator />
             <MenuItem onClick={() => chain()?.addRowBefore().run()}>

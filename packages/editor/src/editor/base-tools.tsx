@@ -145,7 +145,7 @@ export function HistoryTools({ editor }: ToolProps) {
   });
 
   return (
-    <div className="ms-auto flex gap-0.5">
+    <div data-slot="text-editor-history">
       <EditorTool
         label={texts.undo}
         shortcut="mod+z"

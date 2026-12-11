@@ -18,9 +18,10 @@ import { editorExtensions, editorPart } from './editor-feature.js';
 import type { BaseEditorTexts } from './editor-texts.js';
 import { LinkBubble, LinkForm, selectionAnchor } from './link-popover.js';
 import type { PasteLoss } from './pasted-content.js';
-import { textEditorContentClass, textEditorRootClass } from './text-editor.styles.js';
-import type { TextEditorSize } from './text-editor.styles.js';
 import { Toolbar } from './toolbar.js';
+
+/** How tall the text is while it's short: a few lines, or a page. */
+type TextEditorSize = 'sm' | 'md';
 
 /** Sets an attribute ProseMirror doesn't manage on its editing area, or takes it off. */
 function setAttribute(element: HTMLElement, name: string, value: string | undefined): void {
@@ -127,7 +128,9 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
     },
     editorProps: {
       attributes: {
-        class: textEditorContentClass(size),
+        // editor.css draws it by its slot, a few lines tall or a page by its size.
+        'data-slot': 'text-editor-content',
+        'data-size': size ?? 'md',
         ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
         'aria-multiline': 'true',
         role: 'textbox',
@@ -191,11 +194,7 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
 
   return (
     <EditorSettingsContext value={settings}>
-      <div
-        data-slot="text-editor"
-        data-invalid={invalid ? '' : undefined}
-        className={textEditorRootClass}
-      >
+      <div data-slot="text-editor" data-invalid={invalid ? '' : undefined}>
         {inside}
         {editor ? (
           <>

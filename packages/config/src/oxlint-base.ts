@@ -8,19 +8,6 @@ import type { OxlintConfig } from 'oxlint';
  */
 
 /**
- * A component's recipe (`@jobber-space/components/<component>/styles`) is for the kit's
- * playground alone, which reads the variants off it for its controls. An app takes the part, with
- * `render`.
- */
-export const recipeImportPatterns = [
-  {
-    group: ['@jobber-space/components/*/styles'],
-    message:
-      'A recipe stays with the kit: take the part, with `render` for another element (`<Button render={<Link href="…" />}>`). Only the playground reads the recipes, for its controls.',
-  },
-];
-
-/**
  * ui-sdk's agent bridge is for `next dev` only: an app that wants it imports it in one file
  * (src/lib/dev-agent.ts), which next.config.ts injects in the dev server's phase alone.
  */
@@ -42,8 +29,6 @@ export const lintBase = {
     builtin: true,
   },
   rules: {
-    // A project's config that sets its own patterns repeats these beside them.
-    'no-restricted-imports': ['error', { patterns: recipeImportPatterns }],
     // No one-line ifs: every if/else/for/while body is a block.
     curly: ['error', 'all'],
     // `import { type X } from …` leaves an empty import in the JS (verbatimModuleSyntax), which

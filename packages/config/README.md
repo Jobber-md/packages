@@ -67,7 +67,7 @@ export default defineConfig({
 | `@jobber-space/config/oxlint`      | The base with `@jobber-space/oxlint-plugin` and its recommended rules: for apps on the kit |
 | `@jobber-space/config/oxlint-base` | `lintBase`, the rules without the plugin: for a project with no kit components             |
 
-Both export `recipeImportPatterns` and `devAgentImportPatterns` too: an app that sets its own `no-restricted-imports`
+Both export `devAgentImportPatterns` too: an app that sets its own `no-restricted-imports`
 patterns repeats them beside its own. Merging is explicit, by spreading, rather than `extends`.
 
 ## License

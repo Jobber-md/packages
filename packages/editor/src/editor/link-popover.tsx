@@ -82,7 +82,7 @@ export function LinkForm({ editor, controller }: LinkPopoverProps) {
     <Popover controller={controller}>
       <PopoverContent
         aria-labelledby={title}
-        className="w-80"
+        data-editor-part="link-form"
         // Back to the text, where the link is: from the toolbar's button too.
         finalFocus={editor.view.dom}
       >
@@ -141,7 +141,7 @@ function LinkFormFields({ editor, controller, titleId }: LinkFormFieldsProps) {
 
   return (
     // Not a <form>: the editor is inside the page's form, and Enter here mustn't send it.
-    <div className="flex flex-col gap-4">
+    <div data-slot="text-editor-link-fields">
       <PopoverTitle id={titleId}>{existing ? texts.linkEdit : texts.linkAdd}</PopoverTitle>
       <Field invalid={invalid}>
         <FieldLabel htmlFor={`${id}-address`}>{texts.linkAddress}</FieldLabel>
@@ -183,7 +183,7 @@ function LinkFormFields({ editor, controller, titleId }: LinkFormFieldsProps) {
           />
         </Field>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-slot="text-editor-link-actions">
         {existing ? (
           <Button
             type="button"
@@ -198,7 +198,7 @@ function LinkFormFields({ editor, controller, titleId }: LinkFormFieldsProps) {
             {texts.linkRemove}
           </Button>
         ) : null}
-        <span className="ms-auto flex gap-2">
+        <span data-slot="text-editor-link-buttons">
           <PopoverClose render={<Button variant="outline" tone="neutral" size="sm" />}>
             {texts.cancel}
           </PopoverClose>
@@ -278,7 +278,7 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
         sideOffset={4}
         initialFocus="none"
         finalFocus="none"
-        className="flex max-w-80 items-center gap-1 py-1 ps-3 pe-1"
+        data-editor-part="link-bubble"
       >
         {link ? (
           <>
@@ -286,7 +286,7 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
               href={link.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-w-0 truncate text-sm"
+              data-editor-part="link-address"
               onMouseDown={keepFocus}
             >
               {link.href.replace(/^mailto:/, '')}

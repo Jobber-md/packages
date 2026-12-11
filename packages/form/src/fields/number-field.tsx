@@ -94,7 +94,7 @@ function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
         min={min}
         max={max}
         step={step}
-        className="w-full max-w-48"
+        data-form-part="number"
       >
         <NumberInputGroup>
           <NumberInputDecrement />

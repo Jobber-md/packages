@@ -9,7 +9,6 @@ import { IconButton } from '@jobber-space/components/icon-button';
 import { Input } from '@jobber-space/components/input';
 import { Progress, ProgressIndicator, ProgressTrack } from '@jobber-space/components/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
-import { cn } from '@jobber-space/components/utils';
 
 import { formatNumber, useEditorLocale, useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
@@ -71,9 +70,9 @@ export function MediaFrame({ selected, label, tools, children }: MediaFrameProps
       contentEditable={false}
       aria-label={label}
       data-selected={selected ? '' : undefined}
-      className="flex min-w-0 flex-col gap-2 rounded-lg border border-neutral bg-surface p-2 data-selected:border-primary data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-focus data-selected:outline-solid"
+      data-slot="text-editor-media"
     >
-      <div className="flex items-center gap-0.5" data-drag-handle>
+      <div data-slot="text-editor-media-tools" data-drag-handle>
         {tools}
       </div>
       {children}
@@ -101,7 +100,7 @@ export function NodeTool({ label, pressed, danger, onClick, children }: NodeTool
             aria-pressed={pressed}
             tone={danger ? 'danger' : 'neutral'}
             size="sm"
-            className={cn(pressed && 'bg-neutral-subtle text-neutral')}
+            data-editor-part="media-tool"
             onClick={onClick}
           />
         }
@@ -122,17 +121,13 @@ export function UploadProgress({ upload }: UploadProgressProps) {
   const locale = useEditorLocale();
 
   return (
-    <div className="flex items-center gap-2">
-      <Progress
-        value={Math.round(upload.progress * 100)}
-        aria-label={texts.uploading}
-        className="flex-1"
-      >
+    <div data-slot="text-editor-media-progress">
+      <Progress value={Math.round(upload.progress * 100)} aria-label={texts.uploading}>
         <ProgressTrack>
           <ProgressIndicator />
         </ProgressTrack>
       </Progress>
-      <span className="text-xs text-neutral-muted tabular-nums">
+      <span data-slot="text-editor-media-percent">
         {formatNumber(locale, upload.progress, { style: 'percent' })}
       </span>
       <NodeTool label={texts.cancelUpload} onClick={upload.cancel}>
@@ -165,7 +160,7 @@ export function FileTools({ props, kind }: FileToolsProps) {
         type="file"
         tabIndex={-1}
         aria-hidden
-        className="sr-only"
+        data-slot="text-editor-file-input"
         accept={media.accept[kind]?.types.join(',')}
         onChange={(event) => {
           const file = event.target.files?.[0];
@@ -197,7 +192,7 @@ export function TextAttribute({ props, name, label }: TextAttributeProps) {
       placeholder={label}
       aria-label={label}
       maxLength={maxLength}
-      className="h-8 text-md"
+      data-editor-part="media-text"
     />
   );
 }
@@ -208,8 +203,8 @@ export interface UnavailableProps {
 
 export function Unavailable({ children }: UnavailableProps) {
   return (
-    <div className="flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-md bg-neutral-subtle text-md text-neutral-muted">
-      <ImageOffIcon className="size-5" aria-hidden />
+    <div data-slot="text-editor-media-unavailable">
+      <ImageOffIcon aria-hidden />
       {children}
     </div>
   );

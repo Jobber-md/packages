@@ -4,8 +4,6 @@ import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import type { ReactNodeViewProps } from '@tiptap/react';
 import { VideoIcon } from 'lucide-react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
@@ -39,8 +37,8 @@ function VideoView(props: ReactNodeViewProps) {
         label={texts.video}
         tools={
           <>
-            <VideoIcon className="ms-1.5 size-icon-md text-neutral-muted" aria-hidden />
-            <span className="ms-auto flex gap-0.5">
+            <VideoIcon data-slot="text-editor-media-icon" aria-hidden />
+            <span data-slot="text-editor-media-actions">
               <FileTools props={props} kind={MediaNode.Video} />
             </span>
           </>
@@ -53,12 +51,13 @@ function VideoView(props: ReactNodeViewProps) {
             src={source.url}
             controls
             preload="metadata"
-            className={cn(upload && 'opacity-60')}
+            data-slot="text-editor-media-file"
+            data-uploading={upload ? '' : undefined}
           />
         ) : source.state === 'missing' || (!fileId && !upload) ? (
           <Unavailable>{fileId ? texts.missing : texts.notUploaded}</Unavailable>
         ) : (
-          <div className="aspect-video w-full animate-pulse rounded-md bg-neutral-subtle" />
+          <div data-slot="text-editor-media-loading" />
         )}
         {upload ? <UploadProgress upload={upload} /> : null}
         <TextAttribute props={props} name="caption" label={texts.caption} />

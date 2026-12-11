@@ -1,10 +1,6 @@
 import { defineConfig } from 'oxlint';
 
-import {
-  devAgentImportPatterns,
-  lintBase,
-  recipeImportPatterns,
-} from './packages/config/src/oxlint-base.ts';
+import { devAgentImportPatterns, lintBase } from './packages/config/src/oxlint-base.ts';
 import recommended from './packages/oxlint-plugin/src/recommended.ts';
 
 /*
@@ -14,7 +10,7 @@ import recommended from './packages/oxlint-plugin/src/recommended.ts';
  * Next.js). `oxlint` at the root picks the nearest config per file.
  */
 
-export { devAgentImportPatterns, recipeImportPatterns };
+export { devAgentImportPatterns };
 
 /**
  * What the public packages (components, form) never say: an app's words left in a comment or an

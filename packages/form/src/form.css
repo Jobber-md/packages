@@ -1,9 +1,45 @@
 /*
- * The form's styles: the Tailwind classes its fields use, generated from its compiled files. An
- * app imports it after the components' theme, whose tokens the classes are written in:
+ * The form's styles, in `@layer components` as the components' own: an app imports it after the
+ * components' theme, whose tokens and utilities they are written in:
  *
  *   @import 'tailwindcss';
  *   @import '@jobber-space/components/theme.css';
  *   @import '@jobber-space/form/form.css';
+ *
+ * Its own elements are found by their `data-slot` (`form-…`); a component of the kit it draws with
+ * a look of its own, whose slot is the kit's, by `data-form-part`.
  */
-@source './**/*.js';
+@layer components {
+  /* The switch's column as wide as the switch, so the words take the rest of the row. */
+  [data-slot='field'][data-form-part='switch'] {
+    --width-field-control: max-content;
+  }
+
+  /* A number is short: the field no wider than it needs. */
+  [data-slot='number-input'][data-form-part='number'] {
+    @apply w-full max-w-48;
+  }
+
+  /* The skeleton is hidden from assistive technology, so the field says it loads itself. */
+  [data-slot='form-loading-text'] {
+    @apply sr-only;
+  }
+
+  /* A checkbox before its label and description, its box on the label's first line. */
+  [data-slot='form-checkbox-row'] {
+    @apply flex items-start gap-2.5;
+  }
+
+  [data-slot='checkbox'][data-form-part='checkbox'] {
+    @apply mt-0.5;
+  }
+
+  [data-slot='form-checkbox-text'] {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+
+  /* The label reads as the sentence it is, beside its box, not as a field's title. */
+  [data-slot='field-label'][data-form-part='checkbox-label'] {
+    @apply text-md font-normal;
+  }
+}

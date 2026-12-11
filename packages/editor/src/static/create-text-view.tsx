@@ -1,7 +1,5 @@
 import type { ComponentProps, ComponentType, ReactNode } from 'react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { checkFeatures, orderedFeatures } from '../schema/extensions.js';
 import { isBuiltIn } from '../schema/features.js';
 import type { JSONContent, TextFeature, TextSchema } from '../schema/index.js';
@@ -73,11 +71,7 @@ export function createTextView<const Features extends readonly AnyViewFeature[]>
     const element = Object.fromEntries(Object.entries(props).filter(([name]) => !own.has(name)));
 
     return (
-      <div
-        data-slot="text-view"
-        className={cn('prose-article text-neutral', className)}
-        {...element}
-      >
+      <div data-slot="text-view" className={className} {...element}>
         {renderView(doc, { features, extensions, props, renderText })}
       </div>
     );

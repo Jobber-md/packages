@@ -114,7 +114,6 @@ export function Toolbar({ editor, props, features, items, link }: ToolbarProps) 
       aria-label={texts.toolbar}
       // Until Tiptap starts: in its place, but nothing to press yet.
       disabled={!editor}
-      className="sticky top-0 z-10 flex-wrap gap-0.5 rounded-none border-0 border-b border-neutral bg-surface-muted px-1.5 py-1"
     >
       {shown.map((item, index) => {
         if (item === TOOLBAR_SEPARATOR) {

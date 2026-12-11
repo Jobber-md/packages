@@ -27,11 +27,10 @@ component with its props as controls, and a page for the theme. It has no build,
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
   first values). A page shows one state at a time, the one its controls set; there is no grid of every variant.
-- **Variants come off the recipe:** `variantsOf(buttonStyles, ['variant', 'tone', 'size'])` reads `variants` and
-  `defaultVariants` of the kit's `tv()` (`@jobber-space/components/<component>/styles`, which only the playground may import), so a variant added to the kit shows up here by itself. The keys are typed against the recipe; list only those
-  the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in `code`). `boolean()`,
-  `text()` and `options()` are for props that aren't variants. A component moved to CSS has no recipe: its story
-  takes the lists from its `<name>Variants` (`options(buttonVariants.tone, 'primary')`, the default as the second).
+- **Variants come off the kit:** a story takes a component's lists from its `<name>Variants`
+  (`options(buttonVariants.tone, 'primary')`, the default as the second), so a value added to the kit shows up here by
+  itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in
+  `code`). `boolean()` and `text()` are for props that aren't variants.
 - **The code is coloured** by `@tanstack/highlight` (`src/workbench/highlighter.ts`): only TSX is registered, its
   `tokenize()` gives the tokens and each token class takes one of the theme's text roles (`text-primary`,
   `text-info`…), so light, dark and the company colour need no CSS of their own.

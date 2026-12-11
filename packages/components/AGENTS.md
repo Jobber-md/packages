@@ -24,14 +24,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
-  the files that share pieces between parts (`date-picker/picker.tsx`): `test/exports.test.mjs` holds it. `recipes` (`src/recipes/index.ts`) offers a chosen few of `styles/recipes.ts`, the shared looks, for a piece of an app's own that no part is (a popup on a canvas): its names are public API, listed in `test/exports.test.mjs` and the README, so one added or gone is a decision, and the rest of `styles/recipes.ts` stays inside. An exact entry hides a component of the same name behind `./*`: no component is named `utils` or `recipes` (the same test). A recipe (`<component>.styles.ts`) stays out of the apps: no
-  index exports it, and an app doesn't style an element with one (`buttonStyles()` on a link); it takes the part with
-  `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
+  the files that share pieces between parts (`date-picker/picker.tsx`): `test/exports.test.mjs` holds it. `recipes` (`src/recipes/index.ts`) offers a chosen few of `styles/recipes.ts`, the shared looks, for a piece of an app's own that no part is (a popup on a canvas): its names are public API, listed in `test/exports.test.mjs` and the README, so one added or gone is a decision, and the rest of `styles/recipes.ts` stays inside. An exact entry hides a component of the same name behind `./*`: no component is named `utils` or `recipes` (the same test). An app doesn't dress an element of its own as a part (a link with a
+  button's look); it takes the part with `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
   preview), and a card that opens a page makes its action the link (`user-test-card`). A component's own primitive
-  stays inside too (`sidebarNav`): the apps take its parts. `@jobber-space/components/<component>/styles` exists for `apps/playground`
-  alone, which builds its controls from a recipe's `variants` and `defaultVariants`; lint forbids it in the apps
-  (`uiRecipeImportPatterns`), so a recipe lives in `<component>/<component>.styles.ts` under that name.
+  stays inside too (`sidebarNav`): the apps take its parts.
 - **`render` from a server component** can arrive during the server render as a lazy wrapper, or two of them in
   `next dev` (facebook/react#32392). ui-sdk reads through all of them since 0.1.0-beta.7 (vercel-labs/ui#680), so a
   wrapper spreads its props as they are. Our own part that clones `render` itself (`cloneElement`, not
@@ -84,17 +81,16 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
   (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): a popup in CSS applies them to its slots, and an app's own
   element takes them as classes. `styles/recipes.ts` keeps the same pieces as arrays (`popupSurface`, `listItem` …)
-  for the parts not yet in CSS and for the `recipes` entry: a change to one is made to both until they go. A popup
+  for the `recipes` entry alone: a change to one is made to both until they go. A popup
   renders inside whatever opened it, so a popup's rule reaches its own parts by child (`> [data-close-button]`), never
   by descendant, and a component that draws another's ui-sdk content with a look of its own takes its own slot
   through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
-- **Icons** take their size from the part they sit in, by the part's size: its recipe sets
+- **Icons** take their size from the part they sit in, by the part's size: its CSS applies
   `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
   `icon-md` in controls of every size), so a caller writes the icon without a size. Only `size-icon-*`
   under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
-- **A control's text** is `control-text` (`utilities/control.css`; `controlText` in `styles/recipes.ts` for the
-  parts not yet in CSS): 16px on a phone, or Safari on iOS zooms into the field.
-- **A pressable part smaller than 44px** takes `relative tap-target` in its recipe (`styles/utilities/tap-target.css`):
+- **A control's text** is `control-text` (`utilities/control.css`; `controlText` in the `recipes` entry): 16px on a phone, or Safari on iOS zooms into the field.
+- **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
@@ -109,35 +105,23 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
     attributes, `group-*`, `:has()` (`select.css`: the chevron makes room for a `SelectClear` while it is
     enabled). Not a context: a state changes after hydration (the rule below), and whether ui-sdk rendered a part only
     the DOM knows;
-  - **a variant of the root that client parts read** (`variant` of `Tabs`, `size` of `SegmentedControl`) goes through a
-    context whose value is the look's styles, the same object for the same variants: `variantCache(recipe)`
-    (`utils/variant-cache.ts`), which calls the recipe once per look and keys it by the recipe's own `variantKeys`, so
-    no list of values is written by hand (`chip.tsx`). Never a recipe call or an object literal in render as the value;
-  - **a variant of the root that server parts read** goes on the root as `data-*` and the parts take it with
-    `group-data-*`, so they stay server components; in CSS, by the root's selector (`status.css`:
-    `[data-slot='status'][data-size='sm'] &`).
+  - **a variant of the root** (`variant` of `Tabs`, `size` of `Status`) goes on the root as `data-*`, and the parts'
+    rules read it by the root's selector (`status.css`: `[data-slot='status'][data-size='sm'] &`): no context, so a
+    part stays a server component where it can.
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
   contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
   works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`). `theme.css` imports
-  the file until the last component moves; the axes' values are `<name>Variants` for the playground, in a module
-  without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists. `pnpm css-draft`
-  writes the start of a component's file. Its old recipe stays only while a part that hasn't moved still uses it.
-- **Recipes:** one `tv()` per component, its parts as `slots`, so a variant is given once and `compoundSlots` apply
-  across parts; a variant that styles one part names its slot (`{ root: 'text-xs' }`). It is called once at module
-  level (`const styles = sortableStyles()`), and a slot takes the variants where it is used
-  (`styles.root({ orientation, size })`). A recipe of its own only for a piece used outside the component: by another
-  component (`baseButtonStyles`, while parts that haven't moved draw a button with it). The name is always
-  `<name>Styles`.
-- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
+  every component's file; the axes' values are `<name>Variants` for the playground, in a module
+  without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
 - **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
   `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `sortable` (lists put in order, on
   `createTransfer`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
-- **Files of a component:** `<name>.tsx` its React parts, `<name>.styles.ts` its recipes, and `<name>.core.ts` what
+- **Files of a component:** `<name>.tsx` its React parts, `<name>.css` its look, `<name>-variants.ts` its axes, and `<name>.core.ts` what
   it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`: its primitive and preferences
   (`sidebar/sidebar.core.ts`: `sidebarNav`, `sidebarPreference`). A part only some screens render goes in a file of
   its own that the component loads with `lazy()`, so it isn't in every page's first load: `sidebar-drawer.tsx`, the
@@ -145,8 +129,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
   file per part.
 - **Descriptions are JSDoc,** so an editor shows them on hover: what a component is and how it's used is a
-  `/** … */` on its root part (`ChipGroup`, `Contents`), with its example in a ` ```tsx ` fence; a recipe's on its
-  `<name>Styles`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
+  `/** … */` on its root part (`ChipGroup`, `Contents`), with its example in a ` ```tsx ` fence; its axes' on its
+  `<name>Variants`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
   `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`, `theme/theme.core.ts`: `colorScheme`). It goes on `<html>`

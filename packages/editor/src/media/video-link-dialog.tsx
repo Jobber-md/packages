@@ -63,7 +63,7 @@ export function VideoLinkDialog({ open, onOpenChange, onInsert }: VideoLinkDialo
           <DialogDescription>{texts.embedDescription}</DialogDescription>
         </DialogHeader>
         {/* Not a <form>: the editor is inside the page's form, and Enter here mustn't send it. */}
-        <div className="flex flex-col gap-4">
+        <div data-slot="text-editor-embed-fields">
           <Field invalid={error}>
             <FieldLabel htmlFor={id}>{texts.embedUrl}</FieldLabel>
             <Input

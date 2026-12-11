@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react';
 
-import { cn } from '@jobber-space/components/utils';
-
 import { quotes, tables } from '../schema/index.js';
 import type { JSONContent } from '../schema/index.js';
 import type { BaseTextViewProps } from './create-text-view.js';
@@ -54,7 +52,7 @@ export function TextView({
   ...props
 }: TextViewProps) {
   return (
-    <div data-slot="text-view" className={cn('prose-article text-neutral', className)} {...props}>
+    <div data-slot="text-view" className={className} {...props}>
       {renderRichText(doc, { renderText, media: links ?? {}, unavailableText })}
     </div>
   );
