@@ -61,7 +61,7 @@
   /* Cells selected in the editor (prosemirror-tables marks them; Tiptap adds no style):
      the text selection's tint (theme.css, ::selection). */
   & .selectedCell {
-    background-color: color-mix(in oklab, var(--seed-brand) 24%, var(--surface));
+    background-color: var(--bg-selection);
   }
   & :is(td, th) > p {
     @apply m-0;

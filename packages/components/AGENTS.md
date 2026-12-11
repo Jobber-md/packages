@@ -115,11 +115,15 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six. `data-tone` on an element
   gives it the `--tone-*` colours (`styles/tokens/tones.css`) and the `*-tone` utilities read them; a component moved
   to CSS (`docs/css-proposal.md`) writes its looks once with them, not once per tone.
-- **The theme's tokens** (seeds, helpers, roles) are in `@layer theme`, so an app's CSS outside layers sets them.
-- **The theme at run time** (`src/theme/`: `colorTokens`, `parseTheme`, `themeToCss`, `contrast`,
-  `readTokens`) describes the theme's CSS and never repeats its formulas: a colour token added to the theme, or gone
-  from it, is added to `colorTokens` or gone from it in the same change (`test/theme.test.mjs` holds both), with what
-  its formula reads and the thresholds it holds.
+- **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them.
+- **Colours are computed in JS, not in CSS:** `generateColors` (`src/theme/generate-colors.ts`) makes every colour
+  from the seeds, and `styles/themes/default.css` is its output for the kit's own, written by
+  `pnpm --filter @jobber-space/components default-theme` after a build (`test/theme.test.mjs` holds the two the same).
+  No CSS formula computes a colour from another; a colour is changed in the generator, never by hand in the file.
+- **The theme at run time** (`src/theme/`: `generateColors`, `colorTokens`, `parseTheme`, `themeToCss`, `contrast`,
+  `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
+  from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
+  holds; the test holds every threshold for random seeds.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:

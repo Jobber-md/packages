@@ -10,6 +10,7 @@ import { Checkbox } from '@jobber-space/components/checkbox';
 import { Input } from '@jobber-space/components/input';
 import { Switch } from '@jobber-space/components/switch';
 import { Tabs, TabsList, TabsTab } from '@jobber-space/components/tabs';
+import { parseTheme, themeToStyle } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
@@ -135,19 +136,20 @@ const densitySteps = [
 /**
  * The theme itself: type in three languages, the role colours, and the same
  * controls under another company colour, roundness and density, light and dark side
- * by side. Each preview is a `data-seed-scope`: theme.css recomputes every colour
- * inside it from its own --seed-brand, as company settings will; the radii and the
+ * by side. Each preview is a `data-seed-scope` with the colours `generateColors` computes
+ * from the company colour (`themeToStyle`), as company settings will; the radii and the
  * controls' sizes follow its --roundness and --density.
  */
 export function ThemeFoundation() {
   const [brand, setBrand] = useState('#64748b');
   const [roundness, setRoundness] = useState<string>('2');
   const [density, setDensity] = useState<string>('1');
-  const scope = {
-    '--seed-brand': brand,
-    '--roundness': roundness,
-    '--density': density,
-  } as CSSProperties;
+  const theme = parseTheme({
+    mode: 'simple',
+    brand,
+    roundness: Number(roundness),
+    density: Number(density),
+  });
 
   return (
     <>
@@ -289,16 +291,16 @@ export function ThemeFoundation() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div
-              data-seed-scope
-              style={scope}
-              className="rounded-lg border border-neutral bg-surface p-5"
+              data-seed-scope="light"
+              style={themeToStyle(theme, 'light') as CSSProperties}
+              className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
-              <ThemePreview label="Page theme" />
+              <ThemePreview label="Light" />
             </div>
             <div
               data-seed-scope
               data-color-scheme="dark"
-              style={scope}
+              style={themeToStyle(theme, 'dark') as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Dark" />

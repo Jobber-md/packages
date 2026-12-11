@@ -70,7 +70,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "default-theme": "node scripts/default-theme.mjs"
   },
   "dependencies": {
     "@jobber-space/utils": "0.0.2",

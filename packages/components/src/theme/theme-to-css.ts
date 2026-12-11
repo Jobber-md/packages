@@ -1,34 +1,13 @@
-import { normalizeColor } from './color.js';
-import type { ParsedTheme, ThemeColors, ThemeSeeds } from './parse-theme.js';
+import { generateColors } from './generate-colors.js';
+import type { ColorScheme, GeneratedColors, SchemeColor } from './generate-colors.js';
+import type { ParsedTheme } from './parse-theme.js';
 
-/** A theme's custom properties, by name with their dashes: `{ '--seed-brand': '#0f766e' }`. */
+/** A theme's custom properties, by name with their dashes: `{ '--bg-primary': '#0f766e' }`. */
 export type ThemeVariables = Record<`--${string}`, string>;
 
-/*
- * The selectors of theme.css's scheme, for <html>: the one chosen on it, or `system` while the
- * system prefers one. Only for a token a theme sets in one scheme alone: the other keeps the
- * kit's value, which a light-dark() of the app's can't name, so that token stays per scheme. A
- * token set for light alone must not reach the dark page, so light has selectors of its own too.
- */
-const lightRoot = ":root:where(:not([data-color-scheme='dark'], [data-color-scheme='system']))";
-
-const darkRoot = ":root:where([data-color-scheme='dark'])";
-
-const systemRoot = ":root:where([data-color-scheme='system'])";
-
-/** The variables every scheme shares: the seeds, roundness and density. */
-function shared(theme: ParsedTheme): ThemeVariables {
+/** Roundness and density: what a theme sets besides its colours. */
+function shape(theme: ParsedTheme): ThemeVariables {
   const variables: ThemeVariables = {};
-
-  const seeds: ThemeSeeds = theme.mode === 'simple' ? { brand: theme.brand } : (theme.seeds ?? {});
-
-  for (const [name, value] of Object.entries(seeds)) {
-    const color = normalizeColor(value);
-
-    if (color !== undefined) {
-      variables[`--seed-${name}`] = color;
-    }
-  }
 
   for (const key of ['roundness', 'density'] as const) {
     const value = theme[key];
@@ -41,85 +20,83 @@ function shared(theme: ParsedTheme): ThemeVariables {
   return variables;
 }
 
-function scheme(theme: ParsedTheme, name: 'light' | 'dark'): ThemeVariables {
-  const variables: ThemeVariables = {};
-  const colors: ThemeColors = (theme.mode === 'advanced' ? theme[name] : undefined) ?? {};
+/** Every token of the colours, by its name, without the tones. */
+function tokens(colors: GeneratedColors) {
+  const entries: [string, SchemeColor][] = [];
 
-  for (const [token, value] of Object.entries(colors)) {
-    // Checked again, so a theme cast to ParsedTheme by hand still writes nothing but colours.
-    const color = normalizeColor(value);
-
-    if (color !== undefined && /^[a-z\d-]+$/.test(token)) {
-      variables[`--${token}`] = color;
+  for (const [group, values] of Object.entries(colors)) {
+    if (group !== 'tones') {
+      entries.push(...Object.entries(values as Record<string, SchemeColor>));
     }
   }
 
-  return variables;
+  return entries;
 }
 
-function block(selector: string, variables: ThemeVariables, indent = '') {
-  const lines = Object.entries(variables).map(([name, value]) => `${indent}  ${name}: ${value};`);
-
-  return lines.length === 0 ? '' : `${indent}${selector} {\n${lines.join('\n')}\n${indent}}`;
+/** One value for both schemes: the browser picks its side by `color-scheme`. */
+function both({ light, dark }: SchemeColor) {
+  return light === dark ? light : `light-dark(${light}, ${dark})`;
 }
 
-function media(query: string, selector: string, variables: ThemeVariables) {
-  const inner = block(selector, variables, '  ');
+function block(selector: string, variables: ThemeVariables) {
+  const lines = Object.entries(variables).map(([name, value]) => `  ${name}: ${value};`);
 
-  return inner === '' ? '' : `@media (${query}) {\n${inner}\n}`;
+  return lines.length === 0 ? '' : `${selector} {\n${lines.join('\n')}\n}`;
+}
+
+let kitColors: Map<string, string> | undefined;
+
+/** The kit's own colours, as themes/default.css holds them, to leave out what a theme keeps. */
+function kit() {
+  kitColors ??= new Map(tokens(generateColors()).map(([name, value]) => [name, both(value)]));
+
+  return kitColors;
 }
 
 /**
- * A theme as CSS text for a `<style>` in the page's `<head>`: a `:root` block with the seeds,
- * roundness, density and every token set in both schemes, as theme.css writes its own,
- * `light-dark(light, dark)`, which the browser resolves by `color-scheme`. A token set in one
- * scheme alone goes in a block of that scheme, by the scheme chosen on <html> or the system's.
- * Outside layers, so it beats the kit's `@layer theme` whatever the order of the stylesheets, and
- * the formulas compute the rest from it. Empty for an empty theme. It takes only what
- * `parseTheme` returned.
+ * A theme as CSS text for a `<style>` in the page's `<head>`: every colour `generateColors`
+ * computes from it that differs from the kit's, one `light-dark(light, dark)` each, which the
+ * browser resolves by `color-scheme`, with its roundness and density; and a `[data-tone='…']`
+ * rule for each tone of the app's own. On `:root` and on the seed scopes, where the kit declares
+ * its colours, and outside layers, so it beats the kit's `@layer theme` whatever the order of the
+ * stylesheets. Empty for an empty theme. It takes only what `parseTheme` returned.
  *
  * ```tsx
  * <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
  * ```
  */
 export function themeToCss(theme: ParsedTheme) {
-  const lightColors = scheme(theme, 'light');
-  const darkColors = scheme(theme, 'dark');
-  const both: ThemeVariables = {};
-  const light: ThemeVariables = {};
-  const dark: ThemeVariables = {};
+  const colors = generateColors(theme);
+  const variables: ThemeVariables = shape(theme);
 
-  for (const [name, value] of Object.entries(lightColors) as [`--${string}`, string][]) {
-    const darkValue = darkColors[name];
+  for (const [name, value] of tokens(colors)) {
+    const css = both(value);
 
-    if (darkValue === undefined) {
-      light[name] = value;
-    } else {
-      both[name] = `light-dark(${value}, ${darkValue})`;
+    if (kit().get(name) !== css) {
+      variables[`--${name}`] = css;
     }
   }
 
-  for (const [name, value] of Object.entries(darkColors) as [`--${string}`, string][]) {
-    if (lightColors[name] === undefined) {
-      dark[name] = value;
-    }
-  }
+  const tones = Object.entries(colors.tones).map(([name, values]) =>
+    block(
+      `[data-tone='${name}']`,
+      Object.fromEntries(
+        Object.entries(values).map(([part, value]) => [`--tone-${part}`, both(value)]),
+      ),
+    ),
+  );
 
-  return [
-    block(':root', { ...shared(theme), ...both }),
-    block(lightRoot, light),
-    media('prefers-color-scheme: light', systemRoot, light),
-    block(darkRoot, dark),
-    media('prefers-color-scheme: dark', systemRoot, dark),
-  ]
+  return [block(':root,\n[data-seed-scope]', variables), ...tones]
     .filter((part) => part !== '')
     .join('\n\n');
 }
 
 /**
- * A theme's variables for one scheme, for a preview's `style`: on an element with
- * `data-seed-scope`, the kit computes every colour inside it from them (`data-seed-scope="light"`
- * keeps it light on a dark page; `data-color-scheme="dark"` makes it dark on a light one).
+ * A theme's variables for one scheme, for a preview's `style`: every colour, so the element shows
+ * the theme whatever the page's own is, with its roundness and density. On an element with
+ * `data-seed-scope` (`data-seed-scope="light"` keeps it light on a dark page;
+ * `data-color-scheme="dark"` makes it dark on a light one). An app's own tones need their rules
+ * (`themeToCss`): a `style` can't hold them.
  *
  * ```tsx
  * <div data-seed-scope="light" style={themeToStyle(theme, 'light')}>
@@ -127,6 +104,12 @@ export function themeToCss(theme: ParsedTheme) {
  * </div>
  * ```
  */
-export function themeToStyle(theme: ParsedTheme, colorScheme: 'light' | 'dark'): ThemeVariables {
-  return { ...shared(theme), ...scheme(theme, colorScheme) };
+export function themeToStyle(theme: ParsedTheme, colorScheme: ColorScheme): ThemeVariables {
+  const variables: ThemeVariables = shape(theme);
+
+  for (const [name, value] of tokens(generateColors(theme))) {
+    variables[`--${name}`] = value[colorScheme];
+  }
+
+  return variables;
 }

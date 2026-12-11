@@ -69,7 +69,7 @@ function alphaOf(arg: Arg | undefined) {
 }
 
 /** Linear light to sRGB's gamma, sign kept for out-of-gamut values. */
-function encode(linear: number) {
+export function encode(linear: number) {
   const magnitude = Math.abs(linear);
   const encoded =
     magnitude <= 0.0031308 ? magnitude * 12.92 : 1.055 * magnitude ** (1 / 2.4) - 0.055;
@@ -77,7 +77,8 @@ function encode(linear: number) {
   return Math.sign(linear) * encoded;
 }
 
-function decode(encoded: number) {
+/** sRGB's gamma to linear light, sign kept. */
+export function decode(encoded: number) {
   const magnitude = Math.abs(encoded);
   const linear = magnitude <= 0.04045 ? magnitude / 12.92 : ((magnitude + 0.055) / 1.055) ** 2.4;
 

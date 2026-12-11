@@ -3,45 +3,18 @@
  * colours, which the `*-tone` utilities read (`bg-tone`, `text-on-tone`, `border-tone`,
  * `bg-tone-subtle`). A look says which of them it takes; the tone says what they are. So a
  * component's look is written once for every tone, and a tone added by an app works in every
- * component and every look:
- *
- *   [data-tone='brand'] { --tone-seed: #e11d48; }
+ * component and every look.
  *
  * The kit's six tones are its roles as they are (`--bg-primary`, `--text-danger` …), so a role set
- * by hand (the theme at run time) changes its tone too. Any other tone is computed from its
- * `--tone-seed` with the roles' own formulas (theme.css): its fill holds Lc 60 for its label, its
- * text Lc 75 on the page and on its tint. A tone without a seed, a typo, is grey: it looks neutral,
- * not broken.
+ * by hand changes its tone too. An app's own tone is a colour in its theme
+ * (`tones: { brand: '#e11d48' }`): `generateColors` computes it as it does a role, and
+ * `themeToCss` writes its `[data-tone='brand']` rule. A tone no rule defines, a typo, is neutral:
+ * it looks grey, not broken.
  *
- * In Tailwind's `theme` layer, as the roles: an app's tone outside layers needs nothing more.
+ * In Tailwind's `theme` layer, as the roles: the app's rules, outside layers, win.
  */
 @layer theme {
-  [data-tone] {
-    --tone-bg: color(
-      from color(from var(--tone-seed, var(--text-neutral-muted)) srgb var(--_lift-fill)) srgb
-        var(--_fill)
-    );
-    --tone-bg-hover: color(from var(--tone-bg) srgb var(--_hover));
-    --tone-bg-pressed: color(from var(--tone-bg) srgb var(--_active));
-    --tone-on: color(from var(--tone-bg) srgb var(--_on));
-    --tone-text: color(
-      from color(from var(--tone-seed, var(--text-neutral-muted)) srgb var(--_lift)) srgb
-        var(--_text)
-    );
-    --tone-subtle: color-mix(
-      in oklab,
-      var(--tone-seed, var(--text-neutral-muted)) var(--_tint),
-      var(--surface)
-    );
-    --tone-subtle-hover: color-mix(in oklab, var(--tone-subtle) 60%, var(--surface));
-    --tone-subtle-pressed: color-mix(
-      in oklab,
-      var(--tone-subtle) var(--_press-tint),
-      var(--tone-seed, var(--text-neutral-muted))
-    );
-    --tone-border: var(--tone-bg);
-  }
-
+  [data-tone],
   [data-tone='neutral'] {
     --tone-bg: var(--bg-neutral);
     --tone-bg-hover: var(--bg-neutral-hover);
@@ -55,7 +28,6 @@
   }
 
   [data-tone='primary'] {
-    --tone-seed: var(--seed-brand);
     --tone-bg: var(--bg-primary);
     --tone-bg-hover: var(--bg-primary-hover);
     --tone-bg-pressed: var(--bg-primary-pressed);
@@ -68,7 +40,6 @@
   }
 
   [data-tone='success'] {
-    --tone-seed: var(--seed-ok);
     --tone-bg: var(--bg-success);
     --tone-bg-hover: var(--bg-success-hover);
     --tone-bg-pressed: var(--bg-success-pressed);
@@ -81,7 +52,6 @@
   }
 
   [data-tone='warning'] {
-    --tone-seed: var(--seed-warn);
     --tone-bg: var(--bg-warning);
     --tone-bg-hover: var(--bg-warning-hover);
     --tone-bg-pressed: var(--bg-warning-pressed);
@@ -94,7 +64,6 @@
   }
 
   [data-tone='danger'] {
-    --tone-seed: var(--seed-bad);
     --tone-bg: var(--bg-danger);
     --tone-bg-hover: var(--bg-danger-hover);
     --tone-bg-pressed: var(--bg-danger-pressed);
@@ -107,7 +76,6 @@
   }
 
   [data-tone='info'] {
-    --tone-seed: var(--seed-info);
     --tone-bg: var(--bg-info);
     --tone-bg-hover: var(--bg-info-hover);
     --tone-bg-pressed: var(--bg-info-pressed);

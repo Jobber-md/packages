@@ -1,110 +1,104 @@
 /*
- * The default colours: the seeds and the neutral palette of both schemes, as values.
- * theme.css computes every coloured role from the seeds and maps the roles to
- * utilities; another look is another file like this one, imported in its place.
- * Values only: the formulas stay in theme.css.
+ * The default colours: generateColors() for the kit's own seeds (src/theme/generate-colors.ts,
+ * where each is explained), written by scripts/default-theme.mjs. Not edited by hand: change the
+ * generator and run the script again; a test holds the two the same.
+ *
+ * Light and dark in one value, light-dark(light, dark): the scheme is `color-scheme` (theme.css,
+ * "The scheme"), so the browser picks a side where the colour is used. Declared on every
+ * [data-seed-scope] as well as :root: a build that rewrites light-dark() for older browsers
+ * (Lightning CSS, under Next or Vite) turns it into variables that resolve where the token is
+ * declared, so a scope dark on a light page declares it again. In Tailwind's `theme` layer, as
+ * theme.css's roles: an app's own values outside layers (`themeToCss`) win.
  */
-
-/* In Tailwind's `theme` layer, as theme.css's roles: an app's own values outside layers win. */
 @layer theme {
-  /* ===== Seeds: the company's colour and the states' ===== */
-  :root {
-    /*
-     * The company's colour; every coloured role is computed from it. By default a neutral slate,
-     * no company's: an app sets its own
-     * (a company's brand colour) in its own stylesheet or on <html>.
-     */
-    --seed-brand: #64748b;
-    --seed-ok: #1f8a4c;
-    --seed-bad: #d92d3a;
-    --seed-warn: #b7791f;
-    /* Information and «in progress»: a blue of its own, the hue of the blue accent, so a red brand doesn't read as an error. */
-    --seed-info: #1b6fb3;
-  }
-
-  /*
-   * ===== Neutrals: light and dark in one value, light-dark(light, dark) =====
-   * The scheme is `color-scheme` (theme.css, "The scheme"), so a token is written once and the
-   * browser picks its side where the colour is used. Lc on --surface, the page and --surface-muted,
-   * light then dark. Declared on every [data-seed-scope] as well as :root: a build that rewrites
-   * light-dark() for older browsers (Lightning CSS, under Next or Vite) turns it into variables
-   * that resolve where the token is declared, so a scope dark on a light page declares it again.
-   */
   :root,
   [data-seed-scope] {
+    /* Surfaces */
     --surface: light-dark(#ffffff, #111111);
     --surface-overlay: light-dark(#ffffff, #191919);
-    /*
-     * The page behind everything (app-shell): grey, with the sidebar, cards and tables on it.
-     * On dark the page is lighter than the cards on it: a card's edge is its border, which no
-     * shadow could be on dark. Kept so a tab's indicator (surface) still stands off its track
-     * (an ink on the page); a page darker than the cards would swallow it.
-     */
     --surface-page: light-dark(#f4f4f4, #181818);
-    /* A quieter band or panel: a table's head, a stat strip, a hint. A step past the page, so it shows on it too. */
     --surface-muted: light-dark(#ededed, #212121);
     --surface-inverse: light-dark(#171717, #eeeeee);
     --backdrop: light-dark(rgb(17 17 17 / 0.32), rgb(0 0 0 / 0.55));
-    /* Over a picture, not over a surface: the same in both schemes. */
-    --on-media: rgb(255 255 255 / 0.92);
 
-    /*
-     * Text holds its threshold on every surface it sits on, down to the darkest one:
-     * Lc on surface / page / muted. Muted is body text, so 75 on a chip on the page too.
-     */
-    --text-neutral: light-dark(#171717 /* Lc 105 / 98 / 94 */, #eeeeee /* Lc -96 / -96 / -94 */);
-    --text-neutral-muted: light-dark(
-      #4d4d4d /* Lc 89 / 83 / 79; 75 on a chip on the page */,
-      #d2d2d2 /* Lc -79 / -78 / -77 */
-    );
-    /*
-     * Labels and large text, not body text. As far from the surface in dark as in light; no
-     * longer the control's border there, which stays #9f9f9f.
-     */
-    --text-neutral-subtle: light-dark(
-      #858585 /* Lc 64 / 58 / 54 */,
-      #bababa /* Lc -64 / -64 / -63 */
-    );
+    /* Text */
+    --text-neutral: light-dark(#171717, #eeeeee);
+    --text-neutral-muted: light-dark(#4d4d4d, #d2d2d2);
+    --text-neutral-subtle: light-dark(#858585, #bababa);
     --text-inverse: light-dark(#ffffff, #111111);
+    --on-media: rgb(255 255 255 / 0.92);
+    --text-on-neutral: light-dark(#ffffff, #111111);
+    --text-on-primary: light-dark(#ffffff, #000000);
+    --text-primary: light-dark(#4a5668, #bfd1e9);
+    --text-on-danger: light-dark(#ffffff, #000000);
+    --text-danger: light-dark(#9e1e28, #ffbfba);
+    --text-on-success: light-dark(#ffffff, #000000);
+    --text-success: light-dark(#136134, #8be1a4);
+    --text-on-warning: light-dark(#ffffff, #000000);
+    --text-warning: light-dark(#764c10, #fdc583);
+    --text-on-info: light-dark(#ffffff, #000000);
+    --text-info: light-dark(#13578f, #a5d4ff);
+    --text-primary-hover: light-dark(#444f60, #c8d7ec);
+    --text-primary-pressed: light-dark(#3f4959, #d0dcee);
 
-    /*
-     * Subtle fills and the divider are the text's ink, not a grey: they darken whatever
-     * they sit on (a card, the page, a band), so a hover, a chip, a skeleton or a line
-     * shows on all three. On white they are #f1f1f1, #f6f6f6, #eeeeee and #eaeaea; on dark
-     * the ink is a light one, and on the surface #242424, #191919, #212121 and #272727.
-     * Hover is lighter than the resting chip: rows, menu items and ghost buttons hover, chips don't.
-     */
+    /* Fills */
+    --bg-neutral: light-dark(#4d4d4d, #d2d2d2);
+    --bg-neutral-hover: light-dark(#474747, #d8d8d8);
+    --bg-neutral-pressed: light-dark(#424242, #dddddd);
+    --bg-primary: light-dark(#64748b, #97b0d2);
+    --bg-primary-hover: light-dark(#5c6b80, #a9bcd8);
+    --bg-primary-pressed: light-dark(#556376, #b5c5dd);
+    --bg-danger: light-dark(#d92d3a, #ff8c87);
+    --bg-danger-hover: light-dark(#c82935, #ffa09d);
+    --bg-danger-pressed: light-dark(#b92631, #ffafac);
+    --bg-success: light-dark(#1f8a4c, #2cc56c);
+    --bg-success-hover: light-dark(#1d7f46, #6ecd8b);
+    --bg-success-pressed: light-dark(#1a7641, #8bd49e);
+    --bg-warning: light-dark(#b7791f, #ec9c28);
+    --bg-warning-hover: light-dark(#a86f1d, #eeac6d);
+    --bg-warning-pressed: light-dark(#9c671a, #f0b88a);
+    --bg-info: light-dark(#1b6fb3, #5fb3ff);
+    --bg-info-hover: light-dark(#1966a5, #83beff);
+    --bg-info-pressed: light-dark(#175f98, #99c7ff);
+
+    /* Tints */
     --bg-neutral-subtle: light-dark(rgb(23 23 23 / 0.062), rgb(240 240 240 / 0.085));
     --bg-neutral-subtle-hover: light-dark(rgb(23 23 23 / 0.038), rgb(240 240 240 / 0.035));
     --bg-neutral-subtle-pressed: light-dark(rgb(23 23 23 / 0.072), rgb(240 240 240 / 0.07));
-    /* A divider: Lc 10 / 9 / 9 in light. */
+    --bg-primary-subtle: light-dark(#f2f3f5, #1d1f22);
+    --bg-primary-subtle-hover: light-dark(#f7f8f9, #18191b);
+    --bg-primary-subtle-pressed: light-dark(#ebedf0, #23262b);
+    --bg-danger-subtle: light-dark(#fff0ef, #2e1918);
+    --bg-danger-subtle-hover: light-dark(#fff6f5, #221615);
+    --bg-danger-subtle-pressed: light-dark(#ffe8e7, #3d1d1b);
+    --bg-success-subtle: light-dark(#eef6f0, #17221a);
+    --bg-success-subtle-hover: light-dark(#f5faf6, #151b16);
+    --bg-success-subtle-pressed: light-dark(#e6f1e9, #1a2b1f);
+    --bg-warning-subtle: light-dark(#faf4ee, #282017);
+    --bg-warning-subtle-hover: light-dark(#fcf8f5, #1f1a15);
+    --bg-warning-subtle-pressed: light-dark(#f7efe6, #34281a);
+    --bg-info-subtle: light-dark(#edf3f9, #161f27);
+    --bg-info-subtle-hover: light-dark(#f4f8fb, #14191e);
+    --bg-info-subtle-pressed: light-dark(#e4edf6, #182633);
+    --bg-highlight: light-dark(#efdfcc, #5a401f);
+    --bg-selection: light-dark(#d8dce2, #23262b);
+
+    /* Borders */
     --border-neutral: light-dark(rgb(23 23 23 / 0.09), rgb(240 240 240 / 0.1));
-    /*
-     * A divider that is also the edge of something pressable (a card, a row): the same ink, twice
-     * as strong under the pointer (Lc 22 / 21 / 20 in light) and 2.5 times while pressed
-     * (Lc 28 / 26 / 25), plainly more than a divider and still under a control's edge (45), so it
-     * never reads as a field.
-     */
     --border-neutral-hover: light-dark(rgb(23 23 23 / 0.18), rgb(240 240 240 / 0.2));
     --border-neutral-pressed: light-dark(rgb(23 23 23 / 0.225), rgb(240 240 240 / 0.25));
-    /*
-     * An element's edge: in light Lc 45 where controls sit, on a card or a popup;
-     * 41 / 39 / 35 on the brand's page, the grey page and surface-muted. Hover, below,
-     * Lc 64 / 60 / 54.
-     */
-    --border-control: light-dark(#ababab /* Lc 45 / 39 / 35 */, #9f9f9f /* Lc -50 / -49 / -48 */);
+    --border-control: light-dark(#ababab, #9f9f9f);
     --border-control-hover: light-dark(#858585, #b8b8b8);
-    /*
-     * light-dark() takes colours only, so a shadow puts it around each colour inside it. Dark has
-     * one layer where light has two: the second is transparent there.
-     */
-    --elevation-raised: 0 0.0625rem 0.125rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.4));
-    --elevation-overlay:
-      0 0.5rem 1.5rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.5)),
-      0 0.125rem 0.375rem light-dark(rgb(17 17 17 / 0.06), transparent);
-    --elevation-sheet: 0 -0.5rem 2rem light-dark(rgb(17 17 17 / 0.12), rgb(0 0 0 / 0.5));
+    --border-primary: light-dark(#64748b, #97b0d2);
+    --border-danger: light-dark(#d92d3a, #ff8c87);
+    --border-success: light-dark(#1f8a4c, #2cc56c);
+    --border-warning: light-dark(#b7791f, #ec9c28);
+    --border-info: light-dark(#1b6fb3, #5fb3ff);
 
-    /* Categories (charts, course cards): fixed, not from a seed. Text on them Lc 90 and more. */
+    /* Focus */
+    --focus: light-dark(#4a5668, #bfd1e9);
+
+    /* Accents */
     --bg-accent-teal: light-dark(#e3f6f3, #12302d);
     --bg-accent-purple: light-dark(#efecfb, #241f3d);
     --bg-accent-blue: light-dark(#e5f0fa, #132c43);
@@ -113,15 +107,39 @@
     --text-on-accent-purple: light-dark(#2f2563, #e3defa);
     --text-on-accent-blue: light-dark(#123a5c, #d6e8f8);
     --text-on-accent-peach: light-dark(#4a2f06, #fce9c6);
-    /* Warm reds for the AI trainer's angry customers: never a state, Lc 90 and more. */
     --bg-accent-coral: light-dark(#fde7df, #3b1c12);
     --bg-accent-rose: light-dark(#fbe3ea, #3a1421);
     --text-on-accent-coral: light-dark(#5a1f0c, #fbdacd);
     --text-on-accent-rose: light-dark(#5c1430, #f8d3df);
-    /* Strong: progress segments and chart marks, Lc 45 and more on the page */
     --bg-accent-teal-strong: light-dark(#078a85, #2dd1ca);
     --bg-accent-purple-strong: light-dark(#6c4fd0, #a893f2);
     --bg-accent-blue-strong: light-dark(#1b6fb3, #6fb3ea);
     --bg-accent-peach-strong: light-dark(#b9572a, #f0a27c);
+
+    /* Charts */
+    --chart-1: light-dark(#64748b, #97b0d2);
+    --chart-2: light-dark(#1b6fb3, #6fb3ea);
+    --chart-3: light-dark(#6c4fd0, #a893f2);
+    --chart-4: light-dark(#b9572a, #f0a27c);
+    --chart-5: light-dark(#078a85, #2dd1ca);
+    --chart-6: light-dark(#4d4d4d, #d2d2d2);
+    --chart-seq-1: light-dark(#ebedf1, #1f2124);
+    --chart-seq-2: light-dark(#ced3db, #353b43);
+    --chart-seq-3: light-dark(#afb7c4, #4f5a69);
+    --chart-seq-4: light-dark(#8895a7, #72849c);
+    --chart-seq-5: light-dark(#64748b, #97b0d2);
+
+    /* The brand panel */
+    --surface-page-brand: light-dark(#f3f4f6, #16181b);
+    --surface-brand: #2a3341;
+    --surface-brand-glow: #3d4859;
+    --surface-brand-raised: rgb(255 255 255 / 0.12);
+    --surface-brand-raised-hover: rgb(255 255 255 / 0.2);
+    --text-on-brand: #ffffff;
+    --text-on-brand-muted: #e3e4e6;
+    --focus-on-brand: #ffffff;
+    --bg-brand-action: #ffffff;
+    --bg-brand-action-hover: #f4f7fb;
+    --text-on-brand-action: #18202a;
   }
 }
