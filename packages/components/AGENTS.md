@@ -81,7 +81,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   submit a form around it. What popups and their lists share is `@utility` in `styles/utilities/popup.css`
   (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
-  `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`) and `list.css`
+  `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
   (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): a popup in CSS applies them to its slots, and an app's own
   element takes them as classes. `styles/recipes.ts` keeps the same pieces as arrays (`popupSurface`, `listItem` …)
   for the parts not yet in CSS and for the `recipes` entry: a change to one is made to both until they go. A popup

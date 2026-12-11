@@ -380,7 +380,7 @@ export const imageViewer = definePrimitive({
       // The keys from the whole dialog, which holds focus first; the neighbours of each image
       // loaded ahead.
       bind: (el, { api, store }) => {
-        const popup = el.closest<HTMLElement>('[data-slot="dialog-content"]') ?? el;
+        const popup = el.closest<HTMLElement>('[data-slot="image-viewer-content"]') ?? el;
         const onKeyDown = (event: KeyboardEvent) => api.keydown(event);
         let shown = -1;
 

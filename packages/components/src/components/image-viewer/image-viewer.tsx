@@ -19,6 +19,7 @@ import { IconButton } from '#/components/icon-button/icon-button.js';
 import { iconButtonStyles } from '#/components/icon-button/icon-button.styles.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import { cn, mergeClass } from '#/utils/cn.js';
 
 import { imageViewer } from './image-viewer.core.js';
@@ -177,12 +178,15 @@ export function ImageViewer({
     <ImageViewerGroup value={group}>
       <Sdk.Dialog {...defined(props)} controller={dialog}>
         {children}
+        {/* Slots of its own, not the dialog's: dialog.css draws `dialog-backdrop` and `dialog-content`. */}
         <Sdk.DialogBackdrop
+          render={withSlot('image-viewer-backdrop', 'div', undefined)}
           className={styles.backdrop()}
           data-seed-scope=""
           data-color-scheme={colorScheme}
         />
         <Sdk.DialogContent
+          render={withSlot('image-viewer-content', 'div', undefined)}
           className={styles.popup()}
           data-seed-scope=""
           data-color-scheme={colorScheme}
@@ -364,7 +368,9 @@ function ImageViewerContent({
 
   return (
     <>
-      <Sdk.DialogTitle className="sr-only">{texts.label}</Sdk.DialogTitle>
+      <Sdk.DialogTitle render={withSlot('image-viewer-title', 'h2', undefined)} className="sr-only">
+        {texts.label}
+      </Sdk.DialogTitle>
       <div className={styles.bar()}>
         <ImageViewerCounter handle={handle} counter={texts.counter} />
         <div className={styles.actions()}>

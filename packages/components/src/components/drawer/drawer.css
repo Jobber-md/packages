@@ -1,0 +1,106 @@
+/*
+ * Drawer: a sheet, from the bottom (the default) up to --max-height-sheet tall, or from a side the
+ * window's height and a panel's width. The free edge takes the sheet's radius; the side on the
+ * screen's edge stays square. Needs theme.css.
+ *
+ * ui-sdk places the sheet in a full-screen viewport and moves it itself: it slides in and follows
+ * the finger with `translate`, springs back or flies off on release, fades instead of sliding
+ * under reduced motion, and rises above the phone's keyboard. So nothing here sets `translate`,
+ * `transform` or a transition on the sheet, nor the backdrop's opacity (it follows --drawer-dim).
+ * Each side is keyed off `data-side`, which mirrors `<Drawer side>`.
+ */
+@layer components {
+  /*
+   * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on
+   * its children, which would shrink it to nothing.
+   */
+  [data-slot='drawer-backdrop'] {
+    @apply fixed inset-0 z-50 size-full bg-backdrop backdrop-blur-xs;
+  }
+
+  /*
+   * The sheet: ui-sdk's DrawerContent. No border: the shadow and the scrim set it off the page. It
+   * doesn't scroll: what is taller than the sheet scrolls in the scroller, or in the body when there
+   * is one. A drag past the open edge (the spring's rubber band) would show a gap between the sheet
+   * and the screen's edge: the `after` element, the sheet's colour, covers it.
+   */
+  [data-slot='drawer-content'] {
+    @apply relative flex flex-col bg-surface-overlay text-neutral shadow-sheet outline-none;
+    @apply after:absolute after:bg-inherit;
+    @apply data-dragging:select-none;
+    @apply in-place-popup;
+
+    &[data-side='bottom'] {
+      @apply max-h-sheet w-full rounded-t-xl after:inset-x-0 after:top-full after:h-24;
+    }
+
+    &[data-side='top'] {
+      @apply max-h-sheet w-full rounded-b-xl after:inset-x-0 after:bottom-full after:h-24;
+    }
+
+    &[data-side='right'] {
+      @apply h-full w-105 max-w-full rounded-l-xl after:inset-y-0 after:left-full after:w-24;
+    }
+
+    &[data-side='left'] {
+      @apply h-full w-105 max-w-full rounded-r-xl after:inset-y-0 after:right-full after:w-24;
+    }
+
+    /*
+     * The ×, 8px from the corner, within the sheet's 16px padding. A child only (of the sheet or
+     * of its scroller), since a popup opened from inside the sheet renders in it.
+     */
+    & > [data-close-button],
+    & > [data-slot='drawer-scroller'] > [data-close-button] {
+      @apply popup-close [--ui-close-inset:--spacing(2)];
+    }
+  }
+
+  /* The grab bar: a short pill at the sheet's top, a tap within 44px on a touch screen. */
+  [data-slot='drawer-handle'] {
+    @apply relative mx-auto my-2 block h-1.5 w-10 shrink-0 rounded-full bg-neutral-subtle-pressed;
+    @apply tap-target cursor-grab focus-ring active:cursor-grabbing;
+  }
+
+  /*
+   * What DrawerContent puts the children in, a column 16px apart. It scrolls first: a drag down on
+   * it moves the sheet once it's at the top. The bottom padding keeps the last row clear of the
+   * phone's home indicator. What a project may set: --drawer-padding (16px by --density
+   * otherwise). With a body (`data-drawer-body`: ui-sdk's scroll area keeps its own `data-slot`)
+   * it stops scrolling whole, and the title and actions stay put while the body takes what is left
+   * and scrolls. Only its children and theirs count: a dialog opened from the drawer renders in
+   * place, inside it.
+   */
+  [data-slot='drawer-scroller'] {
+    @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain;
+    @apply p-(--ui-drawer-p) [--ui-drawer-p:var(--drawer-padding,calc(--spacing(4)*var(--density)))];
+    @apply pb-[max(env(safe-area-inset-bottom),var(--ui-drawer-p))];
+    @apply has-[>[data-drawer-body],>*>[data-drawer-body]]:overflow-hidden;
+  }
+
+  [data-slot='drawer-header'] {
+    @apply popup-header;
+  }
+
+  [data-slot='drawer-title'] {
+    @apply popup-title;
+  }
+
+  [data-slot='drawer-description'] {
+    @apply popup-description;
+  }
+
+  /* At the sheet's end however short its content: the column's last row. */
+  [data-slot='drawer-footer'] {
+    @apply mt-auto popup-footer;
+  }
+
+  /* The scroller's sides, so the body bleeds to the sheet's edges; 16px outside one. */
+  [data-drawer-body] {
+    @apply popup-body [--popup-gutter:var(--ui-drawer-p,--spacing(4))];
+
+    & > [data-slot='scroll-area-viewport'] {
+      @apply popup-body-viewport;
+    }
+  }
+}
