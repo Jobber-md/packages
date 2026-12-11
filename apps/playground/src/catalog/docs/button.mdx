@@ -1,0 +1,34 @@
+## Usage
+
+A button is an action on the page: it saves, sends or opens something. A link that goes to
+another page is a link, not a button; a button can still look like one with `render`.
+
+`variant` is how loud it is and `tone` what it means, any with any. One solid button per
+place is the action expected there; the others step back to `ghost` or `outline`.
+
+<Example id="form-actions" />
+
+## Pending
+
+An `onClick` that returns a promise holds the button until it settles: a spinner before the
+label, presses ignored meanwhile, so the work never runs twice. Work the button doesn't start
+itself, a form that sends, holds it with `loading` instead.
+
+<Example id="pending" />
+
+## Icons
+
+An icon goes before the label, `aria-hidden`, as the label already says what the button does.
+A button with only an icon has no text to be named by, so it takes an `aria-label`.
+
+<Example id="with-icon" />
+
+### In a form
+
+A form's submit button is held by the form's own state:
+
+```tsx
+<Button type="submit" loading={form.state.isSubmitting}>
+  Save changes
+</Button>
+```

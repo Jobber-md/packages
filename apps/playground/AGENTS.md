@@ -26,7 +26,7 @@ component with its props as controls, and a page for the theme. It has no build,
 - A component's page is `/components/<slug>`: one dynamic route (`src/app/components/[slug]`) for every story in
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
-  first values). A page shows one state at a time, the one its controls set; there is no grid of every variant.
+  first values). The workbench shows one state at a time, the one its controls set; there is no grid of every variant (a document's examples, "Docs" below, are cases of use, not variants).
 - **Variants come off the kit:** a story takes a component's lists from its `<name>Variants`
   (`options(buttonVariants.tone, 'primary')`, the default as the second), so a value added to the kit shows up here by
   itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in
@@ -47,11 +47,28 @@ component with its props as controls, and a page for the theme. It has no build,
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
 - **A new `@jobber-space/components` component gets a story** in the same change.
 
+## Docs
+
+- **A page may have a document** under its workbench: `src/catalog/docs/<slug>.mdx` (`@next/mdx`), text and examples
+  in the order they're read. A page without one is the workbench alone. Turbopack's `import.meta.glob` finds the files
+  (`src/docs/docs.ts`): a document or an example is on its page by being there, with no list to keep.
+- **An example** is `<Example id="in-a-form" />` in the document and the file
+  `src/catalog/examples/<slug>/<id>.tsx`, `'use client'` and a default export. Its page draws it and shows that file
+  under it, read as text (`?raw`, a rule in `next.config.ts`), so the code is what runs. So an example is written as an
+  app's code: the kit and `lucide-react` through their package names, React, invented data in the file, no `#/…`
+  import. An example takes no controls: what the controls set is the workbench's.
+- **The contents** beside the document (on an `xl` screen, the kit's `Contents`) are its `##` and `###` headings, read
+  from its source; a heading's id is its text (`headingId`, `src/docs/headings.ts`), so a heading is plain text, and two
+  of one text fail the page. A link to one (`/components/button#pending`) keeps the controls' query beside it.
+- The markdown draws in the theme's type and roles (`src/docs/doc-elements.tsx`, through `src/mdx-components.tsx`); a
+  fence is the workbench's code block, so it is TSX. No remark or rehype plugins: under Turbopack they take only
+  serializable options.
+
 ## Screenshots
 
 `pnpm visual capture <name>` (in this folder, with `pnpm dev` running) shoots every story's preview into
 `.visual/<name>/`: its first values, each other value of an options control, each boolean turned over, and every
-variant against every tone, in light and in dark (`scripts/visual.mjs`, the catalog read from `/catalog.json`, in the
+variant against every tone, in light and in dark, and each example of a page's document once (`scripts/visual.mjs`, the catalog read from `/catalog.json`, in the
 Chrome installed on the machine). `pnpm visual compare <a> <b>` lists what differs and writes the diffs into
 `.visual/diff/`. A change to the kit's styles is shot before and after; `.visual/` stays out of git, and what differs
 goes into the PR's description.
