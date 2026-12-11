@@ -17,7 +17,6 @@ import { CalendarIcon } from 'lucide-react';
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, Ref, RefObject } from 'react';
 
-import { buttonStyles } from '#/components/button/button.styles.js';
 import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import type { CalendarSize } from '#/components/calendar/calendar-variants.js';
@@ -25,14 +24,9 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 import { todayDate } from '#/utils/today-date.js';
-import type { VariantProps } from '#/utils/tv.js';
 
 import { dateFormatOf, readDateText } from './date-picker.core.js';
-import { datePickerStyles } from './date-picker.styles.js';
-
-const styles = datePickerStyles();
 
 /**
  * A value that is controlled when `value` is given and kept here otherwise: a
@@ -253,7 +247,6 @@ export function PickerRoot({
   weekdayFormat = 'short',
   weekStartsOn,
   showOutsideDays = true,
-  className,
   children,
   ...props
 }: PickerRootProps) {
@@ -310,8 +303,6 @@ export function PickerRoot({
       {...defined(props)}
       {...defined({ value, defaultValue })}
       mode={mode}
-      // ui-sdk's root is a <div> around the field; it takes no room, as a popover's root.
-      className={mergeClass('contents', className)}
       onValueChange={(next, details) => onValueChange(next, details)}
       locale={language}
       months={months}
@@ -475,7 +466,10 @@ function clampMonth(month: string, min: string | undefined, max: string | undefi
   return month;
 }
 
-export type PickerGroupProps = ComponentProps<'div'> & VariantProps<typeof datePickerStyles>;
+export type PickerGroupProps = ComponentProps<'div'> & {
+  /** The box's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density. */
+  size?: ControlSize | undefined;
+};
 
 /**
  * The field's box: the text field (a range's two, a DateTimePicker's time beside it) and
@@ -486,8 +480,7 @@ export type PickerGroupProps = ComponentProps<'div'> & VariantProps<typeof dateP
  */
 export function PickerGroup({
   dataSlot,
-  size,
-  className,
+  size = 'md',
   children,
   ...props
 }: PickerGroupProps & { dataSlot: string }) {
@@ -503,9 +496,9 @@ export function PickerGroup({
         return element ? listenOnGroup(element) : undefined;
       }}
       data-slot={dataSlot}
+      data-size={size}
       data-invalid={message ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
-      className={cn(styles.group({ size }), className)}
       {...props}
     >
       {/* Before the fields, so the calendar button is the box's last part and rounds its corner. */}
@@ -548,7 +541,6 @@ export type PickerInputProps = Loose<Omit<ComponentProps<typeof Sdk.DatePickerIn
  */
 export function PickerInput({
   end = false,
-  className,
   placeholder,
   onKeyDown,
   onBlur,
@@ -613,7 +605,6 @@ export function PickerInput({
           event.preventDefault();
         }
       }}
-      className={mergeClass(styles.input(), className)}
     />
   );
 }
@@ -632,9 +623,9 @@ function assignRef<T>(ref: Ref<T> | undefined, element: T | null) {
 }
 
 /** The dash between a range's two fields. */
-export function PickerDash({ className, ...props }: ComponentProps<'span'>) {
+export function PickerDash(props: ComponentProps<'span'>) {
   return (
-    <span aria-hidden className={cn(styles.dash(), className)} {...props}>
+    <span data-slot="date-range-picker-dash" aria-hidden {...props}>
       –
     </span>
   );
@@ -649,16 +640,11 @@ export type PickerTriggerProps = Loose<ComponentProps<typeof Sdk.DatePickerTrigg
  */
 export function PickerTrigger({
   label,
-  className,
   children,
   ...props
 }: PickerTriggerProps & { label: string }) {
   return (
-    <Sdk.DatePickerTrigger
-      aria-label={label}
-      {...defined(props)}
-      className={mergeClass(styles.trigger(), className)}
-    >
+    <Sdk.DatePickerTrigger aria-label={label} {...defined(props)}>
       {children ?? <CalendarIcon aria-hidden />}
     </Sdk.DatePickerTrigger>
   );
@@ -670,30 +656,27 @@ export function PickerTrigger({
  */
 export function PickerError({
   dataSlot,
-  className,
   ...props
 }: Omit<ComponentProps<'p'>, 'children'> & { dataSlot: string }) {
   const { message } = usePicker();
 
   return message ? (
-    <p data-slot={dataSlot} className={cn(styles.error(), className)} {...props}>
+    <p data-slot={dataSlot} {...props}>
       {message}
     </p>
   ) : null;
 }
 
 /** A row under the calendar, its items at the end. */
-export function PickerFooter({
-  dataSlot,
-  className,
-  ...props
-}: ComponentProps<'div'> & { dataSlot: string }) {
-  return <div data-slot={dataSlot} className={cn(styles.footer(), className)} {...props} />;
+export function PickerFooter({ dataSlot, ...props }: ComponentProps<'div'> & { dataSlot: string }) {
+  return <div data-slot={dataSlot} {...props} />;
 }
 
-/** A small ghost button that empties the value and closes the popup: "Clear" unless given its text. */
+/**
+ * A small neutral ghost button that empties the value and closes the popup: "Clear" unless given
+ * its text. Its look is a button's (date-picker.css), by `data-variant` and `data-tone`.
+ */
 export function PickerClear({
-  className,
   onClick,
   children = 'Clear',
   ...props
@@ -707,10 +690,8 @@ export function PickerClear({
         onClick?.(event);
         setOpen(false);
       }}
-      className={mergeClass(
-        buttonStyles({ variant: 'ghost', tone: 'neutral', size: 'sm' }),
-        className,
-      )}
+      data-variant="ghost"
+      data-tone="neutral"
     >
       {children}
     </Sdk.DatePickerClear>
@@ -727,7 +708,6 @@ export type PickerContentProps = Loose<ComponentProps<typeof Sdk.DatePickerConte
  */
 export function PickerContent({
   label,
-  className,
   sideOffset = 8,
   collisionPadding = 8,
   ...props
@@ -745,7 +725,6 @@ export function PickerContent({
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
-      className={mergeClass(styles.popup(), className)}
     />
   );
 }

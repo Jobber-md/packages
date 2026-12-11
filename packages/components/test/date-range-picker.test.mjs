@@ -100,7 +100,9 @@ const button = (props) => {
     createElement(DateRangePicker, { trigger: 'button', locale: 'en-GB', ...props }),
   );
 
-  return html.match(/<button[^>]*data-slot="date-picker-trigger"[\s\S]*?<\/button>/)?.[0] ?? '';
+  return (
+    html.match(/<button[^>]*data-slot="date-range-picker-button"[\s\S]*?<\/button>/)?.[0] ?? ''
+  );
 };
 
 test('the button trigger draws no fields, and says "Any date" while nothing is chosen', () => {

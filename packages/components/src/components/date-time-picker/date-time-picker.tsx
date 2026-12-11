@@ -33,11 +33,7 @@ import type {
   PickerValueDetails,
 } from '#/components/date-picker/picker.js';
 import { useLocale } from '#/components/locale/locale.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { dateTimePickerStyles } from './date-time-picker.styles.js';
-
-const styles = dateTimePickerStyles();
+import { withSlot } from '#/sdk/with-slot.js';
 
 interface DateTimePickerContextValue {
   value: string | null;
@@ -220,10 +216,8 @@ export function DateTimePickerGroup(props: DateTimePickerGroupProps) {
 export type DateTimePickerInputProps = PickerInputProps;
 
 /** The day's text field: a Field's control (its label names it), as DatePicker's. */
-export function DateTimePickerInput({ className, ...props }: DateTimePickerInputProps) {
-  return (
-    <PickerInput className={mergeClass('w-[calc(10ch+1rem)] flex-none', className)} {...props} />
-  );
+export function DateTimePickerInput(props: DateTimePickerInputProps) {
+  return <PickerInput {...props} />;
 }
 
 export type DateTimePickerTriggerProps = PickerTriggerProps;
@@ -282,7 +276,6 @@ export type DateTimePickerTimeProps = Omit<
  * Field around the picker labels the day's text field, its one control.
  */
 export function DateTimePickerTime({
-  className,
   onBlur,
   'aria-label': label = 'Time',
   ...props
@@ -292,7 +285,7 @@ export function DateTimePickerTime({
   const { disabled, readOnly } = usePicker();
 
   return (
-    <SdkField.Field className="contents">
+    <SdkField.Field render={withSlot('date-time-picker-time-field', 'div', undefined)}>
       <Sdk.TimeInput
         aria-label={label}
         locale={locale}
@@ -320,17 +313,10 @@ export function DateTimePickerTime({
 
           setTimeIncomplete(empty > 0 && (empty < parts.length || value !== null));
         }}
-        className={mergeClass(styles.time(), className)}
         {...props}
       >
         {({ segments }) =>
-          segments.map((segment) => (
-            <Sdk.TimeInputSegment
-              key={segment.key}
-              segment={segment}
-              className={styles.timeSegment()}
-            />
-          ))
+          segments.map((segment) => <Sdk.TimeInputSegment key={segment.key} segment={segment} />)
         }
       </Sdk.TimeInput>
     </SdkField.Field>

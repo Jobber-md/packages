@@ -122,6 +122,8 @@
 @import '../components/autocomplete/autocomplete.css';
 @import '../components/command/command.css';
 @import '../components/command-trigger/command-trigger.css';
+@import '../components/date-picker/date-picker.css';
+@import '../components/date-time-picker/date-time-picker.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

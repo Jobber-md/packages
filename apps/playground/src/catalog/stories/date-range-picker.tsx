@@ -1,11 +1,11 @@
-import { datePickerStyles } from '@jobber-space/components/date-picker/styles';
+import { dateRangePickerVariants } from '@jobber-space/components/date-range-picker';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { DateRangePickerDemo } from '../demos/date-range-picker-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(datePickerStyles, ['size']),
+  size: options(dateRangePickerVariants.size, 'md'),
   trigger: options(['fields', 'button']),
   months: options(['2', '1']),
   // `default` leaves it to the trigger: `select` with the fields, `apply` with the button.

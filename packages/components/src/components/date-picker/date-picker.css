@@ -1,0 +1,158 @@
+/*
+ * The date pickers (DatePicker, DateRangePicker, DateTimePicker) share their parts (picker.tsx):
+ * the field's box, a control group's frame (`@utility control-group`, utilities/control.css: the
+ * focus outline while a part inside has focus, red while what was typed isn't taken), the text
+ * field a date is typed in, the calendar button at its end, the error under the box, and a popup
+ * without padding (the calendar has its own). `data-size` on the box is its height, sm 32, md 36
+ * (the default), lg 40, xl 44 px by --density. The calendar in the popup is calendar.css's.
+ * Needs theme.css.
+ */
+@layer components {
+  /* ui-sdk's root is a <div> around the field; it takes no room, as a popover's root. */
+  [data-slot='date-picker'] {
+    @apply contents;
+  }
+
+  [data-slot='date-picker-group'],
+  [data-slot='date-range-picker-group'],
+  [data-slot='date-time-picker-group'] {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control-group ps-1 tabular-nums;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  /* The text field a date is typed in; red while what was typed is refused. */
+  [data-slot='date-picker-input'] {
+    @apply control-group-input tabular-nums aria-invalid:text-danger data-invalid:text-danger;
+    @apply read-only:cursor-default disabled:cursor-not-allowed;
+
+    /* A range's two, and a DateTimePicker's day before its time, share the box: as wide as a date. */
+    :is([data-slot='date-range-picker-group'], [data-slot='date-time-picker-group']) & {
+      @apply w-[calc(10ch+1rem)] flex-none;
+    }
+  }
+
+  [data-slot='date-range-picker-dash'] {
+    @apply shrink-0 text-neutral-subtle;
+  }
+
+  /* The calendar button at the box's end, lit while its popup is open. */
+  [data-slot='date-picker-trigger'] {
+    @apply control-group-button ms-auto [&_svg]:size-icon-md;
+    @apply data-open:bg-neutral-subtle-hover data-open:text-neutral;
+  }
+
+  :is(
+    [data-slot='date-picker-error'],
+    [data-slot='date-range-picker-error'],
+    [data-slot='date-time-picker-error']
+  ) {
+    @apply text-sm text-danger;
+  }
+
+  /*
+   * A popover's panel (popover.css) with no padding of its own: the calendar has it. With a range's
+   * presets in it, they stand beside the calendar, above it on a narrow screen.
+   */
+  [data-slot='date-picker-content'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-out-of-flow;
+    @apply anchored-motion;
+    @apply max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
+    @apply sheet-presentation;
+    @apply p-0;
+
+    &:has(> [data-slot='date-range-picker-presets']) {
+      @apply flex max-sm:flex-col;
+    }
+  }
+
+  /* A row under the calendar, its items at the end. */
+  :is(
+    [data-slot='date-picker-footer'],
+    [data-slot='date-range-picker-footer'],
+    [data-slot='date-time-picker-footer']
+  ) {
+    @apply flex items-center justify-end gap-2 border-t border-neutral px-3 py-2;
+  }
+
+  /* A small neutral ghost button that empties the value (`@utility button-look`, as Button's). */
+  [data-slot='date-picker-clear'] {
+    @apply button-look;
+    @apply h-control-sm gap-1.5 px-control-sm text-sm;
+    border-radius: var(--button-radius, theme(--radius-md));
+  }
+
+  /* A range's draft, at the footer's start before its buttons (DateRangePicker). */
+  [data-slot='date-range-picker-draft'] {
+    @apply me-auto min-w-0 truncate text-sm text-neutral-muted tabular-nums;
+  }
+
+  /* Ready periods beside the calendar (DateRangePicker); above it on a narrow screen. */
+  [data-slot='date-range-picker-presets'] {
+    @apply m-0 flex min-w-0 flex-col gap-0.5 border-0 p-2;
+    @apply border-b border-neutral sm:min-w-48 sm:border-e sm:border-b-0;
+  }
+
+  [data-slot='date-picker-preset'] {
+    @apply flex h-control-md w-full items-center justify-between gap-2 rounded-md px-2.5 text-start text-md whitespace-nowrap text-neutral outline-none;
+    @apply focus-ring hover:bg-neutral-subtle-hover focus-visible:-outline-offset-2;
+    @apply aria-pressed:bg-primary-subtle aria-pressed:font-medium aria-pressed:text-primary;
+    @apply max-sm:h-tap max-sm:text-lg [&_svg]:size-icon-sm [&_svg]:shrink-0;
+  }
+
+  [data-slot='date-range-picker-preset-text'] {
+    @apply truncate;
+  }
+
+  [data-slot='date-range-picker-preset-separator'] {
+    @apply my-1 shrink-0 border-t border-neutral;
+  }
+
+  /*
+   * A range's one button, among a report's filters: an outline button (`@utility button-look`, with
+   * Button's sizes), its text as wide as it needs, cut short past the screen's width; the
+   * placeholder muted.
+   */
+  [data-slot='date-range-picker-button'] {
+    @apply button-look;
+    @apply h-control-md gap-2 px-control-md text-md;
+    border-radius: var(--button-radius, theme(--radius-md));
+    @apply max-w-full min-w-0 justify-start tabular-nums;
+    @apply data-open:bg-neutral-subtle-hover data-placeholder:text-neutral-muted;
+
+    &[data-size='sm'] {
+      @apply h-control-sm gap-1.5 px-control-sm text-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply h-control-lg px-control-lg;
+    }
+
+    &[data-size='xl'] {
+      @apply h-control-xl px-control-xl;
+    }
+  }
+
+  [data-slot='date-range-picker-button-text'] {
+    @apply min-w-0 truncate;
+  }
+
+  /* The switch over a range's calendar (Between, From, Until), as wide as the calendar. */
+  [data-slot='date-range-picker-bounds'] {
+    @apply px-3 pt-3 *:w-full;
+  }
+}

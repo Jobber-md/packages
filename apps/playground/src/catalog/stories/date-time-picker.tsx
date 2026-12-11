@@ -1,11 +1,11 @@
-import { datePickerStyles } from '@jobber-space/components/date-picker/styles';
+import { dateTimePickerVariants } from '@jobber-space/components/date-time-picker';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { DateTimePickerDemo } from '../demos/date-time-picker-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(datePickerStyles, ['size']),
+  size: options(dateTimePickerVariants.size, 'md'),
   defaultTime: boolean(),
   limited: boolean(),
   clear: boolean(true),
