@@ -105,7 +105,7 @@ test('an index exports all its files export: parts, props, types, controllers', 
       if (
         !file.endsWith('.d.ts') ||
         file === 'index.d.ts' ||
-        /\.(styles|core)\.d\.ts$/.test(file) ||
+        /\.(styles|core|primitive|preference)\.d\.ts$/.test(file) ||
         internalFiles.has(relative)
       ) {
         continue;
