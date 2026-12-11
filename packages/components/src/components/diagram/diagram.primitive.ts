@@ -40,6 +40,8 @@ import type {
 
 import { watchConnectRelease } from '#/sdk/connect-release.js';
 
+import type { diagramVariants } from './diagram-variants.js';
+
 /** A point on the canvas, in its own units: CSS pixels at 100%. */
 export type DiagramPoint = MovePoint;
 
@@ -47,7 +49,7 @@ export type DiagramPoint = MovePoint;
 export type DiagramPositions = Record<string, DiagramPoint>;
 
 /** The edge of its node a port sits on, which way a wire leaves it. */
-export type DiagramSide = 'left' | 'right' | 'top' | 'bottom';
+export type DiagramSide = (typeof diagramVariants.side)[number];
 
 /** A port a wire starts from, or one it ends on. */
 export type DiagramPortType = 'source' | 'target';

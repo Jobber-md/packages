@@ -17,6 +17,9 @@ export const skeletonVariants = {
   controlSize: ['sm', 'md', 'lg', 'xl'],
 } as const;
 
+/** Where it stands: the page (the default) or the brand's strip. */
+export type SkeletonSurface = (typeof skeletonVariants.surface)[number];
+
 /** A line's height and its bar's, as text of that size (skeleton.css). */
 export type TextSkeletonSize = (typeof skeletonVariants.textSize)[number];
 

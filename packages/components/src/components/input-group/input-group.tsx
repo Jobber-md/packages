@@ -7,13 +7,15 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
+import type { InputGroupSize, InputGroupSurface } from './input-group-variants.js';
+
 type SdkInputGroupProps = ComponentProps<typeof Sdk.InputGroup>;
 
 export type InputGroupProps = Loose<SdkInputGroupProps> & {
   /** Where the group sits: the page (the default) or the brand's strip. */
-  surface?: 'page' | 'brand' | undefined;
+  surface?: InputGroupSurface | undefined;
   /** A control's height, small or the default (`md`), or `lg`: a page's own large search. */
-  size?: 'sm' | 'md' | 'lg' | undefined;
+  size?: InputGroupSize | undefined;
 };
 
 /**

@@ -2,6 +2,8 @@ import type { ComponentProps } from 'react';
 
 import type { Tone } from '#/styles/tone.js';
 
+import type { ProgressRingSize } from './progress-ring-variants.js';
+
 /** The viewBox is 64 wide; the ring runs at its middle. */
 const CENTRE = 32;
 
@@ -12,7 +14,7 @@ const thickness = { sm: 5, md: 6, lg: 4 } as const;
 
 export interface ProgressRingProps extends ComponentProps<'span'> {
   /** 64, 80 or 96 px across: md by default. */
-  size?: 'sm' | 'md' | 'lg' | undefined;
+  size?: ProgressRingSize | undefined;
   /** The arc's colour: primary by default. */
   tone?: Tone | undefined;
   value: number;

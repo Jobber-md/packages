@@ -4,13 +4,6 @@
  */
 import { tones } from '#/styles/tone.js';
 
-/** The kit's looks; an app adds its own in CSS (utilities/button.css says how). */
-export type ButtonVariant = 'solid' | 'soft' | 'outline' | 'ghost' | 'link' | (string & {});
-
-export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
-
-export type ButtonRounded = 'md' | 'full';
-
 /** Each axis's values, for the playground's controls. */
 export const buttonVariants = {
   variant: ['solid', 'soft', 'outline', 'ghost', 'link'],
@@ -18,3 +11,10 @@ export const buttonVariants = {
   size: ['sm', 'md', 'lg', 'xl'],
   rounded: ['md', 'full'],
 } as const;
+
+/** How it looks: filled, tinted with its tone, inside a border, bare until hovered, or a link. */
+export type ButtonVariant = (typeof buttonVariants.variant)[number];
+
+export type ButtonSize = (typeof buttonVariants.size)[number];
+
+export type ButtonRounded = (typeof buttonVariants.rounded)[number];

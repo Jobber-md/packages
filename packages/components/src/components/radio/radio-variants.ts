@@ -3,10 +3,10 @@
  * playground's catalog) gets only a reference from it, not the lists.
  */
 
-/** `check`, a dot beside its label, or `tile`, a square holding its own content (an icon, a swatch). */
-export type RadioVariant = 'check' | 'tile';
-
 /** Each axis's values, for the playground's controls. */
 export const radioVariants = {
   variant: ['check', 'tile'],
 } as const;
+
+/** `check`, a dot beside its label, or `tile`, a square holding its own content (an icon, a swatch). */
+export type RadioVariant = (typeof radioVariants.variant)[number];

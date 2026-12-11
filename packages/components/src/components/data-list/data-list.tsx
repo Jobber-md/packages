@@ -1,10 +1,12 @@
 import type { ComponentProps } from 'react';
 
+import type { DataListOrientation, DataListSize } from './data-list-variants.js';
+
 export interface DataListProps extends ComponentProps<'dl'> {
   /** Each label above its value (`vertical`, the default) or beside it (`horizontal`). */
-  orientation?: 'vertical' | 'horizontal' | undefined;
+  orientation?: DataListOrientation | undefined;
   /** The type and the gaps: md by default. */
-  size?: 'sm' | 'md' | 'lg' | undefined;
+  size?: DataListSize | undefined;
 }
 
 /**

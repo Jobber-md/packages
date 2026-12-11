@@ -3,10 +3,10 @@
  * playground's catalog) gets only a reference from it, not the lists.
  */
 
-/** Stacked, in a row, or stacked until its FieldGroup is `@md` wide. */
-export type FieldOrientation = 'vertical' | 'horizontal' | 'responsive';
-
 /** Each axis's values, for the playground's controls. */
 export const fieldVariants = {
   orientation: ['vertical', 'horizontal', 'responsive'],
 } as const;
+
+/** Stacked, in a row, or stacked until its FieldGroup is `@md` wide. */
+export type FieldOrientation = (typeof fieldVariants.orientation)[number];

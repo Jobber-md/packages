@@ -11,13 +11,22 @@ export const statusVariants = {
   placement: ['inline', 'corner'],
 } as const;
 
+/** The word's type, and the dot's size. */
+export type StatusSize = (typeof statusVariants.size)[number];
+
+/** A long label: cut with an ellipsis or on the next line. */
+export type StatusOverflow = (typeof statusVariants.overflow)[number];
+
+/** A dot in the flow, or in the corner of an icon button. */
+export type StatusPlacement = (typeof statusVariants.placement)[number];
+
 export interface StatusProps extends ComponentProps<'span'> {
   /** The state's meaning, and its dot's colour: neutral by default. */
   tone?: Tone | undefined;
   /** The word's type, and the dot's size: md by default. */
-  size?: 'sm' | 'md' | 'lg' | undefined;
+  size?: StatusSize | undefined;
   /** A long label: cut with an ellipsis (the default) or on the next line. */
-  overflow?: 'truncate' | 'wrap' | undefined;
+  overflow?: StatusOverflow | undefined;
 }
 
 /**
@@ -53,9 +62,9 @@ export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'chil
   /** Its colour on its own; inside a Status, the Status's. Neutral by default. */
   tone?: Tone | undefined;
   /** Its size on its own; inside a Status, the Status's. md by default. */
-  size?: 'sm' | 'md' | 'lg' | undefined;
+  size?: StatusSize | undefined;
   /** In the flow (the default), or in the corner of an icon button. */
-  placement?: 'inline' | 'corner' | undefined;
+  placement?: StatusPlacement | undefined;
 }
 
 /**

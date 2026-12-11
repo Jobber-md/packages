@@ -2,9 +2,11 @@ import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
 
+import type { BadgeSize } from './badge.js';
+
 export interface BadgeSkeletonProps extends ComponentProps<'div'> {
   /** A badge's height: sm by default. */
-  size?: 'sm' | 'md' | undefined;
+  size?: BadgeSize | undefined;
 }
 
 /**

@@ -5,11 +5,13 @@ import type { ComponentProps } from 'react';
 
 import { Drawer, DrawerBackdrop, DrawerPopup } from '#/components/drawer/drawer.js';
 
+import type { SidebarSide } from './sidebar-variants.js';
+
 export interface SidebarDrawerProps extends ComponentProps<typeof DrawerPopup> {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The edge it comes from: the sidebar's side, `start` or `end` of the writing. */
-  side: 'start' | 'end';
+  side: SidebarSide;
 }
 
 /**

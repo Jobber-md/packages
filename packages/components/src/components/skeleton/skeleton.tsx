@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react';
 
+import type { SkeletonSurface } from './skeleton-variants.js';
+
 /**
  * A placeholder block while content loads; size it like the content it stands in
  * for (`h-5 w-32`, `h-control-md`). Hidden from assistive technology: mark the
@@ -11,7 +13,7 @@ export function Skeleton({
   ...props
 }: ComponentProps<'div'> & {
   /** Where it stands: the page (the default) or the brand's strip. */
-  surface?: 'page' | 'brand' | undefined;
+  surface?: SkeletonSurface | undefined;
 }) {
   return <div data-slot="skeleton" data-surface={surface} aria-hidden {...props} />;
 }

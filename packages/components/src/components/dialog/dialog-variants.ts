@@ -3,10 +3,10 @@
  * page, the playground's catalog) gets only a reference from it, not the lists.
  */
 
-/** How wide a dialog may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
-export type DialogSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl';
-
 /** Each axis's values, for the playground's controls. */
 export const dialogVariants = {
   size: ['sm', 'md', 'lg', 'xl', '2xl'],
 } as const;
+
+/** How wide a dialog may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
+export type DialogSize = (typeof dialogVariants.size)[number];

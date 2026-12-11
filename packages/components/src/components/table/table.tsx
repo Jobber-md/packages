@@ -1,12 +1,12 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import type { TableCellKind, TableLayout } from './table-variants.js';
+import type { TableCellKind, TableLayout, TableSize } from './table-variants.js';
 
 export interface TableProps extends ComponentProps<'table'> {
   /** Its shape on a phone: a table (the default), or a block per row (`cards`). */
   layout?: TableLayout | undefined;
   /** The rows' room: `md` (the default) or `sm`, dense, for a long list read across. */
-  size?: 'sm' | 'md' | undefined;
+  size?: TableSize | undefined;
   /**
    * How tall the table may grow (`24rem`, `60vh`): past it the body scrolls under its head,
    * which stays in view. Without it the page scrolls the table.

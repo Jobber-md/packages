@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { withSlot } from '#/sdk/with-slot.js';
 
-import type { commandTriggerVariants } from './command-trigger-variants.js';
+import type { CommandTriggerVariant } from './command-trigger-variants.js';
 
 /**
  * Looks like the search field and opens the menu: ui-sdk's DialogTrigger under a
@@ -35,7 +35,7 @@ export function CommandTrigger({
   ...props
 }: ComponentProps<typeof SdkDialog.DialogTrigger> & {
   /** `raised` (the default) on a grey page or in the sidebar, `outline` in a white bar. */
-  variant?: (typeof commandTriggerVariants.variant)[number] | undefined;
+  variant?: CommandTriggerVariant | undefined;
 }) {
   return (
     <SdkDialog.DialogTrigger
