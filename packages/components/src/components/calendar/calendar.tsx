@@ -1,5 +1,6 @@
 'use client';
 
+import { todayDate } from '@ui-sdk/core/date';
 import * as Sdk from '@ui-sdk/react/calendar';
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
@@ -7,7 +8,6 @@ import type { ComponentProps } from 'react';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { todayDate } from '#/utils/today-date.js';
 
 import { CalendarMonths } from './calendar-months.js';
 import type { CalendarLabels } from './calendar-months.js';

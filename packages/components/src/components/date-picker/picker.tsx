@@ -9,7 +9,7 @@
  */
 
 import type { ChangeDetails } from '@ui-sdk/core';
-import { formatDate } from '@ui-sdk/core/date';
+import { formatDate, todayDate } from '@ui-sdk/core/date';
 import * as Sdk from '@ui-sdk/react/date-picker';
 import type { DatePickerValueChangeReason } from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
@@ -24,7 +24,6 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { todayDate } from '#/utils/today-date.js';
 
 import { dateFormatOf, readDateText } from './date-picker.core.js';
 
