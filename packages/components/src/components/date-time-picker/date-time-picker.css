@@ -1,0 +1,25 @@
+/*
+ * DateTimePicker: a date picker's box (date-picker.css) with the time after the day, ui-sdk's time
+ * input: two spin buttons and the colon between them, each part filling with the focus colour
+ * while it has focus, as a DateInput's. The time keeps ui-sdk's `time-input` slot, which its Field
+ * reads to find the control, so its rules are written by the box around it (date-input.css leaves
+ * it out). Needs theme.css.
+ */
+@layer components {
+  /* The time's own Field takes no room: the box lays out the time's parts. */
+  [data-slot='date-time-picker-time-field'] {
+    @apply contents;
+  }
+
+  [data-slot='date-time-picker-group'] [data-slot='time-input'] {
+    @apply flex shrink-0 items-center tabular-nums;
+  }
+
+  [data-slot='date-time-picker-group'] [data-slot='time-input-segment'] {
+    @apply h-6 w-[2.5ch] shrink-0 rounded-sm bg-transparent px-0.5 text-center control-text text-neutral caret-transparent outline-none;
+    @apply selection:bg-transparent placeholder:text-neutral-subtle;
+    @apply focus:bg-primary focus:text-on-primary focus:placeholder:text-on-primary;
+    /* The ":" between the hours and the minutes. */
+    @apply data-[type=literal]:w-auto data-[type=literal]:px-0 data-[type=literal]:text-neutral-muted;
+  }
+}

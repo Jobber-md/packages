@@ -8,6 +8,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { CalendarSkeleton } from '../dist/components/calendar/calendar-skeleton.js';
 import { Calendar } from '../dist/components/calendar/calendar.js';
 import { DateInput, DateInputSegment } from '../dist/components/date-input/date-input.js';
+import {
+  DatePicker,
+  DatePickerGroup,
+  DatePickerInput,
+  DatePickerTrigger,
+} from '../dist/components/date-picker/date-picker.js';
+import { DateRangePicker } from '../dist/components/date-range-picker/date-range-picker.js';
+import { DateTimePicker } from '../dist/components/date-time-picker/date-time-picker.js';
 import { TimeInput } from '../dist/components/time-input/time-input.js';
 
 /*
@@ -186,4 +194,70 @@ test("date-input.css: a DateTimePicker's time, ui-sdk's time input too, is left 
     );
     assert.doesNotMatch(css, new RegExp(`\\[data-slot='${slot}'\\](?!:not)`));
   }
+});
+
+test('DatePicker: its box md by default, its size on the box, no class of the kit', () => {
+  const html = render(DatePicker, { defaultValue: '2026-11-12', locale: 'en-GB' });
+
+  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], 'md');
+  assert.equal(
+    attributesOf(
+      render(DatePicker, { defaultValue: '2026-11-12', size: 'lg' }),
+      'date-picker-group',
+    )['data-size'],
+    'lg',
+  );
+  assert.deepEqual(classesBut(html, ['sr-only', 'lucide', /^lucide-/]), []);
+});
+
+test("DatePicker's parts: the className as it is", () => {
+  const html = render(
+    DatePicker,
+    { defaultValue: '2026-11-12', locale: 'en-GB', className: 'root-x' },
+    h(
+      DatePickerGroup,
+      { className: 'group-x' },
+      h(DatePickerInput, { className: 'input-x' }),
+      h(DatePickerTrigger, { className: 'trigger-x' }),
+    ),
+  );
+
+  assert.equal(attributesOf(html, 'date-picker').class, 'root-x');
+  assert.equal(attributesOf(html, 'date-picker-group').class, 'group-x');
+  assert.equal(attributesOf(html, 'date-picker-input').class, 'input-x');
+  assert.equal(attributesOf(html, 'date-picker-trigger').class, 'trigger-x');
+});
+
+test("DateRangePicker: its fields' box and dash by slot; its one button an outline button of its own slot", () => {
+  const fields = render(DateRangePicker, {
+    defaultValue: { start: '2026-11-02', end: '2026-11-06' },
+    locale: 'en-GB',
+  });
+
+  assert.equal(attributesOf(fields, 'date-range-picker-group')['data-size'], 'md');
+  assert.match(fields, /data-slot="date-range-picker-dash"/);
+  assert.deepEqual(classesBut(fields, ['sr-only', 'lucide', /^lucide-/]), []);
+
+  const button = render(DateRangePicker, { trigger: 'button', size: 'sm', locale: 'en-GB' });
+  const attributes = attributesOf(button, 'date-range-picker-button');
+
+  assert.equal(attributes['data-variant'], 'outline');
+  assert.equal(attributes['data-tone'], 'neutral');
+  assert.equal(attributes['data-size'], 'sm');
+  assert.equal(attributes['data-placeholder'], '');
+  assert.match(button, /data-slot="date-range-picker-button-text"/);
+  assert.doesNotMatch(button, /data-slot="date-picker-trigger"/);
+  assert.deepEqual(classesBut(button, ['sr-only', 'lucide', /^lucide-/]), []);
+});
+
+test("DateTimePicker: the time keeps ui-sdk's time-input slot, in a Field of a slot of its own", () => {
+  const html = render(DateTimePicker, { defaultValue: '2026-11-12T09:30', locale: 'en-GB' });
+
+  assert.equal(attributesOf(html, 'date-time-picker-group')['data-size'], 'md');
+  assert.match(
+    html,
+    /data-slot="date-time-picker-time-field"[^>]*>(<[^>]*>)*?<div [^>]*data-slot="time-input"/,
+  );
+  assert.match(html, /data-slot="time-input-segment"/);
+  assert.deepEqual(classesBut(html, ['sr-only', 'lucide', /^lucide-/]), []);
 });

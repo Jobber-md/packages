@@ -8,9 +8,7 @@ import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import type { ButtonProps } from '#/components/button/button.js';
-import { buttonStyles } from '#/components/button/button.styles.js';
 import { formatDate } from '#/components/date-picker/date-picker.js';
-import { datePickerStyles } from '#/components/date-picker/date-picker.styles.js';
 import {
   chooseDatesLabel,
   PickerCalendar,
@@ -43,8 +41,8 @@ import {
 } from '#/components/segmented-control/segmented-control.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 
 import {
   boundOf,
@@ -57,8 +55,6 @@ import {
   valueForBound,
 } from './date-range-picker.core.js';
 import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker.core.js';
-
-const styles = datePickerStyles();
 
 /** A closed range of days, both ends included, as ISO dates: `'2026-11-01'`. */
 export interface DateRange {
@@ -440,7 +436,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
               </>
             )}
             {presets?.length ? (
-              <DateRangePickerContent className={styles.split()}>
+              <DateRangePickerContent>
                 <DateRangePickerPresets aria-label={presetsLabel}>
                   {presets.map((preset) => (
                     <DateRangePickerPreset key={preset.label} value={preset.value}>
@@ -571,18 +567,12 @@ export type DateRangePickerInputProps = PickerInputProps & {
  * A text field of the range: the start, or with `end` the end. Each takes its own name
  * (`aria-label`), as wide as a date: the two share the box.
  */
-export function DateRangePickerInput({ className, ...props }: DateRangePickerInputProps) {
+export function DateRangePickerInput(props: DateRangePickerInputProps) {
   // The end's field has no label of its own: the Field's names the start. "End date" unless
   // the caller names it.
   const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
 
-  return (
-    <PickerInput
-      {...(props.end && !named ? { 'aria-label': 'End date' } : {})}
-      className={mergeClass('w-[calc(10ch+1rem)] flex-none', className)}
-      {...props}
-    />
-  );
+  return <PickerInput {...(props.end && !named ? { 'aria-label': 'End date' } : {})} {...props} />;
 }
 
 /** The dash between the start's field and the end's. */
@@ -614,9 +604,9 @@ export type DateRangePickerButtonProps = Loose<ComponentProps<typeof Sdk.DatePic
  * goes into the calendar and comes back to it on closing. Children replace its icon and text.
  */
 export function DateRangePickerButton({
-  size,
+  size = 'md',
   placeholder = 'Any date',
-  className,
+  render,
   children,
   ...props
 }: DateRangePickerButtonProps) {
@@ -638,15 +628,17 @@ export function DateRangePickerButton({
         groupRef.current = element;
       }}
       data-placeholder={shown === null ? '' : undefined}
-      className={mergeClass(
-        cn(buttonStyles({ variant: 'outline', tone: 'neutral', size }), styles.button()),
-        className,
-      )}
+      // An outline button's look (date-picker.css), under a slot of its own: ui-sdk's trigger
+      // slot is the box's calendar button's.
+      data-variant="outline"
+      data-tone="neutral"
+      data-size={size}
+      render={withSlot('date-range-picker-button', 'button', render)}
     >
       {children ?? (
         <>
           <CalendarIcon aria-hidden />
-          <span className={styles.buttonText()}>{shown ?? placeholder}</span>
+          <span data-slot="date-range-picker-button-text">{shown ?? placeholder}</span>
         </>
       )}
     </Sdk.DatePickerTrigger>
@@ -688,7 +680,7 @@ export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
   const names = { ...englishBoundLabels, ...labels };
 
   return (
-    <div data-slot="date-range-picker-bounds" className={styles.bounds()}>
+    <div data-slot="date-range-picker-bounds">
       <SegmentedControl<DateRangeBound>
         aria-label={names.group}
         size="sm"
@@ -709,9 +701,10 @@ export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
 }
 
 /**
- * Ready periods beside the calendar ("Last 7 days", "This month"), one click each:
+ * Ready periods beside the calendar ("Last 7 days", "This month"), one click each; the popup
+ * lays them out beside it (above it on a narrow screen) whenever it holds them:
  *
- *   <DateRangePickerContent className="flex max-sm:flex-col">
+ *   <DateRangePickerContent>
  *     <DateRangePickerPresets aria-label="Presets">
  *       <DateRangePickerPreset value={week}>Last 7 days</DateRangePickerPreset>
  *       <DateRangePickerPresetSeparator />
@@ -723,14 +716,8 @@ export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
  *     </div>
  *   </DateRangePickerContent>
  */
-export function DateRangePickerPresets({ className, ...props }: ComponentProps<'fieldset'>) {
-  return (
-    <fieldset
-      data-slot="date-range-picker-presets"
-      className={cn(styles.presets(), className)}
-      {...props}
-    />
-  );
+export function DateRangePickerPresets(props: ComponentProps<'fieldset'>) {
+  return <fieldset data-slot="date-range-picker-presets" {...props} />;
 }
 
 export interface DateRangePickerPresetProps extends Loose<
@@ -767,22 +754,18 @@ export function DateRangePickerPreset({
         aria-pressed={false}
         disabled={props.disabled}
         onClick={(event) => pickPreset(value, event)}
-        className={cn(styles.preset(), typeof className === 'string' ? className : undefined)}
+        className={typeof className === 'string' ? className : undefined}
       >
-        <span className="truncate">{children}</span>
+        <span data-slot="date-range-picker-preset-text">{children}</span>
       </button>
     );
   }
 
   return (
-    <Sdk.DatePickerPreset
-      {...defined(props)}
-      value={range}
-      className={mergeClass(styles.preset(), className)}
-    >
+    <Sdk.DatePickerPreset {...defined(props)} value={range} {...defined({ className })}>
       {(state) => (
         <>
-          <span className="truncate">{children}</span>
+          <span data-slot="date-range-picker-preset-text">{children}</span>
           {state.selected ? <CheckIcon aria-hidden /> : null}
         </>
       )}
@@ -791,14 +774,8 @@ export function DateRangePickerPreset({
 }
 
 /** A line between groups of presets (days, months, one's own). */
-export function DateRangePickerPresetSeparator({ className, ...props }: ComponentProps<'hr'>) {
-  return (
-    <hr
-      data-slot="date-range-picker-preset-separator"
-      className={cn(styles.separator(), className)}
-      {...props}
-    />
-  );
+export function DateRangePickerPresetSeparator(props: ComponentProps<'hr'>) {
+  return <hr data-slot="date-range-picker-preset-separator" {...props} />;
 }
 
 /** A row under the calendar for Clear, Cancel and Apply, at its end. */
@@ -820,22 +797,13 @@ export function DateRangePickerClear(props: ComponentProps<typeof PickerClear>) 
  * `commit="apply"` the draft, which a screen reader hears as it changes, since the fields
  * behind the popup can't be reached from it. Nothing while no range is chosen.
  */
-export function DateRangePickerDraft({
-  className,
-  ...props
-}: Omit<ComponentProps<'p'>, 'children'>) {
+export function DateRangePickerDraft(props: Omit<ComponentProps<'p'>, 'children'>) {
   const { value, locale } = usePicker();
   const { bound } = use(RangeContext);
   const text = useEndsText();
 
   return (
-    <p
-      data-slot="date-range-picker-draft"
-      aria-live="polite"
-      aria-atomic
-      className={cn(styles.draft(), className)}
-      {...props}
-    >
+    <p data-slot="date-range-picker-draft" aria-live="polite" aria-atomic {...props}>
       {text(
         fromSdkValue(value, bound),
         (start, end) => formatDateRange({ start, end }, locale) ?? '',
