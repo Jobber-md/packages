@@ -3,60 +3,36 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { ChevronRightIcon, EllipsisIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { breadcrumbStyles } from './breadcrumb.styles.js';
-
-const styles = breadcrumbStyles();
-
 /**
  * The trail, a `nav` landmark. Its name is the app's ("Path"), never an English default: the
- * page has other navigation, and a screen reader lists them by name.
+ * page has other navigation, and a screen reader lists them by name. Its look is CSS
+ * (breadcrumb.css).
  */
 export function Breadcrumb(props: ComponentProps<'nav'> & { 'aria-label': string }) {
   return <nav data-slot="breadcrumb" {...props} />;
 }
 
-export function BreadcrumbList({ className, ...props }: ComponentProps<'ol'>) {
-  return <ol data-slot="breadcrumb-list" className={cn(styles.list(), className)} {...props} />;
+export function BreadcrumbList(props: ComponentProps<'ol'>) {
+  return <ol data-slot="breadcrumb-list" {...props} />;
 }
 
-export function BreadcrumbItem({ className, ...props }: ComponentProps<'li'>) {
-  return <li data-slot="breadcrumb-item" className={cn(styles.item(), className)} {...props} />;
+export function BreadcrumbItem(props: ComponentProps<'li'>) {
+  return <li data-slot="breadcrumb-item" {...props} />;
 }
 
 /** A link to an ancestor page; pass `render={<Link href="…" />}` for client routing. */
-export function BreadcrumbLink({ className, render, ...props }: PartProps<'a'>) {
-  return renderElement(
-    'a',
-    mergeProps({ 'data-slot': 'breadcrumb-link' }, props, {
-      className: mergeClass(styles.link(), className),
-    }),
-    render,
-  );
+export function BreadcrumbLink({ render, ...props }: PartProps<'a'>) {
+  return renderElement('a', mergeProps(props, { 'data-slot': 'breadcrumb-link' }), render);
 }
 
 /** The current page: not a link. */
-export function BreadcrumbPage({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="breadcrumb-page"
-      aria-current="page"
-      className={cn(styles.page(), className)}
-      {...props}
-    />
-  );
+export function BreadcrumbPage(props: ComponentProps<'span'>) {
+  return <span data-slot="breadcrumb-page" aria-current="page" {...props} />;
 }
 
-export function BreadcrumbSeparator({ className, children, ...props }: ComponentProps<'li'>) {
+export function BreadcrumbSeparator({ children, ...props }: ComponentProps<'li'>) {
   return (
-    <li
-      data-slot="breadcrumb-separator"
-      role="presentation"
-      aria-hidden="true"
-      className={cn(styles.separator(), className)}
-      {...props}
-    >
+    <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {...props}>
       {children ?? <ChevronRightIcon />}
     </li>
   );
@@ -75,18 +51,16 @@ export function BreadcrumbSeparator({ className, children, ...props }: Component
  *   </Menu>
  * </BreadcrumbItem>
  * ```
+ *
+ * Its slot is written last, so as a trigger's element it keeps its own and its look.
  */
-export function BreadcrumbEllipsis({ className, render, children, ...props }: PartProps<'span'>) {
+export function BreadcrumbEllipsis({ render, children, ...props }: PartProps<'span'>) {
   return renderElement(
     'span',
-    mergeProps(
-      { 'data-slot': 'breadcrumb-ellipsis', ...(render ? {} : { 'aria-hidden': true }) },
-      props,
-      {
-        className: mergeClass(styles.ellipsis(), className),
-        children: children ?? <EllipsisIcon aria-hidden />,
-      },
-    ),
+    mergeProps(render ? {} : { 'aria-hidden': true }, props, {
+      'data-slot': 'breadcrumb-ellipsis',
+      children: children ?? <EllipsisIcon aria-hidden />,
+    }),
     render,
   );
 }
