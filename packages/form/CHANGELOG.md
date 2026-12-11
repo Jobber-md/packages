@@ -1,5 +1,84 @@
 # @jobber-space/form
 
+## 0.0.12
+
+### Patch Changes
+
+- ed60915: The rest of the move to nested CSS:
+  
+  - `@jobber-space/editor` draws TextEditor, its toolbar, link popover and media, and TextView from `editor.css`, in `@layer components`. Its elements are found by `data-slot` (`text-editor-…`, `text-view`), and the kit's parts it styles by `data-editor-part`. It uses no `cn` or `tv` any more.
+  - `@jobber-space/form` draws its fields' own pieces (a checkbox's row, a switch's column, a number's width) from `form.css` the same way, by `data-slot` (`form-…`) and `data-form-part`.
+  - `@jobber-space/components` drops the `@jobber-space/components/<component>/styles` entry and the last two recipes, `button.styles.ts` and `icon-button.styles.ts`, which no part used any more. A story or a tool reads a component's axes from `<name>Variants`.
+  - `@jobber-space/config` drops `recipeImportPatterns`, which forbade that entry in apps. An app that spread it into its own `no-restricted-imports` removes it.
+- d320ded: **Breaking:** the move of the kit's looks to CSS is finished. Run the codemod after the upgrade, which does most of the steps below and lists what it leaves:
+  
+  ```sh
+  node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
+  ```
+  
+  - **One stylesheet.** An app imports `@jobber-space/components/styles.css`, the theme and every component, after `tailwindcss`. `theme.css` is no longer an entry, and the kit needs no `@source`: its components write no classes.
+  - **`tailwindcss` is a peer dependency** (`^4.3.5`). The app's Tailwind compiles the kit's CSS.
+  - **`@jobber-space/components/utils` is gone** (`cn`, `tv`, `mergeClass`, `ClassName`, `VariantProps`). An app takes `cn` itself, built over its own CSS with the kit's `codemod/cn.config.mjs`, and `tailwind-variants` directly (README, "Classes in an app"). The kit no longer depends on `cn` or `tailwind-variants`.
+  - **`@jobber-space/components/recipes` is gone.** Each look is a utility class: `popupSurface` → `popup-surface`, `listItem` → `list-row`, and so on (README, "Shared looks"). `pressable` is a new utility.
+  - **`appearance` is `variant`** on Card, Radio, Empty, AudioPlayer and RowList, as on Button and Badge. The `data-appearance` attribute is `data-variant`, and the `…Appearance` types are `…Variant`. Badge's deprecated `appearance` is gone.
+  - **The font stack no longer reads `--font-geist-sans`.** An app sets its families as `--font-family-sans` and `--font-family-mono`.
+  
+  `@jobber-space/editor` and `@jobber-space/form` document `styles.css` as the import before their own CSS.
+- 30342dd: A refusal is a problem (RFC 9457): `onSubmit`'s `{ ok: false, error }` takes `error: { detail, fields }`, as `@jobber-space/api`'s client gives it, so its result goes to the form as it is. `onError(problem, hidden)` gets the problem, typed as the result's own (its codes), instead of a text. An app changes `error: { text }` to `error: { detail }`, `onError: (text) => toast.error(text)` to `onError: (problem) => toast.error(problem.detail)`, and drops any `text` it added to `Problem` for the forms. A field's `Issue` is `{ message }` alone.
+- Updated dependencies [c557bfa]
+- Updated dependencies [5ed44e3]
+- Updated dependencies [d2b539e]
+- Updated dependencies [304f9c5]
+- Updated dependencies [1b1ca3e]
+- Updated dependencies [085be9c]
+- Updated dependencies [09295fc]
+- Updated dependencies [8a8adee]
+- Updated dependencies [639234c]
+- Updated dependencies [c4d560e]
+- Updated dependencies [66629c8]
+- Updated dependencies [f4d18c0]
+- Updated dependencies [76e313a]
+- Updated dependencies [a8a9da5]
+- Updated dependencies [e5af161]
+- Updated dependencies [bdb25e2]
+- Updated dependencies [c12395a]
+- Updated dependencies [9e31388]
+- Updated dependencies [5bedefd]
+- Updated dependencies [4100485]
+- Updated dependencies [3ec54c5]
+- Updated dependencies [3cdb87e]
+- Updated dependencies [f161279]
+- Updated dependencies [3b73e90]
+- Updated dependencies [11602e6]
+- Updated dependencies [284e288]
+- Updated dependencies [c12a6aa]
+- Updated dependencies [d0dabbd]
+- Updated dependencies [99e3177]
+- Updated dependencies [aab90ec]
+- Updated dependencies [bc38d14]
+- Updated dependencies [38a9c75]
+- Updated dependencies [2e122d8]
+- Updated dependencies [d92f708]
+- Updated dependencies [66d0946]
+- Updated dependencies [9a9351f]
+- Updated dependencies [fc3287c]
+- Updated dependencies [1b3c748]
+- Updated dependencies [6a6194a]
+- Updated dependencies [0cc74fe]
+- Updated dependencies [6bc929d]
+- Updated dependencies [f53d153]
+- Updated dependencies [58a88fb]
+- Updated dependencies [86672ae]
+- Updated dependencies [cdc9d03]
+- Updated dependencies [bf031e0]
+- Updated dependencies [6592b37]
+- Updated dependencies [1965a68]
+- Updated dependencies [ed60915]
+- Updated dependencies [d320ded]
+- Updated dependencies [b4c465a]
+- Updated dependencies [3c1e394]
+  - @jobber-space/components@0.0.12
+
 ## 0.0.11
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @jobber-space/utils
 
+## 0.0.3
+
+### Patch Changes
+
+- 4e1032a: `@jobber-space/utils/durations`: a length of time by its units, `secondsOf({ minutes: 15 })` and `millisecondsOf({ minutes: 15 })`, in place of `15 * 60 * 1000`.
+
 ## 0.0.2
 
 ### Patch Changes
