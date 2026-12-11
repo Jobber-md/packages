@@ -279,9 +279,5 @@ export function ToastAction(props: Loose<ComponentProps<typeof Sdk.ToastAction>>
 
 /** Dismisses the toast; a cross unless given children. Needs an `aria-label` then. */
 export function ToastClose({ children, ...props }: Loose<ComponentProps<typeof Sdk.ToastClose>>) {
-  return (
-    <Sdk.ToastClose {...defined(props)}>
-      {children ?? <XIcon aria-hidden className="size-icon-sm" />}
-    </Sdk.ToastClose>
-  );
+  return <Sdk.ToastClose {...defined(props)}>{children ?? <XIcon aria-hidden />}</Sdk.ToastClose>;
 }

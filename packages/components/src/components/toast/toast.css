@@ -124,5 +124,6 @@
    */
   [data-slot='toast-close'] {
     @apply tap-target relative -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-neutral-subtle focus-ring transition-colors duration-fast hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
+    @apply [&>svg:not([class*='size-'])]:size-icon-sm;
   }
 }

@@ -1,6 +1,7 @@
 import { Button } from '@jobber-space/components/button';
 import { Spinner } from '@jobber-space/components/spinner';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';

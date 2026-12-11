@@ -3,10 +3,10 @@
 import * as Sdk from '@ui-sdk/react/date-input';
 import type { ComponentProps } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 import { segmentRender } from './segment-render.js';
 

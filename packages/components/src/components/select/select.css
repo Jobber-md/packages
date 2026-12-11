@@ -164,4 +164,14 @@
   [data-slot='select-separator'] {
     @apply list-separator;
   }
+
+  /* The check or dash is smaller than the row's icons: after list-row's rule, which sizes them. */
+  [data-slot='select-item-indicator'] > svg:not([class*='size-']) {
+    @apply size-icon-sm;
+  }
+
+  /* How many items a search found, for screen readers alone. */
+  [data-slot='select-results-text'] {
+    @apply sr-only;
+  }
 }

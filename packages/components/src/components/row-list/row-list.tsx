@@ -4,14 +4,14 @@ import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';
 
-import type { RowListAppearance } from './row-list-variants.js';
+import type { RowListVariant } from './row-list-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type RowPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
 export type RowListProps = RowPartProps<'ul'> & {
   /** Rows on a card's padding (`plain`, the default) or with rules between them (`divided`). */
-  appearance?: RowListAppearance | undefined;
+  variant?: RowListVariant | undefined;
 };
 
 /**
@@ -40,14 +40,14 @@ export type RowListProps = RowPartProps<'ul'> & {
  * The link covers the row, which then highlights under the pointer, and the row's own buttons and
  * links stay pressable above it; a screen reader reads the row as its content and one link.
  *
- * `appearance="divided"` draws rules between the rows and pads them to the edge: the list in a
+ * `variant="divided"` draws rules between the rows and pads them to the edge: the list in a
  * `<Card size="flush">` or a `TableFrame`. The default, `plain`, sits on a card's padding. Its
- * look is CSS (row-list.css), by the root's `data-appearance`, which the rows read by selector.
+ * look is CSS (row-list.css), by the root's `data-variant`, which the rows read by selector.
  */
-export function RowList({ appearance = 'plain', render, ...props }: RowListProps) {
+export function RowList({ variant = 'plain', render, ...props }: RowListProps) {
   return renderElement(
     'ul',
-    mergeProps({ 'data-slot': 'row-list', 'data-appearance': appearance }, props),
+    mergeProps({ 'data-slot': 'row-list', 'data-variant': variant }, props),
     render,
   );
 }

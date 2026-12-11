@@ -18,8 +18,6 @@ export const badgeVariants = {
 export interface BadgeProps extends Loose<PartProps<'span'>> {
   /** How it looks: subtle (its tone's tint) by default, solid, or outline. */
   variant?: BadgeVariant | undefined;
-  /** @deprecated The same as `variant`, its old name. */
-  appearance?: BadgeVariant | undefined;
   /** What it means, and its colours: neutral by default. */
   tone?: Tone | undefined;
   /** 20 or 24 px tall: sm by default. */
@@ -32,8 +30,7 @@ export interface BadgeProps extends Loose<PartProps<'span'>> {
  * `className` of the app's sits above it.
  */
 export function Badge({
-  variant,
-  appearance,
+  variant = 'subtle',
   tone = 'neutral',
   size = 'sm',
   render,
@@ -42,7 +39,7 @@ export function Badge({
   return renderElement(
     'span',
     mergeProps({ 'data-slot': 'badge' }, props, {
-      'data-variant': variant ?? appearance ?? 'subtle',
+      'data-variant': variant,
       'data-tone': tone,
       'data-size': size,
     }),

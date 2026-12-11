@@ -13,7 +13,7 @@ import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  appearance: options(cardVariants.appearance, 'outline'),
+  variant: options(cardVariants.variant, 'outline'),
   size: options(cardVariants.size, 'md'),
   align: options(cardVariants.align, 'start'),
   divided: boolean(false),
@@ -29,8 +29,8 @@ export const cardStory = defineStory({
   module: '@jobber-space/components/card',
   imports: 'Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle',
   controls,
-  render: ({ appearance, size, align, divided, heading, footer }) => (
-    <Card appearance={appearance} size={size} align={align} divided={divided} className="w-80">
+  render: ({ variant, size, align, divided, heading, footer }) => (
+    <Card variant={variant} size={size} align={align} divided={divided} className="w-80">
       <CardHeader>
         <CardTitle size={heading}>Customer care basics</CardTitle>
         <CardDescription>12 questions · 20 minutes</CardDescription>
@@ -46,5 +46,5 @@ export const cardStory = defineStory({
     </Card>
   ),
   code: (values) =>
-    `<Card${attributes(controls, values, ['appearance', 'size', 'align', 'divided'])}>\n  <CardHeader>\n    <CardTitle${attributes(controls, values, ['heading'], { heading: 'size' })}>Customer care basics</CardTitle>\n    <CardDescription>12 questions · 20 minutes</CardDescription>\n  </CardHeader>\n  <CardContent>…</CardContent>${values.footer ? '\n  <CardFooter>\n    <Button size="sm">Start</Button>\n  </CardFooter>' : ''}\n</Card>`,
+    `<Card${attributes(controls, values, ['variant', 'size', 'align', 'divided'])}>\n  <CardHeader>\n    <CardTitle${attributes(controls, values, ['heading'], { heading: 'size' })}>Customer care basics</CardTitle>\n    <CardDescription>12 questions · 20 minutes</CardDescription>\n  </CardHeader>\n  <CardContent>…</CardContent>${values.footer ? '\n  <CardFooter>\n    <Button size="sm">Start</Button>\n  </CardFooter>' : ''}\n</Card>`,
 });

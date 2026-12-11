@@ -6,7 +6,8 @@ import type { MouseEvent } from 'react';
 import { IconButton } from '@jobber-space/components/icon-button';
 import { colorScheme } from '@jobber-space/components/theme';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 // Reads the scheme when the change happens, the system's included while the choice is `system`.
 function toggle() {

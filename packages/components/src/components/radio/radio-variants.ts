@@ -4,9 +4,9 @@
  */
 
 /** `check`, a dot beside its label, or `tile`, a square holding its own content (an icon, a swatch). */
-export type RadioAppearance = 'check' | 'tile';
+export type RadioVariant = 'check' | 'tile';
 
 /** Each axis's values, for the playground's controls. */
 export const radioVariants = {
-  appearance: ['check', 'tile'],
+  variant: ['check', 'tile'],
 } as const;

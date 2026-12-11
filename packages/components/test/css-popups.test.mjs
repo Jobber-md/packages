@@ -63,7 +63,7 @@ const root = new URL('..', import.meta.url).pathname;
 
 /** The theme compiled with the given classes, as an app that writes them would get it. */
 async function compiled(candidates) {
-  const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/theme.css`, 'utf8').replace(/^@source .*$/gm, '')}`;
+  const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/styles.css`, 'utf8')}`;
   const compiler = await compileCss(css, `${root}src/styles`);
 
   return compiler.build(candidates);
@@ -244,7 +244,7 @@ test("Menu: no class of the kit; a submenu's trigger is its own slot, not ui-sdk
   // Only the app's class and the chevron's own, which lucide writes.
   assert.deepEqual(html.match(/class="[^"]*"/g), [
     'class="w-56"',
-    'class="lucide lucide-chevron-right ms-auto size-icon-md rtl:rotate-180"',
+    'class="lucide lucide-chevron-right"',
   ]);
 });
 

@@ -12,10 +12,10 @@ import type { ComponentProps, ReactNode, Ref, RefObject } from 'react';
 import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import type { CalendarSize } from '#/components/calendar/calendar-variants.js';
+import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 // A date picker's controller, ui-sdk's: DatePicker, DateRangePicker and DateTimePicker take it.
 export { createDatePickerController } from '@ui-sdk/react/date-picker';
@@ -164,10 +164,10 @@ export function DatePickerGroup({ size = 'md', children, ...props }: DatePickerG
       {...props}
     >
       {/* Before the fields, so the calendar button is the box's last part and rounds its corner. */}
-      <Sdk.DatePickerHint className="sr-only">
+      <Sdk.DatePickerHint>
         {inField || !message ? example : `${message} ${example}`}
       </Sdk.DatePickerHint>
-      <span aria-live="polite" className="sr-only">
+      <span data-slot="date-picker-status" aria-live="polite">
         {message}
       </span>
       {children}

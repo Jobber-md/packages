@@ -4,9 +4,9 @@ import * as Sdk from '@ui-sdk/react/password-input';
 import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input';
 export type { PasswordInputController } from '@ui-sdk/react/password-input';

@@ -34,15 +34,15 @@ would take the next one. A library that must be one copy in an app is a peer dep
 pnpm add @jobber-space/components @jobber-space/form
 ```
 
-The app's stylesheet imports Tailwind, then the kit's theme. The theme points Tailwind at the kit's compiled files, so
-the classes they use are generated:
+The app's stylesheet imports Tailwind, then the kit's styles: the theme and every component's look, nested rules in
+`@layer components` that the app's Tailwind compiles, so the app's own utilities win over them:
 
 ```css
 /* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style wins over it. */
 @layer ui-sdk;
 
 @import 'tailwindcss';
-@import '@jobber-space/components/theme.css';
+@import '@jobber-space/components/styles.css';
 @import '@jobber-space/form/form.css';
 ```
 

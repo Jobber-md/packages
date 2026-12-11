@@ -817,6 +817,8 @@ almost word for word, and apps don't rewrite about 3,500 utilities. Step 3 split
 ## 5. Open decisions
 
 1. **Resetting Tailwind's palette** (`--color-*: initial`): mandatory, as today, or a separate `strict.css`.
-2. **The default setup:** all of `styles.css` (simpler) or per component (less CSS).
+   _Decided: mandatory, as today._
+2. **The default setup:** all of `styles.css` (simpler) or per component (less CSS). _Decided: all of `styles.css`;
+   per-component files aren't offered for now._
 3. **The theme at run time:** which groups of tokens apps open in the advanced mode, and whether to offer "tint the
    neutrals".

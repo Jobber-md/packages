@@ -70,4 +70,13 @@
       @apply flex list-disc flex-col gap-0.5 ps-5;
     }
   }
+
+  /* A label's line and a description's, of the lengths such texts have. */
+  [data-slot='field-skeleton'] > [data-slot='text-skeleton'] {
+    @apply w-24;
+
+    &:last-child {
+      @apply w-48;
+    }
+  }
 }

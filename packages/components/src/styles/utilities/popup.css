@@ -3,9 +3,6 @@
  * slots (components/popover/popover.css …), and an element of an app's own takes them as classes:
  *
  *   <div class="popup-surface in-place-popup anchored-motion p-1 [--ui-popup-p:--spacing(1)]">
- *
- * `styles/recipes.ts` keeps the same looks as class arrays for the parts not yet in CSS and for
- * the `recipes` entry; a change here is made there too until they go.
  */
 
 /*

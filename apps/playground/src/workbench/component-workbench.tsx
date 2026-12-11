@@ -5,7 +5,6 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
-import { cn } from '@jobber-space/components/utils';
 
 import { findStory } from '#/catalog/catalog';
 import { initialValues, paramsFromValues, valuesFromParams } from '#/catalog/controls';
@@ -13,6 +12,7 @@ import type { ControlValue } from '#/catalog/controls';
 import { categories } from '#/catalog/story';
 import type { StoryEntry } from '#/catalog/story';
 import { stageClass } from '#/home/story-preview';
+import { cn } from '#/lib/cn';
 
 import { WorkbenchCode } from './workbench-code';
 import { WorkbenchControls } from './workbench-controls';

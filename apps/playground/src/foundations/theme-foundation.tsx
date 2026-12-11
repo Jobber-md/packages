@@ -12,7 +12,8 @@ import { Switch } from '@jobber-space/components/switch';
 import { Tabs, TabsList, TabsTab } from '@jobber-space/components/tabs';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 /** The two type scales: fluid roles for free text, fixed sizes inside controls. */
 const fluidRoles = [

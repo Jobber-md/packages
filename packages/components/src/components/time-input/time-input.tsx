@@ -4,10 +4,10 @@ import * as Sdk from '@ui-sdk/react/time-input';
 import type { ComponentProps } from 'react';
 
 import { segmentRender } from '#/components/date-input/segment-render.js';
+import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 export { createTimeInputController } from '@ui-sdk/react/time-input';
 export type {

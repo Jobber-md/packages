@@ -3,7 +3,7 @@
  * components' theme, whose tokens and utilities they are written in:
  *
  *   @import 'tailwindcss';
- *   @import '@jobber-space/components/theme.css';
+ *   @import '@jobber-space/components/styles.css';
  *   @import '@jobber-space/form/form.css';
  *
  * Its own elements are found by their `data-slot` (`form-…`); a component of the kit it draws with

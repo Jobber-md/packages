@@ -36,7 +36,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import type { AudioPlayerAppearance, AudioPlayerSize } from './audio-player-variants.js';
+import type { AudioPlayerVariant, AudioPlayerSize } from './audio-player-variants.js';
 import { audioPlayer, formatTime } from './audio-player.core.js';
 import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.core.js';
 
@@ -75,7 +75,7 @@ export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, Audio
   /** `full` (the default): the waveform over the controls; `compact`: play, the waveform and the time in a row. */
   size?: AudioPlayerSize | undefined;
   /** `card` (the default): a card of its own; `bare`: inside another (a message's bubble). */
-  appearance?: AudioPlayerAppearance | undefined;
+  variant?: AudioPlayerVariant | undefined;
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
   /** The speeds offered, `1` among them: 0.5× to 2× by default. */
@@ -154,7 +154,7 @@ const skip = (label: string, by: number, Icon: typeof RotateCcwIcon, disabled: b
  * One recording plays at a time on a page: another starting pauses it. The waveform is read
  * off the file, or given (`waveform={peaks}`, bars from 0 to 1) so the file isn't fetched
  * twice. `size="compact"` is play, the waveform and the time in a row, for a voice message;
- * `appearance="bare"` drops the card, inside a bubble of its own.
+ * `variant="bare"` drops the card, inside a bubble of its own.
  *
  * ```tsx
  * const [player] = useState(() => createAudioPlayerController());
@@ -180,7 +180,7 @@ export function AudioPlayer({
   skipSeconds = 10,
   waveform,
   size = 'full',
-  appearance = 'card',
+  variant = 'card',
   locale: given,
   onTimeChange,
   controller,
@@ -362,7 +362,7 @@ export function AudioPlayer({
   };
 
   // Its look, read by audio-player.css; apart, as PartProps names no data-* of its own.
-  const look = { 'data-size': size, 'data-appearance': appearance };
+  const look = { 'data-size': size, 'data-variant': variant };
 
   return usePart(
     handle,

@@ -5,9 +5,9 @@ import { ChevronDownIcon, XIcon } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
+import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import type { ControlSize } from '#/styles/recipes.js';
 
 /**
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after

@@ -12,7 +12,8 @@ import {
   carouselVariants,
 } from '@jobber-space/components/carousel';
 import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { boolean, options } from '../controls';
 import { photos } from '../demos/photos';

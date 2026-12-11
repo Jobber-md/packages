@@ -211,7 +211,7 @@ export function SortableList({
       controller={controller}
       hint={hint}
       // The list is the group; the root around it lays out nothing.
-      className="contents"
+      data-sortable-list=""
     >
       <SortableGroup value={SORTABLE_LIST} {...props}>
         {children(shown)}

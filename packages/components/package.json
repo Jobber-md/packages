@@ -16,6 +16,7 @@
   "files": [
     "dist",
     "src",
+    "codemod",
     "!src/**/*.test.*"
   ],
   "type": "module",
@@ -26,15 +27,7 @@
     "#/*.js": "./dist/*.js"
   },
   "exports": {
-    "./utils": {
-      "types": "./dist/utils/index.d.ts",
-      "default": "./dist/utils/index.js"
-    },
-    "./recipes": {
-      "types": "./dist/recipes/index.d.ts",
-      "default": "./dist/recipes/index.js"
-    },
-    "./theme.css": "./src/styles/theme.css",
+    "./styles.css": "./src/styles/styles.css",
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "default": "./dist/components/*/index.js"
@@ -44,10 +37,9 @@
     "access": "public"
   },
   "scripts": {
-    "generate": "cn build --css src/styles/theme.css --config cn.config.mjs --full --content src --out src/utils/cn-tables.ts --quiet",
-    "build": "rm -rf dist && pnpm generate && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "pnpm generate && tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
     "test": "node --test test/*.test.mjs"
@@ -55,11 +47,9 @@
   "dependencies": {
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",
-    "cn": "^0.5.2",
     "country-flag-icons": "^1.6.20",
     "libphonenumber-js": "^1.13.18",
-    "lucide-react": "catalog:",
-    "tailwind-variants": "^4.1.0"
+    "lucide-react": "catalog:"
   },
   "devDependencies": {
     "@types/react": "catalog:",
@@ -71,6 +61,7 @@
   },
   "peerDependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.3.5"
   }
 }

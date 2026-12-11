@@ -155,4 +155,10 @@
   [data-slot='date-range-picker-bounds'] {
     @apply px-3 pt-3 *:w-full;
   }
+
+  /* The format's example and the message, for screen readers: the field shows its own. */
+  [data-slot='date-picker-hint'],
+  [data-slot='date-picker-status'] {
+    @apply sr-only;
+  }
 }

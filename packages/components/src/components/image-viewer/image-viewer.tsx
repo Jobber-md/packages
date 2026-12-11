@@ -402,10 +402,10 @@ function ImageViewerContent({
         label={texts.previousLabel}
         look={stepLook}
       >
-        <ChevronLeftIcon aria-hidden className="rtl:-scale-x-100" />
+        <ChevronLeftIcon aria-hidden />
       </ImageViewerButton>
       <ImageViewerButton handle={handle} slot="next" label={texts.nextLabel} look={stepLook}>
-        <ChevronRightIcon aria-hidden className="rtl:-scale-x-100" />
+        <ChevronRightIcon aria-hidden />
       </ImageViewerButton>
       <ImageViewerCaption handle={handle} images={images} />
     </>

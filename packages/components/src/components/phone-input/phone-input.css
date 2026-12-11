@@ -53,4 +53,14 @@
   [data-slot='phone-input-chevron'] {
     @apply text-neutral-subtle [&:not([class*='size-'])]:size-icon-sm;
   }
+
+  /* The country's name, which the trigger reads out: only its flag shows. */
+  [data-slot='phone-input-country-name'] {
+    @apply sr-only;
+  }
+
+  /* No country chosen yet. */
+  [data-slot='phone-input-globe'] {
+    @apply size-icon-md;
+  }
 }

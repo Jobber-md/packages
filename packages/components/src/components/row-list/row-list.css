@@ -1,7 +1,7 @@
 /*
  * RowList: a list of rows. What a row is about (a test, a material, a person) at its start, its
  * title and a line of facts beside it, a badge or an action at the end. The root's
- * `data-appearance` reaches the rows by selector, so they stay server components. Needs
+ * `data-variant` reaches the rows by selector, so they stay server components. Needs
  * theme.css.
  *
  * `plain` (the default): rows on a card's own padding, each one's hover reaching a little past the
@@ -12,11 +12,11 @@
   [data-slot='row-list'] {
     @apply flex min-w-0 flex-col;
 
-    &[data-appearance='plain'] {
+    &[data-variant='plain'] {
       @apply -mx-2;
     }
 
-    &[data-appearance='divided'] {
+    &[data-variant='divided'] {
       @apply divide-y divide-neutral;
     }
   }
@@ -25,7 +25,7 @@
   :is([data-slot='row'], [data-slot='row-skeleton']) {
     @apply relative flex min-w-0 items-center gap-3 rounded-md px-2 py-2 text-md text-neutral;
 
-    [data-slot='row-list'][data-appearance='divided'] & {
+    [data-slot='row-list'][data-variant='divided'] & {
       @apply rounded-none px-4 py-3;
     }
 
@@ -38,7 +38,7 @@
     & [data-slot='link-overlay-link'] {
       @apply after:rounded-md;
 
-      [data-slot='row-list'][data-appearance='divided'] & {
+      [data-slot='row-list'][data-variant='divided'] & {
         @apply after:rounded-none;
       }
     }
@@ -78,5 +78,14 @@
 
   [data-slot='row-end'] {
     @apply flex shrink-0 items-center gap-2;
+  }
+
+  /* A title's line and a shorter one under it. */
+  [data-slot='row-skeleton-body'] > [data-slot='text-skeleton'] {
+    @apply w-3/5;
+
+    & + [data-slot='text-skeleton'] {
+      @apply w-2/5;
+    }
   }
 }

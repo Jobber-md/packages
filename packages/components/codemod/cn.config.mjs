@@ -1,5 +1,6 @@
 /*
- * `cn build --config`: the size namespaces theme.css uses (--height-*, --size-*,
+ * For an app's `cn build --config` (README, "Classes in an app"), as the kit used it before its
+ * looks moved to CSS: the size namespaces theme.css uses (--height-*, --size-*,
  * --padding-*, --width-*, --container-*, --max-height-*, --gap-*, --transition-duration-*,
  * --opacity-*, --scale-*) aren't scales cn
  * reads by itself, so their names join the class groups of the utilities that read
@@ -11,7 +12,7 @@
  */
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync(new URL('./src/styles/theme.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/styles/theme.css', import.meta.url), 'utf8');
 
 /** Names declared in a namespace: `--height-control-md: …` → `control-md`. */
 function names(namespace) {

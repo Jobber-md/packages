@@ -208,7 +208,7 @@ export function MenuItemIndicator({
 }: Loose<ComponentProps<typeof Sdk.MenuItemIndicator>>) {
   return (
     <Sdk.MenuItemIndicator {...defined(props)}>
-      {children ?? <CheckIcon className="size-icon-sm" aria-hidden />}
+      {children ?? <CheckIcon aria-hidden />}
     </Sdk.MenuItemIndicator>
   );
 }
@@ -235,7 +235,7 @@ export function MenuSubmenuTrigger({
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
-          <ChevronRightIcon className="ms-auto size-icon-md rtl:rotate-180" aria-hidden />
+          <ChevronRightIcon data-slot="menu-submenu-icon" aria-hidden />
         </>
       )}
     </Sdk.MenuSubTrigger>

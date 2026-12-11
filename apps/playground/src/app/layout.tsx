@@ -4,8 +4,8 @@ import type { ReactNode } from 'react';
 import { LocaleProvider } from '@jobber-space/components/locale';
 import { themeColors, viewportThemeColor } from '@jobber-space/components/theme';
 import { Toaster } from '@jobber-space/components/toast';
-import { cn } from '@jobber-space/components/utils';
 
+import { cn } from '#/lib/cn';
 import { geistMono, geistSans } from '#/lib/fonts';
 import { playgroundLocale } from '#/lib/locale';
 import { PlaygroundBar } from '#/shell/playground-bar';

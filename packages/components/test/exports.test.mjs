@@ -100,43 +100,8 @@ test("a component's index exports all its files export: parts, props, types, con
 });
 
 /*
- * The shared looks an app may take (`@jobber-space/components/recipes`): the names are public
- * API, so one added or gone is a decision, made here on purpose.
- */
-const publicRecipes = [
-  'anchoredMotion',
-  'anchoredOutOfFlow',
-  'backdrop',
-  'controlText',
-  'inPlacePopup',
-  'listGroupLabel',
-  'listItem',
-  'listSeparator',
-  'modalMotion',
-  'popupArrow',
-  'popupArrowBorder',
-  'popupSurface',
-  'pressable',
-];
-
-test('the recipes entry offers the stable shared looks, and only them', async () => {
-  const recipes = await import('@jobber-space/components/recipes');
-
-  assert.deepEqual(Object.keys(recipes).toSorted(), publicRecipes);
-
-  for (const [name, value] of Object.entries(recipes)) {
-    const classes = [value].flat(Infinity);
-
-    assert.ok(
-      classes.length > 0 && classes.every((part) => typeof part === 'string' && part !== ''),
-      `${name} is a class list`,
-    );
-  }
-});
-
-/*
  * The theme at run time (`@jobber-space/components/theme`): plain functions and data an app runs
- * on the server too, beside the colour scheme's preference. Public API, as the recipes are.
+ * on the server too, beside the colour scheme's preference. Public API: a name added or gone is a decision.
  */
 const publicTheme = [
   'ThemeColorSync',

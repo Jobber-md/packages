@@ -1,7 +1,8 @@
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
-import { cn } from '@jobber-space/components/utils';
+
+import { cn } from '#/lib/cn';
 
 import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';

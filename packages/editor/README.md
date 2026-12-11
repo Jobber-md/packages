@@ -11,7 +11,7 @@ pnpm add @jobber-space/editor @jobber-space/components
 
 ```css
 @import 'tailwindcss';
-@import '@jobber-space/components/theme.css';
+@import '@jobber-space/components/styles.css';
 @import '@jobber-space/editor/editor.css';
 ```
 

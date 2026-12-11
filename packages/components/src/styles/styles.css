@@ -1,0 +1,104 @@
+/*
+ * `@jobber-space/components/styles.css`: the theme and every component, which is what an app
+ * imports after Tailwind:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@jobber-space/components/styles.css';
+ *
+ * The components' looks are nested rules in `@layer components`, by their `data-slot`, written in
+ * the theme's utilities: the app's Tailwind compiles them, and the app's own utilities, a layer
+ * above, win over them. The kit's TSX has no classes, so there is no `@source` into it.
+ */
+@import './theme.css';
+
+@import '../components/button/button.css';
+@import '../components/icon-button/icon-button.css';
+@import '../components/alert/alert.css';
+@import '../components/badge/badge.css';
+@import '../components/icon-tile/icon-tile.css';
+@import '../components/status/status.css';
+@import '../components/input/input.css';
+@import '../components/input-group/input-group.css';
+@import '../components/textarea/textarea.css';
+@import '../components/number-input/number-input.css';
+@import '../components/otp-input/otp-input.css';
+@import '../components/password-input/password-input.css';
+@import '../components/select/select.css';
+@import '../components/phone-input/phone-input.css';
+@import '../components/checkbox/checkbox.css';
+@import '../components/checkbox-group/checkbox-group.css';
+@import '../components/radio/radio.css';
+@import '../components/radio-group/radio-group.css';
+@import '../components/switch/switch.css';
+@import '../components/popover/popover.css';
+@import '../components/tooltip/tooltip.css';
+@import '../components/menu/menu.css';
+@import '../components/menubar/menubar.css';
+@import '../components/slider/slider.css';
+@import '../components/toggle/toggle.css';
+@import '../components/toggle-group/toggle-group.css';
+@import '../components/segmented-control/segmented-control.css';
+@import '../components/chip/chip.css';
+@import '../components/choice-card/choice-card.css';
+@import '../components/dialog/dialog.css';
+@import '../components/alert-dialog/alert-dialog.css';
+@import '../components/drawer/drawer.css';
+@import '../components/skeleton/skeleton.css';
+@import '../components/spinner/spinner.css';
+@import '../components/kbd/kbd.css';
+@import '../components/separator/separator.css';
+@import '../components/avatar/avatar.css';
+@import '../components/row-list/row-list.css';
+@import '../components/link-overlay/link-overlay.css';
+@import '../components/hover-card/hover-card.css';
+@import '../components/toast/toast.css';
+@import '../components/tour/tour.css';
+@import '../components/navigation-menu/navigation-menu.css';
+@import '../components/card/card.css';
+@import '../components/empty/empty.css';
+@import '../components/progress/progress.css';
+@import '../components/meter/meter.css';
+@import '../components/progress-ring/progress-ring.css';
+@import '../components/code-block/code-block.css';
+@import '../components/data-list/data-list.css';
+@import '../components/table/table.css';
+@import '../components/breadcrumb/breadcrumb.css';
+@import '../components/pagination/pagination.css';
+@import '../components/text-link/text-link.css';
+@import '../components/skip-nav/skip-nav.css';
+@import '../components/contents/contents.css';
+@import '../components/flag/flag.css';
+@import '../components/scroll-area/scroll-area.css';
+@import '../components/scroll-fade/scroll-fade.css';
+@import '../components/accordion/accordion.css';
+@import '../components/collapsible/collapsible.css';
+@import '../components/tabs/tabs.css';
+@import '../components/message/message.css';
+@import '../components/tree/tree.css';
+@import '../components/field/field.css';
+@import '../components/fieldset/fieldset.css';
+@import '../components/file-dropzone/file-dropzone.css';
+@import '../components/calendar/calendar.css';
+@import '../components/date-input/date-input.css';
+@import '../components/toolbar/toolbar.css';
+@import '../components/chart/chart.css';
+@import '../components/chart-bar/chart-bar.css';
+@import '../components/chart-column/chart-column.css';
+@import '../components/chart-line/chart-line.css';
+@import '../components/diagram/diagram.css';
+@import '../components/action-bar/action-bar.css';
+@import '../components/sortable/sortable.css';
+@import '../components/form/form.css';
+@import '../components/sidebar/sidebar.css';
+@import '../components/copy-button/copy-button.css';
+@import '../components/carousel/carousel.css';
+@import '../components/image-viewer/image-viewer.css';
+@import '../components/image-cropper/image-cropper.css';
+@import '../components/audio-player/audio-player.css';
+@import '../components/color-picker/color-picker.css';
+@import '../components/combobox/combobox.css';
+@import '../components/autocomplete/autocomplete.css';
+@import '../components/command/command.css';
+@import '../components/command-trigger/command-trigger.css';
+@import '../components/date-picker/date-picker.css';
+@import '../components/date-time-picker/date-time-picker.css';

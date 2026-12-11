@@ -345,4 +345,9 @@
   [data-slot='icon-button'][data-collapsible='none'] {
     @apply md:hidden;
   }
+
+  /* The panel icon of the trigger, mirrored in a right-to-left page as the sidebar is. */
+  [data-slot='sidebar-trigger-icon'] {
+    @apply rtl:-scale-x-100;
+  }
 }
