@@ -13,7 +13,7 @@ import { CalendarMonths } from '#/components/calendar/calendar-months.js';
 import type { CalendarLabels, CalendarMonthFormat } from '#/components/calendar/calendar-months.js';
 import type { CalendarSize } from '#/components/calendar/calendar-variants.js';
 import type { ControlSize } from '#/components/input/control-size.js';
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 

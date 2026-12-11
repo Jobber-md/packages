@@ -16,7 +16,6 @@ import { memo, useState } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import { IconButton } from '#/components/icon-button/icon-button.js';
-import { useLocale } from '#/components/locale/locale.js';
 import {
   Menu,
   MenuContent,
@@ -34,6 +33,7 @@ import {
   SliderTrack,
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
+import { useLocale } from '#/locale/locale.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { AudioPlayerVariant, AudioPlayerSize } from './audio-player-variants.js';

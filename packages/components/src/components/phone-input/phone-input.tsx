@@ -11,7 +11,6 @@ import type { ComponentProps } from 'react';
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroupInput } from '#/components/input-group/input-group.js';
 import type { ControlSize } from '#/components/input/control-size.js';
-import { useLocale } from '#/components/locale/locale.js';
 import {
   Select,
   SelectContent,
@@ -22,6 +21,7 @@ import {
   SelectItem,
   SelectList,
 } from '#/components/select/select.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';

@@ -5,7 +5,7 @@ import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import type { ControlSize } from '#/components/input/control-size.js';
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 

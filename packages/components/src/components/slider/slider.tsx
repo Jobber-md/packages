@@ -5,7 +5,7 @@ import * as Sdk from '@ui-sdk/react/slider';
 import type { SliderOptions, SliderState } from '@ui-sdk/react/slider';
 import type { ComponentProps } from 'react';
 
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { repeat } from '#/utils/repeat.js';

@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { BarChart } from '../dist/components/chart-bar/index.js';
 import { scaleOf, stackOf } from '../dist/components/chart/chart-data.js';
-import { LocaleProvider } from '../dist/components/locale/index.js';
+import { LocaleProvider } from '../dist/locale/index.js';
 
 const reasons = [
   { reason: 'Asked to call back later, at a time of their own choosing', calls: 42, lost: 7 },
