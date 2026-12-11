@@ -11,9 +11,6 @@
 @layer components {
   [data-slot='action-bar-dock'] {
     @apply pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center max-md:bottom-3;
-    /* It rises into place when the first row is chosen; reduced motion just shows it. */
-    @apply transition-[opacity,translate] duration-normal ease-out;
-    @apply motion-reduce:transition-none starting:translate-y-2 starting:opacity-0;
   }
 
   [data-slot='action-bar'] {
@@ -21,7 +18,7 @@
     --ui-action-bar-ps: var(--action-bar-padding, calc(--spacing(4) * var(--density)));
     --ui-action-bar-py: var(--action-bar-padding, calc(--spacing(2) * var(--density)));
 
-    @apply pointer-events-auto flex max-w-full flex-wrap items-center gap-x-4 gap-y-2 max-md:w-full;
+    @apply pointer-events-auto flex max-w-full flex-wrap items-center gap-2 max-md:w-full;
     @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay;
     @apply rounded-(--ui-action-bar-r) py-(--ui-action-bar-py) ps-(--ui-action-bar-ps);
     /*
@@ -31,21 +28,51 @@
     @apply pe-[max(0px,calc(var(--ui-action-bar-ps)-calc(--spacing(2)*var(--density))))];
   }
 
-  [data-slot='action-bar-count'] {
-    @apply text-md font-medium tabular-nums;
+  /*
+   * It rises into place when the first row is chosen and sinks away once none is (animateIn
+   * and animateOut, action-bar.primitive.ts); reduced motion just shows and hides it.
+   */
+  [data-slot='action-bar'] {
+    @apply transition-[opacity,translate] duration-normal ease-out motion-reduce:transition-none;
+
+    &:is([data-starting-style], [data-ending-style]) {
+      @apply translate-y-2 opacity-0;
+    }
   }
 
-  /* The buttons for the chosen rows; on a phone they take a row of their own. */
-  [data-slot='action-bar-actions'] {
-    @apply flex flex-wrap items-center gap-2 max-md:order-3 max-md:w-full;
+  [data-slot='action-bar-label'] {
+    @apply me-2 text-md font-medium tabular-nums;
   }
 
   /*
-   * ActionBarClear, a Button that is the bar's own child: on a phone it goes to the end of the
-   * first row, beside the count. By context, as a child of the bar, so a button among the
-   * actions keeps its place.
+   * A vertical Separator between the bar's groups, as tall as a small button. On a phone, where
+   * the bar wraps, a line could stand at the end of a row: there are none.
    */
-  [data-slot='action-bar'] > [data-slot='button'] {
-    @apply max-md:ms-auto;
+  [data-slot='action-bar'] > [data-slot='separator'][data-orientation='vertical'] {
+    @apply mx-1 h-6 self-center max-md:hidden;
+  }
+
+  /*
+   * On a phone the count and the × take the first row, and the actions the rows below: the
+   * actions come after a break, an empty line of the bar's own as wide as the row. A row gap
+   * would stand on both sides of the break, so the actions keep their 8px apart by a margin
+   * of their own instead. ActionBarClear is marked by an attribute of its own, as Button's
+   * `data-slot` wins over the part's.
+   */
+  [data-slot='action-bar'] {
+    @apply max-md:gap-y-0;
+    @apply max-md:after:order-1 max-md:after:basis-full max-md:after:content-[''];
+
+    & > * {
+      @apply max-md:order-2 max-md:mt-2;
+    }
+
+    & > :is([data-slot='action-bar-label'], [data-action-bar-clear]) {
+      @apply max-md:order-none max-md:mt-0;
+    }
+
+    & > [data-action-bar-clear] {
+      @apply max-md:ms-auto;
+    }
   }
 }
