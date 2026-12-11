@@ -1,3 +1,5 @@
+import { diagramVariants } from '@jobber-space/components/diagram';
+
 import { boolean, options } from '../controls';
 import { DiagramChartDemo } from '../demos/diagram-chart-demo';
 import { DiagramEditorDemo } from '../demos/diagram-editor-demo';
@@ -8,7 +10,7 @@ const controls = {
   wheel: options(['pan', 'zoom']),
   places: options(['layout', 'positions']),
   path: options(['smoothstep', 'bezier']),
-  background: options(['dots', 'lines', 'none']),
+  background: options(diagramVariants.background, 'dots'),
   locked: boolean(),
 };
 

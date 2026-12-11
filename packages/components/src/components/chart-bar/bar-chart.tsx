@@ -31,14 +31,14 @@ export type BarChartProps<Row extends ChartRow> = ColumnChartProps<Row>;
  * are there for a chart of one's own. A server component; its numbers are written in
  * `locale`, or by `format`. Right to left, the bars run from the right.
  */
-export function BarChart<Row extends ChartRow>({ plotClassName, ...props }: BarChartProps<Row>) {
+export function BarChart<Row extends ChartRow>(props: BarChartProps<Row>) {
   const bars = props.stacked ? 1 : seriesOf(props.series).length;
 
   return (
     <ColumnFrame
       {...props}
       orientation="horizontal"
-      plotClassName={plotClassName ?? 'h-(--ui-chart-height)'}
+      // The plot's height for its rows, which chart.css gives it unless `plotClassName` says.
       plotStyle={
         { '--ui-chart-height': horizontalPlotHeight(props.data.length, bars) } as CSSProperties
       }

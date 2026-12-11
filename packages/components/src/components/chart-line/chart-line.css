@@ -1,0 +1,19 @@
+/*
+ * A line chart's marks inside ChartPlotArea: an SVG stretched over the plot, mirrored right to
+ * left as the categories are, whose path keeps its stroke whatever the box's shape
+ * (--chart-line-width, 2px otherwise), and a dot on each value. Their paint is the series'
+ * colour, inline. Needs theme.css.
+ */
+@layer components {
+  [data-slot='chart-line'] {
+    @apply pointer-events-none absolute inset-0 size-full overflow-visible rtl:-scale-x-100;
+  }
+
+  [data-slot='chart-line-path'] {
+    @apply fill-none [stroke-width:var(--chart-line-width,2px)] [stroke-linecap:round] [stroke-linejoin:round];
+  }
+
+  [data-slot='chart-dot'] {
+    @apply pointer-events-none absolute size-1.5 -translate-1/2 rounded-full rtl:translate-x-1/2;
+  }
+}

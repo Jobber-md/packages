@@ -1,0 +1,141 @@
+/*
+ * ChartBars: a row per category, its name, a note and the value on one line, the bar under them.
+ * Every bar starts at the same edge and runs on 0–100 % of the same width (its inline width,
+ * from the list's --chart-max), so their lengths compare at a glance; the numbers are text, so
+ * nothing hides behind a hover. In a narrow list (a phone, a half-width card, a container query
+ * on the list) the note goes under the name, so the name keeps the line's width. Its skeleton,
+ * and BarChart's, are here too. Needs theme.css.
+ */
+@layer components {
+  :is([data-slot='chart-bars'], [data-slot='chart-bars-skeleton']) {
+    @apply @container/chart-bars flex flex-col gap-3;
+  }
+
+  :is([data-slot='chart-bar'], [data-slot='chart-bars-skeleton-item']) {
+    @apply flex flex-col gap-1.5;
+  }
+
+  [data-slot='chart-bar-header'] {
+    @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-3 text-md @max-md/chart-bars:grid-cols-[minmax(0,1fr)_auto];
+  }
+
+  [data-slot='chart-bar-label'] {
+    @apply min-w-0 truncate text-neutral;
+  }
+
+  [data-slot='chart-bar-note'] {
+    @apply text-neutral-muted tabular-nums @max-md/chart-bars:col-start-1 @max-md/chart-bars:row-start-2;
+  }
+
+  [data-slot='chart-bar-value'] {
+    @apply col-start-3 row-start-1 min-w-10 text-end font-medium text-neutral tabular-nums @max-md/chart-bars:col-start-2;
+  }
+
+  /*
+   * The full width; `relative`: a mark stands on it, a little above and below the bar. A
+   * skeleton row's track is a Skeleton (skeleton.css) of the same shape.
+   */
+  :is(
+    [data-slot='chart-bar-track'],
+    [data-slot='chart-bars-skeleton-item'] > [data-slot='skeleton']
+  ) {
+    @apply relative h-2 w-full rounded-full bg-neutral-subtle;
+  }
+
+  /*
+   * The paint of a series: primary unless the bar means something (its `color`, or `bg-danger`
+   * for wrong answers, `bg-warning` for what's left unread, which sit above it).
+   */
+  [data-slot='chart-bar-fill'] {
+    @apply h-full rounded-full bg-primary;
+  }
+
+  /*
+   * A value to compare with (a pass mark): a thin line across the track, in the text's colour,
+   * so it reads on any fill; the caller says what it is in words beside the chart.
+   */
+  [data-slot='chart-bar-mark'] {
+    @apply absolute -inset-y-1 w-0.5 -translate-x-1/2 rounded-full bg-neutral opacity-60 rtl:translate-x-1/2;
+  }
+
+  /*
+   * A skeleton row's line of text: the name, three fifths or two fifths of the row by turns, and
+   * the note, which only a narrow list shows, under the name, so the row is as tall as one.
+   */
+  [data-slot='chart-bars-skeleton-header'] > [data-slot='text-skeleton']:first-child {
+    @apply w-3/5;
+  }
+
+  [data-slot='chart-bars-skeleton-item']:nth-child(even)
+    > [data-slot='chart-bars-skeleton-header']
+    > [data-slot='text-skeleton']:first-child {
+    @apply w-2/5;
+  }
+
+  [data-slot='chart-bars-skeleton-header']
+    > [data-slot='text-skeleton']
+    + [data-slot='text-skeleton'] {
+    @apply hidden w-1/3 @max-md/chart-bars:flex;
+  }
+
+  /*
+   * BarChart's plot while it loads: a row per category, its label at the y axis's width and a
+   * bar, the rows as tall as the chart's (--ui-chart-height, the part sets it for its rows), the
+   * room of the value axis under them.
+   */
+  [data-slot='bar-chart-skeleton'] {
+    @apply flex h-(--ui-chart-height) w-full flex-col pt-2 pb-7;
+  }
+
+  [data-slot='bar-chart-skeleton-row'] {
+    @apply flex min-h-0 flex-1 items-center gap-2;
+  }
+
+  /* The category's label: three quarters or half of the y axis's width, by turns. */
+  [data-slot='bar-chart-skeleton-label'] {
+    @apply flex w-[var(--chart-axis-y-width,min(--spacing(36),40%))] shrink-0;
+  }
+
+  [data-slot='bar-chart-skeleton-label'] > [data-slot='text-skeleton'] {
+    @apply w-3/4;
+  }
+
+  [data-slot='bar-chart-skeleton-row']:nth-child(even)
+    > [data-slot='bar-chart-skeleton-label']
+    > [data-slot='text-skeleton'] {
+    @apply w-1/2;
+  }
+
+  [data-slot='bar-chart-skeleton-track'] {
+    @apply flex-1;
+  }
+
+  /* Bars of different lengths, by turns of five, so the place reads as a bar chart and not a list. */
+  [data-slot='bar-chart-skeleton-track'] > [data-slot='skeleton'] {
+    @apply h-5 w-4/5 rounded-sm;
+  }
+
+  [data-slot='bar-chart-skeleton-row']:nth-child(5n + 2)
+    > [data-slot='bar-chart-skeleton-track']
+    > [data-slot='skeleton'] {
+    @apply w-3/5;
+  }
+
+  [data-slot='bar-chart-skeleton-row']:nth-child(5n + 3)
+    > [data-slot='bar-chart-skeleton-track']
+    > [data-slot='skeleton'] {
+    @apply w-2/5;
+  }
+
+  [data-slot='bar-chart-skeleton-row']:nth-child(5n + 4)
+    > [data-slot='bar-chart-skeleton-track']
+    > [data-slot='skeleton'] {
+    @apply w-1/2;
+  }
+
+  [data-slot='bar-chart-skeleton-row']:nth-child(5n)
+    > [data-slot='bar-chart-skeleton-track']
+    > [data-slot='skeleton'] {
+    @apply w-1/4;
+  }
+}

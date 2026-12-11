@@ -1,11 +1,6 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
 import { bandVars, COLUMN_LENGTH, COLUMN_START, valueVars } from '#/components/chart/chart.core.js';
-import { cn } from '#/utils/cn.js';
-
-import { chartColumnStyles } from './chart-column.styles.js';
-
-const styles = chartColumnStyles();
 
 /*
  * The room on each side of a band, 14% of it: the groups stand apart. In the band's place,
@@ -53,15 +48,8 @@ const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
  * </ChartPlot>
  * ```
  */
-export function ChartColumns({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="chart-columns"
-      aria-hidden
-      className={cn(styles.columns(), className)}
-      {...props}
-    />
-  );
+export function ChartColumns(props: ComponentProps<'div'>) {
+  return <div data-slot="chart-columns" aria-hidden {...props} />;
 }
 
 export interface ChartColumnGroupProps extends ComponentProps<'div'> {
@@ -81,7 +69,6 @@ export function ChartColumnGroup({
   index,
   count,
   stacked = false,
-  className,
   style,
   ...props
 }: ChartColumnGroupProps) {
@@ -89,7 +76,6 @@ export function ChartColumnGroup({
     <div
       data-slot="chart-column-group"
       data-stacked={stacked ? '' : undefined}
-      className={cn(styles.group(), className)}
       style={{ ...bandVars(index, count, { start: GROUP_START, width: GROUP_WIDTH }), ...style }}
       {...props}
     />
@@ -115,23 +101,13 @@ export interface ChartColumnProps extends Omit<ComponentProps<'div'>, 'color'> {
  * A series' column in its group, as tall as its value (as long, a bar in a horizontal plot).
  * Above nothing, a hairline still shows it.
  */
-export function ChartColumn({
-  value,
-  from,
-  max,
-  min,
-  color,
-  className,
-  style,
-  ...props
-}: ChartColumnProps) {
+export function ChartColumn({ value, from, max, min, color, style, ...props }: ChartColumnProps) {
   return (
     <div
       data-slot="chart-column"
       data-negative={value < 0 ? '' : undefined}
       // A value too small to draw still differs from none: only 0 has no hairline.
       data-zero={value === 0 ? '' : undefined}
-      className={cn(styles.column(), className)}
       style={
         {
           // From where it starts: up (or across) for a value over 0, down (or back) under it.

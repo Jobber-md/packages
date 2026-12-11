@@ -7,8 +7,15 @@ import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Toolbar, ToolbarButton } from '#/components/toolbar/toolbar.js';
-import { mergeClass } from '#/utils/cn.js';
+import { withSlot } from '#/sdk/with-slot.js';
 
+import type {
+  DiagramBackground,
+  DiagramEdgeTone,
+  DiagramEdgeVariant,
+  DiagramEdgeWeight,
+  DiagramPosition,
+} from './diagram-variants.js';
 import { diagram } from './diagram.core.js';
 import type {
   DiagramBend,
@@ -21,9 +28,6 @@ import type {
   DiagramSide,
   DiagramZoomPart,
 } from './diagram.core.js';
-import { diagramStyles } from './diagram.styles.js';
-
-const styles = diagramStyles();
 
 /* The node a port is on. */
 const NodeContext = createContext<string | null>(null);
@@ -185,27 +189,21 @@ export function Diagram({
 
 export interface DiagramSurfaceProps extends PartProps<'div'> {
   /** Dots by default, a grid of lines, or nothing behind the nodes. */
-  background?: 'dots' | 'lines' | 'none' | undefined;
+  background?: DiagramBackground | undefined;
 }
 
 /**
  * The canvas on the page: it fills its box, clips what it shows and takes the gestures on its
  * empty space. Name it (`aria-label`). Put `DiagramContent` inside, and what floats over the
- * canvas beside it: `DiagramControls`, a panel of the app's own.
+ * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is CSS (diagram.css).
  */
-export function DiagramSurface({
-  background = 'dots',
-  className,
-  children,
-  ...props
-}: DiagramSurfaceProps) {
+export function DiagramSurface({ background = 'dots', children, ...props }: DiagramSurfaceProps) {
   return usePart(
     diagram,
     'surface',
     {},
     {
       ...props,
-      className: mergeClass(styles.surface(), className),
       children: (
         <>
           <DiagramBackground background={background} />
@@ -218,18 +216,15 @@ export function DiagramSurface({
   );
 }
 
-function DiagramBackground({ background }: { background: 'dots' | 'lines' | 'none' }) {
-  return usePart(
-    diagram,
-    'background',
-    {},
-    { className: styles.background({ background }) },
-    'div',
-  );
+function DiagramBackground({ background }: { background: DiagramBackground }) {
+  // Its look, read by diagram.css; apart, as PartProps names no data-* of its own.
+  const look = { 'data-variant': background };
+
+  return usePart(diagram, 'background', {}, { 'aria-hidden': true, ...look }, 'div');
 }
 
 function DiagramLasso() {
-  return usePart(diagram, 'lasso', {}, { className: styles.lasso() }, 'div');
+  return usePart(diagram, 'lasso', {}, {}, 'div');
 }
 
 /**
@@ -264,8 +259,8 @@ export function DiagramContent({
 
 function DiagramWire() {
   return (
-    <svg aria-hidden className={styles.edge()}>
-      {usePart(diagram, 'wire', {}, { className: styles.wire() }, 'path')}
+    <svg data-slot="diagram-edge-drawing" aria-hidden>
+      {usePart(diagram, 'wire', {}, {}, 'path')}
     </svg>
   );
 }
@@ -283,18 +278,12 @@ export interface DiagramNodeProps extends Omit<PartProps<'div'>, 'value'> {
  * `data-diagram-static`, neither selects nor moves it. The nodes are one tab stop, and the
  * arrows go between them; inside `role="tree"` content each is a `treeitem`.
  */
-export function DiagramNode({ value, className, ...props }: DiagramNodeProps) {
+export function DiagramNode({ value, ...props }: DiagramNodeProps) {
   const tree = use(TreeContext);
 
   return (
     <NodeContext value={value}>
-      {usePart(
-        diagram,
-        'node',
-        { value, tree },
-        { ...props, className: mergeClass(styles.node(), className) },
-        'div',
-      )}
+      {usePart(diagram, 'node', { value, tree }, props, 'div')}
     </NodeContext>
   );
 }
@@ -313,13 +302,7 @@ export interface DiagramPortProps extends Omit<PartProps<'span'>, 'value'> {
  * `style`, or inside a row of the node with `position: relative`. A wire is drawn from a
  * source and lands on a target.
  */
-export function DiagramPort({
-  value,
-  side = 'right',
-  type,
-  className,
-  ...props
-}: DiagramPortProps) {
+export function DiagramPort({ value, side = 'right', type, ...props }: DiagramPortProps) {
   const node = use(NodeContext);
 
   if (node === null) {
@@ -335,7 +318,7 @@ export function DiagramPort({
       side,
       type: type ?? (side === 'left' || side === 'top' ? 'target' : 'source'),
     },
-    { ...props, className: mergeClass(styles.port({ side }), className) },
+    props,
     'span',
   );
 }
@@ -357,7 +340,7 @@ export function DiagramNodeToolbar({
   side = 'top',
   offset = 8,
   visible,
-  className,
+  render,
   'aria-label': name = 'Node',
   ...props
 }: DiagramNodeToolbarProps) {
@@ -372,11 +355,12 @@ export function DiagramNodeToolbar({
     'node-toolbar',
     { value: node, side, offset, visible },
     {
+      // A slot of its own, not the toolbar's: diagram.css floats it over the node.
       render: (
         <Toolbar
           aria-label={name}
           {...props}
-          className={mergeClass(styles.nodeToolbar(), className)}
+          render={withSlot('diagram-node-toolbar', 'div', render)}
         />
       ),
     },
@@ -393,14 +377,8 @@ export interface DiagramSourceProps extends Omit<PartProps<'button'>, 'value'> {
  * A palette item for the canvas: dragged onto it, or pressed to land in its middle; `onSourceDrop`
  * on `Diagram` adds the node. Inside `Diagram`, beside the surface; `data-dragging` while carried.
  */
-export function DiagramSource({ value, className, ...props }: DiagramSourceProps) {
-  return usePart(
-    diagram,
-    'source',
-    { value },
-    { ...props, className: mergeClass(styles.source(), className) },
-    'button',
-  );
+export function DiagramSource({ value, ...props }: DiagramSourceProps) {
+  return usePart(diagram, 'source', { value }, props, 'button');
 }
 
 export interface DiagramMinimapProps extends Omit<
@@ -408,29 +386,28 @@ export interface DiagramMinimapProps extends Omit<
   'children'
 > {
   /** The corner of the canvas it floats in; the bottom right by default. */
-  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | undefined;
+  position?: DiagramPosition | undefined;
 }
 
 /**
  * The whole canvas, small, with the part on screen marked: a press there goes to it, a drag
  * carries the view. Inside `DiagramSurface`; hidden from screen readers and on small screens.
  */
-export function DiagramMinimap({
-  position = 'bottom-right',
-  className,
-  ...props
-}: DiagramMinimapProps) {
+export function DiagramMinimap({ position = 'bottom-right', ...props }: DiagramMinimapProps) {
+  // Its corner, read by diagram.css; apart, as PartProps names no data-* of its own.
+  const look = { 'data-position': position };
+
   return usePart(
     diagram,
     'minimap',
     {},
     {
       ...props,
-      className: mergeClass(styles.minimap({ position }), className),
+      ...look,
       children: ({ nodes, view, box }: DiagramMinimapState) =>
         box ? (
           <svg
-            className={styles.minimapCanvas()}
+            data-slot="diagram-minimap-canvas"
             viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
             preserveAspectRatio="xMidYMid meet"
           >
@@ -442,11 +419,11 @@ export function DiagramMinimap({
                 width={node.width}
                 height={node.height}
                 rx={8}
+                data-slot="diagram-minimap-node"
                 data-selected={node.selected ? '' : undefined}
-                className={styles.minimapNode()}
               />
             ))}
-            {view ? <rect {...view} className={styles.minimapView()} /> : null}
+            {view ? <rect {...view} data-slot="diagram-minimap-view" /> : null}
           </svg>
         ) : null,
     },
@@ -465,14 +442,8 @@ export interface DiagramDragPreviewProps extends PartProps<'div', DiagramDragPre
  * <DiagramDragPreview>{({ dragging }) => <Card size="sm">{names[dragging ?? '']}</Card>}</DiagramDragPreview>
  * ```
  */
-export function DiagramDragPreview({ className, ...props }: DiagramDragPreviewProps) {
-  return usePart(
-    diagram,
-    'drag-preview',
-    {},
-    { ...props, className: mergeClass(styles.dragPreview(), className) },
-    'div',
-  );
+export function DiagramDragPreview(props: DiagramDragPreviewProps) {
+  return usePart(diagram, 'drag-preview', {}, props, 'div');
 }
 
 export interface DiagramEdgeProps extends Omit<
@@ -493,9 +464,12 @@ export interface DiagramEdgeProps extends Omit<
    * a column of nodes share one line beside it. Halfway, or 20 units out, by default.
    */
   bend?: DiagramBend | undefined;
-  tone?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | undefined;
-  variant?: 'solid' | 'dashed' | undefined;
-  weight?: 'regular' | 'strong' | undefined;
+  /** Its colour: a subtle grey (`neutral`) by default. */
+  tone?: DiagramEdgeTone | undefined;
+  /** Whole (`solid`) by default, or dashed. */
+  variant?: DiagramEdgeVariant | undefined;
+  /** 1.5px (`regular`) by default, or 2.5px, whatever the zoom. */
+  weight?: DiagramEdgeWeight | undefined;
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
   /** A label on its middle, `DiagramEdgeLabel`. */
@@ -513,16 +487,17 @@ export function DiagramEdge({
   to,
   path = 'smoothstep',
   bend,
-  tone,
-  variant,
-  weight,
+  tone = 'neutral',
+  variant = 'solid',
+  weight = 'regular',
   arrow = true,
-  className,
   children,
   ...props
 }: DiagramEdgeProps) {
   const marker = useId();
   const edge = { value, from, to, path, bend };
+  // The line's look, read by diagram.css; apart, as PartProps names no data-* of its own.
+  const look = { 'data-variant': variant, 'data-weight': weight };
   const api = use(ApiContext);
 
   // Ends that change change the graph a layout is given; an edge without both has none.
@@ -534,7 +509,7 @@ export function DiagramEdge({
 
   return (
     <EdgeContext value={edge}>
-      <svg aria-hidden className={styles.edge({ tone })}>
+      <svg data-slot="diagram-edge-drawing" data-tone={tone} aria-hidden>
         {arrow ? (
           <defs>
             <marker
@@ -551,15 +526,15 @@ export function DiagramEdge({
             </marker>
           </defs>
         ) : null}
-        {usePart(diagram, 'edge-hit', edge, { className: styles.edgeHit() }, 'path')}
+        {usePart(diagram, 'edge-hit', edge, {}, 'path')}
         {usePart(
           diagram,
           'edge',
           edge,
           {
             ...props,
+            ...look,
             markerEnd: arrow ? `url(#${marker})` : undefined,
-            className: mergeClass(styles.edgePath({ variant, weight }), className),
           },
           'path',
         )}
@@ -570,25 +545,19 @@ export function DiagramEdge({
 }
 
 /** What sits on an edge's middle, over the nodes: its words, a button. */
-export function DiagramEdgeLabel({ className, ...props }: PartProps<'div'>) {
+export function DiagramEdgeLabel(props: PartProps<'div'>) {
   const edge = use(EdgeContext);
 
   if (edge === null) {
     throw new Error('DiagramEdgeLabel goes inside a DiagramEdge.');
   }
 
-  return usePart(
-    diagram,
-    'edge-label',
-    edge,
-    { ...props, className: mergeClass(styles.edgeLabel(), className) },
-    'div',
-  );
+  return usePart(diagram, 'edge-label', edge, props, 'div');
 }
 
 export interface DiagramControlsProps extends ComponentProps<typeof Toolbar> {
   /** The corner of the canvas it floats in; the bottom left by default. */
-  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right' | undefined;
+  position?: DiagramPosition | undefined;
 }
 
 /**
@@ -606,8 +575,8 @@ export interface DiagramControlsProps extends ComponentProps<typeof Toolbar> {
  * ```
  */
 export function DiagramControls({
-  position,
-  className,
+  position = 'bottom-left',
+  render,
   children,
   'aria-label': name = 'Canvas',
   ...props
@@ -615,7 +584,9 @@ export function DiagramControls({
   return (
     <Toolbar
       aria-label={name}
-      className={mergeClass(styles.controls({ position }), className)}
+      data-position={position}
+      // A slot of its own, not the toolbar's: diagram.css floats it in its corner.
+      render={withSlot('diagram-controls', 'div', render)}
       {...props}
     >
       {children ?? (
@@ -638,12 +609,17 @@ function useZoomPart(
   { children, ...props }: DiagramZoomPartProps,
   icon: ReactNode | ((state: { percent: number }) => ReactNode),
 ) {
+  // Which of them it is, for diagram.css: the zoom as a number (`reset`) is narrower. Apart, as
+  // PartProps names no data-* of its own.
+  const which = { 'data-zoom': value };
+
   return usePart(
     diagram,
     'zoom',
     { value },
     {
       'aria-label': name,
+      ...which,
       ...props,
       render: <ToolbarButton />,
       children: children ?? icon,
@@ -668,13 +644,12 @@ export function DiagramZoomOut({
 /** Shows the zoom, and goes back to 100% when pressed; named "Actual size" unless named. */
 export function DiagramZoomReset({
   'aria-label': name = 'Actual size',
-  className,
   ...props
 }: DiagramZoomPartProps) {
   return useZoomPart(
     'reset',
     name,
-    { ...props, className: mergeClass(styles.zoomReset(), className) },
+    props,
     // The zoom changes often: only this part renders again.
     ({ percent }: { percent: number }) => `${percent}%`,
   );

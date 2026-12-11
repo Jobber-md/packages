@@ -37,6 +37,14 @@ export type {
   DiagramZoomPart,
 } from './diagram.core.js';
 export { createDiagramController } from './diagram.core.js';
+export { diagramVariants } from './diagram-variants.js';
+export type {
+  DiagramBackground,
+  DiagramEdgeTone,
+  DiagramEdgeVariant,
+  DiagramEdgeWeight,
+  DiagramPosition,
+} from './diagram-variants.js';
 export {
   Diagram,
   DiagramContent,
