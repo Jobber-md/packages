@@ -1,0 +1,123 @@
+/*
+ * Card: the frame around content that is there, and its sections. `data-appearance` is the frame
+ * (`outline`, a white panel lifted by the theme's light shadow, or `plain`, the parts' layout and
+ * type only), `data-size` its scale: the padding of the frame and the gap between its parts, one
+ * step for all of them. Needs theme.css.
+ *
+ * What a project may set: --card-radius (--radius-lg otherwise) and --card-padding-sm, -md and
+ * -lg (16, 20 and 24 px by --density otherwise). What sits inside against the padding rounds its
+ * corners with --card-inner-radius, which the card computes from both.
+ */
+@layer components {
+  /* A card that is a link (`render={<Link />}`) shows the keyboard's ring around it. */
+  [data-slot='card'] {
+    @apply flex flex-col text-neutral focus-ring;
+
+    &[data-appearance='outline'] {
+      --ui-card-r: var(--card-radius, theme(--radius-lg));
+      --card-inner-radius: max(0px, calc(var(--ui-card-r) - var(--ui-card-p, 0px)));
+
+      @apply rounded-(--ui-card-r) bg-surface shadow-raised;
+    }
+
+    &[data-size='sm'] {
+      @apply gap-3;
+    }
+
+    &[data-size='md'] {
+      @apply gap-4;
+    }
+
+    &[data-size='lg'] {
+      @apply gap-6;
+    }
+
+    /* No padding and no gap, its content clipped to the corners: a table, a list of rows, a picture. */
+    &[data-size='flush'] {
+      @apply gap-0 overflow-hidden;
+    }
+
+    &[data-appearance='outline'][data-size='sm'] {
+      --ui-card-p: var(--card-padding-sm, calc(--spacing(4) * var(--density)));
+    }
+
+    &[data-appearance='outline'][data-size='md'] {
+      --ui-card-p: var(--card-padding-md, calc(--spacing(5) * var(--density)));
+    }
+
+    &[data-appearance='outline'][data-size='lg'] {
+      --ui-card-p: var(--card-padding-lg, calc(--spacing(6) * var(--density)));
+    }
+
+    &[data-appearance='outline']:is([data-size='sm'], [data-size='md'], [data-size='lg']) {
+      @apply p-(--ui-card-p);
+    }
+
+    /* A rule between the card's children, no gap: rows in a flush card. */
+    &[data-divided] {
+      @apply gap-0 divide-y divide-neutral;
+    }
+
+    /* On a phone a large card steps down to the middle one, so its content keeps the width. */
+    &[data-appearance='outline'][data-size='lg'] {
+      @apply max-md:gap-4 max-md:[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))];
+    }
+
+    /*
+     * A card standing alone, its header and footer in the middle: a step of the sign-in pages with
+     * its form. Only the card's own parts: a card inside it keeps its own alignment.
+     */
+    &[data-align='center'] {
+      & > [data-slot='card-header'] {
+        @apply items-center justify-items-center text-center text-balance;
+      }
+
+      & > [data-slot='card-footer'] {
+        @apply justify-center;
+      }
+    }
+  }
+
+  /*
+   * A column of title and description; with a CardAction, a grid with the action at the end of the
+   * first row, beside the title and its description.
+   */
+  [data-slot='card-header'] {
+    @apply flex flex-col gap-1.5;
+
+    &:has([data-slot='card-action']) {
+      @apply grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3;
+    }
+  }
+
+  /* A section's heading, or a page's own (`lg`, the auth pages' `<h1>`). */
+  [data-slot='card-title'] {
+    @apply text-heading-3 text-neutral;
+
+    &[data-size='lg'] {
+      @apply text-heading-2;
+    }
+  }
+
+  /* What sits at the end of the header: a link to all, a button, a menu. */
+  [data-slot='card-action'] {
+    @apply col-start-2 row-span-2 row-start-1 flex items-center gap-2 self-start justify-self-end;
+  }
+
+  /* The number of items beside a group's title: "In progress 3". */
+  [data-slot='card-count'] {
+    @apply ms-2 text-sm font-normal tracking-normal text-neutral-muted tabular-nums;
+  }
+
+  [data-slot='card-description'] {
+    @apply text-md text-neutral-muted;
+  }
+
+  [data-slot='card-content'] {
+    @apply flex flex-col;
+  }
+
+  [data-slot='card-footer'] {
+    @apply flex items-center gap-2;
+  }
+}

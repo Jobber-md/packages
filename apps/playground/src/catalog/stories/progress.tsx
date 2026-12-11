@@ -4,16 +4,16 @@ import {
   ProgressLabel,
   ProgressTrack,
   ProgressValue,
+  progressVariants,
 } from '@jobber-space/components/progress';
-import { progressStyles } from '@jobber-space/components/progress/styles';
 
 import { playgroundLocale } from '#/lib/locale';
 
-import { attributes, boolean, options, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(progressStyles, ['tone']),
+  tone: options(progressVariants.tone, 'primary'),
   value: options(['66', '0', '100', 'indeterminate']),
   label: text('Uploading the recording'),
   showValue: boolean(true),

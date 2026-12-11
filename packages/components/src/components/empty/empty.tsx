@@ -1,13 +1,17 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
+import type { EmptyAppearance, EmptyLayout, EmptySize } from './empty-variants.js';
 
-import { emptyStyles } from './empty.styles.js';
-
-const styles = emptyStyles();
-
-export interface EmptyProps extends ComponentProps<'div'>, VariantProps<typeof emptyStyles> {}
+export interface EmptyProps extends ComponentProps<'div'> {
+  /** Inside a page (`section`, the default) or the page's own message (`page`). */
+  size?: EmptySize | undefined;
+  /** An icon on top (`centered`, the default) or one line with an action at the end (`inline`). */
+  layout?: EmptyLayout | undefined;
+  /** No frame (`plain`, the default) or a dashed, tinted box (`muted`). */
+  appearance?: EmptyAppearance | undefined;
+  /** Takes the rest of the page's height, in place of its whole content. */
+  fill?: boolean | undefined;
+}
 
 /**
  * A message in place of content: an invitation, not an apology. No hooks, so
@@ -41,14 +45,23 @@ export interface EmptyProps extends ComponentProps<'div'>, VariantProps<typeof e
  * <Empty layout="inline">…</Empty>     // icon beside the text, in a CardContent
  * <Empty appearance="muted">…</Empty>  // a dashed box where a grid of cards would be
  * ```
+ *
+ * Its look is CSS (empty.css), by the root's `data-*`, which the parts read by selector.
  */
-export function Empty({ size, layout, appearance, fill, className, ...props }: EmptyProps) {
+export function Empty({
+  size = 'section',
+  layout = 'centered',
+  appearance = 'plain',
+  fill = false,
+  ...props
+}: EmptyProps) {
   return (
     <div
       data-slot="empty"
-      data-size={size ?? 'section'}
-      data-layout={layout ?? 'centered'}
-      className={cn(styles.root({ size, layout, appearance, fill }), className)}
+      data-size={size}
+      data-layout={layout}
+      data-appearance={appearance}
+      {...(fill && { 'data-fill': '' })}
       {...props}
     />
   );
@@ -58,12 +71,12 @@ export function Empty({ size, layout, appearance, fill, className, ...props }: E
  * An error's reference for support, under the actions: "Error code: …" with Next's digest on
  * the error page. Never an HTTP code ("404", "403"): people don't read them.
  */
-export function EmptyCode({ className, ...props }: ComponentProps<'p'>) {
-  return <p data-slot="empty-code" className={cn(styles.code(), className)} {...props} />;
+export function EmptyCode(props: ComponentProps<'p'>) {
+  return <p data-slot="empty-code" {...props} />;
 }
 
-export function EmptyHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="empty-header" className={cn(styles.header(), className)} {...props} />;
+export function EmptyHeader(props: ComponentProps<'div'>) {
+  return <div data-slot="empty-header" {...props} />;
 }
 
 export interface EmptyTitleProps extends ComponentProps<'h3'> {
@@ -71,17 +84,15 @@ export interface EmptyTitleProps extends ComponentProps<'h3'> {
   level?: 1 | 2 | 3 | 4;
 }
 
-export function EmptyTitle({ level = 3, className, ...props }: EmptyTitleProps) {
+export function EmptyTitle({ level = 3, ...props }: EmptyTitleProps) {
   const Heading = `h${level}` as const;
-  return <Heading data-slot="empty-title" className={cn(styles.title(), className)} {...props} />;
+  return <Heading data-slot="empty-title" {...props} />;
 }
 
-export function EmptyDescription({ className, ...props }: ComponentProps<'p'>) {
-  return (
-    <p data-slot="empty-description" className={cn(styles.description(), className)} {...props} />
-  );
+export function EmptyDescription(props: ComponentProps<'p'>) {
+  return <p data-slot="empty-description" {...props} />;
 }
 
-export function EmptyActions({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="empty-actions" className={cn(styles.actions(), className)} {...props} />;
+export function EmptyActions(props: ComponentProps<'div'>) {
+  return <div data-slot="empty-actions" {...props} />;
 }

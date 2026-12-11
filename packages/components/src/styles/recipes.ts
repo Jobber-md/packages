@@ -34,21 +34,6 @@ export const controlSize = {
 export type ControlSize = keyof typeof controlSize;
 
 /**
- * A gauge's fill per tone (Meter, Progress), the scale of Badge and Alert: the root sets it,
- * the indicator inside paints with it (`gaugeFill`), so the tone is given once.
- */
-export const gaugeTone = {
-  neutral: '[--ui-gauge-fill:var(--bg-neutral)]',
-  primary: '[--ui-gauge-fill:var(--bg-primary)]',
-  success: '[--ui-gauge-fill:var(--bg-success)]',
-  warning: '[--ui-gauge-fill:var(--bg-warning)]',
-  danger: '[--ui-gauge-fill:var(--bg-danger)]',
-  info: '[--ui-gauge-fill:var(--bg-info)]',
-} as const;
-
-export const gaugeFill = 'bg-(--ui-gauge-fill,var(--bg-primary))';
-
-/**
  * Text inputs and select-like triggers: the control border (Lc 45), darker under
  * the pointer; focused, the border and a 1px outline in the focus colour make 2px.
  */
