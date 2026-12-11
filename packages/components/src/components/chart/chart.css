@@ -2,7 +2,7 @@
  * Chart: the frame around a chart (a title, a description, a legend) and the plot its marks are
  * drawn on, with its axes, its grid and the points a person reaches, each with its tooltip. Every
  * mark is placed in percent of the plot by variables its part sets (chart-scale.ts), so nothing is
- * measured. Needs theme.css.
+ * measured. Needs tokens.css.
  *
  * A plot is vertical (values up, categories across: lines, columns) or horizontal (values across
  * from the inline start, categories down: bars): ChartPlot says which, `data-orientation`, and a

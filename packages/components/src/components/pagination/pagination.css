@@ -1,7 +1,7 @@
 /*
  * Pagination: page links on ui-sdk's parts. A page is quiet until hovered and the current one
  * (ui-sdk's `data-current`) sits on the pressed chip; Back and Next are small outline buttons
- * whose label hides on a phone. Needs theme.css.
+ * whose label hides on a phone. Needs tokens.css.
  */
 @layer components {
   [data-slot='pagination'] {

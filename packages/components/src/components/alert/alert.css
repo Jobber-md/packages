@@ -1,7 +1,7 @@
 /*
  * Alert: a message that stays on the page, on its tone's tint in its tone's text (neutral, the
  * default, is grey). What a project may set: --alert-padding (both sides; 8px by 12px by
- * --density otherwise) and --alert-radius (--radius-md otherwise). Needs theme.css.
+ * --density otherwise) and --alert-radius (--radius-md otherwise). Needs tokens.css.
  */
 @layer components {
   /*

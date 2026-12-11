@@ -2,7 +2,7 @@
  * ImageCropper: a picture in a padded well, the crop over it (the rest dimmed by its shadow),
  * thirds while a pointer drags, handles for a box, and a zoom in the look of our Slider. Every
  * part is ui-sdk's, with its own slot; `data-shape`, `data-position`, `data-dragging` are
- * ui-sdk's too. Needs theme.css.
+ * ui-sdk's too. Needs tokens.css.
  */
 @layer components {
   [data-slot='image-cropper'] {

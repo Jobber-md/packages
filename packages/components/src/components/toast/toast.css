@@ -8,7 +8,7 @@
  * below the ones in front of it. Motion uses transitions, not keyframes, so toasts added in
  * quick succession retarget instead of restarting; enter and swipe-out share
  * --transition-duration-slow (a sheet's) with the --ease-out curve, height changes take
- * --transition-duration-normal. Needs theme.css.
+ * --transition-duration-normal. Needs tokens.css.
  */
 @layer components {
   [data-slot='toast-region'] {

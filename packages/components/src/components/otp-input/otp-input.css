@@ -1,6 +1,6 @@
 /*
  * OTPInput: a one-time code, a framed slot per character. The one real input lies over the
- * slots and takes the pointer, so the slots read the root's hover. Needs theme.css.
+ * slots and takes the pointer, so the slots read the root's hover. Needs tokens.css.
  */
 @layer components {
   [data-slot='otp-input'] {

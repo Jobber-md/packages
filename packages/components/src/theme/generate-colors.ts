@@ -193,7 +193,7 @@ function solid(color: Rgba, base: Rgba = white): Rgba {
   };
 }
 
-/** The screen luminance theme.css measured a fill by: each channel to the power of 2.4. */
+/** The screen luminance the theme measures a fill by: each channel to the power of 2.4. */
 function luminance({ r, g, b }: Rgba) {
   return 0.2126729 * r ** 2.4 + 0.7151522 * g ** 2.4 + 0.072175 * b ** 2.4;
 }

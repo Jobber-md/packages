@@ -2,7 +2,7 @@
  * RowList: a list of rows. What a row is about (a test, a material, a person) at its start, its
  * title and a line of facts beside it, a badge or an action at the end. The root's
  * `data-variant` reaches the rows by selector, so they stay server components. Needs
- * theme.css.
+ * tokens.css.
  *
  * `plain` (the default): rows on a card's own padding, each one's hover reaching a little past the
  * text (the list bleeds by its rows' inset). `divided`: rules between the rows, padded to the edge

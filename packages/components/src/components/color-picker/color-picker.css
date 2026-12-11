@@ -3,7 +3,7 @@
  * `--color-area-background` and `--color-slider-background`), thumbs that read on any colour,
  * a swatch, text and channel inputs in a field's frame (`@utility control`), an eye dropper in an
  * outline icon button's look (button.css) and presets. Every part is ui-sdk's, with
- * its own slot. Needs theme.css.
+ * its own slot. Needs tokens.css.
  *
  * Under a colour that lets light through lie squares, so how much of it is transparent shows.
  */

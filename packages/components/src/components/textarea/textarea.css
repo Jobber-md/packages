@@ -1,6 +1,6 @@
 /*
  * Textarea: text of several lines in the control's frame (`@utility control`), as tall as its
- * text and at least two lines. Needs theme.css.
+ * text and at least two lines. Needs tokens.css.
  */
 @layer components {
   [data-slot='textarea'] {

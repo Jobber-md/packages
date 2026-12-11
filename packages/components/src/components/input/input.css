@@ -1,7 +1,7 @@
 /*
  * Input: a line of text in the control's frame (`@utility control`, utilities/control.css).
  * `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a
- * button's. Needs theme.css.
+ * button's. Needs tokens.css.
  */
 @layer components {
   [data-slot='input'] {

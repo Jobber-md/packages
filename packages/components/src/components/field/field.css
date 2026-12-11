@@ -6,7 +6,7 @@
  * narrow FieldGroup and that row from the group's `@md` width up. In a row a full-width control
  * (an input, a select) fills the column, a small one (a switch, badges, a value) keeps its size at
  * the end, and FieldError goes under the control, which lines up with the label's first line.
- * Needs theme.css.
+ * Needs tokens.css.
  */
 @layer components {
   [data-slot='field'],

@@ -209,7 +209,7 @@
 /*
  * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
  * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
- * part's own rule does, and this file comes before the components' files (theme.css), so a
+ * part's own rule does, and this file comes before the components' files (styles.css), so a
  * part's own rule still overrides it. A part that takes a look under a longer selector (a
  * dialog's content, a `time-input` outside a picker) applies it in its own file.
  */

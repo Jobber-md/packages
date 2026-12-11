@@ -1,7 +1,7 @@
 /*
  * Tooltip: the inverse surface (dark on a light page, light on a dark one), a small radius, label
  * type, no shadow. Rendered in place, next to its trigger: `in-place-popup` sets the page's text
- * back, then the tooltip's own. Needs theme.css.
+ * back, then the tooltip's own. Needs tokens.css.
  */
 @layer components {
   /*

@@ -8,7 +8,7 @@
  *   its own (a grid of cards, a feed, a block of a page). Never a white panel: that look is Card's;
  * - `data-fill`: in place of a page's whole content, the box takes the rest of the page's height,
  *   as a list's TableFrame does.
- * The parts follow the root by selector, so the variant is given once. Needs theme.css.
+ * The parts follow the root by selector, so the variant is given once. Needs tokens.css.
  *
  * What a project may set: --empty-padding, both sides of every size and layout (by --density
  * otherwise: 40px by 24px, 32px by 16px on a phone), and --empty-radius (--radius-lg otherwise).

@@ -4,7 +4,7 @@
  * selected, taken by a rectangle or carried (its look is the app's); a port lights up while a
  * wire can land on it; an edge takes a tone, dashes and weight; the controls and the minimap
  * float in a corner (`data-position`). The frame holds the view as --diagram-x, --diagram-y and
- * --diagram-zoom, which the background reads. Needs theme.css.
+ * --diagram-zoom, which the background reads. Needs tokens.css.
  */
 @layer components {
   [data-slot='diagram-surface'] {
@@ -24,11 +24,11 @@
     @apply [background-size:calc(var(--diagram-gap)*var(--diagram-zoom,1))_calc(var(--diagram-gap)*var(--diagram-zoom,1))];
 
     &[data-variant='dots'] {
-      @apply bg-[radial-gradient(circle,var(--border-color-neutral)_1px,transparent_1.5px)] [--diagram-gap:20px];
+      @apply bg-[radial-gradient(circle,var(--border-neutral)_1px,transparent_1.5px)] [--diagram-gap:20px];
     }
 
     &[data-variant='lines'] {
-      @apply bg-[linear-gradient(to_right,var(--border-color-neutral)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-color-neutral)_1px,transparent_1px)] opacity-60 [--diagram-gap:24px];
+      @apply bg-[linear-gradient(to_right,var(--border-neutral)_1px,transparent_1px),linear-gradient(to_bottom,var(--border-neutral)_1px,transparent_1px)] opacity-60 [--diagram-gap:24px];
     }
 
     &[data-variant='none'] {
@@ -201,14 +201,14 @@
   }
 
   [data-slot='diagram-minimap-node'] {
-    @apply fill-(--background-color-neutral) [fill-opacity:0.3];
-    @apply data-selected:fill-(--background-color-primary) data-selected:[fill-opacity:1];
+    @apply fill-(--bg-neutral) [fill-opacity:0.3];
+    @apply data-selected:fill-(--bg-primary) data-selected:[fill-opacity:1];
   }
 
   /* The part of the canvas on screen. */
   [data-slot='diagram-minimap-view'] {
-    @apply fill-(--background-color-primary-subtle) [fill-opacity:0.4];
-    @apply stroke-(--border-color-primary) [stroke-width:1.5] [vector-effect:non-scaling-stroke];
+    @apply fill-(--bg-primary-subtle) [fill-opacity:0.4];
+    @apply stroke-(--border-primary) [stroke-width:1.5] [vector-effect:non-scaling-stroke];
   }
 
   [data-slot='diagram-drag-preview'] {

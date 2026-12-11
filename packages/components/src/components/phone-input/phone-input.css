@@ -2,7 +2,7 @@
  * PhoneInput: the country's button (its flag and calling code) at the start of a control group's
  * frame (`@utility control-group`, utilities/control.css), the number after it, a line between
  * them. `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Its
- * list is Select's (select.css). Needs theme.css.
+ * list is Select's (select.css). Needs tokens.css.
  */
 @layer components {
   [data-slot='phone-input'] {

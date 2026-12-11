@@ -15,6 +15,9 @@ export default defineConfig(
       '**/cn-tables.ts',
       // Written by changesets.
       '**/CHANGELOG.md',
+      // Written by packages/components/scripts/bridge.mjs from the manifest; a test holds them.
+      '**/src/styles/bridge.css',
+      '**/codemod/cn.config.mjs',
     ],
   }),
 );

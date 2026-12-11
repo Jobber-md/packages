@@ -2,7 +2,7 @@
  * Status: a record's state in a row, a dot in the state's colour and the word in the text's own,
  * so colour is never the only carrier of meaning. The word is the root's text, not an element, so
  * the root is a block of inline flow rather than a flex row: that is what lets a long label
- * truncate, or wrap after the dot. Needs theme.css.
+ * truncate, or wrap after the dot. Needs tokens.css.
  *
  * The dot (StatusIndicator) takes the Status's tone and size: the root hands its colour down as
  * --status-dot, resolved on the root, so an indicator's own `data-tone` changes nothing inside a

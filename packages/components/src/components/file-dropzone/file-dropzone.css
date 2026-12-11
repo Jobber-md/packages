@@ -1,7 +1,7 @@
 /*
  * FileDropzone: ui-sdk's drop zone, whose slots it keeps (`file-input-dropzone`,
  * `file-input-trigger`), and its text. It takes input, so its dashed frame is the control border,
- * and it shows the focus of the button inside it. Needs theme.css.
+ * and it shows the focus of the button inside it. Needs tokens.css.
  *
  * What a project may set: --file-dropzone-radius (--radius-lg otherwise) and
  * --file-dropzone-padding (both sides; 24px by 16px by --density otherwise).

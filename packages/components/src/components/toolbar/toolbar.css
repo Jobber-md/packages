@@ -1,6 +1,6 @@
 /*
  * Toolbar: a framed row of buttons, links, inputs and groups, or a column (`data-orientation`,
- * which ui-sdk sets from `orientation`), on ui-sdk's slots. Needs theme.css.
+ * which ui-sdk sets from `orientation`), on ui-sdk's slots. Needs tokens.css.
  */
 @layer components {
   [data-slot='toolbar'] {

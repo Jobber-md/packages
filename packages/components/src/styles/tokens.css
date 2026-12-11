@@ -1,0 +1,374 @@
+/*
+ * The kit's tokens, plain CSS: the shape, the sizes, the type, the motion and the scheme; the
+ * colours are ./themes/default.css. Every value of the look is declared here, and nothing else
+ * computes one: bridge.css only names them for Tailwind (`rounded-md` reads `--radius-md`), and
+ * tokens.ts lists which.
+ *
+ * Three kinds:
+ *   1. Inputs: --roundness, --density and --font-scale, one value each, which an app's CSS sets.
+ *   2. Fixed tokens, on the page: the icon sizes, the motion, the sidebar's width.
+ *   3. Tokens computed from the inputs or the colours (the radii, the controls' sizes, the type,
+ *      the elevation), declared on the page and again on every scope (`data-color-scheme`): a
+ *      custom property is computed where it is declared and inherited from there, so a scope with
+ *      its own --roundness or --density (a preview, `themeToStyle`) gets its own radii and sizes.
+ *
+ * Dark: `data-color-scheme` on <html> (src/theme: ui-sdk's colour scheme, put there by the app's
+ * Preferences), `dark`, or `system` while the system prefers dark. It sets `color-scheme` ("The
+ * scheme" below), and every colour is one value, `light-dark(light, dark)`, that the browser
+ * resolves by it; the `dark` variant (tokens.ts) matches the same two. Any other element with
+ * `data-color-scheme` is a scope of its own: `dark` on a light page, `light` on a dark one.
+ *
+ * In the `theme` layer, the lowest: an app's own CSS outside layers (`themeToCss`, a tenant's
+ * `<style>` in <head>) sets any of them whatever the order of the stylesheets.
+ */
+@layer theme {
+  :root {
+    /* Roundness, the one value every radius is computed from: 0 none, 1 sm, 2 md, 3 lg, 4 xl. */
+    --roundness: 2;
+    /*
+     * Density, what control heights and the padding of cards, dialogs and popovers scale by:
+     * 1 as designed, 0.875 compact, 1.125 roomy. On the page, or on a scope with its scheme.
+     */
+    --density: 1;
+    /*
+     * The text's scale: every size and line height of the type scales, for the whole page (set
+     * on :root). Below 1 a phone's fields go under 16 px, where Safari zooms.
+     */
+    --font-scale: 1;
+
+    /* The tap target, 44 px, which doesn't shrink with the density; the bars' heights. */
+    --height-tap: 2.75rem;
+    --height-nav: 3.75rem;
+    --height-nav-phone: 3.25rem;
+    /* Icons inside parts, by the part's size (`size-icon-md`); tiles take Tailwind's scale. */
+    --size-icon-xs: 0.75rem;
+    --size-icon-sm: 0.875rem;
+    --size-icon-md: 1rem;
+    --size-icon-lg: 1.125rem;
+
+    /* The open sidebar; its icon strip comes from its rows' height. */
+    --width-sidebar: 15.5rem;
+    /* A list's search (ListBar): the bar's widest field grows to 1.5 of it. */
+    --width-search: 15rem;
+    --container-measure: 38rem;
+    --max-height-sheet: 85dvh;
+
+    /* The type's fixed parts: the headings' and the body's lines, spacing and weight. */
+    --text-heading-1--line-height: 1.2;
+    --text-heading-1--letter-spacing: -0.02em;
+    --text-heading-1--font-weight: 600;
+    --text-heading-2--line-height: 1.2;
+    --text-heading-2--letter-spacing: -0.016em;
+    --text-heading-2--font-weight: 600;
+    --text-heading-3--line-height: 1.2;
+    --text-heading-3--letter-spacing: -0.01em;
+    --text-heading-3--font-weight: 600;
+    --text-body--line-height: 1.6;
+    --text-body--font-weight: 400;
+
+    /* Motion: strong curves, never ease-in on UI. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    /* A little past the mark and back: the folders, the tiles, the answer sheets. */
+    --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+    /* Hover and press, menus and tabs, sheets; a press shrinks the element a little. */
+    --transition-duration-fast: 90ms;
+    --transition-duration-normal: 160ms;
+    --transition-duration-slow: 260ms;
+    --scale-press: 0.985;
+    --opacity-disabled: 0.5;
+
+    /* Indeterminate progress: a bar sliding across the track; linear, as constant motion is. */
+    --animate-progress-indeterminate: progress-indeterminate 1.5s linear infinite;
+    /* A caret drawn by hand (an OTP input's empty slot): on and off, as the system's blinks. */
+    --animate-caret-blink: caret-blink 1.2s step-end infinite;
+    /* Someone typing: three dots rise in turn; still under reduced motion. */
+    --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+    /*
+     * An incoming request: the tiles rise in one after another as the page comes; while a tile
+     * is hovered or focused, the rings round the face spread and fade, the voice wave talks and
+     * the answer button rocks, and the face reacts once (a blink, a glance aside, the vein's
+     * pulse, the «?» rocking, the drop running down). Only under motion-safe.
+     */
+    --animate-practice-rise: practice-rise 0.5s cubic-bezier(0.34, 1.36, 0.64, 1) both;
+    /* Answer sheets rise onto their clipboards one after another. */
+    --animate-sheet-rise: sheet-rise 0.5s var(--ease-spring) both;
+    /* Badges stamp onto the wall one after another. */
+    --animate-badge-stamp: badge-stamp 0.4s var(--ease-spring) both;
+    --animate-practice-ring: practice-ring 1.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+    --animate-practice-talk: practice-talk 0.9s ease-in-out infinite;
+    --animate-practice-rock: practice-rock 0.5s ease-in-out 2;
+    --animate-practice-blink: practice-blink 0.35s ease-in-out 0.15s;
+    --animate-practice-glance: practice-glance 0.9s ease-in-out;
+    --animate-practice-pulse: practice-pulse 0.5s ease-in-out 2;
+    --animate-practice-bob: practice-bob 0.6s ease-in-out;
+    --animate-practice-drip: practice-drip 0.8s ease-in;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --transition-duration-fast: 0ms;
+      --transition-duration-normal: 0ms;
+      --transition-duration-slow: 0ms;
+      --scale-press: 1;
+    }
+  }
+
+  /*
+   * The scheme: `color-scheme`, which every light-dark() of the theme resolves by. Light by
+   * default; what `data-color-scheme` says on <html> or on any element inside it, which is then a
+   * scope: `light` stays light on a dark page. Only <html> and the scopes: they are where the
+   * theme's tokens are declared. Each rule here is the one a build that rewrites light-dark()
+   * (Lightning CSS) gives its variables on, so the scheme is the same in both forms. The four
+   * weigh the same, so a scope's own attribute wins over the page's by being on it.
+   */
+  :root {
+    color-scheme: light;
+  }
+
+  [data-color-scheme='dark'] {
+    color-scheme: dark;
+  }
+
+  [data-color-scheme='system'] {
+    color-scheme: light dark;
+  }
+
+  [data-color-scheme='light'] {
+    color-scheme: light;
+  }
+
+  /* The tokens computed from the inputs and the colours: on the page and on every scope. */
+  :root,
+  [data-color-scheme] {
+    /* Radii, all from --roundness (0 none … 4 xl): at 2 they are 4, 6, 8 and 12 px. */
+    --radius-sm: calc(var(--roundness) * 0.125rem);
+    --radius-md: calc(var(--roundness) * 0.1875rem);
+    --radius-lg: calc(var(--roundness) * 0.25rem);
+    --radius-xl: calc(var(--roundness) * 0.375rem);
+    /*
+     * A pill (a switch, a chip, a track and its bar, a round button): fully round at any
+     * roundness above 0, and square at 0 with the rest. `rounded-full` is Tailwind's own and
+     * always round, for what is round by nature (an avatar, a radio, a status dot).
+     */
+    --radius-pill: calc(var(--roundness) * 9999px);
+
+    /*
+     * Controls, all from --density (1 as designed, 0.875 compact, 1.125 roomy): at 1 they are 32,
+     * 36, 40 and 44 px tall, 12, 14, 16 and 18 px inside. xl is for a page of one form (signing
+     * in), as tall as the tap target. A square control (an icon button) is as tall as a control
+     * of its size.
+     */
+    --height-control-sm: calc(2rem * var(--density));
+    --height-control-md: calc(2.25rem * var(--density));
+    --height-control-lg: calc(2.5rem * var(--density));
+    --height-control-xl: calc(2.75rem * var(--density));
+    --size-control-sm: calc(2rem * var(--density));
+    --size-control-md: calc(2.25rem * var(--density));
+    --size-control-lg: calc(2.5rem * var(--density));
+    --size-control-xl: calc(2.75rem * var(--density));
+    --padding-control-sm: calc(0.75rem * var(--density));
+    --padding-control-md: calc(0.875rem * var(--density));
+    --padding-control-lg: calc(1rem * var(--density));
+    --padding-control-xl: calc(1.125rem * var(--density));
+
+    /*
+     * Type, two scales. Fixed, for text inside elements of a fixed height (buttons, fields, menu
+     * items, rows, badges, tabs, labels): size and line only, the weight a class of its own
+     * (`font-medium`). Every size and line height in rem is times --font-scale.
+     */
+    --text-2xs: calc(0.6875rem * var(--font-scale));
+    --text-2xs--line-height: calc(0.875rem * var(--font-scale));
+    --text-xs: calc(0.75rem * var(--font-scale));
+    --text-xs--line-height: calc(1rem * var(--font-scale));
+    --text-sm: calc(0.8125rem * var(--font-scale));
+    --text-sm--line-height: calc(1.125rem * var(--font-scale));
+    --text-md: calc(0.875rem * var(--font-scale));
+    --text-md--line-height: calc(1.25rem * var(--font-scale));
+    --text-lg: calc(1rem * var(--font-scale));
+    --text-lg--line-height: calc(1.5rem * var(--font-scale));
+    --text-xl: calc(1.125rem * var(--font-scale));
+    --text-xl--line-height: calc(1.625rem * var(--font-scale));
+    /*
+     * Fluid, for free text: grows with the content column (the shell's <main> is an inline-size
+     * container), from its minimum at a 360px column to its maximum at about 1200px. rem at both
+     * ends, so the browser's zoom still works.
+     */
+    --text-heading-1: calc(clamp(1.5rem, 1.3929rem + 0.4762cqi, 1.75rem) * var(--font-scale));
+    --text-heading-2: calc(clamp(1.25rem, 1.1429rem + 0.4762cqi, 1.5rem) * var(--font-scale));
+    --text-heading-3: calc(clamp(1.0625rem, 1.0357rem + 0.119cqi, 1.125rem) * var(--font-scale));
+    --text-body: calc(clamp(0.9375rem, 0.9107rem + 0.119cqi, 1rem) * var(--font-scale));
+
+    /*
+     * The families: the app's own as --font-family-sans and --font-family-mono (a stack, on the
+     * page, as the playground sets Geist's); otherwise the system's.
+     */
+    --font-sans: var(--font-family-sans, ui-sans-serif, system-ui, sans-serif);
+    --font-mono: var(--font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+
+    /*
+     * Elevation, by how far a thing stands off the page: raised (a card on the grey page, a chosen
+     * tab's plate, the sidebar's panel), overlay (what opens over the page: a menu, a select, a
+     * popover, a dragged row, the bar of chosen rows) and sheet (the bottom sheet, its shadow cast
+     * upwards). In both schemes: light-dark() takes colours only, so a shadow puts it around each
+     * colour inside it. Dark has one layer where light has two: the second is transparent there.
+     */
+    --elevation-raised: 0 0.0625rem 0.125rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.4));
+    --elevation-overlay:
+      0 0.5rem 1.5rem light-dark(rgb(17 17 17 / 0.1), rgb(0 0 0 / 0.5)),
+      0 0.125rem 0.375rem light-dark(rgb(17 17 17 / 0.06), transparent);
+    --elevation-sheet: 0 -0.5rem 2rem light-dark(rgb(17 17 17 / 0.12), rgb(0 0 0 / 0.5));
+
+    /* The brand panel's glow over `bg-surface-brand`: full in the top end corner, gone in 24rem. */
+    --background-image-brand-glow: radial-gradient(
+      circle 24rem at 100% 0 in oklab,
+      var(--surface-brand-glow),
+      color-mix(in oklab, var(--surface-brand-glow) 0%, transparent)
+    );
+  }
+}
+
+@layer base {
+  html {
+    /* The text caret: the brand's text colour */
+    caret-color: var(--text-primary);
+  }
+
+  *,
+  *:after,
+  *:before {
+    border-color: var(--border-neutral);
+  }
+
+  /* The brand's tint, stronger than a role's (`--bg-selection`); the text is the page's. */
+  ::selection {
+    color: var(--text-neutral);
+    background-color: var(--bg-selection);
+  }
+}
+
+/* The animations' keyframes, named by the --animate-* tokens above. */
+@keyframes progress-indeterminate {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 250% 0;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-0.1875rem);
+  }
+}
+
+@keyframes practice-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+@keyframes badge-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.2) rotate(8deg);
+  }
+}
+
+@keyframes sheet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.875rem);
+  }
+}
+
+@keyframes practice-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes practice-talk {
+  50% {
+    transform: scaleY(1.9);
+  }
+}
+
+@keyframes practice-rock {
+  25% {
+    transform: rotate(-14deg);
+  }
+
+  75% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes practice-blink {
+  50% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes practice-glance {
+  30%,
+  60% {
+    transform: translateX(-2px);
+  }
+
+  80% {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes practice-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+@keyframes practice-bob {
+  30% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+
+  70% {
+    transform: translateY(1px) rotate(4deg);
+  }
+}
+
+@keyframes practice-drip {
+  70% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  71% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}

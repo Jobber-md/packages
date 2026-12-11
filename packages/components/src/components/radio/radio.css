@@ -1,7 +1,7 @@
 /*
  * Radio: as the checkbox, a 16px circle in the control border; chosen, it fills with the primary
  * colour and a dot of the label colour on it. A `tile` (`data-variant`) holds its own content
- * instead. Needs theme.css.
+ * instead. Needs tokens.css.
  */
 @layer components {
   [data-slot='radio'] {

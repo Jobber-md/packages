@@ -1,7 +1,7 @@
 /*
  * Separator: a line in the divider's colour across its container, or down it when vertical
  * (ui-sdk's `data-orientation`), stretched to the row's height. A className of the app's
- * (`h-4 self-center`) sits above either. Needs theme.css.
+ * (`h-4 self-center`) sits above either. Needs tokens.css.
  */
 @layer components {
   [data-slot='separator'] {

@@ -2,7 +2,7 @@
  * Toggle: on its own a ghost button that stays tinted while pressed. Inside a segmented
  * ToggleGroup it is a segment: the group is the quiet track, the chosen segment the page's surface
  * raised on it. The two looks never meet on one element, so each is as weak as the slot alone
- * (`:where`), as the recipe's one list of classes was. Needs theme.css.
+ * (`:where`), as the recipe's one list of classes was. Needs tokens.css.
  */
 @layer components {
   [data-slot='toggle'] {

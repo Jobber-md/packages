@@ -8,7 +8,7 @@
  * button. A label too long for the row wraps inside its item rather than pushing the control off
  * the screen; every item then takes the height of the tallest. The items and the indicator read
  * the root's size, orientation and disabled state through `:where()`, as weak as the classes they
- * replace. Needs theme.css.
+ * replace. Needs tokens.css.
  */
 @layer components {
   [data-slot='segmented-control'] {

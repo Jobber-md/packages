@@ -1,7 +1,7 @@
 /*
  * Dialog: the raised surface (`@utility dialog-frame`, utilities/popup.css), the overlay's shadow, a
  * line around it for the dark mode, 24px inside, centred in the top layer over a dimmed page; a
- * bottom sheet where it is presented as one. Needs theme.css.
+ * bottom sheet where it is presented as one. Needs tokens.css.
  */
 @layer components {
   /*

@@ -2,7 +2,7 @@
  * NavigationMenu: a row of links and triggers whose contents show in one popup, the viewport, on
  * the popover's surface (`@utility popup-surface`). A trigger and a link take `variant`: `default`
  * or `bar`, the links of an app's top bar, as tall as the bar, the current one underlined. Needs
- * theme.css.
+ * tokens.css.
  *
  * Moving between triggers while the menu is open, three things run together in
  * --transition-duration-normal: the viewport glides to the new trigger, resizes to the new content

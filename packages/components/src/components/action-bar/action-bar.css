@@ -6,7 +6,7 @@
  *
  * What a project may set on it: `--action-bar-padding` (all sides; 16px at the start and 8px
  * above and below by --density otherwise) and `--action-bar-radius` (--radius-lg otherwise).
- * Needs theme.css.
+ * Needs tokens.css.
  */
 @layer components {
   [data-slot='action-bar-dock'] {

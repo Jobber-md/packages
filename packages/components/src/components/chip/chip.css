@@ -14,7 +14,7 @@
  * `:where()`, as weak as the slot alone, so the states inside it keep the order the recipe's
  * classes had. Its count is the number of things behind it, quieter than the label until it's
  * pressed. The group is a wrapping row; a caller makes it one line that scrolls sideways where
- * there's no room (`max-md:flex-nowrap` in a ScrollFade). Needs theme.css.
+ * there's no room (`max-md:flex-nowrap` in a ScrollFade). Needs tokens.css.
  */
 @layer components {
   [data-slot='chip-group'] {

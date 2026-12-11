@@ -1,6 +1,6 @@
 /*
  * Slider: a 6px track in the quiet fill, the value's part in the primary colour, and a 16px thumb
- * per value. Vertical by `data-orientation`, which ui-sdk writes on each part. Needs theme.css.
+ * per value. Vertical by `data-orientation`, which ui-sdk writes on each part. Needs tokens.css.
  */
 @layer components {
   [data-slot='slider'] {

@@ -2,7 +2,7 @@
  * Meter: a measure within a known range (storage used, a score), as a bar under its label and
  * value. `data-tone` colours the fill, as a Badge's tone does: the root takes it and the indicator
  * inside paints with the tone's fill, so the tone is given once (primary by default). Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   [data-slot='meter'] {

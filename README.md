@@ -66,7 +66,9 @@ CSS variables, after the theme's import: on `:root` for the whole app, or on any
 left unset keeps the theme's default.
 
 - **The look:** `--roundness` (every radius); `--density` (1 as designed, 0.875 compact, 1.125 roomy: the controls'
-  sizes and the containers' default padding). The colours are computed from the company's colour by `generateColors`
+  sizes and the containers' default padding). These two go on `:root`, or on an element with `data-color-scheme` (a
+  preview in its own scheme): the radii and the controls' sizes are computed where the page and each scope declare
+  them, so on another element they change only the containers' padding. The colours are computed from the company's colour by `generateColors`
   and written with `themeToCss` (`packages/components/README.md`, "Theme"), not set as variables by hand.
 - **A container's padding and radius,** each `--<name>-padding` and `--<name>-radius`:
 

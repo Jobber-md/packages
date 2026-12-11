@@ -1,7 +1,7 @@
 /*
  * Collapsible: a trigger that shows and hides its panel. The panel animates
  * --collapsible-panel-height, as the accordion's does, so its padding goes on a child. Needs
- * theme.css.
+ * tokens.css.
  */
 @layer components {
   [data-slot='collapsible'] {

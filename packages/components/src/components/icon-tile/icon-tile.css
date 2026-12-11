@@ -1,7 +1,7 @@
 /*
  * IconTile: an icon in a square or a circle, in a tone. `data-variant` is the look (`outline` by
  * default, `soft`, `solid`), `data-tone` its colours: the tone's text and border, its fill and
- * label colour when solid. Needs theme.css.
+ * label colour when solid. Needs tokens.css.
  */
 @layer components {
   [data-slot='icon-tile'] {

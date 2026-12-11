@@ -2,7 +2,7 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/tailwind.css';
 @import '@jobber-space/editor/editor.css';
 @import '@jobber-space/form/form.css';
 

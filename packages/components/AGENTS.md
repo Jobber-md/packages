@@ -1,6 +1,6 @@
 # `@jobber-space/components`
 
-Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with their theme (`src/styles/theme.css`). The apps import
+Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with their theme (`src/styles/tokens.css`, `themes/default.css`). The apps import
 `@jobber-space/components/<component>`, never ui-sdk itself; what an app needs from ui-sdk directly is re-exported here (as
 `@jobber-space/components/shortcuts` is).
 
@@ -77,8 +77,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **What a project may set:** a container's padding and radius are a public
   variable with the theme's default as its fallback, never a fixed class: `[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))] p-(--ui-card-p)`.
   The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
-  arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-color-scheme` scope with its
-  own --roundness wouldn't change. Sizes of controls come from --density (theme.css); what sits inside a padded
+  arbitrary value is `theme(--radius-lg)`, which the bridge gives as `var(--radius-lg)`: the radii, the controls' sizes and
+  the type are declared on the page and again on every `data-color-scheme` scope, so a scope with its own --roundness
+  changes them, and an element without the attribute keeps its page's. Sizes of controls come from --density (tokens.css); what sits inside a padded
   container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`). A pill (a switch,
   a chip, a track and its bar, a round button) is `rounded-pill`, which follows --roundness and is square at 0;
   `rounded-full` stays for what is round by nature (an avatar, a radio, a status dot, a point on a chart) and for a
@@ -116,7 +117,13 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   attribute: each component writes its colours per tone and variant straight from the roles (`--bg-danger-subtle`,
   `--text-danger`), neutral as its base, with no variables between (`button.css`, `badge.css`). An app can't add a
   tone.
-- **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them.
+- **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them. Every value is
+  the kit's CSS: `styles/tokens.css` (the shape, sizes, type, motion, the scheme) and `themes/default.css` (the
+  colours). `styles/tokens.ts` names which Tailwind offers as utilities and the selectors of `dark:` and
+  `sidebar-collapsed:`; `styles/bridge.css` and `codemod/cn.config.mjs` are written from it by
+  `pnpm --filter @jobber-space/components bridge` after a build, never by hand (`test/bridge.test.mjs` holds the four
+  the same). A token added or gone is in tokens.css and tokens.ts in the same change; nothing in the bridge holds a
+  value (docs/plain-css-proposal.md, 2.5).
 - **Colours are computed in JS, not in CSS:** `generateColors` (`src/theme/generate-colors.ts`) makes every colour
   from the seeds, and `styles/themes/default.css` is its output for the kit's own, written by
   `pnpm --filter @jobber-space/components default-theme` after a build (`test/theme.test.mjs` holds the two the same).
@@ -146,7 +153,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a
   dialog's content) applies it in its own file. `styles.css` imports
-  every component's file after `theme.css`; the axes' values are `<name>Variants` for the playground, in a module
+  every component's file after the tokens and the bridge; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

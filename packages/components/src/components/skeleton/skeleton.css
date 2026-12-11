@@ -1,6 +1,6 @@
 /*
  * Skeleton: a block that pulses where content will be, on the page's grey or the brand strip's
- * lighter layer (`data-surface="brand"`). Needs theme.css.
+ * lighter layer (`data-surface="brand"`). Needs tokens.css.
  *
  * A skeleton of a component's (BadgeSkeleton, ControlSkeleton …) is a Skeleton under a slot of
  * its own, so the block's look is written for each of those slots too, here in one list. The list

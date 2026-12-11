@@ -4,7 +4,7 @@
  * from the list's --chart-max), so their lengths compare at a glance; the numbers are text, so
  * nothing hides behind a hover. In a narrow list (a phone, a half-width card, a container query
  * on the list) the note goes under the name, so the name keeps the line's width. Its skeleton,
- * and BarChart's, are here too. Needs theme.css.
+ * and BarChart's, are here too. Needs tokens.css.
  */
 @layer components {
   :is([data-slot='chart-bars'], [data-slot='chart-bars-skeleton']) {

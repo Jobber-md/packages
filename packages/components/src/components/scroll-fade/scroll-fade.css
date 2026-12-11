@@ -3,7 +3,7 @@
  * edges fading where there is more (the `scroll-fade-x`/`-y` utility, utilities/scroll-fade.css).
  * `min-w-0`: in a flex row (a bar of tabs with something at its end) it shrinks and scrolls
  * instead of pushing the row wider. The scrollbar stays thin, a fade already says there is more.
- * Needs theme.css.
+ * Needs tokens.css.
  */
 @layer components {
   [data-slot='scroll-fade'] {

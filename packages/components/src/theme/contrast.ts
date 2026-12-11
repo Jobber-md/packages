@@ -1,7 +1,7 @@
 import { parseColor } from './color.js';
 import type { Rgba } from './color.js';
 
-/* APCA 0.0.98G-4g, the version theme.css's thresholds are measured with. */
+/* APCA 0.0.98G-4g, the version the theme's thresholds are measured with. */
 const blackThreshold = 0.022;
 // APCA's own exponent, written as it is there, not the square root of two.
 // oxlint-disable-next-line oxc/approx-constant
