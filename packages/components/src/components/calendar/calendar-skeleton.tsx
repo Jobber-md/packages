@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
 
@@ -7,9 +7,26 @@ import type { CalendarSize } from './calendar-variants.js';
 export interface CalendarSkeletonProps extends ComponentProps<'div'> {
   /** The calendar's day cell, md by default: the skeleton is a month at that size. */
   size?: CalendarSize | undefined;
+  /** How many months the calendar shows side by side (one under another on a phone): 1 by default. */
+  months?: number | undefined;
 }
 
-/** A one-month calendar while it loads, at the same `size`. */
-export function CalendarSkeleton({ size = 'md', ...props }: CalendarSkeletonProps) {
-  return <Skeleton data-slot="calendar-skeleton" data-size={size} {...props} />;
+/** A calendar while it loads: its months of six weeks, at the same `size` (calendar.css). */
+export function CalendarSkeleton({
+  size = 'md',
+  months = 1,
+  style,
+  ...props
+}: CalendarSkeletonProps) {
+  // One month is the CSS's default: the variable only for more, so one month keeps no style.
+  const count = months > 1 ? ({ '--ui-calendar-months': months } as CSSProperties) : undefined;
+
+  return (
+    <Skeleton
+      data-slot="calendar-skeleton"
+      data-size={size}
+      style={count ? { ...count, ...style } : style}
+      {...props}
+    />
+  );
 }
