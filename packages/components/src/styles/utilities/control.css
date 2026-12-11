@@ -1,6 +1,7 @@
 /*
  * What the kit's fields share: Input and Textarea apply `control` to their own slot, InputGroup
- * `control-group` and its parts `control-group-input` and `control-group-button`
+ * `control-group` and its parts `control-group-input` and `control-group-button`, Combobox and
+ * Autocomplete `overlay-group` and the `overlay-*` parts over it
  * (components/input/input.css …), and an element of an app's own takes them as classes.
  */
 
@@ -73,4 +74,65 @@
   @apply tap-target relative flex h-full w-8 shrink-0 items-center justify-center control-group-edge text-neutral-muted outline-none;
   @apply hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
   @apply focus-visible:bg-neutral-subtle-hover data-disabled:pointer-events-none;
+}
+
+/*
+ * A field whose input is its own frame, with buttons and icons lying over its ends: so a popup
+ * placed against the input (a combobox's, an autocomplete's) lines up with the whole field. The
+ * group says which are there, by the end of their `data-slot`: --trigger, --clear, --addon-start
+ * and --addon-end are the room each takes, 0 without it. Its addons go before its buttons, so the
+ * last button rounds the field's end.
+ */
+@utility overlay-group {
+  @apply relative w-full min-w-0;
+  @apply has-[>[data-slot$=-trigger]]:[--trigger:--spacing(8)];
+  @apply has-[>[data-slot$=-clear]]:[--clear:--spacing(8)];
+  @apply has-[>[data-slot$=-addon][data-align=start]]:[--addon-start:calc(--spacing(2.5)+var(--size-icon-md))];
+  @apply has-[>[data-slot$=-addon][data-align=end]]:[--addon-end:calc(--spacing(2.5)+var(--size-icon-md))];
+}
+
+/*
+ * The frame of an `overlay-group`: a `control` that leaves room for what lies over it, darker
+ * while the pointer is on any of the group, a button over it too.
+ */
+@utility overlay-input {
+  @apply control;
+  @apply px-2 ps-[calc(--spacing(2)+var(--addon-start,0px))];
+  @apply pe-[calc(--spacing(2)+var(--addon-end,0px)+var(--clear,0px)+var(--trigger,0px))];
+
+  /* Weak (`:where`), as the group's hover was, so focus and an error still win. */
+  @media (hover: hover) {
+    &:where(:hover > *) {
+      @apply border-control-hover;
+    }
+  }
+
+  @apply aria-invalid:border-danger aria-invalid:focus-visible:outline-danger-focus;
+}
+
+/*
+ * A `control-group-button` over the end of an `overlay-group`'s input, 1px in from its border:
+ * the trigger at the end, the clear button before it.
+ */
+@utility overlay-button {
+  @apply control-group-button absolute inset-y-px h-auto;
+  @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+}
+
+@utility overlay-trigger {
+  @apply overlay-button end-px;
+}
+
+/* Shown while there is something to clear: it fades in, so the field's end doesn't jump. */
+@utility overlay-clear {
+  @apply overlay-button end-[calc(1px+var(--trigger,0px))];
+  @apply transition-opacity duration-fast ease-out starting:opacity-0;
+}
+
+/* An icon over an `overlay-group`'s input, at its start or before its buttons. */
+@utility overlay-addon {
+  @apply pointer-events-none absolute inset-y-px flex items-center text-neutral-subtle;
+  @apply [&_svg]:size-icon-md;
+  @apply data-[align=start]:start-[calc(1px+--spacing(2.5))];
+  @apply data-[align=end]:end-[calc(1px+--spacing(2.5)+var(--clear,0px)+var(--trigger,0px))];
 }

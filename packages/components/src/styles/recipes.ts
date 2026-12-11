@@ -102,57 +102,6 @@ export const groupButton = [
 ];
 
 /**
- * A field whose input is its own frame, with buttons and icons lying over its ends: so a
- * popup placed against the input (a combobox's, an autocomplete's) lines up with the whole
- * field. The group holds them and says which are there, by the end of their `data-slot`:
- * --trigger, --clear, --addon-start and --addon-end are the room each takes, 0 without it.
- * Its addons go before its buttons, so the last button rounds the field's end.
- */
-export const overlayGroup = [
-  'group/overlay relative w-full min-w-0',
-  'has-[>[data-slot$=-trigger]]:[--trigger:--spacing(8)]',
-  'has-[>[data-slot$=-clear]]:[--clear:--spacing(8)]',
-  'has-[>[data-slot$=-addon][data-align=start]]:[--addon-start:calc(--spacing(2.5)+var(--size-icon-md))]',
-  'has-[>[data-slot$=-addon][data-align=end]]:[--addon-end:calc(--spacing(2.5)+var(--size-icon-md))]',
-];
-
-/** The frame of an `overlayGroup`: a `control` that leaves room for what lies over it. */
-export const overlayInput = [
-  control,
-  'px-2 ps-[calc(--spacing(2)+var(--addon-start,0px))]',
-  'pe-[calc(--spacing(2)+var(--addon-end,0px)+var(--clear,0px)+var(--trigger,0px))]',
-  'group-hover/overlay:border-control-hover',
-  'aria-invalid:border-danger aria-invalid:focus-visible:outline-danger-focus',
-];
-
-/**
- * A `groupButton` over the end of an `overlayGroup`'s input, 1px in from its border: the
- * trigger at the end, the clear button before it.
- */
-const overlayButton = [
-  groupButton,
-  'absolute inset-y-px h-auto',
-  "[&_svg:not([class*='size-'])]:size-icon-sm",
-];
-
-export const overlayTrigger = [overlayButton, 'end-px'];
-
-export const overlayClear = [
-  overlayButton,
-  'end-[calc(1px+var(--trigger,0px))]',
-  // Shown while there is something to clear: it fades in, so the field's end doesn't jump.
-  'transition-opacity duration-fast ease-out starting:opacity-0',
-];
-
-/** An icon over an `overlayGroup`'s input, at its start or before its buttons. */
-export const overlayAddon = [
-  'pointer-events-none absolute inset-y-px flex items-center text-neutral-subtle',
-  '[&_svg]:size-icon-md',
-  'data-[align=start]:start-[calc(1px+--spacing(2.5))]',
-  'data-[align=end]:end-[calc(1px+--spacing(2.5)+var(--clear,0px)+var(--trigger,0px))]',
-];
-
-/**
  * Press feedback for anything pressable (buttons, toggles, triggers): a slight
  * shrink while held, which tells the user the press landed. --scale-press is 1
  * with reduced motion.
@@ -327,8 +276,6 @@ export const popupFooter = 'flex flex-col-reverse gap-2 sm:flex-row sm:justify-e
 
 /** The × of an overlay, in its top end corner over its padding (the overlay is its containing block). */
 export const popupClose = 'absolute end-(--ui-close-inset) top-(--ui-close-inset)';
-
-export const fieldLabel = 'text-sm font-medium text-neutral data-disabled:opacity-disabled';
 
 /**
  * A popup's scrolling body (`DialogBody`, `DrawerBody`), on a ScrollArea root: it takes the

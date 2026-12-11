@@ -118,6 +118,10 @@
 @import '../components/image-cropper/image-cropper.css';
 @import '../components/audio-player/audio-player.css';
 @import '../components/color-picker/color-picker.css';
+@import '../components/combobox/combobox.css';
+@import '../components/autocomplete/autocomplete.css';
+@import '../components/command/command.css';
+@import '../components/command-trigger/command-trigger.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 

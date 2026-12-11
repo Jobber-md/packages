@@ -1,0 +1,90 @@
+/*
+ * Command: a menu of actions and pages behind a search field, in a dialog near the top of the
+ * screen (dialog.css draws the dialog). Its rows are `list-row` (utilities/list.css). What a
+ * project may set: --popup-padding, the list's room inside. Needs theme.css.
+ */
+@layer components {
+  /*
+   * The dialog that holds the menu: near the top rather than centred, and clipped to its corners.
+   * After dialog.css, so it wins over the dialog's own rules of the same weight, as the classes it
+   * was did.
+   */
+  [data-slot='dialog-content']:has(> [data-slot='command']) {
+    @apply mt-4 mb-auto max-w-160 overflow-hidden md:mt-[12dvh];
+  }
+
+  /* The dialog's name: read by screen readers, hidden on screen, where the field heads the menu. */
+  [data-slot='command-title'] {
+    @apply sr-only;
+  }
+
+  [data-slot='command'] {
+    @apply flex min-h-0 flex-col;
+  }
+
+  [data-slot='command-input-group'] {
+    @apply flex h-tap w-full min-w-0 items-center gap-3 border-b border-neutral px-4;
+    @apply [&_svg]:shrink-0 [&_svg]:text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md;
+  }
+
+  [data-slot='command-input'] {
+    @apply h-full w-full min-w-0 flex-1 bg-transparent text-neutral outline-none placeholder:text-neutral-subtle;
+    @apply control-text;
+  }
+
+  [data-slot='command-body'] {
+    @apply max-h-100 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))];
+  }
+
+  /* Seen while the results load; otherwise for screen readers alone. */
+  [data-slot='command-status'] {
+    @apply px-2 py-1.5 text-sm text-neutral-muted not-data-loading:sr-only empty:hidden;
+  }
+
+  [data-slot='command-empty'] {
+    @apply px-2 py-6 text-center text-md text-neutral-muted empty:hidden;
+  }
+
+  [data-slot='command-list'] {
+    @apply outline-none;
+  }
+
+  [data-slot='command-group'] {
+    @apply not-first:mt-2;
+  }
+
+  [data-slot='command-group-label'] {
+    @apply px-2 pt-2 pb-1 text-xs font-medium text-neutral-muted;
+  }
+
+  [data-slot='command-item'] {
+    @apply list-row min-h-control-lg max-md:min-h-tap [&_svg]:text-neutral-muted;
+  }
+
+  /* The part of the name that matches the query, in bold. */
+  [data-slot='command-item-text'] {
+    @apply min-w-0 truncate [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit;
+  }
+
+  [data-slot='command-item-hint'] {
+    @apply min-w-0 flex-1 truncate text-neutral-muted;
+  }
+
+  /* The Enter key's mark, on the highlighted row alone. */
+  [data-slot='command-item-enter'] {
+    @apply ms-auto flex shrink-0 items-center opacity-0 max-md:hidden;
+    @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+
+    [data-slot='command-item'][data-highlighted] & {
+      @apply opacity-100;
+    }
+  }
+
+  [data-slot='command-footer'] {
+    @apply flex flex-wrap gap-x-5 gap-y-1 border-t border-neutral px-4 py-2 text-xs text-neutral-muted max-md:hidden;
+  }
+
+  [data-slot='command-footer-item'] {
+    @apply inline-flex items-center gap-1;
+  }
+}

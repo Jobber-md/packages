@@ -3,20 +3,13 @@
 import * as SdkDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
-import { cn, mergeClass } from '#/utils/cn.js';
+import { withSlot } from '#/sdk/with-slot.js';
 
-import { commandTriggerStyles } from './command-trigger.styles.js';
-
-const styles = commandTriggerStyles();
-
-const variants = {
-  raised: commandTriggerStyles({ variant: 'raised' }),
-  outline: commandTriggerStyles({ variant: 'outline' }),
-};
+import type { commandTriggerVariants } from './command-trigger-variants.js';
 
 /**
- * Looks like the search field and opens the menu: ui-sdk's DialogTrigger, so its
- * `data-slot` is `dialog-trigger`. Outside the dialog it takes the dialog's `controller`;
+ * Looks like the search field and opens the menu: ui-sdk's DialogTrigger under a
+ * `data-slot` of its own, `command-trigger`. Outside the dialog it takes the dialog's `controller`;
  * the icon, the placeholder and the key are its children:
  *
  *   <CommandTrigger controller={menu} aria-label="Search" aria-keyshortcuts={hint.ariaKeyshortcuts}>
@@ -38,27 +31,23 @@ const variants = {
  */
 export function CommandTrigger({
   variant = 'raised',
-  className,
+  render,
   ...props
 }: ComponentProps<typeof SdkDialog.DialogTrigger> & {
   /** `raised` (the default) on a grey page or in the sidebar, `outline` in a white bar. */
-  variant?: keyof typeof variants | undefined;
+  variant?: (typeof commandTriggerVariants.variant)[number] | undefined;
 }) {
   return (
     <SdkDialog.DialogTrigger
-      className={mergeClass(variants[variant].root(), className)}
+      data-variant={variant}
       {...props}
+      // ui-sdk's slot is `dialog-trigger`, which a dialog's own trigger keeps: ours (sdk/with-slot.ts).
+      render={withSlot('command-trigger', 'button', render)}
     />
   );
 }
 
 /** The trigger's text, as a placeholder reads: what the menu finds. */
-export function CommandTriggerPlaceholder({ className, ...props }: ComponentProps<'span'>) {
-  return (
-    <span
-      data-slot="command-trigger-placeholder"
-      className={cn(styles.placeholder(), className)}
-      {...props}
-    />
-  );
+export function CommandTriggerPlaceholder(props: ComponentProps<'span'>) {
+  return <span data-slot="command-trigger-placeholder" {...props} />;
 }

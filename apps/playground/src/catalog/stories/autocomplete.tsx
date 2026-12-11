@@ -5,15 +5,15 @@ import {
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
+  autocompleteVariants,
 } from '@jobber-space/components/autocomplete';
-import { autocompleteStyles } from '@jobber-space/components/autocomplete/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(autocompleteStyles, ['size']),
+  size: options(autocompleteVariants.size, 'md'),
   trigger: boolean(),
   clear: boolean(true),
   disabled: boolean(),

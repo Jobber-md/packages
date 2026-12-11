@@ -8,15 +8,15 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxValue,
+  comboboxVariants,
 } from '@jobber-space/components/combobox';
-import { comboboxStyles } from '@jobber-space/components/combobox/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(comboboxStyles, ['size']),
+  size: options(comboboxVariants.size, 'md'),
   multiple: boolean(),
   clear: boolean(true),
   disabled: boolean(),

@@ -9,11 +9,6 @@ import type { ComponentProps, ReactNode, RefObject } from 'react';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { comboboxStyles } from './combobox.styles.js';
-
-const styles = comboboxStyles();
 
 type Clashing = 'value' | 'defaultValue' | 'onChange' | 'onSelect';
 
@@ -107,13 +102,8 @@ export {
 } from '@ui-sdk/react/combobox';
 export type { ComboboxController } from '@ui-sdk/react/combobox';
 
-export function ComboboxLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxLabel>>) {
-  return (
-    <Sdk.ComboboxLabel className={mergeClass(styles.label(), className)} {...defined(props)} />
-  );
+export function ComboboxLabel(props: Loose<ComponentProps<typeof Sdk.ComboboxLabel>>) {
+  return <Sdk.ComboboxLabel {...defined(props)} />;
 }
 
 /**
@@ -123,14 +113,10 @@ export function ComboboxLabel({
  * the icons (ComboboxAddon) and the clear and trigger buttons lie over its ends and it leaves
  * room for them. A multiple combobox's frame is its ComboboxChips instead.
  */
-export function ComboboxInputGroup({ className, ...props }: ComponentProps<'div'>) {
+export function ComboboxInputGroup(props: ComponentProps<'div'>) {
   return (
     <InGroupContext value>
-      <div
-        data-slot="combobox-input-group"
-        className={cn(styles.inputGroup(), className)}
-        {...props}
-      />
+      <div data-slot="combobox-input-group" {...props} />
     </InGroupContext>
   );
 }
@@ -141,15 +127,8 @@ export interface ComboboxAddonProps extends ComponentProps<'span'> {
 }
 
 /** An icon over a single combobox's input: a search glass at its start, a spinner at its end. */
-export function ComboboxAddon({ align = 'start', className, ...props }: ComboboxAddonProps) {
-  return (
-    <span
-      data-slot="combobox-addon"
-      data-align={align}
-      className={cn(styles.addon(), className)}
-      {...props}
-    />
-  );
+export function ComboboxAddon({ align = 'start', ...props }: ComboboxAddonProps) {
+  return <span data-slot="combobox-addon" data-align={align} {...props} />;
 }
 
 export type ComboboxInputProps = Loose<Omit<ComponentProps<typeof Sdk.ComboboxInput>, 'size'>> & {
@@ -176,22 +155,16 @@ export type ComboboxInputProps = Loose<Omit<ComponentProps<typeof Sdk.ComboboxIn
  * is bare too, beside the buttons written there.
  */
 export function ComboboxInput({
-  className,
   showTrigger,
   showClear = false,
   triggerLabel = 'Show options',
   clearLabel = 'Clear',
-  size,
+  size = 'md',
   ...props
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
-  const input = (
-    <Sdk.ComboboxInput
-      className={mergeClass(styles.input({ inChips, size }), className)}
-      {...defined(props)}
-    />
-  );
+  const input = <Sdk.ComboboxInput data-size={size} {...defined(props)} />;
 
   if (inGroup) {
     return input;
@@ -225,15 +198,11 @@ export function ComboboxInput({
 
 /** Opens and closes the list, out of the tab order; a chevron unless given children. */
 export function ComboboxTrigger({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.ComboboxTrigger>>) {
   return (
-    <Sdk.ComboboxTrigger
-      className={mergeClass(styles.trigger({ inChips: use(InChipsContext) }), className)}
-      {...defined(props)}
-    >
+    <Sdk.ComboboxTrigger {...defined(props)}>
       {children ?? <ChevronDownIcon aria-hidden />}
     </Sdk.ComboboxTrigger>
   );
@@ -252,18 +221,12 @@ export interface ComboboxClearProps extends Loose<ComponentProps<typeof Sdk.Comb
  * something to clear. Put it before the ComboboxTrigger: the chevron stays at the end.
  */
 export function ComboboxClear({
-  className,
   children,
   'aria-label': label = 'Clear',
   ...props
 }: ComboboxClearProps) {
   return (
-    <Sdk.ComboboxClear
-      aria-label={label}
-      title={label}
-      className={mergeClass(styles.clear({ inChips: use(InChipsContext) }), className)}
-      {...defined(props)}
-    >
+    <Sdk.ComboboxClear aria-label={label} title={label} {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
     </Sdk.ComboboxClear>
   );
@@ -281,7 +244,6 @@ export type ComboboxContentProps = Loose<Omit<SdkContentProps, 'anchor'>> & {
  * viewport edges. Placement props (side, align, sideOffset, anchor) and `className` go to it.
  */
 export function ComboboxContent({
-  className,
   sideOffset = 4,
   collisionPadding = 8,
   anchor,
@@ -289,7 +251,6 @@ export function ComboboxContent({
 }: ComboboxContentProps) {
   return (
     <Sdk.ComboboxContent
-      className={mergeClass(styles.content(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
@@ -310,22 +271,12 @@ function boxOf(ref: RefObject<HTMLElement | null>) {
   };
 }
 
-export function ComboboxStatus({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxStatus>>) {
-  return (
-    <Sdk.ComboboxStatus className={mergeClass(styles.status(), className)} {...defined(props)} />
-  );
+export function ComboboxStatus(props: Loose<ComponentProps<typeof Sdk.ComboboxStatus>>) {
+  return <Sdk.ComboboxStatus {...defined(props)} />;
 }
 
-export function ComboboxEmpty({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxEmpty>>) {
-  return (
-    <Sdk.ComboboxEmpty className={mergeClass(styles.empty(), className)} {...defined(props)} />
-  );
+export function ComboboxEmpty(props: Loose<ComponentProps<typeof Sdk.ComboboxEmpty>>) {
+  return <Sdk.ComboboxEmpty {...defined(props)} />;
 }
 
 type SdkListProps = ComponentProps<typeof Sdk.ComboboxList>;
@@ -342,12 +293,11 @@ export type ComboboxListProps<Item = Sdk.ListData<unknown>[number]> = Loose<
 
 /** The options; with the root's `items`, `children` may render each: `(item) => …`. */
 export function ComboboxList<Item = Sdk.ListData<unknown>[number]>({
-  className,
   children,
   ...props
 }: ComboboxListProps<Item>) {
   return (
-    <Sdk.ComboboxList className={mergeClass(styles.list(), className)} {...defined(props)}>
+    <Sdk.ComboboxList {...defined(props)}>
       {typeof children === 'function'
         ? (state) =>
             (state.items as unknown as readonly Item[]).map((item, index) => children(item, index))
@@ -356,28 +306,12 @@ export function ComboboxList<Item = Sdk.ListData<unknown>[number]>({
   );
 }
 
-export function ComboboxSeparator({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxSeparator>>) {
-  return (
-    <Sdk.ComboboxSeparator
-      className={mergeClass(styles.separator(), className)}
-      {...defined(props)}
-    />
-  );
+export function ComboboxSeparator(props: Loose<ComponentProps<typeof Sdk.ComboboxSeparator>>) {
+  return <Sdk.ComboboxSeparator {...defined(props)} />;
 }
 
-export function ComboboxGroupLabel({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxGroupLabel>>) {
-  return (
-    <Sdk.ComboboxGroupLabel
-      className={mergeClass(styles.groupLabel(), className)}
-      {...defined(props)}
-    />
-  );
+export function ComboboxGroupLabel(props: Loose<ComponentProps<typeof Sdk.ComboboxGroupLabel>>) {
+  return <Sdk.ComboboxGroupLabel {...defined(props)} />;
 }
 
 export type ComboboxItemProps<T = string> = Loose<
@@ -391,7 +325,6 @@ export type ComboboxItemProps<T = string> = Loose<
  * its text, which the input and the filtering don't read.
  */
 export function ComboboxItem<T = string>({
-  className,
   indicator = true,
   description,
   children,
@@ -406,16 +339,14 @@ export function ComboboxItem<T = string>({
     description === undefined || description === null || typeof children === 'function' ? (
       children
     ) : (
-      <span data-slot="combobox-item-body" className={styles.itemBody()}>
+      <span data-slot="combobox-item-body">
         <span>{children}</span>
-        <span data-slot="combobox-item-description" className={styles.itemDescription()}>
-          {description}
-        </span>
+        <span data-slot="combobox-item-description">{description}</span>
       </span>
     );
 
   return (
-    <Sdk.ComboboxItem<T> className={mergeClass(styles.item(), className)} {...defined(props)}>
+    <Sdk.ComboboxItem<T> {...defined(props)}>
       {typeof children === 'function' ? (
         (state: Sdk.ComboboxItemState) => (
           <>
@@ -442,15 +373,11 @@ function hasIndicator(children: unknown) {
 
 /** The check at the item's end, while it's chosen. */
 export function ComboboxItemIndicator({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.ComboboxItemIndicator>>) {
   return (
-    <Sdk.ComboboxItemIndicator
-      className={mergeClass(styles.itemIndicator(), className)}
-      {...defined(props)}
-    >
+    <Sdk.ComboboxItemIndicator {...defined(props)}>
       {children ?? <CheckIcon aria-hidden className="size-icon-sm" />}
     </Sdk.ComboboxItemIndicator>
   );
@@ -460,13 +387,8 @@ export function ComboboxItemIndicator({
  * "Create «…»": an option for the typed text when no item's label matches it. `onCreate`
  * saves it (a promise keeps the option pending) and chooses the new item itself.
  */
-export function ComboboxCreate({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ComboboxCreate>>) {
-  return (
-    <Sdk.ComboboxCreate className={mergeClass(styles.create(), className)} {...defined(props)} />
-  );
+export function ComboboxCreate(props: Loose<ComponentProps<typeof Sdk.ComboboxCreate>>) {
+  return <Sdk.ComboboxCreate {...defined(props)} />;
 }
 
 /**
@@ -475,16 +397,12 @@ export function ComboboxCreate({
  * after the input, and lie over its end.
  */
 export function ComboboxChips({
-  size,
-  className,
+  size = 'md',
   ...props
 }: Loose<ComponentProps<typeof Sdk.ComboboxChips>> & { size?: ControlSize | undefined }) {
   return (
     <InChipsContext value>
-      <Sdk.ComboboxChips
-        className={mergeClass(styles.chips({ size }), className)}
-        {...defined(props)}
-      />
+      <Sdk.ComboboxChips data-size={size} {...defined(props)} />
     </InChipsContext>
   );
 }
@@ -498,13 +416,12 @@ export type ComboboxChipProps<T = string> = Loose<
  * naming the value) adds its remove button after them.
  */
 export function ComboboxChip<T = string>({
-  className,
   removeLabel,
   children,
   ...props
 }: ComboboxChipProps<T> & { removeLabel?: string | undefined }) {
   return (
-    <Sdk.ComboboxChip<T> className={mergeClass(styles.chip(), className)} {...defined(props)}>
+    <Sdk.ComboboxChip<T> {...defined(props)}>
       {removeLabel === undefined ? (
         children
       ) : (
@@ -519,15 +436,11 @@ export function ComboboxChip<T = string>({
 
 /** Removes its chip's value; name it with `aria-label`. */
 export function ComboboxChipRemove({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.ComboboxChipRemove>>) {
   return (
-    <Sdk.ComboboxChipRemove
-      className={mergeClass(styles.chipRemove(), className)}
-      {...defined(props)}
-    >
+    <Sdk.ComboboxChipRemove {...defined(props)}>
       {children ?? <XIcon aria-hidden />}
     </Sdk.ComboboxChipRemove>
   );

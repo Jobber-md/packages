@@ -22,3 +22,4 @@ export type {
   AutocompleteClearProps,
   AutocompleteInputProps,
 } from './autocomplete.js';
+export { autocompleteVariants } from './autocomplete-variants.js';
