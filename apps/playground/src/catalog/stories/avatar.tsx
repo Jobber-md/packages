@@ -1,11 +1,10 @@
-import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
-import { avatarStyles } from '@jobber-space/components/avatar/styles';
+import { Avatar, AvatarFallback, avatarVariants } from '@jobber-space/components/avatar';
 
-import { attributes, text, variantsOf } from '../controls';
+import { attributes, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(avatarStyles, ['size']),
+  size: options(avatarVariants.size, 'md'),
   name: text('Ana Popescu'),
 };
 

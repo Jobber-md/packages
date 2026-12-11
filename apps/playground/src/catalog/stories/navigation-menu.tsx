@@ -6,15 +6,15 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   NavigationMenuViewport,
+  navigationMenuVariants,
 } from '@jobber-space/components/navigation-menu';
-import { navigationMenuStyles } from '@jobber-space/components/navigation-menu/styles';
 import { cn } from '@jobber-space/components/utils';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(navigationMenuStyles, ['variant']),
+  variant: options(navigationMenuVariants.variant, 'default'),
   current: boolean(true),
 };
 

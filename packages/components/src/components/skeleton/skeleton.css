@@ -1,0 +1,161 @@
+/*
+ * Skeleton: a block that pulses where content will be, on the page's grey or the brand strip's
+ * lighter layer (`data-surface="brand"`). Needs theme.css.
+ *
+ * A skeleton of a component's (BadgeSkeleton, ControlSkeleton …) is a Skeleton under a slot of
+ * its own, so the block's look is written for each of those slots too, here in one list. The list
+ * is weak (`:where()`): each component's own rules give its skeleton a size and corners whatever
+ * order the files load in. A Skeleton given a slot that isn't in the list has no look: a new
+ * skeleton of the kit's adds its slot here (`test/css-display.test.mjs` holds it).
+ */
+@layer components {
+  :where(
+    [data-slot='skeleton'],
+    [data-slot='avatar-skeleton'],
+    [data-slot='badge-skeleton'],
+    [data-slot='button-skeleton'],
+    [data-slot='calendar-skeleton'],
+    [data-slot='chart-skeleton'],
+    [data-slot='control-skeleton'],
+    [data-slot='date-picker-skeleton'],
+    [data-slot='date-range-picker-skeleton'],
+    [data-slot='date-time-picker-skeleton'],
+    [data-slot='icon-button-skeleton'],
+    [data-slot='row-skeleton-media']
+  ) {
+    @apply animate-pulse rounded-md bg-neutral-subtle motion-reduce:animate-none;
+
+    &[data-surface='brand'] {
+      @apply bg-surface-brand-raised;
+    }
+  }
+
+  /* An input, select, combobox or date picker: full width, the control's height per size. */
+  :where(
+    [data-slot='control-skeleton'],
+    [data-slot='date-picker-skeleton'],
+    [data-slot='date-range-picker-skeleton'],
+    [data-slot='date-time-picker-skeleton']
+  ) {
+    @apply h-control-md w-full;
+
+    &[data-size='sm'] {
+      @apply h-control-sm;
+    }
+
+    &[data-size='lg'] {
+      @apply h-control-lg;
+    }
+
+    &[data-size='xl'] {
+      @apply h-control-xl;
+    }
+  }
+
+  /*
+   * Lines of text. `xs` … `2xl` are fixed lines (16 to 32 px: `sm` is text-md's 20 px line) with a
+   * bar about the cap height. The theme's own type takes the token's name (`heading-1` … `text-sm`):
+   * the root sets that type and each line is one of its lines (`h-lh`), so the fluid headings and
+   * body text keep their height at every width of the content column.
+   */
+  [data-slot='text-skeleton'] {
+    @apply flex w-full flex-col;
+
+    &[data-size='text-sm'] {
+      @apply text-sm;
+    }
+
+    &[data-size='body'] {
+      @apply text-body;
+    }
+
+    &[data-size='heading-3'] {
+      @apply text-heading-3;
+    }
+
+    &[data-size='heading-2'] {
+      @apply text-heading-2;
+    }
+
+    &[data-size='heading-1'] {
+      @apply text-heading-1;
+    }
+  }
+
+  [data-slot='text-skeleton-line'] {
+    @apply flex h-5 items-center;
+
+    [data-slot='text-skeleton'][data-size='xs'] & {
+      @apply h-4;
+    }
+
+    [data-slot='text-skeleton'][data-size='base'] & {
+      @apply h-6;
+    }
+
+    [data-slot='text-skeleton']:is([data-size='lg'], [data-size='xl']) & {
+      @apply h-7;
+    }
+
+    [data-slot='text-skeleton'][data-size='2xl'] & {
+      @apply h-8;
+    }
+
+    [data-slot='text-skeleton']:is(
+        [data-size='text-sm'],
+        [data-size='body'],
+        [data-size='heading-3'],
+        [data-size='heading-2'],
+        [data-size='heading-1']
+      )
+      & {
+      @apply h-lh;
+    }
+
+    /* The bar; the last of several is shorter, like a paragraph's last line. */
+    & > [data-slot='skeleton'] {
+      @apply h-3 w-full rounded-sm;
+
+      [data-slot='text-skeleton'][data-size='xs'] & {
+        @apply h-2.5;
+      }
+
+      [data-slot='text-skeleton'][data-size='base'] & {
+        @apply h-3.5;
+      }
+
+      [data-slot='text-skeleton'][data-size='lg'] & {
+        @apply h-4;
+      }
+
+      [data-slot='text-skeleton'][data-size='xl'] & {
+        @apply h-4.5;
+      }
+
+      [data-slot='text-skeleton'][data-size='2xl'] & {
+        @apply h-5;
+      }
+
+      [data-slot='text-skeleton'][data-size='text-sm'] & {
+        @apply h-[0.85em];
+      }
+
+      [data-slot='text-skeleton'][data-size='body'] & {
+        @apply h-[0.875em];
+      }
+
+      [data-slot='text-skeleton']:is(
+          [data-size='heading-3'],
+          [data-size='heading-2'],
+          [data-size='heading-1']
+        )
+        & {
+        @apply h-[0.75em];
+      }
+    }
+
+    &:last-child:not(:first-child) > [data-slot='skeleton'] {
+      @apply w-3/4;
+    }
+  }
+}

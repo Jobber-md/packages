@@ -33,4 +33,14 @@
       @apply border border-tone bg-transparent;
     }
   }
+
+  /* BadgeSkeleton: a badge's height per size, 48px wide until a className sets it (skeleton.css). */
+  [data-slot='badge-skeleton'] {
+    @apply h-5 w-12 min-w-5;
+    border-radius: var(--badge-radius, theme(--radius-md));
+
+    &[data-size='md'] {
+      @apply h-6 min-w-6;
+    }
+  }
 }

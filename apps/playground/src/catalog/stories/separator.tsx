@@ -1,11 +1,10 @@
-import { Separator } from '@jobber-space/components/separator';
-import { separatorStyles } from '@jobber-space/components/separator/styles';
+import { Separator, separatorVariants } from '@jobber-space/components/separator';
 import { cn } from '@jobber-space/components/utils';
 
-import { attributes, variantsOf } from '../controls';
+import { attributes, options } from '../controls';
 import { defineStory } from '../story';
 
-const controls = variantsOf(separatorStyles, ['orientation']);
+const controls = { orientation: options(separatorVariants.orientation, 'horizontal') };
 
 export const separatorStory = defineStory({
   slug: 'separator',

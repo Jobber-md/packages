@@ -6,7 +6,18 @@ import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { AvatarSkeleton } from '../dist/components/avatar/avatar-skeleton.js';
+import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
+import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
+import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
+import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
+import { Kbd } from '../dist/components/kbd/kbd.js';
 import { MessageBubble, Message } from '../dist/components/message/message.js';
+import { Separator } from '../dist/components/separator/separator.js';
+import { ControlSkeleton } from '../dist/components/skeleton/control-skeleton.js';
+import { Skeleton } from '../dist/components/skeleton/skeleton.js';
+import { TextSkeleton } from '../dist/components/skeleton/text-skeleton.js';
+import { Spinner } from '../dist/components/spinner/spinner.js';
 import { Tabs, TabsList, TabsTab } from '../dist/components/tabs/tabs.js';
 
 /*
@@ -36,6 +47,98 @@ async function sources(dir) {
     .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx'))
     .map((entry) => join(entry.parentPath, entry.name));
 }
+
+test('Skeleton: its slot, the page by default, hidden, and a className as it is', () => {
+  assert.equal(
+    render(Skeleton, { className: 'h-32 w-full' }),
+    '<div data-slot="skeleton" data-surface="page" aria-hidden="true" class="h-32 w-full"></div>',
+  );
+});
+
+test('TextSkeleton: a line per `lines`, each a bar, sm by default', () => {
+  const html = render(TextSkeleton, { lines: 3, className: 'w-48' });
+
+  assert.match(
+    html,
+    /^<div data-slot="text-skeleton" data-size="sm" aria-hidden="true" class="w-48">/,
+  );
+  assert.equal(html.match(/data-slot="text-skeleton-line"/g)?.length, 3);
+  assert.equal(html.match(/data-slot="skeleton"/g)?.length, 3);
+  assert.doesNotMatch(html, /class="(?!w-48)/);
+});
+
+test("The skeletons of components: their own slot and size, no class of the kit's", () => {
+  const shown = { 'data-surface': 'page', 'aria-hidden': 'true' };
+
+  const cases = [
+    {
+      html: render(BadgeSkeleton),
+      expected: { 'data-slot': 'badge-skeleton', 'data-size': 'sm' },
+    },
+    {
+      html: render(ButtonSkeleton, { size: 'lg' }),
+      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg' },
+    },
+    {
+      html: render(IconButtonSkeleton),
+      expected: { 'data-slot': 'icon-button-skeleton', 'data-size': 'md', 'data-rounded': 'md' },
+    },
+    {
+      html: render(AvatarSkeleton),
+      expected: { 'data-slot': 'avatar-skeleton', 'data-size': 'md' },
+    },
+    {
+      html: render(ControlSkeleton),
+      expected: { 'data-slot': 'control-skeleton', 'data-size': 'md' },
+    },
+  ];
+
+  for (const { html, expected } of cases) {
+    assert.deepEqual(attributesOf(html), { ...expected, ...shown });
+  }
+});
+
+test('skeleton.css draws the block for every slot a skeleton of the kit renders a Skeleton under', async () => {
+  const css = await readFile(join(src, 'components/skeleton/skeleton.css'), 'utf8');
+  const block = css.slice(css.indexOf(':where('), css.indexOf(') {'));
+  const slots = new Set();
+
+  for (const file of await sources(join(src, 'components'))) {
+    const code = await readFile(file, 'utf8');
+
+    for (const [, slot] of code.matchAll(/<(?:Skeleton|ControlSkeleton)\s+data-slot="([^"]+)"/g)) {
+      slots.add(slot);
+    }
+  }
+
+  assert.ok(slots.size > 5);
+
+  for (const slot of slots) {
+    assert.ok(block.includes(`[data-slot='${slot}']`), `${slot} is missing from skeleton.css`);
+  }
+});
+
+test('Avatar and its count: md by default, no class of the kit', () => {
+  assert.match(render(Avatar, {}), /data-slot="avatar"/);
+  assert.match(render(Avatar, {}), /data-size="md"/);
+  assert.doesNotMatch(render(Avatar, {}), / class=/);
+  assert.equal(
+    render(AvatarGroupCount, { size: 'sm' }, '+3'),
+    '<span data-slot="avatar-group-count" data-size="sm">+3</span>',
+  );
+});
+
+test("Kbd, Separator and Spinner: their slots, ui-sdk's orientation, a className as it is", () => {
+  assert.equal(render(Kbd, {}, 'K'), '<kbd data-slot="kbd">K</kbd>');
+  assert.match(render(Separator, {}), /data-orientation="horizontal"/);
+  assert.match(render(Separator, { orientation: 'vertical' }), /data-orientation="vertical"/);
+  assert.doesNotMatch(render(Separator, {}), / class=/);
+  assert.match(render(Spinner, { className: 'size-6' }), /data-slot="spinner"/);
+  assert.match(
+    render(Spinner, { className: 'size-6' }),
+    /class="lucide lucide-loader-circle[^"]*size-6"/,
+  );
+});
 
 test('Message: its side and its bubble as data-*, defaults too', () => {
   assert.equal(render(Message, {}, 'Hi'), '<div data-slot="message" data-align="start">Hi</div>');
@@ -72,10 +175,16 @@ test("Tabs: the list, each tab and the indicator carry the root's look, for tabs
 test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
   const moved = [
     'accordion',
+    'avatar',
     'collapsible',
+    'link-overlay',
     'message',
+    'row-list',
     'scroll-area',
     'scroll-fade',
+    'separator',
+    'skeleton',
+    'spinner',
     'tabs',
     'tree',
   ];
