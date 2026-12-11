@@ -1,0 +1,46 @@
+/*
+ * FileDropzone: ui-sdk's drop zone, whose slots it keeps (`file-input-dropzone`,
+ * `file-input-trigger`), and its text. It takes input, so its dashed frame is the control border,
+ * and it shows the focus of the button inside it. Needs theme.css.
+ *
+ * What a project may set: --file-dropzone-radius (--radius-lg otherwise) and
+ * --file-dropzone-padding (both sides; 24px by 16px by --density otherwise).
+ */
+@layer components {
+  [data-slot='file-input-dropzone'] {
+    @apply flex border border-dashed border-control bg-surface;
+    @apply rounded-(--ui-file-dropzone-r) [--ui-file-dropzone-r:var(--file-dropzone-radius,theme(--radius-lg))];
+    @apply transition-[background-color,border-color] duration-fast ease-out hover:border-control-hover hover:bg-neutral-subtle-hover;
+    @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-focus-visible:outline-solid;
+    @apply data-dragging:border-primary data-dragging:bg-primary-subtle;
+    /* A drag it won't take (a type `accept` rules out, too many files): red, not the welcome. */
+    @apply data-drag-reject:border-danger data-drag-reject:bg-danger-subtle;
+    /* Invalid by its own `invalid` or by the Field around it (the trigger's aria-invalid). */
+    @apply data-invalid:border-danger data-invalid:has-focus-visible:outline-danger-focus;
+    @apply has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:has-focus-visible:outline-danger-focus;
+    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+  }
+
+  /* The button that fills the zone: a click anywhere opens the picker. */
+  [data-slot='file-input-trigger'] {
+    @apply flex w-full cursor-pointer flex-col items-center gap-2 text-center outline-none disabled:cursor-default;
+    @apply px-(--ui-file-dropzone-px) [--ui-file-dropzone-px:var(--file-dropzone-padding,calc(--spacing(4)*var(--density)))];
+    @apply py-(--ui-file-dropzone-py) [--ui-file-dropzone-py:var(--file-dropzone-padding,calc(--spacing(6)*var(--density)))];
+  }
+
+  [data-slot='file-dropzone-icon'] {
+    @apply flex text-neutral-subtle [&_svg]:size-icon-lg;
+  }
+
+  [data-slot='file-dropzone-title'] {
+    @apply text-md text-neutral;
+  }
+
+  [data-slot='file-dropzone-action'] {
+    @apply font-medium text-primary;
+  }
+
+  [data-slot='file-dropzone-hint'] {
+    @apply text-sm text-neutral-muted;
+  }
+}

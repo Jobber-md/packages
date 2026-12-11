@@ -15,9 +15,9 @@ type Recipe = ((props?: never) => unknown) & {
  * recipe needs nothing here.
  *
  * ```ts
- * const lookOf = variantCache(chipStyles);
+ * const lookOf = variantCache(tabsStyles);
  *
- * const look = lookOf({ variant, tone, size });
+ * const look = lookOf({ variant, size });
  * ```
  */
 export function variantCache<R extends Recipe>(recipe: R) {

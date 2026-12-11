@@ -6,12 +6,8 @@ import type { ComponentProps } from 'react';
 import { Separator } from '#/components/separator/separator.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { fieldStyles } from './field.styles.js';
-
-const styles = fieldStyles();
+import type { FieldOrientation } from './field-variants.js';
 
 // The types the parts' props name (their `className` and children may be functions of a
 // state, `render` takes a RenderProp): exported, so a package that wraps the parts can
@@ -27,7 +23,10 @@ export type { RenderProp } from '@ui-sdk/react/primitive';
 
 type SdkFieldProps = ComponentProps<typeof Sdk.Field>;
 
-export type FieldProps = Loose<SdkFieldProps> & VariantProps<typeof fieldStyles>;
+export type FieldProps = Loose<SdkFieldProps> & {
+  /** `vertical` (the default), `horizontal`, or `responsive`: a row from its FieldGroup's `@md` width up. */
+  orientation?: FieldOrientation | undefined;
+};
 
 /**
  * A label, a control, a description and an error. `orientation`: `vertical` (the
@@ -58,35 +57,29 @@ export type FieldProps = Loose<SdkFieldProps> & VariantProps<typeof fieldStyles>
  * join it; a native one goes through FieldControl. One control per field: each takes the
  * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.
  * Each part's `data-slot` is ui-sdk's: `field`, `field-label`, `field-control`,
- * `field-description`, `field-error`.
+ * `field-description`, `field-error`. Their look is CSS (field.css), by `data-orientation`.
  *
  * `invalid` is the form's word (useForm): `true` shows the errors now, `false` none.
  * Left out, the field shows the browser's own validation after a submit, which a `Form`
  * (`noValidate`) never has.
  */
-export function Field({ orientation, className, ...props }: FieldProps) {
-  return (
-    <Sdk.Field
-      {...defined(props)}
-      data-orientation={orientation ?? 'vertical'}
-      className={mergeClass(styles.root({ orientation }), className)}
-    />
-  );
+export function Field({ orientation = 'vertical', ...props }: FieldProps) {
+  return <Sdk.Field {...defined(props)} data-orientation={orientation} />;
 }
 
 /** Fields one under another; a responsive field inside switches to a row by this group's width. */
-export function FieldGroup({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="field-group" className={cn(styles.group(), className)} {...props} />;
+export function FieldGroup(props: ComponentProps<'div'>) {
+  return <div data-slot="field-group" {...props} />;
 }
 
 /** The label and the description together: the left side of a field in a row. */
-export function FieldContent({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="field-content" className={cn(styles.content(), className)} {...props} />;
+export function FieldContent(props: ComponentProps<'div'>) {
+  return <div data-slot="field-content" {...props} />;
 }
 
 /** A field's name when there is no control to label: a value, a set of buttons. */
-export function FieldTitle({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="field-title" className={cn(styles.title(), className)} {...props} />;
+export function FieldTitle(props: ComponentProps<'div'>) {
+  return <div data-slot="field-title" {...props} />;
 }
 
 /** A line between the fields of a FieldGroup (ui-sdk's Separator: its `data-slot` is `separator`). */
@@ -101,8 +94,8 @@ type SdkFieldLabelProps = ComponentProps<typeof Sdk.FieldLabel>;
  * switch. For a control that isn't a labelable element (a date picker's trigger, a group
  * of buttons) it can be another element, `render={<div />}`, and still names it.
  */
-export function FieldLabel({ className, ...props }: Loose<SdkFieldLabelProps>) {
-  return <Sdk.FieldLabel {...defined(props)} className={mergeClass(styles.label(), className)} />;
+export function FieldLabel(props: Loose<SdkFieldLabelProps>) {
+  return <Sdk.FieldLabel {...defined(props)} />;
 }
 
 type SdkFieldControlProps = ComponentProps<typeof Sdk.FieldControl>;
@@ -113,10 +106,8 @@ export type FieldControlProps = Loose<SdkFieldControlProps>;
  * A native control ui-sdk doesn't ship, wired to the field: an `<input>`, or another element
  * through `render` (`render={<select />}`). A text input is `Input`, a multi-line one `Textarea`.
  */
-export function FieldControl({ className, ...props }: FieldControlProps) {
-  return (
-    <Sdk.FieldControl {...defined(props)} className={mergeClass(styles.control(), className)} />
-  );
+export function FieldControl(props: FieldControlProps) {
+  return <Sdk.FieldControl {...defined(props)} />;
 }
 
 type SdkFieldDescriptionProps = ComponentProps<typeof Sdk.FieldDescription>;
@@ -124,13 +115,8 @@ type SdkFieldDescriptionProps = ComponentProps<typeof Sdk.FieldDescription>;
 /** Named, so a package that wraps it can declare its own props without naming ui-sdk's types. */
 export type FieldDescriptionProps = Loose<SdkFieldDescriptionProps>;
 
-export function FieldDescription({ className, ...props }: FieldDescriptionProps) {
-  return (
-    <Sdk.FieldDescription
-      {...defined(props)}
-      className={mergeClass(styles.description(), className)}
-    />
-  );
+export function FieldDescription(props: FieldDescriptionProps) {
+  return <Sdk.FieldDescription {...defined(props)} />;
 }
 
 type SdkFieldErrorProps = ComponentProps<typeof Sdk.FieldError>;
@@ -139,14 +125,15 @@ type SdkFieldErrorProps = ComponentProps<typeof Sdk.FieldError>;
 export type FieldErrorProps = Loose<SdkFieldErrorProps>;
 
 /** The field's error while it shows as invalid; `match` with the form's own text. */
-export function FieldError({ className, ...props }: FieldErrorProps) {
-  return <Sdk.FieldError {...defined(props)} className={mergeClass(styles.error(), className)} />;
+export function FieldError(props: FieldErrorProps) {
+  return <Sdk.FieldError {...defined(props)} />;
 }
 
 /**
  * A form's errors of the field, in its own text (`useField` of @jobber-space/form gives them): none
  * renders nothing, one a line, several a list, each read with the control
- * (`aria-describedby`). Under the control and its description, which stays.
+ * (`aria-describedby`). Under the control and its description, which stays. A list is a `<ul>`,
+ * which field.css draws with its bullets.
  */
 export function FieldErrors({
   errors,
@@ -168,7 +155,7 @@ export function FieldErrors({
   }
 
   return (
-    <FieldError match render={<ul />} className={cn(styles.errorList(), className)}>
+    <FieldError match render={<ul />} className={className}>
       {errors.map((error) => (
         <li key={error}>{error}</li>
       ))}
