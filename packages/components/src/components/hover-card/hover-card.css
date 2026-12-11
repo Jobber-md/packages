@@ -1,0 +1,19 @@
+/*
+ * HoverCard: a preview of what a link points to, on the popover's surface (`@utility
+ * popup-surface`, utilities/popup.css), rendered in place next to its link. Needs theme.css.
+ */
+@layer components {
+  /* ui-sdk sets --available-width on the content itself. */
+  [data-slot='hover-card-content'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-motion;
+    /* Its padding is a popover's: --popover-padding where a project sets one. */
+    @apply w-80 max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
+  }
+
+  /* Points at the link from the side the card landed on: a corner of its framed surface. */
+  [data-slot='hover-card-arrow'] {
+    @apply popup-arrow popup-arrow-border;
+  }
+}

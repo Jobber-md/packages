@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from '../dist/components/dialog/dialog.js';
 import { Drawer, DrawerContent, DrawerTitle } from '../dist/components/drawer/drawer.js';
+import { HoverCard, HoverCardContent } from '../dist/components/hover-card/hover-card.js';
 import {
   Menu,
   MenuContent,
@@ -29,6 +30,13 @@ import {
   MenuSubmenuTrigger,
 } from '../dist/components/menu/menu.js';
 import { Menubar } from '../dist/components/menubar/menubar.js';
+import {
+  NavigationMenu,
+  NavigationMenuItem,
+  NavigationMenuLink,
+  NavigationMenuList,
+  NavigationMenuTrigger,
+} from '../dist/components/navigation-menu/navigation-menu.js';
 import {
   Popover,
   PopoverArrow,
@@ -39,6 +47,7 @@ import {
   PopoverHeader,
   PopoverTitle,
 } from '../dist/components/popover/popover.js';
+import { ToastBody, ToastContent, ToastIcon } from '../dist/components/toast/toast.js';
 import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/tooltip.js';
 import { TourDescription, TourTitle } from '../dist/components/tour/tour.js';
 
@@ -138,6 +147,24 @@ test('the theme draws the popover and the tooltip by their slots', async () => {
     'drawer-content',
     'drawer-scroller',
     'drawer-handle',
+    'hover-card-content',
+    'hover-card-arrow',
+    'toast-region',
+    'toast',
+    'toast-content',
+    'toast-icon',
+    'toast-action',
+    'toast-cancel',
+    'toast-close',
+    'tour-content',
+    'tour-spotlight',
+    'tour-ring',
+    'tour-text',
+    'navigation-menu-trigger',
+    'navigation-menu-link',
+    'navigation-menu-chevron',
+    'navigation-menu-content',
+    'navigation-menu-viewport',
   ]) {
     assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
   }
@@ -280,4 +307,51 @@ test('AlertDialog and Drawer: their parts carry no class of the kit', () => {
 
   assert.match(drawer, /<div data-slot="drawer-scroller">/);
   assert.doesNotMatch(drawer, /popup-|max-h-sheet|rounded-t-xl/);
+});
+
+test('HoverCard: the card carries no class of the kit', () => {
+  const html = render(HoverCard, { defaultOpen: true }, h(HoverCardContent, null, 'Ana Pop'));
+
+  assert.match(html, /data-slot="hover-card-content"/);
+  assert.doesNotMatch(html, /popup-surface|w-80/);
+});
+
+test('Toast: its row and icon carry no class of the kit; the icon tells its type', () => {
+  const html = render(
+    ToastContent,
+    null,
+    h(ToastIcon, { type: 'success' }),
+    h(ToastBody, null, 'Saved'),
+  );
+
+  assert.match(html, /<div data-slot="toast-content">/);
+  assert.match(html, /data-slot="toast-icon" data-type="success"/);
+  assert.match(html, /<div data-slot="toast-body">Saved<\/div>/);
+  assert.doesNotMatch(html, /text-success|size-icon-md/);
+  assert.equal(render(ToastIcon, { type: 'default' }), '');
+});
+
+test('NavigationMenu: a variant on its trigger and link, default written too; no class of the kit', () => {
+  const html = render(
+    NavigationMenu,
+    { 'aria-label': 'Main' },
+    h(
+      NavigationMenuList,
+      null,
+      h(NavigationMenuItem, null, h(NavigationMenuTrigger, null, 'Learning')),
+      h(
+        NavigationMenuItem,
+        null,
+        h(NavigationMenuLink, { href: '/tests', variant: 'bar' }, 'Tests'),
+      ),
+    ),
+  );
+
+  assert.match(
+    html,
+    /data-slot="navigation-menu-trigger"[^>]*data-variant="default"|data-variant="default"[^>]*data-slot="navigation-menu-trigger"/,
+  );
+  assert.match(html, /data-variant="bar"/);
+  assert.match(html, /data-slot="navigation-menu-chevron"/);
+  assert.doesNotMatch(html, /class="(?!lucide)/);
 });

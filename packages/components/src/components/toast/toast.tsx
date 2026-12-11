@@ -14,11 +14,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { toastStyles } from './toast.styles.js';
-
-const styles = toastStyles();
+import { withSlot } from '#/sdk/with-slot.js';
 
 export type { ToastData, ToastOptions, ToastType } from '@ui-sdk/react/toast';
 
@@ -159,12 +155,11 @@ export const toast: AppToaster = Object.assign(
  * Shows the toasts of `toast`, or of the `toaster` given: top centre under the header, full
  * width on phones, the newest on top, three at a time. `side` and `align` default to the top
  * edge's middle, which its styles are made for (only a swipe up dismisses). It stays in sight
- * over menus and popovers too, its × at the row's end (toast.styles.ts). Its name is
+ * over menus and popovers too, its × at the row's end (toast.css). Its name is
  * `aria-label`, "Messages" by default (not the bell's "Notifications"); what a pending action
  * announces is `pendingAnnouncement`, ui-sdk's "Loading" by default.
  */
 export function ToastRegion({
-  className,
   toaster = queue,
   side = 'top',
   align = 'center',
@@ -176,7 +171,6 @@ export function ToastRegion({
       toaster={toaster}
       side={side}
       align={align}
-      className={mergeClass(styles.region(), className)}
       aria-label={label}
       {...defined(props)}
     />
@@ -209,7 +203,7 @@ export function Toaster({
             <ToastAction />
             {item.cancel && (
               <Sdk.ToastClose
-                className={styles.action()}
+                render={withSlot('toast-cancel', 'button', undefined)}
                 {...(item.cancel.onCancel ? { action: item.cancel.onCancel } : {})}
               >
                 {item.cancel.label}
@@ -225,24 +219,22 @@ export function Toaster({
 }
 
 /** One toast. Swipe it up, or press Escape on it, to dismiss it. */
-export function Toast({ className, ...props }: Loose<ComponentProps<typeof Sdk.Toast>>) {
-  return <Sdk.Toast className={mergeClass(styles.root(), className)} {...defined(props)} />;
+export function Toast(props: Loose<ComponentProps<typeof Sdk.Toast>>) {
+  return <Sdk.Toast {...defined(props)} />;
 }
 
 /** The toast's row: icon, body, action and close button. Hidden behind the newest toast. */
-export function ToastContent({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="toast-content" className={cn(styles.content(), className)} {...props} />;
+export function ToastContent(props: ComponentProps<'div'>) {
+  return <div data-slot="toast-content" {...props} />;
 }
 
-const icons: Partial<Record<Sdk.ToastType, { Icon: LucideIcon; className: string }>> = {
-  success: { Icon: CircleCheckIcon, className: 'text-success' },
-  error: { Icon: CircleAlertIcon, className: 'text-danger' },
-  warning: { Icon: TriangleAlertIcon, className: 'text-warning' },
-  info: { Icon: InfoIcon, className: 'text-info' },
-  loading: {
-    Icon: LoaderCircleIcon,
-    className: 'animate-spin text-neutral-muted motion-reduce:animate-none',
-  },
+// Its colour, and the loader's spin, come from toast.css by `data-type`.
+const icons: Partial<Record<Sdk.ToastType, LucideIcon>> = {
+  success: CircleCheckIcon,
+  error: CircleAlertIcon,
+  warning: TriangleAlertIcon,
+  info: InfoIcon,
+  loading: LoaderCircleIcon,
 };
 
 /**
@@ -251,67 +243,44 @@ const icons: Partial<Record<Sdk.ToastType, { Icon: LucideIcon; className: string
  */
 export function ToastIcon({
   type,
-  className,
   ...props
 }: ComponentProps<'svg'> & { type: Sdk.ToastType | undefined }) {
-  const icon = type ? icons[type] : undefined;
+  const Icon = type ? icons[type] : undefined;
 
-  if (!icon) {
+  if (!Icon) {
     return null;
   }
 
-  return (
-    <icon.Icon
-      data-slot="toast-icon"
-      aria-hidden
-      className={cn(styles.icon(), icon.className, className)}
-      {...props}
-    />
-  );
+  return <Icon data-slot="toast-icon" data-type={type} aria-hidden {...props} />;
 }
 
 /** Title and description, next to the icon. */
-export function ToastBody({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="toast-body" className={cn(styles.body(), className)} {...props} />;
+export function ToastBody(props: ComponentProps<'div'>) {
+  return <div data-slot="toast-body" {...props} />;
 }
 
 /** The toast's title; without children, the toast's own. */
-export function ToastTitle({ className, ...props }: Loose<ComponentProps<typeof Sdk.ToastTitle>>) {
-  return <Sdk.ToastTitle className={mergeClass(styles.title(), className)} {...defined(props)} />;
+export function ToastTitle(props: Loose<ComponentProps<typeof Sdk.ToastTitle>>) {
+  return <Sdk.ToastTitle {...defined(props)} />;
 }
 
 /** The toast's description; without children, the toast's own, or nothing. */
-export function ToastDescription({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ToastDescription>>) {
-  return (
-    <Sdk.ToastDescription
-      className={mergeClass(styles.description(), className)}
-      {...defined(props)}
-    />
-  );
+export function ToastDescription(props: Loose<ComponentProps<typeof Sdk.ToastDescription>>) {
+  return <Sdk.ToastDescription {...defined(props)} />;
 }
 
 /**
  * The toast's action, like Undo; without children, its label, and nothing for a toast
  * without one. A Promise from its handler keeps the toast open and the button pending.
  */
-export function ToastAction({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ToastAction>>) {
-  return <Sdk.ToastAction className={mergeClass(styles.action(), className)} {...defined(props)} />;
+export function ToastAction(props: Loose<ComponentProps<typeof Sdk.ToastAction>>) {
+  return <Sdk.ToastAction {...defined(props)} />;
 }
 
 /** Dismisses the toast; a cross unless given children. Needs an `aria-label` then. */
-export function ToastClose({
-  className,
-  children,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.ToastClose>>) {
+export function ToastClose({ children, ...props }: Loose<ComponentProps<typeof Sdk.ToastClose>>) {
   return (
-    <Sdk.ToastClose className={mergeClass(styles.close(), className)} {...defined(props)}>
+    <Sdk.ToastClose {...defined(props)}>
       {children ?? <XIcon aria-hidden className="size-icon-sm" />}
     </Sdk.ToastClose>
   );

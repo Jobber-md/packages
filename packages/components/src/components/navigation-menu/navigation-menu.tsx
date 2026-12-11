@@ -6,14 +6,8 @@ import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { navigationMenuStyles } from './navigation-menu.styles.js';
-
-type Variant = VariantProps<typeof navigationMenuStyles>['variant'];
-
-const styles = navigationMenuStyles();
+import type { NavigationMenuVariant } from './navigation-menu-variants.js';
 
 export { createNavigationMenuController, NavigationMenuItem } from '@ui-sdk/react/navigation-menu';
 export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
@@ -38,83 +32,58 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
  * </NavigationMenu>
  * ```
  */
-export function NavigationMenu<T extends string = string>({
-  className,
-  ...props
-}: ComponentProps<typeof Sdk.NavigationMenu<T>>) {
-  return (
-    <Sdk.NavigationMenu<T> className={mergeClass(styles.root(), className)} {...defined(props)} />
-  );
+export function NavigationMenu<T extends string = string>(
+  props: ComponentProps<typeof Sdk.NavigationMenu<T>>,
+) {
+  return <Sdk.NavigationMenu<T> {...defined(props)} />;
 }
 
-export function NavigationMenuList({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuList>>) {
-  return (
-    <Sdk.NavigationMenuList className={mergeClass(styles.list(), className)} {...defined(props)} />
-  );
+export function NavigationMenuList(props: Loose<ComponentProps<typeof Sdk.NavigationMenuList>>) {
+  return <Sdk.NavigationMenuList {...defined(props)} />;
 }
 
 export function NavigationMenuTrigger({
-  variant,
-  className,
+  variant = 'default',
   children,
   ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuTrigger>> & { variant?: Variant }) {
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuTrigger>> & {
+  variant?: NavigationMenuVariant | undefined;
+}) {
   return (
-    <Sdk.NavigationMenuTrigger
-      className={mergeClass(styles.trigger({ variant }), className)}
-      {...defined(props)}
-    >
+    <Sdk.NavigationMenuTrigger data-variant={variant} {...defined(props)}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
-          <ChevronDownIcon
-            aria-hidden
-            className="size-icon-sm text-neutral-subtle transition-transform duration-normal ease-out group-data-open:rotate-180"
-          />
+          <ChevronDownIcon data-slot="navigation-menu-chevron" aria-hidden />
         </>
       )}
     </Sdk.NavigationMenuTrigger>
   );
 }
 
-export function NavigationMenuContent({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuContent>>) {
-  return (
-    <Sdk.NavigationMenuContent
-      className={mergeClass(styles.content(), className)}
-      {...defined(props)}
-    />
-  );
+export function NavigationMenuContent(
+  props: Loose<ComponentProps<typeof Sdk.NavigationMenuContent>>,
+) {
+  return <Sdk.NavigationMenuContent {...defined(props)} />;
 }
 
 export function NavigationMenuLink({
-  variant,
-  className,
+  variant = 'default',
   ...props
-}: Loose<ComponentProps<typeof Sdk.NavigationMenuLink>> & { variant?: Variant }) {
-  return (
-    <Sdk.NavigationMenuLink
-      className={mergeClass(styles.link({ variant }), className)}
-      {...defined(props)}
-    />
-  );
+}: Loose<ComponentProps<typeof Sdk.NavigationMenuLink>> & {
+  variant?: NavigationMenuVariant | undefined;
+}) {
+  return <Sdk.NavigationMenuLink data-variant={variant} {...defined(props)} />;
 }
 
 /** The popup: 8px below the trigger, 8px clear of the viewport edges. */
 export function NavigationMenuViewport({
-  className,
   sideOffset = 8,
   collisionPadding = 8,
   ...props
 }: Loose<ComponentProps<typeof Sdk.NavigationMenuViewport>>) {
   return (
     <Sdk.NavigationMenuViewport
-      className={mergeClass(styles.viewport(), className)}
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       {...defined(props)}
