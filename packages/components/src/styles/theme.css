@@ -17,11 +17,13 @@
  * `h-control-md` and nothing else).
  *
  * Dark: `data-color-scheme` on <html> (src/theme: ui-sdk's colour scheme, put there by
- * the app's Preferences), `dark`, or `system` while the system prefers dark; the `dark` variant below
- * matches both. An element with `data-seed-scope` and its own --seed-brand recomputes every
- * colour inside it; with `data-color-scheme="dark"` too it is dark on a light page, and
- * `data-seed-scope="light"` keeps it light on a dark one (the brand settings' preview shows
- * both).
+ * the app's Preferences), `dark`, or `system` while the system prefers dark. It sets
+ * `color-scheme` (section 2, "The scheme"), and a neutral is one value, `light-dark(light, dark)`,
+ * that the browser resolves by it; the `dark` variant below matches the same two, for the
+ * formulas' helpers and the components' `dark:`. An element with `data-seed-scope` and its own
+ * --seed-brand recomputes every colour inside it; with `data-color-scheme="dark"` too it is dark
+ * on a light page, and `data-seed-scope="light"` keeps it light on a dark one (the brand
+ * settings' preview shows both).
  *
  * Custom utilities (pt-safe-4 …) live in ./utilities/, one file per family.
  */
@@ -543,11 +545,37 @@
     }
   }
 
-  /* ===== 2. Roles, light: the mode and its helpers (the values are in ./themes/default.css) ===== */
+  /*
+   * ===== 2. The scheme: `color-scheme`, which every light-dark() of the theme resolves by =====
+   * Light by default; dark or the system's where <html> or a seed scope says so. Any other scope
+   * inherits its page's, and `data-seed-scope="light"` stays light on a dark page. Only <html>
+   * and the scopes: they are where the theme's tokens are declared. Each rule here is the one a
+   * build that rewrites light-dark() (Lightning CSS) gives its variables on, so the scheme is
+   * the same in both forms.
+   */
+  :root {
+    color-scheme: light;
+  }
+
+  :where(:root, [data-seed-scope])[data-color-scheme='dark'] {
+    color-scheme: dark;
+  }
+
+  :where(:root, [data-seed-scope])[data-color-scheme='system'] {
+    color-scheme: light dark;
+  }
+
+  [data-seed-scope='light'] {
+    color-scheme: light;
+  }
+
+  /*
+   * ===== 2. Roles, light: the helpers of the formulas (the values are in ./themes/default.css) =====
+   * Numbers, percentages and channel expressions, not colours, so light-dark() can't hold them:
+   * they stay per scheme, by the `dark` variant, which matches where the rules above set dark.
+   */
   :root,
   [data-seed-scope] {
-    color-scheme: light;
-
     /*
      * On white a black-label fill can't reach Lc 60 for its label and Lc 45 for its
      * edge on the page at once, so the labels are white and fills darken (0: white label).
@@ -572,13 +600,11 @@
     --_page-l: max(l, 0.9674);
   }
 
-  /* ===== 2. Roles, dark: the mode and its helpers (the values are in ./themes/default.css) ===== */
+  /* ===== 2. Roles, dark: the helpers of the formulas (the values are in ./themes/default.css) ===== */
   :root,
   [data-seed-scope]:not([data-seed-scope='light']) {
     /* Dark, and system while the system prefers dark: the variant above writes both. */
     @variant dark {
-      color-scheme: dark;
-
       /* On a dark page it is the other way round: light fills, black labels (1). */
       --_dark-label: 1;
 

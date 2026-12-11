@@ -25,7 +25,9 @@ export function readTokens(
 
   /*
    * A custom property computes to its text, a formula and not a colour, so each is read
-   * through a hidden probe's `color`, which the browser resolves to one.
+   * through a hidden probe's `color`, which the browser resolves to one. The probe inherits the
+   * element's `color-scheme`, so a `light-dark()` resolves to the element's scheme: a dark
+   * preview on a light page reads its dark side.
    */
   const probe = element.ownerDocument.createElement('span');
   probe.hidden = true;
