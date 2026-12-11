@@ -16,13 +16,21 @@ const internalFiles = new Set([
   'chart/chart-number.d.ts',
   'chart-column/column-frame.d.ts',
   'date-input/segment-render.d.ts',
-  'date-picker/picker.d.ts',
   'sidebar/sidebar-drawer.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
-// Names a part exports for a sibling part of the kit alone.
-const internalNames = new Set();
+// Names a part exports for a sibling part of the kit alone: DatePicker's root and what it
+// holds, which DateRangePicker and DateTimePicker build on.
+const internalNames = new Set([
+  'date-picker/chooseDateLabel',
+  'date-picker/PickerInput',
+  'date-picker/PickerLayoutProps',
+  'date-picker/PickerOptions',
+  'date-picker/PickerRoot',
+  'date-picker/SdkValue',
+  'date-picker/usePicker',
+]);
 
 /** The names a declaration file exports, values and types alike. */
 function exportedNames(path) {

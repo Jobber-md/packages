@@ -8,32 +8,29 @@ import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import type { ButtonProps } from '#/components/button/button.js';
-import { formatDate } from '#/components/date-picker/date-picker.js';
 import {
-  chooseDatesLabel,
-  PickerCalendar,
-  PickerClear,
-  PickerContent,
-  PickerDash,
-  PickerError,
-  PickerFooter,
-  PickerGroup,
+  DatePickerCalendar,
+  DatePickerClear,
+  DatePickerContent,
+  DatePickerError,
+  DatePickerFooter,
+  DatePickerGroup,
+  DatePickerTrigger,
+  formatDate,
   PickerInput,
   PickerRoot,
-  PickerTrigger,
   usePicker,
-} from '#/components/date-picker/picker.js';
+} from '#/components/date-picker/date-picker.js';
 import type {
-  PickerCalendarProps,
-  PickerContentProps,
-  PickerGroupProps,
-  PickerInputProps,
+  DatePickerCalendarProps,
+  DatePickerGroupProps,
+  DatePickerInputProps,
+  DatePickerTriggerProps,
+  DatePickerValueDetails,
   PickerLayoutProps,
   PickerOptions,
-  PickerTriggerProps,
-  PickerValueDetails,
   SdkValue,
-} from '#/components/date-picker/picker.js';
+} from '#/components/date-picker/date-picker.js';
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -74,7 +71,7 @@ export interface DateRangePreset {
  * Why the range changed, as ui-sdk's DatePicker says it (a day pressed, a date typed, a
  * preset, Clear…), or `apply-press`: Apply made the draft the value.
  */
-export type DateRangePickerValueDetails = PickerValueDetails | ChangeDetails<'apply-press'>;
+export type DateRangePickerValueDetails = DatePickerValueDetails | ChangeDetails<'apply-press'>;
 
 /**
  * A range with one end open, as a filter allows: from a day on (`end: null`), or up to a
@@ -298,7 +295,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
     }
   };
 
-  const change = (next: SdkValue, details: PickerValueDetails) => {
+  const change = (next: SdkValue, details: DatePickerValueDetails) => {
     const ends = fromSdkValue(next, bound);
 
     if (!managed) {
@@ -543,6 +540,11 @@ function useEndsText() {
   };
 }
 
+/** A range's trigger as a screen reader names it: "Choose dates", "Choose dates, 30 Oct – 5 Nov 2026". */
+function chooseDatesLabel(value: string | null): string {
+  return value ? `Choose dates, ${value}` : 'Choose dates';
+}
+
 /** The picker's range as the calendar button names it, or `null`. */
 function useShownRange() {
   const { locale } = usePicker();
@@ -551,14 +553,14 @@ function useShownRange() {
   return text(useAppliedEnds(), (start, end) => formatDateRange({ start, end }, locale) ?? '');
 }
 
-export type DateRangePickerGroupProps = PickerGroupProps;
+export type DateRangePickerGroupProps = DatePickerGroupProps;
 
 /** The field's box: the two text fields, the dash between and the calendar button. */
 export function DateRangePickerGroup(props: DateRangePickerGroupProps) {
-  return <PickerGroup dataSlot="date-range-picker-group" {...props} />;
+  return <DatePickerGroup data-slot="date-range-picker-group" {...props} />;
 }
 
-export type DateRangePickerInputProps = PickerInputProps & {
+export type DateRangePickerInputProps = DatePickerInputProps & {
   /** The range's end; without it, the start. */
   end?: boolean;
 };
@@ -577,14 +579,18 @@ export function DateRangePickerInput(props: DateRangePickerInputProps) {
 
 /** The dash between the start's field and the end's. */
 export function DateRangePickerDash(props: ComponentProps<'span'>) {
-  return <PickerDash {...props} />;
+  return (
+    <span data-slot="date-range-picker-dash" aria-hidden {...props}>
+      –
+    </span>
+  );
 }
 
-export type DateRangePickerTriggerProps = PickerTriggerProps;
+export type DateRangePickerTriggerProps = DatePickerTriggerProps;
 
 /** The calendar button at the box's end, named "Choose dates, 30 oct. – 5 nov. 2026". */
 export function DateRangePickerTrigger(props: DateRangePickerTriggerProps) {
-  return <PickerTrigger label={chooseDatesLabel(useShownRange())} {...props} />;
+  return <DatePickerTrigger aria-label={chooseDatesLabel(useShownRange())} {...props} />;
 }
 
 export type DateRangePickerButtonProps = Loose<ComponentProps<typeof Sdk.DatePickerTrigger>> & {
@@ -647,22 +653,22 @@ export function DateRangePickerButton({
 
 /** Why a typed date is refused, under the box. */
 export function DateRangePickerError(props: Omit<ComponentProps<'p'>, 'children'>) {
-  return <PickerError dataSlot="date-range-picker-error" {...props} />;
+  return <DatePickerError data-slot="date-range-picker-error" {...props} />;
 }
 
 /** The popup under the box; placement props (`align`, `side`) and `className` go to it. */
-export function DateRangePickerContent(props: PickerContentProps) {
-  return <PickerContent label="Choose dates" {...props} />;
+export function DateRangePickerContent(props: ComponentProps<typeof DatePickerContent>) {
+  return <DatePickerContent aria-label="Choose dates" {...props} />;
 }
 
-export type DateRangePickerCalendarProps = PickerCalendarProps;
+export type DateRangePickerCalendarProps = DatePickerCalendarProps;
 
 /**
  * The calendar of the popup: two clicks choose a range and close it, or with
  * `commit="apply"` mark the draft.
  */
 export function DateRangePickerCalendar(props: DateRangePickerCalendarProps) {
-  return <PickerCalendar dataSlot="date-range-picker-calendar" {...props} />;
+  return <DatePickerCalendar data-slot="date-range-picker-calendar" {...props} />;
 }
 
 export interface DateRangePickerBoundsProps {
@@ -780,15 +786,15 @@ export function DateRangePickerPresetSeparator(props: ComponentProps<'hr'>) {
 
 /** A row under the calendar for Clear, Cancel and Apply, at its end. */
 export function DateRangePickerFooter(props: ComponentProps<'div'>) {
-  return <PickerFooter dataSlot="date-range-picker-footer" {...props} />;
+  return <DatePickerFooter data-slot="date-range-picker-footer" {...props} />;
 }
 
 /**
  * Empties the picker and closes it, with `commit="apply"` too (the filter removed at once);
  * its text as children.
  */
-export function DateRangePickerClear(props: ComponentProps<typeof PickerClear>) {
-  return <PickerClear {...props} />;
+export function DateRangePickerClear(props: ComponentProps<typeof DatePickerClear>) {
+  return <DatePickerClear {...props} />;
 }
 
 /**
