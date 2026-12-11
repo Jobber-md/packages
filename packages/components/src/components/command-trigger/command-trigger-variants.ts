@@ -7,3 +7,6 @@
 export const commandTriggerVariants = {
   variant: ['raised', 'outline'],
 } as const;
+
+/** `raised` (the default) on a grey page or in the sidebar, `outline` in a white bar. */
+export type CommandTriggerVariant = (typeof commandTriggerVariants.variant)[number];

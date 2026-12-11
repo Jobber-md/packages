@@ -3,10 +3,12 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 
 import type { Loose } from '#/sdk/loose.js';
 
+import type { TextLinkUnderline } from './text-link-variants.js';
+
 /** An anchor's props and `render`, each also taking an explicit `undefined`. */
 type TextLinkProps = Loose<PartProps<'a'>> & {
   /** Underlined always (the default, in a run of text) or on hover (on its own line). */
-  underline?: 'always' | 'hover' | undefined;
+  underline?: TextLinkUnderline | undefined;
 };
 
 /**

@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';
 
-import type { CardVariant, CardSize } from './card-variants.js';
+import type { CardAlign, CardHeading, CardSize, CardVariant } from './card-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
@@ -17,7 +17,7 @@ export type CardProps = CardPartProps<'section'> & {
   /** A rule between its children, no gap: rows in a flush card. */
   divided?: boolean | undefined;
   /** Its header and footer at the start (the default) or in the middle. */
-  align?: 'start' | 'center' | undefined;
+  align?: CardAlign | undefined;
 };
 
 /**
@@ -98,7 +98,7 @@ export function CardHeader({ render, ...props }: CardPartProps<'header'>) {
 
 export type CardTitleProps = CardPartProps<'h3'> & {
   /** A section's heading (`md`, the default) or a page's own (`lg`, the auth pages' `<h1>`). */
-  size?: 'md' | 'lg' | undefined;
+  size?: CardHeading | undefined;
   /** The heading level in the page's outline; the look stays the same. Default 3. */
   level?: 1 | 2 | 3 | 4 | undefined;
 };

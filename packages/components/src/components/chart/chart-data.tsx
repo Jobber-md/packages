@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChartNumber } from './chart-number.js';
 import { ChartPoint, ChartPoints, ChartPointTooltip, ChartPointTrigger } from './chart-points.js';
 import { valueTicks } from './chart-scale.js';
+import type { ChartHighlight } from './chart-variants.js';
 import {
   Chart,
   ChartAxisX,
@@ -100,7 +101,7 @@ interface ChartFrameProps<Row extends ChartRow> extends DataChartProps<Row> {
   /** What a point's column holds: its dots on a line chart, the mark of its highest column. */
   renderPoint: (row: Row, index: number) => ReactNode;
   /** What a hovered point shows across the plot: a line, or its band. */
-  highlight: 'line' | 'band';
+  highlight: ChartHighlight;
   /** The range the marks are drawn on, worked out once by the chart. */
   scale: { max: number; min: number; ticks: readonly number[] };
 }

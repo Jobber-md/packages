@@ -4,10 +4,10 @@
  * lists.
  */
 
-/** A trigger's or a link's look: `default`, or `bar`, the links of an app's top bar. */
-export type NavigationMenuVariant = 'default' | 'bar';
-
 /** Each axis's values, for the playground's controls. */
 export const navigationMenuVariants = {
   variant: ['default', 'bar'],
 } as const;
+
+/** A trigger's or a link's look: `default`, or `bar`, the links of an app's top bar. */
+export type NavigationMenuVariant = (typeof navigationMenuVariants.variant)[number];

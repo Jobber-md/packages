@@ -1,8 +1,10 @@
 import type { ComponentProps } from 'react';
 
+import type { ScrollFadeOrientation } from './scroll-fade-variants.js';
+
 export interface ScrollFadeProps extends ComponentProps<'div'> {
   /** The axis it scrolls along: horizontal by default. */
-  orientation?: 'horizontal' | 'vertical' | undefined;
+  orientation?: ScrollFadeOrientation | undefined;
 }
 
 /**

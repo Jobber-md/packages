@@ -5,9 +5,6 @@ import type { Loose } from '#/sdk/loose.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
-/** The kit's looks; an app adds its own in CSS (`[data-slot='badge'][data-variant='…']`). */
-export type BadgeVariant = 'subtle' | 'solid' | 'outline' | (string & {});
-
 /** Each axis's values, for the playground's controls. */
 export const badgeVariants = {
   variant: ['subtle', 'solid', 'outline'],
@@ -15,13 +12,19 @@ export const badgeVariants = {
   size: ['sm', 'md'],
 } as const;
 
+/** How it looks: its tone's tint, filled, or inside a border. */
+export type BadgeVariant = (typeof badgeVariants.variant)[number];
+
+/** 20 or 24 px tall. */
+export type BadgeSize = (typeof badgeVariants.size)[number];
+
 export interface BadgeProps extends Loose<PartProps<'span'>> {
   /** How it looks: subtle (its tone's tint) by default, solid, or outline. */
   variant?: BadgeVariant | undefined;
   /** What it means, and its colours: neutral by default. */
   tone?: Tone | undefined;
   /** 20 or 24 px tall: sm by default. */
-  size?: 'sm' | 'md' | undefined;
+  size?: BadgeSize | undefined;
 }
 
 /**

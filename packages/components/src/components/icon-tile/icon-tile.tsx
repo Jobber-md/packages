@@ -3,9 +3,6 @@ import type { ComponentProps } from 'react';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
-/** The kit's looks; an app adds its own in CSS (`[data-slot='icon-tile'][data-variant='…']`). */
-export type IconTileVariant = 'outline' | 'soft' | 'solid' | (string & {});
-
 /** Each axis's values, for the playground's controls. */
 export const iconTileVariants = {
   variant: ['outline', 'soft', 'solid'],
@@ -14,15 +11,24 @@ export const iconTileVariants = {
   radius: ['md', 'full'],
 } as const;
 
+/** How it looks: inside a border, a tint of its colour, or filled. */
+export type IconTileVariant = (typeof iconTileVariants.variant)[number];
+
+/** 24 to 56 px. */
+export type IconTileSize = (typeof iconTileVariants.size)[number];
+
+/** A square's corners or a circle. */
+export type IconTileRadius = (typeof iconTileVariants.radius)[number];
+
 export interface IconTileProps extends ComponentProps<'span'> {
   /** How it looks: outline by default, soft (a tint of its colour) or solid. */
   variant?: IconTileVariant | undefined;
   /** What it means, and its colours: neutral by default. */
   tone?: Tone | undefined;
   /** 24 to 56 px: md (40) by default. */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | undefined;
+  size?: IconTileSize | undefined;
   /** A square's corners (`md`, the default) or a circle. */
-  radius?: 'md' | 'full' | undefined;
+  radius?: IconTileRadius | undefined;
 }
 
 /** An icon in a tile, in a tone. Its look is CSS (icon-tile.css), by its `data-*`. */

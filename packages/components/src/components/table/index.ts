@@ -12,4 +12,4 @@ export {
 } from './table.js';
 export type { TableProps, TableHeadProps, TableCellProps } from './table.js';
 export { tableVariants } from './table-variants.js';
-export type { TableCellKind, TableLayout } from './table-variants.js';
+export type { TableCellKind, TableLayout, TableSize } from './table-variants.js';
