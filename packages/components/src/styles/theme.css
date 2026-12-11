@@ -52,7 +52,7 @@
 /*
  * `sidebar-collapsed:` is the sidebar's icon strip: `data-sidebar="closed"` on <html>
  * (SidebarProvider's Preferences, before the first paint), or `auto` (nothing chosen) below
- * 64rem, a tablet (sidebar.core.ts: sidebarPreference, TABLET_QUERY); for the sidebar and what
+ * 64rem, a tablet (sidebar.preference.ts: sidebarPreference, TABLET_QUERY); for the sidebar and what
  * is inside it. Not inside a drawer: the mobile menu renders in place and always shows its labels;
  * nor in a sidebar that doesn't fold (`data-collapsible="none"`).
  */

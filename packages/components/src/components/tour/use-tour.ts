@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
-import type { TourOptions, TourOutcome } from './tour.core.js';
 import type { TourProps } from './tour.js';
+import type { TourOptions, TourOutcome } from './tour.primitive.js';
 import { useTourAnchor } from './use-tour-anchor.js';
 import type { UseTourAnchorOptions } from './use-tour-anchor.js';
 

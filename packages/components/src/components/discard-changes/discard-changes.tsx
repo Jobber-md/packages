@@ -16,7 +16,7 @@ import {
 import type { Confirm } from '#/components/alert-dialog/alert-dialog.js';
 import type { DialogOpenChangeDetails } from '#/components/dialog/dialog.js';
 
-import { leavingLink } from './discard-changes.core.js';
+import { leavingLink } from './discard-changes-link.js';
 
 /** What the question is about: closing a dialog's form, or leaving the page. */
 export type DiscardKind = 'close' | 'leave';

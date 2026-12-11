@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
 
-import { audioPlayer, formatTime } from '../dist/components/audio-player/audio-player.core.js';
+import { audioPlayer, formatTime } from '../dist/components/audio-player/audio-player.primitive.js';
 
 test('a time reads as the player shows it', () => {
   assert.equal(formatTime(0), '0:00');

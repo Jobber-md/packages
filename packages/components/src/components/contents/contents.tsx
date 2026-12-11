@@ -4,8 +4,8 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 
-import { contents } from './contents.core.js';
-import type { ContentsOptions } from './contents.core.js';
+import { contents } from './contents.primitive.js';
+import type { ContentsOptions } from './contents.primitive.js';
 
 /** The nav's name: its title's id (`aria-labelledby`), or an `aria-label`. */
 export type ContentsName = { 'aria-label': string } | { 'aria-labelledby': string };
@@ -14,7 +14,7 @@ export type ContentsProps = ContentsOptions & PartProps<'nav'> & ContentsName;
 
 /**
  * A page's contents: a link to each of its headings, the one being read marked as you
- * scroll (contents.core.ts says how). The headings are the page's, each with an `id`; the
+ * scroll (contents.primitive.ts says how). The headings are the page's, each with an `id`; the
  * contents only point at them, so they can stand anywhere: beside an article, above it.
  *
  * ```tsx

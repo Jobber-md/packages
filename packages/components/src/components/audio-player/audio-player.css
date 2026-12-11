@@ -4,7 +4,7 @@
  * (`compact`, a voice message). A card of its own (`data-variant='card'`, the default), its
  * padding and radius variables a project may set (`--audio-player-padding`,
  * `--audio-player-radius`), or bare inside another (a message's bubble); the skips hide in a
- * narrow one. Its parts are its own primitive's (audio-player.core.ts) and the seek bar's, which
+ * narrow one. Its parts are its own primitive's (audio-player.primitive.ts) and the seek bar's, which
  * are ui-sdk's slider with slots of their own (`audio-player-seek*`, through withSlot), so
  * slider.css doesn't reach them. Needs theme.css.
  */

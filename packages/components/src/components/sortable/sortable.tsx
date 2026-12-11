@@ -7,13 +7,13 @@ import { GripVerticalIcon } from 'lucide-react';
 import { createContext, use, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { sortable } from './sortable.core.js';
+import { sortable } from './sortable.primitive.js';
 import type {
   SortableOptions,
   SortablePartProps,
   SortableReason,
   SortableValue,
-} from './sortable.core.js';
+} from './sortable.primitive.js';
 /* The id of the keys' hint the root keeps, which each handle is described by. */
 const HintContext = createContext<string | undefined>(undefined);
 
@@ -28,7 +28,7 @@ export interface SortableProps extends SortableOptions, Omit<PartProps<'div'>, '
 /**
  * The groups: give it the order, and take the new one in `onValueChange`.
  *
- * Groups of items put in order by dragging or with the keys; sortable.core.ts says how.
+ * Groups of items put in order by dragging or with the keys; sortable.primitive.ts says how.
  *
  * ```tsx
  * const [draft, setDraft] = useState<SortableValue | null>(null);

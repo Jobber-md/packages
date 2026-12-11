@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { diagram } from '../dist/components/diagram/diagram.core.js';
+import { diagram } from '../dist/components/diagram/diagram.primitive.js';
 
 // No frames in Node: a timer stands in for them, as a page's would come.
 globalThis.requestAnimationFrame ??= (callback) =>

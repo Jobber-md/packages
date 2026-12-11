@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
 
-import { sidebar, sidebarNav } from '../dist/components/sidebar/sidebar.core.js';
+import { sidebar, sidebarNav } from '../dist/components/sidebar/sidebar.primitive.js';
 
 test('left as it is, the sidebar is the icon strip on a tablet and open above', () => {
   const desktop = sidebar({});

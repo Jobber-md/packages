@@ -1,5 +1,5 @@
-export { createImageViewerController } from './image-viewer.core.js';
-export type { ImageViewerController, ImageViewerIndexReason } from './image-viewer.core.js';
+export { createImageViewerController } from './image-viewer.primitive.js';
+export type { ImageViewerController, ImageViewerIndexReason } from './image-viewer.primitive.js';
 export { ImageViewer, ImageViewerTrigger } from './image-viewer.js';
 export type {
   ImageViewerImage,
