@@ -81,7 +81,7 @@ function GroupsDemo({ disabled }: { disabled: boolean }) {
       </p>
       {Object.entries(shown).map(([group, keys]) => (
         <SortableGroup key={group} value={group} render={<Card size="sm" />} className="gap-2">
-          <CardTitle className="text-md">{groups[group]}</CardTitle>
+          <CardTitle className="text-md font-normal tracking-normal">{groups[group]}</CardTitle>
           <CardContent className="p-0">
             {keys.length === 0 ? (
               <p className="rounded-md border border-dashed border-neutral px-3 py-3 text-center text-sm text-neutral-muted">

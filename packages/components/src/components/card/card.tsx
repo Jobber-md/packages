@@ -3,18 +3,22 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
 import type { Loose } from '#/sdk/loose.js';
-import { mergeClass } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
 
-import { cardStyles } from './card.styles.js';
-
-const styles = cardStyles();
+import type { CardAppearance, CardSize } from './card-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
-export type CardProps = CardPartProps<'section'> &
-  Pick<VariantProps<typeof cardStyles>, 'appearance' | 'align' | 'size' | 'divided'>;
+export type CardProps = CardPartProps<'section'> & {
+  /** A white panel lifted by a shadow (`outline`, the default) or no frame at all (`plain`). */
+  appearance?: CardAppearance | undefined;
+  /** Its padding and the gap between its parts: md by default. */
+  size?: CardSize | undefined;
+  /** A rule between its children, no gap: rows in a flush card. */
+  divided?: boolean | undefined;
+  /** Its header and footer at the start (the default) or in the middle. */
+  align?: 'start' | 'center' | undefined;
+};
 
 /**
  * A card, part by part: the frame around content that is there (data, a form, a list) and
@@ -35,9 +39,10 @@ export type CardProps = CardPartProps<'section'> &
  * ```
  *
  * Each part renders its own element (the card a `<section>`) or the one given as `render`,
- * with the part's props, classes and children merged into it: `<Card render={<li />}>` in a
- * list, `<Card render={<Link href="…" />}>` for a card that opens a page. So the card's look
- * goes on any element through the part, not through `cardStyles()` by hand.
+ * with the part's props and children merged into it: `<Card render={<li />}>` in a list,
+ * `<Card render={<Link href="…" />}>` for a card that opens a page. Its look is CSS (card.css),
+ * by `data-appearance`, `data-size`, `data-divided` and `data-align`, so it goes on any element
+ * through the part, and a `className` of the app's sits above it.
  *
  * `size` is the card's scale, its padding and the gap between its parts at once: `sm` (p-4),
  * `md` (p-5, the default), `lg` (p-6, `md` on a phone) and `flush` (none, the content clipped to
@@ -64,91 +69,66 @@ export type CardProps = CardPartProps<'section'> &
  * of the sign-in pages with its form; `<CardTitle level={1} size="lg">` is a page's own heading
  * on a card.
  */
-export function Card({ appearance, align, size, divided, className, render, ...props }: CardProps) {
+export function Card({
+  appearance = 'outline',
+  align = 'start',
+  size = 'md',
+  divided = false,
+  render,
+  ...props
+}: CardProps) {
   return renderElement(
     'section',
-    mergeProps({ 'data-slot': 'card' }, props, {
-      className: mergeClass(styles.root({ appearance, align, size, divided }), className),
+    // The card's own attributes last: drawn as another part's element (`<LinkOverlay
+    // render={<Card />}>`, a SortableGroup's), the element keeps the card's slot and look.
+    mergeProps(props, {
+      'data-slot': 'card',
+      'data-appearance': appearance,
+      'data-size': size,
+      'data-align': align,
+      ...(divided && { 'data-divided': '' }),
     }),
     render,
   );
 }
 
-export function CardHeader({ className, render, ...props }: CardPartProps<'header'>) {
-  return renderElement(
-    'header',
-    mergeProps({ 'data-slot': 'card-header' }, props, {
-      className: mergeClass(styles.header(), className),
-    }),
-    render,
-  );
+export function CardHeader({ render, ...props }: CardPartProps<'header'>) {
+  return renderElement('header', mergeProps({ 'data-slot': 'card-header' }, props), render);
 }
 
 export type CardTitleProps = CardPartProps<'h3'> & {
-  /** A section's heading (`md`) or a page's own (`lg`, the auth pages' `<h1>`). */
-  size?: VariantProps<typeof cardStyles>['heading'];
+  /** A section's heading (`md`, the default) or a page's own (`lg`, the auth pages' `<h1>`). */
+  size?: 'md' | 'lg' | undefined;
   /** The heading level in the page's outline; the look stays the same. Default 3. */
   level?: 1 | 2 | 3 | 4 | undefined;
 };
 
-export function CardTitle({ level = 3, size, className, render, ...props }: CardTitleProps) {
+export function CardTitle({ level = 3, size = 'md', render, ...props }: CardTitleProps) {
   return renderElement(
     `h${level}`,
-    mergeProps({ 'data-slot': 'card-title' }, props, {
-      className: mergeClass(styles.title({ heading: size }), className),
-    }),
+    mergeProps({ 'data-slot': 'card-title', 'data-size': size }, props),
     render,
   );
 }
 
 /** The end of the header, beside the title and its description: a link to all, a button, a menu. */
-export function CardAction({ className, render, ...props }: CardPartProps<'div'>) {
-  return renderElement(
-    'div',
-    mergeProps({ 'data-slot': 'card-action' }, props, {
-      className: mergeClass(styles.action(), className),
-    }),
-    render,
-  );
+export function CardAction({ render, ...props }: CardPartProps<'div'>) {
+  return renderElement('div', mergeProps({ 'data-slot': 'card-action' }, props), render);
 }
 
 /** The number of items beside a group's title, inside its CardTitle. */
-export function CardCount({ className, render, ...props }: CardPartProps<'span'>) {
-  return renderElement(
-    'span',
-    mergeProps({ 'data-slot': 'card-count' }, props, {
-      className: mergeClass(styles.count(), className),
-    }),
-    render,
-  );
+export function CardCount({ render, ...props }: CardPartProps<'span'>) {
+  return renderElement('span', mergeProps({ 'data-slot': 'card-count' }, props), render);
 }
 
-export function CardDescription({ className, render, ...props }: CardPartProps<'p'>) {
-  return renderElement(
-    'p',
-    mergeProps({ 'data-slot': 'card-description' }, props, {
-      className: mergeClass(styles.description(), className),
-    }),
-    render,
-  );
+export function CardDescription({ render, ...props }: CardPartProps<'p'>) {
+  return renderElement('p', mergeProps({ 'data-slot': 'card-description' }, props), render);
 }
 
-export function CardContent({ className, render, ...props }: CardPartProps<'div'>) {
-  return renderElement(
-    'div',
-    mergeProps({ 'data-slot': 'card-content' }, props, {
-      className: mergeClass(styles.content(), className),
-    }),
-    render,
-  );
+export function CardContent({ render, ...props }: CardPartProps<'div'>) {
+  return renderElement('div', mergeProps({ 'data-slot': 'card-content' }, props), render);
 }
 
-export function CardFooter({ className, render, ...props }: CardPartProps<'footer'>) {
-  return renderElement(
-    'footer',
-    mergeProps({ 'data-slot': 'card-footer' }, props, {
-      className: mergeClass(styles.footer(), className),
-    }),
-    render,
-  );
+export function CardFooter({ render, ...props }: CardPartProps<'footer'>) {
+  return renderElement('footer', mergeProps({ 'data-slot': 'card-footer' }, props), render);
 }

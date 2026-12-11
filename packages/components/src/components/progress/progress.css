@@ -1,0 +1,37 @@
+/*
+ * Progress: work under way, as a bar under its label and value. `data-tone` colours the fill, as a
+ * Badge's tone does: the root takes it and the indicator inside paints with its --tone-bg, so the
+ * tone is given once (primary by default; `success` for a goal met, `danger` past a limit). Needs
+ * theme.css.
+ */
+@layer components {
+  [data-slot='progress'] {
+    @apply grid w-full grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2;
+  }
+
+  [data-slot='progress-label'] {
+    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+  }
+
+  [data-slot='progress-value'] {
+    @apply col-start-2 text-sm text-neutral-muted tabular-nums;
+  }
+
+  [data-slot='progress-track'] {
+    @apply col-span-2 h-2 w-full overflow-hidden rounded-full bg-neutral-subtle;
+  }
+
+  /*
+   * ui-sdk sets the width inline. Width rather than scale-x: scaling would squash the rounded
+   * ends. Linear, as progress is steady motion, so a run of updates reads as one movement instead
+   * of a stutter of decelerations. Indeterminate (value null) gets no width from ui-sdk: a 40% bar
+   * slides across the track; with reduced motion the full track pulses instead.
+   */
+  [data-slot='progress-indicator'] {
+    @apply h-full rounded-full bg-tone transition-[width] duration-slow ease-linear;
+
+    &[data-indeterminate] {
+      @apply w-2/5 animate-progress-indeterminate motion-reduce:w-full motion-reduce:animate-pulse;
+    }
+  }
+}

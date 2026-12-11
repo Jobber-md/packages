@@ -1,0 +1,44 @@
+/*
+ * ProgressRing: a value of `max` as an arc round its content, drawn in SVG. `data-size` is its
+ * diameter (64, 80 or 96 px) and `data-tone` the arc's colour, its tone's text (primary by
+ * default). What the next step would fill (`preview`) is drawn light and stays hidden until a
+ * `group/ring` around it is hovered or holds the keyboard's focus. Needs theme.css.
+ */
+@layer components {
+  [data-slot='progress-ring'] {
+    @apply relative inline-flex size-20 shrink-0 items-center justify-center;
+
+    &[data-size='sm'] {
+      @apply size-16;
+    }
+
+    &[data-size='lg'] {
+      @apply size-24;
+    }
+  }
+
+  [data-slot='progress-ring-svg'] {
+    @apply absolute inset-0 size-full -rotate-90;
+  }
+
+  [data-slot='progress-ring-track'] {
+    @apply text-neutral-subtle opacity-30;
+  }
+
+  [data-slot='progress-ring-preview'] {
+    @apply text-primary opacity-0 transition-opacity duration-fast;
+    @apply group-hover/ring:opacity-35 group-has-focus-visible/ring:opacity-35;
+  }
+
+  [data-slot='progress-ring-indicator'] {
+    @apply text-tone;
+  }
+
+  [data-slot='progress-ring-mark'] {
+    @apply text-neutral;
+  }
+
+  [data-slot='progress-ring-content'] {
+    @apply relative flex items-center justify-center;
+  }
+}

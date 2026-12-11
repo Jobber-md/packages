@@ -1,11 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
-
-import { progressRingStyles } from './progress-ring.styles.js';
-
-const styles = progressRingStyles();
+import type { Tone } from '#/styles/tone.js';
 
 /** The viewBox is 64 wide; the ring runs at its middle. */
 const CENTRE = 32;
@@ -15,8 +10,11 @@ const SEGMENT_GAP = 5;
 
 const thickness = { sm: 5, md: 6, lg: 4 } as const;
 
-export interface ProgressRingProps
-  extends ComponentProps<'span'>, VariantProps<typeof progressRingStyles> {
+export interface ProgressRingProps extends ComponentProps<'span'> {
+  /** 64, 80 or 96 px across: md by default. */
+  size?: 'sm' | 'md' | 'lg' | undefined;
+  /** The arc's colour: primary by default. */
+  tone?: Tone | undefined;
   value: number;
   /** 100 by default. */
   max?: number;
@@ -44,7 +42,8 @@ function arc(from: number, to: number, length: number, gap: number) {
  * hovered or holds the keyboard's focus. Its content (an icon, the
  * number) sits in the middle. With `aria-label` the ring is a meter of that name for screen
  * readers, its value and range said with it ("Greeting, 3 of 5"); without one it is hidden
- * from them, for when the text beside it says the same.
+ * from them, for when the text beside it says the same. Its look is CSS (progress-ring.css), by
+ * `data-size` and `data-tone`.
  */
 export function ProgressRing({
   value,
@@ -52,14 +51,13 @@ export function ProgressRing({
   segments,
   mark,
   preview,
-  size,
-  tone,
-  className,
+  size = 'md',
+  tone = 'primary',
   children,
   'aria-label': label,
   ...props
 }: ProgressRingProps) {
-  const stroke = thickness[size ?? 'md'];
+  const stroke = thickness[size];
   const radius = CENTRE - stroke / 2 - 1;
   const length = 2 * Math.PI * radius;
   const clamp = (v: number) => Math.min(Math.max(v, 0), max) / max;
@@ -76,7 +74,7 @@ export function ProgressRing({
         ? [[from, to]]
         : [];
 
-  const circle = (key: string, [from, to]: number[], colour: string, slot?: string) => (
+  const circle = (key: string, [from, to]: number[], slot: string) => (
     <circle
       key={key}
       data-slot={slot}
@@ -85,7 +83,6 @@ export function ProgressRing({
       r={radius}
       stroke="currentColor"
       strokeLinecap={pieces > 1 ? 'butt' : 'round'}
-      className={colour}
       {...arc(from!, to!, length, gap)}
     />
   );
@@ -102,12 +99,12 @@ export function ProgressRing({
         })();
 
   return (
-    <span data-slot="progress-ring" className={cn(styles.root({ size }), className)} {...props}>
+    <span data-slot="progress-ring" data-size={size} data-tone={tone} {...props}>
       <svg
+        data-slot="progress-ring-svg"
         viewBox="0 0 64 64"
         fill="none"
         strokeWidth={stroke}
-        className={styles.svg()}
         {...(label
           ? {
               role: 'meter',
@@ -119,37 +116,35 @@ export function ProgressRing({
           : { 'aria-hidden': true })}
       >
         {pieces > 1 ? (
-          ends.map((piece, index) => circle(`track-${index}`, piece, styles.track()))
+          ends.map((piece, index) => circle(`track-${index}`, piece, 'progress-ring-track'))
         ) : (
           <circle
+            data-slot="progress-ring-track"
             cx={CENTRE}
             cy={CENTRE}
             r={radius}
             stroke="currentColor"
-            className={styles.track()}
           />
         )}
         {preview !== undefined && clamp(preview) > filled
           ? parts(filled, clamp(preview)).map((piece, index) =>
-              circle(`preview-${index}`, piece, styles.preview(), 'progress-ring-preview'),
+              circle(`preview-${index}`, piece, 'progress-ring-preview'),
             )
           : null}
         {parts(0, filled).map((piece, index) =>
-          circle(`value-${index}`, piece, styles.indicator({ tone }), 'progress-ring-indicator'),
+          circle(`value-${index}`, piece, 'progress-ring-indicator'),
         )}
         {notch ? (
           <path
+            data-slot="progress-ring-mark"
             d={notch}
             stroke="currentColor"
             strokeWidth={2}
             strokeLinecap="round"
-            className={styles.mark()}
           />
         ) : null}
       </svg>
-      <span data-slot="progress-ring-content" className={styles.content()}>
-        {children}
-      </span>
+      <span data-slot="progress-ring-content">{children}</span>
     </span>
   );
 }

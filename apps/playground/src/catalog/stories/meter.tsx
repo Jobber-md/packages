@@ -4,16 +4,16 @@ import {
   MeterLabel,
   MeterTrack,
   MeterValue,
+  meterVariants,
 } from '@jobber-space/components/meter';
-import { meterStyles } from '@jobber-space/components/meter/styles';
 
 import { playgroundLocale } from '#/lib/locale';
 
-import { attributes, boolean, options, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(meterStyles, ['tone']),
+  tone: options(meterVariants.tone, 'primary'),
   value: options(['72', '25', '100']),
   label: text('Score'),
   showValue: boolean(true),

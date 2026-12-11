@@ -7,15 +7,18 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
+  emptyVariants,
 } from '@jobber-space/components/empty';
-import { emptyStyles } from '@jobber-space/components/empty/styles';
 import { IconTile, iconTileVariants } from '@jobber-space/components/icon-tile';
 
-import { attributes, boolean, options, text, variantsOf } from '../controls';
+import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(emptyStyles, ['size', 'layout', 'appearance', 'fill']),
+  size: options(emptyVariants.size, 'section'),
+  layout: options(emptyVariants.layout, 'centered'),
+  appearance: options(emptyVariants.appearance, 'plain'),
+  fill: boolean(false),
   tone: options(iconTileVariants.tone, 'neutral'),
   icon: boolean(true),
   action: boolean(true),
