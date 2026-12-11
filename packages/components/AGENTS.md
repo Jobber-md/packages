@@ -112,9 +112,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
-  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six. `data-tone` on an element
-  gives it the `--tone-*` colours (`styles/tokens/tones.css`) and the `*-tone` utilities read them; a component moved
-  to CSS (`docs/css-proposal.md`) writes its looks once with them, not once per tone.
+  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six. `data-tone` is only an
+  attribute: each component writes its colours per tone and variant straight from the roles (`--bg-danger-subtle`,
+  `--text-danger`), neutral as its base, with no variables between (`button.css`, `badge.css`). An app can't add a
+  tone.
 - **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them.
 - **Colours are computed in JS, not in CSS:** `generateColors` (`src/theme/generate-colors.ts`) makes every colour
   from the seeds, and `styles/themes/default.css` is its output for the kit's own, written by
@@ -137,9 +138,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
-  it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
-  contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
-  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`), and the kit's
+  it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per tone
+  and variant from the roles (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
+  variant sets. What two components share is an `@utility` (`utilities/control.css`) or, for the buttons, the first
+  rule of `button/button.css`, and the kit's
   parts that take it are listed in one `:is([data-slot='…'], …)` rule at the end of its file, not an `@apply` in each
   part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a

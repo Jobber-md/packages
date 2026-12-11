@@ -82,8 +82,8 @@
   }
 
   /*
-   * Play: a solid round icon button (`button-look`, solid and primary by the `data-variant` and
-   * `data-tone` on it) at the large size, its icon filled.
+   * Play: a solid round icon button (the button's look, button.css, solid and primary by the
+   * `data-variant` and `data-tone` on it) at the large size, its icon filled.
    */
   [data-slot='audio-player-play'] {
     @apply size-control-lg rounded-pill;
@@ -91,9 +91,9 @@
   }
 
   /*
-   * The skips: plain icon buttons (`button-look`, ghost and neutral by the `data-variant` and
-   * `data-tone` on them), hidden in a narrow player. After the look, whose `inline-flex` the
-   * `hidden` replaces.
+   * The skips: plain icon buttons (the button's look, button.css, ghost and neutral by the
+   * `data-variant` and `data-tone` on them), hidden in a narrow player. After the look, whose
+   * `inline-flex` the `hidden` replaces.
    */
   [data-slot='audio-player-skip'] {
     @apply size-control-md;
@@ -116,12 +116,17 @@
   /*
    * The speed: a small ghost Button, narrower at its sides and as wide for every speed, its
    * label muted under the pointer too, as the player's other controls are. With `[data-size]`,
-   * so it outranks Button's own size and tone, whose padding and hover it changes.
+   * so it outranks Button's own size, whose padding it changes, and under the pointer a neutral
+   * ghost's label (button.css), which it keeps muted.
    */
   [data-slot='audio-player-controls'] [data-slot='button'][data-size] {
-    --button-fg-hover: var(--button-fg);
-
     @apply min-w-12 px-2 tabular-nums;
+
+    @media (hover: hover) {
+      &:hover {
+        @apply text-neutral-muted;
+      }
+    }
   }
 
   /*

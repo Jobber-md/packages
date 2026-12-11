@@ -79,8 +79,24 @@
   [data-slot='diagram-edge-drawing'] {
     @apply pointer-events-none absolute top-0 left-0 size-px overflow-visible text-neutral-subtle;
 
-    &[data-tone]:not([data-tone='neutral']) {
-      @apply text-tone;
+    &[data-tone='primary'] {
+      color: var(--text-primary);
+    }
+
+    &[data-tone='success'] {
+      color: var(--text-success);
+    }
+
+    &[data-tone='warning'] {
+      color: var(--text-warning);
+    }
+
+    &[data-tone='danger'] {
+      color: var(--text-danger);
+    }
+
+    &[data-tone='info'] {
+      color: var(--text-info);
     }
   }
 

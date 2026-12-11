@@ -56,20 +56,10 @@ import { parseTheme, themeToCss } from '@jobber-space/components/theme';
 (`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. `rounded-full` stays
 round, for what is round by nature (an avatar, a radio, a status dot).
 
-A **tone** is `data-tone` on an element: its `--tone-*` colours, which the `bg-tone`, `bg-tone-subtle`,
-`text-tone`, `text-on-tone` and `border-tone` utilities read (with `-hover` and `-pressed`). The kit's six
-(`neutral`, `primary`, `success`, `warning`, `danger`, `info`) are its roles; an app adds one as a colour of its theme,
-computed to the same contrast, and `themeToCss` writes its `[data-tone='brand']` rule:
-
-```ts
-themeToCss(parseTheme({ mode: 'advanced', tones: { brand: '#e11d48' } }));
-```
-
-```tsx
-<span data-tone="brand" className="rounded-md bg-tone-subtle px-2 text-tone">
-  New
-</span>
-```
+A **tone** is what a part means: `neutral`, `primary`, `success`, `warning`, `danger` or `info`, a component's `tone`
+prop. Each is one of the theme's roles, and each component writes its colours per tone straight from them
+(`--bg-danger-subtle`, `--text-danger`), so a role set by hand recolours every part in that tone. An element of an
+app's own takes the roles' utilities (`bg-danger-subtle text-danger`).
 
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
 '#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
@@ -120,7 +110,7 @@ classes:
 | `pending-dim`                                    | A pending part (`data-pending`) dims 150ms after the wait begins and lifts 300ms after it ends                                              |
 | `pressable`                                      | The slight shrink while something is pressed                                                                                                |
 | `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                                |
-| `button-look`, `focus-ring`, `tap-target`        | A button's colours and states by `data-variant` and `data-tone`, the focus outline, a 44px tap area on a touch screen                       |
+| `focus-ring`, `tap-target`                       | The focus outline, a 44px tap area on a touch screen                                                                                        |
 
 These names are stable: a rename or a removal is a breaking change, said in the changelog. What they draw follows the
 kit's look and may change in any release. A component the kit has is taken whole, never drawn with these

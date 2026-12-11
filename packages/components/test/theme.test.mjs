@@ -114,27 +114,15 @@ test('parseTheme keeps known tokens and colour values only', () => {
   assert.equal(Object.getPrototypeOf(theme.light), Object.prototype);
 });
 
-test("parseTheme keeps the neutral seed and an app's own tones, by a name a selector can hold", () => {
+test('parseTheme keeps the neutral seed, and tones are no part of a theme', () => {
   const { theme, paths } = parse({
     mode: 'advanced',
     seeds: { neutral: '#64748B' },
-    tones: {
-      brand: ' #E11D48 ',
-      'sea-2': 'oklch(0.6 0.1 200)',
-      primary: '#000',
-      Brand: '#000',
-      "x'] {": '#000',
-      bad: 'red; }',
-    },
+    tones: { brand: '#e11d48' },
   });
 
-  assert.deepEqual(theme, {
-    mode: 'advanced',
-    seeds: { neutral: '#64748b' },
-    tones: { brand: '#e11d48', 'sea-2': 'oklch(0.6 0.1 200)' },
-  });
-  assert.deepEqual(paths, ['tones.primary', 'tones.Brand', "tones.x'] {", 'tones.bad']);
-  assert.deepEqual(parse({ mode: 'advanced', tones: [] }).paths, ['tones']);
+  assert.deepEqual(theme, { mode: 'advanced', seeds: { neutral: '#64748b' } });
+  assert.deepEqual(paths, ['tones']);
 });
 
 test('parseTheme gives an empty theme for anything that is not one', () => {
@@ -194,29 +182,6 @@ test('themeToCss follows a colour set by hand to what is computed from it', () =
   assert.match(variables['--text-on-neutral'], /#0a0a0a\)$/);
 });
 
-test("themeToCss writes a rule for each of an app's own tones", () => {
-  const css = themeToCss(parseTheme({ mode: 'advanced', tones: { brand: '#e11d48' } }));
-  const rule = css.slice(css.indexOf("[data-tone='brand']"));
-  const { tones } = generateColors({ mode: 'advanced', tones: { brand: '#e11d48' } });
-
-  assert.ok(css.startsWith("[data-tone='brand'] {\n"), css);
-  assert.equal(
-    variablesOf(rule)['--tone-bg'],
-    `light-dark(${tones.brand.bg.light}, ${tones.brand.bg.dark})`,
-  );
-  assert.deepEqual(Object.keys(variablesOf(rule)), [
-    '--tone-subtle',
-    '--tone-subtle-hover',
-    '--tone-subtle-pressed',
-    '--tone-bg',
-    '--tone-bg-hover',
-    '--tone-bg-pressed',
-    '--tone-on',
-    '--tone-border',
-    '--tone-text',
-  ]);
-});
-
 test('themeToCss writes nothing but colours, even from a theme cast by hand', () => {
   const css = themeToCss({
     mode: 'advanced',
@@ -246,9 +211,7 @@ test('themeToStyle gives every colour of one scheme with the shape, for a previe
   assert.equal(style['--bg-primary'], colors.fill['bg-primary'].dark);
   assert.equal(
     Object.keys(style).length,
-    1 +
-      Object.values(colors).flatMap((group) => Object.keys(group)).length -
-      Object.keys(colors.tones).length,
+    1 + Object.values(colors).flatMap((group) => Object.keys(group)).length,
   );
 });
 
@@ -275,11 +238,9 @@ function randomColor(next) {
 /** Every token of the colours, by name, in one scheme. */
 function flat(colors, scheme) {
   return Object.fromEntries(
-    Object.entries(colors)
-      .filter(([group]) => group !== 'tones')
-      .flatMap(([, values]) =>
-        Object.entries(values).map(([name, value]) => [name, value[scheme]]),
-      ),
+    Object.values(colors).flatMap((values) =>
+      Object.entries(values).map(([name, value]) => [name, value[scheme]]),
+    ),
   );
 }
 
@@ -325,40 +286,6 @@ test("generateColors holds every threshold colorTokens names, for any company's 
   }
 
   assert.deepEqual(failures.slice(0, 10), []);
-});
-
-test("generateColors computes an app's tone as the roles are, to the same thresholds", () => {
-  const next = random(11);
-
-  for (let run = 0; run < 100; run += 1) {
-    const seed = randomColor(next);
-    const colors = generateColors({ mode: 'advanced', tones: { brand: seed } });
-
-    for (const scheme of ['light', 'dark']) {
-      const values = flat(colors, scheme);
-      const tone = Object.fromEntries(
-        Object.entries(colors.tones.brand).map(([part, value]) => [part, value[scheme]]),
-      );
-
-      assert.ok(Math.abs(contrast(tone.on, tone.bg)) >= 60, `${seed} ${scheme} label`);
-
-      for (const ground of [
-        values.surface,
-        values['surface-page'],
-        values['surface-muted'],
-        tone.subtle,
-      ]) {
-        assert.ok(
-          Math.abs(contrast(tone.text, ground)) >= 75,
-          `${seed} ${scheme} text on ${ground}`,
-        );
-      }
-
-      for (const ground of [values.surface, values['surface-page'], values['surface-muted']]) {
-        assert.ok(Math.abs(contrast(tone.bg, ground)) >= 45, `${seed} ${scheme} edge on ${ground}`);
-      }
-    }
-  }
 });
 
 test('generateColors keeps a seed that already holds its thresholds', () => {

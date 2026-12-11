@@ -118,7 +118,7 @@ export function ColorPickerEyeDropper({
     <Sdk.ColorPickerEyeDropper
       {...defined(props)}
       aria-label={label}
-      // An outline icon button's look, which color-picker.css reads (`button-look`).
+      // An outline icon button's look, which button.css reads.
       data-variant="outline"
       data-tone="neutral"
     >

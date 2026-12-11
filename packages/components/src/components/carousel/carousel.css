@@ -76,30 +76,40 @@
 
   /*
    * Previous, Next and the play button: a small round icon button, outlined and neutral (the
-   * button's look, utilities/button.css, with that variant's contract), on a picture or beside
+   * button's look, button.css, in an outline neutral button's colours), on a picture or beside
    * cards.
    */
   [data-slot='carousel-previous'],
   [data-slot='carousel-next'],
   [data-slot='carousel-play-toggle'] {
-    --button-bg: var(--surface);
-    --button-bg-hover: var(--bg-neutral-subtle-hover);
-    --button-bg-pressed: var(--bg-neutral-subtle-pressed);
-    --button-fg: var(--text-neutral);
-    --button-fg-hover: var(--text-neutral);
-    --button-border: var(--border-control);
+    @apply size-control-sm rounded-pill border border-control bg-surface text-neutral;
 
-    @apply size-control-sm rounded-pill border border-(--button-border);
+    @media (hover: hover) {
+      &:hover {
+        @apply bg-neutral-subtle-hover;
+      }
+    }
+
+    &:active {
+      @apply bg-neutral-subtle-pressed;
+    }
 
     /*
      * Over a picture, an opaque surface even when hovered or pressed, where the outline's
      * translucent grey would sink into a dark picture; above the slides, in their grid cell.
      */
     [data-slot='carousel'][data-controls='overlay'] & {
-      --button-bg-hover: var(--surface-muted);
-      --button-bg-pressed: var(--surface-muted);
-
       @apply z-10 col-start-1 row-start-1;
+
+      @media (hover: hover) {
+        &:hover {
+          @apply bg-surface-muted;
+        }
+      }
+
+      &:active {
+        @apply bg-surface-muted;
+      }
     }
   }
 

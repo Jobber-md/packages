@@ -96,7 +96,6 @@ src/styles/
   styles.css          plain: the layer order, the tokens, base, the shared looks, every component
   tokens.css          plain: seeds, roles, sizes, type, radii, elevation, motion, keyframes (today's theme.css)
   themes/default.css  plain: the neutrals and seeds
-  tokens/tones.css    plain: data-tone and --tone-*
   shared/*.css        plain: the shared looks as classes (today's utilities/)
   tokens.ts           the manifest: every token, its Tailwind namespace, the variants' selectors
   bridge.css          generated from tokens.ts: the theme, the variants and the safe-area utilities for Tailwind
@@ -161,7 +160,7 @@ of its own, so `--radius-md: var(--radius-md)` is no loop (checked with Tailwind
   --background-color-surface: var(--surface);
   --text-color-neutral: var(--text-neutral);
   --border-color-control: var(--border-control);
-  --background-color-tone: var(--tone-bg);
+  --background-color-primary: var(--bg-primary);
   --radius-md: var(--radius-md);
   --height-control-md: var(--height-control-md);
   --text-md: var(--text-md);
@@ -199,7 +198,7 @@ safe-area utilities is Tailwind's own, which an app on Tailwind always has.
 
 ### 2.6. The shared looks: plain classes
 
-`popup-surface`, `list-row`, `control-text`, `button-look`, `focus-ring`, `tap-target` and the rest of README's table
+`popup-surface`, `list-row`, `control-text`, `focus-ring`, `tap-target` and the rest of README's table
 become classes in `@layer components`, with the same names. The kit's parts still take them by the one
 `:is([data-slot='…'], …)` rule at the end of each file, so the compiled CSS holds each look once. An app's utilities
 sit a layer above and win, as today.
@@ -349,3 +348,9 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
 
 1. **The scope's marker.** `data-seed-scope` is gone: a scope is `data-color-scheme` itself, on any element, as on
    <html> (`data-seed-scope="light"` is `data-color-scheme="light"`). Done before this migration, in its own change.
+2. **Tones.** `--tone-*`, `tokens/tones.css` and the `*-tone` utilities are gone: each component writes its colours
+   per `data-tone` and variant straight from the roles, and an app's theme has no `tones`. There is nothing of them
+   to bridge (2.5). Done before this migration, in its own change.
+3. **The button's look.** `@utility button-look` and its `--button-*` contract are gone: the look is the first rule
+   of `components/button/button.css`, on the `:is()` list of the kit's buttons, with its states as rules of their
+   own. `pressable` stays a shared look (2.6). Done with the tones.

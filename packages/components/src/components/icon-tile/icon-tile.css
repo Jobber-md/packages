@@ -1,27 +1,75 @@
 /*
  * IconTile: an icon in a square or a circle, in a tone. `data-variant` is the look (`outline` by
- * default, `soft`, `solid`), `data-tone` its colours (tokens/tones.css). Needs theme.css.
+ * default, `soft`, `solid`), `data-tone` its colours: the tone's text and border, its fill and
+ * label colour when solid. Needs theme.css.
  */
 @layer components {
   [data-slot='icon-tile'] {
     @apply relative inline-flex shrink-0 items-center justify-center align-middle;
     @apply [&_svg]:pointer-events-none [&_svg]:shrink-0;
     @apply size-10 [&_svg:not([class*=size-])]:size-5;
-    @apply text-tone;
-    @apply border border-tone bg-surface;
-    border-radius: var(--icon-tile-radius, theme(--radius-md));
-
     /* Neutral's outline is a divider's, quieter than a control's edge. */
-    &[data-tone='neutral'] {
-      @apply border-neutral;
-    }
+    @apply border border-neutral bg-surface text-neutral-muted;
+    border-radius: var(--icon-tile-radius, theme(--radius-md));
 
     &[data-variant='soft'] {
       @apply border-0 bg-current/10;
     }
 
     &[data-variant='solid'] {
-      @apply border-0 bg-tone text-on-tone;
+      @apply border-0;
+      background-color: var(--bg-neutral);
+      color: var(--text-on-neutral);
+    }
+
+    &[data-tone='primary'] {
+      color: var(--text-primary);
+      border-color: var(--border-primary);
+
+      &[data-variant='solid'] {
+        background-color: var(--bg-primary);
+        color: var(--text-on-primary);
+      }
+    }
+
+    &[data-tone='success'] {
+      color: var(--text-success);
+      border-color: var(--border-success);
+
+      &[data-variant='solid'] {
+        background-color: var(--bg-success);
+        color: var(--text-on-success);
+      }
+    }
+
+    &[data-tone='warning'] {
+      color: var(--text-warning);
+      border-color: var(--border-warning);
+
+      &[data-variant='solid'] {
+        background-color: var(--bg-warning);
+        color: var(--text-on-warning);
+      }
+    }
+
+    &[data-tone='danger'] {
+      color: var(--text-danger);
+      border-color: var(--border-danger);
+
+      &[data-variant='solid'] {
+        background-color: var(--bg-danger);
+        color: var(--text-on-danger);
+      }
+    }
+
+    &[data-tone='info'] {
+      color: var(--text-info);
+      border-color: var(--border-info);
+
+      &[data-variant='solid'] {
+        background-color: var(--bg-info);
+        color: var(--text-on-info);
+      }
     }
 
     &[data-size='xs'] {

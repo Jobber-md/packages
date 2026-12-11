@@ -42,8 +42,8 @@ import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.primiti
 const defaultSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
 /*
- * Play: the solid round button; the skips: the plain ones. Their look is audio-player.css's
- * (`button-look`), which reads these.
+ * Play: the solid round button; the skips: the plain ones. Their look is button.css's, which
+ * reads these, with audio-player.css's sizes.
  */
 const playLook = { 'data-variant': 'solid', 'data-tone': 'primary' } as const;
 

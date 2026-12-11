@@ -60,7 +60,7 @@
   }
 
   /*
-   * The answers are a medium Button's look (`@utility button-look`, button.css's sizes) on the
+   * The answers are a medium Button's look (button.css, its look and sizes) on the
    * dialog's close parts, under slots of their own; their `data-variant` and `data-tone` pick the
    * colours as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
    */

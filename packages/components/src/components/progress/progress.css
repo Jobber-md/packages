@@ -1,8 +1,8 @@
 /*
  * Progress: work under way, as a bar under its label and value. `data-tone` colours the fill, as a
- * Badge's tone does: the root takes it and the indicator inside paints with its --tone-bg, so the
- * tone is given once (primary by default; `success` for a goal met, `danger` past a limit). Needs
- * theme.css.
+ * Badge's tone does: the root takes it and the indicator inside paints with the tone's fill, so
+ * the tone is given once (primary by default; `success` for a goal met, `danger` past a limit).
+ * Needs theme.css.
  */
 @layer components {
   [data-slot='progress'] {
@@ -28,7 +28,28 @@
    * slides across the track; with reduced motion the full track pulses instead.
    */
   [data-slot='progress-indicator'] {
-    @apply h-full rounded-pill bg-tone transition-[width] duration-slow ease-linear;
+    @apply h-full rounded-pill transition-[width] duration-slow ease-linear;
+    background-color: var(--bg-neutral);
+
+    [data-slot='progress'][data-tone='primary'] & {
+      background-color: var(--bg-primary);
+    }
+
+    [data-slot='progress'][data-tone='success'] & {
+      background-color: var(--bg-success);
+    }
+
+    [data-slot='progress'][data-tone='warning'] & {
+      background-color: var(--bg-warning);
+    }
+
+    [data-slot='progress'][data-tone='danger'] & {
+      background-color: var(--bg-danger);
+    }
+
+    [data-slot='progress'][data-tone='info'] & {
+      background-color: var(--bg-info);
+    }
 
     &[data-indeterminate] {
       @apply w-2/5 animate-progress-indeterminate motion-reduce:w-full motion-reduce:animate-pulse;

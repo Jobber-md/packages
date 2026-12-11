@@ -2,7 +2,7 @@
  * Custom Tailwind utilities, one file per family. theme.css imports this file,
  * so apps get them with the theme; add new files here, not to theme.css.
  */
-@import './button.css';
+@import './pressable.css';
 @import './container.css';
 @import './control.css';
 @import './focus-ring.css';

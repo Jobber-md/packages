@@ -28,8 +28,6 @@
 @import './utilities/index.css';
 /* The colours of the look, generateColors' output for the kit's seeds. */
 @import './themes/default.css';
-/* data-tone and the --tone-* colours the *-tone utilities read. */
-@import './tokens/tones.css';
 
 /*
  * `dark:` and `@variant dark`: the scheme chosen on <html> (src/theme), `dark`, or
@@ -239,21 +237,6 @@
   --ring-color-primary: var(--border-primary);
   --ring-color-neutral: var(--border-control);
   --stroke-primary: var(--border-primary);
-
-  /* The tone of the element or one around it (tokens/tones.css): `data-tone` says which. */
-  --background-color-tone: var(--tone-bg);
-  --background-color-tone-hover: var(--tone-bg-hover);
-  --background-color-tone-pressed: var(--tone-bg-pressed);
-  --background-color-tone-subtle: var(--tone-subtle);
-  --background-color-tone-subtle-hover: var(--tone-subtle-hover);
-  --background-color-tone-subtle-pressed: var(--tone-subtle-pressed);
-  --text-color-tone: var(--tone-text);
-  --text-color-on-tone: var(--tone-on);
-  --border-color-tone: var(--tone-border);
-  --outline-color-tone: var(--tone-border);
-  --ring-color-tone: var(--tone-border);
-  --fill-tone: var(--tone-bg);
-  --stroke-tone: var(--tone-bg);
 
   /* Radii, all from --roundness (0 none … 4 xl): at 2 they are 4, 6, 8 and 12 px. */
   --radius-sm: calc(var(--roundness) * 0.125rem);

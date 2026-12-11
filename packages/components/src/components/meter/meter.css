@@ -1,7 +1,7 @@
 /*
  * Meter: a measure within a known range (storage used, a score), as a bar under its label and
  * value. `data-tone` colours the fill, as a Badge's tone does: the root takes it and the indicator
- * inside paints with its --tone-bg, so the tone is given once (primary by default). Needs
+ * inside paints with the tone's fill, so the tone is given once (primary by default). Needs
  * theme.css.
  */
 @layer components {
@@ -22,6 +22,27 @@
   }
 
   [data-slot='meter-indicator'] {
-    @apply h-full rounded-pill bg-tone;
+    @apply h-full rounded-pill;
+    background-color: var(--bg-neutral);
+
+    [data-slot='meter'][data-tone='primary'] & {
+      background-color: var(--bg-primary);
+    }
+
+    [data-slot='meter'][data-tone='success'] & {
+      background-color: var(--bg-success);
+    }
+
+    [data-slot='meter'][data-tone='warning'] & {
+      background-color: var(--bg-warning);
+    }
+
+    [data-slot='meter'][data-tone='danger'] & {
+      background-color: var(--bg-danger);
+    }
+
+    [data-slot='meter'][data-tone='info'] & {
+      background-color: var(--bg-info);
+    }
   }
 }
