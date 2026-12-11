@@ -3,7 +3,30 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-const components = new URL('../dist/components/', import.meta.url).pathname;
+const dist = new URL('../dist/', import.meta.url).pathname;
+
+const components = join(dist, 'components');
+
+const { exports } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+
+/** The exact entries, without `./`: `styles.css` and the plumbing beside the components. */
+const entries = Object.keys(exports)
+  .filter((entry) => !entry.includes('*'))
+  .map((entry) => entry.slice(2));
+
+/*
+ * The folders whose index is an entry: every component under `components/`, and each folder of
+ * `src/` that is an entry of its own (the theme, the locale, ui-sdk's plumbing), at `dist/<name>/`.
+ */
+const indexFolders = [
+  ...readdirSync(components).map((component) => ({
+    name: component,
+    path: join(components, component),
+  })),
+  ...entries
+    .filter((entry) => typeof exports[`./${entry}`] === 'object')
+    .map((entry) => ({ name: entry, path: join(dist, entry) })),
+];
 
 /*
  * Files that share pieces between a component's parts or load lazily, never imported by an
@@ -64,11 +87,11 @@ function exportedNames(path) {
   return names;
 }
 
-test("a component's index exports all its files export: parts, props, types, controllers", () => {
+test('an index exports all its files export: parts, props, types, controllers', () => {
   const missing = [];
 
-  for (const component of readdirSync(components)) {
-    const index = join(components, component, 'index.d.ts');
+  for (const { name: component, path: folder } of indexFolders) {
+    const index = join(folder, 'index.d.ts');
 
     if (!existsSync(index)) {
       continue;
@@ -76,7 +99,7 @@ test("a component's index exports all its files export: parts, props, types, con
 
     const offered = exportedNames(index);
 
-    for (const file of readdirSync(join(components, component))) {
+    for (const file of readdirSync(folder)) {
       const relative = `${component}/${file}`;
 
       if (
@@ -88,7 +111,7 @@ test("a component's index exports all its files export: parts, props, types, con
         continue;
       }
 
-      for (const name of exportedNames(join(components, component, file))) {
+      for (const name of exportedNames(join(folder, file))) {
         if (!offered.has(name) && !internalNames.has(`${component}/${name}`)) {
           missing.push(`${relative}: ${name}`);
         }
@@ -127,14 +150,26 @@ test('the theme entry offers the theme at run time, and loads on the server', as
 });
 
 test('no component is named as an entry of its own, which would hide it', () => {
-  const entries = Object.keys(
-    JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).exports,
-  )
-    .filter((entry) => !entry.includes('*'))
-    .map((entry) => entry.slice(2));
-
   assert.deepEqual(
     readdirSync(components).filter((component) => entries.includes(component)),
     [],
   );
+});
+
+test('an exact entry is its own folder beside the components, built where it points', () => {
+  const misplaced = [];
+
+  for (const entry of entries.filter((entry) => typeof exports[`./${entry}`] === 'object')) {
+    const { types, default: path } = exports[`./${entry}`];
+
+    if (
+      path !== `./dist/${entry}/index.js` ||
+      types !== `./dist/${entry}/index.d.ts` ||
+      !existsSync(join(dist, entry, 'index.js'))
+    ) {
+      misplaced.push(entry);
+    }
+  }
+
+  assert.deepEqual(misplaced, []);
 });

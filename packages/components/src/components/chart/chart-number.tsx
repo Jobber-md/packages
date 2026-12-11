@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 
 /*
  * A number of a chart drawn from data, written in its `locale`, else the nearest

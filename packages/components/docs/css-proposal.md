@@ -793,7 +793,7 @@ while a component that hasn't moved still uses it.
 `colorTokens`, `parseTheme`, `themeToCss`, `contrast`, `readTokens`, and a playground page with the simple and the
 advanced mode, as an example for apps.
 
-Done: in `@jobber-space/components/theme` (`src/components/theme/`, beside the colour scheme's preference, which the
+Done: in `@jobber-space/components/theme` (`src/theme/`, beside the colour scheme's preference, which the
 entry already was), with `themeToStyle` for a preview, and the playground's `/theme-editor`. The engine's changes
 (text by the fill's lightness, tints from their own `*-subtle`, scopes) came in step 1; a pressed tint still takes a
 little of its seed (4%), and the neutral fill's label is the surface, so an app that pins `bg-neutral` pins its label

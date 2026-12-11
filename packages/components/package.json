@@ -28,6 +28,34 @@
   },
   "exports": {
     "./styles.css": "./src/styles/styles.css",
+    "./async-options": {
+      "types": "./dist/async-options/index.d.ts",
+      "default": "./dist/async-options/index.js"
+    },
+    "./diagram-layout": {
+      "types": "./dist/diagram-layout/index.d.ts",
+      "default": "./dist/diagram-layout/index.js"
+    },
+    "./locale": {
+      "types": "./dist/locale/index.d.ts",
+      "default": "./dist/locale/index.js"
+    },
+    "./preferences": {
+      "types": "./dist/preferences/index.d.ts",
+      "default": "./dist/preferences/index.js"
+    },
+    "./primitive": {
+      "types": "./dist/primitive/index.d.ts",
+      "default": "./dist/primitive/index.js"
+    },
+    "./shortcuts": {
+      "types": "./dist/shortcuts/index.d.ts",
+      "default": "./dist/shortcuts/index.js"
+    },
+    "./theme": {
+      "types": "./dist/theme/index.d.ts",
+      "default": "./dist/theme/index.js"
+    },
     "./*": {
       "types": "./dist/components/*/index.d.ts",
       "default": "./dist/components/*/index.js"

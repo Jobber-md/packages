@@ -3,7 +3,7 @@
 import * as Sdk from '@ui-sdk/react/meter';
 import type { ComponentProps } from 'react';
 
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';

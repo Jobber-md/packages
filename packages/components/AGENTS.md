@@ -18,14 +18,17 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   (`PopoverContent` around `Sdk.PopoverContent`). Parts without styles of ours are re-exported with
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Sdk.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
-- **Exports:** there is no root entry, only `@jobber-space/components/<component>` and `styles.css` (the theme and
-  every component's CSS). Every component's `index.ts` names what it exports:
+- **Exports:** there is no root entry, only `@jobber-space/components/<component>` (`src/components/<component>/`),
+  `styles.css` (the theme and every component's CSS) and the plumbing that is no component, each a folder of `src/`
+  with an exact entry of its own before `./*`: `theme` (the colour scheme's preference and the theme at run time),
+  `locale` (`LocaleProvider`, `useLocale`), `diagram-layout` (`layoutLayered`, `layoutTree`), and ui-sdk's
+  `preferences`, `shortcuts`, `async-options` and `primitive`, re-exported. Every component's `index.ts` names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
   the files that share pieces between parts (`calendar/calendar-months.tsx`) and the names a part exports for a sibling
-  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are `@utility` classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named `styles.css` (the same test). An app doesn't dress an element of its own as a part (a link with a
+  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are `@utility` classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named as one (the same test, which also reads the plumbing's indexes). An app doesn't dress an element of its own as a part (a link with a
   button's look); it takes the part with `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
   preview), and a card that opens a page makes its action the link (`user-test-card`). A component's own primitive
@@ -104,7 +107,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   gives it the `--tone-*` colours (`styles/tokens/tones.css`) and the `*-tone` utilities read them; a component moved
   to CSS (`docs/css-proposal.md`) writes its looks once with them, not once per tone.
 - **The theme's tokens** (seeds, helpers, roles) are in `@layer theme`, so an app's CSS outside layers sets them.
-- **The theme at run time** (`components/theme/`: `colorTokens`, `parseTheme`, `themeToCss`, `contrast`,
+- **The theme at run time** (`src/theme/`: `colorTokens`, `parseTheme`, `themeToCss`, `contrast`,
   `readTokens`) describes the theme's CSS and never repeats its formulas: a colour token added to the theme, or gone
   from it, is added to `colorTokens` or gone from it in the same change (`test/theme.test.mjs` holds both), with what
   its formula reads and the thresholds it holds.
@@ -143,7 +146,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `<name>Variants`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
-  `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`, `theme/theme.core.ts`: `colorScheme`). It goes on `<html>`
+  `<name>.core.ts` (`sidebar.core.ts`: `sidebarPreference`; the theme's own, `src/theme/theme.core.ts`: `colorScheme`). It goes on `<html>`
   through ui-sdk's `<Preferences>`, rendered where it's needed: a component's own preference by the component, as
   `SidebarProvider` renders the sidebar's, so a page without the sidebar loads none of it; one every page needs (the
   theme) in the app's own list, rendered with `Preferences` (`@jobber-space/components/preferences`) at the top of its root layout's

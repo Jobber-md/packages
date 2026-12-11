@@ -30,7 +30,7 @@ import type {
   PickerLayoutProps,
   PickerOptions,
 } from '#/components/date-picker/date-picker.js';
-import { useLocale } from '#/components/locale/locale.js';
+import { useLocale } from '#/locale/locale.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 interface DateTimePickerContextValue {

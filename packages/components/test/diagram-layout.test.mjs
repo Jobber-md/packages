@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { layoutLayered, layoutTree } from '../dist/components/diagram-layout/index.js';
+import { layoutLayered, layoutTree } from '../dist/diagram-layout/index.js';
 
 const WIDTH = 200;
 const GAP = 24;

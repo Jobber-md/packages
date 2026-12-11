@@ -16,7 +16,7 @@
  * Sizes live in the namespace of the utility that uses them (`--height-control-md` is
  * `h-control-md` and nothing else).
  *
- * Dark: `data-color-scheme` on <html> (components/theme: ui-sdk's colour scheme, put there by
+ * Dark: `data-color-scheme` on <html> (src/theme: ui-sdk's colour scheme, put there by
  * the app's Preferences), `dark`, or `system` while the system prefers dark; the `dark` variant below
  * matches both. An element with `data-seed-scope` and its own --seed-brand recomputes every
  * colour inside it; with `data-color-scheme="dark"` too it is dark on a light page, and
@@ -32,7 +32,7 @@
 @import './tokens/tones.css';
 
 /*
- * `dark:` and `@variant dark`: the scheme chosen on <html> (components/theme), `dark`, or
+ * `dark:` and `@variant dark`: the scheme chosen on <html> (src/theme), `dark`, or
  * `system` while the system prefers dark, as ui-sdk's guide writes it ("Style by Preferences").
  */
 @custom-variant dark {

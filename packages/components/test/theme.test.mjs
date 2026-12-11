@@ -9,7 +9,7 @@ import {
   parseTheme,
   themeToCss,
   themeToStyle,
-} from '../dist/components/theme/index.js';
+} from '../dist/theme/index.js';
 
 /*
  * The theme at run time (`@jobber-space/components/theme`, docs/css-proposal.md 3.10): a theme
