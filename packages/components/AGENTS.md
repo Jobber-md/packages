@@ -79,15 +79,18 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
   arbitrary value is `theme(--radius-lg)`, not `var(--radius-lg)`, which `:root` resolves and a `data-seed-scope` with its
   own --roundness wouldn't change. Sizes of controls come from --density (theme.css); what sits inside a padded
-  container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`).
+  container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`). A pill (a switch,
+  a chip, a track and its bar, a round button) is `rounded-pill`, which follows --roundness and is square at 0;
+  `rounded-full` stays for what is round by nature (an avatar, a radio, a status dot, a point on a chart) and for a
+  part's `rounded="full"`.
 - **Popups render in place,** in the browser's top layer: the content starts with `in-place-popup` (reset of
   inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
   submit a form around it. What popups and their lists share is `@utility` in `styles/utilities/popup.css`
   (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
-  (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): a popup in CSS applies them to its slots, and an app's own
-  element takes them as classes. A popup
+  (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): the kit's popups and lists take them by the `:is()` rules at the
+  end of those files, and an app's own element takes them as classes. A popup
   renders inside whatever opened it, so a popup's rule reaches its own parts by child (`> [data-close-button]`), never
   by descendant, and a component that draws another's ui-sdk content with a look of its own takes its own slot
   through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
@@ -101,7 +104,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
   svg:not([class*='size-'])`). Only `size-icon-*`
   under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
-- **A control's text** is `control-text` (`utilities/control.css`): 16px on a phone, or Safari on iOS zooms into the field.
+- **A control's text** is `control-text` (`utilities/control.css`): 16px on a touch screen (`pointer-coarse:`), an
+  iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
+  (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
+  `pending-dim` (`utilities/pending.css`), so a quick action doesn't flicker.
 - **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
@@ -129,7 +135,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. A variant sets the component's
   contract (`--button-bg`, `--button-fg` …) and the states read it; colours come from `--tone-*`, so every tone
-  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`). `styles.css` imports
+  works in every variant. What two components share is an `@utility` (`utilities/button.css`, `utilities/control.css`), and the kit's
+  parts that take it are listed in one `:is([data-slot='…'], …)` rule at the end of its file, not an `@apply` in each
+  part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
+  rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a
+  dialog's content) applies it in its own file. `styles.css` imports
   every component's file after `theme.css`; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes

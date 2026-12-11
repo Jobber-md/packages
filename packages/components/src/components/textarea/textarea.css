@@ -4,7 +4,6 @@
  */
 @layer components {
   [data-slot='textarea'] {
-    @apply control;
     @apply h-auto min-h-16 resize-y py-2;
   }
 }

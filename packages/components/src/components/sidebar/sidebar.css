@@ -281,7 +281,6 @@
    * after the focus reaches it.
    */
   [data-slot='sidebar-nav-flyout'] {
-    @apply popup-surface;
     @apply fixed top-(--sidebar-flyout-top,0) left-(--sidebar-flyout-left,0) z-50 hidden min-w-48 flex-col gap-px p-2 sidebar-collapsed:flex;
     @apply before:absolute before:-inset-x-3 before:inset-y-0;
     @apply invisible scale-98 opacity-0 transition-[opacity,scale,visibility] duration-fast ease-out motion-reduce:transition-none;

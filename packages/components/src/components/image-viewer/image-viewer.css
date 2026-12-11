@@ -72,7 +72,6 @@
    */
   [data-slot='image-viewer-zoomIn'],
   [data-slot='image-viewer-zoomOut'] {
-    @apply button-look;
     @apply size-control-md;
     border-radius: var(--button-radius, theme(--radius-md));
   }
@@ -148,7 +147,6 @@
    */
   [data-slot='image-viewer-previous'],
   [data-slot='image-viewer-next'] {
-    @apply button-look;
     @apply size-control-lg rounded-full;
     @apply absolute top-1/2 -translate-y-1/2;
     @apply transition-opacity duration-slow ease-out;

@@ -12,7 +12,6 @@
  */
 @layer components {
   [data-slot='toast-region'] {
-    @apply in-place-popup;
     /* The browser's popover defaults (centred, padded, scrolling) give way to ours. */
     @apply fixed bottom-auto m-0 overflow-visible border-0 bg-transparent p-0 outline-none [--gap:--spacing(3)];
     /*

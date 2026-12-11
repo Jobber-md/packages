@@ -205,3 +205,82 @@
   @apply after:opacity-0 after:transition-opacity after:duration-slow after:ease-out;
   @apply data-nested-open:after:opacity-100;
 }
+
+/*
+ * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
+ * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
+ * part's own rule does, and this file comes before the components' files (theme.css), so a
+ * part's own rule still overrides it. A part that takes a look under a longer selector (a
+ * dialog's content, a `time-input` outside a picker) applies it in its own file.
+ */
+@layer components {
+  :is(
+    [data-slot='autocomplete-content'],
+    [data-slot='chart-tooltip-content'],
+    [data-slot='combobox-content'],
+    [data-slot='date-picker-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='menu-content'],
+    [data-slot='navigation-menu-viewport'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='sidebar-nav-flyout'],
+    [data-slot='tour-content']
+  ) {
+    @apply popup-surface;
+  }
+
+  :is(
+    [data-slot='autocomplete-content'],
+    [data-slot='chart-tooltip-content'],
+    [data-slot='combobox-content'],
+    [data-slot='date-picker-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='menu-content'],
+    [data-slot='navigation-menu-viewport'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='toast-region'],
+    [data-slot='tooltip-content'],
+    [data-slot='tour-content']
+  ) {
+    @apply in-place-popup;
+  }
+
+  :is(
+    [data-slot='autocomplete-content'],
+    [data-slot='combobox-content'],
+    [data-slot='date-picker-content'],
+    [data-slot='menu-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content']
+  ) {
+    @apply anchored-out-of-flow;
+  }
+
+  :is(
+    [data-slot='autocomplete-content'],
+    [data-slot='chart-tooltip-content'],
+    [data-slot='combobox-content'],
+    [data-slot='date-picker-content'],
+    [data-slot='hover-card-content'],
+    [data-slot='menu-content'],
+    [data-slot='navigation-menu-viewport'],
+    [data-slot='popover-content'],
+    [data-slot='select-content'],
+    [data-slot='tour-content']
+  ) {
+    @apply anchored-motion;
+  }
+
+  :is(
+    [data-slot='autocomplete-content'],
+    [data-slot='combobox-content'],
+    [data-slot='date-picker-content'],
+    [data-slot='menu-content'],
+    [data-slot='popover-content'],
+    [data-slot='select-content']
+  ) {
+    @apply sheet-presentation;
+  }
+}

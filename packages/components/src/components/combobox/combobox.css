@@ -61,9 +61,7 @@
   }
 
   [data-slot='combobox-content'] {
-    @apply anchored-out-of-flow anchored-motion in-place-popup popup-surface;
     @apply max-h-[min(var(--available-height),--spacing(100))] w-(--anchor-width) max-w-(--available-width) overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
-    @apply sheet-presentation;
   }
 
   [data-slot='combobox-status'] {
@@ -78,20 +76,12 @@
     @apply outline-none;
   }
 
-  [data-slot='combobox-separator'] {
-    @apply list-separator;
-  }
-
-  [data-slot='combobox-group-label'] {
-    @apply list-group-label;
-  }
-
   [data-slot='combobox-item'] {
-    @apply list-row pe-8 data-selected:font-medium max-md:min-h-tap;
+    @apply pe-8 data-selected:font-medium max-md:min-h-tap;
   }
 
   [data-slot='combobox-create'] {
-    @apply list-row data-pending:cursor-progress max-md:min-h-tap;
+    @apply data-pending:cursor-progress max-md:min-h-tap;
   }
 
   [data-slot='combobox-item-indicator'] {
@@ -113,7 +103,6 @@
   [data-slot='combobox-chips'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control-group;
     @apply has-[[data-slot=combobox-input][aria-invalid=true]]:border-danger has-[[data-slot=combobox-input][aria-invalid=true]]:focus-within:outline-danger-focus;
     @apply has-[[data-slot=combobox-input][data-disabled]]:cursor-not-allowed has-[[data-slot=combobox-input][data-disabled]]:opacity-disabled;
     @apply relative h-auto min-h-[var(--ui-control-h,var(--height-control-md))] flex-wrap gap-1 ps-1;

@@ -58,12 +58,11 @@
   }
 
   [data-slot='color-picker-input'] {
-    @apply control tabular-nums;
+    @apply tabular-nums;
   }
 
   /* After the frame, whose padding it narrows. */
   [data-slot='color-picker-channel-input'] {
-    @apply control;
     @apply px-2 text-center tabular-nums;
   }
 
@@ -72,7 +71,6 @@
    * `button-look`), as tall as a field. The browsers that can't pick from the screen show none.
    */
   [data-slot='color-picker-eye-dropper'] {
-    @apply button-look;
     @apply size-control-md;
     border-radius: var(--button-radius, theme(--radius-md));
 

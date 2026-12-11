@@ -82,8 +82,6 @@
   [data-slot='carousel-previous'],
   [data-slot='carousel-next'],
   [data-slot='carousel-play-toggle'] {
-    @apply button-look;
-
     --button-bg: var(--surface);
     --button-bg-hover: var(--bg-neutral-subtle-hover);
     --button-bg-pressed: var(--bg-neutral-subtle-pressed);

@@ -6,7 +6,6 @@
  */
 @layer components {
   [data-slot='copy-button'] {
-    @apply button-look;
     @apply size-control-md;
     border-radius: var(--button-radius, theme(--radius-md));
 

@@ -15,12 +15,7 @@
    * content itself; it scrolls inside the space the viewport leaves.
    */
   [data-slot='menu-content'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-out-of-flow;
-    @apply anchored-motion;
     @apply max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))];
-    @apply sheet-presentation;
     @apply data-[presentation=sheet]:[&_[role^=menuitem]]:min-h-tap;
     /* A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem. */
     @apply data-[presentation=sheet]:[&_[role^=menuitem]]:max-w-none;
@@ -28,18 +23,11 @@
   }
 
   /*
-   * An item, a checkable one and a submenu's trigger. An item disabled with its reason
+   * ui-sdk marks a destructive item with `data-destructive`: text and icon both. Pending: its
+   * action returned a promise that hasn't settled. An item disabled with its reason
    * (`disabledReason`) says it on a second line: not faded, so the reason stays readable, and
    * greyed instead, whatever its tone.
    */
-  [data-slot='menu-item'],
-  [data-slot='menu-checkbox-item'],
-  [data-slot='menu-radio-item'],
-  [data-slot='menu-submenu-trigger'] {
-    @apply list-row;
-  }
-
-  /* ui-sdk marks a destructive item with `data-destructive`: text and icon both. Pending: its action returned a promise that hasn't settled. */
   [data-slot='menu-item'] {
     @apply data-destructive:text-danger data-pending:cursor-progress data-destructive:[&_svg]:text-danger;
     @apply has-data-[slot=menu-item-reason]:max-w-72 has-data-[slot=menu-item-reason]:flex-wrap has-data-[slot=menu-item-reason]:gap-y-0.5 has-data-[slot=menu-item-reason]:py-1.5;
@@ -74,7 +62,6 @@
   }
 
   [data-slot='menu-group-label'] {
-    @apply list-group-label;
   }
 
   /*

@@ -13,7 +13,6 @@
   [data-slot='select-trigger'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control;
     @apply inline-flex cursor-default items-center justify-between gap-2 text-start;
     @apply data-open:border-focus;
     /* A tap within 44px on a touch screen: a list's filter or its page size. */
@@ -76,12 +75,7 @@
    * itself.
    */
   [data-slot='select-content'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-out-of-flow;
-    @apply anchored-motion;
     @apply flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
-    @apply sheet-presentation;
   }
 
   [data-slot='select-list'] {
@@ -111,13 +105,11 @@
    * Selection shows instantly: the popup closes on select, so motion here is never seen.
    */
   [data-slot='select-item'] {
-    @apply list-row;
     @apply gap-4 pe-8 whitespace-nowrap data-selected:font-medium max-md:min-h-tap;
   }
 
   /* "Select all": a row like the items, its mark a check or, for some, a dash. */
   [data-slot='select-select-all'] {
-    @apply list-row;
     @apply gap-4 pe-8 font-medium whitespace-nowrap max-md:min-h-tap;
   }
 
@@ -155,14 +147,6 @@
 
   [data-slot='select-status-text'] {
     @apply block px-2 py-1.5;
-  }
-
-  [data-slot='select-group-label'] {
-    @apply list-group-label;
-  }
-
-  [data-slot='select-separator'] {
-    @apply list-separator;
   }
 
   /* The check or dash is smaller than the row's icons: after list-row's rule, which sizes them. */

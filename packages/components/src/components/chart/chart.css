@@ -293,9 +293,6 @@
    * `tooltip-content` as a label. A popover's surface, rendered in place, grown out of its point.
    */
   [data-slot='chart-tooltip-content'] {
-    @apply in-place-popup;
-    @apply popup-surface;
-    @apply anchored-motion;
     @apply flex max-w-64 flex-col gap-1.5 px-2.5 py-2 text-sm;
   }
 

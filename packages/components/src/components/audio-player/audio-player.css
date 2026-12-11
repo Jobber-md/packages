@@ -86,7 +86,6 @@
    * `data-tone` on it) at the large size, its icon filled.
    */
   [data-slot='audio-player-play'] {
-    @apply button-look;
     @apply size-control-lg rounded-full;
     @apply [&_svg]:fill-current [&_svg:not([class*='size-'])]:size-icon-md;
   }
@@ -97,7 +96,6 @@
    * `hidden` replaces.
    */
   [data-slot='audio-player-skip'] {
-    @apply button-look;
     @apply size-control-md;
     border-radius: var(--button-radius, theme(--radius-md));
     @apply hidden @sm:inline-flex;

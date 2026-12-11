@@ -18,7 +18,7 @@
   [data-slot='date-time-picker-group'] {
     --ui-control-h: var(--height-control-md);
 
-    @apply control-group ps-1 tabular-nums;
+    @apply ps-1 tabular-nums;
 
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
@@ -67,12 +67,7 @@
    * presets in it, they stand beside the calendar, above it on a narrow screen.
    */
   [data-slot='date-picker-content'] {
-    @apply popup-surface;
-    @apply in-place-popup;
-    @apply anchored-out-of-flow;
-    @apply anchored-motion;
     @apply max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
-    @apply sheet-presentation;
     @apply p-0;
 
     &:has(> [data-slot='date-range-picker-presets']) {
@@ -91,7 +86,6 @@
 
   /* A small neutral ghost button that empties the value (`@utility button-look`, as Button's). */
   [data-slot='date-picker-clear'] {
-    @apply button-look;
     @apply h-control-sm gap-1.5 px-control-sm text-sm;
     border-radius: var(--button-radius, theme(--radius-md));
   }
@@ -128,7 +122,6 @@
    * placeholder muted.
    */
   [data-slot='date-range-picker-button'] {
-    @apply button-look;
     @apply h-control-md gap-2 px-control-md text-md;
     border-radius: var(--button-radius, theme(--radius-md));
     @apply max-w-full min-w-0 justify-start tabular-nums;
