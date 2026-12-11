@@ -53,6 +53,34 @@ fill, label, text and tint are computed to the same contrast:
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`--bg-primary: #fde047`)
 keeps a readable label.
 
+### The theme at run time
+
+`@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
+the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds and any colour token by
+hand, light and dark apart (`advanced`). A token set by hand is pinned, and what the CSS computes from it follows.
+
+```tsx
+import { parseTheme, themeToCss } from '@jobber-space/components/theme';
+
+// app/layout.tsx: no provider, no flash.
+<head>
+  <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
+</head>;
+```
+
+| Export         | What it does                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `colorTokens`  | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level            |
+| `parseTheme`   | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is left out     |
+| `themeToCss`   | A parsed theme as CSS: `:root` with the seeds, roundness and density, and a block per scheme; outside layers, so it beats the kit |
+| `themeToStyle` | One scheme's variables, for the `style` of a `data-seed-scope` preview                                                            |
+| `contrast`     | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders)          |
+| `readTokens`   | In the browser: the colours the CSS computed on an element, so the formulas stay in CSS alone                                     |
+
+`themeToCss` takes only what `parseTheme` returned, so a user's strings never reach the CSS as they are. The kit
+shows weak pairs and blocks nothing; which tokens an app opens to its users, and whether a weak pair stops a save, are
+the app's calls. The playground's "Theme at run time" page is an example of both modes.
+
 ## Shared looks
 
 For a piece of an app's own that no component is (a floating menu on a canvas, a picker of its own),
