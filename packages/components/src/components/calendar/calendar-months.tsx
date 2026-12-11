@@ -4,7 +4,7 @@ import { monthNames } from '@ui-sdk/core/date';
 import * as Sdk from '@ui-sdk/react/calendar';
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 
-import { repeat } from '#/utils/repeat.js';
+import { repeat } from '@jobber-space/utils/arrays';
 
 /** The calendar's accessible names: English by default, each the app's own in another language. */
 export interface CalendarLabels {

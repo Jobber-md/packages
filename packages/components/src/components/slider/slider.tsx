@@ -5,10 +5,11 @@ import * as Sdk from '@ui-sdk/react/slider';
 import type { SliderOptions, SliderState } from '@ui-sdk/react/slider';
 import type { ComponentProps } from 'react';
 
+import { repeat } from '@jobber-space/utils/arrays';
+
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { repeat } from '#/utils/repeat.js';
 
 export { createSliderController } from '@ui-sdk/react/slider';
 export type { SliderController } from '@ui-sdk/react/slider';

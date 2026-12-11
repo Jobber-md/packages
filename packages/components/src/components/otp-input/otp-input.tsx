@@ -5,9 +5,10 @@ import { MinusIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import type { ComponentProps } from 'react';
 
+import { repeat } from '@jobber-space/utils/arrays';
+
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { repeat } from '#/utils/repeat.js';
 
 export { createOTPInputController } from '@ui-sdk/react/otp-input';
 export type { OTPInputController, OTPInputPattern } from '@ui-sdk/react/otp-input';

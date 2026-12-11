@@ -1,9 +1,10 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
+import { repeat } from '@jobber-space/utils/arrays';
+
 import { horizontalPlotHeight } from '#/components/chart/chart.core.js';
 import { Skeleton } from '#/components/skeleton/skeleton.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
-import { repeat } from '#/utils/repeat.js';
 
 export interface BarChartSkeletonProps extends ComponentProps<'div'> {
   /** How many rows (categories) the chart will have, or at most. */

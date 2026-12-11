@@ -1,8 +1,9 @@
 import type { ComponentProps } from 'react';
 
+import { repeat } from '@jobber-space/utils/arrays';
+
 import { Skeleton } from '#/components/skeleton/skeleton.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
-import { repeat } from '#/utils/repeat.js';
 
 export interface ChartBarsSkeletonProps extends ComponentProps<'div'> {
   /** How many bars the list will have, or at most. */

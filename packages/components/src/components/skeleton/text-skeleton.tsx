@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import { repeat } from '#/utils/repeat.js';
+import { repeat } from '@jobber-space/utils/arrays';
 
 import type { TextSkeletonSize } from './skeleton-variants.js';
 import { Skeleton } from './skeleton.js';

@@ -73,6 +73,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
+    "@jobber-space/utils": "0.0.2",
     "@ui-sdk/core": "0.1.0-beta.25",
     "@ui-sdk/react": "0.1.0-beta.25",
     "country-flag-icons": "^1.6.20",
