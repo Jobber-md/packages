@@ -3,7 +3,13 @@
 Every component of the kit on invented data, for local development and for agents' checks in the browser: a page per
 component with its props as controls, and a page for the theme. It has no build, no image and no deploy yet.
 
-- **Run:** `pnpm dev` at the root (the packages' watchers and this app), then http://localhost:3200.
+- **Run:** `pnpm dev` at the root (the packages' watchers and this app), then http://localhost:3200. A second
+  playground at once, for a capture of its own: `pnpm dev --port 3201` in this folder, not `next dev`, so it keeps the
+  heap limit below.
+- **The `dev` script caps V8's heap at 1.5 GB** (`--max-old-space-size=1536`). Without it `next dev` gives the server
+  half the machine's memory, so V8 seldom collects, and the server and its Cache Components validation worker grow with
+  every page they render: 4–5 GB after a full `pnpm visual capture`, against 1.5–2.3 GB with the cap. Your own `NODE_OPTIONS`
+  are kept, and a `--max-old-space-size` of yours wins.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
   provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root
