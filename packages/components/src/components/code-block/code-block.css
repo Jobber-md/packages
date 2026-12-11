@@ -1,0 +1,77 @@
+/*
+ * CodeBlock: text as it is (a payload, a response, a key), in a mono face on a muted panel: a
+ * header with a title and actions, the text that scrolls past its `maxHeight`, a footer.
+ * `data-tone` gives the panel its tone's tint, border and text, as an Alert's; neutral is the
+ * muted surface. Needs theme.css.
+ *
+ * What a project may set: --code-block-radius (--radius-md otherwise).
+ */
+@layer components {
+  [data-slot='code-block'] {
+    @apply relative flex min-w-0 flex-col overflow-hidden border font-mono text-xs;
+    @apply border-tone bg-tone-subtle text-tone;
+    border-radius: var(--code-block-radius, theme(--radius-md));
+
+    &[data-tone='neutral'] {
+      @apply border-neutral bg-surface-muted text-neutral;
+    }
+  }
+
+  /* Tall enough for a button's focus ring, which the block's rounded clip would cut. */
+  [data-slot='code-block-header'] {
+    @apply flex min-h-10 items-center justify-between gap-2 border-b border-inherit py-1 ps-3 pe-1.5;
+  }
+
+  [data-slot='code-block-title'] {
+    @apply min-w-0 truncate font-sans text-sm text-neutral-muted;
+  }
+
+  /* In the header at its end; straight in the block, over its top end corner. */
+  [data-slot='code-block-actions'] {
+    @apply flex shrink-0 items-center gap-1;
+
+    /* The block's own background, so the text scrolling under it doesn't show through. */
+    [data-slot='code-block'] > & {
+      @apply absolute end-1.5 top-1.5 z-10 rounded-sm bg-inherit;
+    }
+  }
+
+  /*
+   * The scroller around the text (a ScrollArea and its viewport, which CodeBlockContent gives
+   * `data-max-height`): the whole text, or 9, 16 or 24 rem of it.
+   */
+  [data-slot='code-block']
+    :is([data-slot='scroll-area'], [data-slot='scroll-area-viewport'])[data-max-height] {
+    @apply min-h-0;
+
+    &[data-max-height='sm'] {
+      @apply max-h-36;
+    }
+
+    &[data-max-height='md'] {
+      @apply max-h-64;
+    }
+
+    &[data-max-height='lg'] {
+      @apply max-h-96;
+    }
+  }
+
+  /* Long lines wrap (a payload), or keep their shape and scroll sideways (code, `data-wrap="false"`). */
+  [data-slot='code-block-content'] {
+    @apply m-0 p-3 leading-relaxed break-words whitespace-pre-wrap;
+
+    &[data-wrap='false'] {
+      @apply w-max min-w-full break-normal whitespace-pre;
+    }
+
+    /* Room for the actions over the corner when the block has no header. */
+    [data-slot='code-block']:has(> [data-slot='code-block-actions']) & {
+      @apply pe-12;
+    }
+  }
+
+  [data-slot='code-block-footer'] {
+    @apply flex items-center gap-2 border-t border-inherit px-3 py-1.5 font-sans text-sm text-neutral-muted;
+  }
+}

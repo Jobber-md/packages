@@ -5,15 +5,17 @@ import {
   CodeBlockFooter,
   CodeBlockHeader,
   CodeBlockTitle,
+  codeBlockVariants,
 } from '@jobber-space/components/code-block';
-import { codeBlockStyles } from '@jobber-space/components/code-block/styles';
 import { CopyButton } from '@jobber-space/components/copy-button';
 
-import { boolean, options, variantsOf } from '../controls';
+import { boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(codeBlockStyles, ['tone', 'maxHeight', 'wrap']),
+  tone: options(codeBlockVariants.tone, 'neutral'),
+  maxHeight: options(codeBlockVariants.maxHeight, 'none'),
+  wrap: boolean(true),
   text: options(['payload', 'command']),
   header: boolean(true),
   footer: boolean(false),

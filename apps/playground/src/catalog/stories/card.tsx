@@ -6,14 +6,18 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  cardVariants,
 } from '@jobber-space/components/card';
-import { cardStyles } from '@jobber-space/components/card/styles';
 
-import { attributes, boolean, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(cardStyles, ['appearance', 'size', 'align', 'divided', 'heading']),
+  appearance: options(cardVariants.appearance, 'outline'),
+  size: options(cardVariants.size, 'md'),
+  align: options(cardVariants.align, 'start'),
+  divided: boolean(false),
+  heading: options(cardVariants.heading, 'md'),
   footer: boolean(true),
 };
 

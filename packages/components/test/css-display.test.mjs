@@ -10,8 +10,14 @@ import { AvatarSkeleton } from '../dist/components/avatar/avatar-skeleton.js';
 import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
 import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
 import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
+import { Card, CardTitle } from '../dist/components/card/card.js';
+import { CodeBlock } from '../dist/components/code-block/code-block.js';
+import { Empty } from '../dist/components/empty/empty.js';
 import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
 import { Kbd } from '../dist/components/kbd/kbd.js';
+import { Meter } from '../dist/components/meter/meter.js';
+import { ProgressRing } from '../dist/components/progress-ring/progress-ring.js';
+import { Progress } from '../dist/components/progress/progress.js';
 import { Separator } from '../dist/components/separator/separator.js';
 import { ControlSkeleton } from '../dist/components/skeleton/control-skeleton.js';
 import { Skeleton } from '../dist/components/skeleton/skeleton.js';
@@ -35,6 +41,13 @@ function attributesOf(html, slot) {
   return Object.fromEntries(
     [...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value]),
   );
+}
+
+/** Each case's element (the first, or the one with `slot`) has exactly the attributes expected. */
+function assertAttributes(cases) {
+  for (const { html, slot, expected } of cases) {
+    assert.deepEqual(attributesOf(html, slot), expected);
+  }
 }
 
 /** Every .tsx file under a folder. */
@@ -138,8 +151,71 @@ test("Kbd, Separator and Spinner: their slots, ui-sdk's orientation, a className
   );
 });
 
+test('Card, Empty and CodeBlock: their axes as data-*, defaults too, a className as it is', () => {
+  assertAttributes([
+    {
+      html: render(Card, { className: 'app' }),
+      expected: {
+        'data-slot': 'card',
+        'data-appearance': 'outline',
+        'data-size': 'md',
+        'data-align': 'start',
+        class: 'app',
+      },
+    },
+    {
+      html: render(CardTitle, {}, 'Plan'),
+      expected: { 'data-slot': 'card-title', 'data-size': 'md' },
+    },
+    {
+      html: render(Empty, { className: 'app' }),
+      expected: {
+        'data-slot': 'empty',
+        'data-size': 'section',
+        'data-layout': 'centered',
+        'data-appearance': 'plain',
+        class: 'app',
+      },
+    },
+    {
+      html: render(CodeBlock, { className: 'app' }),
+      expected: { 'data-slot': 'code-block', 'data-tone': 'neutral', class: 'app' },
+    },
+  ]);
+});
+
+test('Card writes its own slot over one passed in, so render composition keeps its look', () => {
+  assert.equal(attributesOf(render(Card, { 'data-slot': 'sortable-item' }))['data-slot'], 'card');
+});
+
+test('Progress, Meter and ProgressRing: the primary tone by default, any of the six', () => {
+  const name = { 'aria-label': 'Done', value: 40 };
+
+  assert.match(render(Progress, name), /data-tone="primary"/);
+  assert.match(render(Progress, { ...name, tone: 'danger' }), /data-tone="danger"/);
+  assert.match(render(Meter, name), /data-tone="primary"/);
+  assert.match(
+    render(ProgressRing, name),
+    /data-slot="progress-ring" data-size="md" data-tone="primary"/,
+  );
+  assert.doesNotMatch(render(Progress, name), / class=/);
+});
+
 test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
-  const moved = ['avatar', 'link-overlay', 'row-list', 'separator', 'skeleton', 'spinner'];
+  const moved = [
+    'avatar',
+    'card',
+    'code-block',
+    'empty',
+    'link-overlay',
+    'meter',
+    'progress',
+    'progress-ring',
+    'row-list',
+    'separator',
+    'skeleton',
+    'spinner',
+  ];
 
   const theme = await readFile(join(src, 'styles/theme.css'), 'utf8');
 

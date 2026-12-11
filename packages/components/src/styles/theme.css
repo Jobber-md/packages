@@ -70,6 +70,12 @@
 @import '../components/avatar/avatar.css';
 @import '../components/row-list/row-list.css';
 @import '../components/link-overlay/link-overlay.css';
+@import '../components/card/card.css';
+@import '../components/empty/empty.css';
+@import '../components/progress/progress.css';
+@import '../components/meter/meter.css';
+@import '../components/progress-ring/progress-ring.css';
+@import '../components/code-block/code-block.css';
 /* The kit's compiled components beside this file (dist/), so Tailwind writes the classes they use. */
 @source '../**/*.js';
 
