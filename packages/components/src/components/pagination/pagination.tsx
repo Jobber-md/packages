@@ -6,11 +6,6 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { cn, mergeClass } from '#/utils/cn.js';
-
-import { paginationStyles } from './pagination.styles.js';
-
-const styles = paginationStyles();
 
 export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
 export type { PaginationController } from '@ui-sdk/react/pagination';
@@ -53,27 +48,20 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
  * its end `aria-disabled` and `data-disabled`, and as a link it loses its address and
  * leaves the tab order. Functions don't cross from a server component: a server list
  * renders a client component of its own around it.
+ *
+ * Its look is CSS (pagination.css), by ui-sdk's slots and states.
  */
-export function Pagination({
-  className,
-  children,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.Pagination>>) {
-  return (
-    <Sdk.Pagination {...defined(props)} className={mergeClass(styles.root(), className)}>
-      {children ?? <PaginationList />}
-    </Sdk.Pagination>
-  );
+export function Pagination({ children, ...props }: Loose<ComponentProps<typeof Sdk.Pagination>>) {
+  return <Sdk.Pagination {...defined(props)}>{children ?? <PaginationList />}</Sdk.Pagination>;
 }
 
 /** The links in a row: without children Previous, the pages with their gaps, and Next. */
 export function PaginationList({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PaginationList>>) {
   return (
-    <Sdk.PaginationList {...defined(props)} className={mergeClass(styles.list(), className)}>
+    <Sdk.PaginationList {...defined(props)}>
       {children ??
         (({ items }) => (
           <>
@@ -95,13 +83,8 @@ export function PaginationList({
 }
 
 /** A page's link: its number unless children say otherwise. */
-export function PaginationLink({
-  className,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.PaginationLink>>) {
-  return (
-    <Sdk.PaginationLink {...defined(props)} className={mergeClass(styles.link(), className)} />
-  );
+export function PaginationLink(props: Loose<ComponentProps<typeof Sdk.PaginationLink>>) {
+  return <Sdk.PaginationLink {...defined(props)} />;
 }
 
 /**
@@ -114,27 +97,21 @@ export type PaginationStepProps = Loose<
   children?: ReactNode;
 };
 
-const stepClass = cn(styles.link(), styles.step());
-
 /** "Back": a chevron before its label. */
-export function PaginationPrevious({
-  className,
-  children = 'Previous',
-  ...props
-}: PaginationStepProps) {
+export function PaginationPrevious({ children = 'Previous', ...props }: PaginationStepProps) {
   return (
-    <Sdk.PaginationPrevious {...defined(props)} className={mergeClass(stepClass, className)}>
+    <Sdk.PaginationPrevious {...defined(props)}>
       <ChevronLeftIcon aria-hidden />
-      <span className="max-sm:sr-only">{children}</span>
+      <span data-slot="pagination-step-label">{children}</span>
     </Sdk.PaginationPrevious>
   );
 }
 
 /** "Next": its label, then a chevron. */
-export function PaginationNext({ className, children = 'Next', ...props }: PaginationStepProps) {
+export function PaginationNext({ children = 'Next', ...props }: PaginationStepProps) {
   return (
-    <Sdk.PaginationNext {...defined(props)} className={mergeClass(stepClass, className)}>
-      <span className="max-sm:sr-only">{children}</span>
+    <Sdk.PaginationNext {...defined(props)}>
+      <span data-slot="pagination-step-label">{children}</span>
       <ChevronRightIcon aria-hidden />
     </Sdk.PaginationNext>
   );
@@ -142,15 +119,11 @@ export function PaginationNext({ className, children = 'Next', ...props }: Pagin
 
 /** Pages left out between two links; hidden from screen readers. */
 export function PaginationEllipsis({
-  className,
   children,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PaginationEllipsis>>) {
   return (
-    <Sdk.PaginationEllipsis
-      {...defined(props)}
-      className={mergeClass(styles.ellipsis(), className)}
-    >
+    <Sdk.PaginationEllipsis {...defined(props)}>
       {children ?? <EllipsisIcon aria-hidden />}
     </Sdk.PaginationEllipsis>
   );

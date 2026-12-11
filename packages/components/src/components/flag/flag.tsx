@@ -3,12 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
-import { cn } from '#/utils/cn.js';
-
 import { flagSource, flagStore } from './flag.core.js';
-import { flagStyles } from './flag.styles.js';
-
-const styles = flagStyles();
 
 export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
   /** The country's ISO 3166-1 alpha-2 code, `MD`, in either case. */
@@ -24,14 +19,16 @@ export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
  * ```tsx
  * <Flag code="PT" /> Portugal
  * ```
+ *
+ * Its look is CSS (flag.css).
  */
-export function Flag({ code, className, ...props }: FlagProps) {
+export function Flag({ code, ...props }: FlagProps) {
   const flags = useSyncExternalStore(flagStore.subscribe, flagStore.get, flagStore.getServer);
   const svg = flags?.[code.toUpperCase()];
 
   return (
-    <span data-slot="flag" aria-hidden className={cn(styles.root(), className)} {...props}>
-      {svg ? <img src={flagSource(svg)} alt="" className={styles.image()} /> : null}
+    <span data-slot="flag" aria-hidden {...props}>
+      {svg ? <img data-slot="flag-image" src={flagSource(svg)} alt="" /> : null}
     </span>
   );
 }

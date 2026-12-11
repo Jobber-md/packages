@@ -8,18 +8,18 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  tableVariants,
 } from '@jobber-space/components/table';
-import { tableStyles } from '@jobber-space/components/table/styles';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  ...variantsOf(tableStyles, ['layout']),
+  layout: options(tableVariants.layout, 'table'),
   frame: boolean(true),
   selected: boolean(),
   caption: boolean(),
-  size: options(['md', 'sm']),
+  size: options(tableVariants.size, 'md'),
   // A long list in a box of 12rem: the body scrolls under the head.
   scroll: boolean(),
 };

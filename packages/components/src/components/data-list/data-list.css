@@ -1,0 +1,67 @@
+/*
+ * DataList: labelled values (a person's department, a test's terms, an audit entry's fields). The
+ * root carries `data-orientation` and `data-size`, and the parts read them by selector, so the
+ * variant is given once, on the root, and every part stays a server component. Needs theme.css.
+ *
+ * - vertical: each label above its value, the pairs in a column;
+ * - horizontal: the label beside its value. The root is a two-column grid and each item its
+ *   subgrid, so the values line up after the longest label.
+ */
+@layer components {
+  [data-slot='data-list'] {
+    @apply flex min-w-0 flex-col gap-3 text-sm;
+
+    &[data-size='sm'] {
+      @apply gap-2 text-xs;
+    }
+
+    &[data-size='lg'] {
+      @apply gap-4 text-md;
+    }
+
+    &[data-orientation='horizontal'] {
+      @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2;
+
+      &[data-size='sm'] {
+        @apply gap-x-3 gap-y-1.5;
+      }
+
+      &[data-size='lg'] {
+        @apply gap-x-6 gap-y-2.5;
+      }
+    }
+  }
+
+  /*
+   * One pair: a column in a vertical list, a row of the root's grid in a horizontal one. The gap
+   * is between the label and the value in a vertical list; in a horizontal one it is one row, so
+   * it has no effect.
+   */
+  [data-slot='data-list-item'] {
+    @apply min-w-0;
+
+    [data-slot='data-list'][data-orientation='vertical'] & {
+      @apply flex flex-col;
+    }
+
+    [data-slot='data-list'][data-orientation='horizontal'] & {
+      @apply col-span-full grid grid-cols-subgrid items-baseline;
+    }
+
+    [data-slot='data-list']:is([data-size='md'], [data-size='lg']) & {
+      @apply gap-y-1;
+    }
+
+    [data-slot='data-list'][data-size='sm'] & {
+      @apply gap-y-0.5;
+    }
+  }
+
+  [data-slot='data-list-item-label'] {
+    @apply text-neutral-muted;
+  }
+
+  [data-slot='data-list-item-value'] {
+    @apply min-w-0 text-neutral;
+  }
+}

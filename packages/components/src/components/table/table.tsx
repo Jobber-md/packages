@@ -1,14 +1,10 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import { cn } from '#/utils/cn.js';
-import type { VariantProps } from '#/utils/tv.js';
+import type { TableCellKind, TableLayout } from './table-variants.js';
 
-import { tableStyles } from './table.styles.js';
-
-const styles = tableStyles();
-
-export interface TableProps
-  extends ComponentProps<'table'>, Pick<VariantProps<typeof tableStyles>, 'layout'> {
+export interface TableProps extends ComponentProps<'table'> {
+  /** Its shape on a phone: a table (the default), or a block per row (`cards`). */
+  layout?: TableLayout | undefined;
   /** The rows' room: `md` (the default) or `sm`, dense, for a long list read across. */
   size?: 'sm' | 'md' | undefined;
   /**
@@ -40,96 +36,73 @@ export interface TableProps
  *   <TableFrameFooter><ListPagination … /></TableFrameFooter>
  * </TableFrame>
  * ```
+ *
+ * Its look is CSS (table.css), by the table's `data-layout` and `data-size` and the cells'
+ * `data-kind`.
  */
-export function Table({ layout, size, maxHeight, className, ...props }: TableProps) {
+export function Table({ layout = 'table', size = 'md', maxHeight, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
       data-scroll-y={maxHeight === undefined ? undefined : ''}
-      className={styles.root()}
       style={maxHeight === undefined ? undefined : { maxHeight }}
     >
-      <table
-        data-slot="table"
-        data-layout={layout ?? 'table'}
-        data-size={size ?? 'md'}
-        className={cn(styles.table({ layout }), className)}
-        {...props}
-      />
+      <table data-slot="table" data-layout={layout} data-size={size} {...props} />
     </div>
   );
 }
 
-export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
-  return <thead data-slot="table-header" className={cn(styles.header(), className)} {...props} />;
+export function TableHeader(props: ComponentProps<'thead'>) {
+  return <thead data-slot="table-header" {...props} />;
 }
 
-export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
-  return <tbody data-slot="table-body" className={cn(styles.body(), className)} {...props} />;
+export function TableBody(props: ComponentProps<'tbody'>) {
+  return <tbody data-slot="table-body" {...props} />;
 }
 
-export function TableFooter({ className, ...props }: ComponentProps<'tfoot'>) {
-  return <tfoot data-slot="table-footer" className={cn(styles.footer(), className)} {...props} />;
+export function TableFooter(props: ComponentProps<'tfoot'>) {
+  return <tfoot data-slot="table-footer" {...props} />;
 }
 
 /** `data-state="selected"` highlights it. */
-export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
-  return <tr data-slot="table-row" className={cn(styles.row(), className)} {...props} />;
+export function TableRow(props: ComponentProps<'tr'>) {
+  return <tr data-slot="table-row" {...props} />;
 }
 
-export interface TableHeadProps
-  extends ComponentProps<'th'>, Pick<VariantProps<typeof tableStyles>, 'kind'> {}
+export interface TableHeadProps extends ComponentProps<'th'> {
+  /** `check` or `menu` for the column of checkboxes or of ⋯, as its cells. */
+  kind?: TableCellKind | undefined;
+}
 
 /** A column heading; pass `scope="col"` (the default here). `kind="check"` / `"menu"` as its cells. */
-export function TableHead({ kind, className, scope = 'col', ...props }: TableHeadProps) {
-  return (
-    <th
-      data-slot="table-head"
-      data-kind={kind ?? 'default'}
-      scope={scope}
-      className={cn(styles.head({ kind }), className)}
-      {...props}
-    />
-  );
+export function TableHead({ kind = 'default', scope = 'col', ...props }: TableHeadProps) {
+  return <th data-slot="table-head" data-kind={kind} scope={scope} {...props} />;
 }
 
-export interface TableCellProps
-  extends ComponentProps<'td'>, Pick<VariantProps<typeof tableStyles>, 'kind'> {}
+export interface TableCellProps extends ComponentProps<'td'> {
+  /** What it holds: default by default. */
+  kind?: TableCellKind | undefined;
+}
 
 /**
  * What the cell holds: `name` (the row's name; a link inside covers the row),
  * `meta` (a secondary value: a date, a count), `fact` (the main fact a phone
  * shows under the name, as the status), `check` (the row's checkbox), `menu` (its ⋯).
  */
-export function TableCell({ kind, className, ...props }: TableCellProps) {
-  return (
-    <td
-      data-slot="table-cell"
-      data-kind={kind ?? 'default'}
-      className={cn(styles.cell({ kind }), className)}
-      {...props}
-    />
-  );
+export function TableCell({ kind = 'default', ...props }: TableCellProps) {
+  return <td data-slot="table-cell" data-kind={kind} {...props} />;
 }
 
-export function TableCaption({ className, ...props }: ComponentProps<'caption'>) {
-  return (
-    <caption data-slot="table-caption" className={cn(styles.caption(), className)} {...props} />
-  );
+export function TableCaption(props: ComponentProps<'caption'>) {
+  return <caption data-slot="table-caption" {...props} />;
 }
 
 /** A border around a table and what belongs to it (the pages under it), the rows clipped to it. */
-export function TableFrame({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="table-frame" className={cn(styles.frame(), className)} {...props} />;
+export function TableFrame(props: ComponentProps<'div'>) {
+  return <div data-slot="table-frame" {...props} />;
 }
 
 /** The row at the bottom of a frame: what is shown, the page size and the pages. */
-export function TableFrameFooter({ className, ...props }: ComponentProps<'div'>) {
-  return (
-    <div
-      data-slot="table-frame-footer"
-      className={cn(styles.frameFooter(), className)}
-      {...props}
-    />
-  );
+export function TableFrameFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="table-frame-footer" {...props} />;
 }

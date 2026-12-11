@@ -12,6 +12,7 @@ import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
 import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
 import { Card, CardTitle } from '../dist/components/card/card.js';
 import { CodeBlock } from '../dist/components/code-block/code-block.js';
+import { DataList } from '../dist/components/data-list/data-list.js';
 import { Empty } from '../dist/components/empty/empty.js';
 import { IconButtonSkeleton } from '../dist/components/icon-button/icon-button-skeleton.js';
 import { Kbd } from '../dist/components/kbd/kbd.js';
@@ -23,6 +24,8 @@ import { ControlSkeleton } from '../dist/components/skeleton/control-skeleton.js
 import { Skeleton } from '../dist/components/skeleton/skeleton.js';
 import { TextSkeleton } from '../dist/components/skeleton/text-skeleton.js';
 import { Spinner } from '../dist/components/spinner/spinner.js';
+import { Table, TableCell } from '../dist/components/table/table.js';
+import { TextLink } from '../dist/components/text-link/text-link.js';
 
 /*
  * The display components whose looks are CSS (skeleton.css, avatar.css …): their axes reach the
@@ -184,6 +187,39 @@ test('Card, Empty and CodeBlock: their axes as data-*, defaults too, a className
   ]);
 });
 
+test('DataList, Table and TextLink: their axes as data-*, defaults too, a className as it is', () => {
+  assertAttributes([
+    {
+      html: render(DataList, { className: 'app' }),
+      expected: {
+        'data-slot': 'data-list',
+        'data-orientation': 'vertical',
+        'data-size': 'md',
+        class: 'app',
+      },
+    },
+    {
+      html: render(Table, { className: 'app' }),
+      slot: 'table',
+      expected: { 'data-slot': 'table', 'data-layout': 'table', 'data-size': 'md', class: 'app' },
+    },
+    {
+      html: render(TextLink, { href: '#plan', className: 'app' }, 'Plan'),
+      expected: {
+        href: '#plan',
+        class: 'app',
+        'data-slot': 'text-link',
+        'data-underline': 'always',
+      },
+    },
+  ]);
+
+  assert.match(
+    render(Table, {}, h('tbody', {}, h('tr', {}, h(TableCell, {}, '1')))),
+    /<td data-slot="table-cell" data-kind="default">/,
+  );
+});
+
 test('Card writes its own slot over one passed in, so render composition keeps its look', () => {
   assert.equal(attributesOf(render(Card, { 'data-slot': 'sortable-item' }))['data-slot'], 'card');
 });
@@ -204,17 +240,25 @@ test('Progress, Meter and ProgressRing: the primary tone by default, any of the 
 test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
   const moved = [
     'avatar',
+    'breadcrumb',
     'card',
     'code-block',
+    'contents',
+    'data-list',
     'empty',
+    'flag',
     'link-overlay',
     'meter',
+    'pagination',
     'progress',
     'progress-ring',
     'row-list',
     'separator',
     'skeleton',
+    'skip-nav',
     'spinner',
+    'table',
+    'text-link',
   ];
 
   const theme = await readFile(join(src, 'styles/theme.css'), 'utf8');
