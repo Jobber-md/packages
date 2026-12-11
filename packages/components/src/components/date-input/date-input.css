@@ -1,0 +1,44 @@
+/*
+ * DateInput and TimeInput: a date or a time typed part by part. The box is a control group's frame
+ * (`@utility control-group`, utilities/control.css: the control's border, the focus outline while
+ * a part has focus, red while invalid); in it each part is a small input that fills with the focus
+ * colour while it has focus, and the text between parts (dots, colons) is muted. `data-size` on the
+ * box is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Needs theme.css.
+ *
+ * A DateTimePicker's time is ui-sdk's time input too, with a look of its own in the picker's box
+ * (date-time-picker.css). It keeps ui-sdk's `time-input` slot, which a Field reads to find its
+ * control, so the rules here leave out a time inside a DateTimePicker's box.
+ */
+@layer components {
+  [data-slot='date-input'],
+  [data-slot='time-input']:not([data-slot='date-time-picker-group'] *) {
+    --ui-control-h: var(--height-control-md);
+
+    @apply control-group;
+    /* No buttons in it, so it clips what a narrow field can't hold. */
+    @apply cursor-text overflow-hidden px-2.5 tabular-nums;
+
+    &[data-size='sm'] {
+      --ui-control-h: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      --ui-control-h: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --ui-control-h: var(--height-control-xl);
+    }
+  }
+
+  /* As wide as its digits (tabular, a `ch` each) and half a digit for its focus fill's padding. */
+  [data-slot='date-input-segment'],
+  [data-slot='time-input-segment']:not([data-slot='date-time-picker-group'] *) {
+    @apply h-6 w-[2.5ch] shrink-0 rounded-sm bg-transparent px-0.5 text-center control-text text-neutral caret-transparent outline-none;
+    @apply selection:bg-transparent placeholder:text-neutral-subtle;
+    @apply focus:bg-primary focus:text-on-primary focus:placeholder:text-on-primary;
+    @apply disabled:cursor-not-allowed;
+    @apply data-[type=dayPeriod]:w-[3.5ch] data-[type=year]:w-[4.5ch];
+    @apply data-[type=literal]:w-auto data-[type=literal]:px-0 data-[type=literal]:text-neutral-muted;
+  }
+}

@@ -7,9 +7,7 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { mergeClass } from '#/utils/cn.js';
 
-import { dateInputStyles } from './date-input.styles.js';
 import { segmentRender } from './segment-render.js';
 
 export { createDateInputController } from '@ui-sdk/react/date-input';
@@ -20,8 +18,6 @@ export type {
   HourCycle,
 } from '@ui-sdk/react/date-input';
 
-const styles = dateInputStyles();
-
 type SdkDateInputProps = ComponentProps<typeof Sdk.DateInput>;
 
 export type DateInputProps = Loose<SdkDateInputProps> & {
@@ -30,7 +26,7 @@ export type DateInputProps = Loose<SdkDateInputProps> & {
 };
 
 /**
- * The box with every part; `children` as a function of the state renders them yourself.
+ * The box with every part (its look is date-input.css, by `data-size`); `children` as a function of the state renders them yourself.
  *
  * On ui-sdk: a date typed part by part (day, month, year), in the order and with the
  * separators of the page's language, as a native date input would. Digits fill a part and
@@ -52,15 +48,11 @@ export type DateInputProps = Loose<SdkDateInputProps> & {
  * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
  * a FieldError for them takes the app's text with `match="customError"`.
  */
-export function DateInput({ locale, size, className, children, ...props }: DateInputProps) {
+export function DateInput({ locale, size = 'md', children, ...props }: DateInputProps) {
   const language = useLocale(locale);
 
   return (
-    <Sdk.DateInput
-      {...defined(props)}
-      locale={language}
-      className={mergeClass(styles.root({ size }), className)}
-    >
+    <Sdk.DateInput {...defined(props)} locale={language} data-size={size}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <DateInputSegment key={segment.key} segment={segment} />))}
@@ -77,12 +69,11 @@ export type DateInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
   };
 
 /** One part, from the root's `segments`: an input, or the text between two of them. */
-export function DateInputSegment({ className, emptyText, ...props }: DateInputSegmentProps) {
+export function DateInputSegment({ emptyText, ...props }: DateInputSegmentProps) {
   return (
     <Sdk.DateInputSegment
       {...(emptyText ? segmentRender(props.segment, emptyText) : {})}
       {...defined(props)}
-      className={mergeClass(styles.segment(), className)}
     />
   );
 }

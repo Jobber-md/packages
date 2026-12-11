@@ -8,9 +8,6 @@ import { useLocale } from '#/components/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { ControlSize } from '#/styles/recipes.js';
-import { mergeClass } from '#/utils/cn.js';
-
-import { timeInputStyles } from './time-input.styles.js';
 
 export { createTimeInputController } from '@ui-sdk/react/time-input';
 export type {
@@ -18,8 +15,6 @@ export type {
   TimeInputController,
   TimeInputGranularity,
 } from '@ui-sdk/react/time-input';
-
-const styles = timeInputStyles();
 
 type SdkTimeInputProps = ComponentProps<typeof Sdk.TimeInput>;
 
@@ -29,7 +24,7 @@ export type TimeInputProps = Loose<SdkTimeInputProps> & {
 };
 
 /**
- * The box with every part; `children` as a function of the state renders them yourself.
+ * The box with every part (its look is DateInput's, date-input.css, by `data-size`); `children` as a function of the state renders them yourself.
  *
  * On ui-sdk: a time of day typed part by part, on the clock of its locale (24 h in most,
  * 12 h with AM/PM in American English; `hourCycle` sets it). Works as DateInput does.
@@ -46,15 +41,11 @@ export type TimeInputProps = Loose<SdkTimeInputProps> & {
  * `emptyText`; the clock is `locale`'s (see DateInput); ui-sdk's
  * message for a half-typed time is English (`customError`), as DateInput's.
  */
-export function TimeInput({ locale, size, className, children, ...props }: TimeInputProps) {
+export function TimeInput({ locale, size = 'md', children, ...props }: TimeInputProps) {
   const language = useLocale(locale);
 
   return (
-    <Sdk.TimeInput
-      {...defined(props)}
-      locale={language}
-      className={mergeClass(styles.root({ size }), className)}
-    >
+    <Sdk.TimeInput {...defined(props)} locale={language} data-size={size}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <TimeInputSegment key={segment.key} segment={segment} />))}
@@ -71,12 +62,11 @@ export type TimeInputSegmentProps = Loose<Omit<SdkSegmentProps, 'segment'>> &
   };
 
 /** One part, from the root's `segments`: an input, or the colon between two of them. */
-export function TimeInputSegment({ className, emptyText, ...props }: TimeInputSegmentProps) {
+export function TimeInputSegment({ emptyText, ...props }: TimeInputSegmentProps) {
   return (
     <Sdk.TimeInputSegment
       {...(emptyText ? segmentRender(props.segment, emptyText) : {})}
       {...defined(props)}
-      className={mergeClass(styles.segment(), className)}
     />
   );
 }

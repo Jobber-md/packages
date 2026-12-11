@@ -1,15 +1,13 @@
-import { dateInputStyles } from '@jobber-space/components/date-input/styles';
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { TimeInput } from '@jobber-space/components/time-input';
+import { TimeInput, timeInputVariants } from '@jobber-space/components/time-input';
 
-import { attributes, boolean, options, variantsOf } from '../controls';
+import { attributes, boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   hourCycle: options(['24', '12']),
   granularity: options(['minute', 'second']),
-  // TimeInput's box is DateInput's.
-  ...variantsOf(dateInputStyles, ['size']),
+  size: options(timeInputVariants.size, 'md'),
   filled: boolean(true),
   lunch: boolean(),
   disabled: boolean(),
