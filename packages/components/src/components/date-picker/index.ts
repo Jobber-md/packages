@@ -19,8 +19,9 @@ export type {
   DatePickerInputProps,
   DatePickerTriggerProps,
   DatePickerCalendarProps,
+  DateErrorText,
+  DateFieldError,
 } from './date-picker.js';
 export { DatePickerSkeleton } from './date-picker-skeleton.js';
 export type { DatePickerSkeletonProps } from './date-picker-skeleton.js';
-export type { DateErrorText, DateFieldError } from './picker.js';
 export { datePickerVariants } from './date-picker-variants.js';

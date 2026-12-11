@@ -4,34 +4,32 @@ import type { ChangeDetails } from '@ui-sdk/core';
 import * as SdkField from '@ui-sdk/react/field';
 import * as Sdk from '@ui-sdk/react/time-input';
 import type { TimeInputValueChangeReason } from '@ui-sdk/react/time-input';
-import { createContext, use, useMemo, useState } from 'react';
+import { createContext, use, useCallback, useMemo, useState } from 'react';
 import type { ComponentProps, FocusEvent, ReactNode } from 'react';
 
-import { formatDate } from '#/components/date-picker/date-picker.js';
 import {
   chooseDateLabel,
-  PickerCalendar,
-  PickerClear,
-  PickerContent,
-  PickerError,
-  PickerFooter,
-  PickerGroup,
-  PickerInput,
+  DatePickerCalendar,
+  DatePickerClear,
+  DatePickerContent,
+  DatePickerError,
+  DatePickerFooter,
+  DatePickerGroup,
+  DatePickerInput,
+  DatePickerTrigger,
+  formatDate,
   PickerRoot,
-  PickerTrigger,
-  useControllableState,
   usePicker,
-} from '#/components/date-picker/picker.js';
+} from '#/components/date-picker/date-picker.js';
 import type {
-  PickerCalendarProps,
-  PickerContentProps,
-  PickerGroupProps,
-  PickerInputProps,
+  DatePickerCalendarProps,
+  DatePickerGroupProps,
+  DatePickerInputProps,
+  DatePickerTriggerProps,
+  DatePickerValueDetails,
   PickerLayoutProps,
   PickerOptions,
-  PickerTriggerProps,
-  PickerValueDetails,
-} from '#/components/date-picker/picker.js';
+} from '#/components/date-picker/date-picker.js';
 import { useLocale } from '#/components/locale/locale.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
@@ -57,7 +55,7 @@ function useDateTimePicker() {
 
 /** Why the value changed: the day (as DatePicker's) or the time typed or stepped. */
 export type DateTimePickerValueDetails =
-  | PickerValueDetails
+  | DatePickerValueDetails
   | ChangeDetails<TimeInputValueChangeReason>;
 
 export interface DateTimePickerProps
@@ -206,53 +204,55 @@ export function DateTimePicker({
   );
 }
 
-export type DateTimePickerGroupProps = PickerGroupProps;
+export type DateTimePickerGroupProps = DatePickerGroupProps;
 
 /** The field's box: the day's text field, the time and the calendar button. */
 export function DateTimePickerGroup(props: DateTimePickerGroupProps) {
-  return <PickerGroup dataSlot="date-time-picker-group" {...props} />;
+  return <DatePickerGroup data-slot="date-time-picker-group" {...props} />;
 }
 
-export type DateTimePickerInputProps = PickerInputProps;
+export type DateTimePickerInputProps = DatePickerInputProps;
 
 /** The day's text field: a Field's control (its label names it), as DatePicker's. */
 export function DateTimePickerInput(props: DateTimePickerInputProps) {
-  return <PickerInput {...props} />;
+  return <DatePickerInput {...props} />;
 }
 
-export type DateTimePickerTriggerProps = PickerTriggerProps;
+export type DateTimePickerTriggerProps = DatePickerTriggerProps;
 
 /** The calendar button at the box's end, named "Choose date, 30 Oct 2026, 14:30". */
 export function DateTimePickerTrigger(props: DateTimePickerTriggerProps) {
   const { value, locale } = useDateTimePicker();
-  return <PickerTrigger label={chooseDateLabel(formatDateTime(value, locale))} {...props} />;
+  return (
+    <DatePickerTrigger aria-label={chooseDateLabel(formatDateTime(value, locale))} {...props} />
+  );
 }
 
 /** Why the day or the time typed is refused, under the box, outside a form's field. */
 export function DateTimePickerError(props: Omit<ComponentProps<'p'>, 'children'>) {
-  return <PickerError dataSlot="date-time-picker-error" {...props} />;
+  return <DatePickerError data-slot="date-time-picker-error" {...props} />;
 }
 
 /** The popup under the box; placement props (`align`, `side`) and `className` go to it. */
-export function DateTimePickerContent(props: PickerContentProps) {
-  return <PickerContent label="Choose date" {...props} />;
+export function DateTimePickerContent(props: ComponentProps<typeof DatePickerContent>) {
+  return <DatePickerContent {...props} />;
 }
 
-export type DateTimePickerCalendarProps = PickerCalendarProps;
+export type DateTimePickerCalendarProps = DatePickerCalendarProps;
 
 /** The calendar of the popup: a day keeps the time already set, and closes it. */
 export function DateTimePickerCalendar(props: DateTimePickerCalendarProps) {
-  return <PickerCalendar dataSlot="date-time-picker-calendar" {...props} />;
+  return <DatePickerCalendar data-slot="date-time-picker-calendar" {...props} />;
 }
 
 /** A row under the calendar: the clear button. */
-export function DateTimePickerFooter(props: Omit<ComponentProps<typeof PickerFooter>, 'dataSlot'>) {
-  return <PickerFooter dataSlot="date-time-picker-footer" {...props} />;
+export function DateTimePickerFooter(props: ComponentProps<'div'>) {
+  return <DatePickerFooter data-slot="date-time-picker-footer" {...props} />;
 }
 
 /** Empties the picker and closes it; its text as children. */
-export function DateTimePickerClear(props: ComponentProps<typeof PickerClear>) {
-  return <PickerClear {...props} />;
+export function DateTimePickerClear(props: ComponentProps<typeof DatePickerClear>) {
+  return <DatePickerClear {...props} />;
 }
 
 export type DateTimePickerTimeProps = Omit<
@@ -321,6 +321,31 @@ export function DateTimePickerTime({
       </Sdk.TimeInput>
     </SdkField.Field>
   );
+}
+
+/*
+ * A value that is controlled when `value` is given and kept here otherwise: the moment, which
+ * joins ui-sdk's day and the time input's time into one.
+ */
+function useControllableState<T, Details>(
+  value: T | undefined,
+  defaultValue: T,
+  onChange: ((value: T, details: Details) => void) | undefined,
+): [T, (value: T, details: Details) => void] {
+  const [own, setOwn] = useState(defaultValue);
+  const controlled = value !== undefined;
+  const set = useCallback(
+    (next: T, details: Details) => {
+      if (!controlled) {
+        setOwn(next);
+      }
+
+      onChange?.(next, details);
+    },
+    [controlled, onChange],
+  );
+
+  return [controlled ? value : own, set];
 }
 
 /** `'2026-11-01T09:30'` → `'2026-11-01'`. */
