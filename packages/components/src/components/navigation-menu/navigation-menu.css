@@ -1,0 +1,80 @@
+/*
+ * NavigationMenu: a row of links and triggers whose contents show in one popup, the viewport, on
+ * the popover's surface (`@utility popup-surface`). A trigger and a link take `variant`: `default`
+ * or `bar`, the links of an app's top bar, as tall as the bar, the current one underlined. Needs
+ * theme.css.
+ *
+ * Moving between triggers while the menu is open, three things run together in
+ * --transition-duration-normal: the viewport glides to the new trigger, resizes to the new content
+ * (ui-sdk's --viewport-width and --viewport-height), and the contents cross-fade, sliding in from
+ * the side of the trigger they belong to (`data-motion`: `from-start` and `from-end` on the one
+ * coming in, `to-start` and `to-end` on the one giving way). Size and position are the only layout
+ * properties animated here; ui-sdk documents them for exactly this.
+ */
+@layer components {
+  [data-slot='navigation-menu'] {
+    @apply relative;
+  }
+
+  [data-slot='navigation-menu-list'] {
+    @apply flex items-center gap-1;
+  }
+
+  /*
+   * The default look; a bar's replaces it whole (`:not()`), so nothing of it, a radius or a fill,
+   * stays under the bar's.
+   */
+  [data-slot='navigation-menu-trigger']:not([data-variant='bar']) {
+    @apply inline-flex h-control-md items-center gap-1 rounded-md px-3 text-md font-medium text-neutral focus-ring select-none hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed data-open:bg-neutral-subtle-hover;
+  }
+
+  [data-slot='navigation-menu-link']:not([data-variant='bar']) {
+    @apply block rounded-md px-3 py-2 text-md text-neutral focus-ring hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed data-current:font-medium;
+  }
+
+  /* The links of an app's top bar: as tall as the bar, the current one underlined. */
+  :is(
+    [data-slot='navigation-menu-trigger'],
+    [data-slot='navigation-menu-link']
+  )[data-variant='bar'] {
+    @apply inline-flex h-full items-center gap-1 px-2.5 text-md font-medium whitespace-nowrap text-neutral-muted select-none;
+    @apply transition-[color,box-shadow] duration-fast ease-out hover:text-neutral;
+    @apply data-current:text-neutral data-current:shadow-[inset_0_-0.125rem_0_var(--text-primary)];
+    @apply data-open:text-neutral;
+    @apply focus-ring;
+    @apply focus-visible:-outline-offset-2;
+  }
+
+  /* The trigger's chevron turns over while its content is open. */
+  [data-slot='navigation-menu-chevron'] {
+    @apply size-icon-sm text-neutral-subtle transition-transform duration-normal ease-out;
+
+    [data-slot='navigation-menu-trigger'][data-open] > & {
+      @apply rotate-180;
+    }
+  }
+
+  /*
+   * At the viewport's corner, its own width, so the viewport takes its size. The room is on the
+   * content, not the viewport: --popup-padding where a project sets one, as a menu's. A long one
+   * scrolls inside the screen's height.
+   */
+  [data-slot='navigation-menu-content'] {
+    @apply absolute start-0 top-0 max-h-(--panel-height) w-max overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(3)*var(--density)))];
+    @apply transition-[opacity,translate] duration-normal ease-out;
+    @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+    @apply motion-safe:data-starting-style:data-[motion=from-start]:-translate-x-1/4;
+    @apply motion-safe:data-starting-style:data-[motion=from-end]:translate-x-1/4;
+    @apply motion-safe:data-ending-style:data-[motion=to-start]:-translate-x-1/4;
+    @apply motion-safe:data-ending-style:data-[motion=to-end]:translate-x-1/4;
+  }
+
+  /* The one popup the open content shows in, clipped to the content's size. */
+  [data-slot='navigation-menu-viewport'] {
+    @apply popup-surface;
+    @apply in-place-popup;
+    @apply anchored-motion;
+    @apply h-(--viewport-height) w-(--viewport-width) max-w-(--available-width) overflow-hidden [--panel-height:var(--available-height)];
+    @apply transition-[opacity,scale,width,height,left,top] duration-normal;
+  }
+}
