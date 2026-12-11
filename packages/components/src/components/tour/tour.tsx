@@ -12,13 +12,9 @@ import type { ButtonProps } from '#/components/button/index.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import { cn, mergeClass } from '#/utils/cn.js';
 
 import { tour } from './tour.core.js';
 import type { TourContentState, TourOptions, TourOutcome } from './tour.core.js';
-import { tourStyles } from './tour.styles.js';
-
-const styles = tourStyles();
 
 const parts = createParts(tour, {
   spotlight: 'div',
@@ -139,7 +135,6 @@ const placements = {
  * one and glides to its new place; Next takes the focus.
  */
 export function TourContent({
-  className,
   side = 'right',
   align = 'start',
   sideOffset = 12,
@@ -153,7 +148,6 @@ export function TourContent({
     {},
     {
       ...defined(props),
-      className: mergeClass(styles.popup(), className),
       render: (partProps, state) => (
         <Sdk.PopoverContent
           {...partProps}
@@ -184,7 +178,7 @@ const noSubscription = () => () => {};
  * ui-sdk's (`bindLayer`) it would also take the step's Esc and outside presses. Not on the
  * server, which has no `<body>` to portal to.
  */
-export function TourSpotlight({ className, ...props }: Loose<PartProps<'div'>>) {
+export function TourSpotlight(props: Loose<PartProps<'div'>>) {
   const inBrowser = useSyncExternalStore(
     noSubscription,
     () => true,
@@ -196,8 +190,8 @@ export function TourSpotlight({ className, ...props }: Loose<PartProps<'div'>>) 
   }
 
   return createPortal(
-    <parts.Spotlight {...defined(props)} className={mergeClass(styles.spotlight(), className)}>
-      <span className={styles.ring()} />
+    <parts.Spotlight {...defined(props)}>
+      <span data-slot="tour-ring" />
     </parts.Spotlight>,
     document.body,
   );
@@ -205,15 +199,14 @@ export function TourSpotlight({ className, ...props }: Loose<PartProps<'div'>>) 
 
 /** The step's texts, read out as each step comes; they fade in. */
 export function TourHeader({
-  className,
   children,
   ...props
 }: Loose<Omit<PartProps<'div'>, 'children'>> & { children?: ReactNode }) {
   return (
-    <parts.Header {...defined(props)} className={mergeClass(styles.header(), className)}>
+    <parts.Header {...defined(props)}>
       {/* New for every step, so the step's text fades in. */}
       {({ step }) => (
-        <div key={step} className={styles.text()}>
+        <div key={step} data-slot="tour-text">
           {children}
         </div>
       )}
@@ -222,47 +215,35 @@ export function TourHeader({
 }
 
 /** "2 / 5": where in the tour the step is; the text is the app's. */
-export function TourProgress({ className, ...props }: ComponentProps<'p'>) {
-  return <p data-slot="tour-progress" className={cn(styles.progress(), className)} {...props} />;
+export function TourProgress(props: ComponentProps<'p'>) {
+  return <p data-slot="tour-progress" {...props} />;
 }
 
 /** Names the step, an `h2`. */
-export function TourTitle({
-  className,
-  render,
-  ...props
-}: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
-  return (
-    <Sdk.PopoverTitle
-      className={mergeClass(styles.title(), className)}
-      {...defined(props)}
-      render={withSlot('tour-title', 'h2', render)}
-    />
-  );
+export function TourTitle({ render, ...props }: Loose<ComponentProps<typeof Sdk.PopoverTitle>>) {
+  return <Sdk.PopoverTitle {...defined(props)} render={withSlot('tour-title', 'h2', render)} />;
 }
 
 /** Describes the step, a `p`. */
 export function TourDescription({
-  className,
   render,
   ...props
 }: Loose<ComponentProps<typeof Sdk.PopoverDescription>>) {
   return (
     <Sdk.PopoverDescription
-      className={mergeClass(styles.description(), className)}
       {...defined(props)}
       render={withSlot('tour-description', 'p', render)}
     />
   );
 }
 
-export function TourFooter({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="tour-footer" className={cn(styles.footer(), className)} {...props} />;
+export function TourFooter(props: ComponentProps<'div'>) {
+  return <div data-slot="tour-footer" {...props} />;
 }
 
 /** Back and Next, at the end of the footer. */
-export function TourActions({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="tour-actions" className={cn(styles.actions(), className)} {...props} />;
+export function TourActions(props: ComponentProps<'div'>) {
+  return <div data-slot="tour-actions" {...props} />;
 }
 
 /**
