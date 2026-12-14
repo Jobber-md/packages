@@ -359,3 +359,12 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    `:root, [data-color-scheme]`, the colours' selector. `tailwind.css` imports `styles.css` alone until step 5, as
    `styles.css` imports the bridge till then. `bridge.css` and `cn.config.mjs` are left out of formatting, as
    generated files. The safe-area utilities stay in `utilities/` until step 4.
+5. **Step 2 as built.** `pnpm --filter @jobber-space/components css-plain-draft [file …]` writes the drafts and
+   `report.md` into `.css-draft/`, which git leaves out. A shared look the file applies stays a marker, not a copy
+   of it: the part joins the look's `:is()` list (2.6). Every `--tw-*` variable becomes its value, from its rule and
+   the rules on the same element it sits in. What Tailwind composes from several of them (a shadow beside a ring, a
+   translate, a scale, a backdrop filter) is marked to check: the script can't see a rule beside the part's own
+   that sets one too. Rules of one selector join where no rule between them sets a property they set, and a
+   Tailwind default the next line of its rule overrides is dropped and listed. The safe-area utilities expand. On
+   the files of step 1: 103 drafts with none of Tailwind's syntax left, 118 composed values to check, and 26
+   declarations dropped, each a default that its rule sets again.
