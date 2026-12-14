@@ -73,7 +73,8 @@
     "format": "oxfmt",
     "test": "node --test test/*.test.mjs",
     "default-theme": "node scripts/default-theme.mjs",
-    "bridge": "node scripts/bridge.mjs"
+    "bridge": "node scripts/bridge.mjs",
+    "css-plain-draft": "node scripts/css-plain-draft.mjs"
   },
   "dependencies": {
     "@jobber-space/utils": "0.0.2",
