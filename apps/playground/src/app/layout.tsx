@@ -8,6 +8,7 @@ import { Toaster } from '@jobber-space/components/toast';
 import { cn } from '#/lib/cn';
 import { geistMono, geistSans } from '#/lib/fonts';
 import { playgroundLocale } from '#/lib/locale';
+import { siteColorsScript } from '#/lib/site-colors';
 import { PlaygroundBar } from '#/shell/playground-bar';
 import { PlaygroundNav } from '#/shell/playground-nav';
 import { PlaygroundPreferences } from '#/shell/playground-preferences';
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={cn(geistSans.variable, geistMono.variable)}
     >
       <body className="min-h-dvh font-sans text-md antialiased">
+        {/* The colours chosen in the bar, before the first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: siteColorsScript }} />
         {/* The kit's parts format dates and numbers in it, on the server too. */}
         <LocaleProvider locale={playgroundLocale}>
           <PlaygroundPreferences>

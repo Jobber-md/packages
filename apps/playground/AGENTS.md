@@ -45,6 +45,9 @@ component with its props as controls, and a page for the theme. It has no build,
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
+- The bar's palette (`src/components/site-colors.tsx`) changes the whole playground's seeds, kept in localStorage
+  (`src/lib/site-colors.ts`), so a component is seen in another company's colours. A capture opens a clean browser, so
+  it always has the kit's.
 - **A new `@jobber-space/components` component gets a story** in the same change.
 
 ## Docs
@@ -76,7 +79,8 @@ goes into the PR's description.
 
 ## Foundations
 
-- What isn't one component: the type, the colour roles, the company colour and roundness (`/theme`).
+- What isn't one component: the type, the colour roles, the company colour and roundness (`/theme`), the theme at run
+  time (`/theme-editor`), the components' own variables (`/component-tokens`).
   `src/foundations/foundations.ts` lists them (slug, title, one line), `src/app/<slug>/page.tsx` renders one inside
   `FoundationPage`; the index and the list show them after the components.
 
