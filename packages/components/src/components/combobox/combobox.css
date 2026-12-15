@@ -129,7 +129,7 @@
 
   [data-slot='combobox-chip-remove'] {
     @apply rounded-sm text-neutral-muted outline-none hover:text-neutral;
-    @apply [&_svg:not([class*='size-'])]:size-icon-xs;
+    @apply [&_svg]:block [&_svg:not([class*='size-'])]:size-icon-xs;
     /*
      * On a touch screen a plain `tap-target` would cover the chip's label and its neighbours, so a
      * tap on a name would remove it. Instead the × takes the chip's end at full height, 32×32, and

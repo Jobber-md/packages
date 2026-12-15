@@ -250,8 +250,8 @@ The rules for writing it:
 
 - **Spacing is rem,** not Tailwind's scale: `gap-2` is `0.5rem`, and `--spacing(5)` is `1.25rem`. Where the design
   scales with density it says so: `calc(1.25rem * var(--density))`.
-- **Nothing relies on preflight.** A border is written whole (`1px solid var(--border-neutral)`), a button sets its
-  own font, colour and background. A part looks the same with Tailwind and without it. The kit ships no reset.
+- **Nothing relies on preflight.** A part looks the same with Tailwind and without it: what preflight gave it comes
+  from `styles/base.css`, one rule for the kit's parts alone (section 4, item 8).
 - **A variant is a selector.** `hover:` is `&:hover` under `@media (hover: hover)`, `data-disabled:` is
   `&[data-disabled]`, `[&_svg]:` is `& svg`, `pointer-coarse:` is `@media (pointer: coarse)`, `motion-reduce:` is
   `@media (prefers-reduced-motion: reduce)`, `max-md:` is `@media (width < 48rem)`.
@@ -383,7 +383,11 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    the lists too. Every computed style of 1804 cases (sizes, invalid, disabled, read-only, checked, right to left;
    at rest, hovered, pressed, focused; a mouse and a touch screen) is the same in Chrome as on `main`, but for the
    empty layers Tailwind put before a thumb's shadow.
-8. **Not held yet: "nothing relies on preflight" (2.7).** The plain files so far, the toned group's and the fields',
-   look the same only beside Tailwind's reset: without it a button has the browser's border, grey background and
-   font, and a part with a border or padding is wider (`box-sizing`). An app sees none of it while Tailwind is
-   required; it has to be settled before step 5 makes Tailwind optional.
+8. **The kit has a base rule after all.** 2.7 asked each part to write what preflight gave it. Measured on the
+   playground without preflight, nearly every part needed it (`box-sizing`, margins, a button's font and background,
+   a list's markers, a link's underline), so it is one file instead, `styles/base.css` in `@layer base`: for the
+   kit's parts alone (`[data-slot]`), with no weight (`:where()`). It isn't a reset of the page: an element of the
+   app's own keeps what the page gives it, inside a part too, and so does the page's font and line height. An element
+   the kit draws without a slot (an icon, a calendar's empty cell) gets its display and padding in its component. In
+   Chrome, the 9293 parts on the playground's 103 pages are the same with preflight and without it, and with Tailwind
+   the rule changes nothing.

@@ -131,7 +131,7 @@
     @apply mt-1 flex w-full;
 
     & > td {
-      @apply min-h-(--cell-size) min-w-(--cell-size) flex-1;
+      @apply min-h-(--cell-size) min-w-(--cell-size) flex-1 p-0;
     }
   }
 

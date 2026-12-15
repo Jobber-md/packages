@@ -1,0 +1,118 @@
+/*
+ * What the kit's parts start from, instead of the browser's own look: no margin, padding or border
+ * a component didn't write, its width with the padding and border inside, a button, a field and a
+ * link in the text around them. It is for a page without a reset of its own. Beside Tailwind's
+ * preflight, which says the same of every element, it changes nothing.
+ *
+ * The kit's parts alone (`data-slot`), never the page's elements: the page's look is the app's. So
+ * an element of the page's own inside a part (a paragraph in a Card) keeps what the page gives it.
+ *
+ * Every selector weighs nothing (`:where()`) and the layer is under the components, so a part's
+ * rule, an app's utility and an app's own base rule for an element all win over it.
+ */
+@layer base {
+  :where([data-slot]),
+  :where([data-slot])::before,
+  :where([data-slot])::after,
+  :where([data-slot])::backdrop {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    /* Not the shorthand: the colour is tokens.css's for every element. */
+    border-style: solid;
+    border-width: 0;
+  }
+
+  :where(button, input, select, textarea):where([data-slot]) {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+
+  /* A file field's own button reads as the text around it, with a gap after it. */
+  :where([data-slot])::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    margin-inline-end: 4px;
+    padding: 0;
+    border: 0 solid;
+    border-radius: 0;
+    background-color: transparent;
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    opacity: 1;
+    appearance: button;
+  }
+
+  /* Firefox fades a placeholder and reddens a field it finds invalid; the kit writes both itself. */
+  :where([data-slot])::placeholder {
+    opacity: 1;
+  }
+
+  :where([data-slot]:-moz-ui-invalid) {
+    box-shadow: none;
+  }
+
+  /* Safari leaves room for a magnifier before a search field's text. */
+  :where([data-slot])::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+
+  /* A Safari button draws its corners only so. */
+  :where(button):where([data-slot]) {
+    appearance: button;
+  }
+
+  :where(textarea):where([data-slot]) {
+    resize: vertical;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6):where([data-slot]) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  :where(code, kbd, samp, pre):where([data-slot]) {
+    font-family: var(--font-mono);
+    font-size: 1em;
+  }
+
+  :where(a):where([data-slot]) {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+
+  :where(ol, ul):where([data-slot]) {
+    list-style: none;
+  }
+
+  :where(table):where([data-slot]) {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+
+  :where(img, svg, video, canvas, audio, iframe):where([data-slot]) {
+    display: block;
+    vertical-align: middle;
+  }
+
+  :where(img, video):where([data-slot]) {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Over a part's own `display`, as the attribute means (a hidden panel that is a flex row). */
+  :where([data-slot][hidden]:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}

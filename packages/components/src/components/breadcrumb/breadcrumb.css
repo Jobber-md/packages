@@ -22,7 +22,7 @@
 
   /* The chevron points the way the trail reads: mirrored right to left. */
   [data-slot='breadcrumb-separator'] {
-    @apply shrink-0 text-neutral-subtle [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100;
+    @apply shrink-0 text-neutral-subtle [&_svg]:block [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100;
   }
 
   /*
