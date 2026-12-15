@@ -15,6 +15,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '../dist/components/avatar/index.js';
 import { Button } from '../dist/components/button/index.js';
 import {
+  createPopoverController,
   Popover,
   PopoverContent,
   PopoverDescription,
@@ -36,6 +37,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '../dist/components/tooltip/index.js';
+import { follow } from '../dist/utils/place.js';
+import { applyOpen, connectTrigger, popupOf } from '../dist/utils/popup.js';
 
 /*
  * The parts that no longer stand on ui-sdk's kernel: the server's markup holds what a screen
@@ -387,5 +390,83 @@ test("the parts without behaviour load where React has no hooks: a server compon
     const code = readFileSync(new URL(`../dist/components/${file}`, import.meta.url), 'utf8');
 
     assert.doesNotMatch(code, /^['"]use client['"]/, file);
+  }
+});
+
+test('a popup open before its trigger is on the page stands against it once it comes', () => {
+  const controller = createPopoverController();
+  const popup = popupOf(controller);
+  const trigger = {};
+
+  controller.setOpen(true);
+  assert.equal(popup.store.get().trigger, null);
+
+  const disconnect = connectTrigger(popup, trigger);
+
+  assert.equal(popup.store.get().open, true);
+  assert.equal(popup.store.get().trigger, trigger);
+
+  // A second trigger doesn't take it over, and one that left is not stood against again.
+  const other = {};
+
+  connectTrigger(popup, other);
+  assert.equal(popup.store.get().trigger, trigger);
+
+  controller.setOpen(false);
+  disconnect();
+  controller.setOpen(true);
+  assert.equal(popup.store.get().trigger, other);
+});
+
+test('a popup opened by code takes its first trigger, but not over an anchor of its own', () => {
+  const anchored = createPopoverController();
+  const trigger = {};
+
+  connectTrigger(popupOf(anchored), trigger);
+  void anchored.open({ anchor: { x: 10, y: 10 } });
+  assert.equal(popupOf(anchored).store.get().trigger, null);
+
+  const controlled = popupOf(createPopoverController());
+
+  connectTrigger(controlled, trigger);
+  applyOpen(controlled, true);
+  assert.equal(controlled.store.get().trigger, trigger);
+});
+
+test('a popup with no anchor yet waits for it, one whose anchor is gone is told so', () => {
+  const view = { addEventListener() {}, removeEventListener() {} };
+  const popup = { ownerDocument: { defaultView: view, querySelector: () => null } };
+  const before = globalThis.ResizeObserver;
+  const beforeElement = globalThis.Element;
+  const beforeCancel = globalThis.cancelAnimationFrame;
+  let lost = 0;
+
+  globalThis.ResizeObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+  globalThis.Element = class {};
+  globalThis.cancelAnimationFrame = () => {};
+
+  try {
+    follow(
+      popup,
+      () => null,
+      {},
+      () => (lost += 1),
+    )();
+    assert.equal(lost, 0);
+
+    follow(
+      popup,
+      () => '#gone',
+      {},
+      () => (lost += 1),
+    )();
+    assert.equal(lost, 1);
+  } finally {
+    globalThis.ResizeObserver = before;
+    globalThis.Element = beforeElement;
+    globalThis.cancelAnimationFrame = beforeCancel;
   }
 });

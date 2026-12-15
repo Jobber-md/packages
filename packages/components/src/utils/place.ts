@@ -170,7 +170,8 @@ export function place(popup: HTMLElement, box: Box, options: PlaceOptions) {
 /**
  * Keeps the popup against its anchor while it is open: placed now, then again on a frame after
  * the page scrolls (any scroller), the window resizes, or the popup or the anchor changes size.
- * `lost` runs once the anchor no longer renders. Returns what stops it.
+ * `lost` runs once the anchor no longer renders; with no anchor yet (`null`: its trigger isn't on
+ * the page so far) it waits. Returns what stops it.
  */
 export function follow(
   popup: HTMLElement,
@@ -185,7 +186,12 @@ export function follow(
     frame = 0;
 
     const target = anchor();
-    const box = target === null ? null : boxOf(target, popup.ownerDocument);
+
+    if (target === null) {
+      return;
+    }
+
+    const box = boxOf(target, popup.ownerDocument);
 
     if (box === null) {
       lost();

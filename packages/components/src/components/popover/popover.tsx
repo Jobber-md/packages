@@ -13,6 +13,7 @@ import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
 import {
+  applyOpen,
   changePopup,
   connectContent,
   connectRoot,
@@ -22,7 +23,6 @@ import {
   phaseAttributes,
   popupOf,
   pushLayer,
-  settle,
   stopWaiting,
   usePopupPhase,
   wait,
@@ -145,14 +145,8 @@ export function Popover({
     });
     popupDone.set(popup, onOpenChangeComplete);
 
-    const state = popup.store.get();
-
-    if (open !== undefined && open !== state.open) {
-      popup.store.set({ ...state, open });
-
-      if (!open) {
-        settle(popup, { reason: 'imperative', event: undefined, returnValue: undefined });
-      }
+    if (open !== undefined) {
+      applyOpen(popup, open);
     }
   });
 
@@ -227,7 +221,7 @@ export function PopoverTrigger({
 
   useShortcut(disabled ? null : shortcut, (event) => toggleBy(popup, node, event));
 
-  useEffect(() => connectTrigger(popup, node), [popup, node]);
+  useLayoutEffect(() => connectTrigger(popup, node), [popup, node]);
 
   const own = {
     // An id, so a popover without a title is named by the trigger it opened from.
@@ -405,6 +399,7 @@ export function PopoverContent<Payload = unknown>({
   const [node, setNode] = useState<HTMLElement | null>(null);
   const open = useStore(popup.store, (state) => state.open);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
+  const trigger = useStore(popup.store, (state) => state.trigger);
   const phase = usePopupPhase(open, node, popupDone.get(popup));
   const contentId = `${context?.id ?? id}-content`;
 
@@ -416,11 +411,9 @@ export function PopoverContent<Payload = unknown>({
       return undefined;
     }
 
-    const [first] = popup.triggers;
-
     return follow(
       node,
-      () => anchor ?? popup.store.get().anchor ?? popup.store.get().trigger ?? first ?? null,
+      () => anchor ?? popup.store.get().anchor ?? trigger,
       { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding },
       () => changePopup(popup, false, { reason: 'anchor-hidden' }),
     );
@@ -429,6 +422,7 @@ export function PopoverContent<Payload = unknown>({
     phase,
     popup,
     anchor,
+    trigger,
     side,
     align,
     sideOffset,
