@@ -3,7 +3,8 @@
 ---
 
 Table, RowList, DataList, Pagination, Breadcrumb and Sidebar can be set from outside, as the controls and the popups are.
-Nothing looks different until an app sets something.
+Nothing looks different until an app sets something, but for a plain `<td>` in a dense table (`size="sm"`): it takes the
+dense type, as a `TableCell` does.
 
 - **Tables and lists.** `--table-*` sets a frame, the head, the rows by size (`--table-row-height-sm`), hover and selection,
   and what a cell holds (`--table-name-*`, `--table-meta-*`, `--table-fact-*`); `--row-*` a RowList's rows and their title
