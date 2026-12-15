@@ -1,9 +1,9 @@
 /*
- * The editor's styles, in `@layer components` as the components' own: an app imports it after the
- * components' theme, whose tokens, utilities and `prose-article` they are written in:
+ * The editor's styles, in `@layer components` as the components' own: plain CSS on the components'
+ * tokens, imported after their theme. An app on Tailwind:
  *
  *   @import 'tailwindcss';
- *   @import '@jobber-space/components/styles.css';
+ *   @import '@jobber-space/components/tailwind.css';
  *   @import '@jobber-space/editor/editor.css';
  *
  * Its own elements are found by their `data-slot` (`text-editor-…`); a component of the kit it
@@ -11,147 +11,271 @@
  */
 @layer components {
   /*
-   * The editor's frame. `overflow-clip`, not `-hidden`, keeps the rounded corners without making
+   * The editor's frame. `clip`, not `hidden`, keeps the rounded corners without making
    * this a scroll container: the toolbar stays sticky to the page's.
    */
   [data-slot='text-editor'] {
-    @apply overflow-clip rounded-lg border border-neutral bg-surface transition-[border-color,box-shadow] duration-150 ease-out;
-    @apply focus-within:border-primary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus focus-within:outline-solid;
-    @apply data-invalid:border-danger;
+    overflow: clip;
+    border-radius: var(--radius-lg);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface);
+    transition-property: border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+
+    &:focus-within {
+      border-color: var(--border-primary);
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
+
+    &[data-invalid] {
+      border-color: var(--border-danger);
+    }
 
     /* The kit's toolbar, over the text and stuck to the page's top while it scrolls. */
     & > [data-slot='toolbar'] {
-      @apply sticky top-0 z-10 flex-wrap gap-0.5 rounded-none border-0 border-b border-neutral bg-surface-muted px-1.5 py-1;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      flex-wrap: wrap;
+      gap: 0.125rem;
+      border-radius: 0;
+      border-style: solid;
+      border-width: 0 0 1px;
+      border-color: var(--border-neutral);
+      background-color: var(--surface-muted);
+      padding-inline: 0.375rem;
+      padding-block: 0.25rem;
     }
   }
 
   /*
    * ProseMirror's editing area: a few lines tall (`data-size='sm'`) or a page (md). The
    * placeholder is Tiptap's `is-editor-empty` class with the text in `data-placeholder`, shown by
-   * its first block.
+   * its first block. Its text is the components' `prose-article`, as the reader's below: their
+   * shared/prose.css lists both by these slots.
    */
   [data-slot='text-editor-content'] {
-    @apply prose-article min-h-64 px-4 py-3 text-neutral outline-none;
-    @apply [&_.is-editor-empty:first-child::before]:pointer-events-none [&_.is-editor-empty:first-child::before]:float-left [&_.is-editor-empty:first-child::before]:h-0 [&_.is-editor-empty:first-child::before]:text-neutral-subtle [&_.is-editor-empty:first-child::before]:content-[attr(data-placeholder)];
+    min-height: 16rem;
+    padding-inline: 1rem;
+    padding-block: 0.75rem;
+    color: var(--text-neutral);
+    outline-style: none;
+
+    & .is-editor-empty:first-child::before {
+      pointer-events: none;
+      float: left;
+      height: 0;
+      color: var(--text-neutral-subtle);
+      content: attr(data-placeholder);
+    }
 
     &[data-size='sm'] {
-      @apply min-h-24;
+      min-height: 6rem;
     }
   }
 
   /* A tool of the toolbar: 28px under a mouse, 36px under a finger. */
   [data-slot='text-editor'] [data-editor-part='tool'] {
-    @apply size-7 min-w-0 px-0 pointer-coarse:size-9;
+    width: 1.75rem;
+    height: 1.75rem;
+    min-width: 0;
+    padding-inline: 0;
+
+    @media (pointer: coarse) {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
   }
 
   /* Undo and redo, at the toolbar's end. */
   [data-slot='text-editor-history'] {
-    @apply ms-auto flex gap-0.5;
+    margin-inline-start: auto;
+    display: flex;
+    gap: 0.125rem;
   }
 
   /* A menu row's key, at its end (the table menu's Escape). */
   [data-editor-part='shortcut'] {
-    @apply ms-auto;
+    margin-inline-start: auto;
   }
 
   [data-slot='popover-content'][data-editor-part='link-form'] {
-    @apply w-80;
+    width: 20rem;
   }
 
   /* Not a <form>: the editor is inside the page's form, and Enter here mustn't send it. */
   [data-slot='text-editor-link-fields'],
   [data-slot='text-editor-embed-fields'] {
-    @apply flex flex-col gap-4;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
   }
 
   [data-slot='text-editor-link-actions'] {
-    @apply flex flex-wrap items-center gap-2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   [data-slot='text-editor-link-buttons'] {
-    @apply ms-auto flex gap-2;
+    margin-inline-start: auto;
+    display: flex;
+    gap: 0.5rem;
   }
 
   /* The link under the caret: its address, then its tools. */
   [data-slot='popover-content'][data-editor-part='link-bubble'] {
-    @apply flex max-w-80 items-center gap-1 py-1 ps-3 pe-1;
+    display: flex;
+    max-width: 20rem;
+    align-items: center;
+    gap: 0.25rem;
+    padding-block: 0.25rem;
+    padding-inline-start: 0.75rem;
+    padding-inline-end: 0.25rem;
   }
 
   [data-editor-part='link-address'] {
-    @apply min-w-0 truncate text-sm;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 
   /* A picker of files the tools open: not seen, not in the tab order. */
   [data-slot='text-editor-file-input'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 
   /* An image, a video or an embed in the text: its tools over it, then the file and its texts. */
   [data-slot='text-editor-media'] {
-    @apply flex min-w-0 flex-col gap-2 rounded-lg border border-neutral bg-surface p-2;
-    @apply data-selected:border-primary data-selected:outline-2 data-selected:outline-offset-2 data-selected:outline-focus data-selected:outline-solid;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    border-radius: var(--radius-lg);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface);
+    padding: 0.5rem;
+
+    &[data-selected] {
+      border-color: var(--border-primary);
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
   }
 
   [data-slot='text-editor-media-tools'] {
-    @apply flex items-center gap-0.5;
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
   }
 
   /* What the node is: an image, a video, an embed. */
   [data-slot='text-editor-media-icon'] {
-    @apply ms-1.5 size-icon-md text-neutral-muted;
+    margin-inline-start: 0.375rem;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='text-editor-media-actions'] {
-    @apply ms-auto flex gap-0.5;
+    margin-inline-start: auto;
+    display: flex;
+    gap: 0.125rem;
   }
 
   /* A tool that is on (an image's size) keeps a fill. */
   [data-editor-part='media-tool'][aria-pressed='true'] {
-    @apply bg-neutral-subtle text-neutral;
+    background-color: var(--bg-neutral-subtle);
+    color: var(--text-neutral);
   }
 
   /* The file, faded while it uploads. */
   [data-slot='text-editor-media-file'][data-uploading] {
-    @apply opacity-60;
+    opacity: 0.6;
   }
 
   [data-slot='text-editor-media-loading'] {
-    @apply aspect-video w-full animate-pulse rounded-md bg-neutral-subtle;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-neutral-subtle);
   }
 
   [data-slot='text-editor-media-unavailable'],
   [data-slot='text-view-unavailable'] {
-    @apply flex aspect-video w-full flex-col items-center justify-center gap-2 rounded-md bg-neutral-subtle text-md text-neutral-muted;
+    display: flex;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-neutral-subtle);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral-muted);
 
     & > svg {
-      @apply size-5;
+      width: 1.25rem;
+      height: 1.25rem;
     }
   }
 
   /* In the reader, the figure's own corners. */
   [data-slot='text-view-unavailable'] {
-    @apply rounded-lg;
+    border-radius: var(--radius-lg);
   }
 
   [data-slot='text-editor-media-progress'] {
-    @apply flex items-center gap-2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
 
     & > [data-slot='progress'] {
-      @apply flex-1;
+      flex: 1;
     }
   }
 
   [data-slot='text-editor-media-percent'] {
-    @apply text-xs text-neutral-muted tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   /* An image's alternative text or a caption: a field shorter than the page's. */
   [data-slot='input'][data-editor-part='media-text'] {
-    @apply h-8 text-md;
+    height: 2rem;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
   }
 
   /* The reader: a stored text as an article. */
   [data-slot='text-view'] {
-    @apply prose-article text-neutral;
+    color: var(--text-neutral);
   }
 }

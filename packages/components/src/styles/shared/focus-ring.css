@@ -2,27 +2,26 @@
  * `focus-ring`: keyboard focus on the element itself, a solid outline in the focus colour
  * its own width away from it. An outline, not a box-shadow ring: forced
  * colours keep it, it needs no background to paint the gap and it follows the radius
- * (`rounded-md` beside it rounds the outline too). No `outline-none` needed: the browser's
- * own outline also shows only on :focus-visible, and this one replaces it.
+ * (`rounded-md` beside it rounds the outline too).
  *
- * A different gap or colour goes after it under the same variant, which Tailwind puts
- * later in the CSS: `focus-ring focus-visible:outline-offset-1`, inside a scrolling list
- * `focus-visible:-outline-offset-2`, `data-invalid:focus-visible:outline-danger-focus`.
- * A wrapper showing its child's focus (`focus-within:`, `has-focus-visible:`) spells
- * its outline out: this utility is for the focused element only.
- */
-@utility focus-ring {
-  @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid;
-}
-
-/*
- * The kit's parts that take the ring, in plain CSS: one rule, not a copy in each part's rule, so
- * the compiled CSS holds it once. Every selector in the list weighs one attribute, as a part's own
- * rule does, and this file comes before the components' files (styles.css), so a part's own rule
- * still overrides it (a danger button's colour).
+ * The class of an app's own element; the kit's parts are in its list by their slots. No
+ * `outline-none` beside it: the browser's own outline also shows only on :focus-visible, and
+ * this one replaces it, while a utility, a layer above, would take the ring away too.
+ *
+ * A different gap or colour is a utility under the same variant: `focus-ring
+ * focus-visible:outline-offset-1`, inside a scrolling list `focus-visible:-outline-offset-2`,
+ * `data-invalid:focus-visible:outline-danger-focus`. A wrapper showing its child's focus
+ * (`focus-within:`, `has-focus-visible:`) spells its outline out: this look is for the focused
+ * element only.
+ *
+ * Every selector in the list weighs one attribute, as a part's own rule does, and this file comes
+ * before the components' files (styles.css), so a part's own rule still overrides it (a danger
+ * button's colour). The last three are told by more than their slot, and each weighs what its own
+ * rule does.
  */
 @layer components {
   :is(
+    .focus-ring,
     [data-slot='accordion-trigger'],
     [data-slot='alert-dialog-action'],
     [data-slot='alert-dialog-cancel'],
@@ -89,22 +88,18 @@
     [data-slot='toggle'],
     [data-slot='toolbar-button'],
     [data-slot='toolbar-link']
-  ) {
-    @apply focus-ring;
-  }
-
-  /* Told by more than its slot: each weighs what its own rule does. */
-  [data-slot='link-overlay-link'][data-focus='text'],
+  ):focus-visible,
+  [data-slot='link-overlay-link'][data-focus='text']:focus-visible,
   [data-toolbar-button]:is(
-    [data-slot='dialog-trigger'],
-    [data-slot='hover-card-trigger'],
-    [data-slot='menu-trigger'],
-    [data-slot='popover-trigger']
-  ) {
-    @apply focus-ring;
-  }
-
-  [data-slot='table-cell'][data-kind='name'] > a {
-    @apply focus-ring;
+      [data-slot='dialog-trigger'],
+      [data-slot='hover-card-trigger'],
+      [data-slot='menu-trigger'],
+      [data-slot='popover-trigger']
+    ):focus-visible,
+  [data-slot='table-cell'][data-kind='name'] > a:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
   }
 }

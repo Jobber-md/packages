@@ -1,7 +1,7 @@
 /*
- * Select: a trigger in a text input's frame (`@utility control`, utilities/control.css) that opens
- * a list in a raised panel (`popup-surface`, utilities/popup.css) of `list-row` options
- * (utilities/list.css). `data-size` on the trigger is its height, sm 32, md 36 (the default), lg
+ * Select: a trigger in a text input's frame (`control`, shared/control.css) that opens
+ * a list in a raised panel (`popup-surface`, shared/popup.css) of `list-row` options
+ * (shared/list.css). `data-size` on the trigger is its height, sm 32, md 36 (the default), lg
  * 40, xl 44 px by --density. What a project may set: --popup-padding, the list's room inside.
  * Needs tokens.css.
  */

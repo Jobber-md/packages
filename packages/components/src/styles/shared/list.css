@@ -1,0 +1,128 @@
+/*
+ * What a list in a popup holds: a menu's, a select's, a combobox's items, the labels of their
+ * groups and the lines between them. An element of an app's own takes them as classes. Each rule
+ * lists the class and the slots of the kit's parts that take the look, as control.css's do.
+ */
+@layer components {
+  /*
+   * An option in a menu, select or combobox. The highlight is instant: it changes on every key
+   * press. It takes the chip's fill, not the hover token: in dark that token equals
+   * `--surface-overlay`. Its corners are concentric in a popup (`popup-surface`), --radius-md
+   * elsewhere. Pending, it dims (pending.css lists it).
+   */
+  :is(
+    .list-row,
+    [data-slot='autocomplete-item'],
+    [data-slot='combobox-create'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='menu-submenu-trigger'],
+    [data-slot='select-item'],
+    [data-slot='select-select-all']
+  ) {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--height-control-md);
+    padding-inline: 0.5rem;
+    border-radius: var(--ui-item-r, var(--radius-md));
+    color: var(--text-neutral);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    outline-style: none;
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &[data-highlighted] {
+      background-color: var(--bg-neutral-subtle);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    & svg {
+      flex-shrink: 0;
+      color: var(--text-neutral-subtle);
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    /* What matched the search (ui-sdk's <mark> in an ItemText): bolder, not the browser's yellow. */
+    & mark {
+      background-color: transparent;
+      color: inherit;
+      font-weight: 600;
+    }
+
+    /* An item's shortcut hint (a MenuItem's `shortcut`): at the row's end, small and quiet. */
+    & [data-slot$='shortcut'] {
+      margin-inline-start: auto;
+      padding-inline-start: 1rem;
+      color: var(--text-neutral-muted);
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+    }
+
+    /* A finger needs 44px, on a tablet as on a phone: by the pointer, not by the screen's width. */
+    @media (pointer: coarse) {
+      min-height: var(--height-tap);
+    }
+
+    /*
+     * The fill alone is too faint to follow with the arrow keys, so a list worked from the keyboard
+     * outlines the highlighted row too. ui-sdk writes how its popup is being used on the popup
+     * (`data-modality`), so a row the pointer highlights keeps the fill alone. An open submenu's
+     * trigger keeps its fill while focus is in the submenu; a focused row outlines by
+     * :focus-visible, unless the pointer is at work.
+     */
+    &:focus-visible:not([data-modality='pointer'] *),
+    [data-modality='keyboard'] &[data-highlighted]:not([data-open], :focus) {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: -2px;
+      outline-color: var(--focus);
+    }
+  }
+
+  :is(
+    .list-group-label,
+    [data-slot='autocomplete-group-label'],
+    [data-slot='combobox-group-label'],
+    [data-slot='menu-group-label'],
+    [data-slot='select-group-label']
+  ) {
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    color: var(--text-neutral-subtle);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+  }
+
+  :is(
+    .list-separator,
+    [data-slot='autocomplete-separator'],
+    [data-slot='combobox-separator'],
+    [data-slot='select-separator']
+  ) {
+    margin-inline: -0.25rem;
+    margin-block: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-neutral);
+  }
+}

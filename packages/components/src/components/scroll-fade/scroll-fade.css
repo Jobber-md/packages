@@ -1,6 +1,6 @@
 /*
  * ScrollFade: a box that scrolls along one axis (`data-orientation`, horizontal by default), its
- * edges fading where there is more (utilities/scroll-fade.css lists it by its axis). No minimum
+ * edges fading where there is more (shared/scroll-fade.css lists it by its axis). No minimum
  * width: in a flex row (a bar of tabs with something at its end) it shrinks and scrolls instead
  * of pushing the row wider. The scrollbar stays thin, a fade already says there is more. Needs
  * tokens.css.

@@ -30,7 +30,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
   the files that share pieces between parts (`date-range-picker/date-range-picker-value.ts`) and the names a part exports for a sibling
-  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are `@utility` classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named as one (the same test, which also reads the plumbing's indexes). An app doesn't dress an element of its own as a part (a link with a
+  alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named as one (the same test, which also reads the plumbing's indexes). An app doesn't dress an element of its own as a part (a link with a
   button's look); it takes the part with `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand
   preview), and a card that opens a page makes its action the link (`user-test-card`). A component's own primitive
@@ -88,12 +88,12 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   part's `rounded="full"`.
 - **Popups render in place,** in the browser's top layer: the content starts with `in-place-popup` (reset of
   inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
-  submit a form around it. What popups and their lists share is `@utility` in `styles/utilities/popup.css`
+  submit a form around it. What popups and their lists share is classes in `styles/shared/popup.css`
   (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
-  (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): the kit's popups and lists take them by the `:is()` rules at the
-  end of those files, and an app's own element takes them as classes. A popup
+  (`list-row`, `list-group-label`, `list-separator`; not `list-item`, which is Tailwind's `display: list-item`): the kit's popups and lists take them by their slots in each
+  look's list, and an app's own element takes them as classes. A popup
   renders inside whatever opened it, so a popup's rule reaches its own parts by child (`> [data-close-button]`), never
   by descendant, and a component that draws another's ui-sdk content with a look of its own takes its own slot
   through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
@@ -107,12 +107,12 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
   svg:not([class*='size-'])`). Only `size-icon-*`
   under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
-- **A control's text** is `control-text` (`utilities/control.css`): 16px on a touch screen (`pointer-coarse:`), an
+- **A control's text** is `control-text` (`shared/control.css`): 16px on a touch screen (`pointer-coarse:`), an
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
-  `pending-dim` (`utilities/pending.css`), so a quick action doesn't flicker.
+  `pending-dim` (`shared/pending.css`), so a quick action doesn't flicker.
 - **A pressable part smaller than 44px** is `position: relative` in its CSS, with its slot in the `:is()` list of
-  `styles/utilities/tap-target.css` (an app's own element takes `relative tap-target`):
+  `styles/shared/tap-target.css` (an app's own element takes `relative tap-target`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
@@ -150,15 +150,17 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per tone
   and variant from the roles (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
-  variant sets. What two components share is an `@utility` (`utilities/control.css`) or, for the buttons, the first
+  variant sets. What two components share is a class in `styles/shared/` (`shared/control.css`) or, for the buttons, the first
   rule of `button/button.css`, and the kit's
-  parts that take it are listed in one `:is([data-slot='…'], …)` rule at the end of its file, not an `@apply` in each
-  part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
+  parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy in each
+  part's rule: the CSS holds the look once. A look that starts from another (`control` from `control-text`) is in the
+  other's list too. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; where a
   part must stand to take the look is a `:where()` (a `time-input` outside a picker), and a part told by its place (a
-  dialog's ×) has a rule of its own beside the list. Every component's file is plain CSS (docs/plain-css-proposal.md,
-  step 3; `test/plain-css.test.mjs` holds it): declarations, never `@apply`, `theme()` or `--spacing()`, and a shared look by its slot in the
-  look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4). A value is a
+  dialog's ×) has a rule of its own beside the list. Every stylesheet of the kit but the bridge is plain CSS, the form's and the editor's too (docs/plain-css-proposal.md,
+  `test/plain-css.test.mjs` in each): declarations, never `@apply`, `theme()` or `--spacing()`. A shared look that
+  Tailwind's own utilities would win over as a class (`container`, `sidebar-glide`), or that takes a number
+  (`pt-safe-4`), is an `@utility` in the bridge, written by `scripts/bridge.mjs`. A value is a
   token (`var(--radius-md)`) or a length in rem, a hover stands in `@media (hover: hover)`, and an animation's `@keyframes`
   are in `tokens.css`: Tailwind's own are there only while something uses them.
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,

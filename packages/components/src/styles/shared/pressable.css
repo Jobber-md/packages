@@ -1,0 +1,15 @@
+/*
+ * Something pressed shrinks slightly while held, and eases back: an element of an app's own that
+ * acts as a button (a card, a tile) takes it as a class.
+ */
+@layer components {
+  .pressable {
+    transition-property: scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+  }
+}

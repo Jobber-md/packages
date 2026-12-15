@@ -1,6 +1,6 @@
 /*
  * InputGroup: an input with something inside its frame, an icon, a unit or a button
- * (`@utility control-group`, utilities/control.css). The design's search is this group; its
+ * (`control-group`, shared/control.css). The design's search is this group; its
  * width is the caller's. Its parts read the look from the root's `data-*`. Needs tokens.css.
  */
 

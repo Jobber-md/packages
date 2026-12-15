@@ -35,7 +35,7 @@ pnpm add @jobber-space/components @jobber-space/form
 ```
 
 The app's stylesheet imports Tailwind, then the kit's styles: the theme and every component's look, nested rules in
-`@layer components` that the app's Tailwind compiles, so the app's own utilities win over them:
+`@layer components`, so the app's own utilities win over them:
 
 ```css
 /* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style wins over it. */
@@ -54,7 +54,7 @@ import { Button } from '@jobber-space/components/button';
 <Button variant="outline">Save</Button>;
 ```
 
-The form's stylesheet has Tailwind generate the classes its fields use. The editor (`@jobber-space/editor`) has one too,
+The form's stylesheet draws its fields' own parts. The editor (`@jobber-space/editor`) has one too,
 imported after the theme: `@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
 
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people

@@ -53,8 +53,8 @@ import { compileCss } from './tailwind.mjs';
 
 /*
  * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
- * `@utility` pieces of utilities/popup.css and utilities/list.css: a className is the app's alone,
- * and an app's own element takes those pieces as classes.
+ * pieces of shared/popup.css and shared/list.css: a className is the app's alone, and an app's own
+ * element takes those pieces as classes.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
@@ -69,7 +69,7 @@ async function compiled(candidates) {
   return compiler.build(candidates);
 }
 
-const utilities = [
+const pieces = [
   'popup-surface',
   'in-place-popup',
   'anchored-out-of-flow',
@@ -99,19 +99,19 @@ const utilities = [
 ];
 
 test('every popup and list piece is a class an app can write', async () => {
-  const css = await compiled(utilities);
+  const css = await compiled([]);
 
-  for (const name of utilities) {
-    assert.ok(new RegExp(`\\.${name}[\\s[{]`).test(css), `.${name} is missing`);
+  for (const name of pieces) {
+    assert.ok(new RegExp(`\\.${name}[\\s,{]`).test(css), `.${name} is missing`);
   }
 });
 
 test("no piece shares a name with Tailwind's own utilities", async () => {
   // Tailwind's `list-item` (display: list-item) would win over a piece of that name.
   const compiler = await compileCss("@import 'tailwindcss';", `${root}src/styles`);
-  const css = compiler.build(utilities);
+  const css = compiler.build(pieces);
 
-  for (const name of utilities) {
+  for (const name of pieces) {
     assert.ok(!new RegExp(`\\.${name}[\\s[{:]`).test(css), `Tailwind has its own .${name}`);
   }
 });

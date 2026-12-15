@@ -144,6 +144,33 @@ test('dark: and sidebar-collapsed: give the manifest’s selectors', async () =>
   }
 });
 
+/*
+ * The looks that stay utilities beside their class (shared/container.css, shared/sidebar.css), since
+ * Tailwind's own would win over the class, and the safe-area family, which takes a number.
+ */
+test('container, sidebar-glide and the safe-area utilities hold beside Tailwind’s own', async () => {
+  const built = await build([
+    'container',
+    'sidebar-glide',
+    'transition-[translate]',
+    'pt-safe',
+    'pt-safe-4',
+    'px-safe-2.5',
+  ]);
+
+  assert.ok(
+    built.lastIndexOf('max-width: calc(75rem + 2 * 2rem)') > built.lastIndexOf('max-width: 96rem'),
+    'the kit’s width comes after Tailwind’s steps',
+  );
+  assert.match(built, /\.sidebar-glide \{ --tw-duration: var\(--transition-duration-slow\)/);
+  assert.match(built, /\.pt-safe \{ padding-top: env\(safe-area-inset-top\)/);
+  assert.match(
+    built,
+    /\.pt-safe-4 \{ padding-top: max\(calc\(var\(--spacing\) \* 4\), env\(safe-area-inset-top\)\)/,
+  );
+  assert.match(built, /padding-left: max\(calc\(var\(--spacing\) \* 2\.5\)/);
+});
+
 test('no CSS of the kit reads a key of the bridge, only the tokens', async () => {
   const { execFileSync } = await import('node:child_process');
   const tokens = new Set(themeKeys.map(([, token]) => token));

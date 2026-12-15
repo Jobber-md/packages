@@ -421,7 +421,7 @@ move it to a separate `strict.css`.
 /* components/badge/badge.css */
 @layer components {
   [data-slot='badge'] {
-    @apply inline-flex w-fit shrink-0 items-center justify-center gap-1 text-xs font-medium whitespace-nowrap tabular-nums focus-ring;
+    @apply focus-ring inline-flex w-fit shrink-0 items-center justify-center gap-1 text-xs font-medium whitespace-nowrap tabular-nums;
     @apply bg-tone-subtle text-tone;
     block-size: var(--badge-height-sm, --spacing(5));
     min-inline-size: var(--badge-height-sm, --spacing(5));

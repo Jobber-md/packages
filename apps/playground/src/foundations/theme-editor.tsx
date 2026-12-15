@@ -267,7 +267,7 @@ export function ThemeEditor() {
                   type="button"
                   aria-label={`Brand colour ${sample}`}
                   onClick={() => setBrand(sample)}
-                  className="size-control-sm rounded-md border border-neutral focus-ring"
+                  className="focus-ring size-control-sm rounded-md border border-neutral"
                   style={{ background: sample }}
                 />
               ))}

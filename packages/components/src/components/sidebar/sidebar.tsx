@@ -352,7 +352,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * on the <nav>, so an app's `className` sits above it. The header's brand is SidebarBrand;
  * what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar leaves it: with
  * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
- * (utilities/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
+ * (shared/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */
 export function Sidebar({
   children,

@@ -1,0 +1,18 @@
+/*
+ * The looks the components share, one file per family, in plain CSS: each a class in
+ * `@layer components`, whose rule lists the kit's parts that take it by their slots. styles.css
+ * imports this file before the components, so a part's own rule overrides a look, and an app gets
+ * the classes with the components; add new files here.
+ */
+@import './pressable.css';
+@import './container.css';
+@import './control.css';
+@import './focus-ring.css';
+@import './list.css';
+@import './pending.css';
+@import './popup.css';
+@import './scrollbar.css';
+@import './scroll-fade.css';
+@import './prose.css';
+@import './sidebar.css';
+@import './tap-target.css';

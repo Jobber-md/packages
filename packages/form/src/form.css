@@ -1,9 +1,9 @@
 /*
- * The form's styles, in `@layer components` as the components' own: an app imports it after the
- * components' theme, whose tokens and utilities they are written in:
+ * The form's styles, in `@layer components` as the components' own: plain CSS on the components'
+ * tokens, imported after their theme. An app on Tailwind:
  *
  *   @import 'tailwindcss';
- *   @import '@jobber-space/components/styles.css';
+ *   @import '@jobber-space/components/tailwind.css';
  *   @import '@jobber-space/form/form.css';
  *
  * Its own elements are found by their `data-slot` (`form-…`); a component of the kit it draws with
@@ -17,29 +17,45 @@
 
   /* A number is short: the field no wider than it needs. */
   [data-slot='number-input'][data-form-part='number'] {
-    @apply w-full max-w-48;
+    width: 100%;
+    max-width: 12rem;
   }
 
   /* The skeleton is hidden from assistive technology, so the field says it loads itself. */
   [data-slot='form-loading-text'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 
   /* A checkbox before its label and description, its box on the label's first line. */
   [data-slot='form-checkbox-row'] {
-    @apply flex items-start gap-2.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
   }
 
   [data-slot='checkbox'][data-form-part='checkbox'] {
-    @apply mt-0.5;
+    margin-top: 0.125rem;
   }
 
   [data-slot='form-checkbox-text'] {
-    @apply flex min-w-0 flex-col gap-1;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   /* The label reads as the sentence it is, beside its box, not as a field's title. */
   [data-slot='field-label'][data-form-part='checkbox-label'] {
-    @apply text-md font-normal;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 400;
   }
 }

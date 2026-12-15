@@ -1,6 +1,6 @@
 /*
- * Menu: a raised panel (`@utility popup-surface`, utilities/popup.css) with 8px of room inside and
- * rows of `list-row` (utilities/list.css). A radio or checkbox item shows its check at the end of
+ * Menu: a raised panel (`popup-surface`, shared/popup.css) with 8px of room inside and
+ * rows of `list-row` (shared/list.css). A radio or checkbox item shows its check at the end of
  * the row (the language menu); the item keeps room for it, so the label never runs under the
  * check. Needs tokens.css.
  *

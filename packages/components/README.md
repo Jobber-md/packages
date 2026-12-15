@@ -20,8 +20,8 @@ import { Button } from '@jobber-space/components/button';
 
 Each component is its own entry, `@jobber-space/components/<component>`. `tailwind.css` is `styles.css`, the theme
 and every component's look, with the bridge that names the theme's tokens for Tailwind (`bg-surface`, `rounded-md`,
-`dark:`). The looks are nested rules in `@layer components` by `data-slot`, which the app's Tailwind compiles, so the
-app's own utilities win over them. `styles.css` after Tailwind works the same while the looks still use Tailwind. The kit has no classes in its components and needs no `@source`. React 19 and Tailwind
+`dark:`). The looks are nested rules in `@layer components` by `data-slot`, in plain CSS, so the
+app's own utilities win over them. `styles.css` after Tailwind works the same for now, while it brings the bridge too. The kit has no classes in its components and needs no `@source`. React 19 and Tailwind
 CSS 4 (a peer dependency). MIT.
 
 ## Theme
@@ -91,8 +91,7 @@ the app's calls. The playground's "Theme at run time" page is an example of both
 ## Shared looks
 
 For a piece of an app's own that no component is (a floating menu on a canvas, a picker of its own), the looks the
-components share are Tailwind utilities from `styles.css`, so the piece follows the kit's look instead of a copy of its
-classes:
+components share are classes in `styles.css`, so the piece follows the kit's look instead of a copy of it:
 
 ```tsx
 <div className="anchored-motion in-place-popup popup-surface p-1 [--ui-popup-p:--spacing(1)]">
@@ -100,7 +99,7 @@ classes:
 </div>
 ```
 
-| Utility                                          | What it is                                                                                                                                  |
+| Class                                            | What it is                                                                                                                                  |
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `popup-surface`                                  | A panel over the page: frame, overlay colour and shadow, radius (`--popup-radius`); items inside round concentrically by its `--ui-popup-p` |
 | `in-place-popup`                                 | Sets the page's text back on a popup rendered in place, which inherits its trigger's                                                        |
@@ -114,6 +113,10 @@ classes:
 | `pressable`                                      | The slight shrink while something is pressed                                                                                                |
 | `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                                |
 | `focus-ring`, `tap-target`                       | The focus outline, a 44px tap area on a touch screen                                                                                        |
+
+They are plain classes in `@layer components`, not Tailwind's utilities. A utility on the same element wins over them in
+every state (`outline-none` takes a `focus-ring` away, focused too), and they take no variant (`md:popup-surface`) and no
+`@apply`: write the class on the element.
 
 These names are stable: a rename or a removal is a breaking change, said in the changelog. What they draw follows the
 kit's look and may change in any release. A component the kit has is taken whole, never drawn with these
@@ -155,7 +158,7 @@ node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
 ```
 
 - `cn` from the app's own module, `tv` from `tailwind-variants` (above);
-- a recipe becomes its utility's class (`popupSurface` → `'popup-surface'`);
+- a recipe becomes its look's class (`popupSurface` → `'popup-surface'`);
 - `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList, and `data-appearance`
   `data-variant`;
 - `theme.css` becomes `styles.css`, and an `@source` into the kit goes.
