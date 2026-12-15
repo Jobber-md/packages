@@ -222,7 +222,7 @@ export function changePopup(popup: Popup, open: boolean, input: ChangeInput): bo
     open: root?.controlled ? state.open : open,
     payload,
     anchor,
-    trigger,
+    trigger: open ? standingAt(popup, trigger, anchor) : trigger,
     reason: input.reason,
     event: input.event,
     instant: open ? Boolean(input.instant) : state.instant,
@@ -233,6 +233,45 @@ export function changePopup(popup: Popup, open: boolean, input: ChangeInput): bo
   }
 
   return true;
+}
+
+/**
+ * The trigger an open popup stands against when none opened it (`defaultOpen`, `open`, a
+ * controller): its first one, which then says it is open and closes it when pressed. None while
+ * it has an anchor of its own, or no trigger is on the page yet: `connectTrigger` sets it then.
+ */
+function standingAt(
+  popup: Popup,
+  trigger: HTMLElement | null,
+  anchor: PopupAnchor | undefined,
+): HTMLElement | null {
+  // One that left the page since it last opened the popup is no place to stand.
+  if (trigger && popup.triggers.has(trigger)) {
+    return trigger;
+  }
+
+  const [first] = popup.triggers;
+
+  return anchor === undefined ? (first ?? null) : null;
+}
+
+/** A controlled root's `open`, as the app passes it. */
+export function applyOpen(popup: Popup, open: boolean) {
+  const state = popup.store.get();
+
+  if (open === state.open) {
+    return;
+  }
+
+  popup.store.set({
+    ...state,
+    open,
+    trigger: open ? standingAt(popup, state.trigger, state.anchor) : state.trigger,
+  });
+
+  if (!open) {
+    settle(popup, { reason: 'imperative', event: undefined, returnValue: undefined });
+  }
 }
 
 /** The root comes onto the page, changes its props, or leaves it (`null`). */
@@ -255,13 +294,22 @@ export function connectContent(popup: Popup, node: HTMLElement | null): () => vo
   };
 }
 
-/** A trigger, while it is on the page: a press on it is no press outside. */
+/**
+ * A trigger, while it is on the page: a press on it is no press outside. A popup open before any
+ * trigger was there (`defaultOpen`) stands against the first that comes.
+ */
 export function connectTrigger(popup: Popup, node: HTMLElement | null): () => void {
   if (node === null) {
     return () => {};
   }
 
   popup.triggers.add(node);
+
+  const state = popup.store.get();
+
+  if (state.open && state.trigger === null && state.anchor === undefined) {
+    popup.store.set({ ...state, trigger: node });
+  }
 
   return () => {
     popup.triggers.delete(node);
