@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  // The type tests (checks/), written against the built package by its own name, so through its
+  // `exports`, as an app sees it: `typecheck` checks them after the build. They never run.
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true
+  },
+  "include": ["checks"]
+}

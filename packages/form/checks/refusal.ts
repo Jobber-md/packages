@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { useForm } from './use-form.js';
+import { useForm } from '@jobber-space/form/use-form';
 
 // What a refusal is to the form: a problem, typed as the result onSubmit gives. A type check alone.
 

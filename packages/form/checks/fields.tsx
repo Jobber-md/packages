@@ -1,12 +1,12 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { CheckboxField } from './fields/checkbox-field.js';
-import { NumberField } from './fields/number-field.js';
-import { SelectField } from './fields/select-field.js';
-import { SwitchField } from './fields/switch-field.js';
-import { TextField } from './fields/text-field.js';
-import { TextareaField } from './fields/textarea-field.js';
-import { useForm } from './use-form.js';
+import { CheckboxField } from '@jobber-space/form/fields/checkbox-field';
+import { NumberField } from '@jobber-space/form/fields/number-field';
+import { SelectField } from '@jobber-space/form/fields/select-field';
+import { SwitchField } from '@jobber-space/form/fields/switch-field';
+import { TextField } from '@jobber-space/form/fields/text-field';
+import { TextareaField } from '@jobber-space/form/fields/textarea-field';
+import { useForm } from '@jobber-space/form/use-form';
 
 // What the fields take of a form's paths. A type check alone: the fields read any value of
 // their path, and write only what the path's value takes.

@@ -1,7 +1,7 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { ComboboxField } from './fields/combobox-field.js';
-import { useForm } from './use-form.js';
+import { ComboboxField } from '@jobber-space/form/fields/combobox-field';
+import { useForm } from '@jobber-space/form/use-form';
 
 // What a combobox takes of a form's paths. A type check alone.
 

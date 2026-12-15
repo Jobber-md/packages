@@ -15,9 +15,7 @@
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.check.ts",
-    "!src/**/*.check.tsx"
+    "src"
   ],
   "type": "module",
   "sideEffects": [
@@ -36,7 +34,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/form.css dist/form.css",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.checks.json",
     "lint": "oxlint",
     "format": "oxfmt",
     "test": "node --test --experimental-test-module-mocks test/*.test.mjs"

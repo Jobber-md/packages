@@ -1,8 +1,8 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { TextField } from './fields/text-field.js';
-import { subField, subFields, useForm } from './use-form.js';
-import type { FieldRef, FieldRefs } from './use-form.js';
+import { TextField } from '@jobber-space/form/fields/text-field';
+import { subField, subFields, useForm } from '@jobber-space/form/use-form';
+import type { FieldRef, FieldRefs } from '@jobber-space/form/use-form';
 
 // A group of fields that stands under different paths in different forms (#104). A type check
 // alone: what `subFields` and a written-out map of refs give a group, and what they refuse.
