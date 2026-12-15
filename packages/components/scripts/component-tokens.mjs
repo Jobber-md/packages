@@ -15,7 +15,8 @@ const src = new URL('../src/', import.meta.url);
 
 /**
  * What a variable may set: the last words of its name, before a state or a size. `size` is a square
- * part's side (a checkbox, a slider's thumb) or a line's thickness (its track). `icon` is an icon's
+ * part's side (a checkbox, a slider's thumb) or a line's thickness (its track). `padding` is the room at a part's
+ * sides or all round it, `padding-block` the room over and under, where that is apart. `icon` is an icon's
  * colour, where it isn't the text's. A popup's `width` and `height` are how far it grows (a menu's
  * `width`, how narrow it may be).
  */
@@ -24,6 +25,7 @@ export const properties = [
   'width',
   'size',
   'padding',
+  'padding-block',
   'gap',
   'radius',
   'border-width',

@@ -6,50 +6,83 @@
  * - vertical: each label above its value, the pairs in a column;
  * - horizontal: the label beside its value. The root is a two-column grid and each item its
  *   subgrid, so the values line up after the longest label.
+ *
+ * What a project may set (README, "Component tokens"), for every size or for one: the gap between
+ * pairs (--data-list-gap) and between a label and its value (--data-list-item-gap), and the type;
+ * for all, the label's and the value's colour and weight.
  */
 @layer components {
   [data-slot='data-list'] {
     display: flex;
     min-width: 0;
     flex-direction: column;
-    gap: 0.75rem;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    gap: var(--ui-data-list-gap);
+    font-size: var(--ui-data-list-font-size);
+    line-height: var(--ui-data-list-line-height);
 
-    &[data-size='sm'] {
-      gap: 0.5rem;
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
+    /*
+     * The list's size, in variables: the project's for that size, else its one for every size,
+     * else the kit's. A size of an app's own is a rule that sets these.
+     */
+    --ui-data-list-gap: var(--data-list-gap-md, var(--data-list-gap, 0.75rem));
+    --ui-data-list-item-gap: var(--data-list-item-gap-md, var(--data-list-item-gap, 0.25rem));
+    --ui-data-list-font-size: var(
+      --data-list-font-size-md,
+      var(--data-list-font-size, var(--text-sm))
+    );
+    --ui-data-list-line-height: var(
+      --data-list-line-height-md,
+      var(--data-list-line-height, var(--text-sm--line-height))
+    );
+
+    &:where([data-size='sm']) {
+      --ui-data-list-gap: var(--data-list-gap-sm, var(--data-list-gap, 0.5rem));
+      --ui-data-list-item-gap: var(--data-list-item-gap-sm, var(--data-list-item-gap, 0.125rem));
+      --ui-data-list-font-size: var(
+        --data-list-font-size-sm,
+        var(--data-list-font-size, var(--text-xs))
+      );
+      --ui-data-list-line-height: var(
+        --data-list-line-height-sm,
+        var(--data-list-line-height, var(--text-xs--line-height))
+      );
     }
 
-    &[data-size='lg'] {
-      gap: 1rem;
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
+    &:where([data-size='lg']) {
+      --ui-data-list-gap: var(--data-list-gap-lg, var(--data-list-gap, 1rem));
+      --ui-data-list-item-gap: var(--data-list-item-gap-lg, var(--data-list-item-gap, 0.25rem));
+      --ui-data-list-font-size: var(
+        --data-list-font-size-lg,
+        var(--data-list-font-size, var(--text-md))
+      );
+      --ui-data-list-line-height: var(
+        --data-list-line-height-lg,
+        var(--data-list-line-height, var(--text-md--line-height))
+      );
     }
 
     &[data-orientation='horizontal'] {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 1rem;
-      row-gap: 0.5rem;
+      column-gap: var(--ui-data-list-item-gap);
+      --ui-data-list-gap: var(--data-list-gap-md, var(--data-list-gap, 0.5rem));
+      --ui-data-list-item-gap: var(--data-list-item-gap-md, var(--data-list-item-gap, 1rem));
 
-      &[data-size='sm'] {
-        column-gap: 0.75rem;
-        row-gap: 0.375rem;
+      &:where([data-size='sm']) {
+        --ui-data-list-gap: var(--data-list-gap-sm, var(--data-list-gap, 0.375rem));
+        --ui-data-list-item-gap: var(--data-list-item-gap-sm, var(--data-list-item-gap, 0.75rem));
       }
 
-      &[data-size='lg'] {
-        column-gap: 1.5rem;
-        row-gap: 0.625rem;
+      &:where([data-size='lg']) {
+        --ui-data-list-gap: var(--data-list-gap-lg, var(--data-list-gap, 0.625rem));
+        --ui-data-list-item-gap: var(--data-list-item-gap-lg, var(--data-list-item-gap, 1.5rem));
       }
     }
   }
 
   /*
-   * One pair: a column in a vertical list, a row of the root's grid in a horizontal one. The gap
-   * is between the label and the value in a vertical list; in a horizontal one it is one row, so
-   * it has no effect.
+   * One pair: a column in a vertical list, a row of the root's grid in a horizontal one, where the
+   * root's columns hold the label and the value apart.
    */
   [data-slot='data-list-item'] {
     min-width: 0;
@@ -57,30 +90,31 @@
     [data-slot='data-list'][data-orientation='vertical'] & {
       display: flex;
       flex-direction: column;
+      row-gap: var(--ui-data-list-item-gap);
     }
 
     [data-slot='data-list'][data-orientation='horizontal'] & {
+      /* Between the values of one label, when it has several. */
+      row-gap: 0.25rem;
       grid-column: 1 / -1;
       display: grid;
       grid-template-columns: subgrid;
       align-items: baseline;
     }
 
-    [data-slot='data-list']:is([data-size='md'], [data-size='lg']) & {
-      row-gap: 0.25rem;
-    }
-
-    [data-slot='data-list'][data-size='sm'] & {
+    [data-slot='data-list'][data-orientation='horizontal'][data-size='sm'] & {
       row-gap: 0.125rem;
     }
   }
 
   [data-slot='data-list-item-label'] {
-    color: var(--text-neutral-muted);
+    color: var(--data-list-item-label-text, var(--text-neutral-muted));
+    font-weight: var(--data-list-item-label-font-weight, inherit);
   }
 
   [data-slot='data-list-item-value'] {
     min-width: 0;
-    color: var(--text-neutral);
+    color: var(--data-list-item-value-text, var(--text-neutral));
+    font-weight: var(--data-list-item-value-font-weight, inherit);
   }
 }

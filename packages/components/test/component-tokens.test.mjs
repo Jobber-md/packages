@@ -49,6 +49,12 @@ test('every size of a family goes through one variable each', () => {
     'segmented-control-item': 'components/segmented-control/segmented-control.css',
     'tabs-tab': 'components/tabs/tabs.css',
     dialog: 'styles/shared/popup.css',
+    table: 'components/table/table.css',
+    'table-row': 'components/table/table.css',
+    'table-head': 'components/table/table.css',
+    'table-cell': 'components/table/table.css',
+    'data-list': 'components/data-list/data-list.css',
+    'data-list-item': 'components/data-list/data-list.css',
   };
 
   for (const [family, file] of Object.entries(families)) {
@@ -80,6 +86,11 @@ test('a chosen part is `selected` in a name, whatever its attribute', () => {
 
   for (const component of ['checkbox', 'radio', 'switch', 'chip', 'toggle']) {
     assert.ok(names.includes(`${component}-selected-bg`), component);
+  }
+
+  // Where one is: the page shown, the menu's entry for it, a picked row.
+  for (const part of ['pagination-link', 'sidebar-item', 'table-row', 'popup-item']) {
+    assert.ok(names.includes(`${part}-selected-bg`), part);
   }
 });
 

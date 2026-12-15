@@ -7,6 +7,10 @@
  * `plain` (the default): rows on a card's own padding, each one's hover reaching a little past the
  * text (the list bleeds by its rows' inset). `divided`: rules between the rows, padded to the edge
  * of a flush card or a TableFrame.
+ *
+ * What a project may set (README, "Component tokens"): a row's room, gap, corners, type and hover
+ * (`--row-*`), its title's and its facts' type (`--row-title-*`, `--row-meta-*`), and the rules
+ * between rows (`--row-list-border`, `--row-list-border-width`).
  */
 @layer components {
   [data-slot='row-list'] {
@@ -15,13 +19,13 @@
     flex-direction: column;
 
     &[data-variant='plain'] {
-      margin-inline: -0.5rem;
+      margin-inline: calc(var(--row-padding, 0.5rem) * -1);
     }
 
     :where(&[data-variant='divided'] > :not(:last-child)) {
       border-block-style: solid;
-      border-block-width: 0 1px;
-      border-color: var(--border-neutral);
+      border-block-width: 0 var(--row-list-border-width, 1px);
+      border-color: var(--row-list-border, var(--border-neutral));
     }
   }
 
@@ -31,18 +35,18 @@
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 0.75rem;
-    border-radius: var(--radius-md);
-    padding-inline: 0.5rem;
-    padding-block: 0.5rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral);
+    gap: var(--row-gap, 0.75rem);
+    border-radius: var(--row-radius, var(--radius-md));
+    padding-inline: var(--row-padding, 0.5rem);
+    padding-block: var(--row-padding-block, 0.5rem);
+    font-size: var(--row-font-size, var(--text-md));
+    line-height: var(--row-line-height, var(--text-md--line-height));
+    color: var(--row-text, var(--text-neutral));
 
     [data-slot='row-list'][data-variant='divided'] & {
       border-radius: 0;
-      padding-inline: 1rem;
-      padding-block: 0.75rem;
+      padding-inline: var(--row-padding, 1rem);
+      padding-block: var(--row-padding-block, 0.75rem);
     }
 
     /* A row that opens a page: its title's LinkOverlayLink covers it, the rest stays pressable. */
@@ -54,7 +58,7 @@
 
       @media (hover: hover) {
         &:hover {
-          background-color: var(--bg-neutral-subtle-hover);
+          background-color: var(--row-bg-hover, var(--bg-neutral-subtle-hover));
         }
       }
     }
@@ -62,7 +66,7 @@
     /* Its focus ring follows the row's corners: rounded on a card, square between rules. */
     & [data-slot='link-overlay-link'] {
       &::after {
-        border-radius: var(--radius-md);
+        border-radius: var(--row-radius, var(--radius-md));
       }
 
       [data-slot='row-list'][data-variant='divided'] &::after {
@@ -110,11 +114,11 @@
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    font-size: var(--row-title-font-size, var(--text-md));
+    line-height: var(--row-title-line-height, var(--text-md--line-height));
+    font-weight: var(--row-title-font-weight, 500);
     overflow-wrap: anywhere;
-    color: var(--text-neutral);
+    color: var(--row-title-text, var(--row-text, var(--text-neutral)));
   }
 
   [data-slot='row-meta'] {
@@ -123,9 +127,9 @@
     align-items: center;
     column-gap: 0.5rem;
     row-gap: 0.125rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--row-meta-font-size, var(--text-xs));
+    line-height: var(--row-meta-line-height, var(--text-xs--line-height));
+    color: var(--row-meta-text, var(--text-neutral-muted));
   }
 
   [data-slot='row-end'] {

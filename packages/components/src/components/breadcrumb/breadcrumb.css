@@ -1,6 +1,8 @@
 /*
  * Breadcrumb: the trail of pages above the current one, on one line, each link cut short before
- * the line wraps. Needs tokens.css.
+ * the line wraps. What a project may set (README, "Component tokens"): the gap, the type, the icons
+ * and the colours of the trail (`--breadcrumb-*`), and those of the current page
+ * (`--breadcrumb-page-*`). Needs tokens.css.
  */
 @layer components {
   [data-slot='breadcrumb-list'] {
@@ -8,19 +10,19 @@
     min-width: 0;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.25rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    gap: var(--breadcrumb-gap, 0.25rem);
+    font-size: var(--breadcrumb-font-size, var(--text-md));
+    line-height: var(--breadcrumb-line-height, var(--text-md--line-height));
+    font-weight: var(--breadcrumb-font-weight, 500);
     white-space: nowrap;
-    color: var(--text-neutral-muted);
+    color: var(--breadcrumb-text, var(--text-neutral-muted));
   }
 
   [data-slot='breadcrumb-item'] {
     display: inline-flex;
     min-width: 0;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--breadcrumb-gap, 0.25rem);
   }
 
   [data-slot='breadcrumb-link'] {
@@ -35,7 +37,7 @@
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--breadcrumb-text-hover, var(--text-neutral));
       }
     }
   }
@@ -44,18 +46,19 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-neutral);
+    color: var(--breadcrumb-page-text, var(--text-neutral));
+    font-weight: var(--breadcrumb-page-font-weight, inherit);
   }
 
   /* The chevron points the way the trail reads: mirrored right to left. */
   [data-slot='breadcrumb-separator'] {
     flex-shrink: 0;
-    color: var(--text-neutral-subtle);
+    color: var(--breadcrumb-separator-text, var(--text-neutral-subtle));
 
     & svg {
       display: block;
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
+      width: var(--breadcrumb-icon-size, var(--size-icon-sm));
+      height: var(--breadcrumb-icon-size, var(--size-icon-sm));
     }
 
     &:where(:dir(rtl)) svg {
@@ -78,8 +81,8 @@
     border-radius: var(--radius-sm);
 
     & svg {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
+      width: var(--breadcrumb-icon-size, var(--size-icon-sm));
+      height: var(--breadcrumb-icon-size, var(--size-icon-sm));
     }
 
     &:is(button) {
@@ -90,7 +93,7 @@
 
       @media (hover: hover) {
         &:hover {
-          color: var(--text-neutral);
+          color: var(--breadcrumb-text-hover, var(--text-neutral));
         }
       }
     }

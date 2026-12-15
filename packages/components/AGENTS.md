@@ -78,8 +78,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   come from context: a part's texts are its props.
 - **What a project may set** is a component token: `var(--<component>-<variant or part>-<property>-<state or size>, …)`,
   always with the theme's value as its fallback, never a fixed value alone. The properties are a closed list
-  (`scripts/component-tokens.mjs`: `height`, `size`, `padding`, `gap`, `radius`, `bg`, `text`, `border` …; `text` is a colour,
-  `font-size` a size). What depends on a size goes by size, then for every size, then the theme:
+  (`scripts/component-tokens.mjs`: `height`, `size`, `padding`, `padding-block`, `gap`, `radius`, `bg`, `text`,
+  `border` …; `text` is a colour, `font-size` a size). What depends on a size goes by size, then for every size, then the theme:
   `--ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)))`, then
   `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
@@ -89,8 +89,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
   by pointer or by arrow keys. Button, Badge, Card, the fields, Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs,
-  SegmentedControl, the popups, Dialog, Drawer, Command and Tooltip have the whole set; the other components have a
-  padding and a radius, e.g.
+  SegmentedControl, the popups, Dialog, Drawer, Command, Tooltip, Table, RowList, DataList, Pagination, Breadcrumb and
+  Sidebar have the whole set; the other components have a padding and a radius, e.g.
   `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
   `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
   `test/component-tokens.test.mjs`, and the README's table names it.
