@@ -157,7 +157,10 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a
   dialog's content) applies it in its own file. A file moved to plain CSS (docs/plain-css-proposal.md, step 3;
   `test/plain-css.test.mjs` lists them) writes declarations, never `@apply`, and takes a shared look by its slot in the
-  look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4). `styles.css` imports
+  look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4).
+  What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,
+  for `[data-slot]` alone, so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
+  slot of its own (an icon in a part that isn't a flex row) writes its `display`, margin and padding in the component. `styles.css` imports
   every component's file after the tokens and the bridge; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes

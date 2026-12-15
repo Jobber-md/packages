@@ -8,6 +8,7 @@ import { test } from 'node:test';
  * list holds the files moved so far, a group at a time; then it is every file styles.css imports.
  */
 const plain = [
+  'styles/base.css',
   'components/alert/alert.css',
   'components/badge/badge.css',
   'components/button/button.css',
@@ -50,6 +51,29 @@ test('every plain file is one styles.css imports', () => {
   const imports = code('styles/styles.css');
 
   for (const file of plain) {
-    assert.ok(imports.includes(`'../${file}'`), `styles.css imports ${file}`);
+    const path = file.startsWith('styles/') ? file.replace('styles/', './') : `../${file}`;
+
+    assert.ok(imports.includes(`'${path}'`), `styles.css imports ${file}`);
+  }
+});
+
+/*
+ * base.css stands in for Tailwind's reset on a page without one. It may touch the kit's parts
+ * alone, and it must weigh nothing, or it would win over a rule an app writes for an element.
+ */
+test("base.css styles the kit's parts alone, with no weight", () => {
+  const css = code('styles/base.css').replace(/@layer base \{/, '');
+  const selectors = [...css.matchAll(/([^{}]+)\{/g)].flatMap(([, list]) =>
+    list
+      .trim()
+      .split(/,\s*(?![^(]*\))/)
+      .map((selector) => selector.trim()),
+  );
+
+  assert.ok(selectors.length > 10);
+
+  for (const selector of selectors) {
+    assert.match(selector, /^(:where\((?:[^()]|\([^()]*\))*\))+(::[\w-]+)?$/, selector);
+    assert.match(selector, /\[data-slot\]/, selector);
   }
 });
