@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { useForm } from './use-form.js';
+import { useForm } from '@jobber-space/form/use-form';
 
 // What `onFieldChange` takes: a listener by path, typed by its value. A type check alone.
 
