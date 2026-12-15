@@ -59,24 +59,8 @@
   [data-slot='progress-ring-indicator'] {
     color: var(--text-neutral-muted);
 
-    [data-slot='progress-ring'][data-tone='primary'] & {
-      color: var(--text-primary);
-    }
-
-    [data-slot='progress-ring'][data-tone='success'] & {
-      color: var(--text-success);
-    }
-
-    [data-slot='progress-ring'][data-tone='warning'] & {
-      color: var(--text-warning);
-    }
-
-    [data-slot='progress-ring'][data-tone='danger'] & {
-      color: var(--text-danger);
-    }
-
-    [data-slot='progress-ring'][data-tone='info'] & {
-      color: var(--text-info);
+    [data-slot='progress-ring'][data-tone]:not(:where([data-tone='neutral'])) & {
+      color: var(--tone-text);
     }
   }
 

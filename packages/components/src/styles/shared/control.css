@@ -10,12 +10,50 @@
  * part's own rule does (where the part stands, by a `:where()`: a `time-input` outside a picker, a
  * `combobox-input` among chips), and this file comes before the components' files (styles.css), so
  * a part's own rule still overrides it.
+ *
+ * What a project may set is `--input-*` (README, "Component tokens"), one set for every field: the
+ * height of every size or of one, the padding, the corners, the border, the type and the colours.
  */
 @layer components {
   /*
+   * A field's height, in a variable its frame reads: 32, 36, 40 or 44px (`--height-control-*`), md
+   * without a `data-size`. Each is the project's variable for that size, else its variable for
+   * every size, else the theme's. A size of an app's own is a rule that sets the same variable on
+   * `[data-size='…']`.
+   */
+  :is(
+    [data-slot='autocomplete-input'],
+    [data-slot='combobox-chips'],
+    [data-slot='combobox-input'],
+    [data-slot='date-input'],
+    [data-slot='date-picker-group'],
+    [data-slot='input'],
+    [data-slot='number-input-group'],
+    [data-slot='password-input'],
+    [data-slot='phone-input'],
+    [data-slot='select-trigger'],
+    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))
+  ) {
+    --ui-input-height: var(--input-height-md, var(--input-height, var(--height-control-md)));
+
+    &[data-size='sm'] {
+      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
+    }
+
+    &[data-size='lg'] {
+      --ui-input-height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
+    }
+
+    &[data-size='xl'] {
+      --ui-input-height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
+    }
+  }
+
+  /*
    * The text of a control one types into or opens: 14px, and 16px on a touch screen, since Safari
    * on iOS zooms the page into a focused field whose text is smaller and the layout shifts. By the
-   * pointer, not by the width: an iPad is as wide as a laptop and zooms all the same.
+   * pointer, not by the width: an iPad is as wide as a laptop and zooms all the same. So
+   * --input-font-size is the size under a mouse alone.
    */
   :is(
     .control-text,
@@ -50,8 +88,8 @@
     [data-slot='time-input-segment'],
     [data-slot='toolbar-input']
   ) {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
 
     @media (pointer: coarse) {
       font-size: var(--text-lg);
@@ -62,8 +100,8 @@
   /*
    * A text input's or a select-like trigger's frame: the control border (Lc 45), darker under the
    * pointer; focused, the border and a 1px outline in the focus colour make 2px. Its height is
-   * --ui-control-h, set by the control's own size or by a group around it, 36px by --density
-   * otherwise.
+   * --ui-input-height, set by the control's own size (above) or by a group around it, the medium
+   * one otherwise.
    */
   :is(
     .control,
@@ -81,26 +119,29 @@
   ) {
     width: 100%;
     min-width: 0;
-    height: var(--ui-control-h, var(--height-control-md));
-    padding-inline: 0.75rem;
+    height: var(
+      --ui-input-height,
+      var(--input-height-md, var(--input-height, var(--height-control-md)))
+    );
+    padding-inline: var(--input-padding, 0.75rem);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
-    color: var(--text-neutral);
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    color: var(--input-text, var(--text-neutral));
     outline-style: none;
     transition-property: border-color;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
     &::placeholder {
-      color: var(--text-neutral-subtle);
+      color: var(--input-placeholder, var(--text-neutral-subtle));
     }
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--border-control-hover);
+        border-color: var(--input-border-hover, var(--border-control-hover));
       }
     }
 
@@ -133,7 +174,7 @@
 
       @media (hover: hover) {
         &:hover {
-          border-color: var(--border-control);
+          border-color: var(--input-border, var(--border-control));
         }
       }
     }
@@ -158,19 +199,22 @@
     align-items: center;
     width: 100%;
     min-width: 0;
-    height: var(--ui-control-h, var(--height-control-md));
+    height: var(
+      --ui-input-height,
+      var(--input-height-md, var(--input-height, var(--height-control-md)))
+    );
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
     transition-property: border-color;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--border-control-hover);
+        border-color: var(--input-border-hover, var(--border-control-hover));
       }
     }
 
@@ -201,7 +245,7 @@
 
       @media (hover: hover) {
         &:hover {
-          border-color: var(--border-control);
+          border-color: var(--input-border, var(--border-control));
         }
       }
     }
@@ -233,13 +277,21 @@
     [data-slot='number-input-increment']
   ) {
     &:first-child {
-      border-start-start-radius: calc(var(--radius-md) - 1px);
-      border-end-start-radius: calc(var(--radius-md) - 1px);
+      border-start-start-radius: calc(
+        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
+      );
+      border-end-start-radius: calc(
+        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
+      );
     }
 
     &:last-child {
-      border-start-end-radius: calc(var(--radius-md) - 1px);
-      border-end-end-radius: calc(var(--radius-md) - 1px);
+      border-start-end-radius: calc(
+        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
+      );
+      border-end-end-radius: calc(
+        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
+      );
     }
   }
 
@@ -255,13 +307,13 @@
     width: 100%;
     min-width: 0;
     height: 100%;
-    padding-inline: 0.5rem;
+    padding-inline: var(--input-padding, 0.5rem);
     background-color: transparent;
-    color: var(--text-neutral);
+    color: var(--input-text, var(--text-neutral));
     outline-style: none;
 
     &::placeholder {
-      color: var(--text-neutral-subtle);
+      color: var(--input-placeholder, var(--text-neutral-subtle));
     }
   }
 
@@ -352,15 +404,15 @@
     [data-slot='autocomplete-input'],
     [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *))
   ) {
-    padding-inline-start: calc(0.5rem + var(--addon-start, 0px));
+    padding-inline-start: calc(var(--input-padding, 0.5rem) + var(--addon-start, 0px));
     padding-inline-end: calc(
-      0.5rem + var(--addon-end, 0px) + var(--clear, 0px) + var(--trigger, 0px)
+      var(--input-padding, 0.5rem) + var(--addon-end, 0px) + var(--clear, 0px) + var(--trigger, 0px)
     );
 
     /* Weak (`:where`), so focus and an error still win. */
     @media (hover: hover) {
       &:where(:hover > *) {
-        border-color: var(--border-control-hover);
+        border-color: var(--input-border-hover, var(--border-control-hover));
       }
     }
 
@@ -387,7 +439,7 @@
     [data-slot='combobox-trigger']
   ) {
     position: absolute;
-    inset-block: 1px;
+    inset-block: var(--input-border-width, 1px);
     height: auto;
 
     & svg:not([class*='size-']) {
@@ -397,12 +449,12 @@
   }
 
   :is(.overlay-trigger, [data-slot='autocomplete-trigger'], [data-slot='combobox-trigger']) {
-    inset-inline-end: 1px;
+    inset-inline-end: var(--input-border-width, 1px);
   }
 
   /* Shown while there is something to clear: it fades in, so the field's end doesn't jump. */
   :is(.overlay-clear, [data-slot='autocomplete-clear'], [data-slot='combobox-clear']) {
-    inset-inline-end: calc(1px + var(--trigger, 0px));
+    inset-inline-end: calc(var(--input-border-width, 1px) + var(--trigger, 0px));
     transition-property: opacity;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
@@ -416,7 +468,7 @@
   :is(.overlay-addon, [data-slot='combobox-addon']) {
     pointer-events: none;
     position: absolute;
-    inset-block: 1px;
+    inset-block: var(--input-border-width, 1px);
     display: flex;
     align-items: center;
     color: var(--text-neutral-subtle);
@@ -427,11 +479,13 @@
     }
 
     &[data-align='start'] {
-      inset-inline-start: calc(1px + 0.625rem);
+      inset-inline-start: calc(var(--input-border-width, 1px) + 0.625rem);
     }
 
     &[data-align='end'] {
-      inset-inline-end: calc(1px + 0.625rem + var(--clear, 0px) + var(--trigger, 0px));
+      inset-inline-end: calc(
+        var(--input-border-width, 1px) + 0.625rem + var(--clear, 0px) + var(--trigger, 0px)
+      );
     }
   }
 }

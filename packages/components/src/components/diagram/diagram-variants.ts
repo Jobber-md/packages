@@ -3,6 +3,7 @@
  * component (the playground's catalog) gets only a reference from it, not the lists.
  */
 import { tones } from '#/styles/tone.js';
+import type { Tone } from '#/styles/tone.js';
 
 /** Each axis's values, for the playground's controls. */
 export const diagramVariants = {
@@ -17,8 +18,8 @@ export const diagramVariants = {
 /** What's behind the nodes: dots, a grid of lines, or nothing. */
 export type DiagramBackground = (typeof diagramVariants.background)[number];
 
-/** An edge's colour, one of the kit's tones: neutral, the default, is a subtle grey. */
-export type DiagramEdgeTone = (typeof diagramVariants.tone)[number];
+/** An edge's colour, its tone's: neutral, the default, is a subtle grey. */
+export type DiagramEdgeTone = Tone;
 
 /** An edge's line: whole or dashed. */
 export type DiagramEdgeVariant = (typeof diagramVariants.variant)[number];

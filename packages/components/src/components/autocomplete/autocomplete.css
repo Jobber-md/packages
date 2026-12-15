@@ -17,22 +17,6 @@
     }
   }
 
-  [data-slot='autocomplete-input'] {
-    --ui-control-h: var(--height-control-md);
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
-    }
-  }
-
   [data-slot='autocomplete-content'] {
     max-height: min(var(--available-height), 25rem);
     width: var(--anchor-width);

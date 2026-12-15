@@ -76,12 +76,23 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   English on the server, as ui-sdk's own. That provider is the kit's one context for the app's language: its value is
   the request's, set in the root layout and never changed after hydration, and it holds the locale alone. Texts never
   come from context: a part's texts are its props.
-- **What a project may set:** a container's padding and radius are a public
-  variable with the theme's token as its fallback, never a fixed value: `--ui-card-p: var(--card-padding-md, var(--padding-surface-lg))`, then `padding: var(--ui-card-p)`.
-  The same for the gap between an icon and the text of a control (`--ui-button-gap: var(--button-gap, var(--gap-control-md))`);
-  a control with no variable of its own reads the token. The order is always the component's variable, then the shared
-  scale: never a shared variable over a component's, which would give every size one value. A length no step has
-  (Empty's 32 to 64px, Toast's 14) stays `calc(… * var(--density))` in that place; a gap of a layout stays in rem.
+- **What a project may set** is a component token: `var(--<component>-<variant or part>-<property>-<state or size>, …)`,
+  always with the theme's value as its fallback, never a fixed value alone. The properties are a closed list
+  (`scripts/component-tokens.mjs`: `height`, `padding`, `gap`, `radius`, `bg`, `text`, `border` …; `text` is a colour,
+  `font-size` a size). What depends on a size goes by size, then for every size, then the theme:
+  `--ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)))`, then
+  `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
+  from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
+  one is a breaking change. A family shares one set: `--button-*` is every part in button.css's lists, `--input-*` every
+  field's (`shared/control.css`), never a variable per field. Button, Badge, Card and the fields have the whole set; the
+  other components have a padding and a radius, e.g.
+  `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
+  `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
+  `test/component-tokens.test.mjs`, and the README's table names it.
+  The theme's value is a step of a shared scale: `--gap-control-*` between an icon and the text of a control,
+  `--padding-surface-*` inside a surface; a control with no variable of its own reads the step. Never a shared variable
+  over a component's, which would give every size one value. A length no step has (Empty's 32 to 64px, Toast's 14)
+  stays `calc(… * var(--density))` in that place; a gap of a layout stays in rem.
   The private copy is `--ui-*`, never `--_x`; a radius is `var(--radius-lg)`: the radii, the controls' sizes and
   the type are declared on the page and again on every `data-color-scheme` scope, so a scope with its own --roundness
   changes them, and an element without the attribute keeps its page's. Sizes of controls come from --density (tokens.css); what sits inside a padded
@@ -118,11 +129,13 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   `styles/shared/tap-target.css` (an app's own element takes `relative tap-target`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
-- **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
-  colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress) takes all six. `data-tone` is only an
-  attribute: each component writes its colours per tone and variant straight from the roles (`--bg-danger-subtle`,
-  `--text-danger`), neutral as its base, with no variables between (`button.css`, `badge.css`). An app can't add a
-  tone.
+- **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's, and an app's own
+  (`tones` of its theme). A component that colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress)
+  takes them all. `styles/tones.css` gives an element with `data-tone` its `--tone-*` colours; a component writes neutral
+  as its base, straight from the roles, and every other tone once, from those variables, under
+  `[data-tone]:not(:where([data-tone='neutral']))`. Never a tone by its name in a component: an app's would be left out
+  (`test/component-tokens.test.mjs`). A meaning of a component's own (a Message's `muted`, a chip group's pressed colour)
+  is its rule, from the roles.
 - **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them. Every value is
   the kit's CSS: `styles/tokens.css` (the shape, sizes, type, motion, the scheme) and `themes/default.css` (the
   colours). `styles/tokens.ts` names which Tailwind offers as utilities and the selectors of `dark:` and
@@ -151,8 +164,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, written in
   plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
-  it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per tone
-  and variant from the roles (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
+  it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per
+  variant from the tone (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
   variant sets. What two components share is a class in `styles/shared/` (`shared/control.css`) or, for the buttons, the first
   rule of `button/button.css`, and the kit's
   parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy in each

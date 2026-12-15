@@ -18,6 +18,7 @@ export default defineConfig(
       // Written by packages/components/scripts/bridge.mjs from the manifest; a test holds them.
       '**/src/styles/bridge.css',
       '**/codemod/cn.config.mjs',
+      '**/theme/component-tokens.ts',
     ],
   }),
 );

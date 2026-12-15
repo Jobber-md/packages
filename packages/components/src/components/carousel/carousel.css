@@ -103,8 +103,8 @@
   [data-slot='carousel-previous'],
   [data-slot='carousel-next'],
   [data-slot='carousel-play-toggle'] {
-    width: var(--size-control-sm);
-    height: var(--size-control-sm);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--radius-pill);
     border-style: solid;
     border-width: 1px;

@@ -133,6 +133,7 @@ const publicTheme = [
   'ThemeColorSync',
   'colorScheme',
   'colorTokens',
+  'componentTokens',
   'contrast',
   'defaultSeeds',
   'generateColors',

@@ -20,24 +20,8 @@
     line-height: var(--text-sm--line-height);
     color: var(--text-neutral);
 
-    &[data-tone='primary'] {
-      --status-dot: var(--text-primary);
-    }
-
-    &[data-tone='success'] {
-      --status-dot: var(--text-success);
-    }
-
-    &[data-tone='warning'] {
-      --status-dot: var(--text-warning);
-    }
-
-    &[data-tone='danger'] {
-      --status-dot: var(--text-danger);
-    }
-
-    &[data-tone='info'] {
-      --status-dot: var(--text-info);
+    &[data-tone]:not(:where([data-tone='neutral'])) {
+      --status-dot: var(--tone-text);
     }
 
     &[data-size='sm'] {
@@ -75,24 +59,8 @@
     background-color: currentcolor;
     color: var(--text-neutral-subtle);
 
-    &[data-tone='primary'] {
-      color: var(--text-primary);
-    }
-
-    &[data-tone='success'] {
-      color: var(--text-success);
-    }
-
-    &[data-tone='warning'] {
-      color: var(--text-warning);
-    }
-
-    &[data-tone='danger'] {
-      color: var(--text-danger);
-    }
-
-    &[data-tone='info'] {
-      color: var(--text-info);
+    &[data-tone]:not(:where([data-tone='neutral'])) {
+      color: var(--tone-text);
     }
 
     &[data-size='sm'] {

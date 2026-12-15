@@ -156,24 +156,8 @@
     overflow: visible;
     color: var(--text-neutral-subtle);
 
-    &[data-tone='primary'] {
-      color: var(--text-primary);
-    }
-
-    &[data-tone='success'] {
-      color: var(--text-success);
-    }
-
-    &[data-tone='warning'] {
-      color: var(--text-warning);
-    }
-
-    &[data-tone='danger'] {
-      color: var(--text-danger);
-    }
-
-    &[data-tone='info'] {
-      color: var(--text-info);
+    &[data-tone]:not(:where([data-tone='neutral'])) {
+      color: var(--tone-text);
     }
   }
 

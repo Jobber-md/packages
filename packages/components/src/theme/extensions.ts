@@ -1,0 +1,21 @@
+/**
+ * What an app adds to the kit's own values, for the types alone: a `tone` of its own, and the sizes
+ * it gave a family of components. Empty here; an app declares what its CSS holds, once, and the
+ * props take it:
+ *
+ * ```ts
+ * declare module '@jobber-space/components/theme' {
+ *   interface ThemeExtensions {
+ *     tone: 'premium';
+ *     buttonSize: 'xs' | '2xl';
+ *   }
+ * }
+ * ```
+ *
+ * The keys are `tone`, `buttonSize` (Button, its skeleton, CopyButton …), `inputSize` (every
+ * field), `badgeSize` and `cardSize`. A value declared here with no rule in the CSS draws the
+ * middle size, or no colours for a tone.
+ */
+// An interface, and empty, for an app to add to: a type alias can't be.
+// oxlint-disable-next-line typescript/no-empty-interface, typescript/no-empty-object-type
+export interface ThemeExtensions {}

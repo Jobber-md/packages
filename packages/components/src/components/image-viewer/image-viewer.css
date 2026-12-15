@@ -132,8 +132,8 @@
    */
   [data-slot='image-viewer-zoomIn'],
   [data-slot='image-viewer-zoomOut'] {
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--button-radius, var(--radius-md));
   }
 
@@ -274,8 +274,8 @@
    */
   [data-slot='image-viewer-previous'],
   [data-slot='image-viewer-next'] {
-    width: var(--size-control-lg);
-    height: var(--size-control-lg);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--radius-pill);
     position: absolute;
     top: 50%;

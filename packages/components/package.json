@@ -77,7 +77,8 @@
     "format": "oxfmt",
     "test": "node --test test/*.test.mjs",
     "default-theme": "node scripts/default-theme.mjs",
-    "bridge": "node scripts/bridge.mjs"
+    "bridge": "node scripts/bridge.mjs",
+    "component-tokens": "node scripts/component-tokens.mjs"
   },
   "dependencies": {
     "@jobber-space/utils": "workspace:^",

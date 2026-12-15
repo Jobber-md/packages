@@ -3,32 +3,63 @@
  * tabs. `data-variant` is the look (`subtle` by default, `solid`, `outline`) and `data-tone` gives
  * its colours, any tone with any look: the tone's tint and text, its fill and label colour when
  * solid. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the size and the type of every badge or of
+ * one `data-size`, the corners, and the colours of a variant.
  */
 
 @layer components {
+  /*
+   * A badge's size, in variables it and its skeleton read: 20px tall (sm, the default) or 24. Each
+   * is the project's variable for that size, else its variable for every size, else the kit's.
+   * A size of an app's own is a rule that sets these same variables on `[data-size='…']`.
+   */
+  :is([data-slot='badge'], [data-slot='badge-skeleton']) {
+    --ui-badge-height: var(--badge-height-sm, var(--badge-height, 1.25rem));
+    --ui-badge-padding: var(--badge-padding-sm, var(--badge-padding, 0.375rem));
+    --ui-badge-gap: var(--badge-gap-sm, var(--badge-gap, var(--gap-control-xs)));
+    --ui-badge-font-size: var(--badge-font-size-sm, var(--badge-font-size, var(--text-xs)));
+    --ui-badge-line-height: var(
+      --badge-line-height-sm,
+      var(--badge-line-height, var(--text-xs--line-height))
+    );
+    --ui-badge-icon-size: var(--badge-icon-size-sm, var(--badge-icon-size, var(--size-icon-xs)));
+
+    &[data-size='md'] {
+      --ui-badge-height: var(--badge-height-md, var(--badge-height, 1.5rem));
+      --ui-badge-padding: var(--badge-padding-md, var(--badge-padding, 0.5rem));
+      --ui-badge-gap: var(--badge-gap-md, var(--badge-gap, var(--gap-control-xs)));
+      --ui-badge-font-size: var(--badge-font-size-md, var(--badge-font-size, var(--text-xs)));
+      --ui-badge-line-height: var(
+        --badge-line-height-md,
+        var(--badge-line-height, var(--text-xs--line-height))
+      );
+      --ui-badge-icon-size: var(--badge-icon-size-md, var(--badge-icon-size, var(--size-icon-xs)));
+    }
+  }
+
   [data-slot='badge'] {
     display: inline-flex;
     width: fit-content;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: var(--gap-control-xs);
+    gap: var(--ui-badge-gap);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
-    height: 1.25rem;
-    min-width: 1.25rem;
-    padding-inline: 0.375rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    background-color: var(--bg-neutral-subtle);
-    color: var(--text-neutral-muted);
-    border-color: var(--border-control);
+    height: var(--ui-badge-height);
+    min-width: var(--ui-badge-height);
+    padding-inline: var(--ui-badge-padding);
+    font-size: var(--ui-badge-font-size);
+    line-height: var(--ui-badge-line-height);
+    font-weight: var(--badge-font-weight, 500);
+    background-color: var(--badge-subtle-bg, var(--bg-neutral-subtle));
+    color: var(--badge-subtle-text, var(--text-neutral-muted));
     border-radius: var(--badge-radius, var(--radius-md));
 
     & svg {
-      width: var(--size-icon-xs);
-      height: var(--size-icon-xs);
+      width: var(--ui-badge-icon-size);
+      height: var(--ui-badge-icon-size);
       flex-shrink: 0;
     }
 
@@ -41,94 +72,47 @@
       cursor: pointer;
     }
 
-    &[data-size='md'] {
-      height: 1.5rem;
-      min-width: 1.5rem;
-      padding-inline: 0.5rem;
-    }
-
     &[data-variant='solid'] {
-      background-color: var(--bg-neutral);
-      color: var(--text-on-neutral);
-    }
-
-    &[data-tone='primary'] {
-      background-color: var(--bg-primary-subtle);
-      color: var(--text-primary);
-      border-color: var(--border-primary);
-
-      &[data-variant='solid'] {
-        background-color: var(--bg-primary);
-        color: var(--text-on-primary);
-      }
-    }
-
-    &[data-tone='success'] {
-      background-color: var(--bg-success-subtle);
-      color: var(--text-success);
-      border-color: var(--border-success);
-
-      &[data-variant='solid'] {
-        background-color: var(--bg-success);
-        color: var(--text-on-success);
-      }
-    }
-
-    &[data-tone='warning'] {
-      background-color: var(--bg-warning-subtle);
-      color: var(--text-warning);
-      border-color: var(--border-warning);
-
-      &[data-variant='solid'] {
-        background-color: var(--bg-warning);
-        color: var(--text-on-warning);
-      }
-    }
-
-    &[data-tone='danger'] {
-      background-color: var(--bg-danger-subtle);
-      color: var(--text-danger);
-      border-color: var(--border-danger);
-
-      &[data-variant='solid'] {
-        background-color: var(--bg-danger);
-        color: var(--text-on-danger);
-      }
-    }
-
-    &[data-tone='info'] {
-      background-color: var(--bg-info-subtle);
-      color: var(--text-info);
-      border-color: var(--border-info);
-
-      &[data-variant='solid'] {
-        background-color: var(--bg-info);
-        color: var(--text-on-info);
-      }
+      background-color: var(--badge-solid-bg, var(--bg-neutral));
+      color: var(--badge-solid-text, var(--text-on-neutral));
     }
 
     /*
      * A border and the tone's text on no fill: a plain attribute beside coloured badges, in a
      * table row, that doesn't compete with them. Neutral's border is a control's edge, not a
-     * divider's. After the tones, whose tint it takes away.
+     * divider's.
      */
     &[data-variant='outline'] {
       border-style: solid;
-      border-width: 1px;
-      background-color: transparent;
+      border-width: var(--badge-border-width, 1px);
+      border-color: var(--badge-outline-border, var(--border-control));
+      background-color: var(--badge-outline-bg, transparent);
+      color: var(--badge-outline-text, var(--text-neutral-muted));
+    }
+
+    /* Every tone but neutral, the kit's or an app's, from its `--tone-*` (styles/tones.css). */
+    &[data-tone]:not(:where([data-tone='neutral'])) {
+      background-color: var(--badge-subtle-bg, var(--tone-subtle));
+      color: var(--badge-subtle-text, var(--tone-text));
+
+      &[data-variant='solid'] {
+        background-color: var(--badge-solid-bg, var(--tone-bg));
+        color: var(--badge-solid-text, var(--tone-on));
+      }
+
+      &[data-variant='outline'] {
+        border-color: var(--badge-outline-border, var(--tone-border));
+        background-color: var(--badge-outline-bg, transparent);
+        color: var(--badge-outline-text, var(--tone-text));
+      }
     }
   }
 
   /* BadgeSkeleton: a badge's height per size, 48px wide until a className sets it (skeleton.css). */
   [data-slot='badge-skeleton'] {
-    height: 1.25rem;
+    height: var(--ui-badge-height);
     width: 3rem;
-    min-width: 1.25rem;
+    min-width: var(--ui-badge-height);
     border-radius: var(--badge-radius, var(--radius-md));
-
-    &[data-size='md'] {
-      height: 1.5rem;
-      min-width: 1.5rem;
-    }
   }
 }

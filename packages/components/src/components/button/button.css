@@ -6,9 +6,12 @@
  *
  * `data-variant` is how it looks: filled (`solid`, the default), tinted with its tone (`soft`),
  * the page's colour inside a border (`outline`), bare until hovered (`ghost`) or a link (`link`).
- * `data-tone` is what it means, and each tone writes its colours for every variant straight from
- * its roles (`--bg-danger`, `--text-danger` …): no variables between them, so what a button
- * looks like is read here, in one place.
+ * `data-tone` is what it means: its colours come from the tone (styles/tones.css), neutral's from
+ * the roles.
+ *
+ * What a project may set (README, "Component tokens"): the size, the type and the corners of every
+ * button or of one `data-size`, and the colours of a variant. The order is always the size's own
+ * variable (`--button-height-sm`), every size's (`--button-height`), the theme's scale.
  */
 
 @layer components {
@@ -43,7 +46,7 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    font-weight: 500;
+    font-weight: var(--button-font-weight, 500);
     white-space: nowrap;
     -webkit-user-select: none;
     user-select: none;
@@ -104,13 +107,13 @@
     }
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--ui-button-icon-size, var(--size-icon-md));
+      height: var(--ui-button-icon-size, var(--size-icon-md));
     }
 
     &[data-variant='outline'] {
       border-style: solid;
-      border-width: 1px;
+      border-width: var(--button-border-width, 1px);
     }
 
     /*
@@ -123,267 +126,165 @@
      * label at rest and takes the text's on hover.
      */
     &:where([data-tone='neutral']) {
-      color: var(--text-neutral);
+      &:where(:not([data-variant]), [data-variant='solid']) {
+        background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
+        color: var(--button-solid-text, var(--text-neutral));
 
-      &:where(
-        :not([data-variant]),
-        [data-variant='solid'],
-        [data-variant='soft'],
-        [data-variant='outline'],
-        [data-variant='ghost']
-      ) {
         @media (hover: hover) {
           &:hover {
-            background-color: var(--bg-neutral-subtle-hover);
+            background-color: var(
+              --button-solid-bg-hover,
+              var(--button-solid-bg, var(--bg-neutral-subtle-hover))
+            );
           }
         }
 
         &:active {
-          background-color: var(--bg-neutral-subtle-pressed);
+          background-color: var(
+            --button-solid-bg-pressed,
+            var(--button-solid-bg, var(--bg-neutral-subtle-pressed))
+          );
         }
       }
 
-      &:where(:not([data-variant]), [data-variant='solid'], [data-variant='soft']) {
-        background-color: var(--bg-neutral-subtle);
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-control);
-      }
-
-      &:where([data-variant='ghost']) {
-        color: var(--text-neutral-muted);
+      &:where([data-variant='soft']) {
+        background-color: var(--button-soft-bg, var(--bg-neutral-subtle));
+        color: var(--button-soft-text, var(--text-neutral));
 
         @media (hover: hover) {
           &:hover {
-            color: var(--text-neutral);
+            background-color: var(
+              --button-soft-bg-hover,
+              var(--button-soft-bg, var(--bg-neutral-subtle-hover))
+            );
           }
         }
+
+        &:active {
+          background-color: var(
+            --button-soft-bg-pressed,
+            var(--button-soft-bg, var(--bg-neutral-subtle-pressed))
+          );
+        }
+      }
+
+      &:where([data-variant='outline']) {
+        background-color: var(--button-outline-bg, var(--surface));
+        border-color: var(--button-outline-border, var(--border-control));
+        color: var(--button-outline-text, var(--text-neutral));
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
+          }
+        }
+
+        &:active {
+          background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
+        }
+      }
+
+      &:where([data-variant='ghost']) {
+        color: var(--button-ghost-text, var(--text-neutral-muted));
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
+            color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
+          }
+        }
+
+        &:active {
+          background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
+        }
+      }
+
+      &:where([data-variant='link']) {
+        color: var(--button-link-text, var(--text-neutral));
       }
     }
 
     /*
-     * The other tones, each the same way: solid is the tone's fill under its label colour; soft,
-     * outline and ghost take the tone's text, and its tint under the pointer.
+     * Every other tone, the kit's or an app's, from its `--tone-*` (styles/tones.css): solid is the
+     * tone's fill under its label colour; soft, outline and ghost take the tone's text, and its
+     * tint under the pointer.
      */
-    &:where([data-tone='primary']) {
+    &:where([data-tone]:not([data-tone='neutral'])) {
       &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--bg-primary);
-        color: var(--text-on-primary);
+        background-color: var(--button-solid-bg, var(--tone-bg));
+        color: var(--button-solid-text, var(--tone-on));
 
         @media (hover: hover) {
           &:hover {
-            background-color: var(--bg-primary-hover);
+            background-color: var(
+              --button-solid-bg-hover,
+              var(--button-solid-bg, var(--tone-bg-hover))
+            );
           }
         }
 
         &:active {
-          background-color: var(--bg-primary-pressed);
-        }
-      }
-
-      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
-        color: var(--text-primary);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-primary-subtle-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-primary-subtle-pressed);
+          background-color: var(
+            --button-solid-bg-pressed,
+            var(--button-solid-bg, var(--tone-bg-pressed))
+          );
         }
       }
 
       &:where([data-variant='soft']) {
-        background-color: var(--bg-primary-subtle);
+        background-color: var(--button-soft-bg, var(--tone-subtle));
+        color: var(--button-soft-text, var(--tone-text));
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(
+              --button-soft-bg-hover,
+              var(--button-soft-bg, var(--tone-subtle-hover))
+            );
+          }
+        }
+
+        &:active {
+          background-color: var(
+            --button-soft-bg-pressed,
+            var(--button-soft-bg, var(--tone-subtle-pressed))
+          );
+        }
       }
 
       &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-primary);
+        background-color: var(--button-outline-bg, var(--surface));
+        border-color: var(--button-outline-border, var(--tone-border));
+        color: var(--button-outline-text, var(--tone-text));
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--button-outline-bg-hover, var(--tone-subtle-hover));
+          }
+        }
+
+        &:active {
+          background-color: var(--button-outline-bg-pressed, var(--tone-subtle-pressed));
+        }
+      }
+
+      &:where([data-variant='ghost']) {
+        color: var(--button-ghost-text, var(--tone-text));
+
+        @media (hover: hover) {
+          &:hover {
+            background-color: var(--button-ghost-bg-hover, var(--tone-subtle-hover));
+            color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--tone-text)));
+          }
+        }
+
+        &:active {
+          background-color: var(--button-ghost-bg-pressed, var(--tone-subtle-pressed));
+        }
       }
 
       &:where([data-variant='link']) {
-        color: var(--text-primary);
-      }
-    }
-
-    &:where([data-tone='success']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--bg-success);
-        color: var(--text-on-success);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-success-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-success-pressed);
-        }
-      }
-
-      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
-        color: var(--text-success);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-success-subtle-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-success-subtle-pressed);
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--bg-success-subtle);
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-success);
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--text-success);
-      }
-    }
-
-    &:where([data-tone='warning']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--bg-warning);
-        color: var(--text-on-warning);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-warning-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-warning-pressed);
-        }
-      }
-
-      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
-        color: var(--text-warning);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-warning-subtle-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-warning-subtle-pressed);
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--bg-warning-subtle);
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-warning);
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--text-warning);
-      }
-    }
-
-    &:where([data-tone='danger']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--bg-danger);
-        color: var(--text-on-danger);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-danger-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-danger-pressed);
-        }
-      }
-
-      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
-        color: var(--text-danger);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-danger-subtle-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-danger-subtle-pressed);
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--bg-danger-subtle);
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-danger);
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--text-danger);
-      }
-    }
-
-    &:where([data-tone='info']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--bg-info);
-        color: var(--text-on-info);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-info-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-info-pressed);
-        }
-      }
-
-      &:where([data-variant='soft'], [data-variant='outline'], [data-variant='ghost']) {
-        color: var(--text-info);
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--bg-info-subtle-hover);
-          }
-        }
-
-        &:active {
-          background-color: var(--bg-info-subtle-pressed);
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--bg-info-subtle);
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--surface);
-        border-color: var(--border-info);
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--text-info);
+        color: var(--button-link-text, var(--tone-text));
       }
     }
 
@@ -395,44 +296,135 @@
     }
   }
 
+  /*
+   * A button's size, in variables its box and its parts read: 32, 36, 40 or 44px tall
+   * (`--height-control-*`), md without a `data-size`. A part that is always small or large is in
+   * that size's list. Each is the project's variable for that size, else its variable for every
+   * size, else the theme's. A size of an app's own is a rule that sets these same variables on
+   * `[data-size='…']`; they are set on every button, so one inside another part never takes them
+   * from around it.
+   */
+  :is(
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-play'],
+    [data-slot='audio-player-skip'],
+    [data-slot='button'],
+    [data-slot='button-skeleton'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='copy-button'],
+    [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-button'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut']
+  ) {
+    --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
+    --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
+    --ui-button-gap: var(--button-gap-md, var(--button-gap, var(--gap-control-md)));
+    --ui-button-font-size: var(--button-font-size-md, var(--button-font-size, var(--text-md)));
+    --ui-button-line-height: var(
+      --button-line-height-md,
+      var(--button-line-height, var(--text-md--line-height))
+    );
+    --ui-button-icon-size: var(--button-icon-size-md, var(--button-icon-size, var(--size-icon-md)));
+
+    &:is(
+      [data-size='sm'],
+      [data-slot='carousel-next'],
+      [data-slot='carousel-play-toggle'],
+      [data-slot='carousel-previous'],
+      [data-slot='date-picker-clear']
+    ) {
+      --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+      --ui-button-padding: var(
+        --button-padding-sm,
+        var(--button-padding, var(--padding-control-sm))
+      );
+      --ui-button-gap: var(--button-gap-sm, var(--button-gap, var(--gap-control-sm)));
+      --ui-button-font-size: var(--button-font-size-sm, var(--button-font-size, var(--text-sm)));
+      --ui-button-line-height: var(
+        --button-line-height-sm,
+        var(--button-line-height, var(--text-sm--line-height))
+      );
+      --ui-button-icon-size: var(
+        --button-icon-size-sm,
+        var(--button-icon-size, var(--size-icon-md))
+      );
+    }
+
+    &:is(
+      [data-size='lg'],
+      [data-slot='audio-player-play'],
+      [data-slot='image-viewer-next'],
+      [data-slot='image-viewer-previous']
+    ) {
+      --ui-button-height: var(--button-height-lg, var(--button-height, var(--height-control-lg)));
+      --ui-button-padding: var(
+        --button-padding-lg,
+        var(--button-padding, var(--padding-control-lg))
+      );
+      --ui-button-gap: var(--button-gap-lg, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-lg, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(
+        --button-line-height-lg,
+        var(--button-line-height, var(--text-md--line-height))
+      );
+      --ui-button-icon-size: var(
+        --button-icon-size-lg,
+        var(--button-icon-size, var(--size-icon-md))
+      );
+    }
+
+    &[data-size='xl'] {
+      --ui-button-height: var(--button-height-xl, var(--button-height, var(--height-control-xl)));
+      --ui-button-padding: var(
+        --button-padding-xl,
+        var(--button-padding, var(--padding-control-xl))
+      );
+      --ui-button-gap: var(--button-gap-xl, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-xl, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(
+        --button-line-height-xl,
+        var(--button-line-height, var(--text-md--line-height))
+      );
+      --ui-button-icon-size: var(
+        --button-icon-size-xl,
+        var(--button-icon-size, var(--size-icon-md))
+      );
+    }
+  }
+
+  /* A text button's box. */
+  :is(
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='button'],
+    [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-button']
+  ) {
+    height: var(--ui-button-height);
+    gap: var(--ui-button-gap);
+    padding-inline: var(--ui-button-padding);
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
+  }
+
   [data-slot='button'] {
     /*
      * How far an icon beside the text moves out into the padding: as much as leaves the same room
      * at its side as above and below it. The padding is the text's, whose letters are shorter than
-     * their line; an icon is a full square, and would look pushed in.
+     * their line; an icon is a full square, and would look pushed in. The theme's length is for its
+     * own icon; one of another size (--button-icon-size) moves by half of the difference more.
      */
-    --ui-button-icon-outset: var(--margin-control-icon);
-
-    /* Between the icon and the text: --button-gap where a project sets one, for every size. */
-    --ui-button-gap: var(--button-gap, var(--gap-control-md));
-
-    /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
-    height: var(--height-control-md);
-    gap: var(--ui-button-gap);
-    padding-inline: var(--padding-control-md);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    border-radius: var(--button-radius, var(--radius-md));
-
-    &[data-size='sm'] {
-      --ui-button-gap: var(--button-gap, var(--gap-control-sm));
-
-      height: var(--height-control-sm);
-      padding-inline: var(--padding-control-sm);
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-    }
-
-    &[data-size='lg'] {
-      height: var(--height-control-lg);
-      padding-inline: var(--padding-control-lg);
-    }
-
-    /* A page of one form (signing in): as tall as the tap target, beside xl fields. */
-    &[data-size='xl'] {
-      height: var(--height-control-xl);
-      padding-inline: var(--padding-control-xl);
-    }
+    --ui-button-icon-outset: calc(
+      var(--margin-control-icon) + (var(--ui-button-icon-size) - var(--size-icon-md)) / 2
+    );
 
     /*
      * The icon moves on both sides, and the gap gives the same length back toward the text: CSS
@@ -483,25 +475,10 @@
       ) {
       --ui-button-icon-outset: 0px;
 
-      width: var(--size-control-md);
-      height: var(--size-control-md);
+      width: var(--ui-button-height);
+      height: var(--ui-button-height);
       gap: 0;
       padding-inline: 0;
-
-      &[data-size='sm'] {
-        width: var(--size-control-sm);
-        height: var(--size-control-sm);
-      }
-
-      &[data-size='lg'] {
-        width: var(--size-control-lg);
-        height: var(--size-control-lg);
-      }
-
-      &[data-size='xl'] {
-        width: var(--size-control-xl);
-        height: var(--size-control-xl);
-      }
     }
 
     /* Round, an icon button's or a pill's: a text button's corners by default (`md`). */
@@ -515,40 +492,12 @@
    * `data-square`, an icon button's square.
    */
   [data-slot='button-skeleton'] {
-    height: var(--height-control-md);
+    height: var(--ui-button-height);
     width: 6rem;
     border-radius: var(--button-radius, var(--radius-md));
 
-    &[data-size='sm'] {
-      height: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      height: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      height: var(--height-control-xl);
-    }
-
     &[data-square] {
-      width: var(--size-control-md);
-      height: var(--size-control-md);
-
-      &[data-size='sm'] {
-        width: var(--size-control-sm);
-        height: var(--size-control-sm);
-      }
-
-      &[data-size='lg'] {
-        width: var(--size-control-lg);
-        height: var(--size-control-lg);
-      }
-
-      &[data-size='xl'] {
-        width: var(--size-control-xl);
-        height: var(--size-control-xl);
-      }
+      width: var(--ui-button-height);
     }
 
     &[data-rounded='full'] {

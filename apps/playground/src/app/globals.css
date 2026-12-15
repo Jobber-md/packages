@@ -17,6 +17,27 @@ body {
 }
 
 /*
+ * Two sizes the kit doesn't have, as an app adds them (the kit's README, "Sizes and tones of an app's
+ * own"): the variables each family reads. Their names are in src/lib/theme.d.ts.
+ */
+[data-size='xs'] {
+  --ui-button-height: 1.5rem;
+  --ui-button-padding: 0.5rem;
+  --ui-button-gap: 0.25rem;
+  --ui-button-font-size: var(--text-xs);
+  --ui-button-line-height: var(--text-xs--line-height);
+  --ui-button-icon-size: var(--size-icon-xs);
+}
+
+[data-size='2xl'] {
+  --ui-button-height: 3.5rem;
+  --ui-button-padding: 1.75rem;
+  --ui-button-font-size: var(--text-lg);
+  --ui-button-line-height: var(--text-lg--line-height);
+  --ui-input-height: 3.5rem;
+}
+
+/*
  * ThemeSwitch: the new theme spreads in a circle over a still picture of the old one. With reduced motion the browser's own crossfade stays.
  */
 html:active-view-transition-type(theme-reveal)::view-transition {

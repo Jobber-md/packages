@@ -47,24 +47,8 @@
     border-radius: var(--radius-pill);
     background-color: var(--bg-neutral);
 
-    [data-slot='meter'][data-tone='primary'] & {
-      background-color: var(--bg-primary);
-    }
-
-    [data-slot='meter'][data-tone='success'] & {
-      background-color: var(--bg-success);
-    }
-
-    [data-slot='meter'][data-tone='warning'] & {
-      background-color: var(--bg-warning);
-    }
-
-    [data-slot='meter'][data-tone='danger'] & {
-      background-color: var(--bg-danger);
-    }
-
-    [data-slot='meter'][data-tone='info'] & {
-      background-color: var(--bg-info);
+    [data-slot='meter'][data-tone]:not(:where([data-tone='neutral'])) & {
+      background-color: var(--tone-bg);
     }
   }
 }

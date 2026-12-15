@@ -19,20 +19,6 @@
   }
 
   [data-slot='combobox-input'] {
-    --ui-control-h: var(--height-control-md);
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
-    }
-
     [data-slot='combobox-chips'] > & {
       height: 1.5rem;
       min-width: 3rem;
@@ -126,16 +112,15 @@
    * row at a time; its end leaves room for the buttons over it.
    */
   [data-slot='combobox-chips'] {
-    --ui-control-h: var(--height-control-md);
     position: relative;
     height: auto;
-    min-height: var(--ui-control-h, var(--height-control-md));
+    min-height: var(--ui-input-height);
     flex-wrap: wrap;
     gap: 0.25rem;
     padding-inline-start: 0.25rem;
     padding-block: min(
       0.25rem,
-      calc((var(--ui-control-h, var(--height-control-md)) - 1.5rem - 2px) / 2)
+      calc((var(--ui-input-height) - 1.5rem - 2 * var(--input-border-width, 1px)) / 2)
     );
     padding-inline-end: calc(0.25rem + var(--clear, 0px) + var(--trigger, 0px));
 
@@ -158,18 +143,6 @@
 
     &:has(> [data-slot='combobox-clear']) {
       --clear: 2rem;
-    }
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
     }
   }
 

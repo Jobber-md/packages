@@ -18,7 +18,6 @@
   }
 
   [data-slot='select-trigger'] {
-    --ui-control-h: var(--height-control-md);
     display: inline-flex;
     cursor: default;
     align-items: center;
@@ -31,18 +30,6 @@
 
     &[data-open] {
       border-color: var(--focus);
-    }
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
     }
   }
 

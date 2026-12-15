@@ -1,3 +1,5 @@
+import type { Extended } from '#/styles/extension.js';
+
 /** Each axis's values, for the playground's controls. */
 export const cardVariants = {
   variant: ['outline', 'plain'],
@@ -8,7 +10,8 @@ export const cardVariants = {
 
 export type CardVariant = (typeof cardVariants.variant)[number];
 
-export type CardSize = (typeof cardVariants.size)[number];
+/** Its padding and gap, or a size the app added (`ThemeExtensions`). */
+export type CardSize = Extended<(typeof cardVariants.size)[number], 'cardSize'>;
 
 /** Its header and footer at the start (the default) or in the middle. */
 export type CardAlign = (typeof cardVariants.align)[number];

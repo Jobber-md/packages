@@ -43,19 +43,20 @@
     [data-slot='date-range-picker-skeleton'],
     [data-slot='date-time-picker-skeleton']
   ) {
-    height: var(--height-control-md);
+    height: var(--input-height-md, var(--input-height, var(--height-control-md)));
     width: 100%;
+    border-radius: var(--input-radius, var(--radius-md));
 
     &[data-size='sm'] {
-      height: var(--height-control-sm);
+      height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
     }
 
     &[data-size='lg'] {
-      height: var(--height-control-lg);
+      height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
     }
 
     &[data-size='xl'] {
-      height: var(--height-control-xl);
+      height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
     }
   }
 

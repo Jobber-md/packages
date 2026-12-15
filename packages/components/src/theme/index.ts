@@ -11,9 +11,18 @@ export type {
   SchemeToken,
   SeedToken,
 } from './color-tokens.js';
+export { componentTokens } from './component-tokens.js';
+export type { ComponentToken } from './component-tokens.js';
 export { contrast } from './contrast.js';
+export type { ThemeExtensions } from './extensions.js';
 export { defaultSeeds, generateColors } from './generate-colors.js';
-export type { ColorGroup, ColorScheme, GeneratedColors, SchemeColor } from './generate-colors.js';
+export type {
+  ColorGroup,
+  ColorScheme,
+  GeneratedColors,
+  SchemeColor,
+  ToneColorName,
+} from './generate-colors.js';
 export { parseTheme } from './parse-theme.js';
 export type { ParsedTheme, Theme, ThemeColors, ThemeIssue, ThemeSeeds } from './parse-theme.js';
 export { readTokens } from './read-tokens.js';

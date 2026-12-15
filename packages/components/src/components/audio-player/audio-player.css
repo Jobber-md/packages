@@ -133,8 +133,8 @@
    * `data-variant` and `data-tone` on it) at the large size, its icon filled.
    */
   [data-slot='audio-player-play'] {
-    width: var(--size-control-lg);
-    height: var(--size-control-lg);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--radius-pill);
 
     & svg {
@@ -153,8 +153,8 @@
    * look's and hides them.
    */
   [data-slot='audio-player-skip'] {
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--button-radius, var(--radius-md));
     display: none;
 
