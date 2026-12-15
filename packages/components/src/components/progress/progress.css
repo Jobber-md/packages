@@ -56,24 +56,8 @@
     transition-timing-function: linear;
     background-color: var(--bg-neutral);
 
-    [data-slot='progress'][data-tone='primary'] & {
-      background-color: var(--bg-primary);
-    }
-
-    [data-slot='progress'][data-tone='success'] & {
-      background-color: var(--bg-success);
-    }
-
-    [data-slot='progress'][data-tone='warning'] & {
-      background-color: var(--bg-warning);
-    }
-
-    [data-slot='progress'][data-tone='danger'] & {
-      background-color: var(--bg-danger);
-    }
-
-    [data-slot='progress'][data-tone='info'] & {
-      background-color: var(--bg-info);
+    [data-slot='progress'][data-tone]:not(:where([data-tone='neutral'])) & {
+      background-color: var(--tone-bg);
     }
 
     &[data-indeterminate] {

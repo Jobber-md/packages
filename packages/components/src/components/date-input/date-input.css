@@ -14,25 +14,11 @@
 @layer components {
   [data-slot='date-input'],
   [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)) {
-    --ui-control-h: var(--height-control-md);
-
     /* No buttons in it, so it clips what a narrow field can't hold. */
     cursor: text;
     overflow: hidden;
-    padding-inline: 0.625rem;
+    padding-inline: var(--input-padding, 0.625rem);
     font-variant-numeric: tabular-nums;
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
-    }
   }
 
   /* As wide as its digits (tabular, a `ch` each) and half a digit for its focus fill's padding. */

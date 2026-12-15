@@ -4,61 +4,61 @@
  * type only), `data-size` its scale: the padding of the frame and the gap between its parts, one
  * step for all of them. Needs tokens.css.
  *
- * What a project may set: --card-radius (--radius-lg otherwise) and --card-padding-sm, -md and
- * -lg (16, 20 and 24 px by --density otherwise). What sits inside against the padding rounds its
- * corners with --card-inner-radius, which the card computes from both: concentric with the card's
- * own, and never under half of them, or a padding wider than the radius would leave it square.
+ * What a project may set (README, "Component tokens"): the padding (16, 20 and 24 px by --density
+ * otherwise) and the gap of every card or of one `data-size`, the corners (--radius-lg otherwise),
+ * the fill, the border (none otherwise), the shadow, and the type of the title and description.
+ * What sits inside against the padding rounds its corners with --card-inner-radius, which the card
+ * computes from its own: concentric with them, and never under half of them, or a padding wider
+ * than the radius would leave it square.
  */
 @layer components {
   /* A card that is a link (`render={<Link />}`) shows the keyboard's ring around it. */
   [data-slot='card'] {
+    /*
+     * A card's size, the padding of its frame and the gap between its parts, in variables it
+     * reads: md without a `data-size`. Each is the project's variable for that size, else its
+     * variable for every size, else the kit's. A size of an app's own is a rule that sets these
+     * same variables on `[data-size='…']`; they are set on every card, so a card inside another
+     * never takes them from around it.
+     */
+    --ui-card-padding: var(--card-padding-md, var(--card-padding, var(--padding-surface-lg)));
+    --ui-card-gap: var(--card-gap-md, var(--card-gap, 1rem));
+
     display: flex;
     flex-direction: column;
-    color: var(--text-neutral);
-
-    &[data-variant='outline'] {
-      --ui-card-r: var(--card-radius, var(--radius-lg));
-      --card-inner-radius: max(
-        calc(var(--ui-card-r) / 2),
-        calc(var(--ui-card-r) - var(--ui-card-p, 0px))
-      );
-      border-radius: var(--ui-card-r);
-      background-color: var(--surface);
-      box-shadow: var(--elevation-raised);
-    }
+    gap: var(--ui-card-gap);
+    color: var(--card-text, var(--text-neutral));
 
     &[data-size='sm'] {
-      gap: 0.75rem;
-    }
-
-    &[data-size='md'] {
-      gap: 1rem;
+      --ui-card-padding: var(--card-padding-sm, var(--card-padding, var(--padding-surface-md)));
+      --ui-card-gap: var(--card-gap-sm, var(--card-gap, 0.75rem));
     }
 
     &[data-size='lg'] {
-      gap: 1.5rem;
+      --ui-card-padding: var(--card-padding-lg, var(--card-padding, var(--padding-surface-xl)));
+      --ui-card-gap: var(--card-gap-lg, var(--card-gap, 1.5rem));
     }
 
     /* No padding and no gap, its content clipped to the corners: a table, a list of rows, a picture. */
     &[data-size='flush'] {
-      gap: 0;
+      --ui-card-padding: 0px;
+      --ui-card-gap: 0px;
       overflow: hidden;
     }
 
-    &[data-variant='outline'][data-size='sm'] {
-      --ui-card-p: var(--card-padding-sm, var(--padding-surface-md));
-    }
-
-    &[data-variant='outline'][data-size='md'] {
-      --ui-card-p: var(--card-padding-md, var(--padding-surface-lg));
-    }
-
-    &[data-variant='outline'][data-size='lg'] {
-      --ui-card-p: var(--card-padding-lg, var(--padding-surface-xl));
-    }
-
-    &[data-variant='outline']:is([data-size='sm'], [data-size='md'], [data-size='lg']) {
-      padding: var(--ui-card-p);
+    &[data-variant='outline'] {
+      --ui-card-radius: var(--card-radius, var(--radius-lg));
+      --card-inner-radius: max(
+        calc(var(--ui-card-radius) / 2),
+        calc(var(--ui-card-radius) - var(--card-border-width, 0px) - var(--ui-card-padding))
+      );
+      padding: var(--ui-card-padding);
+      border-style: solid;
+      border-width: var(--card-border-width, 0);
+      border-color: var(--card-border, var(--border-neutral));
+      border-radius: var(--ui-card-radius);
+      background-color: var(--card-bg, var(--surface));
+      box-shadow: var(--card-shadow, var(--elevation-raised));
     }
 
     /* A rule between the card's children, no gap: rows in a flush card. */
@@ -75,8 +75,8 @@
     /* On a phone a large card steps down to the middle one, so its content keeps the width. */
     &[data-variant='outline'][data-size='lg'] {
       @media (width < 48rem) {
-        --ui-card-p: var(--card-padding-md, var(--padding-surface-lg));
-        gap: 1rem;
+        --ui-card-padding: var(--card-padding-md, var(--card-padding, var(--padding-surface-lg)));
+        --ui-card-gap: var(--card-gap-md, var(--card-gap, 1rem));
       }
     }
 
@@ -105,7 +105,7 @@
   [data-slot='card-header'] {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--card-header-gap, 0.375rem);
 
     &:has([data-slot='card-action']) {
       display: grid;
@@ -117,17 +117,29 @@
 
   /* A section's heading, or a page's own (`lg`, the auth pages' `<h1>`). */
   [data-slot='card-title'] {
-    font-size: var(--text-heading-3);
-    line-height: var(--text-heading-3--line-height);
+    font-size: var(--card-title-font-size-md, var(--card-title-font-size, var(--text-heading-3)));
+    line-height: var(
+      --card-title-line-height-md,
+      var(--card-title-line-height, var(--text-heading-3--line-height))
+    );
     letter-spacing: var(--text-heading-3--letter-spacing);
-    font-weight: var(--text-heading-3--font-weight);
+    font-weight: var(
+      --card-title-font-weight-md,
+      var(--card-title-font-weight, var(--text-heading-3--font-weight))
+    );
     color: var(--text-neutral);
 
     &[data-size='lg'] {
-      font-size: var(--text-heading-2);
-      line-height: var(--text-heading-2--line-height);
+      font-size: var(--card-title-font-size-lg, var(--card-title-font-size, var(--text-heading-2)));
+      line-height: var(
+        --card-title-line-height-lg,
+        var(--card-title-line-height, var(--text-heading-2--line-height))
+      );
       letter-spacing: var(--text-heading-2--letter-spacing);
-      font-weight: var(--text-heading-2--font-weight);
+      font-weight: var(
+        --card-title-font-weight-lg,
+        var(--card-title-font-weight, var(--text-heading-2--font-weight))
+      );
     }
   }
 
@@ -154,8 +166,8 @@
   }
 
   [data-slot='card-description'] {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--card-description-font-size, var(--text-md));
+    line-height: var(--card-description-line-height, var(--text-md--line-height));
     color: var(--text-neutral-muted);
   }
 
@@ -167,6 +179,6 @@
   [data-slot='card-footer'] {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--card-footer-gap, 0.5rem);
   }
 }

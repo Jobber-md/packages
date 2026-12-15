@@ -6,24 +6,9 @@
  */
 @layer components {
   [data-slot='copy-button'] {
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--button-radius, var(--radius-md));
-
-    &[data-size='sm'] {
-      width: var(--size-control-sm);
-      height: var(--size-control-sm);
-    }
-
-    &[data-size='lg'] {
-      width: var(--size-control-lg);
-      height: var(--size-control-lg);
-    }
-
-    &[data-size='xl'] {
-      width: var(--size-control-xl);
-      height: var(--size-control-xl);
-    }
 
     &[data-rounded='full'] {
       border-radius: calc(infinity * 1px);

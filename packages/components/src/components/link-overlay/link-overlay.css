@@ -20,7 +20,7 @@
 
   /*
    * Where keyboard focus shows (`data-focus`). `card` (the default): around the whole card, its
-   * own gap away, rounded as a card is: the card's own radius (`--ui-card-r`, which a project's
+   * own gap away, rounded as a card is: the card's own radius (`--ui-card-radius`, which a project's
    * --card-radius sets), --radius-lg on a root that isn't a Card. `row`: inside the row's edges
    * (a list's rows touch each other). `text`: on the link's text, underlined on hover, as a
    * table's name is.
@@ -35,7 +35,7 @@
     outline-style: none;
 
     &::after {
-      border-radius: var(--ui-card-r, var(--radius-lg));
+      border-radius: var(--ui-card-radius, var(--radius-lg));
     }
 
     &:focus-visible::after {

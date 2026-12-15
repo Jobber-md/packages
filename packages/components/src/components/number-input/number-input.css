@@ -18,8 +18,6 @@
   }
 
   [data-slot='number-input-group'] {
-    --ui-control-h: var(--height-control-md);
-
     /* ui-sdk marks the input inside an invalid field, not the frame: the frame reads the field. */
     :where([data-invalid]) & {
       border-color: var(--border-danger);
@@ -27,18 +25,6 @@
       &:focus-within {
         outline-color: var(--text-danger);
       }
-    }
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
     }
   }
 
@@ -54,7 +40,7 @@
    */
   [data-slot='number-input-decrement'],
   [data-slot='number-input-increment'] {
-    border-color: var(--border-control);
+    border-color: var(--input-border, var(--border-control));
 
     & > svg:not([class*='size-']) {
       width: var(--size-icon-md);
@@ -74,11 +60,11 @@
 
   [data-slot='number-input-decrement'] {
     border-inline-end-style: solid;
-    border-inline-end-width: 1px;
+    border-inline-end-width: var(--input-border-width, 1px);
   }
 
   [data-slot='number-input-increment'] {
     border-inline-start-style: solid;
-    border-inline-start-width: 1px;
+    border-inline-start-width: var(--input-border-width, 1px);
   }
 }

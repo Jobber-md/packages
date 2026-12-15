@@ -7,20 +7,6 @@
 
 @layer components {
   [data-slot='phone-input'] {
-    --ui-control-h: var(--height-control-md);
-
-    &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
-    }
-
-    &[data-size='lg'] {
-      --ui-control-h: var(--height-control-lg);
-    }
-
-    &[data-size='xl'] {
-      --ui-control-h: var(--height-control-xl);
-    }
-
     /* Wide enough for a long name and its calling code. */
     & [data-slot='select-content'] {
       width: 20rem;
@@ -40,8 +26,8 @@
   [data-slot='phone-input-country'] {
     /* A tap within 44px on a touch screen (tap-target.css). */
     position: relative;
-    margin-block: -1px;
-    margin-inline-start: -1px;
+    margin-block: calc(var(--input-border-width, 1px) * -1);
+    margin-inline-start: calc(var(--input-border-width, 1px) * -1);
     display: flex;
     flex-shrink: 0;
     cursor: default;
@@ -51,8 +37,8 @@
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
     border-inline-end-style: solid;
-    border-inline-end-width: 1px;
-    border-color: var(--border-control);
+    border-inline-end-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
     padding-inline-start: 0.625rem;
     padding-inline-end: 0.5rem;
     color: var(--text-neutral);

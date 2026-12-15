@@ -19,6 +19,8 @@
  */
 @import './tokens.css';
 @import './themes/default.css';
+/* What `data-tone` gives an element: one set of colours, for every component that takes a tone. */
+@import './tones.css';
 /* What the parts start from, instead of the browser's look: on a page with no reset of its own. */
 @import './base.css';
 /* The shared looks, one file per family, before the components that take them. */
@@ -29,7 +31,6 @@
 @import '../components/badge/badge.css';
 @import '../components/icon-tile/icon-tile.css';
 @import '../components/status/status.css';
-@import '../components/input/input.css';
 @import '../components/input-group/input-group.css';
 @import '../components/textarea/textarea.css';
 @import '../components/number-input/number-input.css';

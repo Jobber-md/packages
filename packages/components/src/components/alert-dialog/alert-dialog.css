@@ -51,17 +51,8 @@
   }
 
   /*
-   * The answers are a medium Button's look (button.css, its look and sizes) on the
-   * dialog's close parts, under slots of their own; their `data-variant` and `data-tone` pick the
-   * colours as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
+   * The answers are a medium Button's look (button.css, whose lists hold them) on the dialog's
+   * close parts, under slots of their own; their `data-variant` and `data-tone` pick the colours
+   * as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
    */
-  [data-slot='alert-dialog-cancel'],
-  [data-slot='alert-dialog-action'] {
-    height: var(--height-control-md);
-    gap: var(--button-gap, var(--gap-control-md));
-    padding-inline: var(--padding-control-md);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    border-radius: var(--button-radius, var(--radius-md));
-  }
 }

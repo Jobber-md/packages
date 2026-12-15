@@ -88,37 +88,128 @@ or one component:
 
 | Scale                                       | Steps                                                               | What falls back to it                                                                                                                                                                                                                  |
 | ------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--gap-control-*`                           | `xs` 4, `sm` 6, `md` 8px, the same at every density                 | `--button-gap`, `--chip-gap`, `--tabs-tab-gap`, `--segmented-control-item-gap`, `--toggle-gap`; with no variable of their own, a Select's trigger, a Badge, a Toolbar's buttons and the like                                           |
+| `--gap-control-*`                           | `xs` 4, `sm` 6, `md` 8px, the same at every density                 | `--button-gap`, `--badge-gap`, `--chip-gap`, `--tabs-tab-gap`, `--segmented-control-item-gap`, `--toggle-gap`; with no variable of their own, a Select's trigger, a Toolbar's buttons and the like                                     |
 | `--padding-surface-*`                       | `2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 20, `xl` 24px, by --density | `--popup-padding`, `--popover-padding`, `--dialog-padding`, `--drawer-padding`, `--card-padding-*`, `--choice-card-padding`, `--calendar-padding`, `--sidebar-padding`, `--alert-padding`, `--table-padding` and the other `*-padding` |
-| `--height-control-*`, `--padding-control-*` | `sm`, `md`, `lg`, `xl`, by --density                                | a control's own size                                                                                                                                                                                                                   |
+| `--height-control-*`, `--padding-control-*` | `sm`, `md`, `lg`, `xl`, by --density                                | `--button-height`, `--button-padding`, `--input-height` and a control's own size                                                                                                                                                       |
 
 A step or a component's variable may be set on any element, for what is inside it. An element with `data-color-scheme`
 computes the steps that follow `--density` anew, so a step set on the page is set on it too. Tailwind has the scales as
 utilities (`gap-control-md`, `p-surface-lg`).
 
-A **tone** is what a part means: `neutral`, `primary`, `success`, `warning`, `danger` or `info`, a component's `tone`
-prop. Each is one of the theme's roles, and each component writes its colours per tone straight from them
-(`--bg-danger-subtle`, `--text-danger`), so a role set by hand recolours every part in that tone. An element of an
-app's own takes the roles' utilities (`bg-danger-subtle text-danger`).
+A **tone** is what a part means, a component's `tone` prop: `neutral`, `primary`, `success`, `warning`, `danger` or
+`info`. `data-tone` gives an element one set of `--tone-*` colours (`styles/tones.css`), which every component that takes
+a tone reads. The kit's are the theme's roles, so a role set by hand recolours every part in that tone; neutral is each
+component's own base and sets none. An app adds a tone as one colour of its theme, computed to the same contrast as the
+roles, and every component draws it:
+
+```ts
+themeToCss(parseTheme({ mode: 'advanced', tones: { premium: '#7c3aed' } }));
+```
+
+```tsx
+<Button tone="premium">Upgrade</Button>
+<Badge tone="premium">New</Badge>
+```
+
+For the `tone` prop's type, the app declares its names once ("Sizes and tones of an app's own", below). An element of its
+own takes the same colours with `data-tone="premium"` and `var(--tone-subtle)`, `var(--tone-text)`.
 
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
 '#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
+
+### Component tokens
+
+A component's own variable changes that component alone, wherever the variable is set: on `:root` for the whole app, on a
+section for what is inside it, in a `style` for one element.
+
+```css
+:root {
+  --button-radius: 999px; /* every button */
+  --button-height-lg: 3rem; /* large buttons alone */
+  --input-radius: 0.75rem; /* every field: Input, Select, Combobox, DatePicker … */
+  --card-shadow: none;
+  --card-border-width: 1px;
+}
+
+.checkout {
+  --card-padding: 2rem; /* cards of every size in this part of the page */
+}
+
+/* One variant in one tone: a colour on :root would be every tone's. */
+[data-slot='button'][data-tone='primary'] {
+  --button-solid-bg: #171717;
+  --button-solid-bg-hover: #2b2b2b;
+}
+```
+
+A name is the component, a variant or a part of it if it has one, what it sets, then a state or a size:
+`--button-outline-bg-hover`, `--card-title-font-size-lg`. The size's own variable wins over the one for every size, and
+where neither is set the component takes the theme's scale (`--height-control-md`, `--gap-control-sm`,
+`--padding-surface-lg`, `--radius-lg`).
+
+| Family       | Sizes                  | What it sets                                                                                                                                                                                                                                         |
+| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--button-*` | `sm`, `md`, `lg`, `xl` | By size: `height`, `padding`, `gap`, `font-size`, `line-height`, `icon-size`. For all: `radius`, `border-width`, `font-weight`. By variant (`solid`, `soft`, `outline`, `ghost`, `link`): `bg`, `text`, `border`, the fill's `-hover` and `-pressed` |
+| `--badge-*`  | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`subtle`, `solid`, `outline`): `bg`, `text`, `border`                                                                                                 |
+| `--input-*`  | `sm`, `md`, `lg`, `xl` | By size: `height`. For all: `padding`, `radius`, `border-width`, `font-size`, `line-height`, `bg`, `text`, `placeholder`, `border`, `border-hover`                                                                                                   |
+| `--card-*`   | `sm`, `md`, `lg`       | By size: `padding`, `gap`. For all: `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`, `header`, `footer`                                                                                                |
+
+A family is every part with that look: `--button-*` reaches a dialog's answers and a picker's clear button, `--input-*`
+every field and its skeleton. The other components have a padding and a radius for now (`--popup-radius`,
+`--dialog-padding` …). `componentTokens` (`@jobber-space/components/theme`) lists every name with its default.
+
+- A variable set on a section reaches the popups opened from it too: they render in place, inside it.
+- `--input-font-size` is the size under a mouse; on a touch screen a field's text stays 16px, or Safari on iOS zooms into it.
+
+### Sizes and tones of an app's own
+
+A size the kit doesn't have is a rule on its `data-size`, which sets the variables the family reads:
+
+```css
+[data-size='2xl'] {
+  --ui-button-height: 3.5rem;
+  --ui-button-padding: 1.75rem;
+  --ui-button-font-size: var(--text-lg);
+  --ui-button-line-height: var(--text-lg--line-height);
+  --ui-input-height: 3.5rem;
+}
+```
+
+They are `--ui-<family>-<property>`, for what the table gives by size; one the rule leaves out is the middle size's (a
+badge's, the small one's). Write it outside layers, or it loses to the kit's own. Then the types, once in the app:
+
+```ts
+// theme.d.ts
+import '@jobber-space/components/theme';
+
+declare module '@jobber-space/components/theme' {
+  interface ThemeExtensions {
+    tone: 'premium';
+    buttonSize: '2xl';
+    inputSize: '2xl';
+  }
+}
+```
+
+The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize` and `cardSize`.
 
 ### The theme at run time
 
 `@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
 the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds (`brand`, `ok`, `bad`,
-`warn`, `info`, and `neutral`, the hue of the greys) and any colour token by hand, light and dark apart (`advanced`).
+`warn`, `info`, and `neutral`, the hue of the greys), any colour token by hand, light and dark apart, and tones of the
+app's own (`advanced`).
 
-| Export           | What it does                                                                                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `generateColors` | Every colour of a theme, light and dark, by group: `colors.fill['bg-primary'].dark`                                      |
-| `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
-| `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
-| `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
-| `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
-| `contrast`       | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
-| `readTokens`     | In the browser: the colours the CSS resolved on an element                                                               |
+| Export            | What it does                                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `generateColors`  | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
+| `colorTokens`     | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
+| `parseTheme`      | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
+| `themeToCss`      | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
+| `themeToStyle`    | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
+| `componentTokens` | Every custom property an app may set on one component, with what it is otherwise                                         |
+| `contrast`        | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
+| `readTokens`      | In the browser: the colours the CSS resolved on an element                                                               |
 
 `themeToCss` takes only what `parseTheme` returned, so a user's strings never reach the CSS as they are. The kit
 shows weak pairs and blocks nothing; which tokens an app opens to its users, and whether a weak pair stops a save, are

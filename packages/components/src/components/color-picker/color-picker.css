@@ -155,8 +155,8 @@
    * button.css), as tall as a field. The browsers that can't pick from the screen show none.
    */
   [data-slot='color-picker-eye-dropper'] {
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
     border-radius: var(--button-radius, var(--radius-md));
 
     &[data-unsupported] {

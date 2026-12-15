@@ -38,29 +38,9 @@
       flex-shrink: 0;
     }
 
-    &[data-tone='primary'] {
-      background-color: var(--bg-primary-subtle);
-      color: var(--text-primary);
-    }
-
-    &[data-tone='success'] {
-      background-color: var(--bg-success-subtle);
-      color: var(--text-success);
-    }
-
-    &[data-tone='warning'] {
-      background-color: var(--bg-warning-subtle);
-      color: var(--text-warning);
-    }
-
-    &[data-tone='danger'] {
-      background-color: var(--bg-danger-subtle);
-      color: var(--text-danger);
-    }
-
-    &[data-tone='info'] {
-      background-color: var(--bg-info-subtle);
-      color: var(--text-info);
+    &[data-tone]:not(:where([data-tone='neutral'])) {
+      background-color: var(--tone-subtle);
+      color: var(--tone-text);
     }
   }
 

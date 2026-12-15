@@ -11,7 +11,7 @@
      * page's own large search: 44px, 48px from md.
      */
     &[data-size='sm'] {
-      --ui-control-h: var(--height-control-sm);
+      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
     }
 
     &[data-size='lg'] {
@@ -63,11 +63,11 @@
     color: var(--text-neutral-muted);
 
     &:first-child {
-      padding-inline-start: 0.5rem;
+      padding-inline-start: var(--input-padding, 0.5rem);
     }
 
     &:last-child {
-      padding-inline-end: 0.5rem;
+      padding-inline-end: var(--input-padding, 0.5rem);
     }
 
     & svg {

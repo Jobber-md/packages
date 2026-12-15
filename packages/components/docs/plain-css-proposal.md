@@ -432,3 +432,8 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
     element with no `data-slot` was measured without its padding and border, so `base.css` names the looks that set a
     size (a test holds the list), and a tapped part flashed grey. That app and its twin on Tailwind are drawn the same
     in Chrome and WebKit: buttons, fields, a dialog, a menu, a select, a tooltip, a table and the editor, light and dark.
+13. **Tones and component variables are back (changes 2 and 3).** An app couldn't add a tone, nor change a button's
+    height or a field's corners, but with classes at every call. So `styles/tones.css` gives `data-tone` its `--tone-*`
+    again, with `tones` in a theme, and a component writes every tone but neutral once. `--button-*`, `--badge-*`,
+    `--input-*` and `--card-*` are component tokens, read with the theme's value as their fallback: not the old contract,
+    whose variables the kit itself set per variant and state. The other components follow a group at a time.
