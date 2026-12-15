@@ -6,7 +6,7 @@
   /* ui-sdk sets --available-width on the content itself. */
   [data-slot='hover-card-content'] {
     /* Its padding is a popover's: --popover-padding where a project sets one. */
-    width: 20rem;
+    width: var(--hover-card-width, 20rem);
     max-width: var(--available-width);
     padding: var(--ui-popup-p);
     --ui-popup-p: var(--popover-padding, var(--padding-surface-md));

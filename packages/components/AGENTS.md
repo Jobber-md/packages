@@ -85,10 +85,12 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
   one is a breaking change. A family shares one set: `--button-*` is every part in button.css's lists, `--input-*` every
   field's (`shared/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
-  (Tabs, ToggleGroup), whose sizes are each component's. What is chosen is `selected` in every name, whatever the
-  attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down). Button, Badge, Card, the fields,
-  Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs and SegmentedControl have the whole set; the other components have
-  a padding and a radius, e.g.
+  (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`shared/popup.css`) and
+  `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
+  attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
+  by pointer or by arrow keys. Button, Badge, Card, the fields, Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs,
+  SegmentedControl, the popups, Dialog, Drawer, Command and Tooltip have the whole set; the other components have a
+  padding and a radius, e.g.
   `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
   `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
   `test/component-tokens.test.mjs`, and the README's table names it.

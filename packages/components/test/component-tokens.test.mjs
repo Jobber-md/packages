@@ -24,12 +24,12 @@ test('componentTokens is what scripts/component-tokens.mjs reads from the CSS', 
  */
 test('a variable of one size has the one of every size behind it', () => {
   const names = new Set(componentTokens.map(({ name }) => name));
-  const sized = [...names].filter((name) => /-(sm|md|lg|xl)$/.test(name));
+  const sized = [...names].filter((name) => /-(sm|md|lg|xl|2xl)$/.test(name));
 
   assert.ok(sized.length > 50);
 
   for (const name of sized) {
-    const every = name.replace(/-(sm|md|lg|xl)$/, '');
+    const every = name.replace(/-(sm|md|lg|xl|2xl)$/, '');
 
     assert.ok(names.has(every), `${name} falls back to --${every}`);
   }
@@ -48,6 +48,7 @@ test('every size of a family goes through one variable each', () => {
     chip: 'components/chip/chip.css',
     'segmented-control-item': 'components/segmented-control/segmented-control.css',
     'tabs-tab': 'components/tabs/tabs.css',
+    dialog: 'styles/shared/popup.css',
   };
 
   for (const [family, file] of Object.entries(families)) {
@@ -106,6 +107,37 @@ test('every segmented part takes its track and its raised segment from --segment
     for (const name of [...ofTrack, ...ofSegment.map((property) => `item-${property}`)]) {
       assert.ok(code.includes(`--segmented-control-${name},`), `${file} reads ${name}`);
     }
+  }
+});
+
+/* A private copy is the kit's business: an app reading the list gets the value behind it. */
+test('no default names a private variable', () => {
+  for (const { name, defaults } of componentTokens) {
+    assert.ok(defaults.length > 0, name);
+    assert.doesNotMatch(defaults.join(' '), /--ui-/, name);
+  }
+});
+
+/*
+ * A select's list, a menu and the command palette hold the same rows on the same panel, so one set
+ * of variables draws them: a component's file sizes a row only by the rows' own variables.
+ */
+test('every list in a popup takes its panel from --popup-* and its rows from --popup-item-*', () => {
+  const components = new Set(componentTokens.map(({ component }) => component));
+
+  for (const list of ['select', 'combobox', 'autocomplete', 'menu', 'command']) {
+    assert.ok(!components.has(`${list}-item`), `${list} has no rows of its own`);
+    assert.match(css(`components/${list}/${list}.css`), /--popup-padding,/, list);
+  }
+
+  const rows = css('styles/shared/list.css').replace(/\s+/g, ' ');
+
+  for (const slot of ['select', 'combobox', 'autocomplete', 'menu', 'command']) {
+    assert.ok(rows.includes(`[data-slot='${slot}-item']`), slot);
+  }
+
+  for (const property of ['bg-hover', 'text-hover', 'selected-bg', 'selected-text', 'height']) {
+    assert.ok(rows.includes(`--popup-item-${property},`), property);
   }
 });
 

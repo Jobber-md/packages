@@ -1,7 +1,10 @@
 /*
  * Command: a menu of actions and pages behind a search field, in a dialog near the top of the
  * screen (dialog.css draws the dialog). Its rows are `list-row` (shared/list.css). What a
- * project may set: --popup-padding, the list's room inside. Needs tokens.css.
+ * project may set (README, "Component tokens"): the dialog's `--dialog-*`, the rows'
+ * `--popup-item-*` and the room around them (--popup-padding), and its own --command-width, how
+ * wide it grows, --command-height, how tall its list does, and --command-input-height. Needs
+ * tokens.css.
  */
 @layer components {
   /*
@@ -12,7 +15,7 @@
   [data-slot='dialog-content']:has(> [data-slot='command']) {
     margin-top: 1rem;
     margin-bottom: auto;
-    max-width: 40rem;
+    max-width: var(--command-width, 40rem);
     overflow: hidden;
 
     @media (width >= 48rem) {
@@ -41,7 +44,7 @@
 
   [data-slot='command-input-group'] {
     display: flex;
-    height: var(--height-tap);
+    height: var(--command-input-height, var(--height-tap));
     width: 100%;
     min-width: 0;
     align-items: center;
@@ -77,7 +80,7 @@
   }
 
   [data-slot='command-body'] {
-    max-height: 25rem;
+    max-height: var(--command-height, 25rem);
     overflow-y: auto;
     padding: var(--ui-popup-p);
     --ui-popup-p: var(--popup-padding, var(--padding-surface-xs));
@@ -85,7 +88,7 @@
 
   /* Seen while the results load; otherwise for screen readers alone. */
   [data-slot='command-status'] {
-    padding-inline: 0.5rem;
+    padding-inline: var(--popup-item-padding, 0.5rem);
     padding-block: 0.375rem;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
@@ -130,25 +133,19 @@
   }
 
   [data-slot='command-group-label'] {
-    padding-inline: 0.5rem;
+    padding-inline: var(--popup-item-padding, 0.5rem);
     padding-top: 0.5rem;
     padding-bottom: 0.25rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    font-size: var(--popup-label-font-size, var(--text-xs));
+    line-height: var(--popup-label-line-height, var(--text-xs--line-height));
+    font-weight: var(--popup-label-font-weight, 500);
+    color: var(--popup-label-text, var(--text-neutral-muted));
   }
 
   [data-slot='command-item'] {
-    min-height: var(--height-control-lg);
-
-    @media (pointer: coarse) {
-      min-height: var(--height-tap);
-    }
-
-    & svg {
-      color: var(--text-neutral-muted);
-    }
+    --ui-popup-item-height: var(--popup-item-height, var(--height-control-lg));
+    --ui-popup-item-text: var(--popup-item-text, var(--dialog-text, var(--text-neutral)));
+    --ui-popup-item-icon: var(--popup-item-icon, var(--text-neutral-muted));
   }
 
   /* The part of the name that matches the query, in bold. */

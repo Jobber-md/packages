@@ -3,8 +3,9 @@
  * `overlay-*`, shared/control.css), or among the chips of what is chosen (`control-group`),
  * that opens a list in a raised panel (`popup-surface`, shared/popup.css) of `list-row`
  * options (shared/list.css). `data-size` on the input or the chips is the field's height, sm
- * 32, md 36 (the default), lg 40, xl 44 px by --density. What a project may set: --popup-padding,
- * the list's room inside. Needs tokens.css.
+ * 32, md 36 (the default), lg 40, xl 44 px by --density. What a project may set (README,
+ * "Component tokens"): the field's `--input-*`, the list's `--popup-*` and `--popup-item-*`, and a
+ * chosen option's chip in the field (`--combobox-chip-*`). Needs tokens.css.
  */
 @layer components {
   [data-slot='combobox-label'] {
@@ -41,7 +42,7 @@
   }
 
   [data-slot='combobox-content'] {
-    max-height: min(var(--available-height), 25rem);
+    max-height: min(var(--available-height), var(--popup-height, 25rem));
     width: var(--anchor-width);
     max-width: var(--available-width);
     overflow-y: auto;
@@ -50,7 +51,7 @@
   }
 
   [data-slot='combobox-status'] {
-    padding-inline: 0.5rem;
+    padding-inline: var(--popup-item-padding, 0.5rem);
     padding-block: 0.375rem;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
@@ -75,19 +76,21 @@
   }
 
   [data-slot='combobox-item'] {
-    padding-inline-end: 2rem;
+    padding-inline-end: calc(
+      var(--ui-popup-item-padding) + var(--ui-popup-item-icon-size) + 0.5rem
+    );
 
     &[data-selected] {
-      font-weight: 500;
+      font-weight: var(--popup-item-selected-font-weight, 500);
     }
   }
 
   [data-slot='combobox-item-indicator'] {
     position: absolute;
-    inset-inline-end: 0.5rem;
+    inset-inline-end: var(--ui-popup-item-padding);
     display: flex;
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--ui-popup-item-icon-size);
+    height: var(--ui-popup-item-icon-size);
     align-items: center;
     justify-content: center;
   }
@@ -150,14 +153,14 @@
     display: inline-flex;
     align-items: center;
     gap: var(--gap-control-xs);
-    border-radius: var(--radius-sm);
-    background-color: var(--bg-neutral-subtle);
-    padding-inline: 0.5rem;
+    border-radius: var(--combobox-chip-radius, var(--radius-sm));
+    background-color: var(--combobox-chip-bg, var(--bg-neutral-subtle));
+    padding-inline: var(--combobox-chip-padding, 0.5rem);
     padding-block: 0.125rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    font-size: var(--combobox-chip-font-size, var(--text-xs));
+    line-height: var(--combobox-chip-line-height, var(--text-xs--line-height));
+    font-weight: var(--combobox-chip-font-weight, 500);
+    color: var(--combobox-chip-text, var(--text-neutral));
     outline-style: none;
     max-width: 100%;
     overflow-wrap: anywhere;

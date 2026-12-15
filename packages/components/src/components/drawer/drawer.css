@@ -1,7 +1,9 @@
 /*
  * Drawer: a sheet, from the bottom (the default) up to --max-height-sheet tall, or from a side the
  * window's height and a panel's width. The free edge takes the sheet's radius; the side on the
- * screen's edge stays square. Needs tokens.css.
+ * screen's edge stays square. What a project may set (README, "Component tokens"): `--drawer-*`,
+ * its padding, gap, radius, shadow and colours, how wide it is from a side, and the type of its
+ * title and description. Needs tokens.css.
  *
  * ui-sdk places the sheet in a full-screen viewport and moves it itself: it slides in and follows
  * the finger with `translate`, springs back or flies off on release, fades instead of sliding
@@ -35,9 +37,10 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-sheet);
+    background-color: var(--drawer-bg, var(--surface-overlay));
+    color: var(--drawer-text, var(--text-neutral));
+    box-shadow: var(--drawer-shadow, var(--elevation-sheet));
+    --ui-drawer-r: var(--drawer-radius, var(--radius-xl));
     outline-style: none;
 
     &::after {
@@ -54,8 +57,8 @@
     &[data-side='bottom'] {
       max-height: var(--max-height-sheet);
       width: 100%;
-      border-top-left-radius: var(--radius-xl);
-      border-top-right-radius: var(--radius-xl);
+      border-top-left-radius: var(--ui-drawer-r);
+      border-top-right-radius: var(--ui-drawer-r);
 
       &::after {
         inset-inline: 0;
@@ -67,8 +70,8 @@
     &[data-side='top'] {
       max-height: var(--max-height-sheet);
       width: 100%;
-      border-bottom-right-radius: var(--radius-xl);
-      border-bottom-left-radius: var(--radius-xl);
+      border-bottom-right-radius: var(--ui-drawer-r);
+      border-bottom-left-radius: var(--ui-drawer-r);
 
       &::after {
         inset-inline: 0;
@@ -79,10 +82,10 @@
 
     &[data-side='right'] {
       height: 100%;
-      width: 26.25rem;
+      width: var(--drawer-width, 26.25rem);
       max-width: 100%;
-      border-top-left-radius: var(--radius-xl);
-      border-bottom-left-radius: var(--radius-xl);
+      border-top-left-radius: var(--ui-drawer-r);
+      border-bottom-left-radius: var(--ui-drawer-r);
 
       &::after {
         inset-block: 0;
@@ -93,10 +96,10 @@
 
     &[data-side='left'] {
       height: 100%;
-      width: 26.25rem;
+      width: var(--drawer-width, 26.25rem);
       max-width: 100%;
-      border-top-right-radius: var(--radius-xl);
-      border-bottom-right-radius: var(--radius-xl);
+      border-top-right-radius: var(--ui-drawer-r);
+      border-bottom-right-radius: var(--ui-drawer-r);
 
       &::after {
         inset-block: 0;
@@ -134,20 +137,19 @@
   }
 
   /*
-   * What DrawerContent puts the children in, a column 16px apart. It scrolls first: a drag down on
-   * it moves the sheet once it's at the top. The bottom padding keeps the last row clear of the
-   * phone's home indicator. What a project may set: --drawer-padding (16px by --density
-   * otherwise). With a body (`data-drawer-body`: ui-sdk's scroll area keeps its own `data-slot`)
-   * it stops scrolling whole, and the title and actions stay put while the body takes what is left
-   * and scrolls. Only its children and theirs count: a dialog opened from the drawer renders in
-   * place, inside it.
+   * What DrawerContent puts the children in, a column 16px apart (--drawer-gap). It scrolls first:
+   * a drag down on it moves the sheet once it's at the top. The bottom padding keeps the last row
+   * clear of the phone's home indicator. With a body (`data-drawer-body`: ui-sdk's scroll area
+   * keeps its own `data-slot`) it stops scrolling whole, and the title and actions stay put while
+   * the body takes what is left and scrolls. Only its children and theirs count: a dialog opened
+   * from the drawer renders in place, inside it.
    */
   [data-slot='drawer-scroller'] {
     display: flex;
     min-height: 0;
     flex: 1;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--drawer-gap, 1rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--ui-drawer-p);
@@ -157,6 +159,19 @@
     &:has(> [data-drawer-body], > * > [data-drawer-body]) {
       overflow: hidden;
     }
+  }
+
+  [data-slot='drawer-title'] {
+    color: var(--drawer-title-text, var(--drawer-text, var(--text-neutral)));
+    font-size: var(--drawer-title-font-size, var(--text-heading-3));
+    line-height: var(--drawer-title-line-height, var(--text-heading-3--line-height));
+    font-weight: var(--drawer-title-font-weight, var(--text-heading-3--font-weight));
+  }
+
+  [data-slot='drawer-description'] {
+    color: var(--drawer-description-text, var(--text-neutral-muted));
+    font-size: var(--drawer-description-font-size, var(--text-md));
+    line-height: var(--drawer-description-line-height, var(--text-md--line-height));
   }
 
   /* At the sheet's end however short its content: the column's last row. */
