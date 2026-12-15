@@ -10,6 +10,7 @@ import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
 import {
+  applyOpen,
   changePopup,
   connectContent,
   connectRoot,
@@ -187,15 +188,11 @@ export function Tooltip({
     });
     popupDone.set(popup, onOpenChangeComplete);
 
-    const state = popup.store.get();
-
-    if (open !== undefined && open !== state.open) {
-      popup.store.set({ ...state, open });
-    }
-
-    // A tooltip disabled while open closes.
-    if (disabled && state.open && open === undefined) {
-      popup.store.set({ ...state, open: false });
+    if (open !== undefined) {
+      applyOpen(popup, open);
+    } else if (disabled) {
+      // A tooltip disabled while open closes.
+      applyOpen(popup, false);
     }
   });
 
@@ -253,7 +250,7 @@ export function TooltipTrigger({ payload, controller, render, ...props }: Toolti
   const [pressed, setPressed] = useState(false);
   const active = useStore(popup.store, (state) => state.open && state.trigger === node);
 
-  useEffect(() => connectTrigger(popup, node), [popup, node]);
+  useLayoutEffect(() => connectTrigger(popup, node), [popup, node]);
 
   // A shared tooltip names or describes the trigger it is open from; its own, always.
   const contentId = settings ? `${settings.id}-content` : popup.content?.id;
@@ -392,6 +389,7 @@ export function TooltipContent<Payload = unknown>({
   const open = useStore(popup.store, (state) => state.open);
   const instant = useStore(popup.store, (state) => state.instant);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
+  const trigger = useStore(popup.store, (state) => state.trigger);
   const phase = usePopupPhase(open, node, popupDone.get(popup));
 
   useLayoutEffect(() => connectContent(popup, node), [popup, node]);
@@ -402,11 +400,9 @@ export function TooltipContent<Payload = unknown>({
       return undefined;
     }
 
-    const [first] = popup.triggers;
-
     return follow(
       node,
-      () => anchor ?? popup.store.get().anchor ?? popup.store.get().trigger ?? first ?? null,
+      () => anchor ?? popup.store.get().anchor ?? trigger,
       { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding },
       () => changePopup(popup, false, { reason: 'anchor-hidden' }),
     );
@@ -415,6 +411,7 @@ export function TooltipContent<Payload = unknown>({
     phase,
     popup,
     anchor,
+    trigger,
     side,
     align,
     sideOffset,
