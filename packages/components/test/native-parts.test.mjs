@@ -1,0 +1,391 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import {
+  Accordion,
+  AccordionItem,
+  AccordionPanel,
+  AccordionTrigger,
+} from '../dist/components/accordion/index.js';
+import { Avatar, AvatarFallback, AvatarImage } from '../dist/components/avatar/index.js';
+import { Button } from '../dist/components/button/index.js';
+import {
+  Popover,
+  PopoverContent,
+  PopoverDescription,
+  PopoverTitle,
+  PopoverTrigger,
+} from '../dist/components/popover/index.js';
+import {
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from '../dist/components/progress/index.js';
+import { Separator } from '../dist/components/separator/index.js';
+import { Tabs, TabsList, TabsPanel, TabsTab } from '../dist/components/tabs/index.js';
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipTrigger,
+} from '../dist/components/tooltip/index.js';
+
+/*
+ * The parts that no longer stand on ui-sdk's kernel: the server's markup holds what a screen
+ * reader and the CSS read, the same attributes ui-sdk's parts gave.
+ */
+
+test('a separator is announced with its orientation, a decorative one not at all', () => {
+  const line = renderToStaticMarkup(h(Separator));
+  const down = renderToStaticMarkup(h(Separator, { orientation: 'vertical' }));
+  const quiet = renderToStaticMarkup(h(Separator, { decorative: true }));
+
+  assert.match(line, /role="separator"/);
+  assert.match(line, /aria-orientation="horizontal"/);
+  assert.match(line, /data-slot="separator"/);
+  assert.match(down, /data-orientation="vertical"/);
+  assert.match(quiet, /role="none"/);
+  assert.doesNotMatch(quiet, /aria-orientation/);
+});
+
+test('a separator renders another element, with its state, through render', () => {
+  const html = renderToStaticMarkup(
+    h(Separator, { render: h('li'), className: (state) => `line-${state.orientation}` }),
+  );
+
+  assert.match(html, /^<li /);
+  assert.match(html, /class="line-horizontal"/);
+});
+
+test('an avatar puts the image in the server markup, over its fallback', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Avatar,
+      { size: 'lg' },
+      h(AvatarImage, { src: '/ana.png', alt: 'Ana Popescu' }),
+      h(AvatarFallback, null, 'AP'),
+    ),
+  );
+
+  assert.match(html, /data-slot="avatar" data-size="lg"/);
+  const image = /<img [^>]*>/.exec(html)?.[0] ?? '';
+
+  assert.match(image, /data-slot="avatar-image"/);
+  assert.match(image, /src="\/ana.png"/);
+  assert.match(image, /alt="Ana Popescu"/);
+  // Its status is read once the page is interactive: none yet, so the image shows when it loads.
+  assert.doesNotMatch(html, /data-loading-status/);
+  assert.match(html, /data-slot="avatar-fallback">AP</);
+});
+
+test('an image without a source is hidden, and the fallback shows', () => {
+  const html = renderToStaticMarkup(h(AvatarImage, { alt: '' }));
+
+  assert.match(html, /hidden=""/);
+  assert.match(html, /data-loading-status="error"/);
+});
+
+test('a progress bar reads its range and formatted value, named by its label', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Progress,
+      { value: 33, max: 50, tone: 'success' },
+      h(ProgressLabel, null, 'Uploading'),
+      h(ProgressValue),
+      h(ProgressTrack, null, h(ProgressIndicator)),
+    ),
+  );
+
+  assert.match(html, /role="progressbar"/);
+  assert.match(html, /aria-valuemin="0"/);
+  assert.match(html, /aria-valuemax="50"/);
+  assert.match(html, /aria-valuenow="33"/);
+  assert.match(html, /aria-valuetext="66%"/);
+  assert.match(html, /data-tone="success"/);
+  assert.match(html, /--progress-value:66%/);
+  assert.match(html, /data-progressing=""/);
+
+  const label = /<span id="([^"]+)" data-slot="progress-label"/.exec(html);
+
+  assert.ok(label);
+  assert.match(html, new RegExp(`aria-labelledby="${label[1]}"`));
+  assert.match(html, /aria-hidden="true" data-slot="progress-value"[^>]*>66%</);
+  assert.match(
+    html,
+    /data-slot="progress-indicator"[^>]* style="inset-inline-start:0;width:var\(--progress-value\)"/,
+  );
+});
+
+test('an indeterminate bar has no value and no width', () => {
+  const html = renderToStaticMarkup(h(Progress, { 'aria-label': 'Loading' }));
+
+  assert.doesNotMatch(html, /aria-valuenow|aria-labelledby|--progress-value/);
+  assert.match(html, /data-slot="progress-indicator" data-indeterminate=""/);
+});
+
+test('a unit format reads the value itself, a value label replaces it for screen readers', () => {
+  const unit = renderToStaticMarkup(
+    h(Progress, { value: 3, max: 12, format: { style: 'unit', unit: 'gigabyte' }, locale: 'en' }),
+  );
+  const label = renderToStaticMarkup(
+    h(Progress, {
+      value: 3,
+      max: 12,
+      getValueLabel: (value, { max }) => `${value} of ${max} files`,
+    }),
+  );
+
+  assert.match(unit, /aria-valuetext="3 GB"/);
+  assert.match(label, /aria-valuetext="3 of 12 files"/);
+});
+
+const accordion = (props = {}) =>
+  renderToStaticMarkup(
+    h(
+      Accordion,
+      { defaultValue: ['score'], ...props },
+      h(
+        AccordionItem,
+        { value: 'score' },
+        h(AccordionTrigger, null, 'Passing score'),
+        h(AccordionPanel, null, '80%'),
+      ),
+      h(
+        AccordionItem,
+        { value: 'attempts' },
+        h(AccordionTrigger, { level: 4 }, 'Attempts'),
+        h(AccordionPanel, null, 'Three'),
+      ),
+    ),
+  );
+
+test('each accordion trigger sits in a heading and controls its panel', () => {
+  const html = accordion();
+  const trigger =
+    /<h3[^>]*><button type="button" id="([^"]+)" aria-controls="([^"]+)" aria-expanded="true"/.exec(
+      html,
+    );
+
+  assert.ok(trigger);
+  assert.match(
+    html,
+    new RegExp(`id="${trigger[2]}" role="region" aria-labelledby="${trigger[1]}"`),
+  );
+  assert.match(html, /<h4[^>]*><button[^>]* aria-expanded="false"/);
+  assert.match(html, /data-slot="accordion-icon"/);
+  assert.match(html, /<div data-slot="accordion-content">80%<\/div>/);
+});
+
+test('a closed panel leaves the page, or stays hidden with keepMounted', () => {
+  assert.doesNotMatch(accordion(), /Three/);
+  assert.match(
+    accordion({ keepMounted: true }),
+    /hidden=""[^>]*data-slot="accordion-panel"[^>]*>.*Three/,
+  );
+});
+
+test('a disabled accordion keeps its triggers focusable, said disabled', () => {
+  const html = accordion({ disabled: true });
+
+  assert.match(html, /aria-disabled="true"/);
+  assert.doesNotMatch(html, /<button[^>]* disabled=""/);
+});
+
+test('with collapsible off the one open trigger says it cannot be pressed', () => {
+  const html = accordion({ collapsible: false });
+
+  assert.match(html, /aria-expanded="true" aria-disabled="true"/);
+});
+
+const tabs = (props = {}) =>
+  renderToStaticMarkup(
+    h(
+      Tabs,
+      { defaultValue: 'pending', variant: 'line', ...props },
+      h(
+        TabsList,
+        { 'aria-label': 'Tests by status' },
+        h(TabsTab, { value: 'assigned' }, 'Assigned'),
+        h(TabsTab, { value: 'pending' }, 'Pending'),
+        h(TabsTab, { value: 'done', disabled: true }, 'Done'),
+      ),
+      h(TabsPanel, { value: 'assigned' }, 'Three assigned'),
+      h(TabsPanel, { value: 'pending' }, 'Two pending'),
+    ),
+  );
+
+test('tabs are a tablist of tabs, the selected one the tab stop, controlling its panel', () => {
+  const html = tabs();
+
+  assert.match(
+    html,
+    /role="tablist" aria-orientation="horizontal"[^>]*aria-label="Tests by status"/,
+  );
+  assert.match(html, /role="tab"[^>]*aria-selected="false" tabindex="-1"[^>]*>Assigned/);
+
+  const selected =
+    /role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="true" tabindex="0"/.exec(html);
+
+  assert.ok(selected);
+  assert.match(
+    html,
+    new RegExp(`role="tabpanel" id="${selected[2]}" aria-labelledby="${selected[1]}"`),
+  );
+  assert.match(html, /aria-disabled="true"[^>]*data-disabled=""[^>]*>Done/);
+  // Only the selected panel is in the page; the look goes on each part.
+  assert.doesNotMatch(html, /Three assigned/);
+  assert.match(html, /data-variant="line" data-slot="tabs-indicator"/);
+});
+
+test('a hidden panel stays in the page with keepMounted', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Tabs,
+      { defaultValue: 'a' },
+      h(
+        TabsList,
+        { 'aria-label': 'Views' },
+        h(TabsTab, { value: 'a' }, 'A'),
+        h(TabsTab, { value: 'b' }, 'B'),
+      ),
+      h(TabsPanel, { value: 'b', keepMounted: true }, 'Panel B'),
+    ),
+  );
+
+  assert.match(html, /hidden=""[^>]*>Panel B/);
+});
+
+test('a button rendered as a link stays a link: no type, a disabled one only said so', () => {
+  const link = renderToStaticMarkup(h(Button, { render: h('a', { href: '/tests' }) }, 'Tests'));
+  const off = renderToStaticMarkup(
+    h(Button, { render: h('a', { href: '/tests' }), disabled: true }, 'Tests'),
+  );
+
+  assert.match(link, /^<a /);
+  assert.doesNotMatch(link, /type=/);
+  assert.match(off, /aria-disabled="true"/);
+  assert.match(off, /data-disabled=""/);
+});
+
+test('a disabled button focusable when disabled keeps the Tab order', () => {
+  const html = renderToStaticMarkup(
+    h(Button, { disabled: true, focusableWhenDisabled: true }, 'Delete'),
+  );
+
+  assert.doesNotMatch(html, / disabled=""/);
+  assert.match(html, /aria-disabled="true"/);
+});
+
+/** The attributes of the first element with the slot, as a map. */
+function attributesOf(html, slot) {
+  const tag = html.match(new RegExp(`<[a-z0-9]+ [^>]*data-slot="${slot}"[^>]*>`))?.[0];
+
+  if (!tag) {
+    return null;
+  }
+
+  return Object.fromEntries(
+    [...tag.matchAll(/([a-z-]+)(?:="([^"]*)")?/g)]
+      .slice(1)
+      .map(([, name, value]) => [name, value ?? '']),
+  );
+}
+
+test('a closed tooltip is in the page, hidden, a manual popover the trigger names itself by', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Tooltip,
+      { type: 'label' },
+      h(TooltipTrigger, null, 'B'),
+      h(TooltipContent, null, 'Bold', h(TooltipArrow)),
+    ),
+  );
+
+  const content = attributesOf(html, 'tooltip-content');
+
+  assert.equal(content.role, 'tooltip');
+  assert.equal(content.popover, 'manual');
+  assert.equal(content.hidden, '');
+  assert.equal(content['data-closed'], '');
+  assert.match(content.style, /display:none/);
+  assert.match(html, new RegExp(`<button [^>]*aria-labelledby="${content.id}"`));
+  assert.equal(attributesOf(html, 'tooltip-arrow')['aria-hidden'], 'true');
+});
+
+test('a closed popover leaves the page; its trigger says what it opens', () => {
+  const html = renderToStaticMarkup(
+    h(Popover, null, h(PopoverTrigger, null, 'Open'), h(PopoverContent, null, 'Inside')),
+  );
+
+  const trigger = attributesOf(html, 'popover-trigger');
+
+  assert.equal(trigger['aria-haspopup'], 'dialog');
+  assert.equal(trigger['aria-expanded'], 'false');
+  assert.equal(trigger.type, 'button');
+  assert.equal(trigger['data-closed'], '');
+  assert.ok(trigger.id);
+  assert.doesNotMatch(html, /popover-content/);
+});
+
+test('an open popover is a manual popover dialog the trigger controls', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Popover,
+      { defaultOpen: true },
+      h(PopoverTrigger, null, 'Open'),
+      h(
+        PopoverContent,
+        { keepMounted: true },
+        h(PopoverTitle, null, 'Materials'),
+        h(PopoverDescription, null, 'Read chapter 3.'),
+      ),
+    ),
+  );
+
+  const content = attributesOf(html, 'popover-content');
+
+  assert.equal(content.role, 'dialog');
+  assert.equal(content.popover, 'manual');
+  assert.equal(content.tabindex, '-1');
+  assert.equal(content['data-presentation'], 'popover');
+  assert.equal(content['data-open'], '');
+});
+
+test("the parts without behaviour load where React has no hooks: a server component's", () => {
+  const script = `
+    const popover = await import('./dist/components/popover/popover-parts.js');
+    const tooltip = await import('./dist/components/tooltip/tooltip-arrow.js');
+
+    for (const Part of [...Object.values(popover), ...Object.values(tooltip)]) {
+      console.log(Part({ children: 'Text' }).props['data-slot']);
+    }
+  `;
+
+  const slots = execFileSync(
+    process.execPath,
+    ['--conditions=react-server', '--input-type=module', '--eval', script],
+    { cwd: new URL('..', import.meta.url), encoding: 'utf8' },
+  );
+
+  assert.deepEqual(slots.trim().split('\n').toSorted(), [
+    'popover-arrow',
+    'popover-description',
+    'popover-footer',
+    'popover-header',
+    'popover-title',
+    'tooltip-arrow',
+  ]);
+
+  for (const file of ['popover/popover-parts.js', 'tooltip/tooltip-arrow.js']) {
+    const code = readFileSync(new URL(`../dist/components/${file}`, import.meta.url), 'utf8');
+
+    assert.doesNotMatch(code, /^['"]use client['"]/, file);
+  }
+});

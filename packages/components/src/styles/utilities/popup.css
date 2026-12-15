@@ -394,3 +394,21 @@
     @apply popup-arrow-border;
   }
 }
+
+/*
+ * The browser's `[popover]` defaults that base.css leaves (centred, a size, Canvas colours,
+ * scrolling), undone for the kit's own popovers at no weight, so every rule of theirs still wins.
+ * ui-sdk's injected style does it for the popups that are its own.
+ */
+@layer base {
+  :where([data-slot='popover-content'][popover], [data-slot='tooltip-content'][popover]) {
+    inset: auto;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+}
