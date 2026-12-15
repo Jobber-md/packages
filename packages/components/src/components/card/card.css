@@ -6,7 +6,8 @@
  *
  * What a project may set: --card-radius (--radius-lg otherwise) and --card-padding-sm, -md and
  * -lg (16, 20 and 24 px by --density otherwise). What sits inside against the padding rounds its
- * corners with --card-inner-radius, which the card computes from both.
+ * corners with --card-inner-radius, which the card computes from both: concentric with the card's
+ * own, and never under half of them, or a padding wider than the radius would leave it square.
  */
 @layer components {
   /* A card that is a link (`render={<Link />}`) shows the keyboard's ring around it. */
@@ -17,7 +18,10 @@
 
     &[data-variant='outline'] {
       --ui-card-r: var(--card-radius, var(--radius-lg));
-      --card-inner-radius: max(0px, calc(var(--ui-card-r) - var(--ui-card-p, 0px)));
+      --card-inner-radius: max(
+        calc(var(--ui-card-r) / 2),
+        calc(var(--ui-card-r) - var(--ui-card-p, 0px))
+      );
       border-radius: var(--ui-card-r);
       background-color: var(--surface);
       box-shadow: var(--elevation-raised);
