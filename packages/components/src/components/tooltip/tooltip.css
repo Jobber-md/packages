@@ -1,7 +1,9 @@
 /*
  * Tooltip: the inverse surface (dark on a light page, light on a dark one), a small radius, label
  * type, no shadow. Rendered in place, next to its trigger: `in-place-popup` sets the page's text
- * back, then the tooltip's own. Needs tokens.css.
+ * back, then the tooltip's own. What a project may set (README, "Component tokens"): `--tooltip-*`,
+ * its width at most, its padding (a whole `padding`, both ways), corners, type, colours and shadow.
+ * Needs tokens.css.
  */
 @layer components {
   /*
@@ -12,17 +14,17 @@
    */
   [data-slot='tooltip-content'] {
     /* 18rem at most, so a sentence (why a button can't run) wraps instead of running on. */
-    max-width: min(18rem, var(--available-width));
+    max-width: min(var(--tooltip-width, 18rem), var(--available-width));
     transform-origin: var(--transform-origin);
-    border-radius: var(--radius-sm);
-    background-color: var(--surface-inverse);
-    padding-inline: 0.5rem;
-    padding-block: 0.25rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
+    border-radius: var(--tooltip-radius, var(--radius-sm));
+    background-color: var(--tooltip-bg, var(--surface-inverse));
+    padding: var(--tooltip-padding, 0.25rem 0.5rem);
+    font-size: var(--tooltip-font-size, var(--text-xs));
+    line-height: var(--tooltip-line-height, var(--text-xs--line-height));
+    font-weight: var(--tooltip-font-weight, 500);
     text-wrap: pretty;
-    color: var(--text-inverse);
+    color: var(--tooltip-text, var(--text-inverse));
+    box-shadow: var(--tooltip-shadow, none);
     transition-property: opacity, scale;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);

@@ -2,8 +2,8 @@
  * Select: a trigger in a text input's frame (`control`, shared/control.css) that opens
  * a list in a raised panel (`popup-surface`, shared/popup.css) of `list-row` options
  * (shared/list.css). `data-size` on the trigger is its height, sm 32, md 36 (the default), lg
- * 40, xl 44 px by --density. What a project may set: --popup-padding, the list's room inside.
- * Needs tokens.css.
+ * 40, xl 44 px by --density. What a project may set (README, "Component tokens"): the trigger is a
+ * field (`--input-*`), the list a popup (`--popup-*`, `--popup-item-*`). Needs tokens.css.
  */
 @layer components {
   [data-slot='select-label'] {
@@ -118,7 +118,7 @@
    */
   [data-slot='select-content'] {
     display: flex;
-    max-height: var(--available-height);
+    max-height: min(var(--available-height), var(--popup-height, var(--available-height)));
     min-width: var(--anchor-width);
     flex-direction: column;
     overflow-y: auto;
@@ -191,19 +191,23 @@
    * Selection shows instantly: the popup closes on select, so motion here is never seen.
    */
   [data-slot='select-item'] {
-    gap: 1rem;
-    padding-inline-end: 2rem;
+    --ui-popup-item-gap: var(--popup-item-gap, 1rem);
+    padding-inline-end: calc(
+      var(--ui-popup-item-padding) + var(--ui-popup-item-icon-size) + 0.5rem
+    );
     white-space: nowrap;
 
     &[data-selected] {
-      font-weight: 500;
+      font-weight: var(--popup-item-selected-font-weight, 500);
     }
   }
 
   /* "Select all": a row like the items, its mark a check or, for some, a dash. */
   [data-slot='select-select-all'] {
-    gap: 1rem;
-    padding-inline-end: 2rem;
+    --ui-popup-item-gap: var(--popup-item-gap, 1rem);
+    padding-inline-end: calc(
+      var(--ui-popup-item-padding) + var(--ui-popup-item-icon-size) + 0.5rem
+    );
     font-weight: 500;
     white-space: nowrap;
   }
@@ -246,17 +250,17 @@
     align-items: center;
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--ui-popup-item-icon-size);
+      height: var(--ui-popup-item-icon-size);
     }
   }
 
   [data-slot='select-item-indicator'] {
     position: absolute;
-    inset-inline-end: 0.5rem;
+    inset-inline-end: var(--ui-popup-item-padding);
     display: flex;
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--ui-popup-item-icon-size);
+    height: var(--ui-popup-item-icon-size);
     align-items: center;
     justify-content: center;
   }
@@ -268,14 +272,14 @@
     color: var(--text-neutral-muted);
 
     &[data-loading] {
-      padding-inline: 0.5rem;
+      padding-inline: var(--popup-item-padding, 0.5rem);
       padding-block: 0.375rem;
     }
   }
 
   [data-slot='select-status-text'] {
     display: block;
-    padding-inline: 0.5rem;
+    padding-inline: var(--popup-item-padding, 0.5rem);
     padding-block: 0.375rem;
   }
 

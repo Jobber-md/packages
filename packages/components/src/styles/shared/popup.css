@@ -12,10 +12,11 @@
  */
 @layer components {
   /*
-   * A panel over the page: popovers, menus, select lists. Its shadow is the overlay elevation. Its
-   * radius is --popup-radius where a project sets one, --radius-lg otherwise. A popup says its
-   * padding as --ui-popup-p, and the items in it are rounded concentrically: the popup's radius less
-   * that padding and its 1px border, at least --radius-sm (`list-row`).
+   * A panel over the page: popovers, menus, select lists. Its shadow is the overlay elevation. What
+   * a project may set, for all of them at once (README, "Component tokens"): `--popup-radius`,
+   * `-bg`, `-text`, `-border`, `-border-width` and `-shadow`. A popup says its padding as
+   * --ui-popup-p, and the items in it are rounded concentrically: the popup's radius less that
+   * padding and its border, at least --radius-sm (`list-row`).
    */
   :is(
     .popup-surface,
@@ -32,15 +33,19 @@
     [data-slot='tour-content']
   ) {
     --ui-popup-r: var(--popup-radius, var(--radius-lg));
-    --ui-item-r: max(var(--radius-sm), calc(var(--ui-popup-r) - var(--ui-popup-p, 0px) - 1px));
+    --ui-popup-border-width: var(--popup-border-width, 1px);
+    --ui-item-r: max(
+      var(--radius-sm),
+      calc(var(--ui-popup-r) - var(--ui-popup-p, 0px) - var(--ui-popup-border-width))
+    );
 
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
+    border-width: var(--ui-popup-border-width);
+    border-color: var(--popup-border, var(--border-neutral));
     border-radius: var(--ui-popup-r);
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    background-color: var(--popup-bg, var(--surface-overlay));
+    color: var(--popup-text, var(--text-neutral));
+    box-shadow: var(--popup-shadow, var(--elevation-overlay));
     outline-style: none;
   }
 
@@ -174,8 +179,9 @@
    * A popup presented as a bottom sheet (`presentation="sheet"`, or `"auto"` on a small touch
    * screen): the screen's width, up to --max-height-sheet tall, its top corners rounded
    * (--sheet-radius where a project sets one, --radius-xl otherwise), clear of the home bar, with no
-   * border and the sheet's shadow. ui-sdk slides it up: the popup's own scale and fade stay off. Its
-   * items take a tap's height. On the content of every popup with `presentation`.
+   * border, and its own room and shadow (--sheet-padding, --sheet-shadow); the colours stay the
+   * popup's. ui-sdk slides it up: the popup's own scale and fade stay off. Its items take a tap's
+   * height. On the content of every popup with `presentation`.
    */
   :is(
     .sheet-presentation,
@@ -189,6 +195,7 @@
     [data-slot='select-content']
   ) {
     --ui-sheet-r: var(--sheet-radius, var(--radius-xl));
+    --ui-sheet-p: var(--sheet-padding, 1rem);
     /* What the page dims to behind the sheet. */
     --sheet-backdrop: var(--backdrop);
 
@@ -197,15 +204,15 @@
       min-width: 0;
       max-width: none;
       max-height: var(--max-height-sheet);
-      padding-inline: 1rem;
-      padding-top: 1rem;
-      padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+      padding-inline: var(--ui-sheet-p);
+      padding-top: var(--ui-sheet-p);
+      padding-bottom: max(env(safe-area-inset-bottom), var(--ui-sheet-p));
       border-width: 0;
       border-top-left-radius: var(--ui-sheet-r);
       border-top-right-radius: var(--ui-sheet-r);
       border-bottom-right-radius: 0;
       border-bottom-left-radius: 0;
-      box-shadow: var(--elevation-sheet);
+      box-shadow: var(--sheet-shadow, var(--elevation-sheet));
 
       &:is([data-starting-style], [data-ending-style]) {
         scale: 1;
@@ -213,7 +220,7 @@
       }
 
       & [data-slot$='-item'] {
-        min-height: var(--height-tap);
+        min-height: max(var(--ui-popup-item-height, 0px), var(--height-tap));
       }
     }
   }
@@ -279,30 +286,30 @@
 
     &[data-side='bottom'] {
       border-top-style: solid;
-      border-top-width: 1px;
+      border-top-width: var(--ui-popup-border-width, 1px);
       border-left-style: solid;
-      border-left-width: 1px;
+      border-left-width: var(--ui-popup-border-width, 1px);
     }
 
     &[data-side='top'] {
       border-right-style: solid;
-      border-right-width: 1px;
+      border-right-width: var(--ui-popup-border-width, 1px);
       border-bottom-style: solid;
-      border-bottom-width: 1px;
+      border-bottom-width: var(--ui-popup-border-width, 1px);
     }
 
     &[data-side='left'] {
       border-top-style: solid;
-      border-top-width: 1px;
+      border-top-width: var(--ui-popup-border-width, 1px);
       border-right-style: solid;
-      border-right-width: 1px;
+      border-right-width: var(--ui-popup-border-width, 1px);
     }
 
     &[data-side='right'] {
       border-bottom-style: solid;
-      border-bottom-width: 1px;
+      border-bottom-width: var(--ui-popup-border-width, 1px);
       border-left-style: solid;
-      border-left-width: 1px;
+      border-left-width: var(--ui-popup-border-width, 1px);
     }
   }
 
@@ -389,6 +396,20 @@
     line-height: var(--text-md--line-height);
   }
 
+  /* What a project may set on a dialog's and an alert dialog's: a popover's and a drawer's are theirs. */
+  :is([data-slot='alert-dialog-title'], [data-slot='dialog-title']) {
+    color: var(--dialog-title-text, var(--dialog-text, var(--text-neutral)));
+    font-size: var(--dialog-title-font-size, var(--text-heading-3));
+    line-height: var(--dialog-title-line-height, var(--text-heading-3--line-height));
+    font-weight: var(--dialog-title-font-weight, var(--text-heading-3--font-weight));
+  }
+
+  :is([data-slot='alert-dialog-description'], [data-slot='dialog-description']) {
+    color: var(--dialog-description-text, var(--text-neutral-muted));
+    font-size: var(--dialog-description-font-size, var(--text-md));
+    line-height: var(--dialog-description-line-height, var(--text-md--line-height));
+  }
+
   /*
    * A popup's scrolling body (DialogBody, DrawerBody), on a ScrollArea root: it takes the room the
    * popup has left, a flex column so its viewport shrinks with it. A hairline shows under what
@@ -433,10 +454,14 @@
   /*
    * A modal's widest, by its size: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem,
    * for a table or a code sample. Each step is about a third wider than the one before. A part's
-   * size is weak (`:where`), so a sheet's own width still wins.
+   * size is weak (`:where`), so a sheet's own width still wins. Each is the project's variable for
+   * that size (`--dialog-width-lg`), else its variable for every size, else the kit's; a size of an
+   * app's own is a rule that sets --ui-dialog-width.
    */
   :is(.modal-width-md, [data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
-    max-width: 32rem;
+    --ui-dialog-width: var(--dialog-width-md, var(--dialog-width, 32rem));
+
+    max-width: var(--ui-dialog-width);
   }
 
   :is(
@@ -444,19 +469,27 @@
     [data-slot='alert-dialog-content']:where([data-size='sm']),
     [data-slot='dialog-content']:where([data-size='sm'])
   ) {
-    max-width: 24rem;
+    --ui-dialog-width: var(--dialog-width-sm, var(--dialog-width, 24rem));
+
+    max-width: var(--ui-dialog-width);
   }
 
   :is(.modal-width-lg, [data-slot='dialog-content']:where([data-size='lg'])) {
-    max-width: 42rem;
+    --ui-dialog-width: var(--dialog-width-lg, var(--dialog-width, 42rem));
+
+    max-width: var(--ui-dialog-width);
   }
 
   :is(.modal-width-xl, [data-slot='dialog-content']:where([data-size='xl'])) {
-    max-width: 56rem;
+    --ui-dialog-width: var(--dialog-width-xl, var(--dialog-width, 56rem));
+
+    max-width: var(--ui-dialog-width);
   }
 
   :is(.modal-width-2xl, [data-slot='dialog-content']:where([data-size='2xl'])) {
-    max-width: 72rem;
+    --ui-dialog-width: var(--dialog-width-2xl, var(--dialog-width, 72rem));
+
+    max-width: var(--ui-dialog-width);
   }
 
   /*

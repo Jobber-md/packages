@@ -15,7 +15,9 @@ const src = new URL('../src/', import.meta.url);
 
 /**
  * What a variable may set: the last words of its name, before a state or a size. `size` is a square
- * part's side (a checkbox, a slider's thumb) or a line's thickness (its track).
+ * part's side (a checkbox, a slider's thumb) or a line's thickness (its track). `icon` is an icon's
+ * colour, where it isn't the text's. A popup's `width` and `height` are how far it grows (a menu's
+ * `width`, how narrow it may be).
  */
 export const properties = [
   'height',
@@ -26,6 +28,7 @@ export const properties = [
   'radius',
   'border-width',
   'icon-size',
+  'icon',
   'font-size',
   'line-height',
   'font-weight',
@@ -37,7 +40,7 @@ export const properties = [
 ];
 
 /** The states and the sizes a name may end with. */
-export const suffixes = ['hover', 'pressed', 'sm', 'md', 'lg', 'xl'];
+export const suffixes = ['hover', 'pressed', 'sm', 'md', 'lg', 'xl', '2xl'];
 
 const name = new RegExp(`^([a-z][a-z-]*?)-(${properties.join('|')})(?:-(${suffixes.join('|')}))?$`);
 
@@ -116,6 +119,19 @@ export function componentTokens() {
 
   const tokens = new Map();
 
+  /** A private copy told by what it holds: `--ui-popup-item-text` is whatever --popup-item-text is. */
+  const told = (value) => {
+    const [first] = variables(value);
+
+    if (!first?.name.startsWith('ui-') || !value.startsWith('var(')) {
+      return [value];
+    }
+
+    return first.fallback === undefined
+      ? [...(tokens.get(first.name.slice('ui-'.length)) ?? [value])]
+      : [first.fallback];
+  };
+
   for (const css of styles) {
     let lent = false;
 
@@ -153,7 +169,7 @@ export function componentTokens() {
     .map(([property, defaults]) => ({
       name: property,
       component: name.exec(property)[1],
-      defaults: [...defaults],
+      defaults: [...new Set([...defaults].flatMap(told))],
     }))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
 }

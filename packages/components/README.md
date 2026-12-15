@@ -147,30 +147,40 @@ A name is the component, a variant or a part of it if it has one, what it sets, 
 where neither is set the component takes the theme's scale (`--height-control-md`, `--gap-control-sm`,
 `--padding-surface-lg`, `--radius-lg`).
 
-| Family                      | Sizes                  | What it sets                                                                                                                                                                                                                                                    |
-| --------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--button-*`                | `sm`, `md`, `lg`, `xl` | By size: `height`, `padding`, `gap`, `font-size`, `line-height`, `icon-size`. For all: `radius`, `border-width`, `font-weight`. By variant (`solid`, `soft`, `outline`, `ghost`, `link`): `bg`, `text`, `border`, the fill's `-hover` and `-pressed`            |
-| `--badge-*`                 | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`subtle`, `solid`, `outline`): `bg`, `text`, `border`                                                                                                            |
-| `--input-*`                 | `sm`, `md`, `lg`, `xl` | By size: `height`. For all: `padding`, `radius`, `border-width`, `font-size`, `line-height`, `bg`, `text`, `placeholder`, `border`, `border-hover`                                                                                                              |
-| `--card-*`                  | `sm`, `md`, `lg`       | By size: `padding`, `gap`. For all: `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`, `header`, `footer`                                                                                                           |
-| `--checkbox-*`, `--radio-*` |                        | `size`, `border-width`, `bg`, `border`, `border-hover`, and chosen (`selected`): `bg`, `border`, `text`, the mark's colour. A checkbox's `radius` and `icon-size`, a radio's `--radio-indicator-size`, its dot; a tile radio's own: `--radio-tile-*`            |
-| `--switch-*`                |                        | `width`, `height`, `padding`, `radius`, `bg`, `--switch-selected-bg`, and the knob's `--switch-thumb-*`: `size`, `radius`, `bg`, `shadow`. The knob slides as far as the track leaves it                                                                        |
-| `--slider-*`                |                        | `--slider-track-*` (`size`, its thickness, `radius`, `bg`), `--slider-indicator-bg`, the filled part, `--slider-thumb-*` (`size`, `radius`, `border-width`, `border`, `bg`, `shadow`), `--slider-value-*`                                                       |
-| `--chip-*`                  | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`outline`, `subtle`): `bg`, `bg-hover`, `text`, `border`; pressed, in every variant: `--chip-selected-*`. Between chips: `--chip-group-gap`                      |
-| `--toggle-*`                |                        | `height`, `padding`, `gap`, `radius`, `font-size`, `line-height`, `font-weight`, `icon-size`, `bg`, `text` and their states; pressed: `--toggle-selected-*`. A segment's size and type: `--toggle-segmented-*`                                                  |
-| `--tabs-*`                  | `sm`, `md`             | By size, for `--tabs-tab-*`: the same as a button's. For all: a tab's `text`, `text-hover`, `selected-text`, `font-weight`; `--tabs-indicator-bg` and `-size`, the underline; `--tabs-border`, the line it stands on; `--tabs-list-gap`, between tabs on a line |
-| `--segmented-control-*`     | `sm`, `md`, `lg`       | By size, for `--segmented-control-item-*`: the same as a button's. The track: `bg`, `radius`, `padding`, `gap`. An item: `radius`, `text`, `text-hover`, `font-weight`, and the chosen one's `selected-bg`, `selected-text`, `selected-shadow`                  |
+| Family                        | Sizes                         | What it sets                                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--button-*`                  | `sm`, `md`, `lg`, `xl`        | By size: `height`, `padding`, `gap`, `font-size`, `line-height`, `icon-size`. For all: `radius`, `border-width`, `font-weight`. By variant (`solid`, `soft`, `outline`, `ghost`, `link`): `bg`, `text`, `border`, the fill's `-hover` and `-pressed`                                                                                           |
+| `--badge-*`                   | `sm`, `md`                    | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`subtle`, `solid`, `outline`): `bg`, `text`, `border`                                                                                                                                                                                           |
+| `--input-*`                   | `sm`, `md`, `lg`, `xl`        | By size: `height`. For all: `padding`, `radius`, `border-width`, `font-size`, `line-height`, `bg`, `text`, `placeholder`, `border`, `border-hover`                                                                                                                                                                                             |
+| `--card-*`                    | `sm`, `md`, `lg`              | By size: `padding`, `gap`. For all: `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`, `header`, `footer`                                                                                                                                                                                          |
+| `--checkbox-*`, `--radio-*`   |                               | `size`, `border-width`, `bg`, `border`, `border-hover`, and chosen (`selected`): `bg`, `border`, `text`, the mark's colour. A checkbox's `radius` and `icon-size`, a radio's `--radio-indicator-size`, its dot; a tile radio's own: `--radio-tile-*`                                                                                           |
+| `--switch-*`                  |                               | `width`, `height`, `padding`, `radius`, `bg`, `--switch-selected-bg`, and the knob's `--switch-thumb-*`: `size`, `radius`, `bg`, `shadow`. The knob slides as far as the track leaves it                                                                                                                                                       |
+| `--slider-*`                  |                               | `--slider-track-*` (`size`, its thickness, `radius`, `bg`), `--slider-indicator-bg`, the filled part, `--slider-thumb-*` (`size`, `radius`, `border-width`, `border`, `bg`, `shadow`), `--slider-value-*`                                                                                                                                      |
+| `--chip-*`                    | `sm`, `md`                    | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`outline`, `subtle`): `bg`, `bg-hover`, `text`, `border`; pressed, in every variant: `--chip-selected-*`. Between chips: `--chip-group-gap`                                                                                                     |
+| `--toggle-*`                  |                               | `height`, `padding`, `gap`, `radius`, `font-size`, `line-height`, `font-weight`, `icon-size`, `bg`, `text` and their states; pressed: `--toggle-selected-*`. A segment's size and type: `--toggle-segmented-*`                                                                                                                                 |
+| `--tabs-*`                    | `sm`, `md`                    | By size, for `--tabs-tab-*`: the same as a button's. For all: a tab's `text`, `text-hover`, `selected-text`, `font-weight`; `--tabs-indicator-bg` and `-size`, the underline; `--tabs-border`, the line it stands on; `--tabs-list-gap`, between tabs on a line                                                                                |
+| `--segmented-control-*`       | `sm`, `md`, `lg`              | By size, for `--segmented-control-item-*`: the same as a button's. The track: `bg`, `radius`, `padding`, `gap`. An item: `radius`, `text`, `text-hover`, `font-weight`, and the chosen one's `selected-bg`, `selected-text`, `selected-shadow`                                                                                                 |
+| `--popup-*`                   |                               | The panel of everything opened at a trigger (Popover, Menu, Select, Combobox, Autocomplete, HoverCard, DatePicker, Tour): `bg`, `text`, `border`, `border-width`, `radius`, `shadow`; `padding` around a list's rows, `height`, how tall a list grows. A group's label: `--popup-label-*`; the line between groups: `--popup-separator-border` |
+| `--popup-item-*`              |                               | The rows of every list, the command palette's too: `height`, `padding`, `gap`, `radius`, `font-size`, `line-height`, `icon-size`, `text`, `icon`, an icon's colour; highlighted: `bg-hover`, `text-hover`, `icon-hover`; chosen: `selected-bg`, `selected-text`, `selected-icon`, `selected-font-weight`                                       |
+| `--dialog-*`                  | `sm`, `md`, `lg`, `xl`, `2xl` | Dialog and AlertDialog. By size: `width`, the widest it grows. For all: `padding`, `gap` between header, body and actions, `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`                                                                                                                       |
+| `--drawer-*`, `--popover-*`   |                               | `padding`, `gap`, `title`, `description`; a drawer's `width` from a side, `radius`, `bg`, `text`, `shadow`. A HoverCard's and a Tour's are a popover's, with `--hover-card-width` and `--tour-width`                                                                                                                                           |
+| `--sheet-*`                   |                               | Any popup or dialog shown as a bottom sheet: `padding`, `radius`, `shadow`                                                                                                                                                                                                                                                                     |
+| `--tooltip-*`                 |                               | `width`, the widest it grows, `padding` (both ways: `0.375rem 0.75rem`), `radius`, `font-size`, `line-height`, `font-weight`, `bg`, `text`, `shadow`                                                                                                                                                                                           |
+| `--command-*`, `--menu-width` |                               | The command palette's `width`, `height`, how tall its list grows, and `--command-input-height`; the least a menu is wide. `--combobox-chip-*`: a chosen option in the field                                                                                                                                                                    |
 
 A family is every part with that look: `--button-*` reaches a dialog's answers and a picker's clear button, `--input-*`
 every field and its skeleton, and `--segmented-control-*` the look of everything segmented: Tabs and a ToggleGroup in
-their segmented look too, whose sizes stay their own (`--tabs-tab-height`, `--toggle-segmented-height`). The other
-components have a padding and a radius for now (`--popup-radius`, `--dialog-padding` …). `componentTokens`
+their segmented look too, whose sizes stay their own (`--tabs-tab-height`, `--toggle-segmented-height`). One popup apart
+from the others is a selector: `[data-slot='menu-content'] { --popup-radius: 1rem }`. The other components have a
+padding and a radius for now (`--toast-radius`, `--table-padding` …). `componentTokens`
 (`@jobber-space/components/theme`) lists every name with its default.
 
 - `selected` is what is chosen: a checked checkbox, a pressed chip, the open tab. It stands before what it sets, so it has
   states of its own: `--chip-selected-bg-hover`. `-pressed` at the end is a part held down.
 - A chosen checkbox's or radio's border is its fill's where only the fill is set, and a slider's thumb's is its filled
   part's, so one variable recolours it whole.
+- A row's `-hover` is the highlighted row, which the pointer and the arrow keys move alike; it shows over a chosen row's
+  fill. On a touch screen a row is at least 44px tall, whatever `--popup-item-height` says.
 - A variable set on a section reaches the popups opened from it too: they render in place, inside it.
 - `--input-font-size` is the size under a mouse; on a touch screen a field's text stays 16px, or Safari on iOS zooms into it.
 
@@ -192,7 +202,8 @@ They are `--ui-<family>-<property>`, for what the table gives by size; one the r
 badge's, the small one's). A ChipGroup and a SegmentedControl carry the size for the parts inside them, so their rule
 names the part: `[data-size='2xl'] [data-slot='chip']` sets `--ui-chip-*`, `[data-size='2xl']
 [data-slot='segmented-control-item']` sets `--ui-segmented-control-item-*`. A tab has its own `data-size`
-(`--ui-tabs-tab-*`). Write it outside layers, or it loses to the kit's own. Then the types, once in the app:
+(`--ui-tabs-tab-*`), and a dialog's is `--ui-dialog-width` alone. Write it outside layers, or it loses to the kit's own.
+Then the types, once in the app:
 
 ```ts
 // theme.d.ts
@@ -207,8 +218,8 @@ declare module '@jobber-space/components/theme' {
 }
 ```
 
-The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize`, `cardSize`, `chipSize`, `tabsSize` and
-`segmentedControlSize`.
+The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize`, `cardSize`, `chipSize`, `tabsSize`,
+`segmentedControlSize` and `dialogSize`.
 
 ### The theme at run time
 
@@ -243,21 +254,21 @@ components share are classes in `styles.css`, so the piece follows the kit's loo
 </div>
 ```
 
-| Class                                            | What it is                                                                                                                                  |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `popup-surface`                                  | A panel over the page: frame, overlay colour and shadow, radius (`--popup-radius`); items inside round concentrically by its `--ui-popup-p` |
-| `in-place-popup`                                 | Sets the page's text back on a popup rendered in place, which inherits its trigger's                                                        |
-| `anchored-out-of-flow`                           | Keeps an anchored popup out of the flow before it reaches the top layer                                                                     |
-| `anchored-motion`                                | Grows out of its trigger (`--transform-origin`) on open, fades on close                                                                     |
-| `modal-motion`                                   | A modal's open and close, from its centre                                                                                                   |
-| `backdrop`                                       | The dimmed layer behind a modal                                                                                                             |
-| `popup-arrow`, `popup-arrow-border`              | A popup's arrow, and its frame on a framed popup                                                                                            |
-| `list-row`, `list-group-label`, `list-separator` | An option in a menu or list, a group's label, a line between groups                                                                         |
-| `pending-dim`                                    | A pending part (`data-pending`) dims 150ms after the wait begins and lifts 300ms after it ends                                              |
-| `pressable`                                      | The slight shrink while something is pressed                                                                                                |
-| `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                                |
-| `scroll-fade-x`, `scroll-fade-y`                 | Fades the edges of an element that scrolls where there is more to scroll to (`--scroll-fade-size`); `ScrollFade` is a box with it           |
-| `focus-ring`, `tap-target`                       | The focus outline, a 44px tap area on a touch screen                                                                                        |
+| Class                                            | What it is                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `popup-surface`                                  | A panel over the page: frame, overlay colour, shadow and radius (`--popup-*`); items inside round concentrically by its `--ui-popup-p` |
+| `in-place-popup`                                 | Sets the page's text back on a popup rendered in place, which inherits its trigger's                                                   |
+| `anchored-out-of-flow`                           | Keeps an anchored popup out of the flow before it reaches the top layer                                                                |
+| `anchored-motion`                                | Grows out of its trigger (`--transform-origin`) on open, fades on close                                                                |
+| `modal-motion`                                   | A modal's open and close, from its centre                                                                                              |
+| `backdrop`                                       | The dimmed layer behind a modal                                                                                                        |
+| `popup-arrow`, `popup-arrow-border`              | A popup's arrow, and its frame on a framed popup                                                                                       |
+| `list-row`, `list-group-label`, `list-separator` | An option in a menu or list, a group's label, a line between groups                                                                    |
+| `pending-dim`                                    | A pending part (`data-pending`) dims 150ms after the wait begins and lifts 300ms after it ends                                         |
+| `pressable`                                      | The slight shrink while something is pressed                                                                                           |
+| `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                           |
+| `scroll-fade-x`, `scroll-fade-y`                 | Fades the edges of an element that scrolls where there is more to scroll to (`--scroll-fade-size`); `ScrollFade` is a box with it      |
+| `focus-ring`, `tap-target`                       | The focus outline, a 44px tap area on a touch screen                                                                                   |
 
 They are plain classes in `@layer components`, not Tailwind's utilities. A utility on the same element wins over them in
 every state (`outline-none` takes a `focus-ring` away, focused too), and they take no variant (`md:popup-surface`) and no

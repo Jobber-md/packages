@@ -56,7 +56,7 @@ export function DialogBackdrop(props: Loose<ComponentProps<typeof Headless.Dialo
  * scroll, the command menu), next to a DialogBackdrop.
  */
 export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> & {
-  /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem. */
+  /** How wide it may grow: sm 24rem, md 32rem (the default), lg 42rem, xl 56rem, 2xl 72rem, or an app's own. */
   size?: DialogSize | undefined;
 };
 

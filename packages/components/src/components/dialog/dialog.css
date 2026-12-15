@@ -2,6 +2,11 @@
  * Dialog: the raised surface (`dialog-frame`, shared/popup.css), the overlay's shadow, a
  * line around it for the dark mode, 24px inside, centred in the top layer over a dimmed page; a
  * bottom sheet where it is presented as one. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"), for an alert dialog too: the width of every
+ * dialog or of one `data-size`, the padding, the corners, the border, the shadow, the colours, the
+ * room between the header, the body and the actions (--dialog-gap), and the type of the title and
+ * the description.
  */
 @layer components {
   /*
@@ -29,11 +34,11 @@
     width: calc(100% - 2rem);
     flex-direction: column;
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    border-width: var(--dialog-border-width, 1px);
+    border-color: var(--dialog-border, var(--border-neutral));
+    background-color: var(--dialog-bg, var(--surface-overlay));
+    color: var(--dialog-text, var(--text-neutral));
+    box-shadow: var(--dialog-shadow, var(--elevation-overlay));
     outline-style: none;
 
     /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
@@ -81,7 +86,7 @@
 
   /* The popup's sides. */
   [data-dialog-body] {
-    margin-top: 1.25rem;
+    margin-top: var(--dialog-gap, 1.25rem);
     --popup-gutter: var(--ui-dialog-p);
   }
 
@@ -90,6 +95,6 @@
    * in the markup) on top.
    */
   [data-slot='dialog-footer'] {
-    margin-top: 1.5rem;
+    margin-top: var(--dialog-gap, 1.5rem);
   }
 }

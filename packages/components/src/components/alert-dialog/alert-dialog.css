@@ -1,6 +1,6 @@
 /*
  * AlertDialog: the same panel as Dialog (dialog.css), with no scroller: it scrolls itself when
- * taller than the screen. Needs tokens.css.
+ * taller than the screen. What a project may set is a dialog's: `--dialog-*`. Needs tokens.css.
  */
 @layer components {
   /*
@@ -27,12 +27,12 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-overlay);
+    border-width: var(--dialog-border-width, 1px);
+    border-color: var(--dialog-border, var(--border-neutral));
+    background-color: var(--dialog-bg, var(--surface-overlay));
     padding: var(--ui-dialog-p);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    color: var(--dialog-text, var(--text-neutral));
+    box-shadow: var(--dialog-shadow, var(--elevation-overlay));
     outline-style: none;
 
     /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
@@ -47,7 +47,7 @@
    * in the markup) on top.
    */
   [data-slot='alert-dialog-footer'] {
-    margin-top: 1.5rem;
+    margin-top: var(--dialog-gap, 1.5rem);
   }
 
   /*

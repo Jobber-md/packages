@@ -2,7 +2,8 @@
  * Menu: a raised panel (`popup-surface`, shared/popup.css) with 8px of room inside and
  * rows of `list-row` (shared/list.css). A radio or checkbox item shows its check at the end of
  * the row (the language menu); the item keeps room for it, so the label never runs under the
- * check. Needs tokens.css.
+ * check. What a project may set (README, "Component tokens"): `--popup-*`, `--popup-item-*`, and
+ * --menu-width, the least a menu is wide. Needs tokens.css.
  *
  * A menu with `presentation` (`"auto"`: on a small touch screen) can open as a bottom sheet
  * instead: `data-presentation="sheet"` on the content. ui-sdk places the sheet and slides it (and
@@ -15,23 +16,23 @@
    * content itself; it scrolls inside the space the viewport leaves.
    */
   [data-slot='menu-content'] {
-    max-height: var(--available-height);
+    max-height: min(var(--available-height), var(--popup-height, var(--available-height)));
     max-width: var(--available-width);
-    min-width: 12rem;
+    min-width: var(--menu-width, 12rem);
     overflow-y: auto;
     padding: var(--ui-popup-p);
     --ui-popup-p: var(--popup-padding, var(--padding-surface-xs));
 
     &[data-presentation='sheet'] {
       & [role^='menuitem'] {
-        min-height: var(--height-tap);
+        min-height: max(var(--ui-popup-item-height), var(--height-tap));
 
         /* A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem. */
         max-width: none;
       }
 
       & [role='separator'] {
-        margin-inline: -1rem;
+        margin-inline: calc(var(--ui-sheet-p) * -1);
       }
     }
   }
@@ -67,11 +68,15 @@
 
   [data-slot='menu-checkbox-item'],
   [data-slot='menu-radio-item'] {
-    padding-inline-end: 2rem;
+    padding-inline-end: calc(
+      var(--ui-popup-item-padding) + var(--ui-popup-item-icon-size) + 0.5rem
+    );
   }
 
+  /* The way into an open submenu stays highlighted. */
   [data-slot='menu-submenu-trigger'][data-open] {
-    background-color: var(--bg-neutral-subtle);
+    background-color: var(--popup-item-bg-hover, var(--bg-neutral-subtle));
+    color: var(--popup-item-text-hover, var(--ui-popup-item-text));
   }
 
   /*
@@ -80,7 +85,7 @@
    */
   [data-slot='menu-item-reason'] {
     flex-basis: 100%;
-    padding-inline-start: calc(var(--size-icon-md) + 0.75rem);
+    padding-inline-start: calc(var(--ui-popup-item-icon-size) + var(--ui-popup-item-gap));
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     font-weight: 400;
@@ -90,21 +95,21 @@
 
   [data-slot='menu-item-indicator'] {
     position: absolute;
-    inset-inline-end: 0.5rem;
+    inset-inline-end: var(--ui-popup-item-padding);
     display: flex;
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--ui-popup-item-icon-size);
+    height: var(--ui-popup-item-icon-size);
     align-items: center;
     justify-content: center;
   }
 
-  /* It reaches the popup's edges: the popup has 8px of room. */
+  /* It reaches the popup's edges, over the popup's padding. */
   [data-slot='menu-separator'] {
-    margin-inline: -0.5rem;
+    margin-inline: calc(var(--ui-popup-p) * -1);
     margin-block: 0.5rem;
     border-top-style: solid;
     border-top-width: 1px;
-    border-color: var(--border-neutral);
+    border-color: var(--popup-separator-border, var(--border-neutral));
   }
 
   /*
@@ -116,7 +121,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    padding-inline: 0.5rem;
+    padding-inline: var(--popup-item-padding, 0.5rem);
     padding-bottom: 0.5rem;
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);

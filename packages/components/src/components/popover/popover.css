@@ -1,6 +1,8 @@
 /*
  * Popover: a panel against its trigger (`popup-surface`, shared/popup.css), rendered
- * in place in the top layer. Needs tokens.css.
+ * in place in the top layer. What a project may set (README, "Component tokens"): every popup's
+ * surface (`--popup-*`), and a popover's own padding, gap and type (`--popover-*`), which a
+ * HoverCard's and a Tour's panels take too. Needs tokens.css.
  */
 @layer components {
   /* utils/place.ts sets --available-width on the content itself. */
@@ -20,6 +22,19 @@
   }
 
   [data-slot='popover-footer'] {
-    margin-top: 1rem;
+    margin-top: var(--popover-gap, 1rem);
+  }
+
+  [data-slot='popover-title'] {
+    color: var(--popover-title-text, var(--popup-text, var(--text-neutral)));
+    font-size: var(--popover-title-font-size, var(--text-heading-3));
+    line-height: var(--popover-title-line-height, var(--text-heading-3--line-height));
+    font-weight: var(--popover-title-font-weight, var(--text-heading-3--font-weight));
+  }
+
+  [data-slot='popover-description'] {
+    color: var(--popover-description-text, var(--text-neutral-muted));
+    font-size: var(--popover-description-font-size, var(--text-md));
+    line-height: var(--popover-description-line-height, var(--text-md--line-height));
   }
 }
