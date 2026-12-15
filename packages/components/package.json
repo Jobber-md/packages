@@ -33,6 +33,10 @@
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
     },
+    "./date": {
+      "types": "./dist/date/index.d.ts",
+      "default": "./dist/date/index.js"
+    },
     "./diagram-layout": {
       "types": "./dist/diagram-layout/index.d.ts",
       "default": "./dist/diagram-layout/index.js"

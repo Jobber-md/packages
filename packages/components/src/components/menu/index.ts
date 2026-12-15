@@ -20,4 +20,9 @@ export {
   MenuSubmenuTrigger,
   MenuTrigger,
 } from './menu.js';
-export type { MenuController, MenuItemProps, MenuLinkItemProps } from './menu.js';
+export type {
+  MenuCheckboxItemProps,
+  MenuController,
+  MenuItemProps,
+  MenuLinkItemProps,
+} from './menu.js';

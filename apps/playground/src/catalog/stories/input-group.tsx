@@ -1,4 +1,4 @@
-import { CopyIcon, SearchIcon, XIcon } from 'lucide-react';
+import { CopyIcon } from 'lucide-react';
 
 import { Field } from '@jobber-space/components/field';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@jobber-space/components/input-group';
 
 import { attributes, boolean, options } from '../controls';
+import { SearchGroupDemo } from '../demos/input-group-demo';
 import { defineStory } from '../story';
 
 const controls = {
@@ -22,7 +23,7 @@ const controls = {
 
 const codes = {
   search:
-    '<InputGroup>\n  <InputGroupAddon>\n    <SearchIcon aria-hidden />\n  </InputGroupAddon>\n  <InputGroupInput type="search" aria-label="Search operators" placeholder="Search operators" />\n  <InputGroupButton aria-label="Clear search">\n    <XIcon aria-hidden />\n  </InputGroupButton>\n</InputGroup>',
+    '<InputGroup>\n  <InputGroupAddon>\n    <SearchIcon aria-hidden />\n  </InputGroupAddon>\n  <InputGroupInput type="search" aria-label="Search operators" placeholder="Search operators" value={query} onValueChange={setQuery} />\n  <InputGroupButton aria-label="Clear search" onClick={() => setQuery(\'\')}>\n    <XIcon aria-hidden />\n  </InputGroupButton>\n</InputGroup>',
   unit: '<InputGroup>\n  <InputGroupInput inputMode="numeric" aria-label="Call length" defaultValue="12" />\n  <InputGroupAddon>min</InputGroupAddon>\n</InputGroup>',
   button:
     '<InputGroup>\n  <InputGroupInput aria-label="Invitation link" defaultValue="example.com/join/4F7K" readOnly />\n  <InputGroupButton aria-label="Copy the link">\n    <CopyIcon aria-hidden />\n  </InputGroupButton>\n</InputGroup>',
@@ -40,21 +41,7 @@ export const inputGroupStory = defineStory({
   render: ({ surface, size, addon, disabled, invalid }) => (
     <Field invalid={invalid} disabled={disabled} className="w-64">
       <InputGroup surface={surface} size={size}>
-        {addon === 'search' && (
-          <>
-            <InputGroupAddon>
-              <SearchIcon aria-hidden />
-            </InputGroupAddon>
-            <InputGroupInput
-              type="search"
-              aria-label="Search operators"
-              placeholder="Search operators"
-            />
-            <InputGroupButton aria-label="Clear search" disabled={disabled}>
-              <XIcon aria-hidden />
-            </InputGroupButton>
-          </>
-        )}
+        {addon === 'search' && <SearchGroupDemo disabled={disabled} />}
         {addon === 'unit' && (
           <>
             <InputGroupInput inputMode="numeric" aria-label="Call length" defaultValue="12" />

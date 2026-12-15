@@ -2,19 +2,11 @@
 
 import { useState } from 'react';
 
+import { todayDate } from '@jobber-space/components/date';
 import { DateRangePicker, formatDateRange } from '@jobber-space/components/date-range-picker';
 import type { DateRange } from '@jobber-space/components/date-range-picker';
 import { Field, FieldDescription, FieldLabel } from '@jobber-space/components/field';
 import { useLocale } from '@jobber-space/components/locale';
-
-/** Today as an ISO date: `'2026-12-14'`. */
-function todayDate() {
-  const date = new Date();
-
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
-}
 
 export default function TimeOff() {
   const locale = useLocale();

@@ -62,9 +62,9 @@ export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' 
    */
   announcement?: ((change: FileInputChange) => string | null | undefined) | undefined;
   disabled?: boolean | undefined;
-  /** Marks the zone as an invalid field (a red border). */
+  /** Marks the zone as invalid (a red border) outside a Field, which marks it itself. */
   invalid?: boolean | undefined;
-  /** The label of the button, for a zone inside a labelled field. */
+  /** The label of the button, outside a Field, whose FieldLabel names it. */
   'aria-labelledby'?: string | undefined;
   children: ReactNode;
 }
@@ -95,8 +95,12 @@ export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' 
  * </FileDropzone>
  * ```
  *
+ * In a Field the zone is its control: the FieldLabel names it and opens the picker, the
+ * description and the error are read with it, and an invalid field draws it red, with no
+ * `aria-labelledby` or `invalid` of its own.
+ *
  * The parts inside are spans: they are the button's text, and its name unless
- * `aria-labelledby` names it.
+ * a FieldLabel or `aria-labelledby` names it.
  */
 export function FileDropzone({
   onFiles,

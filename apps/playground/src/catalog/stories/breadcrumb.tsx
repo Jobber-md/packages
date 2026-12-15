@@ -74,8 +74,6 @@ export const breadcrumbStory = defineStory({
                       {hidden.map((page) => (
                         <MenuLinkItem
                           key={page}
-                          // The item's text is the link's: the part puts it in.
-                          // oxlint-disable-next-line jsx-a11y/control-has-associated-label
                           render={<a href={`?page=${encodeURIComponent(page)}`} />}
                         >
                           {page}

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { Calendar } from '@jobber-space/components/calendar';
-import { formatDate } from '@jobber-space/components/date-picker';
+import { formatDate } from '@jobber-space/components/date';
 import { useLocale } from '@jobber-space/components/locale';
 
 /** Invented sessions of a training month, by day. */

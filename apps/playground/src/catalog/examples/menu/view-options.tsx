@@ -36,7 +36,7 @@ export default function ViewOptions() {
           View
         </MenuTrigger>
         <MenuContent align="start">
-          <MenuCheckboxItem value="archived" checked={archived} onCheckedChange={setArchived}>
+          <MenuCheckboxItem checked={archived} onCheckedChange={setArchived}>
             <MenuCheckboxItemIndicator />
             Show archived tests
           </MenuCheckboxItem>

@@ -7,8 +7,9 @@
   [data-slot='separator'] {
     @apply shrink-0 border-neutral;
 
+    /* It is a span, so it takes its own line; a vertical one is an item of its row. */
     &:not([data-orientation='vertical']) {
-      @apply w-full border-t;
+      @apply block w-full border-t;
     }
 
     &[data-orientation='vertical'] {

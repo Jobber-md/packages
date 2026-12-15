@@ -8,8 +8,8 @@ export {
   DatePickerGroup,
   DatePickerInput,
   DatePickerTrigger,
-  formatDate,
 } from './date-picker.js';
+export { formatDate } from '#/date/date.js';
 export type {
   DatePickerController,
   DatePickerProps,

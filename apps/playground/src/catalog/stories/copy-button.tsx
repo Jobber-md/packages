@@ -7,7 +7,7 @@ import { defineStory } from '../story';
 const controls = {
   variant: options(buttonVariants.variant, 'ghost'),
   tone: options(buttonVariants.tone, 'neutral'),
-  size: options(buttonVariants.size, 'md'),
+  size: options(buttonVariants.size, 'sm'),
   value: text('ana@example.com'),
 };
 

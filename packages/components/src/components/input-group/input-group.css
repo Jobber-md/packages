@@ -78,6 +78,15 @@
   }
 
   [data-slot='input-group-input'] {
+    /*
+     * A search with a button of ours beside it (InputGroupButton, clearing it) doesn't show the
+     * browser's own cancel button too, or there would be two crosses. Alone, it keeps the browser's.
+     */
+    [data-slot='input-group']:has([data-slot='input-group-button'])
+      > &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+
     [data-slot='input-group'][data-size='lg'] > & {
       font-size: var(--text-lg);
       line-height: var(--text-lg--line-height);

@@ -35,13 +35,22 @@ function scrollBoxOf(element: HTMLElement) {
   return null;
 }
 
+/** Whether a box, or the window, has scrolled to its end; never for one that doesn't scroll. */
+function atEnd(scrollBox: HTMLElement | null) {
+  const box = scrollBox ?? document.documentElement;
+
+  // A pixel of slack: a zoomed page's scrollTop is a fraction short of the end.
+  return box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 1;
+}
+
 /**
  * A page's contents without React, as @ui-sdk/core is to @ui-sdk/react: which heading is
  * being read. contents.tsx renders it.
  *
  * The heading being read is the last one whose top has passed a line `offset` px below the
  * top of the box that scrolls it (the window, or an app's content area that scrolls on its
- * own), or the first while none has. Its link gets `aria-current="location"`, which core
+ * own), or the first while none has. At the end of the scroll it is the last heading: a short
+ * last section never reaches the line, as the page ends before it. Its link gets `aria-current="location"`, which core
  * keeps current on the element (`direct`): the state changes only when another heading is
  * reached, scrolling re-renders nothing, and nothing changes in a context after hydration. The headings are found by the links' `#id`s, so the contents and the
  * article stay apart in the markup; scrolling is heard on the document in the capture
@@ -74,7 +83,7 @@ export const contents = definePrimitive({
         Math.max(box?.getBoundingClientRect().top ?? 0, 0) + (context.options().offset ?? OFFSET);
       const passed = headings.filter((heading) => heading.getBoundingClientRect().top <= line);
 
-      const current = (passed.at(-1) ?? first).id;
+      const current = ((atEnd(box) ? headings.at(-1) : passed.at(-1)) ?? first).id;
 
       if (context.store.get().current !== current) {
         context.store.set({ current });

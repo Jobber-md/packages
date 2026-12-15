@@ -54,11 +54,14 @@ export default function WithAForm() {
 
   const form = useForm(schema, {
     defaults: { name: '', email: '' },
-    onSubmit: async (values) => {
+    onSubmit: async () => {
       // A second of an invented request, as sending the invitation would take.
       await new Promise<void>((done) => setTimeout(done, 1000));
 
-      toast.success(`Invitation sent to ${values.email}`);
+      return { ok: true };
+    },
+    onSuccess: (_result, { email }) => {
+      toast.success(`Invitation sent to ${email}`);
 
       // Sent: nothing is lost, so it closes without asking.
       setOpen(false);

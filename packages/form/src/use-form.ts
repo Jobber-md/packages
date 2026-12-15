@@ -469,8 +469,14 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
   defaults: Input<Schema>;
   /** Runs on valid values; returns the action's result, or nothing. */
   onSubmit: (values: Output<Schema>, form: FormActions<Input<Schema>>) => Promise<Result | void>;
-  /** The result was `ok`: close the dialog, say it's saved, refresh. */
-  onSuccess?: (result: Extract<Result, { ok: true }>) => void | Promise<void>;
+  /**
+   * The result was `ok`: close the dialog, say it's saved, refresh. `values` are the checked
+   * values `onSubmit` got, so a message can name what was saved.
+   */
+  onSuccess?: (
+    result: Extract<Result, { ok: true }>,
+    values: Output<Schema>,
+  ) => void | Promise<void>;
   /**
    * The refusal's problem, when one of its fields isn't on the screen:
    * `toast.error(problem.detail)`, typed as the result's own (an API's codes). `hidden` are
@@ -723,7 +729,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         set({ refusals: {} });
 
         if (outcome) {
-          await handlers.onSuccess?.(outcome as Extract<Result, { ok: true }>);
+          await handlers.onSuccess?.(outcome as Extract<Result, { ok: true }>, result.value);
         }
 
         return true;

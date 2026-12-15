@@ -17,7 +17,6 @@ import {
   DatePickerGroup,
   DatePickerInput,
   DatePickerTrigger,
-  formatDate,
   PickerRoot,
 } from '#/components/date-picker/date-picker.js';
 import type {
@@ -25,6 +24,7 @@ import type {
   PickerLayoutProps,
   PickerOptions,
 } from '#/components/date-picker/date-picker.js';
+import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
