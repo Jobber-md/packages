@@ -13,5 +13,6 @@ declare module '@jobber-space/components/theme' {
     tabsSize: '2xl';
     segmentedControlSize: '2xl';
     dialogSize: 'xs';
+    tableSize: 'xs';
   }
 }

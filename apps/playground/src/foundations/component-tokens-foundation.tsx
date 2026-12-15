@@ -15,6 +15,14 @@ import type { CSSProperties, ReactNode } from 'react';
 
 import { Alert, AlertBody, AlertTitle } from '@jobber-space/components/alert';
 import { Badge } from '@jobber-space/components/badge';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@jobber-space/components/breadcrumb';
 import { Button } from '@jobber-space/components/button';
 import {
   Card,
@@ -26,6 +34,12 @@ import {
 } from '@jobber-space/components/card';
 import { Checkbox } from '@jobber-space/components/checkbox';
 import { Chip, ChipCount, ChipGroup } from '@jobber-space/components/chip';
+import {
+  DataList,
+  DataListItem,
+  DataListItemLabel,
+  DataListItemValue,
+} from '@jobber-space/components/data-list';
 import {
   Dialog,
   DialogClose,
@@ -61,6 +75,7 @@ import {
 } from '@jobber-space/components/menu';
 import { Meter } from '@jobber-space/components/meter';
 import { NumberInput } from '@jobber-space/components/number-input';
+import { Pagination } from '@jobber-space/components/pagination';
 import {
   Popover,
   PopoverArrow,
@@ -73,6 +88,14 @@ import {
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import {
+  Row,
+  RowBody,
+  RowEnd,
+  RowList,
+  RowMeta,
+  RowTitle,
+} from '@jobber-space/components/row-list';
+import {
   SegmentedControl,
   SegmentedControlIndicator,
   SegmentedControlItem,
@@ -81,6 +104,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@jobber-space/
 import { Slider } from '@jobber-space/components/slider';
 import { Status, StatusIndicator } from '@jobber-space/components/status';
 import { Switch } from '@jobber-space/components/switch';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFrame,
+  TableFrameFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@jobber-space/components/table';
+import type { TableSize } from '@jobber-space/components/table';
 import { Tabs, TabsBar, TabsList, TabsTab } from '@jobber-space/components/tabs';
 import { componentTokens, parseTheme, themeToCss } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
@@ -91,6 +125,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@jobber-space/components/tooltip';
+
+import { SidebarDemo } from '#/catalog/demos/sidebar-demo';
 
 /** A look of an app's own, as it would stand on `:root`: here on one part of the page. */
 const look = {
@@ -184,6 +220,56 @@ const popupLook = {
   '--tooltip-radius': 'var(--radius-md)',
 } satisfies Record<`--${string}`, string>;
 
+/** The same for lists and navigation: a calmer table, a sidebar in ink. */
+const dataLook = {
+  '--table-radius': '1.25rem',
+  '--table-padding': '1.5rem',
+  '--table-border': 'var(--border-control)',
+  '--table-row-border': 'var(--border-neutral)',
+  '--table-row-height': '4rem',
+  '--table-head-height': '2.5rem',
+  '--table-head-bg': 'transparent',
+  '--table-head-font-size': 'var(--text-xs)',
+  '--table-row-selected-bg': 'var(--bg-success-subtle)',
+  '--table-row-selected-bg-hover': 'var(--bg-success-subtle-hover)',
+  '--table-name-font-weight': '600',
+  '--row-padding': '1rem',
+  '--row-padding-block': '0.75rem',
+  '--row-radius': '1rem',
+  '--row-title-font-weight': '600',
+  '--row-meta-font-size': 'var(--text-sm)',
+  '--row-meta-line-height': 'var(--text-sm--line-height)',
+  '--data-list-item-gap': '2.5rem',
+  '--data-list-item-value-font-weight': '600',
+  '--breadcrumb-gap': '0.5rem',
+  '--breadcrumb-font-size': 'var(--text-sm)',
+  '--breadcrumb-page-font-weight': '600',
+  '--pagination-height': '2.25rem',
+  '--pagination-radius': '999px',
+  '--pagination-link-width': '2.25rem',
+  '--pagination-link-selected-bg': 'var(--surface-inverse)',
+  '--pagination-link-selected-text': 'var(--text-inverse)',
+} satisfies Record<`--${string}`, string>;
+
+const sidebarLook = {
+  '--sidebar-bg': 'var(--surface-inverse)',
+  '--sidebar-text': 'var(--text-inverse)',
+  '--sidebar-border': 'transparent',
+  '--sidebar-separator-border': 'color-mix(in oklab, var(--text-inverse) 20%, transparent)',
+  '--sidebar-radius': '1.25rem',
+  '--sidebar-item-height': '2.5rem',
+  '--sidebar-item-radius': '999px',
+  '--sidebar-item-icon': 'var(--text-inverse)',
+  '--sidebar-item-bg-hover': 'color-mix(in oklab, var(--text-inverse) 12%, transparent)',
+  '--sidebar-item-bg-pressed': 'color-mix(in oklab, var(--text-inverse) 24%, transparent)',
+  '--sidebar-item-selected-bg': 'var(--surface)',
+  '--sidebar-item-selected-text': 'var(--text-neutral)',
+  '--sidebar-item-selected-icon': 'var(--text-neutral)',
+  '--sidebar-sub-item-text': 'var(--text-inverse)',
+  '--sidebar-footer-text': 'var(--text-inverse)',
+  '--sidebar-label-text': 'var(--text-inverse)',
+} satisfies Record<`--${string}`, string>;
+
 /** A tone the kit doesn't have, computed from one colour as the kit's own are. */
 const premium = themeToCss(parseTheme({ mode: 'advanced', tones: { premium: '#7c3aed' } }));
 
@@ -257,6 +343,43 @@ export function ComponentTokensFoundation() {
             </div>
           </div>
           <Look variables={popupLook} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
+          Tables, lists and pages · the kit&apos;s look, and an app&apos;s
+        </CardTitle>
+        <CardContent className="gap-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-neutral p-5">
+              <Data />
+            </div>
+            <div
+              className="min-w-0 rounded-lg border border-neutral p-5"
+              style={dataLook as CSSProperties}
+            >
+              <Data />
+            </div>
+          </div>
+          <Look variables={dataLook} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
+          The sidebar · the kit&apos;s look, and an app&apos;s
+        </CardTitle>
+        <CardContent className="gap-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="min-w-0">
+              <AppSidebar />
+            </div>
+            <div className="min-w-0" style={sidebarLook as CSSProperties}>
+              <AppSidebar />
+            </div>
+          </div>
+          <Look variables={sidebarLook} />
         </CardContent>
       </Card>
 
@@ -340,6 +463,7 @@ export function ComponentTokensFoundation() {
             </Tabs>
             <Invite size="xs">Open an xs dialog</Invite>
           </div>
+          <Tests size="xs" />
         </CardContent>
       </Card>
 
@@ -565,6 +689,98 @@ function Popups() {
         </TooltipContent>
       </Tooltip>
     </div>
+  );
+}
+
+const tests = [
+  { name: 'Customer care basics', status: 'Published', changed: '12 Nov' },
+  { name: 'Order intake', status: 'Draft', changed: '9 Nov' },
+  { name: 'Hotline, wave 3', status: 'Published', changed: '2 Nov' },
+];
+
+function Tests({ size }: { size?: TableSize }) {
+  return (
+    <TableFrame>
+      <Table size={size}>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Name</TableHead>
+            <TableHead>Status</TableHead>
+            <TableHead className="text-end">Changed</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {tests.map(({ name, status, changed }, index) => (
+            <TableRow key={name} data-state={index === 1 ? 'selected' : undefined}>
+              <TableCell kind="name">{name}</TableCell>
+              <TableCell kind="fact">{status}</TableCell>
+              <TableCell kind="meta" className="text-end">
+                {changed}
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      <TableFrameFooter>1–3 of 29</TableFrameFooter>
+    </TableFrame>
+  );
+}
+
+function Data() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Breadcrumb aria-label="Path">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="#tests">Tests</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>Customer care basics</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      <Tests />
+      <RowList>
+        {tests.slice(0, 2).map(({ name, status, changed }) => (
+          <Row key={name}>
+            <RowBody>
+              <RowTitle>{name}</RowTitle>
+              <RowMeta>Changed on {changed}</RowMeta>
+            </RowBody>
+            <RowEnd>
+              <Badge>{status}</Badge>
+            </RowEnd>
+          </Row>
+        ))}
+      </RowList>
+      <DataList orientation="horizontal">
+        <DataListItem>
+          <DataListItemLabel>Department</DataListItemLabel>
+          <DataListItemValue>Customer care</DataListItemValue>
+        </DataListItem>
+        <DataListItem>
+          <DataListItemLabel>Pass mark</DataListItemLabel>
+          <DataListItemValue>80%</DataListItemValue>
+        </DataListItem>
+      </DataList>
+      <Pagination aria-label="Pages" defaultPage={2} pageCount={5} />
+    </div>
+  );
+}
+
+function AppSidebar() {
+  return (
+    <SidebarDemo
+      variant="floating"
+      side="start"
+      collapsible="icon"
+      inset="flush"
+      subItems
+      badge
+      team={false}
+      footer
+    />
   );
 }
 
