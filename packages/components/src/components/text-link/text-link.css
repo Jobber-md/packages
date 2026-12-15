@@ -6,14 +6,27 @@
  */
 @layer components {
   [data-slot='text-link'] {
-    @apply rounded-sm font-medium text-primary underline-offset-4 focus-ring outline-none;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    color: var(--text-primary);
+    text-underline-offset: 4px;
+    outline-style: none;
 
     &[data-underline='always'] {
-      @apply underline decoration-1 hover:decoration-2;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration-thickness: 2px;
+        }
+      }
     }
 
-    &[data-underline='hover'] {
-      @apply hover:underline;
+    @media (hover: hover) {
+      &[data-underline='hover']:hover {
+        text-decoration-line: underline;
+      }
     }
   }
 }

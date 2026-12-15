@@ -1,60 +1,20 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
+
+const src = new URL('../src/', import.meta.url);
 
 /*
  * The kit's CSS without Tailwind (docs/plain-css-proposal.md, 2.8): a file in plain CSS holds
- * none of Tailwind's syntax, so it builds the same with Tailwind or without it. Until step 5 the
- * list holds the files moved so far, a group at a time; then it is every file styles.css imports.
+ * none of Tailwind's syntax, so it builds the same with Tailwind or without it. Every component's
+ * file is one, a new component's too; until step 4 the shared looks (`styles/utilities/`) aren't.
  */
-const plain = [
-  'styles/base.css',
-  'components/alert-dialog/alert-dialog.css',
-  'components/alert/alert.css',
-  'components/autocomplete/autocomplete.css',
-  'components/badge/badge.css',
-  'components/button/button.css',
-  'components/calendar/calendar.css',
-  'components/checkbox-group/checkbox-group.css',
-  'components/checkbox/checkbox.css',
-  'components/choice-card/choice-card.css',
-  'components/color-picker/color-picker.css',
-  'components/combobox/combobox.css',
-  'components/command-trigger/command-trigger.css',
-  'components/command/command.css',
-  'components/date-input/date-input.css',
-  'components/date-picker/date-picker.css',
-  'components/date-time-picker/date-time-picker.css',
-  'components/dialog/dialog.css',
-  'components/drawer/drawer.css',
-  'components/field/field.css',
-  'components/fieldset/fieldset.css',
-  'components/form/form.css',
-  'components/hover-card/hover-card.css',
-  'components/icon-tile/icon-tile.css',
-  'components/input-group/input-group.css',
-  'components/input/input.css',
-  'components/menu/menu.css',
-  'components/menubar/menubar.css',
-  'components/navigation-menu/navigation-menu.css',
-  'components/number-input/number-input.css',
-  'components/otp-input/otp-input.css',
-  'components/password-input/password-input.css',
-  'components/phone-input/phone-input.css',
-  'components/popover/popover.css',
-  'components/radio-group/radio-group.css',
-  'components/radio/radio.css',
-  'components/select/select.css',
-  'components/slider/slider.css',
-  'components/status/status.css',
-  'components/switch/switch.css',
-  'components/textarea/textarea.css',
-  'components/toast/toast.css',
-  'components/tooltip/tooltip.css',
-  'components/tour/tour.css',
-];
+const components = readdirSync(new URL('components/', src), { recursive: true })
+  .filter((file) => file.endsWith('.css'))
+  .map((file) => `components/${file.replaceAll('\\', '/')}`)
+  .sort();
 
-const src = new URL('../src/', import.meta.url);
+const plain = ['styles/base.css', ...components];
 
 /** A file's CSS without its comments, which may name what the code may not hold. */
 const code = (file) => readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -62,6 +22,8 @@ const code = (file) => readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s
 const tailwind = /@(apply|utility|theme|variant|custom-variant|source)\b|theme\(|--spacing\(|--tw-/;
 
 test('a file in plain CSS holds nothing of Tailwind', () => {
+  assert.ok(components.length > 80);
+
   for (const file of plain) {
     assert.doesNotMatch(code(file), tailwind, file);
   }
@@ -75,6 +37,55 @@ test('every plain file is one styles.css imports', () => {
 
     assert.ok(imports.includes(`'${path}'`), `styles.css imports ${file}`);
   }
+});
+
+/*
+ * Tailwind writes `spin` and `pulse` only while something uses `animate-spin` or `animate-pulse`,
+ * so an animation a component names must be the kit's own, or it stands still without a word.
+ */
+test('every animation a component names has its keyframes in the kit', () => {
+  const tokens = code('styles/tokens.css');
+  const keyframes = new Set([...tokens.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name));
+  let checked = 0;
+
+  for (const file of components) {
+    for (const [, value] of code(file).matchAll(/\banimation(?:-name)?:\s*([^;]+);/g)) {
+      const token = /^var\((--animate-[\w-]+)\)$/.exec(value)?.[1];
+      const [name] = (token ? tokens.split(`${token}:`)[1] : value).trim().split(/\s/);
+
+      if (name !== 'none') {
+        assert.ok(keyframes.has(name), `${file}: @keyframes ${name}`);
+        checked += 1;
+      }
+    }
+  }
+
+  assert.ok(checked > 3);
+});
+
+/* The icon strip's rules stand twice (sidebar.css says why), so neither copy may drift. */
+test("the sidebar's strip is the same folded by hand and by itself", () => {
+  const css = code('components/sidebar/sidebar.css').replace(/\s+/g, ' ');
+  const closed = css.indexOf("[data-sidebar='closed']");
+  const auto = css.indexOf("[data-sidebar='auto']");
+
+  /* From the condition to the end of its block. */
+  const block = (at) => {
+    let depth = 0;
+
+    for (let end = css.indexOf('{', at); end < css.length; end += 1) {
+      depth += { '{': 1, '}': -1 }[css[end]] ?? 0;
+
+      if (depth === 0) {
+        return css.slice(css.indexOf(']', at), end);
+      }
+    }
+
+    return '';
+  };
+
+  assert.ok(closed > 0 && auto > closed && block(closed).length > 500);
+  assert.equal(block(auto), block(closed));
 });
 
 /*

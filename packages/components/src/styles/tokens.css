@@ -249,6 +249,22 @@
   }
 }
 
+/*
+ * The loaders' (a spinner, a skeleton), under the names Tailwind has for the same two: it writes
+ * its own only while a page uses `animate-spin` or `animate-pulse`.
+ */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
 /* The animations' keyframes, named by the --animate-* tokens above. */
 @keyframes progress-indeterminate {
   from {

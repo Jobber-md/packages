@@ -2,11 +2,12 @@
  * Sidebar: the app's menu beside the page, which folds to its icons from a tablet up, and the
  * same <nav> in a drawer on a phone. Its look is `data-variant` (`floating` or `flush`) and
  * `data-side` (`start` or `end`) on the <nav>; the page beside it is SidebarInset's
- * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (tokens.ts), and
- * what moves with it is `sidebar-glide` and `sidebar-fade` (utilities/sidebar.css). The menu's
+ * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (tokens.ts), its
+ * rules stand together at the end of this file, and the text that fades in it is listed in
+ * utilities/sidebar.css. What moves with the fold moves on one clock, the width's. The menu's
  * parts are sidebarNav's slots (sidebar.primitive.ts): `sidebar-nav`, `sidebar-nav-item`,
- * `sidebar-nav-sub`, `sidebar-nav-indicator`, `sidebar-nav-panel` and `sidebar-nav-flyout`.
- * Needs tokens.css.
+ * `sidebar-nav-sub`, `sidebar-nav-indicator`, `sidebar-nav-panel` and `sidebar-nav-flyout`. Needs
+ * tokens.css.
  *
  * Sizes as CSS variables, set on the sidebar and on the phone's drawer (its sheet and its <nav>,
  * which keeps them wherever it renders); what is inside reads them, an app's header too.
@@ -31,16 +32,20 @@
  */
 @layer components {
   /*
-   * The phone's sheet is the drawer's own `drawer-content`, which the strip's variant leaves
-   * out, so it is told apart by the sidebar's <nav> it holds.
+   * The phone's sheet is the drawer's own `drawer-content`, which the strip's rules leave out, so
+   * it is told apart by the sidebar's <nav> it holds.
    */
   [data-slot='sidebar'],
   [data-slot='drawer-content']:has(> [data-slot='sidebar']) {
-    @apply [--sidebar-width:var(--width-sidebar)];
-    @apply [--ui-sidebar-p:var(--sidebar-padding,calc(--spacing(3)*var(--density)))] *:[--sidebar-padding:var(--ui-sidebar-p)];
-    @apply [--sidebar-row-height:var(--height-control-sm)];
-    @apply [--sidebar-item-padding:calc((var(--sidebar-row-height)-var(--size-icon-sm))/2)];
-    @apply [--sidebar-width-collapsed:calc(var(--sidebar-row-height)+2*var(--ui-sidebar-p))];
+    --sidebar-width: var(--width-sidebar);
+    --ui-sidebar-p: var(--sidebar-padding, calc(0.75rem * var(--density)));
+    --sidebar-row-height: var(--height-control-sm);
+    --sidebar-item-padding: calc((var(--sidebar-row-height) - var(--size-icon-sm)) / 2);
+    --sidebar-width-collapsed: calc(var(--sidebar-row-height) + 2 * var(--ui-sidebar-p));
+
+    & > * {
+      --sidebar-padding: var(--ui-sidebar-p);
+    }
   }
 
   /*
@@ -51,37 +56,58 @@
    * 12px padding.
    */
   [data-slot='sidebar']:not([data-slot='drawer-content'] > *) {
-    @apply hidden w-sidebar shrink-0 flex-col gap-2 overflow-hidden md:flex;
-    @apply border bg-surface p-[calc(var(--ui-sidebar-p)-1px)];
-    @apply sidebar-glide transition-[width] sidebar-collapsed:w-(--sidebar-width-collapsed);
+    display: none;
+    width: var(--width-sidebar);
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-style: solid;
+    border-width: 1px;
+    background-color: var(--surface);
+    padding: calc(var(--ui-sidebar-p) - 1px);
+    transition-property: width;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    @media (width >= 48rem) {
+      display: flex;
+    }
 
     /*
      * A white panel on the grey page, framed and raised, 8px off its edges but the page's,
      * which has its own. What a project may set: --sidebar-radius (--radius-lg otherwise).
      */
     &[data-variant='floating'] {
-      @apply m-2 border-neutral shadow-raised;
-      @apply rounded-(--ui-sidebar-r) [--ui-sidebar-r:var(--sidebar-radius,theme(--radius-lg))];
+      --ui-sidebar-r: var(--sidebar-radius, var(--radius-lg));
+      margin: 0.5rem;
+      border-color: var(--border-neutral);
+      box-shadow: var(--elevation-raised);
+      border-radius: var(--ui-sidebar-r);
 
       &[data-side='start'] {
-        @apply me-0;
+        margin-inline-end: 0;
       }
 
       &[data-side='end'] {
-        @apply ms-0;
+        margin-inline-start: 0;
       }
     }
 
     /* Against the page's edge, a line between it and the page. */
     &[data-variant='flush'] {
-      @apply border-transparent;
+      border-color: transparent;
 
       &[data-side='start'] {
-        @apply border-e-neutral;
+        border-inline-end-color: var(--border-neutral);
       }
 
       &[data-side='end'] {
-        @apply border-s-neutral;
+        border-inline-start-color: var(--border-neutral);
       }
     }
   }
@@ -91,22 +117,33 @@
    * look change here, over the drawer's own width for that side.
    */
   [data-slot='drawer-content']:has(> [data-slot='sidebar']) {
-    @apply overflow-hidden bg-surface;
+    overflow: hidden;
+    background-color: var(--surface);
 
     &[data-side='left'],
     &[data-side='right'] {
-      @apply w-sidebar max-w-[calc(100vw-3rem)];
+      width: var(--width-sidebar);
+      max-width: calc(100vw - 3rem);
     }
   }
 
   /* The <nav> in the drawer: always its labels, clear of the phone's notch and home bar. */
   [data-slot='drawer-content'] > [data-slot='sidebar'] {
-    @apply flex min-h-0 flex-1 flex-col gap-2 p-(--ui-sidebar-p);
-    @apply pt-[max(var(--ui-sidebar-p),env(safe-area-inset-top))] pb-[max(var(--ui-sidebar-p),env(safe-area-inset-bottom))];
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: var(--ui-sidebar-p);
+    padding-top: max(var(--ui-sidebar-p), env(safe-area-inset-top));
+    padding-bottom: max(var(--ui-sidebar-p), env(safe-area-inset-bottom));
   }
 
   [data-slot='sidebar-header'] {
-    @apply flex shrink-0 flex-col gap-2;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   /*
@@ -116,17 +153,47 @@
    * edge clips it.
    */
   [data-slot='sidebar-brand'] {
-    @apply flex min-w-0 items-center gap-2 rounded-lg border border-transparent p-1 focus-ring;
-    @apply sidebar-glide transition-[border-color,background-color] sidebar-collapsed:border-transparent;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-lg);
+    border-style: solid;
+    border-width: 1px;
+    border-color: transparent;
+    padding: 0.25rem;
+    transition-property: border-color, background-color;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
   }
 
   [data-slot='sidebar-brand-mark'] {
-    @apply flex size-(--sidebar-row-height) shrink-0 *:size-full;
-    @apply sidebar-glide transition-[translate] sidebar-collapsed:-translate-x-[5px] sidebar-collapsed:rtl:translate-x-[5px];
+    display: flex;
+    width: var(--sidebar-row-height);
+    height: var(--sidebar-row-height);
+    flex-shrink: 0;
+    transition-property: translate;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    & > * {
+      width: 100%;
+      height: 100%;
+    }
   }
 
   [data-slot='sidebar-brand-name'] {
-    @apply sidebar-fade min-w-0 flex-1 overflow-hidden;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
   }
 
   /*
@@ -135,26 +202,70 @@
    * gap. Each line of the name truncates.
    */
   [data-slot='sidebar-brand-text'] {
-    @apply flex w-[calc(var(--sidebar-width)-2*var(--ui-sidebar-p)-var(--sidebar-row-height)-1.125rem)] flex-col max-md:w-full;
-    @apply text-md font-medium text-neutral *:truncate;
+    display: flex;
+    width: calc(
+      var(--sidebar-width) - 2 * var(--ui-sidebar-p) - var(--sidebar-row-height) - 1.125rem
+    );
+    flex-direction: column;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    color: var(--text-neutral);
+
+    @media (width < 48rem) {
+      width: 100%;
+    }
+
+    & > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   /*
    * The pages scroll; the bar shows under the pointer, and not at all in the strip. It bleeds
-   * over the sidebar's padding, so the bar runs along its edge. Its end padding and the bar's
-   * 8px make the sidebar's padding the brand and an app's header have, so the items end level
-   * with them. In the strip there is no bar: it is all padding. overflow-y-scroll: Safari keeps
-   * no room for a bar on a list that doesn't scroll.
+   * over the sidebar's padding, so the bar runs along its edge. Its end padding and the bar's 8px
+   * make the sidebar's padding the brand and an app's header have, so the items end level with
+   * them. In the strip there is no bar: it is all padding. Always scrolling, not only when it
+   * overflows: Safari keeps no room for a bar on a list that doesn't scroll.
    */
   [data-slot='sidebar-content'] {
-    @apply -mx-(--ui-sidebar-p) flex min-h-0 flex-1 flex-col gap-4 pt-2;
-    @apply scrollbar-hover overflow-x-hidden overflow-y-auto px-(--ui-sidebar-p) supports-[selector(::-webkit-scrollbar)]:overflow-y-scroll supports-[selector(::-webkit-scrollbar)]:pe-[calc(var(--ui-sidebar-p)-0.5rem)] sidebar-collapsed:scrollbar-none sidebar-collapsed:supports-[selector(::-webkit-scrollbar)]:pe-(--ui-sidebar-p);
+    margin-inline: calc(var(--ui-sidebar-p) * -1);
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 0.5rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding-inline: var(--ui-sidebar-p);
+
+    @supports selector(::-webkit-scrollbar) {
+      overflow-y: scroll;
+      padding-inline-end: calc(var(--ui-sidebar-p) - 0.5rem);
+    }
   }
 
   /* The secondary links, at the bottom and quieter. */
   [data-slot='sidebar-footer'] {
-    @apply flex shrink-0 flex-col gap-px border-t border-neutral pt-2;
-    @apply [&_[data-slot=sidebar-nav-item]]:text-neutral-muted [&_[data-slot=sidebar-nav-item]:hover]:text-neutral;
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 1px;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-neutral);
+    padding-top: 0.5rem;
+
+    & [data-slot='sidebar-nav-item'] {
+      color: var(--text-neutral-muted);
+    }
+
+    & [data-slot='sidebar-nav-item']:hover {
+      color: var(--text-neutral);
+    }
   }
 
   /*
@@ -162,7 +273,11 @@
    * sidebar's column, so the content still scrolls and the footer stays at the bottom.
    */
   [data-slot='sidebar-nav'] {
-    @apply flex min-h-0 flex-1 flex-col gap-2;
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   /*
@@ -170,24 +285,46 @@
    * label's place, so the icons below don't move when it appears.
    */
   [data-slot='sidebar-group'] {
-    @apply relative -mx-(--ui-sidebar-p) flex flex-col px-(--ui-sidebar-p);
-    @apply not-first:before:absolute not-first:before:inset-x-0 not-first:before:top-0.5 not-first:before:border-t not-first:before:border-neutral not-first:before:opacity-0;
-    @apply not-first:before:transition-opacity not-first:before:duration-normal not-first:before:ease-in-out;
-    @apply sidebar-collapsed:not-first:before:opacity-100;
+    position: relative;
+    margin-inline: calc(var(--ui-sidebar-p) * -1);
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--ui-sidebar-p);
+
+    &:not(:first-child)::before {
+      position: absolute;
+      inset-inline: 0;
+      top: 0.125rem;
+      border-top-style: solid;
+      border-top-width: 1px;
+      border-color: var(--border-neutral);
+      opacity: 0;
+      transition-property: opacity;
+      transition-duration: var(--transition-duration-normal);
+      content: '';
+      transition-timing-function: var(--ease-in-out);
+    }
   }
 
   /* Its text starts where the items' icons do. */
   [data-slot='sidebar-group-label'] {
-    @apply sidebar-fade px-(--sidebar-item-padding) pb-1 text-xs font-medium text-neutral-muted;
+    padding-inline: var(--sidebar-item-padding);
+    padding-bottom: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='sidebar-menu'] {
-    @apply flex flex-col gap-px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
   }
 
   [data-slot='sidebar-menu-item'],
   [data-slot='sidebar-menu-sub-item'] {
-    @apply relative;
+    position: relative;
   }
 
   /*
@@ -196,17 +333,59 @@
    * weighs, as the item's class did, and the footer and the flyout still win over it.
    */
   [data-slot='sidebar-nav-item']:where([aria-level='1']) {
-    @apply flex h-(--sidebar-row-height) w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-(--sidebar-item-padding) text-start text-sm text-neutral;
-    @apply [&_svg]:size-icon-md [&_svg]:shrink-0 [&_svg]:text-neutral-muted;
-    @apply transition-colors duration-fast ease-out;
+    display: flex;
+    height: var(--sidebar-row-height);
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    padding-inline: var(--sidebar-item-padding);
+    text-align: start;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    & svg {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+      flex-shrink: 0;
+      color: var(--text-neutral-muted);
+    }
 
     /*
      * On the sidebar's panel (or the drawer), the content's colours: a row's hover, a chip's
      * rest. A parent whose sub-item is current (SidebarMenuSub's `data-current`) shows as
      * current in the strip, where only the parent is seen.
      */
-    @apply hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed disabled:pointer-events-none disabled:opacity-disabled data-active:bg-neutral-subtle data-active:font-medium data-active:[&_svg]:text-neutral sidebar-collapsed:[[data-current]>&]:bg-neutral-subtle sidebar-collapsed:[[data-current]>&]:[&_svg]:text-neutral;
-    @apply focus-ring;
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-active] {
+      background-color: var(--bg-neutral-subtle);
+      font-weight: 500;
+
+      & svg {
+        color: var(--text-neutral);
+      }
+    }
   }
 
   /*
@@ -215,14 +394,36 @@
    * together), and the gap. In the drawer it takes the row and truncates.
    */
   [data-slot='sidebar-menu-label'] {
-    @apply max-w-[calc(var(--sidebar-width)-2*var(--ui-sidebar-p)-var(--sidebar-row-height)-0.5rem)] shrink-0 overflow-hidden text-ellipsis max-md:max-w-none max-md:min-w-0 max-md:flex-1 max-md:shrink;
-    @apply sidebar-fade;
+    max-width: calc(
+      var(--sidebar-width) - 2 * var(--ui-sidebar-p) - var(--sidebar-row-height) - 0.5rem
+    );
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    @media (width < 48rem) {
+      max-width: none;
+      min-width: 0;
+      flex: 1;
+      flex-shrink: 1;
+    }
   }
 
-  /* The recipe's `min-w-icon-lg` is left out: the theme has no such width, so it gave no CSS. */
   [data-slot='sidebar-menu-badge'] {
-    @apply ms-auto inline-flex h-5 shrink-0 items-center justify-center rounded-pill bg-surface-muted px-1 text-xs font-medium text-neutral tabular-nums;
-    @apply sidebar-fade;
+    margin-inline-start: auto;
+    display: inline-flex;
+    height: 1.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface-muted);
+    padding-inline: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral);
+    font-variant-numeric: tabular-nums;
   }
 
   /*
@@ -232,8 +433,18 @@
    * where the other items have theirs; on a phone there is no chevron, nor a gap for it.
    */
   [data-slot='sidebar-nav-sub'] {
-    @apply relative grid grid-cols-[minmax(0,1fr)_auto] gap-x-0.5 max-md:gap-x-0 sidebar-collapsed:grid-cols-[minmax(0,1fr)_0] sidebar-collapsed:gap-x-0;
-    @apply [&>[data-slot=sidebar-nav-panel]]:col-span-2;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.125rem;
+
+    @media (width < 48rem) {
+      column-gap: 0;
+    }
+
+    & > [data-slot='sidebar-nav-panel'] {
+      grid-column: span 2 / span 2;
+    }
   }
 
   /*
@@ -243,11 +454,50 @@
    * drawer, where the sub-items are always there.
    */
   [data-slot='sidebar-nav-indicator'] {
-    @apply col-start-2 row-start-1 flex w-9 items-center justify-center rounded-md text-neutral-subtle max-md:hidden;
-    @apply transition-[color,background-color,opacity,visibility] duration-fast ease-out;
-    @apply hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
-    @apply [&_svg]:size-icon-sm [&_svg]:transition-transform [&_svg]:duration-normal [&_svg]:ease-out data-open:[&_svg]:rotate-90 motion-reduce:[&_svg]:transition-none;
-    @apply sidebar-collapsed:invisible sidebar-collapsed:opacity-0;
+    grid-column-start: 2;
+    grid-row-start: 1;
+    display: flex;
+    width: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    color: var(--text-neutral-subtle);
+    transition-property: color, background-color, opacity, visibility;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (width < 48rem) {
+      display: none;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    & svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+      transition-property: transform, translate, scale, rotate;
+      transition-duration: var(--transition-duration-normal);
+      transition-timing-function: var(--ease-out);
+    }
+
+    &[data-open] svg {
+      rotate: 90deg;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      & svg {
+        transition-property: none;
+      }
+    }
   }
 
   /*
@@ -257,58 +507,180 @@
    * the flyout: here the line under the parent's icon is enough.
    */
   [data-slot='sidebar-nav-panel'] {
-    @apply ms-[calc(var(--sidebar-row-height)/2)] flex flex-col gap-px overflow-hidden border-s border-neutral ps-2 [&_svg]:hidden;
-    @apply transition-[height,opacity,visibility] duration-normal ease-out motion-reduce:transition-opacity;
-    @apply h-(--sidebar-nav-panel-height) data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 max-md:h-auto sidebar-collapsed:invisible sidebar-collapsed:h-0 sidebar-collapsed:opacity-0;
+    margin-inline-start: calc(var(--sidebar-row-height) / 2);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    overflow: hidden;
+    border-inline-start-style: solid;
+    border-inline-start-width: 1px;
+    border-color: var(--border-neutral);
+    padding-inline-start: 0.5rem;
+    transition-property: height, opacity, visibility;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+    height: var(--sidebar-nav-panel-height);
+
+    & svg {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: opacity;
+    }
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      height: 0;
+      opacity: 0;
+    }
+
+    @media (width < 48rem) {
+      height: auto;
+    }
   }
 
   /* A sub-item (SidebarMenuSubButton): the tree's second level, in the list and in the flyout. */
   [data-slot='sidebar-nav-item']:where([aria-level='2']) {
-    @apply flex h-control-md w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-start text-sm text-neutral-muted *:truncate;
-    @apply [&_svg]:size-icon-sm [&_svg]:shrink-0;
-    @apply transition-colors duration-fast ease-out;
-    @apply hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed data-active:bg-neutral-subtle data-active:font-medium data-active:text-neutral;
-    @apply focus-ring;
+    display: flex;
+    height: var(--height-control-md);
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    padding-inline: 0.5rem;
+    text-align: start;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    & > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    & svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+      flex-shrink: 0;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &[data-active] {
+      background-color: var(--bg-neutral-subtle);
+      font-weight: 500;
+      color: var(--text-neutral);
+    }
   }
 
   /*
    * The icon strip's flyout: the parent and its sub-items beside the icon, on hover or focus,
    * instead of the plain tooltip. Fixed, so the strip's overflow doesn't clip it; SidebarMenuSub
    * puts its place in --sidebar-flyout-top and -left, toward the page on either side and in
-   * either writing. The `before` bridges the gap to the icon, on both sides, so the pointer can
-   * cross it. Not there outside the strip. Hidden, it waits for the fade before going
-   * invisible; shown, it is visible at once (no visibility in the transition), so a Tab right
-   * after the focus reaches it.
+   * either writing. Its ::before bridges the gap to the icon, on both sides, so the pointer can
+   * cross it. Not there outside the strip. Hidden, it waits for the fade before going invisible;
+   * shown, it is visible at once (no visibility in the transition), so a Tab right after the
+   * focus reaches it.
    */
   [data-slot='sidebar-nav-flyout'] {
-    @apply fixed top-(--sidebar-flyout-top,0) left-(--sidebar-flyout-left,0) z-50 hidden min-w-48 flex-col gap-px p-2 sidebar-collapsed:flex;
-    @apply before:absolute before:-inset-x-3 before:inset-y-0;
-    @apply invisible scale-98 opacity-0 transition-[opacity,scale,visibility] duration-fast ease-out motion-reduce:transition-none;
-    @apply [&_[data-slot=sidebar-nav-item]]:text-md [&_[data-slot=sidebar-nav-item]]:text-neutral;
+    position: fixed;
+    top: var(--sidebar-flyout-top, 0);
+    left: var(--sidebar-flyout-left, 0);
+    z-index: 50;
+    display: none;
+    min-width: 12rem;
+    flex-direction: column;
+    gap: 1px;
+    padding: 0.5rem;
+    visibility: hidden;
+    scale: 0.98;
+    opacity: 0;
+    transition-property: opacity, scale, visibility;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &::before {
+      position: absolute;
+      inset-inline: -0.75rem;
+      content: '';
+      inset-block: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    & [data-slot='sidebar-nav-item'] {
+      font-size: var(--text-md);
+      line-height: var(--text-md--line-height);
+      color: var(--text-neutral);
+    }
 
     /*
      * Shown on hover or focus. These selectors weigh more than the rest, so reduced motion is
-     * said again: the recipe's `motion-reduce:` came after its group variants.
+     * said again.
      */
     @media (hover: hover) {
       [data-slot='sidebar-nav-sub']:hover & {
-        @apply visible scale-100 opacity-100 transition-[opacity,scale] duration-normal motion-reduce:transition-none;
+        visibility: visible;
+        scale: 1;
+        opacity: 1;
+        transition-property: opacity, scale;
+        transition-duration: var(--transition-duration-normal);
+
+        @media (prefers-reduced-motion: reduce) {
+          transition-property: none;
+        }
       }
     }
 
     [data-slot='sidebar-nav-sub']:focus-within & {
-      @apply visible scale-100 opacity-100 transition-[opacity,scale] motion-reduce:transition-none;
+      visibility: visible;
+      scale: 1;
+      opacity: 1;
+      transition-property: opacity, scale;
+
+      @media (prefers-reduced-motion: reduce) {
+        transition-property: none;
+      }
     }
 
-    /* Escape put it away (sidebarNav, sidebar.primitive.ts): above hover and focus, hence `!`. */
+    /*
+     * Escape put it away (sidebarNav, sidebar.primitive.ts): above hover and focus, hence
+     * `!important`.
+     */
     [data-slot='sidebar-nav-sub'][data-flyout-dismissed] & {
-      @apply invisible! opacity-0!;
+      visibility: hidden !important;
+      opacity: 0 !important;
     }
   }
 
   /* The flyout's caption: the parent's name, quiet, above its entries. */
   [data-slot='sidebar-menu-flyout-label'] {
-    @apply px-2 pt-1 pb-1.5 text-xs font-medium text-neutral-subtle;
+    padding-inline: 0.5rem;
+    padding-top: 0.25rem;
+    padding-bottom: 0.375rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-subtle);
   }
 
   /*
@@ -318,10 +690,17 @@
    * page lay itself out by its own width. Beside a sidebar at the end, it comes first in the row.
    */
   [data-slot='sidebar-inset'] {
-    @apply @container relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto;
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow-y: auto;
 
     &[data-side='end'] {
-      @apply order-first;
+      order: -9999;
     }
 
     /*
@@ -331,8 +710,17 @@
      * (--radius-lg otherwise).
      */
     &[data-variant='inset'] {
-      @apply bg-surface [--ui-sidebar-inset-r:var(--sidebar-inset-radius,theme(--radius-lg))];
-      @apply md:m-2 md:rounded-(--ui-sidebar-inset-r) md:border md:border-neutral md:shadow-raised;
+      --ui-sidebar-inset-r: var(--sidebar-inset-radius, var(--radius-lg));
+      background-color: var(--surface);
+
+      @media (width >= 48rem) {
+        margin: 0.5rem;
+        border-radius: var(--ui-sidebar-inset-r);
+        border-style: solid;
+        border-width: 1px;
+        border-color: var(--border-neutral);
+        box-shadow: var(--elevation-raised);
+      }
     }
   }
 
@@ -341,12 +729,143 @@
    * sidebar that doesn't fold has the phone's drawer alone to open, so from the tablet up there
    * is nothing for it to do.
    */
-  [data-slot='button'][data-collapsible='none'] {
-    @apply md:hidden;
+  @media (width >= 48rem) {
+    [data-slot='button'][data-collapsible='none'] {
+      display: none;
+    }
   }
 
   /* The panel icon of the trigger, mirrored in a right-to-left page as the sidebar is. */
-  [data-slot='sidebar-trigger-icon'] {
-    @apply rtl:-scale-x-100;
+  [data-slot='sidebar-trigger-icon']:where(:dir(rtl)) {
+    scale: -1 1;
+  }
+
+  /*
+   * The icon strip: the sidebar folded by the reader (`data-sidebar="closed"`), or by itself below
+   * 64rem while they haven't chosen (`auto`). A selector can't hold a media query, so the rules
+   * stand here twice, the same in both: a change to one goes into the other. The condition is the
+   * one of `sidebar-collapsed:` (tokens.ts), in `:where()`, so each rule weighs what the part's own
+   * rule above does and wins over it by coming after.
+   */
+  :where(
+    [data-sidebar='closed']
+      [data-slot='sidebar']:not(
+        [data-slot='drawer-content'] *,
+        [data-collapsible='none'],
+        [data-collapsible='none'] *
+      )
+  ) {
+    &[data-slot='sidebar']:not([data-slot='drawer-content'] > *) {
+      width: var(--sidebar-width-collapsed);
+    }
+
+    /* Under the icons: the 5px are the brand's border and padding. */
+    [data-slot='sidebar-brand-mark'] {
+      translate: -5px 0;
+
+      &:where(:dir(rtl)) {
+        translate: 5px 0;
+      }
+    }
+
+    @supports selector(::-webkit-scrollbar) {
+      [data-slot='sidebar-content'] {
+        padding-inline-end: var(--ui-sidebar-p);
+      }
+    }
+
+    [data-slot='sidebar-group']:not(:first-child)::before {
+      opacity: 1;
+    }
+
+    [data-current] > [data-slot='sidebar-nav-item']:where([aria-level='1']) {
+      background-color: var(--bg-neutral-subtle);
+
+      & svg {
+        color: var(--text-neutral);
+      }
+    }
+
+    [data-slot='sidebar-nav-sub'] {
+      grid-template-columns: minmax(0, 1fr) 0;
+      column-gap: 0;
+    }
+
+    [data-slot='sidebar-nav-indicator'] {
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    [data-slot='sidebar-nav-panel'] {
+      visibility: hidden;
+      height: 0;
+      opacity: 0;
+    }
+
+    [data-slot='sidebar-nav-flyout'] {
+      display: flex;
+    }
+  }
+
+  @media (width < 64rem) {
+    :where(
+      [data-sidebar='auto']
+        [data-slot='sidebar']:not(
+          [data-slot='drawer-content'] *,
+          [data-collapsible='none'],
+          [data-collapsible='none'] *
+        )
+    ) {
+      &[data-slot='sidebar']:not([data-slot='drawer-content'] > *) {
+        width: var(--sidebar-width-collapsed);
+      }
+
+      /* Under the icons: the 5px are the brand's border and padding. */
+      [data-slot='sidebar-brand-mark'] {
+        translate: -5px 0;
+
+        &:where(:dir(rtl)) {
+          translate: 5px 0;
+        }
+      }
+
+      @supports selector(::-webkit-scrollbar) {
+        [data-slot='sidebar-content'] {
+          padding-inline-end: var(--ui-sidebar-p);
+        }
+      }
+
+      [data-slot='sidebar-group']:not(:first-child)::before {
+        opacity: 1;
+      }
+
+      [data-current] > [data-slot='sidebar-nav-item']:where([aria-level='1']) {
+        background-color: var(--bg-neutral-subtle);
+
+        & svg {
+          color: var(--text-neutral);
+        }
+      }
+
+      [data-slot='sidebar-nav-sub'] {
+        grid-template-columns: minmax(0, 1fr) 0;
+        column-gap: 0;
+      }
+
+      [data-slot='sidebar-nav-indicator'] {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      [data-slot='sidebar-nav-panel'] {
+        visibility: hidden;
+        height: 0;
+        opacity: 0;
+      }
+
+      [data-slot='sidebar-nav-flyout'] {
+        display: flex;
+      }
+    }
   }
 }

@@ -15,33 +15,47 @@
  */
 @layer components {
   [data-slot='empty'] {
-    --ui-empty-px: var(--empty-padding, calc(--spacing(6) * var(--density)));
-    --ui-empty-py: var(--empty-padding, calc(--spacing(10) * var(--density)));
+    --ui-empty-px: var(--empty-padding, calc(1.5rem * var(--density)));
+    --ui-empty-py: var(--empty-padding, calc(2.5rem * var(--density)));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding-inline: var(--ui-empty-px);
+    padding-block: var(--ui-empty-py);
+    text-align: center;
 
-    @apply flex flex-col items-center justify-center gap-3 px-(--ui-empty-px) py-(--ui-empty-py) text-center;
-
-    @variant max-sm {
-      --ui-empty-px: var(--empty-padding, calc(--spacing(4) * var(--density)));
-      --ui-empty-py: var(--empty-padding, calc(--spacing(8) * var(--density)));
+    @media (width < 40rem) {
+      --ui-empty-px: var(--empty-padding, calc(1rem * var(--density)));
+      --ui-empty-py: var(--empty-padding, calc(2rem * var(--density)));
     }
 
     &[data-size='page'] {
-      --ui-empty-py: var(--empty-padding, calc(--spacing(16) * var(--density)));
-
-      @apply min-h-full flex-1;
+      --ui-empty-py: var(--empty-padding, calc(4rem * var(--density)));
+      min-height: 100%;
+      flex: 1;
     }
 
     /* One line in place of a block of a page: the text, an action at the end. */
     &[data-layout='inline'] {
-      --ui-empty-px: var(--empty-padding, calc(--spacing(4) * var(--density)));
-      --ui-empty-py: var(--empty-padding, calc(--spacing(3) * var(--density)));
+      --ui-empty-px: var(--empty-padding, calc(1rem * var(--density)));
+      --ui-empty-py: var(--empty-padding, calc(0.75rem * var(--density)));
+      flex-direction: row;
+      justify-content: flex-start;
+      text-align: left;
 
-      @apply flex-row justify-start text-left max-sm:flex-wrap;
+      @media (width < 40rem) {
+        flex-wrap: wrap;
+      }
     }
 
     &[data-variant='muted'] {
-      @apply border border-dashed border-neutral bg-surface-muted;
-      border-radius: var(--empty-radius, theme(--radius-lg));
+      border-width: 1px;
+      border-style: dashed;
+      border-color: var(--border-neutral);
+      background-color: var(--surface-muted);
+      border-radius: var(--empty-radius, var(--radius-lg));
     }
 
     /*
@@ -49,7 +63,8 @@
      * TableFrame does, so every empty page has its message in the same place.
      */
     &[data-fill] {
-      @apply min-h-80 flex-1;
+      min-height: 20rem;
+      flex: 1;
     }
   }
 
@@ -58,43 +73,70 @@
    * error page.
    */
   [data-slot='empty-code'] {
-    @apply font-mono text-sm font-medium text-neutral-subtle;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-subtle);
   }
 
   [data-slot='empty-header'] {
-    @apply flex max-w-measure flex-col items-center gap-1;
+    display: flex;
+    max-width: var(--container-measure);
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
 
     [data-slot='empty'][data-size='page'] & {
-      @apply gap-2;
+      gap: 0.5rem;
     }
 
     [data-slot='empty'][data-layout='inline'] & {
-      @apply max-w-none min-w-0 flex-1 items-start gap-0.5;
+      max-width: none;
+      min-width: 0;
+      flex: 1;
+      align-items: flex-start;
+      gap: 0.125rem;
     }
   }
 
   /* The section type, the description in body text. */
   [data-slot='empty-title'] {
-    @apply text-lg font-semibold text-neutral;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: 600;
+    color: var(--text-neutral);
 
     [data-slot='empty'][data-layout='inline'] & {
-      @apply text-md font-medium;
+      font-size: var(--text-md);
+      line-height: var(--text-md--line-height);
+      font-weight: 500;
     }
 
     [data-slot='empty'][data-size='page'] & {
-      @apply text-heading-2;
+      font-size: var(--text-heading-2);
+      line-height: var(--text-heading-2--line-height);
+      letter-spacing: var(--text-heading-2--letter-spacing);
     }
   }
 
   [data-slot='empty-description'] {
-    @apply text-md text-neutral-muted;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='empty-actions'] {
-    @apply mt-2 flex flex-wrap items-center justify-center gap-2;
+    margin-top: 0.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
 
     [data-slot='empty'][data-layout='inline'] & {
-      @apply mt-0 justify-end;
+      margin-top: 0;
+      justify-content: flex-end;
     }
   }
 }

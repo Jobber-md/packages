@@ -111,8 +111,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
   `pending-dim` (`utilities/pending.css`), so a quick action doesn't flicker.
-- **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`;
-  a part in plain CSS is `position: relative` and its slot in that file's `:is()` list):
+- **A pressable part smaller than 44px** is `position: relative` in its CSS, with its slot in the `:is()` list of
+  `styles/utilities/tap-target.css` (an app's own element takes `relative tap-target`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
@@ -146,8 +146,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
     rules read it by the root's selector (`status.css`: `[data-slot='status'][data-size='sm'] &`): no context, so a
     part stays a server component where it can.
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
-  `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, with `@apply` of the same
-  utilities. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
+  `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, written in
+  plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per tone
   and variant from the roles (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
   variant sets. What two components share is an `@utility` (`utilities/control.css`) or, for the buttons, the first
@@ -156,9 +156,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; where a
   part must stand to take the look is a `:where()` (a `time-input` outside a picker), and a part told by its place (a
-  dialog's ×) has a rule of its own beside the list. A file moved to plain CSS (docs/plain-css-proposal.md, step 3;
-  `test/plain-css.test.mjs` lists them) writes declarations, never `@apply`, and takes a shared look by its slot in the
-  look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4).
+  dialog's ×) has a rule of its own beside the list. Every component's file is plain CSS (docs/plain-css-proposal.md,
+  step 3; `test/plain-css.test.mjs` holds it): declarations, never `@apply`, `theme()` or `--spacing()`, and a shared look by its slot in the
+  look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4). A value is a
+  token (`var(--radius-md)`) or a length in rem, a hover stands in `@media (hover: hover)`, and an animation's `@keyframes`
+  are in `tokens.css`: Tailwind's own are there only while something uses them.
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,
   for `[data-slot]` alone, so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
   slot of its own (an icon in a part that isn't a flex row) writes its `display`, margin and padding in the component. `styles.css` imports

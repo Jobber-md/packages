@@ -4,10 +4,19 @@
  */
 @layer components {
   [data-slot='toolbar'] {
-    @apply flex items-center gap-1 rounded-lg border border-neutral bg-surface p-1;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: var(--radius-lg);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface);
+    padding: 0.25rem;
 
     &[data-orientation='vertical'] {
-      @apply w-fit flex-col;
+      width: fit-content;
+      flex-direction: column;
     }
   }
 
@@ -25,38 +34,114 @@
     [data-slot='dialog-trigger'],
     [data-slot='hover-card-trigger']
   ) {
-    @apply inline-flex h-control-md items-center justify-center gap-2 rounded-md px-control-sm text-md font-medium text-neutral;
-    @apply [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
-    @apply hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed;
-    @apply data-pressed:bg-primary-subtle data-pressed:text-primary hover:data-pressed:bg-primary-subtle-hover active:data-pressed:bg-primary-subtle-pressed;
-    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
-    @apply transition-[scale] duration-fast ease-out active:scale-press;
-    @apply focus-ring;
+    display: inline-flex;
+    height: var(--height-control-md);
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    padding-inline: var(--padding-control-sm);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    color: var(--text-neutral);
+    transition-property: scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    & svg {
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &[data-pressed] {
+      background-color: var(--bg-primary-subtle);
+      color: var(--text-primary);
+    }
+
+    @media (hover: hover) {
+      &:hover[data-pressed] {
+        background-color: var(--bg-primary-subtle-hover);
+      }
+    }
+
+    &:active {
+      scale: var(--scale-press);
+
+      &[data-pressed] {
+        background-color: var(--bg-primary-subtle-pressed);
+      }
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
   }
 
   [data-slot='toolbar-link'] {
-    @apply inline-flex h-control-md items-center rounded-md px-control-sm text-md font-medium text-neutral-muted hover:text-neutral;
-    @apply focus-ring;
+    display: inline-flex;
+    height: var(--height-control-md);
+    align-items: center;
+    border-radius: var(--radius-md);
+    padding-inline: var(--padding-control-sm);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-muted);
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
   }
 
   /* Across the toolbar: a vertical line in a horizontal toolbar, and the reverse. */
   [data-slot='toolbar-separator'] {
-    @apply mx-1 h-5 border-l border-neutral;
+    margin-inline: 0.25rem;
+    height: 1.25rem;
+    border-left-style: solid;
+    border-left-width: 1px;
+    border-color: var(--border-neutral);
 
     &[data-orientation='horizontal'] {
-      @apply mx-0 my-1 h-0 w-5 border-t border-l-0;
+      margin-inline: 0;
+      margin-block: 0.25rem;
+      height: 0;
+      width: 1.25rem;
+      border-top-style: solid;
+      border-top-width: 1px;
+      border-left-style: solid;
+      border-left-width: 0;
     }
   }
 
   [data-slot='toolbar-group'] {
-    @apply flex items-center gap-1;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
 
     &[data-orientation='vertical'] {
-      @apply flex-col;
+      flex-direction: column;
     }
   }
 
   [data-slot='toolbar-input'] {
-    @apply w-40;
+    width: 10rem;
   }
 }

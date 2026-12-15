@@ -78,3 +78,17 @@
     display: none;
   }
 }
+
+/*
+ * The sidebar's pages, in plain CSS (sidebar.css): a bar under the pointer, and none in the icon
+ * strip, whose condition has no weight, so it comes after.
+ */
+@layer components {
+  [data-slot='sidebar-content'] {
+    @apply scrollbar-hover;
+  }
+
+  [data-slot='sidebar-content'] {
+    @apply sidebar-collapsed:scrollbar-none;
+  }
+}

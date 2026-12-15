@@ -6,32 +6,58 @@
  */
 @layer components {
   [data-slot='progress-ring'] {
-    @apply relative inline-flex size-20 shrink-0 items-center justify-center;
+    position: relative;
+    display: inline-flex;
+    width: 5rem;
+    height: 5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
 
     &[data-size='sm'] {
-      @apply size-16;
+      width: 4rem;
+      height: 4rem;
     }
 
     &[data-size='lg'] {
-      @apply size-24;
+      width: 6rem;
+      height: 6rem;
     }
   }
 
   [data-slot='progress-ring-svg'] {
-    @apply absolute inset-0 size-full -rotate-90;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    rotate: -90deg;
   }
 
   [data-slot='progress-ring-track'] {
-    @apply text-neutral-subtle opacity-30;
+    color: var(--text-neutral-subtle);
+    opacity: 0.3;
   }
 
   [data-slot='progress-ring-preview'] {
-    @apply text-primary opacity-0 transition-opacity duration-fast;
-    @apply group-hover/ring:opacity-35 group-has-focus-visible/ring:opacity-35;
+    color: var(--text-primary);
+    opacity: 0;
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: var(--transition-duration-fast);
+
+    @media (hover: hover) {
+      :where(.group\/ring):hover & {
+        opacity: 0.35;
+      }
+    }
+
+    :where(.group\/ring):has(:focus-visible) & {
+      opacity: 0.35;
+    }
   }
 
   [data-slot='progress-ring-indicator'] {
-    @apply text-neutral-muted;
+    color: var(--text-neutral-muted);
 
     [data-slot='progress-ring'][data-tone='primary'] & {
       color: var(--text-primary);
@@ -55,10 +81,13 @@
   }
 
   [data-slot='progress-ring-mark'] {
-    @apply text-neutral;
+    color: var(--text-neutral);
   }
 
   [data-slot='progress-ring-content'] {
-    @apply relative flex items-center justify-center;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 }

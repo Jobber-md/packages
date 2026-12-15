@@ -3,12 +3,20 @@
  */
 @layer components {
   [data-slot='scroll-area'] {
-    @apply relative overflow-hidden;
+    position: relative;
+    overflow: hidden;
   }
 
   /* The root clips overflow, so the ring is drawn inside. */
   [data-slot='scroll-area-viewport'] {
-    @apply size-full overscroll-contain rounded-[inherit] focus-ring focus-visible:-outline-offset-2;
+    width: 100%;
+    height: 100%;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
   }
 
   /*
@@ -17,12 +25,42 @@
    * while hidden.
    */
   [data-slot='scroll-area-scrollbar'] {
-    @apply pointer-events-none flex touch-none p-0.5 opacity-0 transition-opacity duration-slow ease-out select-none data-scrolling:transition-none data-visible:pointer-events-auto data-visible:opacity-100 data-visible:duration-fast data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col data-[orientation=vertical]:w-2.5;
+    pointer-events: none;
+    display: flex;
+    touch-action: none;
+    padding: 0.125rem;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-out);
+    -webkit-user-select: none;
+    user-select: none;
+
+    &[data-scrolling] {
+      transition-property: none;
+    }
+
+    &[data-visible] {
+      pointer-events: auto;
+      opacity: 1;
+      transition-duration: var(--transition-duration-fast);
+    }
+
+    &[data-orientation='horizontal'] {
+      height: 0.625rem;
+      flex-direction: column;
+    }
+
+    &[data-orientation='vertical'] {
+      width: 0.625rem;
+    }
   }
 
   /* The theme's scrollbar colour (Lc 53), the one native scrollbars use too. */
   [data-slot='scroll-area-thumb'] {
-    @apply flex-1 rounded-pill bg-control;
+    flex: 1;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-control);
   }
 
   /*
@@ -30,6 +68,48 @@
    * end (ui-sdk's data-visible), and inert and gone otherwise.
    */
   [data-slot='scroll-area-scroll-to-end'] {
-    @apply pointer-events-none absolute bottom-3 left-1/2 z-10 flex size-control-md -translate-x-1/2 translate-y-2 items-center justify-center rounded-pill border border-neutral bg-surface-overlay text-neutral opacity-0 shadow-raised focus-ring transition-[opacity,translate] duration-fast ease-out hover:bg-neutral-subtle-hover data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-none [&_svg:not([class*='size-'])]:size-icon-md;
+    pointer-events: none;
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    z-index: 10;
+    display: flex;
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    translate: -50% 0.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+    opacity: 0;
+    box-shadow: var(--elevation-raised);
+    transition-property: opacity, translate;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &[data-visible] {
+      pointer-events: auto;
+      translate: -50% 0;
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 }

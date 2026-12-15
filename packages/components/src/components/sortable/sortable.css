@@ -6,10 +6,22 @@
  */
 @layer components {
   [data-slot='sortable-item'] {
-    @apply rounded-md;
-    @apply data-moving:not-data-dragging:outline-2 data-moving:not-data-dragging:outline-offset-1 data-moving:not-data-dragging:outline-focus data-moving:not-data-dragging:outline-solid;
-    @apply data-dragging:opacity-40;
-    @apply data-drag-preview:shadow-overlay;
+    border-radius: var(--radius-md);
+
+    &[data-moving]:not([data-dragging]) {
+      outline-width: 2px;
+      outline-offset: 1px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
+
+    &[data-dragging] {
+      opacity: 0.4;
+    }
+
+    &[data-drag-preview] {
+      box-shadow: var(--elevation-overlay);
+    }
   }
 
   /*
@@ -17,15 +29,43 @@
    * lands within 44px on a touch screen.
    */
   [data-slot='sortable-handle'] {
-    @apply tap-target relative inline-flex shrink-0 items-center justify-center rounded-sm;
-    @apply touch-none select-none [&_svg:not([class*='size-'])]:size-icon-md;
-    /* In one line, so the cursor and the colour keep Tailwind's order of the states. */
-    @apply cursor-grab text-neutral-subtle hover:text-neutral active:cursor-grabbing disabled:cursor-default disabled:opacity-disabled;
-    @apply focus-ring;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    cursor: grab;
+    color: var(--text-neutral-subtle);
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
+
+    /* Pressed after hovered and disabled after both, so the later state's cursor wins. */
+    &:active {
+      cursor: grabbing;
+    }
+
+    &:disabled {
+      cursor: default;
+      opacity: var(--opacity-disabled);
+    }
   }
 
   /* SortableList's root: the list is the group, and the root around it lays out nothing. */
   [data-sortable-list] {
-    @apply contents;
+    display: contents;
   }
 }

@@ -8,18 +8,30 @@
  */
 @layer components {
   [data-slot='chart-columns'] {
-    @apply pointer-events-none absolute inset-0;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
   }
 
   [data-slot='chart-column-group'] {
-    @apply absolute flex justify-center gap-px;
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    gap: 1px;
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply inset-y-0 start-(--ui-chart-band-at) w-(--ui-chart-band) items-end;
+      inset-block: 0;
+      inset-inline-start: var(--ui-chart-band-at);
+      width: var(--ui-chart-band);
+      align-items: flex-end;
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply inset-x-0 top-(--ui-chart-band-at) h-(--ui-chart-band) flex-col items-start;
+      inset-inline: 0;
+      top: var(--ui-chart-band-at);
+      height: var(--ui-chart-band);
+      flex-direction: column;
+      align-items: flex-start;
     }
   }
 
@@ -30,44 +42,57 @@
    * shows it; only 0 (`data-zero`) has none.
    */
   [data-slot='chart-column'] {
-    @apply relative flex-1;
+    position: relative;
+    flex: 1;
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply inset-x-0 bottom-(--ui-chart-start) h-(--ui-chart-length);
-      @apply max-w-10 min-w-px;
+      inset-inline: 0;
+      bottom: var(--ui-chart-start);
+      height: var(--ui-chart-length);
+      max-width: 2.5rem;
+      min-width: 1px;
 
       &:not([data-zero]) {
-        @apply min-h-px;
+        min-height: 1px;
       }
 
       &:not([data-negative]) {
-        @apply rounded-t-sm;
+        border-top-left-radius: var(--radius-sm);
+        border-top-right-radius: var(--radius-sm);
       }
 
       &[data-negative] {
-        @apply rounded-b-sm;
+        border-bottom-right-radius: var(--radius-sm);
+        border-bottom-left-radius: var(--radius-sm);
       }
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply inset-y-0 start-(--ui-chart-start) w-(--ui-chart-length);
-      @apply max-h-10 min-h-px;
+      inset-block: 0;
+      inset-inline-start: var(--ui-chart-start);
+      width: var(--ui-chart-length);
+      max-height: 2.5rem;
+      min-height: 1px;
 
       &:not([data-zero]) {
-        @apply min-w-px;
+        min-width: 1px;
       }
 
       &:not([data-negative]) {
-        @apply rounded-e-sm;
+        border-start-end-radius: var(--radius-sm);
+        border-end-end-radius: var(--radius-sm);
       }
 
       &[data-negative] {
-        @apply rounded-s-sm;
+        border-start-start-radius: var(--radius-sm);
+        border-end-start-radius: var(--radius-sm);
       }
     }
 
     [data-slot='chart-column-group'][data-stacked] & {
-      @apply absolute m-auto rounded-none!;
+      position: absolute;
+      margin: auto;
+      border-radius: 0 !important;
     }
   }
 }

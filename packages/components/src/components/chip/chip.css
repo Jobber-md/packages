@@ -11,33 +11,62 @@
  *
  * The look goes on the group (`data-variant`, `data-tone`, `data-size`) and its chips read it by
  * selector; a chip outside a group takes the defaults, outline, primary and md. Each look is
- * `:where()`, as weak as the slot alone, so the states inside it keep the order the recipe's
- * classes had. Its count is the number of things behind it, quieter than the label until it's
- * pressed. The group is a wrapping row; a caller makes it one line that scrolls sideways where
- * there's no room (`max-md:flex-nowrap` in a ScrollFade). Needs tokens.css.
+ * `:where()`, as weak as the slot alone, so of the states inside it the later one wins. Its count
+ * is the number of things behind it, quieter than the label until it's pressed. The group is a
+ * wrapping row; a caller makes it one line that scrolls sideways where there's no room (no
+ * wrapping on a phone, in a ScrollFade). Needs tokens.css.
  */
 @layer components {
   [data-slot='chip-group'] {
-    @apply flex min-w-0 flex-wrap gap-2;
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
   }
 
   [data-slot='chip'] {
-    @apply inline-flex shrink-0 items-center justify-center rounded-pill font-medium whitespace-nowrap select-none;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    font-weight: 500;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+
     /* On a touch screen a tap lands within 44px around it, however small it looks. */
-    @apply tap-target relative;
-    @apply [&_svg]:shrink-0;
+    position: relative;
+
     /*
-     * Colours ease on hover and press; it also shrinks slightly while held (the `pressable`
-     * recipe, in the same transition list so neither is dropped).
+     * Colours ease on hover and press; it also shrinks slightly while held (as `pressable` does,
+     * in the same transition list so neither is dropped).
      */
-    @apply transition-[background-color,border-color,color,scale] duration-fast ease-out active:scale-press;
-    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    & svg {
+      flex-shrink: 0;
+    }
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
     /*
      * The ring stands outside, in the focus colour; on the brand's strip (`data-surface="brand"`
      * on an element around, which the strip itself sets) white, as the focus of every control
      * there.
      */
-    @apply focus-ring in-data-[surface=brand]:focus-visible:outline-on-brand-focus;
+    :where([data-surface='brand']) &:focus-visible {
+      outline-color: var(--focus-on-brand);
+    }
 
     /*
      * The hover is an ink over the white, drawn as a background image on its colour: as the
@@ -45,8 +74,20 @@
      * fades the label above it would seem to jump.
      */
     &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
-      @apply border border-neutral bg-surface text-neutral;
-      @apply not-data-pressed:hover:bg-[linear-gradient(var(--bg-neutral-subtle-hover),var(--bg-neutral-subtle-hover))];
+      border-style: solid;
+      border-width: 1px;
+      border-color: var(--border-neutral);
+      background-color: var(--surface);
+      color: var(--text-neutral);
+
+      @media (hover: hover) {
+        &:not([data-pressed]):hover {
+          background-image: linear-gradient(
+            var(--bg-neutral-subtle-hover),
+            var(--bg-neutral-subtle-hover)
+          );
+        }
+      }
     }
 
     /*
@@ -54,19 +95,56 @@
      * is the parent's, so the layer follows it: grey on the page, white on the brand's strip.
      */
     &:where([data-slot='chip-group'][data-variant='subtle'] *) {
-      @apply border border-transparent bg-current/8 hover:bg-current/14;
+      border-style: solid;
+      border-width: 1px;
+      border-color: transparent;
+      background-color: color-mix(in oklab, currentcolor 8%, transparent);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: color-mix(in oklab, currentcolor 14%, transparent);
+        }
+      }
     }
 
     &:where([data-slot='chip-group'][data-tone='neutral'] *) {
-      @apply data-pressed:border-transparent data-pressed:bg-surface-inverse data-pressed:text-inverse hover:data-pressed:bg-surface-inverse;
+      &[data-pressed] {
+        border-color: transparent;
+        background-color: var(--surface-inverse);
+        color: var(--text-inverse);
+      }
+
+      @media (hover: hover) {
+        &:hover[data-pressed] {
+          background-color: var(--surface-inverse);
+        }
+      }
     }
 
     &:where([data-slot='chip-group'][data-size='sm'] *) {
-      @apply h-7 gap-1 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-icon-sm;
+      height: 1.75rem;
+      gap: 0.25rem;
+      padding-inline: 0.625rem;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
+
+      & svg:not([class*='size-']) {
+        width: var(--size-icon-sm);
+        height: var(--size-icon-sm);
+      }
     }
 
     &:where([data-slot='chip-group'][data-size='md'] *, :not([data-slot='chip-group'] *)) {
-      @apply h-control-sm gap-1.5 px-3 text-sm [&_svg:not([class*='size-'])]:size-icon-md;
+      height: var(--height-control-sm);
+      gap: 0.375rem;
+      padding-inline: 0.75rem;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+
+      & svg:not([class*='size-']) {
+        width: var(--size-icon-md);
+        height: var(--size-icon-md);
+      }
     }
 
     /*
@@ -77,40 +155,64 @@
       [data-slot='chip-group'][data-variant='outline'][data-tone='primary'] *,
       :not([data-slot='chip-group'] *)
     ) {
-      @apply data-pressed:border-transparent data-pressed:bg-primary data-pressed:text-on-primary hover:data-pressed:bg-primary-hover;
+      &[data-pressed] {
+        border-color: transparent;
+        background-color: var(--bg-primary);
+        color: var(--text-on-primary);
+      }
+
+      @media (hover: hover) {
+        &:hover[data-pressed] {
+          background-color: var(--bg-primary-hover);
+        }
+      }
     }
 
     &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
-      @apply data-pressed:bg-brand-action data-pressed:text-on-brand-action hover:data-pressed:bg-brand-action-hover;
+      &[data-pressed] {
+        background-color: var(--bg-brand-action);
+        color: var(--text-on-brand-action);
+      }
+
+      @media (hover: hover) {
+        &:hover[data-pressed] {
+          background-color: var(--bg-brand-action-hover);
+        }
+      }
     }
   }
 
   [data-slot='chip-count'] {
-    @apply font-normal tabular-nums transition-colors duration-fast ease-out;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
 
     &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
-      @apply text-neutral-muted;
+      color: var(--text-neutral-muted);
     }
 
     &:where([data-slot='chip-group'][data-variant='subtle'] *) {
-      @apply text-current/75;
+      color: color-mix(in oklab, currentcolor 75%, transparent);
     }
 
     /* Pressed, the count takes the pressed chip's text colour. */
     &:is(:where([data-slot='chip'])[data-pressed] *) {
       &:where([data-slot='chip-group'][data-tone='neutral'] *) {
-        @apply text-inverse;
+        color: var(--text-inverse);
       }
 
       &:where(
         [data-slot='chip-group'][data-variant='outline'][data-tone='primary'] *,
         :not([data-slot='chip-group'] *)
       ) {
-        @apply text-on-primary;
+        color: var(--text-on-primary);
       }
 
       &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
-        @apply text-on-brand-action;
+        color: var(--text-on-brand-action);
       }
     }
   }

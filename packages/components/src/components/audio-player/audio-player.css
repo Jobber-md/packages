@@ -10,75 +10,122 @@
  */
 @layer components {
   [data-slot='audio-player'] {
-    @apply @container flex min-w-0 flex-col gap-1.5;
+    container-type: inline-size;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.375rem;
 
     &[data-size='compact'] {
-      @apply flex-row items-center gap-2;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     &[data-variant='card'] {
-      @apply border border-neutral bg-surface;
-      @apply p-(--ui-audio-player-p) [--ui-audio-player-p:var(--audio-player-padding,--spacing(2))];
-      @apply rounded-(--ui-audio-player-r) [--ui-audio-player-r:var(--audio-player-radius,theme(--radius-xl))];
+      --ui-audio-player-p: var(--audio-player-padding, 0.5rem);
+      --ui-audio-player-r: var(--audio-player-radius, var(--radius-xl));
+      border-style: solid;
+      border-width: 1px;
+      border-color: var(--border-neutral);
+      background-color: var(--surface);
+      padding: var(--ui-audio-player-p);
+      border-radius: var(--ui-audio-player-r);
     }
   }
 
   /* The seek bar: the waveform fills it, the slider's own range input lies over it. */
   [data-slot='audio-player-seek'] {
-    @apply relative w-full touch-none select-none data-disabled:opacity-disabled;
+    position: relative;
+    width: 100%;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
 
     [data-slot='audio-player'][data-size='full'] & {
-      @apply h-12;
+      height: 3rem;
     }
 
     [data-slot='audio-player'][data-size='compact'] & {
-      @apply h-8 min-w-0 flex-1;
+      height: 2rem;
+      min-width: 0;
+      flex: 1;
     }
   }
 
   [data-slot='audio-player-seek-control'] {
-    @apply absolute inset-0;
+    position: absolute;
+    inset: 0;
 
     /* Rounded concentrically with the card: its radius less the padding. */
     [data-slot='audio-player'][data-variant='card'] & {
-      @apply rounded-[max(0px,calc(var(--ui-audio-player-r)-var(--ui-audio-player-p)))];
+      border-radius: max(0px, calc(var(--ui-audio-player-r) - var(--ui-audio-player-p)));
     }
 
     [data-slot='audio-player'][data-variant='bare'] & {
-      @apply rounded-md;
+      border-radius: var(--radius-md);
     }
   }
 
   [data-slot='audio-player-seek-track'] {
-    @apply absolute inset-0;
+    position: absolute;
+    inset: 0;
   }
 
   /* The playhead: a thin line, its focus a ring around the whole bar. */
   [data-slot='audio-player-seek-thumb'] {
-    @apply h-full w-0.5 rounded-pill bg-primary outline-none;
-    @apply has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus has-[:focus-visible]:outline-solid;
+    height: 100%;
+    width: 0.125rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-primary);
+    outline-style: none;
+
+    &:has(:focus-visible) {
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
   }
 
   /* The bars twice: grey, then in the primary colour clipped to what has played. */
   [data-slot='audio-player-wave'] {
-    @apply pointer-events-none absolute inset-0 flex items-center gap-px text-neutral-subtle;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    color: var(--text-neutral-subtle);
 
     &[data-played] {
-      @apply text-primary;
+      color: var(--text-primary);
     }
   }
 
   [data-slot='audio-player-bar'] {
-    @apply min-w-px flex-1 rounded-pill bg-current;
+    min-width: 1px;
+    flex: 1;
+    border-radius: var(--radius-pill);
+    background-color: currentcolor;
   }
 
   /* Without a waveform (a long or undecodable file): one bar. */
   [data-slot='audio-player-line'] {
-    @apply h-1.5 w-full rounded-pill bg-current;
+    height: 0.375rem;
+    width: 100%;
+    border-radius: var(--radius-pill);
+    background-color: currentcolor;
   }
 
   [data-slot='audio-player-controls'] {
-    @apply flex items-center gap-1.5;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
   }
 
   /*
@@ -86,31 +133,50 @@
    * `data-variant` and `data-tone` on it) at the large size, its icon filled.
    */
   [data-slot='audio-player-play'] {
-    @apply size-control-lg rounded-pill;
-    @apply [&_svg]:fill-current [&_svg:not([class*='size-'])]:size-icon-md;
+    width: var(--size-control-lg);
+    height: var(--size-control-lg);
+    border-radius: var(--radius-pill);
+
+    & svg {
+      fill: currentcolor;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 
   /*
    * The skips: plain icon buttons (the button's look, button.css, ghost and neutral by the
-   * `data-variant` and `data-tone` on them), hidden in a narrow player. After the look, whose
-   * `inline-flex` the `hidden` replaces.
+   * `data-variant` and `data-tone` on them), hidden in a narrow player. This rule comes after the
+   * look's and hides them.
    */
   [data-slot='audio-player-skip'] {
-    @apply size-control-md;
-    border-radius: var(--button-radius, theme(--radius-md));
-    @apply hidden @sm:inline-flex;
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    border-radius: var(--button-radius, var(--radius-md));
+    display: none;
+
+    @container (width >= 24rem) {
+      display: inline-flex;
+    }
   }
 
   [data-slot='audio-player-time'] {
-    @apply shrink-0 text-xs text-neutral-muted tabular-nums;
+    flex-shrink: 0;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
 
     [data-slot='audio-player'][data-size='full'] & {
-      @apply ms-1;
+      margin-inline-start: 0.25rem;
     }
   }
 
   [data-slot='audio-player-spacer'] {
-    @apply flex-1;
+    flex: 1;
   }
 
   /*
@@ -120,11 +186,13 @@
    * ghost's label (button.css), which it keeps muted.
    */
   [data-slot='audio-player-controls'] [data-slot='button'][data-size] {
-    @apply min-w-12 px-2 tabular-nums;
+    min-width: 3rem;
+    padding-inline: 0.5rem;
+    font-variant-numeric: tabular-nums;
 
     @media (hover: hover) {
       &:hover {
-        @apply text-neutral-muted;
+        color: var(--text-neutral-muted);
       }
     }
   }
@@ -134,14 +202,22 @@
    * Its padding is the popover's at the sides only.
    */
   [data-slot='audio-player-controls'] [data-slot='popover-content'] {
-    @apply flex w-14 flex-col items-center gap-2 py-1;
+    display: flex;
+    width: 3.5rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.25rem;
 
     & > [data-slot='slider'] {
-      @apply h-36;
+      height: 9rem;
     }
   }
 
   [data-slot='audio-player-volume-value'] {
-    @apply text-xs text-neutral-muted tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
   }
 }

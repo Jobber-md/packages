@@ -1,27 +1,65 @@
 /*
  * Contents: a page's contents, a column of links along a rail, the heading being read in the
  * primary's colour (`aria-current="location"`), an h3 indented under its h2 (`data-level`). On a
- * touch screen the links grow to about 40 px and close up instead of taking a 44 px `tap-target`:
- * in a column 8 px apart its square would lie over the next link, as a checkbox's in a stack.
- * Needs tokens.css.
+ * touch screen the links grow to about 40 px and close up instead of taking a 44 px tap target
+ * (tap-target.css): in a column 8 px apart its square would lie over the next link, as a
+ * checkbox's in a stack. Needs tokens.css.
  */
 @layer components {
   [data-slot='contents'] {
-    @apply flex flex-col gap-2 pointer-coarse:gap-0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    @media (pointer: coarse) {
+      gap: 0;
+    }
   }
 
   [data-slot='contents-title'] {
-    @apply pb-1 text-xs font-medium text-neutral-muted;
+    padding-bottom: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='contents-link'] {
-    @apply rounded-e-sm border-s-2 border-neutral py-0.5 ps-3 text-sm text-neutral-muted pointer-coarse:py-2.5;
-    @apply transition-[border-color,color] duration-fast ease-out hover:text-neutral;
-    @apply aria-[current=location]:border-primary aria-[current=location]:text-primary;
-    @apply focus-ring focus-visible:outline-offset-0;
+    border-start-end-radius: var(--radius-sm);
+    border-end-end-radius: var(--radius-sm);
+    border-inline-start-style: solid;
+    border-inline-start-width: 2px;
+    border-color: var(--border-neutral);
+    padding-block: 0.125rem;
+    padding-inline-start: 0.75rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+    transition-property: border-color, color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (pointer: coarse) {
+      padding-block: 0.625rem;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
+
+    &[aria-current='location'] {
+      border-color: var(--border-primary);
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline-offset: 0;
+    }
 
     &[data-level='3'] {
-      @apply ps-6;
+      padding-inline-start: 1.5rem;
     }
   }
 }

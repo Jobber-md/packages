@@ -27,8 +27,9 @@
 /*
  * The kit's parts that take the tap target, in plain CSS: one rule, as focus-ring.css's, weighing
  * one attribute and before the components' files. Each part positions itself. A badge takes it
- * only as a link or a button, so its rule weighs what its own does there. A part whose CSS still
- * uses Tailwind applies it in its own file until it moves (docs/plain-css-proposal.md, step 3).
+ * only as a link or a button, a breadcrumb's dots only as a button and a tree's chevron by its
+ * place, so each rule there weighs what the part's
+ * own does.
  */
 @layer components {
   :is(
@@ -37,9 +38,11 @@
     [data-slot='audio-player-play'],
     [data-slot='audio-player-skip'],
     [data-slot='button'],
+    [data-slot='carousel-indicator'],
     [data-slot='carousel-next'],
     [data-slot='carousel-play-toggle'],
     [data-slot='carousel-previous'],
+    [data-slot='chip'],
     [data-slot='color-picker-area-thumb'],
     [data-slot='color-picker-eye-dropper'],
     [data-slot='color-picker-slider-thumb'],
@@ -51,17 +54,29 @@
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
+    [data-slot='pagination-link'],
+    [data-slot='pagination-next'],
+    [data-slot='pagination-previous'],
     [data-slot='password-input-toggle'],
     [data-slot='phone-input-country'],
+    [data-slot='segmented-control-item'],
     [data-slot='select-clear'],
     [data-slot='select-trigger'],
+    [data-slot='sortable-handle'],
     [data-slot='switch'],
-    [data-slot='toast-close']
+    [data-slot='tabs-tab'],
+    [data-slot='toast-close'],
+    [data-slot='toggle']
   ) {
     @apply tap-target;
   }
 
-  [data-slot='badge']:is(a, button) {
+  [data-slot='badge']:is(a, button),
+  [data-slot='breadcrumb-ellipsis']:is(button) {
+    @apply tap-target;
+  }
+
+  [data-slot='tree-label'] > [data-slot='tree-indicator'] {
     @apply tap-target;
   }
 }

@@ -403,3 +403,12 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    them, opened, were compared with `main` in Chrome in 500 rounds of random states (the attributes their rules read,
    hover, press and focus; a mouse, a touch screen and reduced motion; light and dark; right to left): the same, but
    for an empty shadow layer.
+10. **Step 3, the rest.** The last 47 files are plain, so every component's is: `test/plain-css.test.mjs` takes them
+    from the folder, a new component's too. `scroll-fade.css`, `scrollbar.css` and `sidebar.css` (`sidebar-fade`)
+    have their lists. What the group taught: Tailwind writes the keyframes `spin` and `pulse` only while something
+    uses `animate-*`, so the kit has its own in `tokens.css`; and a weight or an easing that a heavier rule leaves out
+    came from the part's first rule (an Empty's title, the sidebar's flyout), not from a default. The sidebar's icon
+    strip is one block of rules at the end of `sidebar.css`, not a condition in every part, and stands there twice
+    (folded by hand, and by itself below 64rem), which a test holds the same. `sidebar-glide` has no list: the sidebar
+    and its brand write its clock beside what each moves, so reduced motion stills them, as the look meant and the
+    order of its `@apply` undid.

@@ -13,17 +13,45 @@
    * a project may set, which the flight reads back.
    */
   [data-slot='image-viewer-trigger'] {
-    @apply [--ui-image-viewer-thumbnail-r:var(--image-viewer-thumbnail-radius,theme(--radius-md))];
-    @apply relative block cursor-zoom-in overflow-hidden rounded-(--ui-image-viewer-thumbnail-r) bg-surface-muted;
-    @apply focus-ring;
-    @apply [&_img]:size-full [&_img]:object-cover;
-    @apply [&_img]:transition-[scale] [&_img]:duration-normal [&_img]:ease-out hover:[&_img]:scale-103;
+    --ui-image-viewer-thumbnail-r: var(--image-viewer-thumbnail-radius, var(--radius-md));
+    position: relative;
+    display: block;
+    cursor: zoom-in;
+    overflow: hidden;
+    border-radius: var(--ui-image-viewer-thumbnail-r);
+    background-color: var(--surface-muted);
+
+    & img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition-property: scale;
+      transition-duration: var(--transition-duration-normal);
+      transition-timing-function: var(--ease-out);
+    }
+
+    @media (hover: hover) {
+      &:hover img {
+        scale: 1.03;
+      }
+    }
   }
 
   [data-slot='image-viewer-backdrop'] {
-    @apply fixed inset-0 z-50 size-full bg-surface-page;
-    @apply transition-opacity duration-slow ease-out;
-    @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    background-color: var(--surface-page);
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-out);
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      opacity: 0;
+    }
   }
 
   /*
@@ -31,14 +59,32 @@
    * a phone's notch and home bar.
    */
   [data-slot='image-viewer-content'] {
-    @apply fixed inset-0 z-50 flex size-full flex-col text-neutral outline-none;
-    @apply p-safe;
-    @apply in-place-popup;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    color: var(--text-neutral);
+    outline-style: none;
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
   }
 
   /* The viewer's name, for a screen reader alone. */
   [data-slot='image-viewer-title'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 
   /*
@@ -47,23 +93,37 @@
    */
   [data-slot='image-viewer-bar'],
   [data-slot='image-viewer-caption'] {
-    @apply transition-opacity duration-slow ease-out;
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-out);
 
     [data-slot='image-viewer-content']:is([data-starting-style], [data-ending-style]) & {
-      @apply opacity-0;
+      opacity: 0;
     }
   }
 
   [data-slot='image-viewer-bar'] {
-    @apply flex shrink-0 items-center justify-between gap-2 px-2 py-2;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-inline: 0.5rem;
+    padding-block: 0.5rem;
   }
 
   [data-slot='image-viewer-counter'] {
-    @apply px-2 text-sm text-neutral-muted tabular-nums;
+    padding-inline: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   [data-slot='image-viewer-actions'] {
-    @apply flex items-center gap-1;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   /*
@@ -72,8 +132,9 @@
    */
   [data-slot='image-viewer-zoomIn'],
   [data-slot='image-viewer-zoomOut'] {
-    @apply size-control-md;
-    border-radius: var(--button-radius, theme(--radius-md));
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    border-radius: var(--button-radius, var(--radius-md));
   }
 
   /*
@@ -81,13 +142,27 @@
    * (`touch-none`), and a press on its empty part closes the viewer, as a backdrop's would.
    */
   [data-slot='image-viewer'] {
-    @apply relative min-h-0 flex-1 touch-none overflow-clip select-none;
-    @apply data-zoomed:cursor-grab data-zoomed:active:cursor-grabbing;
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    touch-action: none;
+    overflow: clip;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &[data-zoomed] {
+      cursor: grab;
+
+      &:active {
+        cursor: grabbing;
+      }
+    }
   }
 
   /* What the zoom moves, as large as the stage at 1 (the transform is written live). */
   [data-slot='image-viewer-world'] {
-    @apply absolute inset-0;
+    position: absolute;
+    inset: 0;
   }
 
   /*
@@ -95,8 +170,17 @@
    * the image takes its width from both sides before it has loaded.
    */
   [data-slot='image-viewer-fit'] {
-    @apply [container-type:size] absolute inset-x-2 inset-y-0 flex items-center justify-center;
-    @apply sm:inset-x-16;
+    container-type: size;
+    position: absolute;
+    inset-inline: 0.5rem;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    @media (width >= 40rem) {
+      inset-inline: 4rem;
+    }
   }
 
   /*
@@ -106,11 +190,18 @@
    * thumbnail's picture or its own once loaded; until then it isn't shown (`data-sizing`).
    */
   [data-slot='image-viewer-image'] {
-    @apply block aspect-(--ui-image-viewer-ratio,1) h-auto max-w-none;
-    @apply w-[min(100cqw,calc(100cqh*var(--ui-image-viewer-ratio,1)))];
-    @apply data-sizing:opacity-0;
-    @apply bg-(image:--ui-image-viewer-placeholder) bg-cover bg-center;
-    @apply pointer-events-auto select-none [-webkit-user-drag:none];
+    display: block;
+    aspect-ratio: var(--ui-image-viewer-ratio, 1);
+    height: auto;
+    max-width: none;
+    width: min(100cqw, calc(100cqh * var(--ui-image-viewer-ratio, 1)));
+    background-image: var(--ui-image-viewer-placeholder);
+    background-size: cover;
+    background-position: center;
+    pointer-events: auto;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
 
     /*
      * It grows out of its thumbnail and shrinks back into it: ImageViewerPicture measures both
@@ -120,8 +211,14 @@
      * scales a little instead, as a dialog does. Under reduced motion none of it applies (the
      * first frame would show the thumbnail's size for an instant): it simply appears and goes.
      */
-    @apply transition-[translate,scale,clip-path,opacity] duration-slow ease-out;
-    @apply [clip-path:inset(0)];
+    transition-property: translate, scale, clip-path, opacity;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-out);
+    clip-path: inset(0);
+
+    &[data-sizing] {
+      opacity: 0;
+    }
 
     @media (prefers-reduced-motion: no-preference) {
       [data-slot='image-viewer-content']:is([data-starting-style], [data-ending-style]) & {
@@ -136,42 +233,95 @@
      * The next image slides in from the side it comes from (mirrored right to left), the
      * previous one from the other; `data-direction` is set only after a step, never on opening.
      */
-    @apply data-direction:starting:opacity-0 data-[direction=next]:starting:translate-x-8 data-[direction=previous]:starting:-translate-x-8 rtl:data-[direction=next]:starting:-translate-x-8 rtl:data-[direction=previous]:starting:translate-x-8;
+    &[data-direction] {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+
+    &[data-direction='next'] {
+      @starting-style {
+        translate: 2rem 0;
+      }
+    }
+
+    &[data-direction='previous'] {
+      @starting-style {
+        translate: -2rem 0;
+      }
+    }
+
+    &:where(:dir(rtl)) {
+      &[data-direction='next'] {
+        @starting-style {
+          translate: -2rem 0;
+        }
+      }
+
+      &[data-direction='previous'] {
+        @starting-style {
+          translate: 2rem 0;
+        }
+      }
+    }
   }
 
   /*
    * Previous and next, over the stage's sides, out of the zoom's way: a solid round icon button
    * (button.css, solid and primary by the `data-variant` and `data-tone` on them) at the large
-   * size. Placed after the look, whose `relative` its `absolute` replaces; and they fade with the
-   * bar, so their transition is the fade's alone, as before (no colour or press easing).
+   * size. Placed after the look, whose position it replaces; and they fade with the bar, so their
+   * transition is the fade's alone (no colour or press easing).
    */
   [data-slot='image-viewer-previous'],
   [data-slot='image-viewer-next'] {
-    @apply size-control-lg rounded-pill;
-    @apply absolute top-1/2 -translate-y-1/2;
-    @apply transition-opacity duration-slow ease-out;
+    width: var(--size-control-lg);
+    height: var(--size-control-lg);
+    border-radius: var(--radius-pill);
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-out);
 
     /* Weak (`:where`), so one disabled at an end keeps its dimmed look instead, as it did. */
     :where([data-slot='image-viewer-content']:is([data-starting-style], [data-ending-style])) & {
-      @apply opacity-0;
+      opacity: 0;
     }
   }
 
   [data-slot='image-viewer-previous'] {
-    @apply start-2 sm:start-4;
+    inset-inline-start: 0.5rem;
+
+    @media (width >= 40rem) {
+      inset-inline-start: 1rem;
+    }
   }
 
   [data-slot='image-viewer-next'] {
-    @apply end-2 sm:end-4;
+    inset-inline-end: 0.5rem;
+
+    @media (width >= 40rem) {
+      inset-inline-end: 1rem;
+    }
   }
 
   [data-slot='image-viewer-caption'] {
-    @apply shrink-0 px-4 pt-2 pb-3 text-center text-sm text-pretty text-neutral-muted;
+    flex-shrink: 0;
+    padding-inline: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+    text-align: center;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-wrap: pretty;
+    color: var(--text-neutral-muted);
   }
 
   /* The arrows point the way the images go: mirrored in a right-to-left page. */
-  [data-slot='image-viewer-previous'] > svg,
-  [data-slot='image-viewer-next'] > svg {
-    @apply rtl:-scale-x-100;
+  :is([data-slot='image-viewer-previous'] > svg, [data-slot='image-viewer-next'] > svg):where(
+    :dir(rtl)
+  ) {
+    scale: -1 1;
   }
 }

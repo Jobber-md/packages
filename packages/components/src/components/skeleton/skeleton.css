@@ -23,10 +23,16 @@
     [data-slot='date-time-picker-skeleton'],
     [data-slot='row-skeleton-media']
   ) {
-    @apply animate-pulse rounded-md bg-neutral-subtle motion-reduce:animate-none;
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-neutral-subtle);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
 
     &[data-surface='brand'] {
-      @apply bg-surface-brand-raised;
+      background-color: var(--surface-brand-raised);
     }
   }
 
@@ -37,68 +43,85 @@
     [data-slot='date-range-picker-skeleton'],
     [data-slot='date-time-picker-skeleton']
   ) {
-    @apply h-control-md w-full;
+    height: var(--height-control-md);
+    width: 100%;
 
     &[data-size='sm'] {
-      @apply h-control-sm;
+      height: var(--height-control-sm);
     }
 
     &[data-size='lg'] {
-      @apply h-control-lg;
+      height: var(--height-control-lg);
     }
 
     &[data-size='xl'] {
-      @apply h-control-xl;
+      height: var(--height-control-xl);
     }
   }
 
   /*
-   * Lines of text. `xs` … `2xl` are fixed lines (16 to 32 px: `sm` is text-md's 20 px line) with a
-   * bar about the cap height. The theme's own type takes the token's name (`heading-1` … `text-sm`):
-   * the root sets that type and each line is one of its lines (`h-lh`), so the fluid headings and
-   * body text keep their height at every width of the content column.
+   * Lines of text. `xs` … `2xl` are fixed lines (16 to 32 px: `sm` is text-md's 20 px line) with
+   * a bar about the cap height. The theme's own type takes the token's name (`heading-1` …
+   * `text-sm`): the root sets that type and each line is one of its lines (`1lh`), so the fluid
+   * headings and body text keep their height at every width of the content column.
    */
   [data-slot='text-skeleton'] {
-    @apply flex w-full flex-col;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
 
     &[data-size='text-sm'] {
-      @apply text-sm;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
     }
 
     &[data-size='body'] {
-      @apply text-body;
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+      font-weight: var(--text-body--font-weight);
     }
 
     &[data-size='heading-3'] {
-      @apply text-heading-3;
+      font-size: var(--text-heading-3);
+      line-height: var(--text-heading-3--line-height);
+      letter-spacing: var(--text-heading-3--letter-spacing);
+      font-weight: var(--text-heading-3--font-weight);
     }
 
     &[data-size='heading-2'] {
-      @apply text-heading-2;
+      font-size: var(--text-heading-2);
+      line-height: var(--text-heading-2--line-height);
+      letter-spacing: var(--text-heading-2--letter-spacing);
+      font-weight: var(--text-heading-2--font-weight);
     }
 
     &[data-size='heading-1'] {
-      @apply text-heading-1;
+      font-size: var(--text-heading-1);
+      line-height: var(--text-heading-1--line-height);
+      letter-spacing: var(--text-heading-1--letter-spacing);
+      font-weight: var(--text-heading-1--font-weight);
     }
   }
 
   [data-slot='text-skeleton-line'] {
-    @apply flex h-5 items-center;
+    display: flex;
+    height: 1.25rem;
+    align-items: center;
 
     [data-slot='text-skeleton'][data-size='xs'] & {
-      @apply h-4;
+      height: 1rem;
     }
 
     [data-slot='text-skeleton'][data-size='base'] & {
-      @apply h-6;
+      height: 1.5rem;
     }
 
     [data-slot='text-skeleton']:is([data-size='lg'], [data-size='xl']) & {
-      @apply h-7;
+      height: 1.75rem;
     }
 
     [data-slot='text-skeleton'][data-size='2xl'] & {
-      @apply h-8;
+      height: 2rem;
     }
 
     [data-slot='text-skeleton']:is(
@@ -109,39 +132,41 @@
         [data-size='heading-1']
       )
       & {
-      @apply h-lh;
+      height: 1lh;
     }
 
     /* The bar; the last of several is shorter, like a paragraph's last line. */
     & > [data-slot='skeleton'] {
-      @apply h-3 w-full rounded-sm;
+      height: 0.75rem;
+      width: 100%;
+      border-radius: var(--radius-sm);
 
       [data-slot='text-skeleton'][data-size='xs'] & {
-        @apply h-2.5;
+        height: 0.625rem;
       }
 
       [data-slot='text-skeleton'][data-size='base'] & {
-        @apply h-3.5;
+        height: 0.875rem;
       }
 
       [data-slot='text-skeleton'][data-size='lg'] & {
-        @apply h-4;
+        height: 1rem;
       }
 
       [data-slot='text-skeleton'][data-size='xl'] & {
-        @apply h-4.5;
+        height: 1.125rem;
       }
 
       [data-slot='text-skeleton'][data-size='2xl'] & {
-        @apply h-5;
+        height: 1.25rem;
       }
 
       [data-slot='text-skeleton'][data-size='text-sm'] & {
-        @apply h-[0.85em];
+        height: 0.85em;
       }
 
       [data-slot='text-skeleton'][data-size='body'] & {
-        @apply h-[0.875em];
+        height: 0.875em;
       }
 
       [data-slot='text-skeleton']:is(
@@ -150,12 +175,12 @@
           [data-size='heading-1']
         )
         & {
-        @apply h-[0.75em];
+        height: 0.75em;
       }
     }
 
     &:last-child:not(:first-child) > [data-slot='skeleton'] {
-      @apply w-3/4;
+      width: 75%;
     }
   }
 }
