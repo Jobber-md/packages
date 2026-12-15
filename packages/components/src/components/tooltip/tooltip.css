@@ -5,9 +5,9 @@
  */
 @layer components {
   /*
-   * ui-sdk sets --available-width on the content itself. It grows out of the trigger at
+   * utils/place.ts sets --available-width on the content itself. It grows out of the trigger at
    * --transition-duration-fast. Once one tooltip is open, the next ones open with no delay and
-   * ui-sdk sets data-instant: they appear at once, so moving along a toolbar feels fast. Reduced
+   * the content has data-instant: they appear at once, so moving along a toolbar feels fast. Reduced
    * motion: the durations are 0.
    */
   [data-slot='tooltip-content'] {

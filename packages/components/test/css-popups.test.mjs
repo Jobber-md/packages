@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import * as HeadlessPopover from '@ui-sdk/react/popover';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -45,9 +46,9 @@ import {
   PopoverFooter,
   PopoverHeader,
   PopoverTitle,
-} from '../dist/components/popover/popover.js';
+} from '../dist/components/popover/index.js';
 import { ToastBody, ToastContent, ToastIcon } from '../dist/components/toast/toast.js';
-import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/tooltip.js';
+import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/index.js';
 import { TourDescription, TourTitle } from '../dist/components/tour/tour.js';
 import { compileCss } from './tailwind.mjs';
 
@@ -207,12 +208,13 @@ test('Tooltip: the content and the arrow carry no class of the kit', () => {
   assert.doesNotMatch(html, /class=/);
 });
 
+// Tour stands on ui-sdk's Popover, not the kit's (which is the browser's popover now).
 test("Tour's title and description are its own slots, not the popover's", () => {
   const html = render(
-    Popover,
+    HeadlessPopover.Popover,
     { defaultOpen: true },
     h(
-      PopoverContent,
+      HeadlessPopover.PopoverContent,
       null,
       h(TourTitle, null, 'Welcome'),
       h(TourDescription, null, 'Three stops.'),

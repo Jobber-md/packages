@@ -1,33 +1,36 @@
-'use client';
-
-import * as Headless from '@ui-sdk/react/avatar';
+import { renderElement } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 
-import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
 import type { AvatarSize } from './avatar-variants.js';
 
-export interface AvatarProps extends Loose<ComponentProps<typeof Headless.Avatar>> {
+export interface AvatarProps extends Loose<PartProps<'span'>> {
   /** 32, 36 or 48 px: md by default. */
   size?: AvatarSize | undefined;
 }
 
 /**
- * On ui-sdk. The image is a real `img` from the server's markup on, kept out of sight
- * until it loads; the fallback shows meanwhile, or for good without an image. Its look is
- * CSS (avatar.css), by `data-size`.
+ * A person's photo in a circle, or their initials while it loads or when there is none. No hooks:
+ * the root and the fallback are server parts, and only AvatarImage is a client one, for an image
+ * that fails. The image lies over the fallback, so one that loads covers it before the page is
+ * interactive. Its look is CSS (avatar.css), by `data-size`.
+ *
+ * ```tsx
+ * <Avatar>
+ *   <AvatarImage src={photo} alt="" />
+ *   <AvatarFallback>AP</AvatarFallback>
+ * </Avatar>
+ * ```
  */
-export function Avatar({ size = 'md', ...props }: AvatarProps) {
-  return <Headless.Avatar data-size={size} {...defined(props)} />;
+export function Avatar({ size = 'md', render, ...props }: AvatarProps) {
+  return renderElement('span', { 'data-slot': 'avatar', 'data-size': size, ...props }, render);
 }
 
-export function AvatarImage(props: Loose<ComponentProps<typeof Headless.AvatarImage>>) {
-  return <Headless.AvatarImage {...defined(props)} />;
-}
-
-export function AvatarFallback(props: Loose<ComponentProps<typeof Headless.AvatarFallback>>) {
-  return <Headless.AvatarFallback {...defined(props)} />;
+/** What shows under the image: initials, an icon, until the image loads or for good without one. */
+export function AvatarFallback({ render, ...props }: Loose<PartProps<'span'>>) {
+  return renderElement('span', { 'data-slot': 'avatar-fallback', ...props }, render);
 }
 
 /**

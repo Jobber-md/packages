@@ -7,7 +7,8 @@
  * window's `error` event, the overlay) and throws it on, so the part still ends its pending
  * state and keeps the error in its state.
  *
- * Button wraps its `onClick` in it, MenuItem its `onSelect`. Handlers still
+ * MenuItem wraps its `onSelect` in it, AlertDialog its action (Button, without ui-sdk, reports
+ * a rejected press itself and needs only `isPromiseLike`). Handlers still
  * show their own failures (a toast from the action's result); this is for what they didn't
  * expect.
  */

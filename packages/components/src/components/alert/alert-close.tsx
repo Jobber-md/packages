@@ -1,12 +1,11 @@
 'use client';
 
 import { XIcon } from 'lucide-react';
+import type { MouseEvent } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import type { ButtonProps } from '#/components/button/button.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
-
-type CloseArgs = Parameters<NonNullable<ButtonProps['onClick']>>;
 
 export type AlertCloseProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
   /** What the cross is called, in its tooltip too; "Dismiss" by default. */
@@ -34,12 +33,12 @@ export function AlertClose({
   size,
   ...props
 }: AlertCloseProps) {
-  function close(event: CloseArgs[0], details: CloseArgs[1]) {
+  function close(event: MouseEvent<HTMLButtonElement>) {
     const button = event.currentTarget;
     const alert = button.closest('[data-slot="alert"]');
     const next = alert ? nextTabStop(alert) : null;
 
-    const result = onClick?.(event, details);
+    const result = onClick?.(event);
 
     // A frame later the alert has gone (or it hasn't, while a promise of onClick is pending).
     requestAnimationFrame(() => {

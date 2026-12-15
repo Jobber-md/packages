@@ -265,8 +265,8 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
             // A sidebar that doesn't fold has the phone's drawer alone to open: sidebar.css hides
             // the trigger from the tablet up by this.
             data-collapsible={collapsible}
-            onClick={(event, details) => {
-              onClick?.(event, details);
+            onClick={(event) => {
+              onClick?.(event);
 
               if (!event.defaultPrevented) {
                 handle.api.toggle({ reason: 'trigger-press', event: event.nativeEvent });
