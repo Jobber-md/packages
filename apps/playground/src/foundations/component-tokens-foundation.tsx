@@ -1,6 +1,15 @@
 'use client';
 
-import { BoldIcon, ItalicIcon, MailIcon, PhoneIcon, PlusIcon } from 'lucide-react';
+import {
+  BoldIcon,
+  CopyIcon,
+  ItalicIcon,
+  MailIcon,
+  PencilIcon,
+  PhoneIcon,
+  PlusIcon,
+  Trash2Icon,
+} from 'lucide-react';
 import { useId } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -17,10 +26,50 @@ import {
 } from '@jobber-space/components/card';
 import { Checkbox } from '@jobber-space/components/checkbox';
 import { Chip, ChipCount, ChipGroup } from '@jobber-space/components/chip';
+import {
+  Dialog,
+  DialogClose,
+  DialogCloseButton,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@jobber-space/components/dialog';
+import type { DialogSize } from '@jobber-space/components/dialog';
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@jobber-space/components/drawer';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@jobber-space/components/input-group';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuCheckboxItemIndicator,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@jobber-space/components/menu';
 import { Meter } from '@jobber-space/components/meter';
 import { NumberInput } from '@jobber-space/components/number-input';
+import {
+  Popover,
+  PopoverArrow,
+  PopoverContent,
+  PopoverDescription,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from '@jobber-space/components/popover';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import {
@@ -28,6 +77,7 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from '@jobber-space/components/segmented-control';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@jobber-space/components/select';
 import { Slider } from '@jobber-space/components/slider';
 import { Status, StatusIndicator } from '@jobber-space/components/status';
 import { Switch } from '@jobber-space/components/switch';
@@ -35,6 +85,12 @@ import { Tabs, TabsBar, TabsList, TabsTab } from '@jobber-space/components/tabs'
 import { componentTokens, parseTheme, themeToCss } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
+import {
+  Tooltip,
+  TooltipArrow,
+  TooltipContent,
+  TooltipTrigger,
+} from '@jobber-space/components/tooltip';
 
 /** A look of an app's own, as it would stand on `:root`: here on one part of the page. */
 const look = {
@@ -97,6 +153,37 @@ const choiceLook = {
   '--segmented-control-item-selected-text': 'var(--text-inverse)',
 } satisfies Record<`--${string}`, string>;
 
+/** The same for what opens over the page: rounder, roomier, the highlighted row in ink. */
+const popupLook = {
+  '--popup-radius': '1.25rem',
+  '--popup-padding': '0.5rem',
+  '--popup-border-width': '2px',
+  '--popup-item-height': '2.75rem',
+  '--popup-item-padding': '0.75rem',
+  '--popup-item-bg-hover': 'var(--surface-inverse)',
+  '--popup-item-text-hover': 'var(--text-inverse)',
+  '--popup-item-icon-hover': 'var(--text-inverse)',
+  '--popup-item-selected-text': 'var(--text-success)',
+  '--popup-item-selected-icon': 'var(--text-success)',
+  '--menu-width': '16rem',
+  '--popover-padding': '1.5rem',
+  '--popover-title-font-size': 'var(--text-heading-2)',
+  '--popover-title-line-height': 'var(--text-heading-2--line-height)',
+  '--dialog-width': '28rem',
+  '--dialog-radius': '2rem',
+  '--dialog-padding': '2rem',
+  '--dialog-gap': '2rem',
+  '--dialog-border-width': '0px',
+  '--drawer-width': '22rem',
+  '--drawer-radius': '2rem',
+  '--drawer-padding': '1.5rem',
+  '--tooltip-bg': 'var(--surface-overlay)',
+  '--tooltip-text': 'var(--text-neutral)',
+  '--tooltip-shadow': 'var(--elevation-overlay)',
+  '--tooltip-padding': '0.5rem 0.75rem',
+  '--tooltip-radius': 'var(--radius-md)',
+} satisfies Record<`--${string}`, string>;
+
 /** A tone the kit doesn't have, computed from one colour as the kit's own are. */
 const premium = themeToCss(parseTheme({ mode: 'advanced', tones: { premium: '#7c3aed' } }));
 
@@ -150,6 +237,26 @@ export function ComponentTokensFoundation() {
             </div>
           </div>
           <Look variables={choiceLook} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
+          What opens over the page · the kit&apos;s look, and an app&apos;s
+        </CardTitle>
+        <CardContent className="gap-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-neutral p-5">
+              <Popups />
+            </div>
+            <div
+              className="min-w-0 rounded-lg border border-neutral p-5"
+              style={popupLook as CSSProperties}
+            >
+              <Popups />
+            </div>
+          </div>
+          <Look variables={popupLook} />
         </CardContent>
       </Card>
 
@@ -231,6 +338,7 @@ export function ComponentTokensFoundation() {
                 <TabsTab value="grid">People</TabsTab>
               </TabsList>
             </Tabs>
+            <Invite size="xs">Open an xs dialog</Invite>
           </div>
         </CardContent>
       </Card>
@@ -358,6 +466,104 @@ function Choices() {
           </Toggle>
         </ToggleGroup>
       </div>
+    </div>
+  );
+}
+
+function Invite({ size, children }: { size?: DialogSize; children: ReactNode }) {
+  return (
+    <Dialog>
+      <DialogTrigger render={<Button variant="outline" tone="neutral" />}>{children}</DialogTrigger>
+      <DialogContent size={size}>
+        <DialogHeader>
+          <DialogTitle>Invite a colleague</DialogTitle>
+          <DialogDescription>They get an email with a link to join.</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" tone="neutral" />}>Cancel</DialogClose>
+          <DialogClose render={<Button />}>Send</DialogClose>
+        </DialogFooter>
+        <DialogCloseButton />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const departments = [
+  { value: 'care', label: 'Customer care' },
+  { value: 'sales', label: 'Sales' },
+  { value: 'training', label: 'Training' },
+];
+
+function Popups() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Select items={departments} defaultValue="sales">
+        <SelectTrigger aria-label="Department" className="w-44" />
+        <SelectContent>
+          {departments.map(({ value, label }) => (
+            <SelectItem key={value} value={value}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Menu>
+        <MenuTrigger render={<Button variant="outline" tone="neutral" />}>Menu</MenuTrigger>
+        <MenuContent align="start">
+          <MenuItem>
+            <PencilIcon aria-hidden />
+            Edit
+          </MenuItem>
+          <MenuItem>
+            <CopyIcon aria-hidden />
+            Duplicate
+          </MenuItem>
+          <MenuCheckboxItem value="shuffle" defaultChecked>
+            <MenuCheckboxItemIndicator />
+            Shuffle the questions
+          </MenuCheckboxItem>
+          <MenuSeparator />
+          <MenuItem tone="danger">
+            <Trash2Icon aria-hidden />
+            Delete
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Popover>
+        <PopoverTrigger render={<Button variant="outline" tone="neutral" />}>
+          Popover
+        </PopoverTrigger>
+        <PopoverContent className="w-72">
+          <PopoverArrow />
+          <PopoverHeader>
+            <PopoverTitle>Before the retake</PopoverTitle>
+            <PopoverDescription>Read chapter 3 of the call script first.</PopoverDescription>
+          </PopoverHeader>
+        </PopoverContent>
+      </Popover>
+      <Invite>Dialog</Invite>
+      <Drawer side="right">
+        <DrawerTrigger render={<Button variant="outline" tone="neutral" />}>Drawer</DrawerTrigger>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>Calls to review</DrawerTitle>
+            <DrawerDescription>Three calls scored below 70%.</DrawerDescription>
+          </DrawerHeader>
+          <DrawerFooter>
+            <DrawerClose render={<Button />}>Done</DrawerClose>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
+      <Tooltip>
+        <TooltipTrigger render={<Button variant="outline" tone="neutral" />}>
+          Tooltip
+        </TooltipTrigger>
+        <TooltipContent>
+          <TooltipArrow />
+          Opens on hover and on focus
+        </TooltipContent>
+      </Tooltip>
     </div>
   );
 }

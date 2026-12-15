@@ -27,6 +27,7 @@ body {
   --ui-button-font-size: var(--text-xs);
   --ui-button-line-height: var(--text-xs--line-height);
   --ui-button-icon-size: var(--size-icon-xs);
+  --ui-dialog-width: 19rem;
 }
 
 [data-size='2xl'] {
