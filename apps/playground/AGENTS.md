@@ -10,6 +10,9 @@ component with its props as controls, and a page for the theme. It has no build,
   half the machine's memory, so V8 seldom collects, and the server and its Cache Components validation worker grow with
   every page they render: 4–5 GB after a full `pnpm visual capture`, against 1.5–2.3 GB with the cap. Your own `NODE_OPTIONS`
   are kept, and a `--max-old-space-size` of yours wins.
+- **Its own theme** is `theme.config.ts`, as an app's: `dev` runs `jobber-theme` first, which writes `.theme/` for
+  `globals.css`. Without it (`next dev` alone, on a fresh checkout) the import fails. It holds example tokens only, never
+  seeds: the kit is seen here in its default colours.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
   provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root

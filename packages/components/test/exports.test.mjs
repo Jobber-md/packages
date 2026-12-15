@@ -45,6 +45,7 @@ const internalFiles = new Set([
   'sidebar/sidebar-drawer.d.ts',
   'theme/color.d.ts',
   'theme/color-space.d.ts',
+  'theme/resolve-theme.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
@@ -53,6 +54,9 @@ const internalFiles = new Set([
 const internalNames = new Set([
   // APCA on two colours already read, for generateColors' search; `contrast` is the public one.
   'theme/lightnessContrast',
+  // What `jobber-theme` writes (bin/theme-files.mjs), and the check of a token's value.
+  'theme/appThemeToCss',
+  'theme/tokenProblem',
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',
   'date-picker/PickerRoot',
@@ -135,6 +139,7 @@ const publicTheme = [
   'colorTokens',
   'contrast',
   'defaultSeeds',
+  'defineTheme',
   'generateColors',
   'parseTheme',
   'readTokens',

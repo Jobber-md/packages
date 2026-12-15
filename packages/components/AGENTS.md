@@ -134,6 +134,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
   from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
   holds; the test holds every threshold for random seeds.
+- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS by `jobber-theme`
+  (`bin/jobber-theme.mjs`; the files are `bin/theme-files.mjs`'s) and the `base` a tenant's is laid over
+  (`src/theme/resolve-theme.ts`). `bin/` is plain JS over `dist`, as the codemods are, so pnpm can link the command
+  before a build. `bin/class-groups.mjs` gives the `cn` config of both the kit and an app. A change to what the command
+  writes changes every app's files: say so in the changeset.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:

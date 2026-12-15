@@ -56,7 +56,8 @@ colors.fill['bg-primary']; // { light: '#3d63dd', dark: '#…' }
 colors.text['text-primary']; // the brand's text, Lc 75 on every surface
 ```
 
-An app with colours of its own writes them with `themeToCss`, in its root layout, on the server: no provider, no flash.
+An app with colours of its own names them in its `theme.config.ts` ("An app's own theme", below). Colours known only at
+run time, a tenant's, are written with `themeToCss`, in the root layout, on the server: no provider, no flash.
 The values sit outside layers, so they beat the kit's `@layer theme` whatever the order of the stylesheets.
 
 ```tsx
@@ -82,6 +83,72 @@ app's own takes the roles' utilities (`bg-danger-subtle text-danger`).
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
 '#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
 
+### An app's own theme
+
+What an app changes in the theme, and the tokens it adds, are one file beside its `package.json`:
+
+```ts
+// theme.config.ts
+import { defineTheme } from '@jobber-space/components/theme';
+
+export default defineTheme({
+  seeds: { brand: '#3d63dd' },
+  roundness: 3,
+  tokens: {
+    'color-promo': { light: '#8a5a00', dark: '#ffd27a' },
+    'gap-section': '2.5rem',
+    'color-hero': ({ seeds }) => `oklch(from ${seeds.brand} 0.3 c h)`,
+  },
+});
+```
+
+`jobber-theme` writes it as CSS into `.theme/` (a line for `.gitignore`), which the app imports after the kit:
+
+```json
+{
+  "scripts": {
+    "predev": "jobber-theme",
+    "dev": "next dev",
+    "prebuild": "jobber-theme",
+    "build": "next build"
+  }
+}
+```
+
+```css
+@import 'tailwindcss';
+@import '@jobber-space/components/tailwind.css';
+@import '../../.theme/tailwind.css';
+```
+
+An app without Tailwind imports `.theme/theme.css` after `styles.css`. `pre…` scripts run by the script's name: a script
+called `dev:web` needs `predev:web`, or `jobber-theme && next dev` in itself. The command runs once; to follow changes
+while the app runs, start `jobber-theme --watch` beside it. `--config` and `--out` take another file and folder, and
+`--check` fails when the files aren't what the config says, for an app that commits them.
+
+- **`seeds`, `light`, `dark`, `roundness`, `density`** are the parts of a stored theme ("The theme at run time", below). A
+  mistake in any of them fails the command, with its path. A `--seed-brand` in an app's CSS does nothing: the colours
+  are computed before the CSS.
+- **`tokens`** are the app's own, by their key in Tailwind's theme without `--`: `color-promo` gives `bg-promo`,
+  `text-promo` and `border-promo`, `gap-section` gives `gap-section`, `text-display` with `text-display--line-height` a
+  size of text. Each is a custom property of the same name too, `var(--color-promo)`; a name in none of Tailwind's
+  namespaces is that alone. A value is one string, a colour per scheme, or a function of the theme's `colors` and
+  `seeds`. The kit's own names are refused. A `breakpoint-*` or `container-*` is a plain length, since a query can't
+  read a variable; an animation's `@keyframes` stay in the app's CSS.
+- **Node runs the file,** so its imports are ones Node resolves: a package, or a relative path with its extension.
+
+An app whose tenants have themes gives its own as the `base`, so a tenant's is laid over it and the app's computed
+tokens follow:
+
+```tsx
+import theme from '../../theme.config';
+
+<style id="theme">{themeToCss(parseTheme(await getTenantTheme()), { base: theme })}</style>;
+```
+
+A colour the app set by hand in `light` or `dark` gives way where the tenant changes what it is computed from: the app's
+own `bg-primary` doesn't hide a tenant's brand.
+
 ### The theme at run time
 
 `@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
@@ -93,6 +160,7 @@ app's own (`advanced`).
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `generateColors` | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
 | `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
+| `defineTheme`    | An app's own theme, checked: `theme.config.ts`                                                                           |
 | `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
 | `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
 | `themeToStyle`   | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
@@ -150,7 +218,7 @@ pnpm exec cn build --css src/app/globals.css --config node_modules/@jobber-space
 ```
 
 The config teaches `cn` the theme's size namespaces (`h-control-md`, `size-icon-sm` …), which it doesn't read by
-itself.
+itself. An app with tokens of its own takes `.theme/cn.config.mjs` instead, which has both.
 
 ```ts
 // src/lib/cn.ts
