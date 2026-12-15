@@ -17,3 +17,20 @@
   @apply whitespace-nowrap transition-opacity duration-normal ease-in-out motion-reduce:transition-none;
   @apply sidebar-collapsed:pointer-events-none sidebar-collapsed:opacity-0;
 }
+
+/*
+ * The kit's parts that fade, in plain CSS: one rule, weighing one attribute and before the
+ * components' files, as focus-ring.css's. The parts that move with the width (the sidebar, its
+ * brand) write `sidebar-glide`'s clock in sidebar.css, beside what each of them moves: with reduced
+ * motion a list here couldn't take that back from a part's own rule, which comes later.
+ */
+@layer components {
+  :is(
+    [data-slot='sidebar-brand-name'],
+    [data-slot='sidebar-group-label'],
+    [data-slot='sidebar-menu-badge'],
+    [data-slot='sidebar-menu-label']
+  ) {
+    @apply sidebar-fade;
+  }
+}

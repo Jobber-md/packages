@@ -10,36 +10,63 @@
  */
 @layer components {
   [data-slot='row-list'] {
-    @apply flex min-w-0 flex-col;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
 
     &[data-variant='plain'] {
-      @apply -mx-2;
+      margin-inline: -0.5rem;
     }
 
-    &[data-variant='divided'] {
-      @apply divide-y divide-neutral;
+    :where(&[data-variant='divided'] > :not(:last-child)) {
+      border-block-style: solid;
+      border-block-width: 0 1px;
+      border-color: var(--border-neutral);
     }
   }
 
   /* A row, and a RowSkeleton in its place. */
   :is([data-slot='row'], [data-slot='row-skeleton']) {
-    @apply relative flex min-w-0 items-center gap-3 rounded-md px-2 py-2 text-md text-neutral;
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-md);
+    padding-inline: 0.5rem;
+    padding-block: 0.5rem;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral);
 
     [data-slot='row-list'][data-variant='divided'] & {
-      @apply rounded-none px-4 py-3;
+      border-radius: 0;
+      padding-inline: 1rem;
+      padding-block: 0.75rem;
     }
 
     /* A row that opens a page: its title's LinkOverlayLink covers it, the rest stays pressable. */
     &:has([data-slot='link-overlay-link']) {
-      @apply transition-colors duration-fast hover:bg-neutral-subtle-hover;
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: var(--transition-duration-fast);
+
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--bg-neutral-subtle-hover);
+        }
+      }
     }
 
     /* Its focus ring follows the row's corners: rounded on a card, square between rules. */
     & [data-slot='link-overlay-link'] {
-      @apply after:rounded-md;
+      &::after {
+        border-radius: var(--radius-md);
+      }
 
-      [data-slot='row-list'][data-variant='divided'] & {
-        @apply after:rounded-none;
+      [data-slot='row-list'][data-variant='divided'] &::after {
+        border-radius: 0;
       }
     }
 
@@ -47,45 +74,73 @@
       :is(a[href], button, input, select, textarea, label, [role='button']):not(
         [data-slot='link-overlay-link']
       ) {
-      @apply relative z-1;
+      position: relative;
+      z-index: 1;
     }
   }
 
   [data-slot='row-media'] {
-    @apply flex shrink-0 items-center;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
   }
 
   /* RowSkeleton's media: a square as an IconTile `sm` has, or a circle as an Avatar's. */
   [data-slot='row-skeleton-media'] {
-    @apply size-8 shrink-0 rounded-md;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
 
     &[data-media='round'] {
-      @apply rounded-full;
+      border-radius: calc(infinity * 1px);
     }
   }
 
   :is([data-slot='row-body'], [data-slot='row-skeleton-body']) {
-    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
   }
 
   [data-slot='row-title'] {
-    @apply line-clamp-2 text-md font-medium wrap-anywhere text-neutral;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    color: var(--text-neutral);
   }
 
   [data-slot='row-meta'] {
-    @apply flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-muted;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.125rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='row-end'] {
-    @apply flex shrink-0 items-center gap-2;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   /* A title's line and a shorter one under it. */
   [data-slot='row-skeleton-body'] > [data-slot='text-skeleton'] {
-    @apply w-3/5;
+    width: 60%;
 
     & + [data-slot='text-skeleton'] {
-      @apply w-2/5;
+      width: 40%;
     }
   }
 }

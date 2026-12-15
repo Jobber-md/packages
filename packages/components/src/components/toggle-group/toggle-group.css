@@ -5,15 +5,23 @@
  */
 @layer components {
   [data-slot='toggle-group'] {
-    @apply inline-flex items-center;
-    @apply data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch;
+    display: inline-flex;
+    align-items: center;
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+      align-items: stretch;
+    }
 
     &[data-variant='segmented'] {
-      @apply gap-0.5 rounded-md bg-neutral-subtle-hover p-0.5;
+      gap: 0.125rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-neutral-subtle-hover);
+      padding: 0.125rem;
     }
 
     &[data-variant='separate'] {
-      @apply gap-1;
+      gap: 0.25rem;
     }
   }
 }

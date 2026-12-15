@@ -13,46 +13,80 @@
  */
 @layer components {
   [data-slot='chart-root'] {
-    @apply flex min-w-0 flex-col gap-3;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   [data-slot='chart-header'] {
-    @apply flex flex-col gap-0.5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
   }
 
   [data-slot='chart-title'] {
-    @apply text-heading-3 text-neutral;
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    letter-spacing: var(--text-heading-3--letter-spacing);
+    font-weight: var(--text-heading-3--font-weight);
+    color: var(--text-neutral);
   }
 
   [data-slot='chart-description'] {
-    @apply text-md text-neutral-muted;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='chart-legend'] {
-    @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-neutral-muted;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1rem;
+    row-gap: 0.25rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='chart-legend-item'] {
-    @apply inline-flex items-center gap-1.5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
   }
 
   /* A series' colour, in the legend and in a tooltip: its paint is the part's inline style. */
   :is([data-slot='chart-legend-swatch'], [data-slot='chart-tooltip-swatch']) {
-    @apply size-2.5 shrink-0 rounded-sm;
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
   }
 
   /*
    * The plot with its y axis's labels beside it and its x axis's under it. Its height is the
-   * caller's (`h-70`); the room at the top is for the highest label, centred on its line, and a
-   * horizontal plot's room at the end for the last value's label, centred on its line. Its width
-   * decides how many x labels show: a container query, so the server's HTML is already right.
+   * caller's; the room at the top is for the highest label, centred on its line, and a horizontal
+   * plot's room at the end for the last value's label, centred on its line. Its width decides how
+   * many x labels show: a container query, so the server's HTML is already right.
    */
   [data-slot='chart-plot'] {
-    @apply @container/chart-plot grid min-w-0 grid-cols-[auto_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto];
-    @apply gap-x-2 gap-y-1.5 pt-2 text-xs text-neutral-muted tabular-nums;
+    container-type: inline-size;
+    container-name: chart-plot;
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    row-gap: 0.375rem;
+    padding-top: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
 
     &[data-orientation='horizontal'] {
-      @apply pe-4;
+      padding-inline-end: 1rem;
     }
 
     /*
@@ -60,28 +94,32 @@
      * rows, which it sets as --ui-chart-height. An app's `plotClassName` sits above both.
      */
     &[data-frame] {
-      @apply h-56;
+      height: 14rem;
     }
 
     &[data-frame][data-orientation='horizontal'] {
-      @apply h-(--ui-chart-height);
+      height: var(--ui-chart-height);
     }
   }
 
   [data-slot='chart-plot-area'] {
-    @apply relative col-start-2 row-start-1;
+    position: relative;
+    grid-column-start: 2;
+    grid-row-start: 1;
   }
 
   /* Values' labels are short; a horizontal plot's categories take up to 40% of its width. */
   [data-slot='chart-axis-y'] {
-    @apply relative col-start-1 row-start-1;
+    position: relative;
+    grid-column-start: 1;
+    grid-row-start: 1;
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply w-[var(--chart-axis-y-width,--spacing(9))];
+      width: var(--chart-axis-y-width, 2.25rem);
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply w-[var(--chart-axis-y-width,min(--spacing(36),40cqw))];
+      width: var(--chart-axis-y-width, min(9rem, 40cqw));
     }
   }
 
@@ -90,18 +128,31 @@
    * beside its band: two lines at most, cut with an ellipsis, as its tooltip has it all. Aligned
    * to its start: Chrome draws a clamped end-aligned line's ellipsis past the edge.
    */
-  [data-slot='chart-axis-y-tick'] {
-    &:not([data-category]) {
-      @apply absolute end-0 translate-y-1/2 whitespace-nowrap;
-    }
+  [data-slot='chart-axis-y-tick']:not([data-category]) {
+    position: absolute;
+    inset-inline-end: 0;
+    translate: 0 50%;
+    white-space: nowrap;
+  }
 
-    &[data-category] {
-      @apply absolute inset-x-0 line-clamp-2 -translate-y-1/2 text-start leading-4 break-words;
-    }
+  [data-slot='chart-axis-y-tick'][data-category] {
+    position: absolute;
+    inset-inline: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    translate: 0 -50%;
+    text-align: start;
+    line-height: 1rem;
+    overflow-wrap: break-word;
   }
 
   [data-slot='chart-axis-x'] {
-    @apply relative col-start-2 row-start-2 h-4;
+    position: relative;
+    grid-column-start: 2;
+    grid-row-start: 2;
+    height: 1rem;
   }
 
   /*
@@ -111,71 +162,97 @@
    * is shown or hidden; both rules weigh the same, so a wider width's, coming after, wins.
    */
   [data-slot='chart-axis-x-tick'] {
-    @apply absolute top-0 -translate-x-1/2 whitespace-nowrap rtl:translate-x-1/2;
+    position: absolute;
+    top: 0;
+    translate: -50% 0;
+    white-space: nowrap;
+
+    &:where(:dir(rtl)) {
+      translate: 50% 0;
+    }
 
     &[data-show]:not([data-show~='base']) {
-      @apply hidden;
+      display: none;
     }
 
     &[data-show][data-show~='base'] {
-      @apply inline;
+      display: inline;
     }
 
-    &[data-show]:not([data-show~='sm']) {
-      @apply @sm/chart-plot:hidden;
+    @container chart-plot (width >= 24rem) {
+      &[data-show]:not([data-show~='sm']) {
+        display: none;
+      }
+
+      &[data-show][data-show~='sm'] {
+        display: inline;
+      }
     }
 
-    &[data-show][data-show~='sm'] {
-      @apply @sm/chart-plot:inline;
+    @container chart-plot (width >= 32rem) {
+      &[data-show]:not([data-show~='lg']) {
+        display: none;
+      }
+
+      &[data-show][data-show~='lg'] {
+        display: inline;
+      }
     }
 
-    &[data-show]:not([data-show~='lg']) {
-      @apply @lg/chart-plot:hidden;
+    @container chart-plot (width >= 42rem) {
+      &[data-show]:not([data-show~='2xl']) {
+        display: none;
+      }
+
+      &[data-show][data-show~='2xl'] {
+        display: inline;
+      }
     }
 
-    &[data-show][data-show~='lg'] {
-      @apply @lg/chart-plot:inline;
+    @container chart-plot (width >= 56rem) {
+      &[data-show]:not([data-show~='4xl']) {
+        display: none;
+      }
+
+      &[data-show][data-show~='4xl'] {
+        display: inline;
+      }
     }
 
-    &[data-show]:not([data-show~='2xl']) {
-      @apply @2xl/chart-plot:hidden;
-    }
+    @container chart-plot (width >= 72rem) {
+      &[data-show]:not([data-show~='6xl']) {
+        display: none;
+      }
 
-    &[data-show][data-show~='2xl'] {
-      @apply @2xl/chart-plot:inline;
-    }
-
-    &[data-show]:not([data-show~='4xl']) {
-      @apply @4xl/chart-plot:hidden;
-    }
-
-    &[data-show][data-show~='4xl'] {
-      @apply @4xl/chart-plot:inline;
-    }
-
-    &[data-show]:not([data-show~='6xl']) {
-      @apply @6xl/chart-plot:hidden;
-    }
-
-    &[data-show][data-show~='6xl'] {
-      @apply @6xl/chart-plot:inline;
+      &[data-show][data-show~='6xl'] {
+        display: inline;
+      }
     }
   }
 
   /* The value lines, behind the marks: across a vertical plot, down a horizontal one. */
   [data-slot='chart-grid'] {
-    @apply pointer-events-none absolute inset-0;
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
   }
 
   [data-slot='chart-grid-line'] {
-    @apply absolute border-neutral;
+    position: absolute;
+    border-color: var(--border-neutral);
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply inset-x-0 bottom-(--ui-chart-at) border-t;
+      inset-inline: 0;
+      bottom: var(--ui-chart-at);
+      border-top-style: solid;
+      border-top-width: 1px;
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply inset-y-0 start-(--ui-chart-at) border-s;
+      inset-block: 0;
+      inset-inline-start: var(--ui-chart-at);
+      border-inline-start-style: solid;
+      border-inline-start-width: 1px;
     }
   }
 
@@ -186,18 +263,29 @@
    * and rings its values.
    */
   [data-slot='chart-points'] {
-    @apply absolute inset-0;
+    position: absolute;
+    inset: 0;
   }
 
   [data-slot='chart-point'] {
-    @apply absolute cursor-default outline-none focus-visible:bg-neutral-subtle;
+    position: absolute;
+    cursor: default;
+    outline-style: none;
+
+    &:focus-visible {
+      background-color: var(--bg-neutral-subtle);
+    }
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply inset-y-0 start-(--ui-chart-band-at) w-(--ui-chart-band);
+      inset-block: 0;
+      inset-inline-start: var(--ui-chart-band-at);
+      width: var(--ui-chart-band);
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply inset-x-0 top-(--ui-chart-band-at) h-(--ui-chart-band);
+      inset-inline: 0;
+      top: var(--ui-chart-band-at);
+      height: var(--ui-chart-band);
     }
   }
 
@@ -207,84 +295,114 @@
    * chart's group).
    */
   [data-slot='chart-point-crosshair'] {
-    @apply pointer-events-none absolute opacity-0;
+    pointer-events: none;
+    position: absolute;
+    opacity: 0;
 
     @media (hover: hover) {
       [data-slot='chart-point']:hover & {
-        @apply opacity-100;
+        opacity: 1;
       }
     }
 
     [data-slot='chart-point']:focus & {
-      @apply opacity-100;
+      opacity: 1;
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply inset-x-0;
+      inset-inline: 0;
     }
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply inset-y-0;
+      inset-block: 0;
     }
 
     &[data-highlight='line'] {
-      @apply bg-control;
+      background-color: var(--border-control);
 
       [data-slot='chart-plot'][data-orientation='vertical'] & {
-        @apply start-1/2 w-px;
+        inset-inline-start: calc(1 / 2 * 100%);
+        width: 1px;
       }
 
       [data-slot='chart-plot'][data-orientation='horizontal'] & {
-        @apply top-1/2 h-px;
+        top: 50%;
+        height: 1px;
       }
     }
 
     &[data-highlight='band'] {
-      @apply rounded-sm bg-neutral-subtle;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-neutral-subtle);
 
       [data-slot='chart-plot'][data-orientation='horizontal'] & {
-        @apply inset-y-[6%];
+        inset-block: 6%;
       }
 
       [data-slot='chart-plot'][data-orientation='vertical'] & {
-        @apply inset-x-[6%];
+        inset-inline: 6%;
       }
     }
   }
 
   /* Where the tooltip points: the value's place in the middle of the band. */
   [data-slot='chart-point-mark'] {
-    @apply pointer-events-none absolute size-0;
+    pointer-events: none;
+    position: absolute;
+    width: 0;
+    height: 0;
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply start-1/2 bottom-(--ui-chart-at);
+      inset-inline-start: calc(1 / 2 * 100%);
+      bottom: var(--ui-chart-at);
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply start-(--ui-chart-at) top-1/2;
+      inset-inline-start: var(--ui-chart-at);
+      top: 50%;
     }
   }
 
   /* A value of the point, ringed in its series' colour (the part's inline border colour). */
   [data-slot='chart-point-dot'] {
-    @apply pointer-events-none absolute size-2.5 rounded-full border-2 bg-surface opacity-0;
+    pointer-events: none;
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    background-color: var(--surface);
+    opacity: 0;
 
     @media (hover: hover) {
       [data-slot='chart-point']:hover & {
-        @apply opacity-100;
+        opacity: 1;
       }
     }
 
     [data-slot='chart-point']:focus & {
-      @apply opacity-100;
+      opacity: 1;
     }
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      @apply start-1/2 bottom-(--ui-chart-at) -translate-x-1/2 translate-y-1/2 rtl:translate-x-1/2;
+      inset-inline-start: calc(1 / 2 * 100%);
+      bottom: var(--ui-chart-at);
+      translate: -50% 50%;
+
+      &:where(:dir(rtl)) {
+        translate: 50% 50%;
+      }
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      @apply start-(--ui-chart-at) top-1/2 -translate-1/2 rtl:translate-x-1/2;
+      inset-inline-start: var(--ui-chart-at);
+      top: 50%;
+      translate: -50% -50%;
+
+      &:where(:dir(rtl)) {
+        translate: 50% -50%;
+      }
     }
   }
 
@@ -293,35 +411,58 @@
    * `tooltip-content` as a label. A popover's surface, rendered in place, grown out of its point.
    */
   [data-slot='chart-tooltip-content'] {
-    @apply flex max-w-64 flex-col gap-1.5 px-2.5 py-2 text-sm;
+    display: flex;
+    max-width: 16rem;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding-inline: 0.625rem;
+    padding-block: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
   }
 
   [data-slot='chart-tooltip-title'] {
-    @apply font-medium text-neutral;
+    font-weight: 500;
+    color: var(--text-neutral);
   }
 
   [data-slot='chart-tooltip-description'] {
-    @apply line-clamp-3 text-neutral-muted;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='chart-tooltip-list'] {
-    @apply flex flex-col gap-1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   [data-slot='chart-tooltip-item'] {
-    @apply flex items-center gap-2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   [data-slot='chart-tooltip-label'] {
-    @apply min-w-0 flex-1 text-neutral-muted;
+    min-width: 0;
+    flex: 1;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='chart-tooltip-value'] {
-    @apply ms-auto ps-2 font-medium text-neutral tabular-nums;
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
+    font-weight: 500;
+    color: var(--text-neutral);
+    font-variant-numeric: tabular-nums;
   }
 
   /* A chart's place while it loads, at the height the part sets: a Skeleton (skeleton.css). */
   [data-slot='chart-skeleton'] {
-    @apply w-full rounded-lg;
+    width: 100%;
+    border-radius: var(--radius-lg);
   }
 }

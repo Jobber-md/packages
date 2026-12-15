@@ -6,23 +6,27 @@
  */
 @layer components {
   [data-slot='copy-button'] {
-    @apply size-control-md;
-    border-radius: var(--button-radius, theme(--radius-md));
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    border-radius: var(--button-radius, var(--radius-md));
 
     &[data-size='sm'] {
-      @apply size-control-sm;
+      width: var(--size-control-sm);
+      height: var(--size-control-sm);
     }
 
     &[data-size='lg'] {
-      @apply size-control-lg;
+      width: var(--size-control-lg);
+      height: var(--size-control-lg);
     }
 
     &[data-size='xl'] {
-      @apply size-control-xl;
+      width: var(--size-control-xl);
+      height: var(--size-control-xl);
     }
 
     &[data-rounded='full'] {
-      @apply rounded-full;
+      border-radius: calc(infinity * 1px);
     }
   }
 }

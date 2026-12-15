@@ -19,48 +19,92 @@
  * The kit's parts that take the ring, in plain CSS: one rule, not a copy in each part's rule, so
  * the compiled CSS holds it once. Every selector in the list weighs one attribute, as a part's own
  * rule does, and this file comes before the components' files (styles.css), so a part's own rule
- * still overrides it (a danger button's colour). A part whose CSS still uses Tailwind applies the
- * ring in its own file until it moves (docs/plain-css-proposal.md, step 3).
+ * still overrides it (a danger button's colour).
  */
 @layer components {
   :is(
+    [data-slot='accordion-trigger'],
     [data-slot='alert-dialog-action'],
     [data-slot='alert-dialog-cancel'],
     [data-slot='audio-player-play'],
     [data-slot='audio-player-skip'],
+    [data-slot='avatar'],
+    [data-slot='avatar-group-count'],
     [data-slot='badge'],
+    [data-slot='breadcrumb-ellipsis'],
+    [data-slot='breadcrumb-link'],
     [data-slot='button'],
     [data-slot='calendar-next'],
     [data-slot='calendar-previous'],
+    [data-slot='card'],
+    [data-slot='carousel-indicator'],
     [data-slot='carousel-next'],
     [data-slot='carousel-play-toggle'],
     [data-slot='carousel-previous'],
+    [data-slot='carousel-viewport'],
     [data-slot='checkbox'],
+    [data-slot='chip'],
+    [data-slot='collapsible-trigger'],
     [data-slot='color-picker-area-thumb'],
     [data-slot='color-picker-eye-dropper'],
     [data-slot='color-picker-slider-thumb'],
     [data-slot='color-picker-swatch-item'],
     [data-slot='command-trigger'],
+    [data-slot='contents-link'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
     [data-slot='date-picker-preset'],
     [data-slot='date-range-picker-button'],
     [data-slot='drawer-handle'],
+    [data-slot='image-cropper-selection'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-trigger'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
+    [data-slot='message-bubble'],
     [data-slot='navigation-menu-link'],
     [data-slot='navigation-menu-trigger'],
+    [data-slot='pagination-link'],
+    [data-slot='pagination-next'],
+    [data-slot='pagination-previous'],
     [data-slot='password-input-toggle'],
     [data-slot='radio'],
+    [data-slot='scroll-area-scroll-to-end'],
+    [data-slot='scroll-area-viewport'],
+    [data-slot='segmented-control-item'],
     [data-slot='select-clear'],
+    [data-slot='sidebar-brand'],
+    [data-slot='sidebar-nav-item'],
+    [data-slot='skip-nav'],
+    [data-slot='sortable-handle'],
     [data-slot='switch'],
+    [data-slot='tabs-panel'],
+    [data-slot='tabs-tab'],
+    [data-slot='text-link'],
     [data-slot='toast'],
     [data-slot='toast-action'],
     [data-slot='toast-cancel'],
-    [data-slot='toast-close']
+    [data-slot='toast-close'],
+    [data-slot='toggle'],
+    [data-slot='toolbar-button'],
+    [data-slot='toolbar-link']
   ) {
+    @apply focus-ring;
+  }
+
+  /* Told by more than its slot: each weighs what its own rule does. */
+  [data-slot='link-overlay-link'][data-focus='text'],
+  [data-toolbar-button]:is(
+    [data-slot='dialog-trigger'],
+    [data-slot='hover-card-trigger'],
+    [data-slot='menu-trigger'],
+    [data-slot='popover-trigger']
+  ) {
+    @apply focus-ring;
+  }
+
+  [data-slot='table-cell'][data-kind='name'] > a {
     @apply focus-ring;
   }
 }

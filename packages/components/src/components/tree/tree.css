@@ -8,40 +8,116 @@
  */
 @layer components {
   [data-slot='tree'] {
-    @apply flex flex-col text-md text-neutral;
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral);
   }
 
   [data-slot='tree-item'] {
-    @apply outline-none;
+    outline-style: none;
 
     &:focus-visible > [data-slot='tree-label'] {
-      @apply outline-2 -outline-offset-2 outline-focus outline-solid;
+      outline-width: 2px;
+      outline-offset: -2px;
+      outline-color: var(--focus);
+      outline-style: solid;
     }
 
     & > [data-slot='tree-group'] {
-      @apply h-(--tree-group-height) overflow-clip transition-[height] duration-normal ease-out motion-reduce:transition-none;
-      @apply data-ending-style:h-0 data-starting-style:h-0;
+      height: var(--tree-group-height);
+      overflow: clip;
+      transition-property: height;
+      transition-duration: var(--transition-duration-normal);
+      transition-timing-function: var(--ease-out);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition-property: none;
+      }
+
+      &[data-ending-style],
+      &[data-starting-style] {
+        height: 0;
+      }
     }
   }
 
   /* A leaf's room for the chevron its branches have, so the labels line up. */
   [data-slot='tree-leaf'] {
-    @apply size-6 shrink-0;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
   }
 
   [data-slot='tree-label'] {
-    @apply flex min-h-11 min-w-0 cursor-default items-center gap-2 rounded-md pe-2 select-none;
-    @apply ps-[calc((var(--tree-level,1)-1)*1.25rem+0.25rem)];
-    @apply transition-colors duration-150 ease-out hover:bg-neutral-subtle;
-    @apply data-current:bg-primary-subtle data-current:font-medium data-selected:bg-primary-subtle;
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    display: flex;
+    min-height: 2.75rem;
+    min-width: 0;
+    cursor: default;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-md);
+    padding-inline-end: 0.5rem;
+    -webkit-user-select: none;
+    user-select: none;
+    padding-inline-start: calc((var(--tree-level, 1) - 1) * 1.25rem + 0.25rem);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle);
+      }
+    }
+
+    &[data-current] {
+      background-color: var(--bg-primary-subtle);
+      font-weight: 500;
+    }
+
+    &[data-selected] {
+      background-color: var(--bg-primary-subtle);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
 
     /* The indicator: a chevron that turns as its branch opens. */
     & > [data-slot='tree-indicator'] {
-      @apply tap-target relative flex size-6 shrink-0 items-center justify-center rounded-sm text-neutral-subtle;
-      @apply transition-transform duration-normal ease-out motion-reduce:transition-none;
-      @apply data-expanded:rotate-90 rtl:not-data-expanded:rotate-180;
-      @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+      position: relative;
+      display: flex;
+      width: 1.5rem;
+      height: 1.5rem;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-sm);
+      color: var(--text-neutral-subtle);
+      transition-property: transform, translate, scale, rotate;
+      transition-duration: var(--transition-duration-normal);
+      transition-timing-function: var(--ease-out);
+
+      @media (prefers-reduced-motion: reduce) {
+        transition-property: none;
+      }
+
+      &[data-expanded] {
+        rotate: 90deg;
+      }
+
+      &:where(:dir(rtl)):not([data-expanded]) {
+        rotate: 180deg;
+      }
+
+      & svg:not([class*='size-']) {
+        width: var(--size-icon-sm);
+        height: var(--size-icon-sm);
+      }
     }
   }
 }

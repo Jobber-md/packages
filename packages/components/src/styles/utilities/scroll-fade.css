@@ -93,3 +93,21 @@
       calc(100% - var(--scroll-fade-size, --spacing(6))) 100%;
   }
 }
+
+/*
+ * The kit's parts that take it, in plain CSS: ScrollFade by its axis, weighing what its own rule
+ * for that axis does, and the table's scroller.
+ */
+@layer components {
+  [data-slot='table-container'] {
+    @apply scroll-fade-x;
+  }
+
+  [data-slot='scroll-fade'][data-orientation='horizontal'] {
+    @apply scroll-fade-x;
+  }
+
+  [data-slot='scroll-fade'][data-orientation='vertical'] {
+    @apply scroll-fade-y;
+  }
+}

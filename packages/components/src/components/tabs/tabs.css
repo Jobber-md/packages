@@ -9,15 +9,33 @@
  */
 @layer components {
   [data-slot='tabs'] {
-    @apply flex flex-col gap-3 data-[orientation=vertical]:flex-row;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    &[data-orientation='vertical'] {
+      flex-direction: row;
+    }
   }
 
   [data-slot='tabs-list'] {
-    @apply relative z-0 inline-flex w-fit items-center;
-    @apply data-[orientation=vertical]:h-fit data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch;
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+
+    &[data-orientation='vertical'] {
+      height: fit-content;
+      flex-direction: column;
+      align-items: stretch;
+    }
 
     &[data-variant='segmented'] {
-      @apply gap-0.5 rounded-md bg-neutral-subtle-hover p-0.5;
+      gap: 0.125rem;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-neutral-subtle-hover);
+      padding: 0.125rem;
     }
 
     /*
@@ -25,43 +43,93 @@
      * column the line runs down the list's side toward the panel, the indicator on it.
      */
     &[data-variant='line'] {
-      @apply gap-6;
-      @apply data-[orientation=vertical]:gap-0 data-[orientation=vertical]:border-e data-[orientation=vertical]:border-neutral;
+      gap: 1.5rem;
+
+      &[data-orientation='vertical'] {
+        gap: 0;
+        border-inline-end-style: solid;
+        border-inline-end-width: 1px;
+        border-color: var(--border-neutral);
+      }
     }
   }
 
   [data-slot='tabs-tab'] {
-    @apply relative z-1 inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap text-neutral-muted;
-
     /* A tap within 44px on a touch screen: a short label ("All") stays easy to hit. */
-    @apply tap-target;
-    @apply transition-colors duration-fast ease-out hover:text-neutral;
-    @apply data-selected:text-neutral;
-    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
-    @apply [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
-    @apply focus-ring;
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-neutral-muted);
+
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
+
+    &[data-selected] {
+      color: var(--text-neutral);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    & svg {
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
 
     &[data-variant='segmented'] {
-      @apply rounded-sm;
+      border-radius: var(--radius-sm);
 
       &[data-size='md'] {
-        @apply h-control-md px-control-md text-xs;
+        height: var(--height-control-md);
+        padding-inline: var(--padding-control-md);
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
       }
 
       &[data-size='sm'] {
-        @apply h-control-sm px-control-sm text-xs;
+        height: var(--height-control-sm);
+        padding-inline: var(--padding-control-sm);
+        font-size: var(--text-xs);
+        line-height: var(--text-xs--line-height);
       }
     }
 
     &[data-variant='line'] {
-      @apply data-[orientation=vertical]:justify-start data-[orientation=vertical]:ps-0 data-[orientation=vertical]:pe-4;
+      &[data-orientation='vertical'] {
+        justify-content: flex-start;
+        padding-inline-start: 0;
+        padding-inline-end: 1rem;
+      }
 
       &[data-size='md'] {
-        @apply h-control-lg text-md;
+        height: var(--height-control-lg);
+        font-size: var(--text-md);
+        line-height: var(--text-md--line-height);
       }
 
       &[data-size='sm'] {
-        @apply h-control-md text-sm;
+        height: var(--height-control-md);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
       }
     }
   }
@@ -72,40 +140,85 @@
    * does not animate. Reduced motion: it jumps.
    */
   [data-slot='tabs-indicator'] {
-    @apply absolute -z-1 transition-[translate,width,height] duration-normal ease-in-out motion-reduce:transition-none;
-    @apply data-[activation-direction=none]:transition-none;
+    position: absolute;
+    z-index: -1;
+    transition-property: translate, width, height;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-in-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    &[data-activation-direction='none'] {
+      transition-property: none;
+    }
 
     &[data-variant='segmented'] {
-      @apply top-0 left-0 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top);
-      @apply rounded-sm bg-surface shadow-raised;
+      top: 0;
+      left: 0;
+      height: var(--active-tab-height);
+      width: var(--active-tab-width);
+      translate: var(--active-tab-left) var(--active-tab-top);
+      border-radius: var(--radius-sm);
+      background-color: var(--surface);
+      box-shadow: var(--elevation-raised);
     }
 
     /* The indicator paints with its own text colour, the current-state one. */
     &[data-variant='line'] {
-      @apply bg-current text-primary;
-      @apply data-[orientation=horizontal]:bottom-0 data-[orientation=horizontal]:left-0 data-[orientation=horizontal]:h-0.5 data-[orientation=horizontal]:w-(--active-tab-width) data-[orientation=horizontal]:translate-x-(--active-tab-left);
+      background-color: currentcolor;
+      color: var(--text-primary);
+
+      &[data-orientation='horizontal'] {
+        bottom: 0;
+        left: 0;
+        height: 0.125rem;
+        width: var(--active-tab-width);
+        translate: var(--active-tab-left) 0;
+      }
 
       /* On the list's end border, over it; the other side in right-to-left. */
-      @apply data-[orientation=vertical]:top-0 data-[orientation=vertical]:left-[calc(100%-1px)] data-[orientation=vertical]:h-(--active-tab-height) data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:translate-y-(--active-tab-top);
-      @apply rtl:data-[orientation=vertical]:-left-px;
+      &[data-orientation='vertical'] {
+        top: 0;
+        left: calc(100% - 1px);
+        height: var(--active-tab-height);
+        width: 0.125rem;
+        translate: 0 var(--active-tab-top);
+      }
+
+      &:where(:dir(rtl))[data-orientation='vertical'] {
+        left: -1px;
+      }
     }
   }
 
   /* How many behind a tab ("Answers 12"): the label's type, quieter, and the same in either state. */
   [data-slot='tabs-tab-count'] {
-    @apply text-neutral-muted tabular-nums;
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The line under page tabs, with room at its end for something about the whole page. */
   [data-slot='tabs-bar'] {
-    @apply flex items-end justify-between gap-4 border-b border-neutral;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-neutral);
   }
 
   [data-slot='tabs-end'] {
-    @apply flex flex-none items-center gap-2 pb-2;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 
   [data-slot='tabs-panel'] {
-    @apply rounded-sm focus-ring;
+    border-radius: var(--radius-sm);
   }
 }

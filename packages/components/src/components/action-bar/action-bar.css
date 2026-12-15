@@ -10,38 +10,73 @@
  */
 @layer components {
   [data-slot='action-bar-dock'] {
-    @apply pointer-events-none sticky bottom-5 z-20 mt-4 flex justify-center max-md:bottom-3;
+    pointer-events: none;
+    position: sticky;
+    bottom: 1.25rem;
+    z-index: 20;
+    margin-top: 1rem;
+    display: flex;
+    justify-content: center;
+
+    @media (width < 48rem) {
+      bottom: 0.75rem;
+    }
   }
 
   [data-slot='action-bar'] {
-    --ui-action-bar-r: var(--action-bar-radius, theme(--radius-lg));
-    --ui-action-bar-ps: var(--action-bar-padding, calc(--spacing(4) * var(--density)));
-    --ui-action-bar-py: var(--action-bar-padding, calc(--spacing(2) * var(--density)));
+    --ui-action-bar-r: var(--action-bar-radius, var(--radius-lg));
+    --ui-action-bar-ps: var(--action-bar-padding, calc(1rem * var(--density)));
+    --ui-action-bar-py: var(--action-bar-padding, calc(0.5rem * var(--density)));
+    pointer-events: auto;
+    display: flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+    box-shadow: var(--elevation-overlay);
+    border-radius: var(--ui-action-bar-r);
+    padding-block: var(--ui-action-bar-py);
+    padding-inline-start: var(--ui-action-bar-ps);
 
-    @apply pointer-events-auto flex max-w-full flex-wrap items-center gap-2 max-md:w-full;
-    @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay;
-    @apply rounded-(--ui-action-bar-r) py-(--ui-action-bar-py) ps-(--ui-action-bar-ps);
     /*
      * The end holds buttons, which bring their own room around their text and icon: it takes
      * the start's padding less 8px by --density, so the × sits about as far in as the count.
      */
-    @apply pe-[max(0px,calc(var(--ui-action-bar-ps)-calc(--spacing(2)*var(--density))))];
-  }
+    padding-inline-end: max(0px, var(--ui-action-bar-ps) - 0.5rem * var(--density));
 
-  /*
-   * It rises into place when the first row is chosen and sinks away once none is (animateIn
-   * and animateOut, action-bar.primitive.ts); reduced motion just shows and hides it.
-   */
-  [data-slot='action-bar'] {
-    @apply transition-[opacity,translate] duration-normal ease-out motion-reduce:transition-none;
+    /*
+     * It rises into place when the first row is chosen and sinks away once none is (animateIn
+     * and animateOut, action-bar.primitive.ts); reduced motion just shows and hides it.
+     */
+    transition-property: opacity, translate;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    @media (width < 48rem) {
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
 
     &:is([data-starting-style], [data-ending-style]) {
-      @apply translate-y-2 opacity-0;
+      translate: 0 0.5rem;
+      opacity: 0;
     }
   }
 
   [data-slot='action-bar-label'] {
-    @apply me-2 text-md font-medium tabular-nums;
+    margin-inline-end: 0.5rem;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
   /*
@@ -49,7 +84,13 @@
    * the bar wraps, a line could stand at the end of a row: there are none.
    */
   [data-slot='action-bar'] > [data-slot='separator'][data-orientation='vertical'] {
-    @apply mx-1 h-6 self-center max-md:hidden;
+    margin-inline: 0.25rem;
+    height: 1.5rem;
+    align-self: center;
+
+    @media (width < 48rem) {
+      display: none;
+    }
   }
 
   /*
@@ -59,20 +100,29 @@
    * of their own instead. ActionBarClear is marked by an attribute of its own, as Button's
    * `data-slot` wins over the part's.
    */
-  [data-slot='action-bar'] {
-    @apply max-md:gap-y-0;
-    @apply max-md:after:order-1 max-md:after:basis-full max-md:after:content-[''];
-
-    & > * {
-      @apply max-md:order-2 max-md:mt-2;
+  @media (width < 48rem) {
+    [data-slot='action-bar'] {
+      row-gap: 0;
     }
 
-    & > :is([data-slot='action-bar-label'], [data-action-bar-clear]) {
-      @apply max-md:order-none max-md:mt-0;
+    [data-slot='action-bar']::after {
+      order: 1;
+      flex-basis: 100%;
+      content: '';
     }
 
-    & > [data-action-bar-clear] {
-      @apply max-md:ms-auto;
+    [data-slot='action-bar'] > * {
+      order: 2;
+      margin-top: 0.5rem;
+    }
+
+    [data-slot='action-bar'] > :is([data-slot='action-bar-label'], [data-action-bar-clear]) {
+      order: 0;
+      margin-top: 0;
+    }
+
+    [data-slot='action-bar'] > [data-action-bar-clear] {
+      margin-inline-start: auto;
     }
   }
 }

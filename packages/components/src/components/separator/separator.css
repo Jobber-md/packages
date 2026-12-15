@@ -5,15 +5,21 @@
  */
 @layer components {
   [data-slot='separator'] {
-    @apply shrink-0 border-neutral;
+    flex-shrink: 0;
+    border-color: var(--border-neutral);
 
     /* It is a span, so it takes its own line; a vertical one is an item of its row. */
     &:not([data-orientation='vertical']) {
-      @apply block w-full border-t;
+      display: block;
+      width: 100%;
+      border-top-style: solid;
+      border-top-width: 1px;
     }
 
     &[data-orientation='vertical'] {
-      @apply self-stretch border-l;
+      align-self: stretch;
+      border-left-style: solid;
+      border-left-width: 1px;
     }
   }
 }

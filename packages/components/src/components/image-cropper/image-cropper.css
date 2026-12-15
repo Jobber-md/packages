@@ -6,7 +6,11 @@
  */
 @layer components {
   [data-slot='image-cropper'] {
-    @apply flex w-full flex-col items-center gap-4;
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
   }
 
   /*
@@ -15,29 +19,73 @@
    * frame's selection, inside it.
    */
   [data-slot='image-cropper-viewport'] {
-    @apply isolate w-full rounded-lg bg-neutral-subtle-pressed p-3;
-    @apply aspect-[var(--image-cropper-aspect-ratio,16/9)];
-    @apply data-disabled:opacity-disabled;
+    isolation: isolate;
+    width: 100%;
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-neutral-subtle-pressed);
+    padding: 0.75rem;
+    aspect-ratio: var(--image-cropper-aspect-ratio, 16 / 9);
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
   }
 
   /* Until it loads it shows at its own size: hidden, so a large photo doesn't flash by. */
-  [data-slot='image-cropper-image'] {
-    @apply data-error:invisible data-loading:invisible;
+  [data-slot='image-cropper-image'][data-error],
+  [data-slot='image-cropper-image'][data-loading] {
+    visibility: hidden;
   }
 
   /* The picture outside the crop is dimmed by its shadow. */
   [data-slot='image-cropper-selection'] {
-    @apply border border-(--on-media) shadow-[0_0_0_100vmax_var(--backdrop)];
-    @apply data-[shape=circle]:rounded-full;
-    @apply focus-ring;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--on-media);
+    box-shadow: 0 0 0 100vmax var(--backdrop);
+
+    &[data-shape='circle'] {
+      border-radius: calc(infinity * 1px);
+    }
   }
 
   /* Thirds, while a pointer drags. */
   [data-slot='image-cropper-grid'] {
-    @apply opacity-0 transition-opacity duration-fast ease-out data-dragging:opacity-100;
-    @apply data-[shape=circle]:overflow-hidden data-[shape=circle]:rounded-full;
-    @apply before:absolute before:inset-y-0 before:right-1/3 before:left-1/3 before:border-x before:border-(--on-media)/60;
-    @apply after:absolute after:inset-x-0 after:top-1/3 after:bottom-1/3 after:border-y after:border-(--on-media)/60;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &[data-dragging] {
+      opacity: 1;
+    }
+
+    &[data-shape='circle'] {
+      overflow: hidden;
+      border-radius: calc(infinity * 1px);
+    }
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      right: 33.3333%;
+      left: 33.3333%;
+      border-inline-style: solid;
+      border-inline-width: 1px;
+      content: '';
+      border-color: color-mix(in oklab, var(--on-media) 60%, transparent);
+    }
+
+    &::after {
+      position: absolute;
+      inset-inline: 0;
+      top: 33.3333%;
+      bottom: 33.3333%;
+      border-block-style: solid;
+      border-block-width: 1px;
+      content: '';
+      border-color: color-mix(in oklab, var(--on-media) 60%, transparent);
+    }
   }
 
   /*
@@ -46,12 +94,50 @@
    * centred on that point.
    */
   [data-slot='image-cropper-handle'] {
-    @apply absolute z-10 flex size-6 -translate-1/2 items-center justify-center outline-none;
-    @apply after:block after:rounded-full after:bg-(--on-media) after:shadow-raised;
-    @apply focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
-    @apply data-[position=n]:after:h-1 data-[position=n]:after:w-5 data-[position=s]:after:h-1 data-[position=s]:after:w-5;
-    @apply data-[position=e]:after:h-5 data-[position=e]:after:w-1 data-[position=w]:after:h-5 data-[position=w]:after:w-1;
-    @apply data-[position=ne]:after:size-2.5 data-[position=nw]:after:size-2.5 data-[position=se]:after:size-2.5 data-[position=sw]:after:size-2.5;
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    translate: -50% -50%;
+    align-items: center;
+    justify-content: center;
+    outline-style: none;
+
+    &::after {
+      display: block;
+      border-radius: calc(infinity * 1px);
+      background-color: var(--on-media);
+      content: '';
+      box-shadow: var(--elevation-raised);
+    }
+
+    &:focus-visible::after {
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
+
+    &:is([data-position='n'], [data-position='s'])::after {
+      height: 0.25rem;
+      width: 1.25rem;
+    }
+
+    &:is([data-position='e'], [data-position='w'])::after {
+      height: 1.25rem;
+      width: 0.25rem;
+    }
+
+    &:is(
+        [data-position='ne'],
+        [data-position='nw'],
+        [data-position='se'],
+        [data-position='sw']
+      )::after {
+      width: 0.625rem;
+      height: 0.625rem;
+    }
   }
 
   /*
@@ -59,13 +145,59 @@
    * doesn't give the zoom to CSS).
    */
   [data-slot='image-cropper-zoom'] {
-    @apply h-6 w-full min-w-0 cursor-pointer appearance-none bg-transparent outline-none;
-    @apply disabled:cursor-not-allowed disabled:opacity-disabled;
-    @apply [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-pill [&::-webkit-slider-runnable-track]:bg-neutral-subtle;
-    @apply [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-pill [&::-moz-range-track]:bg-neutral-subtle;
-    @apply [&::-webkit-slider-thumb]:-mt-1.25 [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-pill [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-surface [&::-webkit-slider-thumb]:shadow-raised;
-    @apply [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-pill [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-surface [&::-moz-range-thumb]:shadow-raised;
-    @apply focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-offset-2 focus-visible:[&::-webkit-slider-thumb]:outline-focus focus-visible:[&::-webkit-slider-thumb]:outline-solid;
-    @apply focus-visible:[&::-moz-range-thumb]:outline-2 focus-visible:[&::-moz-range-thumb]:outline-offset-2 focus-visible:[&::-moz-range-thumb]:outline-focus focus-visible:[&::-moz-range-thumb]:outline-solid;
+    height: 1.5rem;
+    width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    appearance: none;
+    background-color: transparent;
+    outline-style: none;
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &::-webkit-slider-runnable-track,
+    &::-moz-range-track {
+      height: 0.375rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-neutral-subtle);
+    }
+
+    &::-webkit-slider-thumb {
+      margin-top: -0.3125rem;
+      width: 1rem;
+      height: 1rem;
+      appearance: none;
+      border-radius: var(--radius-pill);
+      border-style: solid;
+      border-width: 2px;
+      border-color: var(--border-primary);
+      background-color: var(--surface);
+      box-shadow: var(--elevation-raised);
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 1rem;
+      height: 1rem;
+      border-radius: var(--radius-pill);
+      border-style: solid;
+      border-width: 2px;
+      border-color: var(--border-primary);
+      background-color: var(--surface);
+      box-shadow: var(--elevation-raised);
+    }
+
+    &:focus-visible {
+      &::-webkit-slider-thumb,
+      &::-moz-range-thumb {
+        outline-width: 2px;
+        outline-offset: 2px;
+        outline-color: var(--focus);
+        outline-style: solid;
+      }
+    }
   }
 }

@@ -7,13 +7,14 @@
  */
 @layer components {
   [data-link-overlay] {
-    @apply relative;
+    position: relative;
 
     &
       :is(a[href], button, input, select, textarea, label, [role='button']):not(
         [data-slot='link-overlay-link']
       ) {
-      @apply relative z-1;
+      position: relative;
+      z-index: 1;
     }
   }
 
@@ -24,21 +25,46 @@
    * (a list's rows touch each other). `text`: on the link's text, underlined on hover, as a
    * table's name is.
    */
-  [data-slot='link-overlay-link'] {
-    @apply after:absolute after:inset-0;
+  [data-slot='link-overlay-link']::after {
+    position: absolute;
+    content: '';
+    inset: 0;
+  }
 
-    &[data-focus='card'] {
-      @apply outline-none after:rounded-[var(--ui-card-r,theme(--radius-lg))];
-      @apply focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
+  [data-slot='link-overlay-link'][data-focus='card'] {
+    outline-style: none;
+
+    &::after {
+      border-radius: var(--ui-card-r, var(--radius-lg));
     }
 
-    &[data-focus='row'] {
-      @apply outline-none;
-      @apply focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-focus focus-visible:after:outline-solid;
+    &:focus-visible::after {
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
     }
+  }
 
-    &[data-focus='text'] {
-      @apply rounded-sm underline-offset-4 focus-ring hover:underline;
+  [data-slot='link-overlay-link'][data-focus='row'] {
+    outline-style: none;
+
+    &:focus-visible::after {
+      outline-width: 2px;
+      outline-offset: -2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
+  }
+
+  [data-slot='link-overlay-link'][data-focus='text'] {
+    border-radius: var(--radius-sm);
+    text-underline-offset: 4px;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-line: underline;
+      }
     }
   }
 }

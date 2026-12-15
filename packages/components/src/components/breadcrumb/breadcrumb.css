@@ -4,25 +4,63 @@
  */
 @layer components {
   [data-slot='breadcrumb-list'] {
-    @apply flex min-w-0 flex-nowrap items-center gap-1 text-md font-medium whitespace-nowrap text-neutral-muted;
+    display: flex;
+    min-width: 0;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='breadcrumb-item'] {
-    @apply inline-flex min-w-0 items-center gap-1;
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   [data-slot='breadcrumb-link'] {
-    @apply truncate rounded-sm transition-colors duration-fast ease-out hover:text-neutral;
-    @apply focus-ring;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: var(--radius-sm);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
   }
 
   [data-slot='breadcrumb-page'] {
-    @apply truncate text-neutral;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-neutral);
   }
 
   /* The chevron points the way the trail reads: mirrored right to left. */
   [data-slot='breadcrumb-separator'] {
-    @apply shrink-0 text-neutral-subtle [&_svg]:block [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100;
+    flex-shrink: 0;
+    color: var(--text-neutral-subtle);
+
+    & svg {
+      display: block;
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    &:where(:dir(rtl)) svg {
+      scale: -1 1;
+    }
   }
 
   /*
@@ -30,8 +68,31 @@
    * that lists them (then a button, with its focus ring and a tap within 44px).
    */
   [data-slot='breadcrumb-ellipsis'] {
-    @apply relative inline-flex size-6 shrink-0 items-center justify-center rounded-sm [&_svg]:size-icon-sm;
-    @apply [&:is(button)]:tap-target [&:is(button)]:transition-colors [&:is(button)]:hover:text-neutral;
-    @apply focus-ring;
+    position: relative;
+    display: inline-flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+
+    & svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    &:is(button) {
+      transition-property:
+        color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+      transition-duration: 150ms;
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--text-neutral);
+        }
+      }
+    }
   }
 }

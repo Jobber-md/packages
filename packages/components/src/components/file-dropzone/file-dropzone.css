@@ -8,39 +8,102 @@
  */
 @layer components {
   [data-slot='file-input-dropzone'] {
-    @apply flex border border-dashed border-control bg-surface;
-    @apply rounded-(--ui-file-dropzone-r) [--ui-file-dropzone-r:var(--file-dropzone-radius,theme(--radius-lg))];
-    @apply transition-[background-color,border-color] duration-fast ease-out hover:border-control-hover hover:bg-neutral-subtle-hover;
-    @apply has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus has-focus-visible:outline-solid;
-    @apply data-dragging:border-primary data-dragging:bg-primary-subtle;
+    --ui-file-dropzone-r: var(--file-dropzone-radius, var(--radius-lg));
+    display: flex;
+    border-width: 1px;
+    border-style: dashed;
+    border-color: var(--border-control);
+    background-color: var(--surface);
+    border-radius: var(--ui-file-dropzone-r);
+    transition-property: background-color, border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--border-control-hover);
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:has(:focus-visible) {
+      outline-width: 2px;
+      outline-offset: 2px;
+      outline-color: var(--focus);
+      outline-style: solid;
+    }
+
+    &[data-dragging] {
+      border-color: var(--border-primary);
+      background-color: var(--bg-primary-subtle);
+    }
+
     /* A drag it won't take (a type `accept` rules out, too many files): red, not the welcome. */
-    @apply data-drag-reject:border-danger data-drag-reject:bg-danger-subtle;
+    &[data-drag-reject] {
+      border-color: var(--border-danger);
+      background-color: var(--bg-danger-subtle);
+    }
+
     /* Invalid by its own `invalid` or by the Field around it (the trigger's aria-invalid). */
-    @apply data-invalid:border-danger data-invalid:has-focus-visible:outline-danger-focus;
-    @apply has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:has-focus-visible:outline-danger-focus;
-    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
+    &[data-invalid],
+    &:has([aria-invalid='true']) {
+      border-color: var(--border-danger);
+
+      &:has(:focus-visible) {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
   }
 
   /* The button that fills the zone: a click anywhere opens the picker. */
   [data-slot='file-input-trigger'] {
-    @apply flex w-full cursor-pointer flex-col items-center gap-2 text-center outline-none disabled:cursor-default;
-    @apply px-(--ui-file-dropzone-px) [--ui-file-dropzone-px:var(--file-dropzone-padding,calc(--spacing(4)*var(--density)))];
-    @apply py-(--ui-file-dropzone-py) [--ui-file-dropzone-py:var(--file-dropzone-padding,calc(--spacing(6)*var(--density)))];
+    --ui-file-dropzone-px: var(--file-dropzone-padding, calc(1rem * var(--density)));
+    --ui-file-dropzone-py: var(--file-dropzone-padding, calc(1.5rem * var(--density)));
+    display: flex;
+    width: 100%;
+    cursor: pointer;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    outline-style: none;
+    padding-inline: var(--ui-file-dropzone-px);
+    padding-block: var(--ui-file-dropzone-py);
+
+    &:disabled {
+      cursor: default;
+    }
   }
 
   [data-slot='file-dropzone-icon'] {
-    @apply flex text-neutral-subtle [&_svg]:size-icon-lg;
+    display: flex;
+    color: var(--text-neutral-subtle);
+
+    & svg {
+      width: var(--size-icon-lg);
+      height: var(--size-icon-lg);
+    }
   }
 
   [data-slot='file-dropzone-title'] {
-    @apply text-md text-neutral;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral);
   }
 
   [data-slot='file-dropzone-action'] {
-    @apply font-medium text-primary;
+    font-weight: 500;
+    color: var(--text-primary);
   }
 
   [data-slot='file-dropzone-hint'] {
-    @apply text-sm text-neutral-muted;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
   }
 }

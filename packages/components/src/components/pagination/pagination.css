@@ -5,11 +5,16 @@
  */
 @layer components {
   [data-slot='pagination'] {
-    @apply flex w-full justify-center;
+    display: flex;
+    width: 100%;
+    justify-content: center;
   }
 
   [data-slot='pagination-list'] {
-    @apply flex flex-row items-center gap-1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.25rem;
   }
 
   /* A page number, and the frame Back and Next start from. A tap within 44px on a touch screen. */
@@ -18,28 +23,104 @@
     [data-slot='pagination-previous'],
     [data-slot='pagination-next']
   ) {
-    @apply inline-flex h-control-sm min-w-7 items-center justify-center gap-1 rounded-md px-2 text-sm text-neutral tabular-nums select-none;
-    @apply tap-target relative;
-    @apply transition-[background-color,color,scale] duration-fast ease-out;
-    @apply hover:bg-neutral-subtle-hover active:scale-press;
-    @apply data-current:bg-neutral-subtle-pressed data-current:font-medium;
-    @apply [&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100;
-    @apply data-disabled:pointer-events-none data-disabled:opacity-disabled;
-    @apply focus-ring;
+    display: inline-flex;
+    height: var(--height-control-sm);
+    min-width: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: var(--radius-md);
+    padding-inline: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral);
+    font-variant-numeric: tabular-nums;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    transition-property: background-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &[data-current] {
+      background-color: var(--bg-neutral-subtle-pressed);
+      font-weight: 500;
+    }
+
+    & svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    &:where(:dir(rtl)) svg {
+      scale: -1 1;
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
   }
 
   /* Back and Next: a small outline button. */
   :is([data-slot='pagination-previous'], [data-slot='pagination-next']) {
-    @apply rounded-md border border-control bg-surface px-control-sm text-md font-medium;
-    @apply hover:bg-neutral-subtle-hover active:bg-neutral-subtle-pressed;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-control);
+    background-color: var(--surface);
+    padding-inline: var(--padding-control-sm);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
   }
 
   /* Their label: hidden on a phone, where it still names the link. */
-  [data-slot='pagination-step-label'] {
-    @apply max-sm:sr-only;
+  @media (width < 40rem) {
+    [data-slot='pagination-step-label'] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
   }
 
   [data-slot='pagination-ellipsis'] {
-    @apply flex size-7 items-center justify-center text-neutral-subtle [&_svg]:size-icon-sm;
+    display: flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-neutral-subtle);
+
+    & svg {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
   }
 }
