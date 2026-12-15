@@ -412,3 +412,15 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
     (folded by hand, and by itself below 64rem), which a test holds the same. `sidebar-glide` has no list: the sidebar
     and its brand write its clock beside what each moves, so reduced motion stills them, as the look meant and the
     order of its `@apply` undid.
+11. **Step 4 as built.** `utilities/` is `shared/`: each look is a class in `@layer components`, and its rule's list
+    holds the class and the slots of the kit's parts that take it, where the parts had a rule of their own that applied
+    it. `form.css` and `editor.css` are plain too; `prose-article` lists the editor's two slots, and starts an article's
+    elements, which have no `data-slot`, from what preflight gave them, as `base.css` does for the parts. Three looks
+    can't be classes alone in an app on Tailwind, so the bridge has them as utilities: the safe-area family, which takes
+    a number; `container`, since Tailwind's own, a layer above, would win (its declarations are read from the class); and
+    `sidebar-glide`, since `transition-[…]` beside it sets a clock of its own. Two limits for an app that 2.9 didn't
+    name: no `@apply` of a look, and a utility on the same element wins over it in every state, where a look's
+    `focus-visible:` used to win over a plain `outline-none`. The draft script (step 2) is gone, its work done.
+    Every computed style of the components, the fields, the editor and each class (3229 elements, 200 rounds of random
+    states as in item 9) is the same in Chrome as on `main`, but for `nested-dialog-motion`, which no longer brings a
+    clock of its own: it is written beside `modal-motion` and takes that one's.

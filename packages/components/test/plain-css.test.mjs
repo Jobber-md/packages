@@ -2,19 +2,31 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { compileCss } from './tailwind.mjs';
+
 const src = new URL('../src/', import.meta.url);
 
 /*
  * The kit's CSS without Tailwind (docs/plain-css-proposal.md, 2.8): a file in plain CSS holds
  * none of Tailwind's syntax, so it builds the same with Tailwind or without it. Every component's
- * file is one, a new component's too; until step 4 the shared looks (`styles/utilities/`) aren't.
+ * file and every shared look's is one, a new one's too. bridge.css alone is Tailwind's, with
+ * tailwind.css and format.css, which import it.
  */
-const components = readdirSync(new URL('components/', src), { recursive: true })
-  .filter((file) => file.endsWith('.css'))
-  .map((file) => `components/${file.replaceAll('\\', '/')}`)
-  .sort();
+const filesIn = (folder) =>
+  readdirSync(new URL(`${folder}/`, src), { recursive: true })
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => `${folder}/${file.replaceAll('\\', '/')}`)
+    .sort();
 
-const plain = ['styles/base.css', ...components];
+const components = filesIn('components');
+
+const bridged = ['styles/bridge.css', 'styles/format.css', 'styles/tailwind.css'];
+
+const styles = filesIn('styles').filter((file) => !bridged.includes(file));
+
+const shared = styles.filter((file) => file.startsWith('styles/shared/'));
+
+const plain = [...styles, ...components];
 
 /** A file's CSS without its comments, which may name what the code may not hold. */
 const code = (file) => readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -22,7 +34,7 @@ const code = (file) => readFileSync(new URL(file, src), 'utf8').replace(/\/\*[\s
 const tailwind = /@(apply|utility|theme|variant|custom-variant|source)\b|theme\(|--spacing\(|--tw-/;
 
 test('a file in plain CSS holds nothing of Tailwind', () => {
-  assert.ok(components.length > 80);
+  assert.ok(components.length > 80 && shared.length > 10);
 
   for (const file of plain) {
     assert.doesNotMatch(code(file), tailwind, file);
@@ -31,12 +43,62 @@ test('a file in plain CSS holds nothing of Tailwind', () => {
 
 test('every plain file is one styles.css imports', () => {
   const imports = code('styles/styles.css');
+  const looks = code('styles/shared/index.css');
 
   for (const file of plain) {
-    const path = file.startsWith('styles/') ? file.replace('styles/', './') : `../${file}`;
+    if (file === 'styles/styles.css') {
+      continue;
+    }
 
-    assert.ok(imports.includes(`'${path}'`), `styles.css imports ${file}`);
+    const path = file.startsWith('styles/') ? file.replace('styles/', './') : `../${file}`;
+    const look = file.replace('styles/shared/', './');
+
+    assert.ok(
+      imports.includes(`'${path}'`) || looks.includes(`'${look}'`),
+      `styles.css imports ${file}`,
+    );
   }
+});
+
+/** The classes of the shared looks. */
+const classes = [
+  ...new Set(
+    shared.flatMap((file) =>
+      [...code(file).matchAll(/\.([a-z][\w-]*)(?=[\s,:{])/g)].map(([, name]) => name),
+    ),
+  ),
+].filter((name) => !['selectedCell'].includes(name));
+
+/*
+ * A look is a class a layer below Tailwind's utilities, so one of Tailwind's own by the same name
+ * would win over it. Two are known: `container`, which the bridge offers as a utility too, and
+ * `scrollbar-none`, whose one declaration in Tailwind is the look's own.
+ */
+test("no shared look has a name of Tailwind's own, but the two that allow for it", async () => {
+  const compiler = await compileCss("@import 'tailwindcss';", new URL('styles/', src).pathname);
+  const built = compiler.build(classes);
+
+  assert.ok(classes.length > 40);
+  assert.deepEqual(classes.filter((name) => new RegExp(`\\.${name}[\\s[{:]`).test(built)).sort(), [
+    'container',
+    'scrollbar-none',
+  ]);
+});
+
+/* The README's table of looks is the promise to apps: each name is a class that is there. */
+test('every shared look the README names is a class', () => {
+  const readme = readFileSync(new URL('../README.md', src), 'utf8');
+  const table = readme.split('## Shared looks')[1].split('\n## ')[0];
+  const rows = table.split('\n').filter((line) => line.startsWith('| `'));
+  const named = rows.flatMap((row) =>
+    [...row.split('|')[1].matchAll(/`([\w-]+)`/g)].map(([, name]) => name),
+  );
+
+  assert.ok(named.length > 12);
+  assert.deepEqual(
+    named.filter((name) => !classes.includes(name)),
+    [],
+  );
 });
 
 /*
@@ -45,7 +107,8 @@ test('every plain file is one styles.css imports', () => {
  */
 test('every animation a component names has its keyframes in the kit', () => {
   const tokens = code('styles/tokens.css');
-  const keyframes = new Set([...tokens.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name));
+  const css = styles.map(code).join('\n');
+  const keyframes = new Set([...css.matchAll(/@keyframes ([\w-]+)/g)].map(([, name]) => name));
   let checked = 0;
 
   for (const file of components) {

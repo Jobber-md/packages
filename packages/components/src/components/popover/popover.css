@@ -1,5 +1,5 @@
 /*
- * Popover: a panel against its trigger (`@utility popup-surface`, utilities/popup.css), rendered
+ * Popover: a panel against its trigger (`popup-surface`, shared/popup.css), rendered
  * in place in the top layer. Needs tokens.css.
  */
 @layer components {

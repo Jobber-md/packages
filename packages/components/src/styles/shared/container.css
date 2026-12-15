@@ -1,0 +1,20 @@
+/*
+ * `container`: the page's width and gutters in one class, centred. The width counts
+ * the gutters, so the content itself stays 75rem wide.
+ *
+ * Tailwind has a `container` of its own, whose steps by breakpoint are a layer above this rule, so
+ * the bridge offers these declarations as a utility too (scripts/bridge.mjs takes them from here):
+ * there they come after Tailwind's and replace them.
+ */
+@layer components {
+  .container {
+    width: 100%;
+    max-width: calc(75rem + 2 * 2rem);
+    margin-inline: auto;
+    padding-inline: 2rem;
+
+    @media (width < 48rem) {
+      padding-inline: 1rem;
+    }
+  }
+}

@@ -1,7 +1,7 @@
 /*
  * ColorPicker: an area and sliders over the colour's gradients (which ui-sdk writes as
  * `--color-area-background` and `--color-slider-background`), thumbs that read on any colour,
- * a swatch, text and channel inputs in a field's frame (`@utility control`), an eye dropper in an
+ * a swatch, text and channel inputs in a field's frame (`control`), an eye dropper in an
  * outline icon button's look (button.css) and presets. Every part is ui-sdk's, with
  * its own slot. Needs tokens.css.
  *

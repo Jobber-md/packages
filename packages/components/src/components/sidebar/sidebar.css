@@ -4,7 +4,7 @@
  * `data-side` (`start` or `end`) on the <nav>; the page beside it is SidebarInset's
  * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (tokens.ts), its
  * rules stand together at the end of this file, and the text that fades in it is listed in
- * utilities/sidebar.css. What moves with the fold moves on one clock, the width's. The menu's
+ * shared/sidebar.css. What moves with the fold moves on one clock, the width's. The menu's
  * parts are sidebarNav's slots (sidebar.primitive.ts): `sidebar-nav`, `sidebar-nav-item`,
  * `sidebar-nav-sub`, `sidebar-nav-indicator`, `sidebar-nav-panel` and `sidebar-nav-flyout`. Needs
  * tokens.css.
@@ -768,8 +768,16 @@
       }
     }
 
-    @supports selector(::-webkit-scrollbar) {
-      [data-slot='sidebar-content'] {
+    /* No bar (`scrollbar-none`, shared/scrollbar.css): a classic one would push the icons aside. */
+    [data-slot='sidebar-content'] {
+      scrollbar-gutter: auto;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      @supports selector(::-webkit-scrollbar) {
         padding-inline-end: var(--ui-sidebar-p);
       }
     }
@@ -829,8 +837,16 @@
         }
       }
 
-      @supports selector(::-webkit-scrollbar) {
-        [data-slot='sidebar-content'] {
+      /* No bar (`scrollbar-none`, shared/scrollbar.css): a classic one would push the icons aside. */
+      [data-slot='sidebar-content'] {
+        scrollbar-gutter: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        @supports selector(::-webkit-scrollbar) {
           padding-inline-end: var(--ui-sidebar-p);
         }
       }

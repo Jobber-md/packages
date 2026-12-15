@@ -5,5 +5,4 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './themes/default.css';
-@import './utilities/index.css';
 @import './bridge.css';

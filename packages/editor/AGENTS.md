@@ -84,4 +84,6 @@ The look is `src/editor.css`, nested rules in `@layer components` as the compone
 (`packages/components/docs/css-proposal.md`): an app imports it after the components' theme. The editor's own elements
 are found by their `data-slot` (`text-editor-…`, `text-view`); a kit component it draws with a look of its own, whose
 slot is the kit's, by `data-editor-part` (`tool`, `link-bubble`, `media-text` …). No `className` in the files, no
-`cn` or `tv`. The text itself is the components' `prose-article`.
+`cn` or `tv`. Plain CSS on the components' tokens, never `@apply` (`test/plain-css.test.mjs`). The text itself is the
+components' `prose-article`, whose rule (their `styles/shared/prose.css`) lists `text-editor-content` and `text-view` by
+their slots: a slot renamed here is renamed there.
