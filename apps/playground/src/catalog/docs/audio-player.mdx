@@ -1,0 +1,28 @@
+## Usage
+
+An audio player plays a recording, a call or a voice message, with a waveform to seek over.
+Name it by what it plays, "Call with Ana Rusu", so a screen reader tells one recording from
+another. The waveform is read off the file; a server that computed it once gives it as
+`waveform`, so the file isn't fetched twice.
+
+<Example id="call-recording" />
+
+## A voice message
+
+In a conversation, `size="compact"` is play, the waveform and the time in one row, and
+`variant="bare"` drops its own card to sit inside the message's bubble.
+
+<Example id="voice-message" />
+
+### Following the recording
+
+A transcript that follows the recording takes a controller and the playhead's time; a line
+pressed plays from where it was said:
+
+```tsx
+const [player] = useState(() => createAudioPlayerController());
+const [at, setAt] = useState(0);
+
+<AudioPlayer src={recordingUrl} controller={player} onTimeChange={setAt} />
+<button onClick={() => player.seekAndPlay(line.start)}>{line.text}</button>
+```

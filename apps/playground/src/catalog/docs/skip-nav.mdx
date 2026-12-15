@@ -1,0 +1,24 @@
+## Usage
+
+A skip link lets a keyboard or screen reader user jump past the navigation to the page's
+content, instead of tabbing through every link of the header and the sidebar on each page.
+It stays hidden until it has the focus. Press Tab in the example to see it.
+
+Its `href` is the content's fragment; that element takes the id and `tabIndex={-1}`, so the
+focus moves there and the next Tab goes on from the content.
+
+<Example id="app-layout" />
+
+### In the root layout
+
+It goes first in the body of the root layout, and the content it skips to is the page's `main`:
+
+```tsx
+<body>
+  <SkipNav href="#content" />
+  <Sidebar>…</Sidebar>
+  <main id="content" tabIndex={-1}>
+    {children}
+  </main>
+</body>
+```

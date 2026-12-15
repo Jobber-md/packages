@@ -1,0 +1,17 @@
+## Usage
+
+A date time picker is a moment to the minute: a call, a post that goes out later. The day and
+the time are typed in one box, and the day can be chosen in the calendar too.
+
+The value is wall time, `'2026-11-01T09:30'`, with no zone: the app reads it in the zone it
+means and turns it into an instant where it sends it. `defaultTime` is the time a day gets when
+it's chosen before one is set.
+
+<Example id="meeting" />
+
+## In a form
+
+`DateTimeField` from `@jobber-space/form` is the picker with its label and errors. A day typed
+half, or a time with a part left empty, shows why under the field and holds the submit.
+
+<Example id="in-a-form" />

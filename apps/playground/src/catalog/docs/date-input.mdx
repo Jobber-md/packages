@@ -1,0 +1,14 @@
+## Usage
+
+A date input is for a day people know by heart and type faster than they find: a date of
+birth, the date on a document. Each part takes digits in the order of the page's language and
+moves on by itself. A day chosen from a month, with a calendar, is a `DatePicker`.
+
+<Example id="birth-date" />
+
+## In a form
+
+The value stays `null` until every part holds something, so a schema that wants a date says so
+on submit, and a half-typed one reads as missing.
+
+<Example id="in-a-form" />

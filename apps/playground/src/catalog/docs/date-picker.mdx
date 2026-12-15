@@ -1,0 +1,17 @@
+## Usage
+
+A date picker is a day in a field: typed in the format of the page's language, or chosen in the
+calendar behind the button at its end. It reads `21/11/2026`, `2026-11-21` and `211126` alike,
+and its value is always the ISO date.
+
+`clearable` adds a Clear under the calendar, for a day that may stay empty.
+
+<Example id="due-date" />
+
+## In a form
+
+`DateField` from `@jobber-space/form` is the picker with its label and errors. A day typed
+half, or outside `min` and `max`, shows why under the field and holds the submit, while the
+form keeps its last good value.
+
+<Example id="in-a-form" />

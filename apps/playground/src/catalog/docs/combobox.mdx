@@ -1,0 +1,22 @@
+## Usage
+
+A combobox is a choice from a list too long to scan, typed to filter it: a person, a
+country, a product. The value is the chosen item's id; the input shows its label, which
+`items` on the root gives before the list has ever opened. When any text is a valid value,
+use an autocomplete instead.
+
+<Example id="assignee" />
+
+## Several values
+
+With `multiple` the chosen items show as chips inside the field, each with its remove
+button, and the input stays among them to add more.
+
+<Example id="several" />
+
+## In a form
+
+A form takes the combobox as `ComboboxField`, from `@jobber-space/form`: the label, the
+input and its error in one, the options as data and the value kept by the form.
+
+<Example id="in-a-form" />

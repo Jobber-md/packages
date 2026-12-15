@@ -1,0 +1,17 @@
+## Usage
+
+`Form` is the form element of a form made with `useForm`: it takes `form.props`, and the
+schema checks the values instead of the browser, whose bubbles would come before the form's own
+errors. It's a POST: Enter pressed before the page has loaded its scripts sends it the
+browser's way, and a POST keeps a password or a code out of the address and the history.
+
+Its fields stand one under another; the submit button goes last, `form.submit` on it.
+
+<Example id="invitation" />
+
+## A button outside the form
+
+A page's own Save in its header, or a dialog's in its footer, sits outside the form element.
+`form.submit` names the form the button submits, so it works wherever it stands.
+
+<Example id="button-outside" />

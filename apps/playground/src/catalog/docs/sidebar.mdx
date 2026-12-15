@@ -1,0 +1,21 @@
+## Usage
+
+A sidebar is an app's main menu, beside its pages: groups of items, a brand above them and
+settings below. The trigger in the page's header, or ⌘B, folds it to its icons; on a phone it is
+a drawer.
+
+The page beside it is a SidebarInset, and both sit in one SidebarProvider. `current` on
+SidebarNav marks the page that is open.
+
+<Example id="app-shell" />
+
+### Links
+
+Each item is a link to its page in an app, through `render`:
+
+```tsx
+<SidebarMenuButton value="orders" tooltip="Orders" render={<Link href="/orders" />}>
+  <ReceiptTextIcon aria-hidden />
+  <SidebarMenuLabel>Orders</SidebarMenuLabel>
+</SidebarMenuButton>
+```

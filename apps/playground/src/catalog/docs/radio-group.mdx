@@ -1,0 +1,20 @@
+## Usage
+
+A radio group is one choice of a few, all in sight: two to five options the person should
+compare before picking. It is one tab stop, and the arrow keys move between its radios.
+More options, or ones that need no comparing, fit a select.
+
+<Example id="billing-period" />
+
+## In a form
+
+The form binds the group's value through `form.Field`: the group in a `Field` with its
+legend and its errors. A group that starts with nothing checked lets the schema ask for a
+choice instead of guessing one.
+
+<Example id="in-a-form" />
+
+## Options that need explaining
+
+An option that needs a line on what it means is a [choice card](/components/choice-card):
+the same radio, in a card with a title and a description.

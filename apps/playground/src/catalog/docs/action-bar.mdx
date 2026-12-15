@@ -1,0 +1,10 @@
+## Usage
+
+An action bar holds what can be done with the rows chosen in a list: export them, archive
+them, move them. The page holds `open`, true while any row is chosen, and lets go of the rows
+when the bar's cross or Escape asks it to.
+
+Its `aria-label` says how many are chosen, as its label does, so a screen reader hears the
+count change. An action that removes rows offers to undo it in a toast.
+
+<Example id="bulk-actions" />

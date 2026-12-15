@@ -1,0 +1,19 @@
+## Usage
+
+A dialog with something typed into it shouldn't lose it to a stray Escape or a press outside.
+`useDiscardGuard` wraps the dialog's `onOpenChange`: while there are changes, every way of
+closing asks "Discard changes?" first, and a reload gets the browser's own question.
+
+A close after a successful save calls the setter itself, so it doesn't ask.
+
+<Example id="closing-a-dialog" />
+
+A dialog whose form is a `useForm`'s needs none of this by hand: `useFormDialog` of
+`@jobber-space/form` guards it the same way.
+
+## Leaving the page
+
+An editor that is the page itself holds its changes with `useLeaveGuard`: a link to another page
+of the app waits for "Leave this page?", then goes. Type a note, then follow the link.
+
+<Example id="leaving-the-page" />

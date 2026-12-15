@@ -1,0 +1,20 @@
+## Usage
+
+A sortable list is one the person puts in order: tasks by priority, a course's steps. Each
+item moves by its handle, dragged or picked up with Space and moved with the arrows. The app
+holds the order and gets the new one once an item is put down. Name each handle by its item,
+so a screen reader says which one moves.
+
+<Example id="priorities" />
+
+## In a form
+
+The order is a field's value like any other: the form holds the list of keys, checks it with
+its schema and sends it.
+
+<Example id="in-a-form" />
+
+### Groups
+
+Items that move between groups, a course's steps in days, take `Sortable` with a
+`SortableGroup` for each: the workbench above shows it.

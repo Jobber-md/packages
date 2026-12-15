@@ -1,0 +1,31 @@
+## Usage
+
+A select is one choice from a short list that is known ahead: a department, a role, a
+status. The trigger shows what is chosen; `items` on the root lets it show the label
+before the list has ever opened, on the server too.
+
+<Example id="department" />
+
+## In a form
+
+A form takes the select as `SelectField`, from `@jobber-space/form`: the label, the
+trigger and its error in one, the options checked against the form's value. A required
+choice has no empty option, and the schema says what to choose.
+
+<Example id="in-a-form" />
+
+## As a filter
+
+A filter over a list starts with a choice that turns it off, "All statuses", whose value
+is `null`. Counts tell what each status leaves before it is chosen, and the clear button
+beside the trigger shows only while a real status is.
+
+<Example id="filter" />
+
+## A long list
+
+When the list is too long to scan, a search field at the top of it narrows the options by
+their labels and keywords. A list of many hundreds, or one a server searches, is a
+combobox.
+
+<Example id="long-list" />

@@ -1,0 +1,12 @@
+## Usage
+
+A tour shows a newcomer round, one step at a time beside the element it is about. The steps are
+data: an id and a CSS selector of their element, or `null` for a welcome in the middle of the
+screen. `useTour` finds each element, waits while it streams in, and skips a step whose element
+never comes.
+
+The app keeps what was seen: `onClose` says whether the tour was finished or skipped, and the app
+stores it so the tour doesn't start again. A button to replay it belongs somewhere a person can
+find later, such as their menu.
+
+<Example id="usage" />

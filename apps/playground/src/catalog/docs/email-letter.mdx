@@ -1,0 +1,16 @@
+## Usage
+
+A letter is built from the kit's parts: a project makes them once with
+`createEmailComponents`, in its own colours, and each letter is a function of its data.
+`layout` returns the letter's HTML as a string, inline styles and tables as mail clients need,
+which the server sends; here it shows in a frame, as a mail client gets it.
+
+<Example id="sign-in-code" />
+
+## A part of your own
+
+What the kit doesn't have, an order's lines, is made with `element`: any element, its text
+and attributes escaped, so a customer's name never becomes markup. Tables and inline styles
+are what mail clients lay out reliably.
+
+<Example id="own-part" />

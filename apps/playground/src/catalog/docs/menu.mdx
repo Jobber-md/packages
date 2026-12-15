@@ -1,0 +1,23 @@
+## Usage
+
+A menu is a list of actions under a button, for the ones that don't each need a button on the
+page. An item runs its `onClick` and closes the menu; one that deletes goes last, after a
+separator, in the `danger` tone.
+
+<Example id="actions" />
+
+## Row actions
+
+A row's actions sit under its ⋯, a small ghost icon button named after the row. With
+`presentation="auto"` the menu opens as a bottom sheet on a phone, headed by the row's name.
+
+An action that can't run now stays in the list, disabled, and says why on its second line.
+
+<Example id="row-actions" />
+
+## Choices
+
+Checkbox and radio items keep a setting rather than run an action: the menu stays open as they
+change, so a person can set several.
+
+<Example id="view-options" />

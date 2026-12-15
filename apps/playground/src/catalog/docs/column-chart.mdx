@@ -1,0 +1,16 @@
+## Usage
+
+A column chart compares a count or a sum across categories in order: days, weeks, months. Each
+row of the data is a group of columns, one per series, with a legend once there are two.
+
+`integer` keeps the axis on whole numbers for counts of things, and `label` names the columns
+for a screen reader, which reaches each group with the arrow keys.
+
+<Example id="usage" />
+
+## Values under zero
+
+A change from one period to the next falls as often as it rises. Values under zero hang down
+from the zero line, and `format` writes them on the axis and in the tooltips.
+
+<Example id="change" />

@@ -1,0 +1,24 @@
+## Usage
+
+`SelectField` is a select of a form: its label, its trigger and its error in one, bound to
+a path of the form with `form.field`. Its options are typed by that path's value, so ids,
+numbers and yes or no each stay what the form keeps.
+
+A value the person must choose has no empty option, and the schema says so. One that may
+stay unset takes `emptyLabel`, a first option whose value is `null`.
+
+<Example id="team" />
+
+## Options that load
+
+Options from a server are `undefined` until they come: a skeleton stands in for the
+select, and the value the form already holds shows by its label once they are there.
+
+<Example id="loading-options" />
+
+## Several values
+
+With `multiple` the path holds a list, and the list stays open while options are added
+or taken away. For a long list typed to filter, use `ComboboxField` instead.
+
+<Example id="several" />

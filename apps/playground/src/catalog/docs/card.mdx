@@ -1,0 +1,22 @@
+## Usage
+
+A card frames a section of a page whose content is there: a list, data, a form. Its header
+holds the title, a count beside it and an action at its end, a link to all. A message in
+place of content, an empty list, is an Empty, not a card.
+
+<Example id="section" />
+
+## A list of rows
+
+With `size="flush"` and `divided`, the card is a list whose rows reach its edges, a rule
+between each; `render` makes it the list's own element.
+
+<Example id="list-of-rows" />
+
+## A card that is a link
+
+A card that only opens a page is the link itself, with the app's router link in `render`.
+A card with buttons of its own inside takes a LinkOverlay instead, so the buttons stay
+pressable.
+
+<Example id="link-card" />

@@ -1,0 +1,18 @@
+## Usage
+
+A color picker is a color people choose themselves: a brand's, a label's. Every part is
+optional, so a page takes the ones it needs: the area and the hue slider to explore, the input
+to paste a code, the presets for the colors most people want.
+
+`onValueChange` runs on every step of a drag; `onValueCommit` runs once it ends, which is the
+moment to save.
+
+<Example id="brand-color" />
+
+## In a form
+
+In a form the picker goes in `form.Field`, and where room is short it opens from a button with
+its swatch. A picker always holds a color, so the schema has nothing to ask of it but a rule of
+the app's own.
+
+<Example id="in-a-form" />

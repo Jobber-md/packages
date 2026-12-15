@@ -1,0 +1,25 @@
+## Usage
+
+A text editor is a text with structure: a lesson, an answer, a page of help. It stores Tiptap
+JSON, which the app keeps as it is. `features` turns off what a text has no use for (tables,
+pictures), and their tools go with them.
+
+The editor loads in the browser only, with `next/dynamic` and `ssr: false`, and only on the
+pages that write: readers never download it.
+
+<Example id="lesson-notes" />
+
+## In a form
+
+The editor reads `defaultValue` once and owns the text after, so a form follows it through
+`onChange`. An empty editor still holds an empty paragraph: a schema that wants a text looks
+for words in it.
+
+<Example id="in-a-form" />
+
+## Showing the text
+
+`TextView` from `@jobber-space/editor/static` renders a stored text as plain React, on the
+server as well as in the browser, with none of the editor's code.
+
+<Example id="with-reader" />

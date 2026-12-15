@@ -1,0 +1,16 @@
+## Usage
+
+Chips are a row of filters right above what they filter: help articles by category,
+tickets by status. One is pressed at a time, and pressing it again doesn't undo it, so an
+"All" chip is how the filter is turned off. Counts tell what each one leaves before it is
+pressed.
+
+<Example id="category-filter" />
+
+## Filters that combine
+
+With `multiple`, each pressed chip narrows the list further, and pressing one again lets
+it go, down to none: everything again. The value is always a list, so it maps to a filter
+in the address and back.
+
+<Example id="combined-filters" />

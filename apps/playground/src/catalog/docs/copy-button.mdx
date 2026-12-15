@@ -1,0 +1,14 @@
+## Usage
+
+A copy button sits beside a value people paste somewhere else: an email, a reference, a key.
+It has no text, so its `aria-label` names what it copies; the check it shows for two seconds,
+and "Copied" read to a screen reader, say it worked.
+
+<Example id="details" />
+
+## When the browser refuses
+
+The browser may refuse the clipboard: no permission, or a page that isn't secure. `onError`
+says so, and the value stays in a read-only field, where it can be selected and copied by hand.
+
+<Example id="clipboard-refused" />

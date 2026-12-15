@@ -1,0 +1,18 @@
+## Usage
+
+An image viewer opens a page's pictures over the whole screen from their thumbnails: the image
+grows out of the one pressed, the arrows and a swipe step through the rest, and a pinch or the
+wheel zooms in.
+
+Each thumbnail is an `ImageViewerTrigger` with its index, laid out as the page needs. An image's
+`width` and `height` let the viewer place it before it has loaded.
+
+<Example id="gallery" />
+
+## An attachment
+
+One picture works the same way, without the arrows. A person's upload comes without its size,
+and the viewer finds its proportions itself. `actions` puts the app's own buttons in the bar,
+here a download of the image on show.
+
+<Example id="attachment" />
