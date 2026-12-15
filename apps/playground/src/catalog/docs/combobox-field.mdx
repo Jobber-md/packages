@@ -1,0 +1,23 @@
+## Usage
+
+`ComboboxField` is a combobox of a form: its label, its input and its error in one, bound
+to a path with `form.field`. The form keeps the chosen option's value, never the options;
+`keywords` are more words an option is found by, and a disabled option shows but can't be
+chosen.
+
+<Example id="country" />
+
+## Several values
+
+With `multiple` the path holds a list, and the chosen options show as chips inside the
+field. A limit on how many is the schema's rule, and the description tells it ahead.
+
+<Example id="several" />
+
+## Options from a server
+
+When the server does the searching, `filter` is off and `onQueryChange` sends what is
+typed to it; `loading` says so at the list's end meanwhile. The chosen option stays among
+the options, so the field still shows its label after another search.
+
+<Example id="server-search" />

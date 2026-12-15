@@ -1,0 +1,21 @@
+## Usage
+
+A code block shows text exactly as it is, in a mono face: a command to run, a key, a payload.
+Text a person will paste elsewhere gets a copy button in the block's corner.
+
+<Example id="command" />
+
+## A file name
+
+A header names what the text is, a file or "Payload", with the copy button at its end. A
+long text is capped with `maxHeight` and scrolls; once capped it takes the focus to scroll by
+keyboard, so it gets an `aria-label`. A footer says where the text came from.
+
+<Example id="file-name" />
+
+## An error
+
+A failed request's response is shown in `tone="danger"`, so it reads as an error before a
+word of it is read.
+
+<Example id="error-response" />

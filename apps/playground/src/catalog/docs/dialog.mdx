@@ -1,0 +1,23 @@
+## Usage
+
+A dialog is a window over the page for a short task that belongs to it: a few facts to read
+before going on, a small form. The rest of the page waits until it closes, with Escape, a press
+outside, or a button.
+
+The buttons go in the footer, the main one last; `DialogClose` makes any button close it.
+
+<Example id="rules" />
+
+## With a form
+
+A form in a dialog closes on its own success and asks before changes are thrown away.
+`useFormDialog` does both, and starts the form clean on the next opening.
+
+<Example id="with-a-form" />
+
+## Long content
+
+`DialogBody` is the part that scrolls: the title and the buttons stay in view while a long list
+moves between them.
+
+<Example id="long-content" />

@@ -1,0 +1,16 @@
+## Usage
+
+A key in a line of text says how to do something faster: send with a shortcut, add a new line
+with another. `KbdShortcut` writes a shortcut as the person's keyboard does, ⌘↵ on a Mac and
+Ctrl+Enter elsewhere, from the keys `useShortcut` takes; a key that is the same everywhere is a
+plain `Kbd`.
+
+<Example id="composer-hint" />
+
+## A list of shortcuts
+
+A page of shortcuts, or a dialog that `?` opens, lists each action with its keys. The
+platform is only known in the browser, so `KbdShortcut` draws nothing on the server, and the
+keys appear once the page is interactive rather than one platform's keys changing to another's.
+
+<Example id="shortcut-list" />

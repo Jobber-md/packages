@@ -1,0 +1,23 @@
+## Usage
+
+A textarea takes text of several lines: notes, a message, a description. It grows with what is
+typed, from two lines up, so a long text never hides behind a scroll bar of its own.
+
+A limit the server keeps is `maxLength`, and a count under it tells the person where they are.
+
+<Example id="with-label" />
+
+## In a form
+
+In a form of `useForm` it's a `TextareaField`: label, textarea, description and errors, its
+value and errors the form's.
+
+<Example id="in-a-form" />
+
+## Sending with the keyboard
+
+A comment or a chat message sends from the keyboard: `submitShortcut` makes ⌘ or Ctrl with Enter
+run `onSubmit`, while Enter alone still adds a line. Inside a form, without `onSubmit`, the
+shortcut submits the form.
+
+<Example id="send-shortcut" />

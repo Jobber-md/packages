@@ -1,0 +1,18 @@
+## Usage
+
+A command menu is a search over the whole app in a dialog: type, move with the arrows, Enter.
+Its trigger looks like a search field and takes a shortcut, so the menu is a key away from
+anywhere; while it is open the page's own shortcuts wait.
+
+The first result is highlighted, so Enter opens it; Escape clears the search, then closes the
+menu. Choosing a result closes it in `onSelect`.
+
+<Example id="search" />
+
+## Search on the server
+
+Where the results come from a server, `useAsyncOptions` loads them as typing pauses and
+`filter={false}` shows them as they are. `CommandStatus` says "Searching…" meanwhile and tells a
+screen reader how many were found.
+
+<Example id="server-search" />

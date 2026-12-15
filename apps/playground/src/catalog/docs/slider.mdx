@@ -1,0 +1,22 @@
+## Usage
+
+A slider is a number where a rough value is enough and the range matters more than the
+digits: a volume, a threshold, a budget. The label and the value can stand inside it, on
+one line above the track. A number the person must type exactly is a number input.
+
+<Example id="volume" />
+
+## A range
+
+Two values make a range with two thumbs, which never pass each other: a filter's lowest
+and highest price. Each thumb gets its own name, and `format` says how the values read,
+here in euros.
+
+<Example id="price-range" />
+
+## In a form
+
+The form binds the number through `form.Field`: the slider in a `Field` with its label,
+its description and its errors.
+
+<Example id="in-a-form" />

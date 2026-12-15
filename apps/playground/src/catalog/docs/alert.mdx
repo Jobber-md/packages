@@ -1,0 +1,24 @@
+## Usage
+
+An alert is a message that stays on the page: a warning about what's there, a hint, an error
+that keeps something from working. It isn't the result of an action that is over, which is a
+toast, nor what stands in for content that isn't there, which is Empty.
+
+`tone` says what it means, and an icon of the same meaning goes first; an action goes beside
+the text in `AlertActions`.
+
+<Example id="seat-limit" />
+
+## Dismissible
+
+A hint the person may hide ends its actions with `AlertClose`. Its `onClick` hides the alert,
+and the focus goes on to the next stop after it rather than back to the top of the page.
+
+<Example id="dismissible" />
+
+## After an action
+
+An alert that appears after a press, as an error the server returned, takes `role="alert"`,
+so a screen reader announces it. One that is on the page from the start doesn't need it.
+
+<Example id="after-an-action" />

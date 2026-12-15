@@ -1,0 +1,23 @@
+## Usage
+
+A date range picker is a period with both ends: time off, a stay, the dates of a report. The two
+fields take typed dates, and the calendar behind the button takes two clicks, the start and the
+end in either order. The value changes only once both ends are set, so it is always a whole
+range.
+
+<Example id="time-off" />
+
+## In a form
+
+The form package has no field for a range, so it goes in `form.Field` with the kit's `Field`
+around it. `minDays` and `maxDays` hold its length in the calendar, counting both ends.
+
+<Example id="in-a-form" />
+
+## A report filter
+
+With `trigger="button"` it is one button among a report's filters, showing the range or the
+name of the preset it equals. A range chosen there is a draft until Apply, so a page that
+loads its data on each change loads it once.
+
+<Example id="report-filter" />

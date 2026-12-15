@@ -1,0 +1,23 @@
+## Usage
+
+A toast says that an action is done: saved, sent, archived. It comes in the corner for a few
+seconds and goes, so it says nothing that must be read; an error stays until it's closed. A
+message that stays with the page is an Alert.
+
+`toast` is called from anywhere in client code; `Toaster`, once in the root layout, shows them.
+
+<Example id="after-save" />
+
+## Undo
+
+An action that is easy to take back offers it in the toast, rather than asking first in a
+dialog: `action` is the button, and its `onAction` puts things back.
+
+<Example id="undo" />
+
+## While it runs
+
+`toast.promise` shows one toast for the whole request: loading while it runs, then the success
+or the error in its place.
+
+<Example id="promise" />

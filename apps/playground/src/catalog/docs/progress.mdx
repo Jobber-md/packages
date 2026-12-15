@@ -1,0 +1,14 @@
+## Usage
+
+A progress bar shows how far a task got that takes long enough to wait for: an upload, an
+import. It fills as `value` grows, and its label says what is under way. A measure that isn't
+a task, as a quota, is a Meter.
+
+<Example id="upload" />
+
+## Unknown length
+
+When the end isn't known yet, `value={null}` slides the bar instead of filling it, and a screen
+reader hears it as busy. Leave out `ProgressValue`, which would have nothing to say.
+
+<Example id="unknown-length" />

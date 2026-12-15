@@ -1,0 +1,17 @@
+## Usage
+
+A tree shows a hierarchy whose branches open and close: categories, folders, an organisation.
+Give it the whole hierarchy in `items` and it draws the rows; it is one tab stop, and the
+arrow keys move through it.
+
+`value` is the chosen item, `defaultExpanded` the branches open at first.
+
+<Example id="usage" />
+
+## Navigation
+
+As a menu of pages, `mode="none"` chooses nothing: `current` marks the page that is open and
+opens its branch, and `onAction` runs when an item is pressed. Rows written by hand take an
+icon or a label of their own; `items` still gives the tree its shape.
+
+<Example id="navigation" />

@@ -1,0 +1,25 @@
+## Usage
+
+A phone input takes a number with its country. The person types it as their country writes it,
+or pastes it with its `+`, and the value is E.164, `+37369123456`, the one form a server and an
+SMS provider take.
+
+`defaultCountry` is the country of most of the app's people; `suggested` puts the next ones at
+the top of the list. A number its country has none like is reported by `onInvalidChange` once
+the input is left, for the field to say so.
+
+<Example id="with-country" />
+
+## In a form
+
+In a form of `useForm` it's a `PhoneField`, which says when a number doesn't exist in its
+country and holds the submit until it's fixed.
+
+<Example id="in-a-form" />
+
+## Some countries only
+
+A service that reaches some countries only lists them in `countries`: the list offers no
+other, and a pasted number switches the input to one of them only.
+
+<Example id="some-countries" />

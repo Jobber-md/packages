@@ -1,0 +1,25 @@
+## Usage
+
+A calendar is for a day chosen on the page itself, where the month is worth seeing: a
+delivery slot, a booking. A day in a form, typed or chosen, is a `DatePicker`, which opens this
+calendar in a popup.
+
+`min`, `max` and `unavailable` say which days can't be taken; they stay focusable, so a keyboard
+user hears them too.
+
+<Example id="delivery-day" />
+
+## A range
+
+With `mode="range"` the first click is the start and the second the end, and the value changes
+once both are set. `minDays` and `maxDays` hold a stay's length, and a range over an unavailable
+day is refused unless `allowUnavailable` lets it through.
+
+<Example id="booking-range" />
+
+## Marked days
+
+`marked` underlines the days that have something on them, so the calendar works as the index
+of an agenda beside it.
+
+<Example id="marked-days" />

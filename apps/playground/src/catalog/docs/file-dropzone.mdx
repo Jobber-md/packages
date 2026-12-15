@@ -1,0 +1,14 @@
+## Usage
+
+A dropzone takes files dropped on it, pasted, or chosen with a click anywhere on it. It keeps
+nothing and uploads nothing: each choice goes to `onFiles`, the files that passed `accept`,
+`maxSize` and `maxFiles`, and beside them those refused, each with why, for the page to say.
+
+<Example id="attachments" />
+
+## In a form
+
+In a form the field holds what the dropzone handed over, and the dropzone is named by the
+field's label through `aria-labelledby`. Its `invalid` gives it the field's red border.
+
+<Example id="in-a-form" />

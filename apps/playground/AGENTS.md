@@ -55,8 +55,9 @@ component with its props as controls, and a page for the theme. It has no build,
 - **An example** is `<Example id="in-a-form" />` in the document and the file
   `src/catalog/examples/<slug>/<id>.tsx`, `'use client'` and a default export. Its page draws it and shows that file
   under it, read as text (`?raw`, a rule in `next.config.ts`), so the code is what runs. So an example is written as an
-  app's code: the kit and `lucide-react` through their package names, React, invented data in the file, no `#/…`
-  import. An example takes no controls: what the controls set is the workbench's.
+  app's code: the kit and `lucide-react` through their package names, React, Next where the kit asks an app for it
+  (the editor loads through `next/dynamic` with `ssr: false`), invented data in the file, no `#/…` import, so no
+  helper is shared between examples. An example takes no controls: what the controls set is the workbench's.
 - **The contents** beside the document (on an `xl` screen, the kit's `Contents`) are its `##` and `###` headings, read
   from its source; a heading's id is its text (`headingId`, `src/docs/headings.ts`), so a heading is plain text, and two
   of one text fail the page. A link to one (`/components/button#pending`) keeps the controls' query beside it.

@@ -1,0 +1,17 @@
+## Usage
+
+An alert dialog asks one question before something that can't be taken back: Cancel, or the
+action itself. A press outside doesn't close it, so the answer is always a choice.
+
+The work goes in the action's `action`: the dialog shows a spinner on the button meanwhile,
+closes once it resolves `true`, and stays open for another try when it resolves `false`.
+
+<Example id="delete" />
+
+## Asked from a handler
+
+When the question comes from code, a row's button or a menu item, `createConfirm` makes one
+dialog for the whole list. `await confirm(row)` opens it with that row and gives back the answer,
+and the content reads the row from `state.payload`.
+
+<Example id="confirm" />

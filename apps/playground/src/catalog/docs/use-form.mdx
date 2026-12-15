@@ -1,0 +1,27 @@
+## Usage
+
+`useForm` keeps a form's values on its schema, any Standard Schema: zod, valibot, arktype. The
+fields of `@jobber-space/form` take their paths with `form.field(path)`, the form element takes
+`form.props` and the submit button `form.submit`.
+
+`onSubmit` gets the values once the schema takes them, and returns the server's result as it
+is; `onSuccess` runs when it's `ok`. While it's on its way the form is `pending`, and
+`useFormStore` reads that, or whether anything has `changed`, where the page shows it.
+
+<Example id="profile" />
+
+## Validation on blur
+
+Nothing is checked until the first submit, unless `validate` says otherwise. A form where the
+person should meet a rule as they go, a new password, takes `'blur'`: a field shows its errors
+once it's left, then again at every change.
+
+<Example id="validate-on-blur" />
+
+## A refusal of the server
+
+Some things only the server knows: an email already taken, a code expired. `onSubmit` returns
+its refusal, `ok: false` with a problem whose `fields` are texts by path, and each shows under
+its field, which takes the focus.
+
+<Example id="server-refusal" />

@@ -1,0 +1,17 @@
+## Usage
+
+A form in a dialog takes `useFormDialog`: closing the dialog with changes, by Cancel, Escape or
+a press outside, asks whether to discard them, and once it has closed the form goes back to
+its starting point. Saved, nothing is lost: `onSubmit` closes it without asking.
+
+When the dialog edits a record, `defaults` is that record, so the next opening starts from what
+was saved last.
+
+<Example id="edit-member" />
+
+## A new record
+
+A dialog that adds a record needs no `defaults`: every opening starts from the empty form, even
+after one was cancelled halfway.
+
+<Example id="new-member" />

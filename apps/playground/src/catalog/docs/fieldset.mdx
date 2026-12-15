@@ -1,0 +1,22 @@
+## Usage
+
+A field set gathers fields that belong together under one title, its legend: an address, a
+contact person, the hours of a day. A screen reader names each field with its set, so "City"
+is read as the delivery address's city.
+
+<Example id="address" />
+
+## In a form
+
+A group of radios or checkboxes is one value with one name, which the legend gives: the group
+needs no label of its own. In a form of `useForm` the set goes in `form.Field`, inside a
+`Field` that shows its errors.
+
+<Example id="in-a-form" />
+
+## Disabled together
+
+`disabled` on the set disables every control in it at once, even before the page's scripts
+run: the part of a form that doesn't apply now.
+
+<Example id="disabled-together" />

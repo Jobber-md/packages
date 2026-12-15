@@ -1,0 +1,18 @@
+## Usage
+
+`createTextEditor` makes an editor of the features an app chooses, for a text that needs
+fewer than `TextEditor` has, or one of the app's own. `toolbar` puts their tools in an order
+of its own, with `'|'` between groups; undo and redo always come last.
+
+Call it once, outside components: each call is a new component, and one made in a render
+would start the text anew.
+
+<Example id="own-toolbar" />
+
+## A kind of text
+
+`createTextSchema` names what a kind of text may hold, once, for its editor, its reader
+(`createTextView`) and the check of what is stored: each refuses features that aren't the
+schema's. `check` tells whether a stored text still opens, before a feature is taken away.
+
+<Example id="schema-and-reader" />

@@ -1,0 +1,18 @@
+## Usage
+
+A one-time code is one real input under a slot per character, so typing, pasting and the
+phone's offer of the code from an SMS fill every slot at once, and a screen reader meets one
+field with the whole code.
+
+`onValueCommit` runs once every slot is filled: the moment to check the code. A wrong one
+shows under it, and goes as soon as the person types again.
+
+<Example id="verify-code" />
+
+## In a form
+
+In a form of `useForm` it's an `OtpField`, digits only, with the browser's `one-time-code`
+autofill. Its `onComplete` can submit the form as the last digit comes in, while the button
+stays for a person who wants it.
+
+<Example id="in-a-form" />

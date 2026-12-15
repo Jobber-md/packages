@@ -1,0 +1,15 @@
+## Usage
+
+An image cropper is the part of a picture to keep, chosen before it's saved. A frame keeps the
+selection still and moves the picture under it, as an avatar wants; the crop comes back in the
+picture's own pixels, and `cropImage` cuts it into a new file in the browser.
+
+<Example id="avatar" />
+
+## A chosen file
+
+The picture is often one the person has just chosen: a `FileDropzone` hands over the file, the
+cropper shows it from a blob URL, and the file cut from it is what gets uploaded. A box moves
+and resizes its selection by the handles, held to `aspectRatio` for a banner.
+
+<Example id="chosen-file" />

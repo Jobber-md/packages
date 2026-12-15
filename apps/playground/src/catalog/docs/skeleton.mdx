@@ -1,0 +1,15 @@
+## Usage
+
+Skeletons hold the place of content while it loads, in its shape and size, so the page doesn't
+jump when it comes. They are hidden from screen readers; the region that loads takes
+`aria-busy` instead. Each line of text is a `TextSkeleton` of that text's size, and a picture or
+a block a `Skeleton` sized by hand.
+
+<Example id="loading-list" />
+
+## A form that loads
+
+A form whose values come from the server shows a `FieldSkeleton` for each field, as tall as the
+field will be, and a `ControlSkeleton` for its button.
+
+<Example id="loading-form" />

@@ -1,0 +1,24 @@
+## Usage
+
+Pagination moves through a list too long for one page: under a table, in the frame's footer,
+beside what is shown. Give it the page with `onPageChange`, and `total` with `pageSize` or a
+`pageCount`.
+
+It always shows as many places, the first and last pages, the current one's neighbours and a
+gap between them, so the links don't move under the pointer.
+
+<Example id="under-a-table" />
+
+## Links
+
+When each page has its own address, `getHref` makes every part a link: it works before the
+script loads, opens in a new tab, and a router's link goes in `render`.
+
+```tsx
+<Pagination
+  aria-label="Customer pages"
+  page={page}
+  pageCount={10}
+  getHref={(to) => `?page=${to}`}
+/>
+```

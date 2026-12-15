@@ -1,0 +1,26 @@
+## Usage
+
+Each field of `@jobber-space/form` is a control with its label, description and errors, bound
+to a path of the form by `form.field(path)`. Its type is the path's: a field can't be given a
+path it can't write.
+
+A short list of choices is a `SelectField`; a long one, searched as it's typed, a
+`ComboboxField`. Both take ids and show labels.
+
+<Example id="choose-from-list" />
+
+## Optional values
+
+An API leaves out what isn't set rather than sending `''` or 0, and the fields write what the
+path takes. A text field stores `null` once emptied with `empty`, a number field stores `null`
+and shows its placeholder, and a switch or a checkbox left alone stays unset.
+
+<Example id="optional-values" />
+
+## A group of fields
+
+Fields that belong together, a period's two days, an address, become a component of the app's
+own that takes one path's field and hands `subField(field, key)` to each of its own. Any form
+with a path of that shape can use it.
+
+<Example id="field-group" />

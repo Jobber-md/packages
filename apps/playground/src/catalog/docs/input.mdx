@@ -1,0 +1,24 @@
+## Usage
+
+An input takes one line of text: a name, an email, a search. It goes in a `Field` with a
+`FieldLabel`, which names it and ties its description and errors to it. A placeholder is an
+example of the value, never its label.
+
+`type`, `autoComplete` and `inputMode` are the browser's own: the right ones bring the right
+keyboard on a phone and the value the browser has saved.
+
+<Example id="with-label" />
+
+## In a form
+
+In a form of `useForm` an input is a `TextField`: label, input, description and errors in one,
+its value and errors the form's.
+
+<Example id="in-a-form" />
+
+## Controlled
+
+`value` and `onValueChange` keep the text in state, for a page that shows something made of it
+while it's typed.
+
+<Example id="controlled" />

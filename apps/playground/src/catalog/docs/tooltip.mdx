@@ -1,0 +1,17 @@
+## Usage
+
+A tooltip is a short line on hover and focus. Its most common job is naming an icon button: the
+button keeps its `aria-label`, and `type="label"` tells the tooltip it says the same, so a screen
+reader doesn't hear it twice.
+
+What a person needs to read to get on, a touch screen never shows: it goes on the page, not in a
+tooltip.
+
+<Example id="icon-buttons" />
+
+## Why it can't run
+
+A button that can't run now stays on the page, disabled, and its tooltip says why and what to do.
+`focusableWhenDisabled` keeps it in reach of the keyboard, so the reason is heard too.
+
+<Example id="disabled-reason" />

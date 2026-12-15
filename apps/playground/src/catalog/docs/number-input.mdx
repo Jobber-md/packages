@@ -1,0 +1,23 @@
+## Usage
+
+A number input takes a number typed or stepped with its buttons or the arrow keys. `min` and
+`max` keep it in bounds, and a number typed outside them is brought back once the input is
+left. It's written as the page's language writes numbers.
+
+The value is a number, or `null` while the input is empty.
+
+<Example id="with-bounds" />
+
+## In a form
+
+In a form of `useForm` it's a `NumberField`. Its path holds `number | null`, `null` once emptied,
+so a schema can say a number is needed.
+
+<Example id="in-a-form" />
+
+## Money and percents
+
+`format` takes `Intl.NumberFormat`'s options: a price shows its currency, a share its percent
+sign, while the value stays a plain number. A percent is a fraction: 50% is `0.5`.
+
+<Example id="currency" />

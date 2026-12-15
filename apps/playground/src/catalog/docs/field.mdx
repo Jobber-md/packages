@@ -1,0 +1,26 @@
+## Usage
+
+A field is a control with its label, its description and its error, wired together: the label
+names the control, the description and the error are read with it, and an invalid field marks
+the control `aria-invalid`. Every control of a form sits in one.
+
+`invalid` says when the error shows. A check of the app's own waits until the person leaves the
+input, so the error doesn't interrupt them while they type.
+
+<Example id="with-error" />
+
+## Settings in rows
+
+A settings page puts the label and its description on the left and the control on the right:
+`orientation="responsive"` does it from the `FieldGroup`'s medium width up, and stacks them on a
+narrow screen. A `FieldSeparator` draws a line between rows.
+
+<Example id="settings-rows" />
+
+## In a form
+
+A control the form package has no field for gets one written once: `useField` gives its value
+and errors, `useFieldRoot` marks where it stands on the `Field` and reports its blur once the
+focus has left all of its parts, and `FieldErrors` shows the form's texts.
+
+<Example id="in-a-form" />

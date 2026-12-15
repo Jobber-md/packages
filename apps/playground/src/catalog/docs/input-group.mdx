@@ -1,0 +1,24 @@
+## Usage
+
+An input group puts something inside the input's frame: an icon that says what the input is
+for, a unit or a prefix, a button that acts on what's typed. Pressing the icon or the text
+focuses the input, and the frame shows its focus.
+
+A button in the group has only an icon, so it takes an `aria-label`. A search that clears shows
+its button only while there is something to clear.
+
+<Example id="search" />
+
+## In a form
+
+The form has no field of its own for a group: it goes in `form.Field`, inside a `Field` with
+its label and errors, the input taking the field's value, change and blur.
+
+<Example id="in-a-form" />
+
+## A value to copy
+
+A read-only input with a copy button shows a value the person takes elsewhere: an invitation
+link, a key, an address.
+
+<Example id="copy-link" />

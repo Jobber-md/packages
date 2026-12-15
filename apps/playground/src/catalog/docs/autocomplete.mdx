@@ -1,0 +1,23 @@
+## Usage
+
+An autocomplete is a text field that suggests as it is typed: choosing a suggestion fills
+in the text, and any text is still a valid value. When the value must be one of the
+options, an id rather than words, use a combobox.
+
+<Example id="company" />
+
+## In a form
+
+The value is a string, so the field binds it as a text field would, through
+`form.Field`: the autocomplete in a `Field` with its label and its errors.
+
+<Example id="in-a-form" />
+
+## Suggestions from a server
+
+Suggestions a server finds come through `useAsyncOptions`: it waits for the typing to
+pause, drops the answer of a search a newer one replaced, and keeps the last suggestions
+while the next ones load. The autocomplete's own filter is off, as the server has already
+filtered them.
+
+<Example id="server-suggestions" />

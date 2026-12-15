@@ -1,0 +1,17 @@
+## Usage
+
+A line chart shows how a value moves over time, and how two of them move together: this month
+against the last, one shop against another. Each series is a line, named in the legend.
+
+The axis runs from zero to a round number over the highest value unless `max` and `min` say;
+each day is a point a person reaches, with its tooltip.
+
+<Example id="usage" />
+
+## Missing values
+
+A row without a value breaks the line there, and its tooltip says so, rather than drawing a
+fall to zero that never happened. `dots` marks each value, so one alone between two gaps still
+shows.
+
+<Example id="percent" />

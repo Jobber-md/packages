@@ -1,0 +1,14 @@
+## Usage
+
+A time input is a time of day on its own: when a summary is sent, when a shop opens. It shows
+the clock of the page's language, 24 hours or with AM and PM, and its value is always a 24-hour
+`'08:30'`. A day and a time together are a `DateTimePicker`.
+
+<Example id="reminder" />
+
+## In a form
+
+The value is `null` until both parts are typed. As 24-hour strings, two times compare as text,
+so a schema can hold the closing time after the opening one.
+
+<Example id="in-a-form" />

@@ -1,0 +1,23 @@
+## Usage
+
+A checkbox group is a few options of which any can be chosen, none or all: the value is
+the list of the ticked boxes' values. A fieldset's legend names the group, and each box
+keeps its own label.
+
+<Example id="notifications" />
+
+## In a form
+
+The form binds the list through `form.Field`: the group in a `Field` with its legend and
+its errors, as one value of the form. A choice that needs at least one is the schema's
+rule.
+
+<Example id="in-a-form" />
+
+## Select all
+
+A parent box ticks every box of the group, or clears them, and shows a dash while only
+some are ticked. `allValues` tells it what every means, so it draws right before the
+page is interactive.
+
+<Example id="select-all" />

@@ -1,0 +1,20 @@
+## Usage
+
+A checkbox is a yes or no that takes effect when the form is sent: keep me signed in,
+send me a copy. Its label goes beside it, tied to it by the box's `id` or wrapped around
+it, so pressing the words ticks the box too. A setting that takes effect at once is a switch.
+
+<Example id="remember-me" />
+
+## In a form
+
+A form takes the checkbox as `CheckboxField`, from `@jobber-space/form`: the box, its label
+beside it, a description under the label and its error. A box the person must tick, as
+terms of service, is the schema's rule.
+
+<Example id="in-a-form" />
+
+## Several at once
+
+Checkboxes that share one list of values, with a parent box that ticks them all and shows
+a dash while only some are, are a [checkbox group](/components/checkbox-group).
