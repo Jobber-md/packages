@@ -108,12 +108,11 @@ A label on a fill is white or black by the fill's own lightness, so a role set b
 
 `@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
 the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds (`brand`, `ok`, `bad`,
-`warn`, `info`, and `neutral`, the hue of the greys), any colour token by hand, light and dark apart, and tones of the
-app's own (`advanced`).
+`warn`, `info`, and `neutral`, the hue of the greys) and any colour token by hand, light and dark apart (`advanced`).
 
 | Export           | What it does                                                                                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `generateColors` | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
+| `generateColors` | Every colour of a theme, light and dark, by group: `colors.fill['bg-primary'].dark`                                      |
 | `colorTokens`    | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
 | `parseTheme`     | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
 | `themeToCss`     | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
@@ -149,6 +148,7 @@ components share are classes in `styles.css`, so the piece follows the kit's loo
 | `pending-dim`                                    | A pending part (`data-pending`) dims 150ms after the wait begins and lifts 300ms after it ends                                              |
 | `pressable`                                      | The slight shrink while something is pressed                                                                                                |
 | `control-text`                                   | A control's text: 14px, 16px on a touch screen so Safari on iOS doesn't zoom                                                                |
+| `scroll-fade-x`, `scroll-fade-y`                 | Fades the edges of an element that scrolls where there is more to scroll to (`--scroll-fade-size`); `ScrollFade` is a box with it           |
 | `focus-ring`, `tap-target`                       | The focus outline, a 44px tap area on a touch screen                                                                                        |
 
 They are plain classes in `@layer components`, not Tailwind's utilities. A utility on the same element wins over them in
@@ -183,7 +183,13 @@ import tables from './cn-tables';
 export const cn = createCn(tables);
 ```
 
-Its own components with variants take `tailwind-variants` directly.
+Its own components with variants take `tv` and `VariantProps` from `tailwind-variants/lite`, as the kit's `tv` was. The
+lite build merges no classes, so `cn` alone does; the full one (`tailwind-variants`) merges them by `tailwind-merge`,
+which doesn't know the theme's tokens.
+
+A class on a kit component wins over the kit's rule by its layer, in every state: `bg-surface` on a Button is its
+colour under the pointer and pressed too. A colour the component has by its `variant` and `tone` needs no class; one of
+the app's own comes with its states (`bg-lesson hover:bg-lesson-hover active:bg-lesson-pressed`).
 
 ## Moving to the CSS looks
 
@@ -194,11 +200,25 @@ The release that moved the looks to CSS removes `@jobber-space/components/utils`
 node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
 ```
 
-- `cn` from the app's own module, `tv` from `tailwind-variants` (above);
+- `cn` from the app's own module, `tv` and `VariantProps` from `tailwind-variants/lite` (above);
 - a recipe becomes its look's class (`popupSurface` → `'popup-surface'`);
-- `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList, and `data-appearance`
-  `data-variant`;
+- `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList;
+- `data-appearance` becomes `data-variant` where it is the kit's: in a selector on the slot of Radio or RowList, which
+  wrote it, and in their own `className`. Any other is listed and stays, since an app's component may have an
+  `appearance` of its own;
 - `theme.css` becomes `tailwind.css`, and an `@source` into the kit goes.
+
+Some of what changes breaks with no type error and no failed build. The codemod lists what it can see of it, as "check"
+lines; a class that reaches a component from a constant or from `tv` it can't see, so look at the pages too, under the
+pointer and with the sidebar folded.
+
+| In the app                                                                          | What happens now                                                   | Write                                                                                                                                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A shared look under a variant: `focus-visible:focus-ring`, `max-md:scroll-fade-x`   | Nothing is drawn: the looks are plain classes, not utilities       | `focus-ring` bare, it shows on keyboard focus alone; another look bare and taken back by a utility under the opposite variant (`scroll-fade-x md:mask-none`) |
+| A theme variable under Tailwind's name: `bg-[var(--background-color-surface)]`      | It is empty: those names are only the keys of Tailwind's utilities | The kit's own name: `--background-color-surface` is `--surface`, `--background-color-primary` `--bg-primary`, `--border-color-neutral` `--border-neutral`    |
+| A colour on a component with states: `bg-surface` on an outline `Button`            | It holds in every state: the hover and the pressed colour are gone | Nothing, where it repeats the variant's own colour; else the states beside it                                                                                |
+| A frame on `SidebarBrand`: `border-neutral`                                         | It stays in the icon strip, where it was transparent               | `border-neutral sidebar-collapsed:border-transparent`                                                                                                        |
+| A child with a size of its own in a part that stretched it: `SidebarBrand`'s `mark` | It keeps its size, smaller or larger than the mark's square        | `size-full` on the child                                                                                                                                     |
 
 ## Moving off IconButton
 

@@ -680,7 +680,8 @@ The kit no longer exports them. Apps take them in themselves:
 - **`cn`**: the same `cn` library and the same `cn build`, but **over the app's `globals.css`**. Then merging knows
   both the kit's tokens and the app's, which closes the gap in 1.3. `cn.config.mjs` can move over from the kit as it
   is.
-- **`tv`**: `tailwind-variants` directly, for the app's own components.
+- **`tv`**: `tailwind-variants/lite` directly, for the app's own components: the build the kit's own `tv` was, which
+  merges no classes itself.
 
 Codemod: `import { cn } from '@jobber-space/components/utils'` → `import { cn } from '#/lib/cn'`.
 

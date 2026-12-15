@@ -54,7 +54,7 @@ const PENDING_ANNOUNCE_DELAY = 1000;
 
 /**
  * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
- * what it means (one of the six, or an app's own), any with any; solid and primary by default.
+ * what it means (one of the six), any with any; solid and primary by default.
  * They reach the element as `data-variant`, `data-tone`, `data-size` and `data-rounded`, and its
  * look is CSS (button.css), so a `className` of the app's sits above it, no merging.
  *
