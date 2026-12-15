@@ -205,15 +205,21 @@ test('DateInput: a segment takes the className as it is', () => {
   assert.equal(attributesOf(html, 'date-input-segment').class, 'w-12');
 });
 
-test("date-input.css: a DateTimePicker's time, ui-sdk's time input too, is left out", async () => {
-  const css = await readFile(`${src}components/date-input/date-input.css`, 'utf8');
+test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput's look", async () => {
+  const outside = `:not(:where([data-slot='date-time-picker-group'] *))`;
 
-  for (const slot of ['time-input', 'time-input-segment']) {
-    assert.match(
-      css,
-      new RegExp(`\\[data-slot='${slot}'\\]:not\\(\\[data-slot='date-time-picker-group'\\] \\*\\)`),
-    );
-    assert.doesNotMatch(css, new RegExp(`\\[data-slot='${slot}'\\](?!:not)`));
+  for (const file of ['components/date-input/date-input.css', 'styles/utilities/control.css']) {
+    const css = await readFile(`${src}${file}`, 'utf8');
+
+    for (const slot of ['time-input', 'time-input-segment']) {
+      const [, ...after] = css.split(`[data-slot='${slot}']`);
+
+      assert.ok(after.length > 0, `${file} styles ${slot}`);
+
+      for (const rest of after) {
+        assert.ok(rest.startsWith(outside), `${file}: ${slot} outside a picker`);
+      }
+    }
   }
 });
 

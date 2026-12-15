@@ -2,16 +2,58 @@
  * Checkbox: a 16px box in the control border; checked or indeterminate, it fills with the primary
  * colour and its glyph, a tick or a dash, in the colour on it. Needs tokens.css.
  */
+
 @layer components {
   [data-slot='checkbox'] {
-    @apply flex size-4 shrink-0 items-center justify-center rounded-sm border border-control bg-surface text-on-primary;
-    @apply transition-[background-color,border-color] duration-fast ease-out hover:not-data-checked:not-data-indeterminate:border-control-hover;
+    display: flex;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-control);
+    background-color: var(--surface);
+    color: var(--text-on-primary);
+    transition-property: background-color, border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover:not([data-checked]):not([data-indeterminate]) {
+        border-color: var(--border-control-hover);
+      }
+    }
+
     /* ui-sdk marks an invalid field's checkbox with aria-invalid, or its group's: the field reads both. */
-    @apply in-data-invalid:border-danger aria-invalid:border-danger;
-    @apply data-checked:border-primary data-checked:bg-primary data-indeterminate:border-primary data-indeterminate:bg-primary;
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
-    @apply focus-ring;
-    @apply in-data-invalid:focus-visible:outline-danger-focus aria-invalid:focus-visible:outline-danger-focus;
+    :where([data-invalid]) & {
+      border-color: var(--border-danger);
+
+      &:focus-visible {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--border-danger);
+
+      &:focus-visible {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[data-checked],
+    &[data-indeterminate] {
+      border-color: var(--border-primary);
+      background-color: var(--bg-primary);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
   }
 
   /*
@@ -21,10 +63,20 @@
    * Reduced motion makes the durations 0.
    */
   [data-slot='checkbox-indicator'] {
-    @apply flex transition-[opacity,scale] duration-fast ease-out;
-    @apply data-unchecked:not-data-indeterminate:opacity-0;
-    @apply data-ending-style:opacity-0 data-starting-style:opacity-0;
-    @apply data-ending-style:scale-75 data-starting-style:scale-75;
+    display: flex;
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &[data-unchecked]:not([data-indeterminate]) {
+      opacity: 0;
+    }
+
+    &[data-ending-style],
+    &[data-starting-style] {
+      opacity: 0;
+      scale: 0.75;
+    }
   }
 
   /*
@@ -32,10 +84,23 @@
    * at that size. The box's state shows one of them.
    */
   [data-slot='checkbox-check'] {
-    @apply size-icon-sm stroke-3 in-data-indeterminate:hidden;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    stroke-width: 3;
+
+    :where([data-indeterminate]) & {
+      display: none;
+    }
   }
 
   [data-slot='checkbox-dash'] {
-    @apply hidden size-icon-sm stroke-3 in-data-indeterminate:block;
+    display: none;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    stroke-width: 3;
+
+    :where([data-indeterminate]) & {
+      display: block;
+    }
   }
 }

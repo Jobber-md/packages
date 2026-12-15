@@ -7,16 +7,20 @@
  *
  * A DateTimePicker's time is ui-sdk's time input too, with a look of its own in the picker's box
  * (date-time-picker.css). It keeps ui-sdk's `time-input` slot, which a Field reads to find its
- * control, so the rules here leave out a time inside a DateTimePicker's box.
+ * control, so the rules here leave out a time inside a DateTimePicker's box, by a `:where()`, so they weigh one
+ * attribute, as a part's own rule does.
  */
+
 @layer components {
   [data-slot='date-input'],
-  [data-slot='time-input']:not([data-slot='date-time-picker-group'] *) {
+  [data-slot='time-input']:not(:where([data-slot='date-time-picker-group'] *)) {
     --ui-control-h: var(--height-control-md);
 
-    @apply control-group;
     /* No buttons in it, so it clips what a narrow field can't hold. */
-    @apply cursor-text overflow-hidden px-2.5 tabular-nums;
+    cursor: text;
+    overflow: hidden;
+    padding-inline: 0.625rem;
+    font-variant-numeric: tabular-nums;
 
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
@@ -33,12 +37,55 @@
 
   /* As wide as its digits (tabular, a `ch` each) and half a digit for its focus fill's padding. */
   [data-slot='date-input-segment'],
-  [data-slot='time-input-segment']:not([data-slot='date-time-picker-group'] *) {
-    @apply h-6 w-[2.5ch] shrink-0 rounded-sm bg-transparent px-0.5 text-center control-text text-neutral caret-transparent outline-none;
-    @apply selection:bg-transparent placeholder:text-neutral-subtle;
-    @apply focus:bg-primary focus:text-on-primary focus:placeholder:text-on-primary;
-    @apply disabled:cursor-not-allowed;
-    @apply data-[type=dayPeriod]:w-[3.5ch] data-[type=year]:w-[4.5ch];
-    @apply data-[type=literal]:w-auto data-[type=literal]:px-0 data-[type=literal]:text-neutral-muted;
+  [data-slot='time-input-segment']:not(:where([data-slot='date-time-picker-group'] *)) {
+    height: 1.5rem;
+    width: 2.5ch;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    padding-inline: 0.125rem;
+    text-align: center;
+    color: var(--text-neutral);
+    caret-color: transparent;
+    outline-style: none;
+
+    & *::selection {
+      background-color: transparent;
+    }
+
+    &::selection {
+      background-color: transparent;
+    }
+
+    &::placeholder {
+      color: var(--text-neutral-subtle);
+    }
+
+    &:focus {
+      background-color: var(--bg-primary);
+      color: var(--text-on-primary);
+
+      &::placeholder {
+        color: var(--text-on-primary);
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &[data-type='dayPeriod'] {
+      width: 3.5ch;
+    }
+
+    &[data-type='year'] {
+      width: 4.5ch;
+    }
+
+    &[data-type='literal'] {
+      width: auto;
+      padding-inline: 0;
+      color: var(--text-neutral-muted);
+    }
   }
 }

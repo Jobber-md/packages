@@ -4,15 +4,35 @@
  * 44px of it counts on a touch screen: the label beside it isn't always next to it (a horizontal
  * Field puts it across the row). Needs tokens.css.
  */
+
 @layer components {
   [data-slot='switch'] {
-    @apply relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-pill bg-control p-0.5;
-    @apply tap-target;
-    @apply transition-[background-color] duration-fast ease-out;
-    @apply data-checked:bg-primary;
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
-    @apply focus-ring;
-    @apply data-invalid:focus-visible:outline-danger-focus;
+    position: relative;
+    display: inline-flex;
+    height: 1.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-control);
+    padding: 0.125rem;
+    transition-property: background-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &[data-checked] {
+      background-color: var(--bg-primary);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-invalid]:focus-visible {
+      outline-color: var(--text-danger);
+    }
   }
 
   /*
@@ -20,7 +40,21 @@
    * and it jumps; the track's colour change still marks the state.
    */
   [data-slot='switch-thumb'] {
-    @apply size-4 rounded-pill bg-surface shadow-raised transition-[translate] duration-normal ease-out;
-    @apply data-checked:translate-x-4 rtl:data-checked:-translate-x-4;
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--surface);
+    box-shadow: var(--elevation-raised);
+    transition-property: translate;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    &[data-checked] {
+      translate: 1rem 0;
+    }
+
+    &:where(:dir(rtl))[data-checked] {
+      translate: -1rem 0;
+    }
   }
 }

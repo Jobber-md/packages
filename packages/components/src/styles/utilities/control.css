@@ -141,9 +141,10 @@
 /*
  * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
  * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
- * part's own rule does, and this file comes before the components' files (styles.css), so a
- * part's own rule still overrides it. A part that takes a look under a longer selector (a
- * dialog's content, a `time-input` outside a picker) applies it in its own file.
+ * part's own rule does (a `time-input` outside a picker by a `:where()`), and this file comes
+ * before the components' files (styles.css), so a part's own rule still overrides it. A part that
+ * takes a look under a longer selector (a dialog's content) applies it in its own file, and so
+ * does one whose CSS still uses Tailwind (docs/plain-css-proposal.md, step 3).
  */
 @layer components {
   :is(
@@ -161,13 +162,35 @@
 
   :is(
     [data-slot='combobox-chips'],
+    [data-slot='date-input'],
     [data-slot='date-picker-group'],
     [data-slot='date-range-picker-group'],
     [data-slot='date-time-picker-group'],
     [data-slot='input-group'],
     [data-slot='number-input-group'],
-    [data-slot='phone-input']
+    [data-slot='phone-input'],
+    [data-slot='time-input']:not(:where([data-slot='date-time-picker-group'] *))
   ) {
     @apply control-group;
+  }
+
+  :is([data-slot='input-group-input'], [data-slot='number-input-control']) {
+    @apply control-group-input;
+  }
+
+  :is(
+    [data-slot='input-group-button'],
+    [data-slot='number-input-decrement'],
+    [data-slot='number-input-increment']
+  ) {
+    @apply control-group-button;
+  }
+
+  :is(
+    [data-slot='date-input-segment'],
+    [data-slot='phone-input-dial'],
+    [data-slot='time-input-segment']:not(:where([data-slot='date-time-picker-group'] *))
+  ) {
+    @apply control-text;
   }
 }

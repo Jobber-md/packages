@@ -375,3 +375,15 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    there, which weighs what the state does. `test/plain-css.test.mjs` lists the plain files, a group at a time, and
    becomes every file in step 5. Besides the screenshots, every computed style of the group (392 elements, at rest,
    hovered, pressed and focused, with a mouse and a touch screen, `::before` too) is the same in Chrome as on `main`.
+7. **Step 3, the fields.** `input`, `textarea`, `input-group`, `number-input`, `password-input`, `phone-input`,
+   `otp-input`, `field`, `fieldset`, `form`, `checkbox`, `checkbox-group`, `radio`, `radio-group`, `choice-card`,
+   `switch`, `slider` and `date-input` (TimeInput's too) are plain; `select`, `combobox`, `autocomplete` and the
+   pickers go with the popups. `control.css` has a list each for `control-group-input`, `control-group-button` and
+   `control-text`. A `time-input` outside a picker is now told by a `:where()`, so it weighs one attribute and is in
+   the lists too. Every computed style of 1804 cases (sizes, invalid, disabled, read-only, checked, right to left;
+   at rest, hovered, pressed, focused; a mouse and a touch screen) is the same in Chrome as on `main`, but for the
+   empty layers Tailwind put before a thumb's shadow.
+8. **Not held yet: "nothing relies on preflight" (2.7).** The plain files so far, the toned group's and the fields',
+   look the same only beside Tailwind's reset: without it a button has the browser's border, grey background and
+   font, and a part with a border or padding is wider (`box-sizing`). An app sees none of it while Tailwind is
+   required; it has to be settled before step 5 makes Tailwind optional.

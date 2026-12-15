@@ -3,6 +3,7 @@
  * (`@utility control-group`, utilities/control.css). The design's search is this group; its
  * width is the caller's. Its parts read the look from the root's `data-*`. Needs tokens.css.
  */
+
 @layer components {
   [data-slot='input-group'] {
     /*
@@ -14,7 +15,12 @@
     }
 
     &[data-size='lg'] {
-      @apply h-11 rounded-lg md:h-12;
+      height: 2.75rem;
+      border-radius: var(--radius-lg);
+
+      @media (width >= 48rem) {
+        height: 3rem;
+      }
     }
 
     /*
@@ -22,10 +28,25 @@
      * the brand, 2px and apart from it. An invalid one keeps its red border and ring.
      */
     &[data-surface='brand'] {
-      @apply focus-within:outline-2 focus-within:outline-offset-2;
+      &:focus-within {
+        outline-style: solid;
+        outline-width: 2px;
+        outline-offset: 2px;
+      }
 
       &:not([data-invalid], :has([aria-invalid='true'])) {
-        @apply border-transparent focus-within:border-transparent focus-within:outline-on-brand-focus hover:border-transparent;
+        border-color: transparent;
+
+        &:focus-within {
+          border-color: transparent;
+          outline-color: var(--focus-on-brand);
+        }
+
+        @media (hover: hover) {
+          &:hover {
+            border-color: transparent;
+          }
+        }
       }
     }
   }
@@ -35,19 +56,38 @@
    * input. A unit reads as text (muted); an icon is a mark, one step quieter.
    */
   [data-slot='input-group-addon'] {
-    @apply flex shrink-0 items-center justify-center text-neutral-muted first:ps-2 last:pe-2;
-    @apply [&_svg]:size-icon-md [&_svg]:text-neutral-subtle;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-neutral-muted);
+
+    &:first-child {
+      padding-inline-start: 0.5rem;
+    }
+
+    &:last-child {
+      padding-inline-end: 0.5rem;
+    }
+
+    & svg {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+      color: var(--text-neutral-subtle);
+    }
   }
 
   [data-slot='input-group-input'] {
-    @apply control-group-input;
-
     [data-slot='input-group'][data-size='lg'] > & {
-      @apply text-lg;
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
     }
   }
 
   [data-slot='input-group-button'] {
-    @apply control-group-button [&_svg]:size-icon-md;
+    & svg {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 }
