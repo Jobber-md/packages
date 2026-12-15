@@ -61,7 +61,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+
+    /* Between the icon, the label and the count: --tabs-tab-gap where a project sets one. */
+    --ui-tab-gap: var(--tabs-tab-gap, var(--gap-control-md));
+
+    gap: var(--ui-tab-gap);
     font-weight: 500;
     white-space: nowrap;
     color: var(--text-neutral-muted);
@@ -119,16 +123,14 @@
        * alone (named by `aria-label`) stays as the padding puts it.
        */
       &:has(> svg):not([aria-label]) {
-        --ui-tab-icon-outset: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
-
-        gap: calc(0.5rem + var(--ui-tab-icon-outset));
+        gap: calc(var(--ui-tab-gap) + var(--margin-control-icon));
 
         & > svg {
-          margin-inline: calc(var(--ui-tab-icon-outset) * -1);
+          margin-inline: calc(var(--margin-control-icon) * -1);
         }
 
         & > [data-slot='tabs-tab-count'] {
-          margin-inline-start: calc(var(--ui-tab-icon-outset) * -1);
+          margin-inline-start: calc(var(--margin-control-icon) * -1);
         }
       }
     }

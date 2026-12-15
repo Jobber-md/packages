@@ -25,8 +25,8 @@
 
   [data-slot='action-bar'] {
     --ui-action-bar-r: var(--action-bar-radius, var(--radius-lg));
-    --ui-action-bar-ps: var(--action-bar-padding, calc(1rem * var(--density)));
-    --ui-action-bar-py: var(--action-bar-padding, calc(0.5rem * var(--density)));
+    --ui-action-bar-ps: var(--action-bar-padding, var(--padding-surface-md));
+    --ui-action-bar-py: var(--action-bar-padding, var(--padding-surface-xs));
     pointer-events: auto;
     display: flex;
     max-width: 100%;

@@ -48,7 +48,7 @@
     height: var(--height-control-md);
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--gap-control-md);
     border-radius: var(--ui-toolbar-item-r, var(--radius-md));
     padding-inline: var(--padding-control-sm);
     font-size: var(--text-md);

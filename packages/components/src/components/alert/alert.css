@@ -12,8 +12,8 @@
   :is([data-slot='alert'], [data-slot='alert-skeleton']) {
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);
-    padding-inline: var(--alert-padding, calc(0.75rem * var(--density)));
-    padding-block: var(--alert-padding, calc(0.5rem * var(--density)));
+    padding-inline: var(--alert-padding, var(--padding-surface-sm));
+    padding-block: var(--alert-padding, var(--padding-surface-xs));
     border-radius: var(--alert-radius, var(--radius-md));
   }
 

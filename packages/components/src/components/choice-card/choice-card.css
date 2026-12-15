@@ -11,7 +11,7 @@
 
 @layer components {
   [data-slot='choice-card'] {
-    --ui-choice-card-p: var(--choice-card-padding, calc(0.75rem * var(--density)));
+    --ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm));
     --ui-choice-card-r: var(--choice-card-radius, var(--radius-lg));
 
     position: relative;

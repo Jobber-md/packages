@@ -20,7 +20,7 @@
     min-width: 12rem;
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.5rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-xs));
 
     &[data-presentation='sheet'] {
       & [role^='menuitem'] {

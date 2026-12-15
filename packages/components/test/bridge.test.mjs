@@ -78,6 +78,8 @@ const utilities = [
   ['height', 'h'],
   ['size', 'size'],
   ['padding', 'p'],
+  ['margin', 'm'],
+  ['gap', 'gap'],
   ['shadow', 'shadow'],
   ['font', 'font'],
   ['text', 'text'],

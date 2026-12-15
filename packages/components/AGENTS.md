@@ -77,7 +77,11 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   the request's, set in the root layout and never changed after hydration, and it holds the locale alone. Texts never
   come from context: a part's texts are its props.
 - **What a project may set:** a container's padding and radius are a public
-  variable with the theme's default as its fallback, never a fixed value: `--ui-card-p: var(--card-padding-md, calc(1.25rem * var(--density)))`, then `padding: var(--ui-card-p)`.
+  variable with the theme's token as its fallback, never a fixed value: `--ui-card-p: var(--card-padding-md, var(--padding-surface-lg))`, then `padding: var(--ui-card-p)`.
+  The same for the gap between an icon and the text of a control (`--ui-button-gap: var(--button-gap, var(--gap-control-md))`);
+  a control with no variable of its own reads the token. The order is always the component's variable, then the shared
+  scale: never a shared variable over a component's, which would give every size one value. A length no step has
+  (Empty's 32 to 64px, Toast's 14) stays `calc(… * var(--density))` in that place; a gap of a layout stays in rem.
   The private copy is `--ui-*`, never `--_x`; a radius is `var(--radius-lg)`: the radii, the controls' sizes and
   the type are declared on the page and again on every `data-color-scheme` scope, so a scope with its own --roundness
   changes them, and an element without the attribute keeps its page's. Sizes of controls come from --density (tokens.css); what sits inside a padded

@@ -301,7 +301,7 @@
    * page; its footer stays at the bottom, an empty state in the middle.
    */
   [data-slot='table-frame'] {
-    --ui-table-p: var(--table-padding, calc(1rem * var(--density)));
+    --ui-table-p: var(--table-padding, var(--padding-surface-md));
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -365,7 +365,7 @@
     padding-inline: var(--ui-table-p);
 
     @media (width < 48rem) {
-      padding-inline: var(--table-padding, calc(0.75rem * var(--density)));
+      padding-inline: var(--table-padding, var(--padding-surface-sm));
     }
   }
 }

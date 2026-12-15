@@ -17,7 +17,7 @@
      * (--radius-lg otherwise).
      */
     padding: var(--ui-menubar-p);
-    --ui-menubar-p: var(--menubar-padding, calc(0.25rem * var(--density)));
+    --ui-menubar-p: var(--menubar-padding, var(--padding-surface-2xs));
     border-radius: var(--ui-menubar-r);
     --ui-menubar-r: var(--menubar-radius, var(--radius-lg));
 

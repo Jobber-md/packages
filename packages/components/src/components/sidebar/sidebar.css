@@ -38,7 +38,7 @@
   [data-slot='sidebar'],
   [data-slot='drawer-content']:has(> [data-slot='sidebar']) {
     --sidebar-width: var(--width-sidebar);
-    --ui-sidebar-p: var(--sidebar-padding, calc(0.75rem * var(--density)));
+    --ui-sidebar-p: var(--sidebar-padding, var(--padding-surface-sm));
     --sidebar-row-height: var(--height-control-sm);
     --sidebar-item-padding: calc((var(--sidebar-row-height) - var(--size-icon-sm)) / 2);
     --sidebar-width-collapsed: calc(var(--sidebar-row-height) + 2 * var(--ui-sidebar-p));

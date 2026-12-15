@@ -9,6 +9,6 @@
     width: 20rem;
     max-width: var(--available-width);
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popover-padding, calc(1rem * var(--density)));
+    --ui-popup-p: var(--popover-padding, var(--padding-surface-md));
   }
 }

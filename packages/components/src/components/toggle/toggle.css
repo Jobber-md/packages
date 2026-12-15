@@ -9,7 +9,11 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+
+    /* Between the icon and the text: --toggle-gap where a project sets one. */
+    --ui-toggle-gap: var(--toggle-gap, var(--gap-control-md));
+
+    gap: var(--ui-toggle-gap);
 
     /* A tap within 44px on a touch screen. */
     position: relative;
@@ -46,7 +50,7 @@
      * each look's, below. An icon alone (named by `aria-label`) stays as the padding puts it.
      */
     &:has(> svg):not([aria-label]) {
-      gap: calc(0.5rem + var(--ui-toggle-icon-outset));
+      gap: calc(var(--ui-toggle-gap) + var(--ui-toggle-icon-outset));
 
       & > svg {
         margin-inline: calc(var(--ui-toggle-icon-outset) * -1);
@@ -93,7 +97,7 @@
     }
 
     :where([data-slot='toggle-group'][data-variant='segmented']) & {
-      --ui-toggle-icon-outset: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
+      --ui-toggle-icon-outset: var(--margin-control-icon);
 
       height: var(--height-control-sm);
       flex: auto;

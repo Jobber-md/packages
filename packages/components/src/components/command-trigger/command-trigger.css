@@ -20,7 +20,7 @@
     min-width: 0;
     flex-shrink: 1;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control-md);
     overflow: hidden;
     border-radius: var(--radius-md);
     background-color: var(--surface);

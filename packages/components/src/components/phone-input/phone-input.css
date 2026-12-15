@@ -46,7 +46,7 @@
     flex-shrink: 0;
     cursor: default;
     align-items: center;
-    gap: 0.375rem;
+    gap: var(--gap-control-sm);
     align-self: stretch;
     border-start-start-radius: inherit;
     border-end-start-radius: inherit;
