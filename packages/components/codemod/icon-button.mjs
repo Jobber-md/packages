@@ -19,7 +19,7 @@
  * It lists IconButton passed as a value (no tag to take the defaults), a re-export of the entry,
  * and the `icon-button` slot in a selector, whose icon buttons are `button` now, as every Button.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { files, importLine, importsOf } from './css.mjs';
@@ -232,6 +232,7 @@ function main(dirs) {
   console.log(`\n${changed} files changed. Then format, typecheck, and look at the pages.`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// The real path: pnpm links the package into node_modules, and Node resolves the link in the URL alone.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2));
 }

@@ -16,7 +16,7 @@
  * - in CSS, `@jobber-space/components/theme.css` becomes `tailwind.css`, and an `@source` into the
  *   kit goes.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -232,6 +232,7 @@ function main(args) {
 - format, typecheck, and look at the pages.`);
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// The real path: pnpm links the package into node_modules, and Node resolves the link in the URL alone.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2));
 }
