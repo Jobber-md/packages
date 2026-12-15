@@ -49,13 +49,13 @@ test("appearance is variant on the kit's components only", () => {
   assert.match(text, /data-\[variant=plain\]/);
 });
 
-test('a stylesheet imports styles.css and no longer scans the kit', () => {
+test('a stylesheet imports tailwind.css and no longer scans the kit', () => {
   const { text } = transformStyles(
     "@import 'tailwindcss';\n@import '@jobber-space/components/theme.css';\n@source '../node_modules/@jobber-space/components';\n[data-slot='card'][data-appearance='plain'] {}\n",
   );
 
   assert.equal(
     text,
-    "@import 'tailwindcss';\n@import '@jobber-space/components/styles.css';\n[data-slot='card'][data-variant='plain'] {}\n",
+    "@import 'tailwindcss';\n@import '@jobber-space/components/tailwind.css';\n[data-slot='card'][data-variant='plain'] {}\n",
   );
 });

@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/components",
   "version": "0.0.11",
-  "description": "React components on ui-sdk and Tailwind CSS 4, with their theme.",
+  "description": "React components on ui-sdk with their theme, in plain CSS, with or without Tailwind CSS 4.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/packages/issues"
@@ -99,5 +99,10 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "tailwindcss": "^4.3.5"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }

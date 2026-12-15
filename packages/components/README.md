@@ -1,11 +1,13 @@
 # @jobber-space/components
 
-React components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme. Part of
+React components on [ui-sdk](https://github.com/vercel-labs/ui) with their theme, in plain CSS. Part of
 [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add @jobber-space/components
 ```
+
+In an app on Tailwind CSS 4:
 
 ```css
 @layer ui-sdk;
@@ -14,15 +16,28 @@ pnpm add @jobber-space/components
 @import '@jobber-space/components/tailwind.css';
 ```
 
+In an app without it:
+
+```css
+@layer ui-sdk;
+
+@import '@jobber-space/components/styles.css';
+```
+
 ```tsx
 import { Button } from '@jobber-space/components/button';
 ```
 
-Each component is its own entry, `@jobber-space/components/<component>`. `tailwind.css` is `styles.css`, the theme
-and every component's look, with the bridge that names the theme's tokens for Tailwind (`bg-surface`, `rounded-md`,
-`dark:`). The looks are nested rules in `@layer components` by `data-slot`, in plain CSS, so the
-app's own utilities win over them. `styles.css` after Tailwind works the same for now, while it brings the bridge too. The kit has no classes in its components and needs no `@source`. React 19 and Tailwind
-CSS 4 (a peer dependency). MIT.
+Each component is its own entry, `@jobber-space/components/<component>`. `styles.css` is the theme and every
+component's look, nested rules in `@layer components` by `data-slot`, in plain CSS, so the app's own utilities win over
+them. `tailwind.css` is the same with the bridge, which names the theme's tokens for Tailwind (`bg-surface`,
+`rounded-md`, `dark:`): with `styles.css` alone those utilities build nothing, and no error says so. The kit has no
+classes in its components and needs no `@source`. React 19; Tailwind CSS 4 is an optional peer dependency. MIT.
+
+Without Tailwind there is no reset of the page: the kit gives its own parts what they start from (`styles/base.css`),
+and the page's elements, a paragraph or a list inside a Card too, keep the browser's look until the app's CSS says
+otherwise. The page's font and line height are the app's as well. An app's base rules go in `@layer base`, its utilities
+in `@layer utilities`: `styles.css` declares the order.
 
 ## Theme
 
@@ -94,7 +109,7 @@ For a piece of an app's own that no component is (a floating menu on a canvas, a
 components share are classes in `styles.css`, so the piece follows the kit's look instead of a copy of it:
 
 ```tsx
-<div className="anchored-motion in-place-popup popup-surface p-1 [--ui-popup-p:--spacing(1)]">
+<div className="anchored-motion in-place-popup popup-surface p-1 [--ui-popup-p:0.25rem]">
   <div className="list-row">Rename</div>
 </div>
 ```
@@ -161,7 +176,7 @@ node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
 - a recipe becomes its look's class (`popupSurface` → `'popup-surface'`);
 - `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList, and `data-appearance`
   `data-variant`;
-- `theme.css` becomes `styles.css`, and an `@source` into the kit goes.
+- `theme.css` becomes `tailwind.css`, and an `@source` into the kit goes.
 
 ## Moving off IconButton
 

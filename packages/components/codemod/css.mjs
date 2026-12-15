@@ -13,7 +13,7 @@
  *   (`popupSurface` → `'popup-surface'`);
  * - `appearance` becomes `variant` on Badge, Card, Radio, Empty, AudioPlayer and RowList, and in
  *   `data-appearance`; their `…Appearance` types become `…Variant`;
- * - in CSS, `@jobber-space/components/theme.css` becomes `styles.css`, and an `@source` into the
+ * - in CSS, `@jobber-space/components/theme.css` becomes `tailwind.css`, and an `@source` into the
  *   kit goes.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -170,7 +170,7 @@ export function transformScript(source, { cn = '#/lib/cn' } = {}) {
 /** A stylesheet moved: the kit's one entry, and no `@source` into it. */
 export function transformStyles(source) {
   const text = source
-    .replaceAll(`${KIT}/theme.css`, `${KIT}/styles.css`)
+    .replaceAll(`${KIT}/theme.css`, `${KIT}/tailwind.css`)
     .replace(/^[ \t]*@source[^;\n]*@jobber-space\/components[^;\n]*;[ \t]*\n/gm, '')
     .replaceAll('data-appearance', 'data-variant')
     .replaceAll('data-[appearance=', 'data-[variant=');

@@ -11,9 +11,11 @@ pnpm add @jobber-space/editor @jobber-space/components
 
 ```css
 @import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/tailwind.css';
 @import '@jobber-space/editor/editor.css';
 ```
+
+Without Tailwind, `styles.css` in place of the first two imports.
 
 `TextEditor` runs in the browser only: load it where it is shown, without a server render.
 

@@ -4,9 +4,8 @@
  *   @import 'tailwindcss';
  *   @import '@jobber-space/components/tailwind.css';
  *
- * styles.css and the bridge (bridge.css), which names the kit's tokens for Tailwind's utilities
- * and its `dark:` and `sidebar-collapsed:` variants. Until step 5 of docs/plain-css-proposal.md
- * styles.css imports the bridge itself, so this file adds nothing yet: an app that imports it now
- * needn't change then.
+ * styles.css, the kit in plain CSS, and the bridge (bridge.css), which names its tokens for
+ * Tailwind's utilities and gives its `dark:` and `sidebar-collapsed:` variants.
  */
 @import './styles.css';
+@import './bridge.css';

@@ -14,8 +14,7 @@ without Tailwind (`docs/plain-css-proposal.md`). `theme.css` is gone:
   each key reading the kit's variable (`rounded-md` is `border-radius: var(--radius-md)`), and the two variants.
 
 Every utility, `dark:` and `sidebar-collapsed:` give what they gave, and the playground's screenshots are the same. A
-new entry, `@jobber-space/components/tailwind.css`, is the one to import after Tailwind; it is `styles.css` for now, so
-either works until the looks are plain CSS too.
+new entry, `@jobber-space/components/tailwind.css`, is the one to import after Tailwind.
 
 What changes for an app: the radii, the controls' sizes and the type are computed where the page (`:root`) and each
 scope (`data-color-scheme`) declare them, not on every element. `--roundness`, `--density` or `--font-scale` set on an

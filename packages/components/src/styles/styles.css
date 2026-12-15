@@ -1,14 +1,18 @@
 /*
- * `@jobber-space/components/styles.css`: the theme and every component, which is what an app
- * imports after Tailwind:
+ * `@jobber-space/components/styles.css`: the theme and every component, in plain CSS. An app without
+ * Tailwind imports it; one on Tailwind imports tailwind.css, which is this file and the bridge that
+ * gives the tokens their utilities.
  *
- *   @import 'tailwindcss';
- *   @import '@jobber-space/components/styles.css';
- *
- * The components' looks are nested rules in `@layer components`, by their `data-slot`, in plain CSS
- * on the kit's tokens: the app's own utilities, a layer above, win over them. The kit's TSX has no
- * classes, so there is no `@source` into it.
+ * The components' looks are nested rules in `@layer components`, by their `data-slot`, on the kit's
+ * tokens: the app's own utilities, a layer above, win over them, and so does its CSS outside layers.
+ * The kit's TSX has no classes, so there is no `@source` into it.
  */
+/*
+ * The layers in Tailwind's order, so the kit's fall in their places when it comes first or there is
+ * no Tailwind: an app's own rules for an element go in `base`, its utilities in `utilities`.
+ */
+@layer theme, base, components, utilities;
+
 /*
  * The tokens, plain: the shape, the sizes, the type, the motion and the scheme (tokens.css), and
  * the colours (themes/default.css, generateColors' output for the kit's seeds).
@@ -19,12 +23,6 @@
 @import './base.css';
 /* The shared looks, one file per family, before the components that take them. */
 @import './shared/index.css';
-/*
- * The bridge that names the tokens for Tailwind (written from tokens.ts). Nothing of the kit's reads
- * it any more, but an app that imports this file takes its utilities from it, so it stays until that
- * change is released (docs/plain-css-proposal.md, step 5); then only tailwind.css imports it.
- */
-@import './bridge.css';
 
 @import '../components/button/button.css';
 @import '../components/alert/alert.css';
