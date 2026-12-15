@@ -8,11 +8,17 @@
  * --status-dot, resolved on the root, so an indicator's own `data-tone` changes nothing inside a
  * Status. On its own (a row's urgency, the corner of an icon button) it takes its own.
  */
+
 @layer components {
   [data-slot='status'] {
     --status-dot: var(--text-neutral-subtle);
-
-    @apply inline-block max-w-full min-w-0 align-bottom text-sm text-neutral;
+    display: inline-block;
+    max-width: 100%;
+    min-width: 0;
+    vertical-align: bottom;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral);
 
     &[data-tone='primary'] {
       --status-dot: var(--text-primary);
@@ -35,11 +41,13 @@
     }
 
     &[data-size='sm'] {
-      @apply text-xs;
+      font-size: var(--text-xs);
+      line-height: var(--text-xs--line-height);
     }
 
     &[data-size='lg'] {
-      @apply text-md;
+      font-size: var(--text-md);
+      line-height: var(--text-md--line-height);
     }
 
     /*
@@ -48,16 +56,24 @@
      * column.
      */
     &:not([data-overflow='wrap']) {
-      @apply truncate;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     &[data-overflow='wrap'] {
-      @apply whitespace-normal;
+      white-space: normal;
     }
   }
 
   [data-slot='status-indicator'] {
-    @apply inline-block size-1.75 shrink-0 rounded-full bg-current text-neutral-subtle;
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    flex-shrink: 0;
+    border-radius: calc(infinity * 1px);
+    background-color: currentcolor;
+    color: var(--text-neutral-subtle);
 
     &[data-tone='primary'] {
       color: var(--text-primary);
@@ -80,33 +96,49 @@
     }
 
     &[data-size='sm'] {
-      @apply size-1.5;
+      width: 0.375rem;
+      height: 0.375rem;
     }
 
     &[data-size='lg'] {
-      @apply size-2;
+      width: 0.5rem;
+      height: 0.5rem;
     }
 
     /* The corner of an icon button (`relative`), cut out of the page by a ring of its colour. */
     &[data-placement='corner'] {
-      @apply pointer-events-none absolute end-1 top-1 border border-surface;
+      pointer-events: none;
+      position: absolute;
+      inset-inline-end: 0.25rem;
+      top: 0.25rem;
+      border-style: solid;
+      border-width: 1px;
+      border-color: var(--surface);
     }
 
     /* In a Status, in the word's line: the Status's colour, and its size's dot and distance. */
     [data-slot='status'] & {
-      @apply relative -top-px me-2 align-middle text-(--status-dot);
+      position: relative;
+      top: -1px;
+      margin-inline-end: 0.5rem;
+      vertical-align: middle;
+      color: var(--status-dot);
     }
 
     [data-slot='status'][data-size='sm'] & {
-      @apply me-1.5 size-1.5;
+      margin-inline-end: 0.375rem;
+      width: 0.375rem;
+      height: 0.375rem;
     }
 
     [data-slot='status'][data-size='md'] & {
-      @apply size-1.75;
+      width: 0.4375rem;
+      height: 0.4375rem;
     }
 
     [data-slot='status'][data-size='lg'] & {
-      @apply size-2;
+      width: 0.5rem;
+      height: 0.5rem;
     }
   }
 }
