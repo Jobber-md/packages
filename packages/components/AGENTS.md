@@ -1,6 +1,6 @@
 # `@jobber-space/components`
 
-Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with their theme (`src/styles/tokens.css`, `themes/default.css`). The apps import
+Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with their theme (`src/styles/tokens.css`, `themes/default.css`). The apps import
 `@jobber-space/components/<component>`, never ui-sdk itself; what an app needs from ui-sdk directly is re-exported here (as
 `@jobber-space/components/shortcuts` is).
 
@@ -21,7 +21,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Headless.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>` (`src/components/<component>/`),
-  `styles.css` (the theme and every component's CSS) and the plumbing that is no component, each a folder of `src/`
+  `styles.css` (the theme and every component's CSS), `tailwind.css` (the same and the bridge, for an app on Tailwind) and the plumbing that is no component, each a folder of `src/`
   with an exact entry of its own before `./*`: `theme` (the colour scheme's preference and the theme at run time),
   `locale` (`LocaleProvider`, `useLocale`), `diagram-layout` (`layoutLayered`, `layoutTree`), `date` (`todayDate`, `addDays`, `formatDate`), and ui-sdk's
   `preferences`, `shortcuts`, `async-options` and `primitive`, re-exported. Every component's `index.ts` names what it exports:
@@ -77,9 +77,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   the request's, set in the root layout and never changed after hydration, and it holds the locale alone. Texts never
   come from context: a part's texts are its props.
 - **What a project may set:** a container's padding and radius are a public
-  variable with the theme's default as its fallback, never a fixed class: `[--ui-card-p:var(--card-padding-md,calc(--spacing(5)*var(--density)))] p-(--ui-card-p)`.
-  The private copy is `--ui-*` (Tailwind turns `_` into a space in arbitrary values, so never `--_x`); a radius in an
-  arbitrary value is `theme(--radius-lg)`, which the bridge gives as `var(--radius-lg)`: the radii, the controls' sizes and
+  variable with the theme's default as its fallback, never a fixed value: `--ui-card-p: var(--card-padding-md, calc(1.25rem * var(--density)))`, then `padding: var(--ui-card-p)`.
+  The private copy is `--ui-*`, never `--_x`; a radius is `var(--radius-lg)`: the radii, the controls' sizes and
   the type are declared on the page and again on every `data-color-scheme` scope, so a scope with its own --roundness
   changes them, and an element without the attribute keeps its page's. Sizes of controls come from --density (tokens.css); what sits inside a padded
   container against its padding is rounded concentrically (`popup-surface`, `--card-inner-radius`). A pill (a switch,
@@ -101,12 +100,12 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   build no CSS and its look would drop silently: `test/no-classes.test.mjs` holds it. A part's own element, a hidden
   text (`sr-only`) or a default icon takes a `data-slot` and its rule in the component's CSS. The one class is
   CollapsibleTrigger's `group`, a marker for the app's `group-data-open:`, not a look.
-- **Icons** take their size from the part they sit in, by the part's size: its CSS applies
-  `[&_svg:not([class*='size-'])]:size-icon-*` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
+- **Icons** take their size from the part they sit in, by the part's size: its CSS gives
+  `& svg:not([class*='size-'])` a `var(--size-icon-*)` (`icon-xs` in a badge or chip, `icon-sm` for a mark inside a control,
   `icon-md` in controls of every size), so a caller writes the icon without a size. A default icon of another size than the part's
   gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
-  svg:not([class*='size-'])`). Only `size-icon-*`
-  under 20 px, never `size-3`, `size-3.5` or `size-4`; tiles and empty states, which are larger, take Tailwind's scale.
+  svg:not([class*='size-'])`). Only `--size-icon-*`
+  under 20 px, never a length; tiles and empty states, which are larger, take a length in rem.
 - **A control's text** is `control-text` (`shared/control.css`): 16px on a touch screen (`pointer-coarse:`), an
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
@@ -126,7 +125,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   `sidebar-collapsed:`; `styles/bridge.css` and `codemod/cn.config.mjs` are written from it by
   `pnpm --filter @jobber-space/components bridge` after a build, never by hand (`test/bridge.test.mjs` holds the four
   the same). A token added or gone is in tokens.css and tokens.ts in the same change; nothing in the bridge holds a
-  value (docs/plain-css-proposal.md, 2.5).
+  value but the few looks that are utilities there too (docs/plain-css-proposal.md, 2.5).
 - **Colours are computed in JS, not in CSS:** `generateColors` (`src/theme/generate-colors.ts`) makes every colour
   from the seeds, and `styles/themes/default.css` is its output for the kit's own, written by
   `pnpm --filter @jobber-space/components default-theme` after a build (`test/theme.test.mjs` holds the two the same).
@@ -164,9 +163,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   token (`var(--radius-md)`) or a length in rem, a hover stands in `@media (hover: hover)`, and an animation's `@keyframes`
   are in `tokens.css`: Tailwind's own are there only while something uses them.
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,
-  for `[data-slot]` alone, so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
+  for `[data-slot]` alone (and the box of the looks that set a size, which an app's own element takes as classes), so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
   slot of its own (an icon in a part that isn't a flex row) writes its `display`, margin and padding in the component. `styles.css` imports
-  every component's file after the tokens and the bridge; the axes' values are `<name>Variants` for the playground, in a module
+  every component's file after the tokens, the base and the shared looks, and never the bridge (`tailwind.css` does); the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

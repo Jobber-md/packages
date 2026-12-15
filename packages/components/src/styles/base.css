@@ -6,6 +6,7 @@
  *
  * The kit's parts alone (`data-slot`), never the page's elements: the page's look is the app's. So
  * an element of the page's own inside a part (a paragraph in a Card) keeps what the page gives it.
+ * One that takes a shared look as a class gets the box that look is measured in, and no more.
  *
  * Every selector weighs nothing (`:where()`) and the layer is under the components, so a part's
  * rule, an app's utility and an app's own base rule for an element all win over it.
@@ -21,6 +22,38 @@
     /* Not the shorthand: the colour is tokens.css's for every element. */
     border-style: solid;
     border-width: 0;
+    /* A phone flashes grey over what is tapped; a part shows its press itself. */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The looks that set a size, a padding or a border (shared/), which count the whole box. */
+  :where(
+    .container,
+    .control,
+    .control-group,
+    .control-group-button,
+    .control-group-input,
+    .dialog-frame,
+    .list-group-label,
+    .list-row,
+    .list-separator,
+    .modal-width-2xl,
+    .modal-width-lg,
+    .modal-width-md,
+    .modal-width-sm,
+    .modal-width-xl,
+    .overlay-button,
+    .overlay-clear,
+    .overlay-group,
+    .overlay-input,
+    .overlay-trigger,
+    .popup-arrow,
+    .popup-arrow-border,
+    .popup-body,
+    .popup-body-viewport,
+    .popup-surface
+  ) {
+    box-sizing: border-box;
   }
 
   :where(button, input, select, textarea):where([data-slot]) {

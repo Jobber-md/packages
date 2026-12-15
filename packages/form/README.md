@@ -10,9 +10,11 @@ pnpm add @jobber-space/form @jobber-space/components
 
 ```css
 @import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/tailwind.css';
 @import '@jobber-space/form/form.css';
 ```
+
+Without Tailwind, `styles.css` in place of the first two imports.
 
 ```tsx
 import { Button } from '@jobber-space/components/button';

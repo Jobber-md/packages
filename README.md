@@ -7,7 +7,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 
 | Package                                                         | What it is                                                                                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) and Tailwind CSS 4, with their theme                                         |
+| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) with their theme, in plain CSS                                               |
 | [`@jobber-space/form`](packages/form)                           | `useForm` on Standard Schema, and fields built from the components                                                                     |
 | [`@jobber-space/editor`](packages/editor)                       | A rich text editor on Tiptap, its reader for the server and its schema                                                                 |
 | [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                                                                |
@@ -34,14 +34,24 @@ would take the next one. A library that must be one copy in an app is a peer dep
 pnpm add @jobber-space/components @jobber-space/form
 ```
 
-The app's stylesheet imports Tailwind, then the kit's styles: the theme and every component's look, nested rules in
-`@layer components`, so the app's own utilities win over them:
+The app's stylesheet imports the kit's styles: the theme and every component's look, nested rules in
+`@layer components`, so the app's own utilities win over them. An app on Tailwind CSS 4 imports them after it, with the
+theme's tokens as utilities (`bg-surface`, `rounded-md`):
 
 ```css
 /* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style wins over it. */
 @layer ui-sdk;
 
 @import 'tailwindcss';
+@import '@jobber-space/components/tailwind.css';
+@import '@jobber-space/form/form.css';
+```
+
+An app without Tailwind imports the plain CSS alone:
+
+```css
+@layer ui-sdk;
+
 @import '@jobber-space/components/styles.css';
 @import '@jobber-space/form/form.css';
 ```

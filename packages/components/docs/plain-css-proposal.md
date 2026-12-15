@@ -424,3 +424,11 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
     Every computed style of the components, the fields, the editor and each class (3229 elements, 200 rounds of random
     states as in item 9) is the same in Chrome as on `main`, but for `nested-dialog-motion`, which no longer brings a
     clock of its own: it is written beside `modal-motion` and takes that one's.
+12. **Step 5 as built.** `styles.css` declares the order of the layers and no longer imports the bridge; `tailwind.css`
+    is the two. `tailwindcss` is an optional peer. No released version had `styles.css`, so an app goes from `theme.css`
+    straight to `tailwind.css`, and the codemod does that. For an app on Tailwind the CSS built from `tailwind.css` is
+    the one `main` gave, but for the line with the layers' order and two additions to `base.css`, which its preflight
+    says already. Both were found by an app without Tailwind, built from the packed packages: a shared look on an
+    element with no `data-slot` was measured without its padding and border, so `base.css` names the looks that set a
+    size (a test holds the list), and a tapped part flashed grey. That app and its twin on Tailwind are drawn the same
+    in Chrome and WebKit: buttons, fields, a dialog, a menu, a select, a tooltip, a table and the editor, light and dark.

@@ -60,6 +60,18 @@ test('every plain file is one styles.css imports', () => {
   }
 });
 
+/*
+ * An app without Tailwind gets nothing of its syntax, and one with it gets the bridge: without the
+ * bridge `bg-surface` would build nothing, with no error.
+ */
+test('styles.css leaves the bridge to tailwind.css, and orders the layers first', () => {
+  const imports = (file) => [...code(file).matchAll(/@import '([^']+)';/g)].map(([, id]) => id);
+
+  assert.deepEqual(imports('styles/tailwind.css'), ['./styles.css', './bridge.css']);
+  assert.ok(!imports('styles/styles.css').some((id) => /bridge|tailwind/.test(id)));
+  assert.match(code('styles/styles.css').trim(), /^@layer theme, base, components, utilities;/);
+});
+
 /** The classes of the shared looks. */
 const classes = [
   ...new Set(
@@ -168,6 +180,35 @@ test("base.css styles the kit's parts alone, with no weight", () => {
 
   for (const selector of selectors) {
     assert.match(selector, /^(:where\((?:[^()]|\([^()]*\))*\))+(::[\w-]+)?$/, selector);
-    assert.match(selector, /\[data-slot\]/, selector);
+    assert.ok(selector.includes('[data-slot]') || /^:where\(\s*\./.test(selector), selector);
   }
+});
+
+/*
+ * A look on an app's own element has no `data-slot`, so base.css names the looks whose numbers
+ * count the padding and the border in: without Tailwind's reset they would come out larger.
+ */
+test('base.css gives every look that sets a size its box', () => {
+  const list = /:where\(([^)]*)\)\s*\{\s*box-sizing/.exec(code('styles/base.css'))[1];
+  const boxed = [...list.matchAll(/\.([\w-]+)/g)].map(([, name]) => name);
+
+  const sized = new Set();
+
+  for (const file of shared.filter((name) => !name.endsWith('/prose.css'))) {
+    for (const [, selector, body] of code(file).matchAll(/([^{};]*)\{(?=([^{}]*))/g)) {
+      // A pseudo-element's size is its own, not the element's.
+      if (/::[\w-]+\s*$/.test(selector)) {
+        continue;
+      }
+
+      if (/(?<![\w-])(padding|border|((min|max)-)?(width|height))[\w-]*\s*:/.test(body)) {
+        for (const [, name] of selector.matchAll(/(?<=^|[\s,(])\.([a-z][\w-]*)/g)) {
+          sized.add(name);
+        }
+      }
+    }
+  }
+
+  assert.ok(sized.size > 15);
+  assert.deepEqual(new Set(boxed), sized);
 });
