@@ -3,20 +3,31 @@
  * (`@utility control-group`, utilities/control.css). `data-size` on the group is its height, sm
  * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
  */
+
 @layer components {
   [data-slot='number-input'] {
-    @apply flex flex-col gap-2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 
   [data-slot='number-input-scrub-area'] {
-    @apply cursor-ew-resize select-none;
+    cursor: ew-resize;
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   [data-slot='number-input-group'] {
     --ui-control-h: var(--height-control-md);
 
     /* ui-sdk marks the input inside an invalid field, not the frame: the frame reads the field. */
-    @apply in-data-invalid:border-danger in-data-invalid:focus-within:outline-danger-focus;
+    :where([data-invalid]) & {
+      border-color: var(--border-danger);
+
+      &:focus-within {
+        outline-color: var(--text-danger);
+      }
+    }
 
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
@@ -32,7 +43,8 @@
   }
 
   [data-slot='number-input-control'] {
-    @apply control-group-input text-center tabular-nums;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   /*
@@ -42,15 +54,31 @@
    */
   [data-slot='number-input-decrement'],
   [data-slot='number-input-increment'] {
-    @apply control-group-button border-control [&>svg:not([class*='size-'])]:size-icon-md;
-    @apply [&>svg]:transition-[scale] [&>svg]:duration-fast [&>svg]:ease-out active:[&>svg]:scale-85;
+    border-color: var(--border-control);
+
+    & > svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    & > svg {
+      transition-property: scale;
+      transition-duration: var(--transition-duration-fast);
+      transition-timing-function: var(--ease-out);
+    }
+
+    &:active > svg {
+      scale: 0.85;
+    }
   }
 
   [data-slot='number-input-decrement'] {
-    @apply border-e;
+    border-inline-end-style: solid;
+    border-inline-end-width: 1px;
   }
 
   [data-slot='number-input-increment'] {
-    @apply border-s;
+    border-inline-start-style: solid;
+    border-inline-start-width: 1px;
   }
 }

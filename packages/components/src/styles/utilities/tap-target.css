@@ -48,7 +48,9 @@
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
-    [data-slot='password-input-toggle']
+    [data-slot='password-input-toggle'],
+    [data-slot='phone-input-country'],
+    [data-slot='switch']
   ) {
     @apply tap-target;
   }

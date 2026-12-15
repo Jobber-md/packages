@@ -1,6 +1,9 @@
 /* RadioGroup: its radios in a column. Needs tokens.css. */
+
 @layer components {
   [data-slot='radio-group'] {
-    @apply flex flex-col gap-2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
   }
 }

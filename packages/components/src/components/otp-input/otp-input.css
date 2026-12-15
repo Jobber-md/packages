@@ -2,13 +2,24 @@
  * OTPInput: a one-time code, a framed slot per character. The one real input lies over the
  * slots and takes the pointer, so the slots read the root's hover. Needs tokens.css.
  */
+
 @layer components {
   [data-slot='otp-input'] {
-    @apply flex items-center justify-center gap-2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
   }
 
   [data-slot='otp-input-group'] {
-    @apply flex min-w-0 items-center gap-2 sm:gap-3;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+
+    @media (width >= 40rem) {
+      gap: 0.75rem;
+    }
   }
 
   /*
@@ -18,37 +29,81 @@
    * typing goes to has the border and a 1px outline, 2px as a `control`.
    */
   [data-slot='otp-input-slot'] {
-    @apply relative flex size-12 min-w-0 items-center justify-center rounded-lg border border-control bg-surface text-heading-2 text-neutral tabular-nums;
-    @apply transition-[border-color] duration-fast ease-out;
+    position: relative;
+    display: flex;
+    width: 3rem;
+    height: 3rem;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-lg);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-control);
+    background-color: var(--surface);
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    letter-spacing: var(--text-heading-2--letter-spacing);
+    font-weight: var(--text-heading-2--font-weight);
+    color: var(--text-neutral);
+    font-variant-numeric: tabular-nums;
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
 
     /* The root's hover, as weak as a class: a filled or active slot's border stays. */
     @media (hover: hover) {
       &:where([data-slot='otp-input']:hover *) {
-        @apply border-control-hover;
+        border-color: var(--border-control-hover);
       }
     }
 
-    @apply data-filled:border-control-hover;
-    @apply data-active:border-focus data-active:outline-1 data-active:outline-focus data-active:outline-solid;
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled;
+    &[data-filled] {
+      border-color: var(--border-control-hover);
+    }
+
+    &[data-active] {
+      border-color: var(--focus);
+      outline: 1px solid var(--focus);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
     /*
      * The input's own caret is hidden: the empty slot typing goes to draws one, blinking unless
      * motion is reduced.
      */
-    @apply data-fake-caret:after:h-6 data-fake-caret:after:w-px data-fake-caret:after:bg-neutral;
-    @apply motion-safe:data-fake-caret:after:animate-caret-blink;
+    &[data-fake-caret]::after {
+      height: 1.5rem;
+      width: 1px;
+      content: '';
+      background-color: var(--bg-neutral);
+
+      @media (prefers-reduced-motion: no-preference) {
+        animation: var(--animate-caret-blink);
+      }
+    }
 
     /* ui-sdk marks the input of an invalid field, not its slots: they read the field. */
     [data-invalid] & {
-      @apply border-danger;
+      border-color: var(--border-danger);
     }
 
     [data-invalid] &[data-active] {
-      @apply outline-danger-focus;
+      outline-color: var(--text-danger);
     }
   }
 
   [data-slot='otp-input-separator'] {
-    @apply flex text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md;
+    display: flex;
+    color: var(--text-neutral-subtle);
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 }

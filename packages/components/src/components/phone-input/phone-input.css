@@ -4,6 +4,7 @@
  * them. `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Its
  * list is Select's (select.css). Needs tokens.css.
  */
+
 @layer components {
   [data-slot='phone-input'] {
     --ui-control-h: var(--height-control-md);
@@ -22,7 +23,8 @@
 
     /* Wide enough for a long name and its calling code. */
     & [data-slot='select-content'] {
-      @apply w-80 max-w-[calc(100vw-1rem)];
+      width: 20rem;
+      max-width: calc(100vw - 1rem);
     }
   }
 
@@ -31,34 +33,82 @@
    * own.
    */
   [data-slot='phone-input-country-field'] {
-    @apply contents;
+    display: contents;
   }
 
   /* Over the group's own border at the start, as tall as the group, its corners the group's. */
   [data-slot='phone-input-country'] {
-    @apply relative -my-px -ms-px flex shrink-0 cursor-default items-center gap-1.5 self-stretch rounded-s-[inherit] border-e border-control ps-2.5 pe-2 text-neutral outline-none select-none;
-    @apply transition-[background-color] duration-fast ease-out;
-    @apply hover:bg-neutral-subtle-hover focus-visible:bg-neutral-subtle-hover data-open:bg-neutral-subtle-hover;
-    @apply disabled:cursor-not-allowed data-disabled:cursor-not-allowed;
-    /* A tap within 44px on a touch screen. */
-    @apply tap-target;
+    /* A tap within 44px on a touch screen (tap-target.css). */
+    position: relative;
+    margin-block: -1px;
+    margin-inline-start: -1px;
+    display: flex;
+    flex-shrink: 0;
+    cursor: default;
+    align-items: center;
+    gap: 0.375rem;
+    align-self: stretch;
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+    border-inline-end-style: solid;
+    border-inline-end-width: 1px;
+    border-color: var(--border-control);
+    padding-inline-start: 0.625rem;
+    padding-inline-end: 0.5rem;
+    color: var(--text-neutral);
+    outline-style: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition-property: background-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:focus-visible,
+    &[data-open] {
+      background-color: var(--bg-neutral-subtle-hover);
+    }
+
+    &:disabled,
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
   }
 
   [data-slot='phone-input-dial'] {
-    @apply control-text tabular-nums;
+    font-variant-numeric: tabular-nums;
   }
 
   [data-slot='phone-input-chevron'] {
-    @apply text-neutral-subtle [&:not([class*='size-'])]:size-icon-sm;
+    color: var(--text-neutral-subtle);
+
+    &:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
   }
 
   /* The country's name, which the trigger reads out: only its flag shows. */
   [data-slot='phone-input-country-name'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 
   /* No country chosen yet. */
   [data-slot='phone-input-globe'] {
-    @apply size-icon-md;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
   }
 }

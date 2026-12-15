@@ -33,6 +33,7 @@
     [data-slot='carousel-next'],
     [data-slot='carousel-play-toggle'],
     [data-slot='carousel-previous'],
+    [data-slot='checkbox'],
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
@@ -41,7 +42,9 @@
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
-    [data-slot='password-input-toggle']
+    [data-slot='password-input-toggle'],
+    [data-slot='radio'],
+    [data-slot='switch']
   ) {
     @apply focus-ring;
   }
