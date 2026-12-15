@@ -3,8 +3,9 @@
  * long list read across), `data-layout` its shape on a phone, and `data-kind` on a cell what it
  * holds; the parts read the table's attributes by selector. Needs tokens.css.
  *
- * What a project may set: --table-radius (--radius-lg otherwise) and --table-padding, the outer
- * columns' and the footer's room from a TableFrame's edge (16px by --density otherwise).
+ * What a project may set (README, "Component tokens"): a frame's corners, border, colour and shadow
+ * and the outer columns' room from its edge (--table-padding); by size, the rows' height, the cells'
+ * room over and under and the type; the head's, the rows' and the cells' colours.
  */
 @layer components {
   /*
@@ -28,8 +29,49 @@
     width: 100%;
     caption-side: bottom;
     border-collapse: collapse;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--ui-table-font-size);
+    line-height: var(--ui-table-line-height);
+
+    /*
+     * The table's size, in variables. Each is the project's variable for that size, else its
+     * variable for every size, else the kit's. A size of an app's own is a rule that sets these.
+     */
+    --ui-table-font-size: var(--table-font-size-md, var(--table-font-size, var(--text-md)));
+    --ui-table-line-height: var(
+      --table-line-height-md,
+      var(--table-line-height, var(--text-md--line-height))
+    );
+    --ui-table-row-height: var(--table-row-height-md, var(--table-row-height, auto));
+    --ui-table-head-height: var(--table-head-height-md, var(--table-head-height, 2.5rem));
+    --ui-table-cell-padding-block: var(
+      --table-cell-padding-block-md,
+      var(--table-cell-padding-block, 0.75rem)
+    );
+
+    &:where([data-size='sm']) {
+      --ui-table-font-size: var(--table-font-size-sm, var(--table-font-size, var(--text-sm)));
+      --ui-table-line-height: var(
+        --table-line-height-sm,
+        var(--table-line-height, var(--text-sm--line-height))
+      );
+      --ui-table-row-height: var(--table-row-height-sm, var(--table-row-height, auto));
+      --ui-table-head-height: var(--table-head-height-sm, var(--table-head-height, 2rem));
+      --ui-table-cell-padding-block: var(
+        --table-cell-padding-block-sm,
+        var(--table-cell-padding-block, 0.375rem)
+      );
+    }
+
+    /* In a frame rows and the head are 56px (a 32px ⋯ and 12px around it), a dense table's 40px. */
+    [data-slot='table-frame'] & {
+      --ui-table-row-height: var(--table-row-height-md, var(--table-row-height, 3.5rem));
+      --ui-table-head-height: var(--table-head-height-md, var(--table-head-height, 3.5rem));
+
+      &:where([data-size='sm']) {
+        --ui-table-row-height: var(--table-row-height-sm, var(--table-row-height, 2.5rem));
+        --ui-table-head-height: var(--table-head-height-sm, var(--table-head-height, 2.5rem));
+      }
+    }
 
     /*
      * `cards` (a list of things to manage): below 48rem the table drops its head and each row
@@ -56,8 +98,7 @@
           align-items: flex-start;
           column-gap: 0.75rem;
           row-gap: 0.25rem;
-          padding-inline: 0.75rem;
-          padding-block: 0.75rem;
+          padding: var(--table-card-padding, 0.75rem);
         }
 
         & td {
@@ -101,12 +142,12 @@
 
   /* The head sits on the quiet band; only the body's rows are picked out on hover. */
   [data-slot='table-header'] {
-    background-color: var(--surface-muted);
+    background-color: var(--table-head-bg, var(--surface-muted));
 
     & tr {
       border-bottom-style: solid;
       border-bottom-width: 1px;
-      border-color: var(--border-neutral);
+      border-color: var(--table-head-border, var(--table-border, var(--border-neutral)));
 
       @media (hover: hover) {
         &:hover {
@@ -124,9 +165,9 @@
   [data-slot='table-footer'] {
     border-top-style: solid;
     border-top-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-muted);
-    font-weight: 500;
+    border-color: var(--table-border, var(--border-neutral));
+    background-color: var(--table-footer-bg, var(--surface-muted));
+    font-weight: var(--table-footer-font-weight, 500);
 
     & > tr:last-child {
       border-bottom-style: solid;
@@ -141,8 +182,8 @@
   [data-slot='table-row'] {
     position: relative;
     border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-color: var(--border-neutral);
+    border-bottom-width: var(--table-row-border-width, 1px);
+    border-color: var(--table-row-border, var(--table-border, var(--border-neutral)));
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-duration: var(--transition-duration-fast);
@@ -150,16 +191,16 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--table-row-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
     &[data-state='selected'] {
-      background-color: var(--bg-primary-subtle);
+      background-color: var(--table-row-selected-bg, var(--bg-primary-subtle));
 
       @media (hover: hover) {
         &:hover {
-          background-color: var(--bg-primary-subtle-hover);
+          background-color: var(--table-row-selected-bg-hover, var(--bg-primary-subtle-hover));
         }
       }
     }
@@ -171,15 +212,15 @@
    * behind).
    */
   [data-slot='table-head'] {
-    height: 2.5rem;
-    padding-inline: 0.75rem;
+    height: var(--ui-table-head-height);
+    padding-inline: var(--table-cell-padding, 0.75rem);
     text-align: start;
     vertical-align: middle;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: 500;
+    font-size: var(--table-head-font-size, var(--text-sm));
+    line-height: var(--table-head-line-height, var(--text-sm--line-height));
+    font-weight: var(--table-head-font-weight, 500);
     white-space: nowrap;
-    color: var(--text-neutral-muted);
+    color: var(--table-head-text, var(--text-neutral-muted));
 
     &:has([role='checkbox']) {
       width: 2.75rem;
@@ -189,13 +230,9 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background-color: var(--surface-muted);
-      box-shadow: inset 0 -1px 0 var(--border-neutral);
-    }
-
-    /* As weak as the root's look was, so a frame's dense rows (40px) win over it. */
-    :where([data-slot='table'][data-size='sm']) & {
-      height: 2rem;
+      background-color: var(--table-head-bg, var(--surface-muted));
+      box-shadow: inset 0 -1px 0
+        var(--table-head-border, var(--table-border, var(--border-neutral)));
     }
 
     &[data-kind='check'] {
@@ -215,26 +252,26 @@
    * link. Dense: 6px over and under, the type a step smaller, for a long list read across.
    */
   [data-slot='table-cell'] {
-    padding-inline: 0.75rem;
-    padding-block: 0.75rem;
+    height: var(--ui-table-row-height);
+    padding-inline: var(--table-cell-padding, 0.75rem);
+    padding-block: var(--ui-table-cell-padding-block);
     vertical-align: middle;
-    color: var(--text-neutral);
+    color: var(--table-cell-text, var(--text-neutral));
 
     &:has([role='checkbox']) {
       width: 2.75rem;
     }
 
     [data-slot='table'][data-size='sm'] & {
-      padding-block: 0.375rem;
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
+      font-size: var(--ui-table-font-size);
+      line-height: var(--ui-table-line-height);
     }
 
     &[data-kind='name'] {
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
-      font-weight: 500;
-      color: var(--text-neutral);
+      font-size: var(--ui-table-font-size);
+      line-height: var(--ui-table-line-height);
+      font-weight: var(--table-name-font-weight, 500);
+      color: var(--table-name-text, var(--table-cell-text, var(--text-neutral)));
 
       & > a {
         overflow: hidden;
@@ -242,7 +279,7 @@
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         border-radius: var(--radius-sm);
-        color: var(--text-neutral);
+        color: var(--table-name-text, var(--table-cell-text, var(--text-neutral)));
         text-underline-offset: 4px;
 
         @media (hover: hover) {
@@ -260,15 +297,15 @@
     }
 
     &[data-kind='meta'] {
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-      color: var(--text-neutral-muted);
+      font-size: var(--table-meta-font-size, var(--text-sm));
+      line-height: var(--table-meta-line-height, var(--text-sm--line-height));
+      color: var(--table-meta-text, var(--text-neutral-muted));
     }
 
     &[data-kind='fact'] {
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-      color: var(--text-neutral);
+      font-size: var(--table-fact-font-size, var(--text-sm));
+      line-height: var(--table-fact-line-height, var(--text-sm--line-height));
+      color: var(--table-fact-text, var(--table-cell-text, var(--text-neutral)));
     }
 
     &[data-kind='check'] {
@@ -296,9 +333,8 @@
 
   /*
    * A table in a frame: one border with the theme's roundness, the head's band and the rows
-   * clipped to it, the outer columns a step further from the edge. Rows and the head are 56px (a
-   * 32px ⋯ and 12px around it), a dense table's 40px. Under a list's bar the frame fills the
-   * page; its footer stays at the bottom, an empty state in the middle.
+   * clipped to it, the outer columns a step further from the edge. Under a list's bar the frame
+   * fills the page; its footer stays at the bottom, an empty state in the middle.
    */
   [data-slot='table-frame'] {
     --ui-table-p: var(--table-padding, var(--padding-surface-md));
@@ -306,10 +342,11 @@
     flex-direction: column;
     overflow: hidden;
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
+    border-width: var(--table-border-width, 1px);
+    border-color: var(--table-border, var(--border-neutral));
+    background-color: var(--table-bg, var(--surface));
     border-radius: var(--table-radius, var(--radius-lg));
+    box-shadow: var(--table-shadow, none);
 
     &:has(> [data-slot='empty']),
     & > [data-slot='empty'] {
@@ -332,14 +369,13 @@
       padding-inline-end: var(--ui-table-p);
     }
 
-    & td,
-    & th {
-      height: 3.5rem;
+    /* A cell written as a plain <td> or <th> too. */
+    & td {
+      height: var(--ui-table-row-height, 3.5rem);
     }
 
-    &:has(table[data-size='sm']) td,
-    &:has(table[data-size='sm']) th {
-      height: 2.5rem;
+    & th {
+      height: var(--ui-table-head-height, 3.5rem);
     }
   }
 
@@ -349,7 +385,7 @@
    */
   [data-slot='table-frame-footer'] {
     display: flex;
-    min-height: 3.5rem;
+    min-height: var(--table-frame-footer-height, 3.5rem);
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
@@ -357,11 +393,11 @@
     row-gap: 0.5rem;
     border-top-style: solid;
     border-top-width: 1px;
-    border-color: var(--border-neutral);
+    border-color: var(--table-border, var(--border-neutral));
     padding-block: 0.5rem;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--table-frame-footer-font-size, var(--text-sm));
+    line-height: var(--table-frame-footer-line-height, var(--text-sm--line-height));
+    color: var(--table-frame-footer-text, var(--text-neutral-muted));
     padding-inline: var(--ui-table-p);
 
     @media (width < 48rem) {

@@ -2,6 +2,10 @@
  * Pagination: page links on ui-sdk's parts. A page is quiet until hovered and the current one
  * (ui-sdk's `data-current`) sits on the pressed chip; Back and Next are small outline buttons
  * whose label hides on a phone. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the height, the corners and the icons of
+ * every part and the gap between them (`--pagination-*`), a page's width, type and colours, the
+ * current one's too (`--pagination-link-*`), and those of Back and Next (`--pagination-step-*`).
  */
 @layer components {
   [data-slot='pagination'] {
@@ -14,7 +18,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--pagination-gap, 0.25rem);
   }
 
   /* A page number, and the frame Back and Next start from. A tap within 44px on a touch screen. */
@@ -24,16 +28,16 @@
     [data-slot='pagination-next']
   ) {
     display: inline-flex;
-    height: var(--height-control-sm);
-    min-width: 1.75rem;
+    height: var(--pagination-height, var(--height-control-sm));
+    min-width: var(--pagination-link-width, 1.75rem);
     align-items: center;
     justify-content: center;
     gap: var(--gap-control-xs);
-    border-radius: var(--radius-md);
-    padding-inline: 0.5rem;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral);
+    border-radius: var(--pagination-radius, var(--radius-md));
+    padding-inline: var(--pagination-link-padding, 0.5rem);
+    font-size: var(--pagination-link-font-size, var(--text-sm));
+    line-height: var(--pagination-link-line-height, var(--text-sm--line-height));
+    color: var(--pagination-link-text, var(--text-neutral));
     font-variant-numeric: tabular-nums;
     -webkit-user-select: none;
     user-select: none;
@@ -44,7 +48,7 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--pagination-link-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
@@ -53,13 +57,14 @@
     }
 
     &[data-current] {
-      background-color: var(--bg-neutral-subtle-pressed);
-      font-weight: 500;
+      background-color: var(--pagination-link-selected-bg, var(--bg-neutral-subtle-pressed));
+      color: var(--pagination-link-selected-text, var(--pagination-link-text, var(--text-neutral)));
+      font-weight: var(--pagination-link-selected-font-weight, 500);
     }
 
     & svg {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
+      width: var(--pagination-icon-size, var(--size-icon-sm));
+      height: var(--pagination-icon-size, var(--size-icon-sm));
     }
 
     &:where(:dir(rtl)) svg {
@@ -74,24 +79,24 @@
 
   /* Back and Next: a small outline button. */
   :is([data-slot='pagination-previous'], [data-slot='pagination-next']) {
-    border-radius: var(--radius-md);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
-    background-color: var(--surface);
-    padding-inline: var(--padding-control-sm);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    border-width: var(--pagination-step-border-width, 1px);
+    border-color: var(--pagination-step-border, var(--border-control));
+    background-color: var(--pagination-step-bg, var(--surface));
+    padding-inline: var(--pagination-step-padding, var(--padding-control-sm));
+    font-size: var(--pagination-step-font-size, var(--text-md));
+    line-height: var(--pagination-step-line-height, var(--text-md--line-height));
+    font-weight: var(--pagination-step-font-weight, 500);
+    color: var(--pagination-step-text, var(--text-neutral));
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--pagination-step-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
+      background-color: var(--pagination-step-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
   }
 
@@ -112,15 +117,15 @@
 
   [data-slot='pagination-ellipsis'] {
     display: flex;
-    width: 1.75rem;
+    width: var(--pagination-link-width, 1.75rem);
     height: 1.75rem;
     align-items: center;
     justify-content: center;
-    color: var(--text-neutral-subtle);
+    color: var(--pagination-ellipsis-text, var(--text-neutral-subtle));
 
     & svg {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
+      width: var(--pagination-icon-size, var(--size-icon-sm));
+      height: var(--pagination-icon-size, var(--size-icon-sm));
     }
   }
 }

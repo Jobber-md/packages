@@ -28,6 +28,14 @@ body {
   --ui-button-line-height: var(--text-xs--line-height);
   --ui-button-icon-size: var(--size-icon-xs);
   --ui-dialog-width: 19rem;
+  --ui-table-font-size: var(--text-xs);
+  --ui-table-line-height: var(--text-xs--line-height);
+  --ui-table-row-height: 1.75rem;
+  --ui-table-head-height: 1.75rem;
+  --ui-table-cell-padding-block: 0.25rem;
+  --table-head-font-size: var(--text-xs);
+  --table-meta-font-size: var(--text-xs);
+  --table-fact-font-size: var(--text-xs);
 }
 
 [data-size='2xl'] {
