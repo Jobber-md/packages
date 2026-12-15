@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/components",
-  "version": "0.0.11",
+  "version": "0.0.12",
   "description": "React components on ui-sdk with their theme, in plain CSS, with or without Tailwind CSS 4.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {
