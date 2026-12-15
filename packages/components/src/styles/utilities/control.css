@@ -141,10 +141,10 @@
 /*
  * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
  * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
- * part's own rule does (a `time-input` outside a picker by a `:where()`), and this file comes
- * before the components' files (styles.css), so a part's own rule still overrides it. A part that
- * takes a look under a longer selector (a dialog's content) applies it in its own file, and so
- * does one whose CSS still uses Tailwind (docs/plain-css-proposal.md, step 3).
+ * part's own rule does (where the part stands, by a `:where()`: a `time-input` outside a picker, a
+ * `combobox-input` among chips), and this file comes before the components' files (styles.css), so
+ * a part's own rule still overrides it. A part whose CSS still uses Tailwind applies the look in
+ * its own file until it moves (docs/plain-css-proposal.md, step 3).
  */
 @layer components {
   :is(
@@ -172,11 +172,17 @@
     @apply control-group;
   }
 
-  :is([data-slot='input-group-input'], [data-slot='number-input-control']) {
+  :is(
+    :where([data-slot='combobox-chips']) > [data-slot='combobox-input'],
+    [data-slot='date-picker-input'],
+    [data-slot='input-group-input'],
+    [data-slot='number-input-control']
+  ) {
     @apply control-group-input;
   }
 
   :is(
+    [data-slot='date-picker-trigger'],
     [data-slot='input-group-button'],
     [data-slot='number-input-decrement'],
     [data-slot='number-input-increment']
@@ -185,10 +191,36 @@
   }
 
   :is(
+    [data-slot='command-input'],
     [data-slot='date-input-segment'],
     [data-slot='phone-input-dial'],
-    [data-slot='time-input-segment']:not(:where([data-slot='date-picker-group'] *))
+    [data-slot='select-input'],
+    [data-slot='time-input-segment']
   ) {
     @apply control-text;
+  }
+
+  :is([data-slot='autocomplete-input-group'], [data-slot='combobox-input-group']) {
+    @apply overlay-group;
+  }
+
+  /* A combobox's input alone has its own frame; among chips the chips' frame holds it. */
+  :is(
+    [data-slot='autocomplete-input'],
+    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *))
+  ) {
+    @apply overlay-input;
+  }
+
+  :is([data-slot='autocomplete-trigger'], [data-slot='combobox-trigger']) {
+    @apply overlay-trigger;
+  }
+
+  :is([data-slot='autocomplete-clear'], [data-slot='combobox-clear']) {
+    @apply overlay-clear;
+  }
+
+  [data-slot='combobox-addon'] {
+    @apply overlay-addon;
   }
 }

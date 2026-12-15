@@ -15,11 +15,25 @@
    * content itself; it scrolls inside the space the viewport leaves.
    */
   [data-slot='menu-content'] {
-    @apply max-h-(--available-height) max-w-(--available-width) min-w-48 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))];
-    @apply data-[presentation=sheet]:[&_[role^=menuitem]]:min-h-tap;
-    /* A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem. */
-    @apply data-[presentation=sheet]:[&_[role^=menuitem]]:max-w-none;
-    @apply data-[presentation=sheet]:[&_[role=separator]]:-mx-4;
+    max-height: var(--available-height);
+    max-width: var(--available-width);
+    min-width: 12rem;
+    overflow-y: auto;
+    padding: var(--ui-popup-p);
+    --ui-popup-p: var(--popup-padding, calc(0.5rem * var(--density)));
+
+    &[data-presentation='sheet'] {
+      & [role^='menuitem'] {
+        min-height: var(--height-tap);
+
+        /* A reason (an item's `disabledReason`) wraps at the sheet's width, not at the menu's 18rem. */
+        max-width: none;
+      }
+
+      & [role='separator'] {
+        margin-inline: -1rem;
+      }
+    }
   }
 
   /*
@@ -27,40 +41,70 @@
    * disabled with its reason (`disabledReason`) says it on a second line: not faded, so the
    * reason stays readable, and greyed instead, whatever its tone.
    */
-  [data-slot='menu-item'] {
-    @apply data-destructive:text-danger data-destructive:[&_svg]:text-danger;
-    @apply has-data-[slot=menu-item-reason]:max-w-72 has-data-[slot=menu-item-reason]:flex-wrap has-data-[slot=menu-item-reason]:gap-y-0.5 has-data-[slot=menu-item-reason]:py-1.5;
-    @apply data-disabled:has-data-[slot=menu-item-reason]:opacity-100;
-    @apply data-disabled:has-data-[slot=menu-item-reason]:text-neutral-muted data-disabled:has-data-[slot=menu-item-reason]:[&_svg]:text-neutral-subtle;
+  [data-slot='menu-item'][data-destructive] {
+    color: var(--text-danger);
+  }
+
+  [data-slot='menu-item'][data-destructive] svg {
+    color: var(--text-danger);
+  }
+
+  [data-slot='menu-item']:has([data-slot='menu-item-reason']) {
+    max-width: 18rem;
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+    padding-block: 0.375rem;
+  }
+
+  [data-slot='menu-item'][data-disabled]:has([data-slot='menu-item-reason']) {
+    opacity: 1;
+    color: var(--text-neutral-muted);
+  }
+
+  [data-slot='menu-item'][data-disabled]:has([data-slot='menu-item-reason']) svg {
+    color: var(--text-neutral-subtle);
   }
 
   [data-slot='menu-checkbox-item'],
   [data-slot='menu-radio-item'] {
-    @apply pe-8;
+    padding-inline-end: 2rem;
   }
 
-  [data-slot='menu-submenu-trigger'] {
-    @apply data-open:bg-neutral-subtle;
+  [data-slot='menu-submenu-trigger'][data-open] {
+    background-color: var(--bg-neutral-subtle);
   }
 
   /*
-   * A disabled item's reason: a line of its own under the label, past its icon (size-icon-md +
-   * gap-3); the item stops at 18rem, so a long reason wraps instead of widening it.
+   * A disabled item's reason: a line of its own under the label, past its icon (its size
+   * and the row's gap); the item stops at 18rem, so a long reason wraps instead of widening it.
    */
   [data-slot='menu-item-reason'] {
-    @apply basis-full ps-[calc(var(--size-icon-md)+0.75rem)] text-xs font-normal text-pretty text-neutral-muted;
+    flex-basis: 100%;
+    padding-inline-start: calc(var(--size-icon-md) + 0.75rem);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 400;
+    text-wrap: pretty;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='menu-item-indicator'] {
-    @apply absolute end-2 flex size-icon-md items-center justify-center;
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    display: flex;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+    align-items: center;
+    justify-content: center;
   }
 
   /* It reaches the popup's edges: the popup has 8px of room. */
   [data-slot='menu-separator'] {
-    @apply -mx-2 my-2 border-t border-neutral;
-  }
-
-  [data-slot='menu-group-label'] {
+    margin-inline: -0.5rem;
+    margin-block: 0.5rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-neutral);
   }
 
   /*
@@ -68,20 +112,34 @@
    * sheet; the menu under its button says it by the button already.
    */
   [data-slot='menu-sheet-title'] {
-    @apply hidden truncate px-2 pb-2 text-sm font-medium text-neutral-muted;
+    display: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-inline: 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-muted);
 
     [data-presentation='sheet'] > & {
-      @apply block;
+      display: block;
     }
   }
 
   /* The check is smaller than the row's icons: after list-row's rule, which sizes them. */
   [data-slot='menu-item-indicator'] > svg:not([class*='size-']) {
-    @apply size-icon-sm;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
   }
 
   /* The submenu's arrow, at the row's end, pointing the way the submenu opens. */
   [data-slot='menu-submenu-icon'] {
-    @apply ms-auto rtl:rotate-180;
+    margin-inline-start: auto;
+
+    &:where(:dir(rtl)) {
+      rotate: 180deg;
+    }
   }
 }

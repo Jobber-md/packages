@@ -10,81 +10,214 @@
    * was did.
    */
   [data-slot='dialog-content']:has(> [data-slot='command']) {
-    @apply mt-4 mb-auto max-w-160 overflow-hidden md:mt-[12dvh];
+    margin-top: 1rem;
+    margin-bottom: auto;
+    max-width: 40rem;
+    overflow: hidden;
+
+    @media (width >= 48rem) {
+      margin-top: 12dvh;
+    }
   }
 
   /* The dialog's name: read by screen readers, hidden on screen, where the field heads the menu. */
   [data-slot='command-title'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 
   [data-slot='command'] {
-    @apply flex min-h-0 flex-col;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
   }
 
   [data-slot='command-input-group'] {
-    @apply flex h-tap w-full min-w-0 items-center gap-3 border-b border-neutral px-4;
-    @apply [&_svg]:shrink-0 [&_svg]:text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-md;
+    display: flex;
+    height: var(--height-tap);
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-neutral);
+    padding-inline: 1rem;
+
+    & svg {
+      flex-shrink: 0;
+      color: var(--text-neutral-subtle);
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 
   [data-slot='command-input'] {
-    @apply h-full w-full min-w-0 flex-1 bg-transparent text-neutral outline-none placeholder:text-neutral-subtle;
-    @apply control-text;
+    height: 100%;
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+    background-color: transparent;
+    color: var(--text-neutral);
+    outline-style: none;
+
+    &::placeholder {
+      color: var(--text-neutral-subtle);
+    }
   }
 
   [data-slot='command-body'] {
-    @apply max-h-100 overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(2)*var(--density)))];
+    max-height: 25rem;
+    overflow-y: auto;
+    padding: var(--ui-popup-p);
+    --ui-popup-p: var(--popup-padding, calc(0.5rem * var(--density)));
   }
 
   /* Seen while the results load; otherwise for screen readers alone. */
   [data-slot='command-status'] {
-    @apply px-2 py-1.5 text-sm text-neutral-muted not-data-loading:sr-only empty:hidden;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+
+    &:not([data-loading]) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
+
+    &:empty {
+      display: none;
+    }
   }
 
   [data-slot='command-empty'] {
-    @apply px-2 py-6 text-center text-md text-neutral-muted empty:hidden;
+    padding-inline: 0.5rem;
+    padding-block: 1.5rem;
+    text-align: center;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    color: var(--text-neutral-muted);
+
+    &:empty {
+      display: none;
+    }
   }
 
   [data-slot='command-list'] {
-    @apply outline-none;
+    outline-style: none;
   }
 
-  [data-slot='command-group'] {
-    @apply not-first:mt-2;
+  [data-slot='command-group']:not(:first-child) {
+    margin-top: 0.5rem;
   }
 
   [data-slot='command-group-label'] {
-    @apply px-2 pt-2 pb-1 text-xs font-medium text-neutral-muted;
+    padding-inline: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='command-item'] {
-    @apply min-h-control-lg pointer-coarse:min-h-tap [&_svg]:text-neutral-muted;
+    min-height: var(--height-control-lg);
+
+    @media (pointer: coarse) {
+      min-height: var(--height-tap);
+    }
+
+    & svg {
+      color: var(--text-neutral-muted);
+    }
   }
 
   /* The part of the name that matches the query, in bold. */
   [data-slot='command-item-text'] {
-    @apply min-w-0 truncate [&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-inherit;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    & mark {
+      background-color: transparent;
+      font-weight: 600;
+      color: inherit;
+    }
   }
 
   [data-slot='command-item-hint'] {
-    @apply min-w-0 flex-1 truncate text-neutral-muted;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-neutral-muted);
   }
 
   /* The Enter key's mark, on the highlighted row alone. */
   [data-slot='command-item-enter'] {
-    @apply ms-auto flex shrink-0 items-center opacity-0 max-md:hidden;
-    @apply [&_svg:not([class*='size-'])]:size-icon-sm;
+    margin-inline-start: auto;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    opacity: 0;
+
+    @media (width < 48rem) {
+      display: none;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
 
     [data-slot='command-item'][data-highlighted] & {
-      @apply opacity-100;
+      opacity: 1;
     }
   }
 
   [data-slot='command-footer'] {
-    @apply flex flex-wrap gap-x-5 gap-y-1 border-t border-neutral px-4 py-2 text-xs text-neutral-muted max-md:hidden;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    row-gap: 0.25rem;
+    border-top-style: solid;
+    border-top-width: 1px;
+    border-color: var(--border-neutral);
+    padding-inline: 1rem;
+    padding-block: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--text-neutral-muted);
+
+    @media (width < 48rem) {
+      display: none;
+    }
   }
 
   [data-slot='command-footer-item'] {
-    @apply inline-flex items-center gap-1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
   }
 }

@@ -15,7 +15,14 @@
    * its children, which would shrink it to nothing.
    */
   [data-slot='drawer-backdrop'] {
-    @apply fixed inset-0 z-50 size-full bg-backdrop backdrop-blur-xs;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    background-color: var(--backdrop);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
   }
 
   /*
@@ -25,25 +32,77 @@
    * and the screen's edge: the `after` element, the sheet's colour, covers it.
    */
   [data-slot='drawer-content'] {
-    @apply relative flex flex-col bg-surface-overlay text-neutral shadow-sheet outline-none;
-    @apply after:absolute after:bg-inherit;
-    @apply data-dragging:select-none;
-    @apply in-place-popup;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+    box-shadow: var(--elevation-sheet);
+    outline-style: none;
+
+    &::after {
+      position: absolute;
+      content: '';
+      background-color: inherit;
+    }
+
+    &[data-dragging] {
+      -webkit-user-select: none;
+      user-select: none;
+    }
 
     &[data-side='bottom'] {
-      @apply max-h-sheet w-full rounded-t-xl after:inset-x-0 after:top-full after:h-24;
+      max-height: var(--max-height-sheet);
+      width: 100%;
+      border-top-left-radius: var(--radius-xl);
+      border-top-right-radius: var(--radius-xl);
+
+      &::after {
+        inset-inline: 0;
+        top: 100%;
+        height: 6rem;
+      }
     }
 
     &[data-side='top'] {
-      @apply max-h-sheet w-full rounded-b-xl after:inset-x-0 after:bottom-full after:h-24;
+      max-height: var(--max-height-sheet);
+      width: 100%;
+      border-bottom-right-radius: var(--radius-xl);
+      border-bottom-left-radius: var(--radius-xl);
+
+      &::after {
+        inset-inline: 0;
+        bottom: 100%;
+        height: 6rem;
+      }
     }
 
     &[data-side='right'] {
-      @apply h-full w-105 max-w-full rounded-l-xl after:inset-y-0 after:left-full after:w-24;
+      height: 100%;
+      width: 26.25rem;
+      max-width: 100%;
+      border-top-left-radius: var(--radius-xl);
+      border-bottom-left-radius: var(--radius-xl);
+
+      &::after {
+        inset-block: 0;
+        left: 100%;
+        width: 6rem;
+      }
     }
 
     &[data-side='left'] {
-      @apply h-full w-105 max-w-full rounded-r-xl after:inset-y-0 after:right-full after:w-24;
+      height: 100%;
+      width: 26.25rem;
+      max-width: 100%;
+      border-top-right-radius: var(--radius-xl);
+      border-bottom-right-radius: var(--radius-xl);
+
+      &::after {
+        inset-block: 0;
+        right: 100%;
+        width: 6rem;
+      }
     }
 
     /*
@@ -52,14 +111,26 @@
      */
     & > [data-close-button],
     & > [data-slot='drawer-scroller'] > [data-close-button] {
-      @apply popup-close [--ui-close-inset:--spacing(2)];
+      --ui-close-inset: 0.5rem;
     }
   }
 
   /* The grab bar: a short pill at the sheet's top, a tap within 44px on a touch screen. */
   [data-slot='drawer-handle'] {
-    @apply relative mx-auto my-2 block h-1.5 w-10 shrink-0 rounded-pill bg-neutral-subtle-pressed;
-    @apply tap-target cursor-grab focus-ring active:cursor-grabbing;
+    position: relative;
+    margin-inline: auto;
+    margin-block: 0.5rem;
+    display: block;
+    height: 0.375rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--bg-neutral-subtle-pressed);
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
   }
 
   /*
@@ -72,35 +143,29 @@
    * place, inside it.
    */
   [data-slot='drawer-scroller'] {
-    @apply flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain;
-    @apply p-(--ui-drawer-p) [--ui-drawer-p:var(--drawer-padding,calc(--spacing(4)*var(--density)))];
-    @apply pb-[max(env(safe-area-inset-bottom),var(--ui-drawer-p))];
-    @apply has-[>[data-drawer-body],>*>[data-drawer-body]]:overflow-hidden;
-  }
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--ui-drawer-p);
+    --ui-drawer-p: var(--drawer-padding, calc(1rem * var(--density)));
+    padding-bottom: max(env(safe-area-inset-bottom), var(--ui-drawer-p));
 
-  [data-slot='drawer-header'] {
-    @apply popup-header;
-  }
-
-  [data-slot='drawer-title'] {
-    @apply popup-title;
-  }
-
-  [data-slot='drawer-description'] {
-    @apply popup-description;
+    &:has(> [data-drawer-body], > * > [data-drawer-body]) {
+      overflow: hidden;
+    }
   }
 
   /* At the sheet's end however short its content: the column's last row. */
   [data-slot='drawer-footer'] {
-    @apply mt-auto popup-footer;
+    margin-top: auto;
   }
 
   /* The scroller's sides, so the body bleeds to the sheet's edges; 16px outside one. */
   [data-drawer-body] {
-    @apply popup-body [--popup-gutter:var(--ui-drawer-p,--spacing(4))];
-
-    & > [data-slot='scroll-area-viewport'] {
-      @apply popup-body-viewport;
-    }
+    --popup-gutter: var(--ui-drawer-p, 1rem);
   }
 }

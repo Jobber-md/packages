@@ -391,3 +391,15 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    the kit draws without a slot (an icon, a calendar's empty cell) gets its display and padding in its component. In
    Chrome, the 9293 parts on the playground's 103 pages are the same with preflight and without it, and with Tailwind
    the rule changes nothing.
+9. **Step 3, the popups.** `select`, `combobox`, `autocomplete`, `menu`, `menubar`, `popover`, `tooltip`,
+   `hover-card`, `dialog`, `alert-dialog`, `drawer`, `command`, `command-trigger`, `date-picker`, `date-time-picker`,
+   `calendar`, `color-picker`, `navigation-menu`, `toast` and `tour` are plain. Every look of `popup.css` has its
+   list now, and so do `control.css`'s `overlay-*` and `pending-dim`; a × and a body's viewport, told by their place,
+   keep the two attributes they weighed. Two faults of the draft are fixed in its script: a `0px` inside a `var()` or
+   a sum keeps its unit, and a value that two utilities of one state make together (`data-selected:ring-2
+   data-selected:ring-primary`) is read from both. One it can't see: an easing from a shared look reached a part's own
+   `transition-*` through Tailwind's variables (NavigationMenu's viewport), so a drafted
+   `cubic-bezier(0.4, 0, 0.2, 1)` is checked against the looks the part takes. The parts as the playground draws
+   them, opened, were compared with `main` in Chrome in 500 rounds of random states (the attributes their rules read,
+   hover, press and focus; a mouse, a touch screen and reduced motion; light and dark; right to left): the same, but
+   for an empty shadow layer.

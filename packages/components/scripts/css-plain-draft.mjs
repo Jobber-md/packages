@@ -396,7 +396,21 @@ function foldCalc(value) {
       .replace(/calc\((-?[\d.]+(?:rem|px|%)?)\)/g, '$1');
   } while (result !== previous);
 
-  return result.replace(/(^|[\s(,])-?0(rem|px)/g, '$10');
+  return bareZeros(result);
+}
+
+/**
+ * `0px` → `0`, but outside functions alone: in a sum (`calc()`, `max()`), or in a variable's
+ * fallback that ends up in one, a zero without its unit is a number and the declaration is invalid.
+ */
+function bareZeros(value) {
+  let depth = 0;
+
+  return value.replace(/[()]|(?<![\w.-])-?0(?:rem|px)\b/g, (match) => {
+    depth += match === '(' ? 1 : match === ')' ? -1 : 0;
+
+    return match === '(' || match === ')' || depth > 0 ? match : '0';
+  });
 }
 
 /*
@@ -420,8 +434,14 @@ function simpleValue(name, fallback, block, ancestors, initial) {
     chain.push(ancestors[i]);
   }
 
-  for (const rule of chain) {
-    const own = rule.nodes?.findLast?.((node) => node.type === 'decl' && node.prop === name);
+  for (const [i, rule] of chain.entries()) {
+    // Tailwind writes a rule per utility, so `data-selected:ring-2 data-selected:ring-primary` are
+    // two with one selector: what the other sets is this one's too.
+    const around = chain[i + 1] ?? ancestors[ancestors.length - 1 - i];
+    const twins = around?.nodes?.filter((node) => node.prelude === rule.prelude) ?? [rule];
+    const own = [rule, ...twins]
+      .flatMap((twin) => twin.nodes ?? [])
+      .findLast((node) => node.type === 'decl' && node.prop === name);
 
     if (own) {
       return own.value;

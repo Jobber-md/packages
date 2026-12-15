@@ -7,16 +7,31 @@
  */
 @layer components {
   [data-slot='select-label'] {
-    @apply text-sm font-medium text-neutral data-disabled:opacity-disabled;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    color: var(--text-neutral);
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
   }
 
   [data-slot='select-trigger'] {
     --ui-control-h: var(--height-control-md);
+    display: inline-flex;
+    cursor: default;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    text-align: start;
 
-    @apply inline-flex cursor-default items-center justify-between gap-2 text-start;
-    @apply data-open:border-focus;
     /* A tap within 44px on a touch screen: a list's filter or its page size. */
-    @apply tap-target relative;
+    position: relative;
+
+    &[data-open] {
+      border-color: var(--focus);
+    }
 
     &[data-size='sm'] {
       --ui-control-h: var(--height-control-sm);
@@ -33,40 +48,80 @@
 
   /* The null option ("All …", "Not set", `data-none`) reads as the placeholder does. */
   [data-slot='select-value'] {
-    @apply truncate data-none:text-neutral-muted data-placeholder:text-neutral-muted;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &[data-none],
+    &[data-placeholder] {
+      color: var(--text-neutral-muted);
+    }
   }
 
   /*
    * The chevron. With a clear button beside the trigger, the × stands before it, and the chevron
-   * makes room for the ×'s size (6) and the gap after it (2), so the text truncates before both.
+   * makes room for the ×'s 1.5rem and the 0.5rem after it, so the text truncates before both.
    * ui-sdk renders the × only while something is chosen, with `data-disabled` while the select is
    * disabled or read-only, where the chevron stands alone.
    */
   [data-slot='select-icon'] {
-    @apply flex shrink-0 text-neutral-subtle [&_svg:not([class*='size-'])]:size-icon-sm;
+    display: flex;
+    flex-shrink: 0;
+    color: var(--text-neutral-subtle);
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
 
     [data-slot='select-trigger-group']:has([data-slot='select-clear']:not([data-disabled])) & {
-      @apply ms-[calc(--spacing(6)+--spacing(2))];
+      margin-inline-start: 2rem;
     }
   }
 
   /* Holds a trigger and its clear button; the caller sizes it as it would the trigger. */
   [data-slot='select-trigger-group'] {
-    @apply relative inline-flex min-w-0;
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
   }
 
   /*
    * The × lies over the trigger (a button can't hold another), before the chevron: the trigger's
-   * end padding (3), the chevron, the gap (2). On a touch screen it takes taps 44px around it,
+   * 0.75rem at its end, the chevron, the 0.5rem between. On a touch screen it takes taps 44px around it,
    * over the trigger's own.
    */
   [data-slot='select-clear'] {
-    @apply absolute inset-y-0 end-[calc(--spacing(5)+var(--size-icon-sm))] my-auto flex size-6 items-center justify-center rounded-sm text-neutral-muted;
-    @apply tap-target;
-    @apply transition-[background-color,color] duration-fast ease-out hover:bg-neutral-subtle-hover hover:text-neutral;
-    @apply [&_svg:not([class*='size-'])]:size-icon-sm;
-    @apply data-disabled:hidden;
-    @apply focus-ring;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(1.25rem + var(--size-icon-sm));
+    margin-block: auto;
+    display: flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    color: var(--text-neutral-muted);
+    transition-property: background-color, color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    &[data-disabled] {
+      display: none;
+    }
   }
 
   /*
@@ -75,11 +130,19 @@
    * itself.
    */
   [data-slot='select-content'] {
-    @apply flex max-h-(--available-height) min-w-(--anchor-width) flex-col overflow-y-auto p-(--ui-popup-p) [--ui-popup-p:var(--popup-padding,calc(--spacing(1)*var(--density)))];
+    display: flex;
+    max-height: var(--available-height);
+    min-width: var(--anchor-width);
+    flex-direction: column;
+    overflow-y: auto;
+    padding: var(--ui-popup-p);
+    --ui-popup-p: var(--popup-padding, calc(0.25rem * var(--density)));
   }
 
   [data-slot='select-list'] {
-    @apply min-h-0 overflow-y-auto outline-none;
+    min-height: 0;
+    overflow-y: auto;
+    outline-style: none;
   }
 
   /*
@@ -87,17 +150,53 @@
    * the list under it scrolls.
    */
   [data-slot='select-search'] {
-    @apply -mx-(--ui-popup-p) -mt-(--ui-popup-p) mb-(--ui-popup-p) flex shrink-0 items-center gap-2 border-b border-neutral px-3;
-    @apply [&>svg]:shrink-0 [&>svg]:text-neutral-subtle [&>svg:not([class*='size-'])]:size-icon-sm;
+    margin-inline: calc(var(--ui-popup-p) * -1);
+    margin-top: calc(var(--ui-popup-p) * -1);
+    margin-bottom: var(--ui-popup-p);
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    border-bottom-style: solid;
+    border-bottom-width: 1px;
+    border-color: var(--border-neutral);
+    padding-inline: 0.75rem;
+
+    & > svg {
+      flex-shrink: 0;
+      color: var(--text-neutral-subtle);
+    }
+
+    & > svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
   }
 
   [data-slot='select-input'] {
-    @apply h-control-md min-w-0 flex-1 bg-transparent control-text text-neutral outline-none placeholder:text-neutral-subtle;
+    height: var(--height-control-md);
+    min-width: 0;
+    flex: 1;
+    background-color: transparent;
+    color: var(--text-neutral);
+    outline-style: none;
+
+    &::placeholder {
+      color: var(--text-neutral-subtle);
+    }
   }
 
   /* A live region, always in the page: it takes room only while it has something to say. */
   [data-slot='select-empty'] {
-    @apply text-center text-sm text-neutral-muted data-empty:px-3 data-empty:py-6;
+    text-align: center;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+
+    &[data-empty] {
+      padding-inline: 0.75rem;
+      padding-block: 1.5rem;
+    }
   }
 
   /*
@@ -105,57 +204,110 @@
    * Selection shows instantly: the popup closes on select, so motion here is never seen.
    */
   [data-slot='select-item'] {
-    @apply gap-4 pe-8 whitespace-nowrap data-selected:font-medium;
+    gap: 1rem;
+    padding-inline-end: 2rem;
+    white-space: nowrap;
+
+    &[data-selected] {
+      font-weight: 500;
+    }
   }
 
   /* "Select all": a row like the items, its mark a check or, for some, a dash. */
   [data-slot='select-select-all'] {
-    @apply gap-4 pe-8 font-medium whitespace-nowrap;
+    gap: 1rem;
+    padding-inline-end: 2rem;
+    font-weight: 500;
+    white-space: nowrap;
   }
 
   [data-slot='select-item-text'] {
-    @apply truncate;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* An option's text with its description under it: the row grows to hold both. */
   [data-slot='select-item-body'] {
-    @apply flex min-w-0 flex-col py-1.5;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding-block: 0.375rem;
   }
 
   /* Quiet and in the item's own weight while chosen; it wraps rather than widen the list. */
   [data-slot='select-item-description'] {
-    @apply text-sm font-normal whitespace-normal text-neutral-muted;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 400;
+    white-space: normal;
+    color: var(--text-neutral-muted);
   }
 
   [data-slot='select-item-count'] {
-    @apply ms-auto font-normal text-neutral-muted tabular-nums;
+    margin-inline-start: auto;
+    font-weight: 400;
+    color: var(--text-neutral-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   /* A picture before the text (a flag, a logo), apart from the text the search reads. */
   [data-slot='select-item-icon'] {
-    @apply -me-2 flex shrink-0 items-center [&_svg:not([class*='size-'])]:size-icon-md;
+    margin-inline-end: -0.5rem;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
   }
 
   [data-slot='select-item-indicator'] {
-    @apply absolute end-2 flex size-icon-md items-center justify-center;
+    position: absolute;
+    inset-inline-end: 0.5rem;
+    display: flex;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+    align-items: center;
+    justify-content: center;
   }
 
   /* While results load or fail: a quiet line at the list's end. Idle, only a screen reader's. */
   [data-slot='select-status'] {
-    @apply text-sm text-neutral-muted data-loading:px-2 data-loading:py-1.5;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--text-neutral-muted);
+
+    &[data-loading] {
+      padding-inline: 0.5rem;
+      padding-block: 0.375rem;
+    }
   }
 
   [data-slot='select-status-text'] {
-    @apply block px-2 py-1.5;
+    display: block;
+    padding-inline: 0.5rem;
+    padding-block: 0.375rem;
   }
 
   /* The check or dash is smaller than the row's icons: after list-row's rule, which sizes them. */
   [data-slot='select-item-indicator'] > svg:not([class*='size-']) {
-    @apply size-icon-sm;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
   }
 
   /* How many items a search found, for screen readers alone. */
   [data-slot='select-results-text'] {
-    @apply sr-only;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
   }
 }

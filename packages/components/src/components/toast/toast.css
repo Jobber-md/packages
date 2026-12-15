@@ -13,7 +13,17 @@
 @layer components {
   [data-slot='toast-region'] {
     /* The browser's popover defaults (centred, padded, scrolling) give way to ours. */
-    @apply fixed bottom-auto m-0 overflow-visible border-0 bg-transparent p-0 outline-none [--gap:--spacing(3)];
+    position: fixed;
+    bottom: auto;
+    margin: 0;
+    overflow: visible;
+    border-style: solid;
+    border-width: 0;
+    background-color: transparent;
+    padding: 0;
+    outline-style: none;
+    --gap: 0.75rem;
+
     /*
      * Under the header (--height-nav, 52px on a phone; AppShell) and the status bar; in sight
      * while the on-screen keyboard scrolls the page up: ui-sdk sets --visual-viewport-top on the
@@ -36,13 +46,38 @@
      * Escape, or a swipe up). Stepping aside while a popup was open read as a toast that
      * vanished and came back.
      */
-    @apply top-[calc(var(--below-nav)+--spacing(2))] right-safe-4 left-safe-4 mt-(--visual-viewport-top) h-(--toast-front-height) w-auto translate-none [--below-nav:calc(env(safe-area-inset-top)+var(--height-nav-phone))] [transition:opacity_var(--transition-duration-normal)_var(--ease-out),visibility_var(--transition-duration-normal)_var(--ease-out),height_0s_linear_260ms] data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*var(--gap))] sm:inset-x-0 sm:mx-auto sm:w-90 md:[--below-nav:calc(env(safe-area-inset-top)+var(--height-nav))];
+    top: calc(var(--below-nav) + 0.5rem);
+    right: max(1rem, env(safe-area-inset-right));
+    left: max(1rem, env(safe-area-inset-left));
+    margin-top: var(--visual-viewport-top);
+    height: var(--toast-front-height);
+    width: auto;
+    translate: none;
+    --below-nav: calc(env(safe-area-inset-top) + var(--height-nav-phone));
+    transition:
+      opacity var(--transition-duration-normal) var(--ease-out),
+      visibility var(--transition-duration-normal) var(--ease-out),
+      height 0s linear 260ms;
+
+    &[data-expanded] {
+      height: calc(var(--toast-stack-height) + (var(--toast-count) - 1) * var(--gap));
+    }
+
+    @media (width >= 40rem) {
+      inset-inline: 0;
+      margin-inline: auto;
+      width: 22.5rem;
+    }
+
+    @media (width >= 48rem) {
+      --below-nav: calc(env(safe-area-inset-top) + var(--height-nav));
+    }
   }
 
   /*
    * One toast. What a project may set: --toast-radius (--radius-lg otherwise); its padding is
-   * the content's, --toast-padding. Its stack and its motion are one @apply, so their transforms
-   * keep the order the old classes had: an exit's transform wins over the expanded stack's.
+   * the content's, --toast-padding. Its states stand in this order and weight for their
+   * transforms: an exit's wins over the expanded stack's.
    */
   [data-slot='toast'] {
     /*
@@ -58,7 +93,75 @@
      * same while the stack is expanded, which otherwise wins over it. Reduced motion: no
      * sliding; the theme's durations are 0 there too.
      */
-    @apply absolute top-0 right-0 z-[calc(1000-var(--toast-index))] h-(--height) w-full origin-top [transform:translateX(var(--swipe-x))_translateY(calc(var(--swipe-y)+(var(--toast-index)*var(--peek))+(var(--shrink)*var(--height))))_scale(var(--scale))] rounded-(--ui-toast-r) border border-neutral bg-surface-overlay text-neutral shadow-overlay focus-ring select-none [--height:var(--toast-front-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset,0px)+var(--toast-index)*var(--gap)+var(--swipe-y))] [--peek:--spacing(2.5)] [--scale:calc(max(0,1-(var(--toast-index)*0.08)))] [--shrink:calc(1-var(--scale))] [--swipe-x:var(--toast-swipe-x,0px)] [--swipe-y:var(--toast-swipe-y,0px)] [--ui-toast-r:var(--toast-radius,theme(--radius-lg))] [transition:transform_var(--transition-duration-slow)_var(--ease-out),opacity_var(--transition-duration-slow)_var(--ease-out),height_var(--transition-duration-normal)_var(--ease-out)] data-ending-style:opacity-0 data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--swipe-x))_translateY(var(--offset-y))] data-front:h-(--toast-height) data-starting-style:[transform:translateY(-150%)] data-starting-style:opacity-0 data-swiping:transition-none data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--offset-y)-150%))] data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--offset-y)-150%))] motion-reduce:[transition:opacity_var(--transition-duration-normal)_var(--ease-out)] motion-reduce:data-ending-style:transform-none motion-reduce:data-starting-style:transform-none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: calc(1000 - var(--toast-index));
+    height: var(--height);
+    width: 100%;
+    transform-origin: top;
+    transform: translateX(var(--swipe-x))
+      translateY(
+        calc(var(--swipe-y) + (var(--toast-index) * var(--peek)) + (var(--shrink) * var(--height)))
+      )
+      scale(var(--scale));
+    border-radius: var(--ui-toast-r);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+    box-shadow: var(--elevation-overlay);
+    -webkit-user-select: none;
+    user-select: none;
+    --height: var(--toast-front-height, var(--toast-height));
+    --offset-y: calc(var(--toast-offset, 0px) + var(--toast-index) * var(--gap) + var(--swipe-y));
+    --peek: 0.625rem;
+    --scale: calc(max(0, 1 - (var(--toast-index) * 0.08)));
+    --shrink: calc(1 - var(--scale));
+    --swipe-x: var(--toast-swipe-x, 0px);
+    --swipe-y: var(--toast-swipe-y, 0px);
+    --ui-toast-r: var(--toast-radius, var(--radius-lg));
+    transition:
+      transform var(--transition-duration-slow) var(--ease-out),
+      opacity var(--transition-duration-slow) var(--ease-out),
+      height var(--transition-duration-normal) var(--ease-out);
+
+    &[data-ending-style] {
+      opacity: 0;
+    }
+
+    &[data-expanded] {
+      height: var(--toast-height);
+      transform: translateX(var(--swipe-x)) translateY(var(--offset-y));
+    }
+
+    &[data-front] {
+      height: var(--toast-height);
+    }
+
+    &[data-starting-style] {
+      transform: translateY(-150%);
+      opacity: 0;
+    }
+
+    &[data-swiping] {
+      transition-property: none;
+    }
+
+    &[data-ending-style][data-swipe-direction='up'],
+    &[data-expanded][data-ending-style][data-swipe-direction='up'] {
+      transform: translateY(calc(var(--offset-y) - 150%));
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: opacity var(--transition-duration-normal) var(--ease-out);
+
+      &[data-ending-style],
+      &[data-starting-style] {
+        transform: none;
+      }
+    }
   }
 
   /* The toast's row. The toasts behind the newest show only their edge while the stack is collapsed. */
@@ -67,59 +170,108 @@
      * --toast-padding where a project sets one, 14px by --density otherwise; 4px less at the
      * end, where the × brings its own room.
      */
-    @apply flex items-start gap-3 overflow-hidden py-(--ui-toast-p) ps-(--ui-toast-p) pe-[calc(var(--ui-toast-p)-var(--spacing))] transition-opacity duration-normal ease-out [--ui-toast-p:var(--toast-padding,calc(--spacing(3.5)*var(--density)))];
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    overflow: hidden;
+    padding-block: var(--ui-toast-p);
+    padding-inline-start: var(--ui-toast-p);
+    padding-inline-end: calc(var(--ui-toast-p) - 0.25rem);
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+    --ui-toast-p: var(--toast-padding, calc(0.875rem * var(--density)));
 
     [data-slot='toast']:not([data-front], [data-expanded]) & {
-      @apply opacity-0;
+      opacity: 0;
     }
   }
 
   /* The status icon, aligned with the title's first line, in its type's colour. */
   [data-slot='toast-icon'] {
-    @apply mt-0.5 size-icon-md shrink-0;
+    margin-top: 0.125rem;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+    flex-shrink: 0;
 
     &[data-type='success'] {
-      @apply text-success;
+      color: var(--text-success);
     }
 
     &[data-type='error'] {
-      @apply text-danger;
+      color: var(--text-danger);
     }
 
     &[data-type='warning'] {
-      @apply text-warning;
+      color: var(--text-warning);
     }
 
     &[data-type='info'] {
-      @apply text-info;
+      color: var(--text-info);
     }
 
     &[data-type='loading'] {
-      @apply animate-spin text-neutral-muted motion-reduce:animate-none;
+      animation: spin 1s linear infinite;
+      color: var(--text-neutral-muted);
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
     }
   }
 
   [data-slot='toast-body'] {
-    @apply flex min-w-0 flex-1 flex-col gap-0.5;
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
   }
 
   [data-slot='toast-title'] {
-    @apply text-md font-medium text-pretty text-neutral;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    text-wrap: pretty;
+    color: var(--text-neutral);
   }
 
   [data-slot='toast-description'] {
-    @apply text-sm text-pretty text-neutral-muted;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    text-wrap: pretty;
+    color: var(--text-neutral-muted);
   }
 
   /* The action, like Undo, and the cancel button of a toast that has one. */
   [data-slot='toast-action'],
   [data-slot='toast-cancel'] {
-    @apply inline-flex h-control-sm shrink-0 items-center rounded-md bg-neutral-subtle px-control-sm text-md font-medium text-neutral focus-ring hover:bg-neutral-subtle-pressed active:bg-neutral-subtle-pressed;
+    display: inline-flex;
+    height: var(--height-control-sm);
+    flex-shrink: 0;
+    align-items: center;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-neutral-subtle);
+    padding-inline: var(--padding-control-sm);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    color: var(--text-neutral);
+
     /* Pending dims late and briefly (`pending-dim`); its fill's own transition keeps no delay. */
-    @apply pending-dim;
     transition:
       background-color var(--transition-duration-fast) var(--ease-out),
       filter 0s linear 0.3s;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-pressed);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
 
     &[data-pending] {
       transition-delay: 0s, 0.15s;
@@ -131,7 +283,35 @@
    * screen it takes a tap within 44px (the row's padding holds it from the clip).
    */
   [data-slot='toast-close'] {
-    @apply tap-target relative -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-neutral-subtle focus-ring transition-colors duration-fast hover:bg-neutral-subtle-hover hover:text-neutral active:bg-neutral-subtle-pressed;
-    @apply [&>svg:not([class*='size-'])]:size-icon-sm;
+    position: relative;
+    margin-top: -0.125rem;
+    display: flex;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    color: var(--text-neutral-subtle);
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: var(--transition-duration-fast);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    & > svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
   }
 }

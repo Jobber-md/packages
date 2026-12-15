@@ -8,18 +8,51 @@
 @layer components {
   /* The time's own Field takes no room: the box lays out the time's parts. */
   [data-slot='date-time-picker-time-field'] {
-    @apply contents;
+    display: contents;
   }
 
   [data-slot='date-picker-group'] [data-slot='time-input'] {
-    @apply flex shrink-0 items-center tabular-nums;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
   }
 
   [data-slot='date-picker-group'] [data-slot='time-input-segment'] {
-    @apply h-6 w-[2.5ch] shrink-0 rounded-sm bg-transparent px-0.5 text-center control-text text-neutral caret-transparent outline-none;
-    @apply selection:bg-transparent placeholder:text-neutral-subtle;
-    @apply focus:bg-primary focus:text-on-primary focus:placeholder:text-on-primary;
+    height: 1.5rem;
+    width: 2.5ch;
+    flex-shrink: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    padding-inline: 0.125rem;
+    text-align: center;
+    color: var(--text-neutral);
+    caret-color: transparent;
+    outline-style: none;
+
+    &::selection,
+    & ::selection {
+      background-color: transparent;
+    }
+
+    &::placeholder {
+      color: var(--text-neutral-subtle);
+    }
+
+    &:focus {
+      background-color: var(--bg-primary);
+      color: var(--text-on-primary);
+
+      &::placeholder {
+        color: var(--text-on-primary);
+      }
+    }
+
     /* The ":" between the hours and the minutes. */
-    @apply data-[type=literal]:w-auto data-[type=literal]:px-0 data-[type=literal]:text-neutral-muted;
+    &[data-type='literal'] {
+      width: auto;
+      padding-inline: 0;
+      color: var(--text-neutral-muted);
+    }
   }
 }
