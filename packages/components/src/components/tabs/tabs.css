@@ -111,6 +111,26 @@
         font-size: var(--text-xs);
         line-height: var(--text-xs--line-height);
       }
+
+      /*
+       * An icon beside the label has the same room at its side as above and below it: it moves out
+       * into the padding and the gap gives the length back, as in a Button (button.css), whose
+       * heights and paddings these are. The count after the label keeps the tab's own gap. An icon
+       * alone (named by `aria-label`) stays as the padding puts it.
+       */
+      &:has(> svg):not([aria-label]) {
+        --ui-tab-icon-outset: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
+
+        gap: calc(0.5rem + var(--ui-tab-icon-outset));
+
+        & > svg {
+          margin-inline: calc(var(--ui-tab-icon-outset) * -1);
+        }
+
+        & > [data-slot='tabs-tab-count'] {
+          margin-inline-start: calc(var(--ui-tab-icon-outset) * -1);
+        }
+      }
     }
 
     &[data-variant='line'] {
