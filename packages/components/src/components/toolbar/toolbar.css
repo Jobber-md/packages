@@ -3,16 +3,19 @@
  * which ui-sdk sets from `orientation`), on ui-sdk's slots. Needs tokens.css.
  */
 @layer components {
+  /*
+   * What stands in a toolbar rounds concentrically with the frame: the frame's radius less its
+   * padding and its 1px border, at least --radius-sm, as a popup's rows do (popup.css). A diagram's
+   * toolbars are toolbars under slots of their own, in the same frame (diagram.css).
+   */
+  :is([data-slot='toolbar'], [data-slot='diagram-controls'], [data-slot='diagram-node-toolbar']) {
+    --ui-toolbar-item-r: max(var(--radius-sm), calc(var(--radius-lg) - 0.25rem - 1px));
+  }
+
   [data-slot='toolbar'] {
     display: flex;
     align-items: center;
     gap: 0.25rem;
-
-    /*
-     * What stands in it rounds concentrically with the frame: the frame's radius less its padding
-     * and its 1px border, at least --radius-sm, as a popup's rows do (popup.css).
-     */
-    --ui-toolbar-item-r: max(var(--radius-sm), calc(var(--radius-lg) - 0.25rem - 1px));
 
     border-radius: var(--radius-lg);
     border-style: solid;
@@ -122,7 +125,7 @@
    * A Toggle in the toolbar (bold, italic) keeps its own look and takes the corners of the buttons
    * beside it. A segmented group's toggles are rounded by the group's track (toggle.css).
    */
-  :where([data-slot='toolbar'])
+  :where([data-slot='toolbar'], [data-slot='diagram-controls'], [data-slot='diagram-node-toolbar'])
     [data-slot='toggle']:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
     border-radius: var(--ui-toolbar-item-r);
   }

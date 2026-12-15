@@ -40,7 +40,22 @@
       opacity: var(--opacity-disabled);
     }
 
+    /*
+     * An icon beside the label has the same room at its side as above and below it: it moves out
+     * into the padding and the gap gives the length back, as in a Button (button.css). How far is
+     * each look's, below. An icon alone (named by `aria-label`) stays as the padding puts it.
+     */
+    &:has(> svg):not([aria-label]) {
+      gap: calc(0.5rem + var(--ui-toggle-icon-outset));
+
+      & > svg {
+        margin-inline: calc(var(--ui-toggle-icon-outset) * -1);
+      }
+    }
+
     &:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
+      --ui-toggle-icon-outset: calc(0.75rem - (var(--height-control-md) - var(--size-icon-md)) / 2);
+
       height: var(--height-control-md);
       min-width: 2rem;
       border-radius: var(--radius-md);
@@ -78,6 +93,8 @@
     }
 
     :where([data-slot='toggle-group'][data-variant='segmented']) & {
+      --ui-toggle-icon-outset: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
+
       height: var(--height-control-sm);
       flex: auto;
       border-radius: var(--radius-sm);

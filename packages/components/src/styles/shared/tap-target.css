@@ -79,3 +79,33 @@
     }
   }
 }
+
+/*
+ * The options of a group of radios or checkboxes, each a `<label>` of the app's own, leave no dead
+ * strip between them: every label takes presses in its half of the group's 8px gap, with a mouse
+ * as with a finger, and nothing moves. Only toward its neighbours, not past the group's ends. The
+ * ::before lies under the label's content, so a link in it still works. Not a ChoiceCard, which
+ * has an edge to press within, nor any part with a slot of its own.
+ */
+@layer components {
+  :is([data-slot='checkbox-group'], [data-slot='radio-group']) > label:not([data-slot]) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      inset-block: -0.25rem;
+    }
+
+    &:first-child::before {
+      top: 0;
+    }
+
+    &:last-child::before {
+      bottom: 0;
+    }
+  }
+}
