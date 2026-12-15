@@ -147,17 +147,30 @@ A name is the component, a variant or a part of it if it has one, what it sets, 
 where neither is set the component takes the theme's scale (`--height-control-md`, `--gap-control-sm`,
 `--padding-surface-lg`, `--radius-lg`).
 
-| Family       | Sizes                  | What it sets                                                                                                                                                                                                                                         |
-| ------------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--button-*` | `sm`, `md`, `lg`, `xl` | By size: `height`, `padding`, `gap`, `font-size`, `line-height`, `icon-size`. For all: `radius`, `border-width`, `font-weight`. By variant (`solid`, `soft`, `outline`, `ghost`, `link`): `bg`, `text`, `border`, the fill's `-hover` and `-pressed` |
-| `--badge-*`  | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`subtle`, `solid`, `outline`): `bg`, `text`, `border`                                                                                                 |
-| `--input-*`  | `sm`, `md`, `lg`, `xl` | By size: `height`. For all: `padding`, `radius`, `border-width`, `font-size`, `line-height`, `bg`, `text`, `placeholder`, `border`, `border-hover`                                                                                                   |
-| `--card-*`   | `sm`, `md`, `lg`       | By size: `padding`, `gap`. For all: `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`, `header`, `footer`                                                                                                |
+| Family                      | Sizes                  | What it sets                                                                                                                                                                                                                                                    |
+| --------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--button-*`                | `sm`, `md`, `lg`, `xl` | By size: `height`, `padding`, `gap`, `font-size`, `line-height`, `icon-size`. For all: `radius`, `border-width`, `font-weight`. By variant (`solid`, `soft`, `outline`, `ghost`, `link`): `bg`, `text`, `border`, the fill's `-hover` and `-pressed`            |
+| `--badge-*`                 | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`subtle`, `solid`, `outline`): `bg`, `text`, `border`                                                                                                            |
+| `--input-*`                 | `sm`, `md`, `lg`, `xl` | By size: `height`. For all: `padding`, `radius`, `border-width`, `font-size`, `line-height`, `bg`, `text`, `placeholder`, `border`, `border-hover`                                                                                                              |
+| `--card-*`                  | `sm`, `md`, `lg`       | By size: `padding`, `gap`. For all: `radius`, `bg`, `text`, `border`, `border-width`, `shadow`. Its parts: `title`, `description`, `header`, `footer`                                                                                                           |
+| `--checkbox-*`, `--radio-*` |                        | `size`, `border-width`, `bg`, `border`, `border-hover`, and chosen (`selected`): `bg`, `border`, `text`, the mark's colour. A checkbox's `radius` and `icon-size`, a radio's `--radio-indicator-size`, its dot; a tile radio's own: `--radio-tile-*`            |
+| `--switch-*`                |                        | `width`, `height`, `padding`, `radius`, `bg`, `--switch-selected-bg`, and the knob's `--switch-thumb-*`: `size`, `radius`, `bg`, `shadow`. The knob slides as far as the track leaves it                                                                        |
+| `--slider-*`                |                        | `--slider-track-*` (`size`, its thickness, `radius`, `bg`), `--slider-indicator-bg`, the filled part, `--slider-thumb-*` (`size`, `radius`, `border-width`, `border`, `bg`, `shadow`), `--slider-value-*`                                                       |
+| `--chip-*`                  | `sm`, `md`             | By size, the same as a button's. For all: `radius`, `border-width`, `font-weight`. By variant (`outline`, `subtle`): `bg`, `bg-hover`, `text`, `border`; pressed, in every variant: `--chip-selected-*`. Between chips: `--chip-group-gap`                      |
+| `--toggle-*`                |                        | `height`, `padding`, `gap`, `radius`, `font-size`, `line-height`, `font-weight`, `icon-size`, `bg`, `text` and their states; pressed: `--toggle-selected-*`. A segment's size and type: `--toggle-segmented-*`                                                  |
+| `--tabs-*`                  | `sm`, `md`             | By size, for `--tabs-tab-*`: the same as a button's. For all: a tab's `text`, `text-hover`, `selected-text`, `font-weight`; `--tabs-indicator-bg` and `-size`, the underline; `--tabs-border`, the line it stands on; `--tabs-list-gap`, between tabs on a line |
+| `--segmented-control-*`     | `sm`, `md`, `lg`       | By size, for `--segmented-control-item-*`: the same as a button's. The track: `bg`, `radius`, `padding`, `gap`. An item: `radius`, `text`, `text-hover`, `font-weight`, and the chosen one's `selected-bg`, `selected-text`, `selected-shadow`                  |
 
 A family is every part with that look: `--button-*` reaches a dialog's answers and a picker's clear button, `--input-*`
-every field and its skeleton. The other components have a padding and a radius for now (`--popup-radius`,
-`--dialog-padding` …). `componentTokens` (`@jobber-space/components/theme`) lists every name with its default.
+every field and its skeleton, and `--segmented-control-*` the look of everything segmented: Tabs and a ToggleGroup in
+their segmented look too, whose sizes stay their own (`--tabs-tab-height`, `--toggle-segmented-height`). The other
+components have a padding and a radius for now (`--popup-radius`, `--dialog-padding` …). `componentTokens`
+(`@jobber-space/components/theme`) lists every name with its default.
 
+- `selected` is what is chosen: a checked checkbox, a pressed chip, the open tab. It stands before what it sets, so it has
+  states of its own: `--chip-selected-bg-hover`. `-pressed` at the end is a part held down.
+- A chosen checkbox's or radio's border is its fill's where only the fill is set, and a slider's thumb's is its filled
+  part's, so one variable recolours it whole.
 - A variable set on a section reaches the popups opened from it too: they render in place, inside it.
 - `--input-font-size` is the size under a mouse; on a touch screen a field's text stays 16px, or Safari on iOS zooms into it.
 
@@ -176,7 +189,10 @@ A size the kit doesn't have is a rule on its `data-size`, which sets the variabl
 ```
 
 They are `--ui-<family>-<property>`, for what the table gives by size; one the rule leaves out is the middle size's (a
-badge's, the small one's). Write it outside layers, or it loses to the kit's own. Then the types, once in the app:
+badge's, the small one's). A ChipGroup and a SegmentedControl carry the size for the parts inside them, so their rule
+names the part: `[data-size='2xl'] [data-slot='chip']` sets `--ui-chip-*`, `[data-size='2xl']
+[data-slot='segmented-control-item']` sets `--ui-segmented-control-item-*`. A tab has its own `data-size`
+(`--ui-tabs-tab-*`). Write it outside layers, or it loses to the kit's own. Then the types, once in the app:
 
 ```ts
 // theme.d.ts
@@ -191,7 +207,8 @@ declare module '@jobber-space/components/theme' {
 }
 ```
 
-The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize` and `cardSize`.
+The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize`, `cardSize`, `chipSize`, `tabsSize` and
+`segmentedControlSize`.
 
 ### The theme at run time
 

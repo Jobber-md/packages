@@ -1,29 +1,33 @@
 /*
  * Checkbox: a 16px box in the control border; checked or indeterminate, it fills with the primary
  * colour and its glyph, a tick or a dash, in the colour on it. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the box's size, corners and colours, the
+ * glyph's size, and the colours of a chosen one (`--checkbox-selected-*`). Its border is its fill's
+ * where only the fill is set.
  */
 
 @layer components {
   [data-slot='checkbox'] {
     display: flex;
-    width: 1rem;
-    height: 1rem;
+    width: var(--checkbox-size, 1rem);
+    height: var(--checkbox-size, 1rem);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--checkbox-radius, var(--radius-sm));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
-    background-color: var(--surface);
-    color: var(--text-on-primary);
+    border-width: var(--checkbox-border-width, 1px);
+    border-color: var(--checkbox-border, var(--border-control));
+    background-color: var(--checkbox-bg, var(--surface));
+    color: var(--checkbox-selected-text, var(--text-on-primary));
     transition-property: background-color, border-color;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
     @media (hover: hover) {
       &:hover:not([data-checked]):not([data-indeterminate]) {
-        border-color: var(--border-control-hover);
+        border-color: var(--checkbox-border-hover, var(--border-control-hover));
       }
     }
 
@@ -46,8 +50,11 @@
 
     &[data-checked],
     &[data-indeterminate] {
-      border-color: var(--border-primary);
-      background-color: var(--bg-primary);
+      border-color: var(
+        --checkbox-selected-border,
+        var(--checkbox-selected-bg, var(--border-primary))
+      );
+      background-color: var(--checkbox-selected-bg, var(--bg-primary));
     }
 
     &[data-disabled] {
@@ -84,8 +91,8 @@
    * at that size. The box's state shows one of them.
    */
   [data-slot='checkbox-check'] {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
+    width: var(--checkbox-icon-size, var(--size-icon-sm));
+    height: var(--checkbox-icon-size, var(--size-icon-sm));
     stroke-width: 3;
 
     :where([data-indeterminate]) & {
@@ -95,8 +102,8 @@
 
   [data-slot='checkbox-dash'] {
     display: none;
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
+    width: var(--checkbox-icon-size, var(--size-icon-sm));
+    height: var(--checkbox-icon-size, var(--size-icon-sm));
     stroke-width: 3;
 
     :where([data-indeterminate]) & {

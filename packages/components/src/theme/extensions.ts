@@ -13,7 +13,7 @@
  * ```
  *
  * The keys are `tone`, `buttonSize` (Button, its skeleton, CopyButton …), `inputSize` (every
- * field), `badgeSize` and `cardSize`. A value declared here with no rule in the CSS draws the
+ * field), `badgeSize`, `cardSize`, `chipSize`, `tabsSize` and `segmentedControlSize`. A value declared here with no rule in the CSS draws the
  * middle size, or no colours for a tone.
  */
 // An interface, and empty, for an app to add to: a type alias can't be.

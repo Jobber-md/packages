@@ -2,6 +2,9 @@
  * ToggleGroup: `segmented`, one control, a quiet track 2px around and between its segments (its
  * toggles take the segment's look, toggle.css); `separate`, a row of toggle buttons 4px apart, as
  * a toolbar's (bold, italic, underline). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the track's look is every segmented part's
+ * (`--segmented-control-*`), the room between separate toggles `--toggle-group-gap`.
  */
 @layer components {
   [data-slot='toggle-group'] {
@@ -14,14 +17,14 @@
     }
 
     &[data-variant='segmented'] {
-      gap: 0.125rem;
-      border-radius: var(--radius-md);
-      background-color: var(--bg-neutral-subtle-hover);
-      padding: 0.125rem;
+      gap: var(--segmented-control-gap, 0.125rem);
+      border-radius: var(--segmented-control-radius, var(--radius-md));
+      background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));
+      padding: var(--segmented-control-padding, 0.125rem);
     }
 
     &[data-variant='separate'] {
-      gap: 0.25rem;
+      gap: var(--toggle-group-gap, 0.25rem);
     }
   }
 }

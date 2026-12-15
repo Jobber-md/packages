@@ -3,26 +3,34 @@
  * primary colour when on, a 16px knob lifted by the segment shadow. Under 44px, so a tap within
  * 44px of it counts on a touch screen: the label beside it isn't always next to it (a horizontal
  * Field puts it across the row). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the track's width, height, padding, corners
+ * and colours, on (`--switch-selected-bg`) and off, and the knob's size, corners, colour and
+ * shadow. How far the knob slides follows from the track and the knob.
  */
 
 @layer components {
   [data-slot='switch'] {
+    --ui-switch-width: var(--switch-width, 2.25rem);
+    --ui-switch-padding: var(--switch-padding, 0.125rem);
+    --ui-switch-thumb-size: var(--switch-thumb-size, 1rem);
+
     position: relative;
     display: inline-flex;
-    height: 1.25rem;
-    width: 2.25rem;
+    height: var(--switch-height, 1.25rem);
+    width: var(--ui-switch-width);
     flex-shrink: 0;
     cursor: pointer;
     align-items: center;
-    border-radius: var(--radius-pill);
-    background-color: var(--border-control);
-    padding: 0.125rem;
+    border-radius: var(--switch-radius, var(--radius-pill));
+    background-color: var(--switch-bg, var(--border-control));
+    padding: var(--ui-switch-padding);
     transition-property: background-color;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
     &[data-checked] {
-      background-color: var(--bg-primary);
+      background-color: var(--switch-selected-bg, var(--bg-primary));
     }
 
     &[data-disabled] {
@@ -40,21 +48,25 @@
    * and it jumps; the track's colour change still marks the state.
    */
   [data-slot='switch-thumb'] {
-    width: 1rem;
-    height: 1rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--surface);
-    box-shadow: var(--elevation-raised);
+    --ui-switch-travel: calc(
+      var(--ui-switch-width) - var(--ui-switch-thumb-size) - 2 * var(--ui-switch-padding)
+    );
+
+    width: var(--ui-switch-thumb-size);
+    height: var(--ui-switch-thumb-size);
+    border-radius: var(--switch-thumb-radius, var(--switch-radius, var(--radius-pill)));
+    background-color: var(--switch-thumb-bg, var(--surface));
+    box-shadow: var(--switch-thumb-shadow, var(--elevation-raised));
     transition-property: translate;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-out);
 
     &[data-checked] {
-      translate: 1rem 0;
+      translate: var(--ui-switch-travel) 0;
     }
 
     &:where(:dir(rtl))[data-checked] {
-      translate: -1rem 0;
+      translate: calc(var(--ui-switch-travel) * -1) 0;
     }
   }
 }

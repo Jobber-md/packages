@@ -1,3 +1,5 @@
+import type { Extended } from '#/styles/extension.js';
+
 /*
  * SegmentedControl's axes, apart from segmented-control.tsx: that file is a client module, and a
  * server component (the playground's catalog) gets only a reference from it, not the lists.
@@ -8,5 +10,11 @@ export const segmentedControlVariants = {
   size: ['sm', 'md', 'lg'],
 } as const;
 
-/** The whole control's height: 28, 36 (beside a field or an `md` button) or 40 px. */
-export type SegmentedControlSize = (typeof segmentedControlVariants.size)[number];
+/**
+ * The whole control's height: 28, 36 (beside a field or an `md` button) or 40 px, or a size the app
+ * added (`ThemeExtensions`).
+ */
+export type SegmentedControlSize = Extended<
+  (typeof segmentedControlVariants.size)[number],
+  'segmentedControlSize'
+>;

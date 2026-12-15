@@ -14,24 +14,64 @@
  * `:where()`, as weak as the slot alone, so of the states inside it the later one wins. Its count
  * is the number of things behind it, quieter than the label until it's pressed. The group is a
  * wrapping row; a caller makes it one line that scrolls sideways where there's no room (no
- * wrapping on a phone, in a ScrollFade). What a project may set: --chip-gap, between the icon, the
- * label and the count, at both sizes. Needs tokens.css.
+ * wrapping on a phone, in a ScrollFade). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the size and the type of every chip or of
+ * one `data-size`, the corners, the colours of a variant, and those of a pressed chip
+ * (`--chip-selected-*`), the same for every variant and tone.
  */
 @layer components {
   [data-slot='chip-group'] {
     display: flex;
     min-width: 0;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--chip-group-gap, 0.5rem);
+  }
+
+  [data-slot='chip'] {
+    /*
+     * A chip's size, in variables, 32px tall (md, the default) or 28 in an `sm` group. Each is the
+     * project's variable for that size, else its variable for every size, else the kit's. A size
+     * of an app's own is a rule that sets these same variables on the chips of its group.
+     */
+    --ui-chip-height: var(--chip-height-md, var(--chip-height, var(--height-control-sm)));
+    --ui-chip-padding: var(--chip-padding-md, var(--chip-padding, 0.75rem));
+    --ui-chip-gap: var(--chip-gap-md, var(--chip-gap, var(--gap-control-sm)));
+    --ui-chip-font-size: var(--chip-font-size-md, var(--chip-font-size, var(--text-sm)));
+    --ui-chip-line-height: var(
+      --chip-line-height-md,
+      var(--chip-line-height, var(--text-sm--line-height))
+    );
+    --ui-chip-icon-size: var(--chip-icon-size-md, var(--chip-icon-size, var(--size-icon-md)));
+    --ui-chip-border-width: var(--chip-border-width, 1px);
+
+    &:where([data-slot='chip-group'][data-size='sm'] *) {
+      --ui-chip-height: var(--chip-height-sm, var(--chip-height, 1.75rem));
+      --ui-chip-padding: var(--chip-padding-sm, var(--chip-padding, 0.625rem));
+      --ui-chip-gap: var(--chip-gap-sm, var(--chip-gap, var(--gap-control-xs)));
+      --ui-chip-font-size: var(--chip-font-size-sm, var(--chip-font-size, var(--text-xs)));
+      --ui-chip-line-height: var(
+        --chip-line-height-sm,
+        var(--chip-line-height, var(--text-xs--line-height))
+      );
+      --ui-chip-icon-size: var(--chip-icon-size-sm, var(--chip-icon-size, var(--size-icon-sm)));
+    }
   }
 
   [data-slot='chip'] {
     display: inline-flex;
+    height: var(--ui-chip-height);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-pill);
-    font-weight: 500;
+    gap: var(--ui-chip-gap);
+    border-radius: var(--chip-radius, var(--radius-pill));
+    border-style: solid;
+    border-width: var(--ui-chip-border-width);
+    padding-inline: var(--ui-chip-padding);
+    font-size: var(--ui-chip-font-size);
+    line-height: var(--ui-chip-line-height);
+    font-weight: var(--chip-font-weight, 500);
     white-space: nowrap;
     -webkit-user-select: none;
     user-select: none;
@@ -49,6 +89,11 @@
 
     & svg {
       flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--ui-chip-icon-size);
+      height: var(--ui-chip-icon-size);
     }
 
     &:active {
@@ -75,17 +120,15 @@
      * fades the label above it would seem to jump.
      */
     &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
-      border-style: solid;
-      border-width: 1px;
-      border-color: var(--border-neutral);
-      background-color: var(--surface);
-      color: var(--text-neutral);
+      border-color: var(--chip-outline-border, var(--border-neutral));
+      background-color: var(--chip-outline-bg, var(--surface));
+      color: var(--chip-outline-text, var(--text-neutral));
 
       @media (hover: hover) {
         &:not([data-pressed]):hover {
           background-image: linear-gradient(
-            var(--bg-neutral-subtle-hover),
-            var(--bg-neutral-subtle-hover)
+            var(--chip-outline-bg-hover, var(--bg-neutral-subtle-hover)),
+            var(--chip-outline-bg-hover, var(--bg-neutral-subtle-hover))
           );
         }
       }
@@ -96,63 +139,34 @@
      * is the parent's, so the layer follows it: grey on the page, white on the brand's strip.
      */
     &:where([data-slot='chip-group'][data-variant='subtle'] *) {
-      border-style: solid;
-      border-width: 1px;
-      border-color: transparent;
-      background-color: color-mix(in oklab, currentcolor 8%, transparent);
+      border-color: var(--chip-subtle-border, transparent);
+      background-color: var(--chip-subtle-bg, color-mix(in oklab, currentcolor 8%, transparent));
+      color: var(--chip-subtle-text, inherit);
 
       @media (hover: hover) {
         &:hover {
-          background-color: color-mix(in oklab, currentcolor 14%, transparent);
+          background-color: var(
+            --chip-subtle-bg-hover,
+            color-mix(in oklab, currentcolor 14%, transparent)
+          );
         }
       }
     }
 
     &:where([data-slot='chip-group'][data-tone='neutral'] *) {
       &[data-pressed] {
-        border-color: transparent;
-        background-color: var(--surface-inverse);
-        color: var(--text-inverse);
+        border-color: var(--chip-selected-border, transparent);
+        background-color: var(--chip-selected-bg, var(--surface-inverse));
+        color: var(--chip-selected-text, var(--text-inverse));
       }
 
       @media (hover: hover) {
         &:hover[data-pressed] {
-          background-color: var(--surface-inverse);
+          background-color: var(
+            --chip-selected-bg-hover,
+            var(--chip-selected-bg, var(--surface-inverse))
+          );
         }
-      }
-    }
-
-    &:where([data-slot='chip-group'][data-size='sm'] *) {
-      --ui-chip-gap: var(--chip-gap, var(--gap-control-xs));
-      --ui-chip-icon-outset: calc(0.625rem + 1px - (1.75rem - var(--size-icon-sm)) / 2);
-
-      height: 1.75rem;
-      gap: var(--ui-chip-gap);
-      padding-inline: 0.625rem;
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-sm);
-        height: var(--size-icon-sm);
-      }
-    }
-
-    &:where([data-slot='chip-group'][data-size='md'] *, :not([data-slot='chip-group'] *)) {
-      --ui-chip-gap: var(--chip-gap, var(--gap-control-sm));
-      --ui-chip-icon-outset: calc(
-        0.75rem + 1px - (var(--height-control-sm) - var(--size-icon-md)) / 2
-      );
-
-      height: var(--height-control-sm);
-      gap: var(--ui-chip-gap);
-      padding-inline: 0.75rem;
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-md);
-        height: var(--size-icon-md);
       }
     }
 
@@ -163,6 +177,11 @@
      * icon alone (named by `aria-label`) stays as the padding puts it.
      */
     &:where(:has(> svg):not([aria-label])) {
+      --ui-chip-icon-outset: calc(
+        var(--ui-chip-padding) + var(--ui-chip-border-width) -
+          (var(--ui-chip-height) - var(--ui-chip-icon-size)) / 2
+      );
+
       gap: calc(var(--ui-chip-gap) + var(--ui-chip-icon-outset));
 
       & > svg {
@@ -183,27 +202,28 @@
       :not([data-slot='chip-group'] *)
     ) {
       &[data-pressed] {
-        border-color: transparent;
-        background-color: var(--bg-primary);
-        color: var(--text-on-primary);
+        border-color: var(--chip-selected-border, transparent);
+        background-color: var(--chip-selected-bg, var(--bg-primary));
+        color: var(--chip-selected-text, var(--text-on-primary));
       }
 
       @media (hover: hover) {
         &:hover[data-pressed] {
-          background-color: var(--bg-primary-hover);
+          background-color: var(--chip-selected-bg-hover, var(--bg-primary-hover));
         }
       }
     }
 
     &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
       &[data-pressed] {
-        background-color: var(--bg-brand-action);
-        color: var(--text-on-brand-action);
+        border-color: var(--chip-selected-border, transparent);
+        background-color: var(--chip-selected-bg, var(--bg-brand-action));
+        color: var(--chip-selected-text, var(--text-on-brand-action));
       }
 
       @media (hover: hover) {
         &:hover[data-pressed] {
-          background-color: var(--bg-brand-action-hover);
+          background-color: var(--chip-selected-bg-hover, var(--bg-brand-action-hover));
         }
       }
     }
@@ -218,28 +238,28 @@
     transition-timing-function: var(--ease-out);
 
     &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
-      color: var(--text-neutral-muted);
+      color: var(--chip-count-text, var(--text-neutral-muted));
     }
 
     &:where([data-slot='chip-group'][data-variant='subtle'] *) {
-      color: color-mix(in oklab, currentcolor 75%, transparent);
+      color: var(--chip-count-text, color-mix(in oklab, currentcolor 75%, transparent));
     }
 
     /* Pressed, the count takes the pressed chip's text colour. */
     &:is(:where([data-slot='chip'])[data-pressed] *) {
       &:where([data-slot='chip-group'][data-tone='neutral'] *) {
-        color: var(--text-inverse);
+        color: var(--chip-selected-text, var(--text-inverse));
       }
 
       &:where(
         [data-slot='chip-group'][data-variant='outline'][data-tone='primary'] *,
         :not([data-slot='chip-group'] *)
       ) {
-        color: var(--text-on-primary);
+        color: var(--chip-selected-text, var(--text-on-primary));
       }
 
       &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
-        color: var(--text-on-brand-action);
+        color: var(--chip-selected-text, var(--text-on-brand-action));
       }
     }
   }
