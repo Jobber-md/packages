@@ -6,12 +6,17 @@
  *
  * The list, its tabs and its indicator each carry the root's `data-variant` and `data-size`
  * themselves, so tabs inside another tabs' panel take their own look, not the outer one's.
+ *
+ * What a project may set (README, "Component tokens"): a tab's size and type, for both sizes or for
+ * one `data-size`, its colours, the underline and the line it stands on. The look of segmented tabs
+ * (the track, the raised segment, and a tab's text where no `--tabs-*` says otherwise) is every
+ * segmented part's, `--segmented-control-*` (segmented-control.css).
  */
 @layer components {
   [data-slot='tabs'] {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--tabs-gap, 0.75rem);
 
     &[data-orientation='vertical'] {
       flex-direction: row;
@@ -32,10 +37,10 @@
     }
 
     &[data-variant='segmented'] {
-      gap: 0.125rem;
-      border-radius: var(--radius-md);
-      background-color: var(--bg-neutral-subtle-hover);
-      padding: 0.125rem;
+      gap: var(--segmented-control-gap, 0.125rem);
+      border-radius: var(--segmented-control-radius, var(--radius-md));
+      background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));
+      padding: var(--segmented-control-padding, 0.125rem);
     }
 
     /*
@@ -43,18 +48,108 @@
      * column the line runs down the list's side toward the panel, the indicator on it.
      */
     &[data-variant='line'] {
-      gap: 1.5rem;
+      gap: var(--tabs-list-gap, 1.5rem);
 
       &[data-orientation='vertical'] {
         gap: 0;
         border-inline-end-style: solid;
-        border-inline-end-width: 1px;
-        border-color: var(--border-neutral);
+        border-inline-end-width: var(--tabs-border-width, 1px);
+        border-color: var(--tabs-border, var(--border-neutral));
       }
     }
   }
 
   [data-slot='tabs-tab'] {
+    /*
+     * A tab's size, in variables, md then sm, and by the look: a segment's height, or the taller
+     * one of a tab on a line, with no padding. Each is the project's variable for that size, else
+     * its variable for every size, else the kit's. A size of an app's own is a rule that sets
+     * these same variables on `[data-size='…']`.
+     */
+    --ui-tabs-tab-height: var(
+      --tabs-tab-height-md,
+      var(--tabs-tab-height, var(--height-control-md))
+    );
+    --ui-tabs-tab-padding: var(
+      --tabs-tab-padding-md,
+      var(--tabs-tab-padding, var(--padding-control-md))
+    );
+    --ui-tabs-tab-gap: var(--tabs-tab-gap-md, var(--tabs-tab-gap, var(--gap-control-md)));
+    --ui-tabs-tab-font-size: var(
+      --tabs-tab-font-size-md,
+      var(--tabs-tab-font-size, var(--text-xs))
+    );
+    --ui-tabs-tab-line-height: var(
+      --tabs-tab-line-height-md,
+      var(--tabs-tab-line-height, var(--text-xs--line-height))
+    );
+    --ui-tabs-tab-icon-size: var(
+      --tabs-tab-icon-size-md,
+      var(--tabs-tab-icon-size, var(--size-icon-md))
+    );
+
+    &[data-size='sm'] {
+      --ui-tabs-tab-height: var(
+        --tabs-tab-height-sm,
+        var(--tabs-tab-height, var(--height-control-sm))
+      );
+      --ui-tabs-tab-padding: var(
+        --tabs-tab-padding-sm,
+        var(--tabs-tab-padding, var(--padding-control-sm))
+      );
+      --ui-tabs-tab-gap: var(--tabs-tab-gap-sm, var(--tabs-tab-gap, var(--gap-control-md)));
+      --ui-tabs-tab-font-size: var(
+        --tabs-tab-font-size-sm,
+        var(--tabs-tab-font-size, var(--text-xs))
+      );
+      --ui-tabs-tab-line-height: var(
+        --tabs-tab-line-height-sm,
+        var(--tabs-tab-line-height, var(--text-xs--line-height))
+      );
+      --ui-tabs-tab-icon-size: var(
+        --tabs-tab-icon-size-sm,
+        var(--tabs-tab-icon-size, var(--size-icon-md))
+      );
+    }
+
+    &:where([data-variant='line']) {
+      --ui-tabs-tab-height: var(
+        --tabs-tab-height-md,
+        var(--tabs-tab-height, var(--height-control-lg))
+      );
+      --ui-tabs-tab-padding: var(--tabs-tab-padding-md, var(--tabs-tab-padding, 0px));
+      --ui-tabs-tab-font-size: var(
+        --tabs-tab-font-size-md,
+        var(--tabs-tab-font-size, var(--text-md))
+      );
+      --ui-tabs-tab-line-height: var(
+        --tabs-tab-line-height-md,
+        var(--tabs-tab-line-height, var(--text-md--line-height))
+      );
+
+      &[data-size='sm'] {
+        --ui-tabs-tab-height: var(
+          --tabs-tab-height-sm,
+          var(--tabs-tab-height, var(--height-control-md))
+        );
+        --ui-tabs-tab-padding: var(--tabs-tab-padding-sm, var(--tabs-tab-padding, 0px));
+        --ui-tabs-tab-font-size: var(
+          --tabs-tab-font-size-sm,
+          var(--tabs-tab-font-size, var(--text-sm))
+        );
+        --ui-tabs-tab-line-height: var(
+          --tabs-tab-line-height-sm,
+          var(--tabs-tab-line-height, var(--text-sm--line-height))
+        );
+      }
+    }
+  }
+
+  [data-slot='tabs-tab'] {
+    --ui-tabs-tab-text: var(--tabs-tab-text, var(--text-neutral-muted));
+    --ui-tabs-tab-text-hover: var(--tabs-tab-text-hover, var(--text-neutral));
+    --ui-tabs-tab-selected-text: var(--tabs-tab-selected-text, var(--text-neutral));
+
     /* A tap within 44px on a touch screen: a short label ("All") stays easy to hit. */
     position: relative;
     z-index: 1;
@@ -62,13 +157,14 @@
     align-items: center;
     justify-content: center;
 
-    /* Between the icon, the label and the count: --tabs-tab-gap where a project sets one. */
-    --ui-tab-gap: var(--tabs-tab-gap, var(--gap-control-md));
-
-    gap: var(--ui-tab-gap);
-    font-weight: 500;
+    height: var(--ui-tabs-tab-height);
+    gap: var(--ui-tabs-tab-gap);
+    padding-inline: var(--ui-tabs-tab-padding);
+    font-size: var(--ui-tabs-tab-font-size);
+    line-height: var(--ui-tabs-tab-line-height);
+    font-weight: var(--tabs-tab-font-weight, 500);
     white-space: nowrap;
-    color: var(--text-neutral-muted);
+    color: var(--ui-tabs-tab-text);
 
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
@@ -77,12 +173,12 @@
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--ui-tabs-tab-text-hover);
       }
     }
 
     &[data-selected] {
-      color: var(--text-neutral);
+      color: var(--ui-tabs-tab-selected-text);
     }
 
     &[data-disabled] {
@@ -95,42 +191,47 @@
     }
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--ui-tabs-tab-icon-size);
+      height: var(--ui-tabs-tab-icon-size);
     }
 
     &[data-variant='segmented'] {
-      border-radius: var(--radius-sm);
+      --ui-tabs-tab-text: var(
+        --tabs-tab-text,
+        var(--segmented-control-item-text, var(--text-neutral-muted))
+      );
+      --ui-tabs-tab-text-hover: var(
+        --tabs-tab-text-hover,
+        var(--segmented-control-item-text-hover, var(--text-neutral))
+      );
+      --ui-tabs-tab-selected-text: var(
+        --tabs-tab-selected-text,
+        var(--segmented-control-item-selected-text, var(--text-neutral))
+      );
 
-      &[data-size='md'] {
-        height: var(--height-control-md);
-        padding-inline: var(--padding-control-md);
-        font-size: var(--text-xs);
-        line-height: var(--text-xs--line-height);
-      }
-
-      &[data-size='sm'] {
-        height: var(--height-control-sm);
-        padding-inline: var(--padding-control-sm);
-        font-size: var(--text-xs);
-        line-height: var(--text-xs--line-height);
-      }
+      border-radius: var(--segmented-control-item-radius, var(--radius-sm));
+      font-weight: var(--tabs-tab-font-weight, var(--segmented-control-item-font-weight, 500));
 
       /*
        * An icon beside the label has the same room at its side as above and below it: it moves out
-       * into the padding and the gap gives the length back, as in a Button (button.css), whose
-       * heights and paddings these are. The count after the label keeps the tab's own gap. An icon
-       * alone (named by `aria-label`) stays as the padding puts it.
+       * into the padding and the gap gives the length back, as in a Button (button.css). The count
+       * after the label keeps the tab's own gap. An icon alone (named by `aria-label`) stays as the
+       * padding puts it.
        */
       &:has(> svg):not([aria-label]) {
-        gap: calc(var(--ui-tab-gap) + var(--margin-control-icon));
+        --ui-tabs-tab-icon-outset: calc(
+          var(--ui-tabs-tab-padding) - (var(--ui-tabs-tab-height) - var(--ui-tabs-tab-icon-size)) /
+            2
+        );
+
+        gap: calc(var(--ui-tabs-tab-gap) + var(--ui-tabs-tab-icon-outset));
 
         & > svg {
-          margin-inline: calc(var(--margin-control-icon) * -1);
+          margin-inline: calc(var(--ui-tabs-tab-icon-outset) * -1);
         }
 
         & > [data-slot='tabs-tab-count'] {
-          margin-inline-start: calc(var(--margin-control-icon) * -1);
+          margin-inline-start: calc(var(--ui-tabs-tab-icon-outset) * -1);
         }
       }
     }
@@ -140,18 +241,6 @@
         justify-content: flex-start;
         padding-inline-start: 0;
         padding-inline-end: 1rem;
-      }
-
-      &[data-size='md'] {
-        height: var(--height-control-lg);
-        font-size: var(--text-md);
-        line-height: var(--text-md--line-height);
-      }
-
-      &[data-size='sm'] {
-        height: var(--height-control-md);
-        font-size: var(--text-sm);
-        line-height: var(--text-sm--line-height);
       }
     }
   }
@@ -182,20 +271,20 @@
       height: var(--active-tab-height);
       width: var(--active-tab-width);
       translate: var(--active-tab-left) var(--active-tab-top);
-      border-radius: var(--radius-sm);
-      background-color: var(--surface);
-      box-shadow: var(--elevation-raised);
+      border-radius: var(--segmented-control-item-radius, var(--radius-sm));
+      background-color: var(--segmented-control-item-selected-bg, var(--surface));
+      box-shadow: var(--segmented-control-item-selected-shadow, var(--elevation-raised));
     }
 
     /* The indicator paints with its own text colour, the current-state one. */
     &[data-variant='line'] {
       background-color: currentcolor;
-      color: var(--text-primary);
+      color: var(--tabs-indicator-bg, var(--text-primary));
 
       &[data-orientation='horizontal'] {
         bottom: 0;
         left: 0;
-        height: 0.125rem;
+        height: var(--tabs-indicator-size, 0.125rem);
         width: var(--active-tab-width);
         translate: var(--active-tab-left) 0;
       }
@@ -203,21 +292,21 @@
       /* On the list's end border, over it; the other side in right-to-left. */
       &[data-orientation='vertical'] {
         top: 0;
-        left: calc(100% - 1px);
+        left: calc(100% - var(--tabs-border-width, 1px));
         height: var(--active-tab-height);
-        width: 0.125rem;
+        width: var(--tabs-indicator-size, 0.125rem);
         translate: 0 var(--active-tab-top);
       }
 
       &:where(:dir(rtl))[data-orientation='vertical'] {
-        left: -1px;
+        left: calc(var(--tabs-border-width, 1px) * -1);
       }
     }
   }
 
   /* How many behind a tab ("Answers 12"): the label's type, quieter, and the same in either state. */
   [data-slot='tabs-tab-count'] {
-    color: var(--text-neutral-muted);
+    color: var(--tabs-tab-count-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
@@ -228,8 +317,8 @@
     justify-content: space-between;
     gap: 1rem;
     border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-color: var(--border-neutral);
+    border-bottom-width: var(--tabs-border-width, 1px);
+    border-color: var(--tabs-border, var(--border-neutral));
   }
 
   [data-slot='tabs-end'] {

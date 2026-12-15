@@ -1,3 +1,5 @@
+import type { Extended } from '#/styles/extension.js';
+
 /*
  * Chip's axes, apart from chip.tsx: that file is a client module, and a server component (the
  * playground's catalog) gets only a reference from it, not the lists. They go on ChipGroup.
@@ -16,4 +18,5 @@ export type ChipVariant = (typeof chipVariants.variant)[number];
 /** How a pressed chip stands out: the brand's colour, or the inverse surface. */
 export type ChipTone = (typeof chipVariants.tone)[number];
 
-export type ChipSize = (typeof chipVariants.size)[number];
+/** 28 or 32 px tall, or a size the app added (`ThemeExtensions`). */
+export type ChipSize = Extended<(typeof chipVariants.size)[number], 'chipSize'>;

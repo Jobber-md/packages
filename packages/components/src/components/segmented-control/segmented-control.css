@@ -9,6 +9,12 @@
  * the screen; every item then takes the height of the tallest. The items and the indicator read
  * the root's size, orientation and disabled state through `:where()`, so those rules weigh no
  * more than the slot's own. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the items' size and type, for every size or
+ * for one `data-size`, and the look of the track (`--segmented-control-*`), of its items and of the
+ * checked one (`--segmented-control-item-*`). That look is one for every segmented part of the
+ * kit: segmented Tabs (tabs.css) and a segmented ToggleGroup (toggle-group.css, toggle.css) read
+ * the same variables, and keep sizes of their own.
  */
 @layer components {
   [data-slot='segmented-control'] {
@@ -18,10 +24,10 @@
     width: fit-content;
     max-width: 100%;
     align-items: stretch;
-    gap: 0.125rem;
-    border-radius: var(--radius-md);
-    background-color: var(--bg-neutral-subtle-hover);
-    padding: 0.125rem;
+    gap: var(--segmented-control-gap, 0.125rem);
+    border-radius: var(--segmented-control-radius, var(--radius-md));
+    background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));
+    padding: var(--segmented-control-padding, 0.125rem);
 
     &[data-orientation='vertical'] {
       flex-direction: column;
@@ -33,8 +39,94 @@
      * draws the surface itself.
      */
     &:not(:has(> [style*='--segmented-control-indicator-width'])) > [data-checked] {
-      background-color: var(--surface);
-      box-shadow: var(--elevation-raised);
+      background-color: var(--segmented-control-item-selected-bg, var(--surface));
+      box-shadow: var(--segmented-control-item-selected-shadow, var(--elevation-raised));
+    }
+  }
+
+  [data-slot='segmented-control-item'] {
+    /*
+     * An item's size, in variables, by the root's `data-size`: md, then sm and lg. Each is the
+     * project's variable for that size, else its variable for every size, else the kit's. A size
+     * of an app's own is a rule that sets these same variables on the items of its control.
+     */
+    --ui-segmented-control-item-height: var(
+      --segmented-control-item-height-md,
+      var(--segmented-control-item-height, var(--height-control-sm))
+    );
+    --ui-segmented-control-item-padding: var(
+      --segmented-control-item-padding-md,
+      var(--segmented-control-item-padding, var(--padding-control-sm))
+    );
+    --ui-segmented-control-item-gap: var(
+      --segmented-control-item-gap-md,
+      var(--segmented-control-item-gap, var(--gap-control-md))
+    );
+    --ui-segmented-control-item-font-size: var(
+      --segmented-control-item-font-size-md,
+      var(--segmented-control-item-font-size, var(--text-xs))
+    );
+    --ui-segmented-control-item-line-height: var(
+      --segmented-control-item-line-height-md,
+      var(--segmented-control-item-line-height, var(--text-xs--line-height))
+    );
+    --ui-segmented-control-item-icon-size: var(
+      --segmented-control-item-icon-size-md,
+      var(--segmented-control-item-icon-size, var(--size-icon-md))
+    );
+
+    &:where([data-slot='segmented-control'][data-size='sm'] *) {
+      --ui-segmented-control-item-height: var(
+        --segmented-control-item-height-sm,
+        var(--segmented-control-item-height, 1.5rem)
+      );
+      --ui-segmented-control-item-padding: var(
+        --segmented-control-item-padding-sm,
+        var(--segmented-control-item-padding, 0.5rem)
+      );
+      --ui-segmented-control-item-gap: var(
+        --segmented-control-item-gap-sm,
+        var(--segmented-control-item-gap, var(--gap-control-sm))
+      );
+      --ui-segmented-control-item-font-size: var(
+        --segmented-control-item-font-size-sm,
+        var(--segmented-control-item-font-size, var(--text-xs))
+      );
+      --ui-segmented-control-item-line-height: var(
+        --segmented-control-item-line-height-sm,
+        var(--segmented-control-item-line-height, var(--text-xs--line-height))
+      );
+      --ui-segmented-control-item-icon-size: var(
+        --segmented-control-item-icon-size-sm,
+        var(--segmented-control-item-icon-size, var(--size-icon-sm))
+      );
+    }
+
+    &:where([data-slot='segmented-control'][data-size='lg'] *) {
+      --ui-segmented-control-item-height: var(
+        --segmented-control-item-height-lg,
+        var(--segmented-control-item-height, var(--height-control-md))
+      );
+      --ui-segmented-control-item-padding: var(
+        --segmented-control-item-padding-lg,
+        var(--segmented-control-item-padding, var(--padding-control-md))
+      );
+      --ui-segmented-control-item-gap: var(
+        --segmented-control-item-gap-lg,
+        var(--segmented-control-item-gap, var(--gap-control-md))
+      );
+      --ui-segmented-control-item-font-size: var(
+        --segmented-control-item-font-size-lg,
+        var(--segmented-control-item-font-size, var(--text-sm))
+      );
+      --ui-segmented-control-item-line-height: var(
+        --segmented-control-item-line-height-lg,
+        var(--segmented-control-item-line-height, var(--text-sm--line-height))
+      );
+      --ui-segmented-control-item-icon-size: var(
+        --segmented-control-item-icon-size-lg,
+        var(--segmented-control-item-icon-size, var(--size-icon-md))
+      );
     }
   }
 
@@ -46,10 +138,16 @@
     flex: auto;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    min-height: var(--ui-segmented-control-item-height);
+    gap: var(--ui-segmented-control-item-gap);
+    border-radius: var(--segmented-control-item-radius, var(--radius-sm));
+    padding-inline: var(--ui-segmented-control-item-padding);
+    padding-block: 0.25rem;
     text-align: center;
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    font-size: var(--ui-segmented-control-item-font-size);
+    line-height: var(--ui-segmented-control-item-line-height);
+    font-weight: var(--segmented-control-item-font-weight, 500);
+    color: var(--segmented-control-item-text, var(--text-neutral-muted));
     -webkit-user-select: none;
     user-select: none;
 
@@ -60,12 +158,12 @@
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--segmented-control-item-text-hover, var(--text-neutral));
       }
     }
 
     &[data-checked] {
-      color: var(--text-neutral);
+      color: var(--segmented-control-item-selected-text, var(--text-neutral));
     }
 
     &[data-disabled] {
@@ -77,60 +175,14 @@
       flex-shrink: 0;
     }
 
+    & svg:not([class*='size-']) {
+      width: var(--ui-segmented-control-item-icon-size);
+      height: var(--ui-segmented-control-item-icon-size);
+    }
+
     :where([data-slot='segmented-control'][data-orientation='vertical']) & {
       justify-content: flex-start;
       text-align: start;
-    }
-
-    :where([data-slot='segmented-control'][data-size='sm']) & {
-      --ui-segment-gap: var(--segmented-control-item-gap, var(--gap-control-sm));
-      --ui-segment-icon-outset: calc(0.5rem - (1.5rem - var(--size-icon-sm)) / 2);
-
-      min-height: 1.5rem;
-      gap: var(--ui-segment-gap);
-      padding-inline: 0.5rem;
-      padding-block: 0.25rem;
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-sm);
-        height: var(--size-icon-sm);
-      }
-    }
-
-    :where([data-slot='segmented-control'][data-size='md']) & {
-      --ui-segment-gap: var(--segmented-control-item-gap, var(--gap-control-md));
-      --ui-segment-icon-outset: var(--margin-control-icon);
-
-      min-height: var(--height-control-sm);
-      gap: var(--ui-segment-gap);
-      padding-inline: var(--padding-control-sm);
-      padding-block: 0.25rem;
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-md);
-        height: var(--size-icon-md);
-      }
-    }
-
-    :where([data-slot='segmented-control'][data-size='lg']) & {
-      --ui-segment-gap: var(--segmented-control-item-gap, var(--gap-control-md));
-      --ui-segment-icon-outset: var(--margin-control-icon);
-
-      min-height: var(--height-control-md);
-      gap: var(--ui-segment-gap);
-      padding-inline: var(--padding-control-md);
-      padding-block: 0.25rem;
-      font-size: var(--text-sm);
-      line-height: var(--text-sm--line-height);
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-md);
-        height: var(--size-icon-md);
-      }
     }
 
     /*
@@ -139,10 +191,15 @@
      * alone (named by `aria-label`) stays as the padding puts it.
      */
     &:has(> svg):not([aria-label]) {
-      gap: calc(var(--ui-segment-gap) + var(--ui-segment-icon-outset));
+      --ui-segmented-control-icon-outset: calc(
+        var(--ui-segmented-control-item-padding) -
+          (var(--ui-segmented-control-item-height) - var(--ui-segmented-control-item-icon-size)) / 2
+      );
+
+      gap: calc(var(--ui-segmented-control-item-gap) + var(--ui-segmented-control-icon-outset));
 
       & > svg {
-        margin-inline: calc(var(--ui-segment-icon-outset) * -1);
+        margin-inline: calc(var(--ui-segmented-control-icon-outset) * -1);
       }
     }
   }
@@ -161,9 +218,9 @@
     height: var(--segmented-control-indicator-height);
     width: var(--segmented-control-indicator-width);
     translate: var(--segmented-control-indicator-left) var(--segmented-control-indicator-top);
-    border-radius: var(--radius-sm);
-    background-color: var(--surface);
-    box-shadow: var(--elevation-raised);
+    border-radius: var(--segmented-control-item-radius, var(--radius-sm));
+    background-color: var(--segmented-control-item-selected-bg, var(--surface));
+    box-shadow: var(--segmented-control-item-selected-shadow, var(--elevation-raised));
     transition-property: translate, width, height;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-in-out);

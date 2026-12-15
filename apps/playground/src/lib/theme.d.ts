@@ -9,5 +9,8 @@ declare module '@jobber-space/components/theme' {
     tone: 'premium';
     buttonSize: 'xs' | '2xl';
     inputSize: '2xl';
+    chipSize: '2xl';
+    tabsSize: '2xl';
+    segmentedControlSize: '2xl';
   }
 }

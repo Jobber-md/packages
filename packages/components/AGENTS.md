@@ -78,14 +78,17 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   come from context: a part's texts are its props.
 - **What a project may set** is a component token: `var(--<component>-<variant or part>-<property>-<state or size>, …)`,
   always with the theme's value as its fallback, never a fixed value alone. The properties are a closed list
-  (`scripts/component-tokens.mjs`: `height`, `padding`, `gap`, `radius`, `bg`, `text`, `border` …; `text` is a colour,
+  (`scripts/component-tokens.mjs`: `height`, `size`, `padding`, `gap`, `radius`, `bg`, `text`, `border` …; `text` is a colour,
   `font-size` a size). What depends on a size goes by size, then for every size, then the theme:
   `--ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)))`, then
   `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
   one is a breaking change. A family shares one set: `--button-*` is every part in button.css's lists, `--input-*` every
-  field's (`shared/control.css`), never a variable per field. Button, Badge, Card and the fields have the whole set; the
-  other components have a padding and a radius, e.g.
+  field's (`shared/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
+  (Tabs, ToggleGroup), whose sizes are each component's. What is chosen is `selected` in every name, whatever the
+  attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down). Button, Badge, Card, the fields,
+  Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs and SegmentedControl have the whole set; the other components have
+  a padding and a radius, e.g.
   `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
   `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
   `test/component-tokens.test.mjs`, and the README's table names it.

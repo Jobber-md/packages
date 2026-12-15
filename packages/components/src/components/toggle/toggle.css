@@ -3,6 +3,11 @@
  * ToggleGroup it is a segment: the group is the quiet track, the chosen segment the page's
  * surface raised on it. The two looks never meet on one element, so each is as weak as the slot
  * alone (`:where`). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the size, the type, the corners and the
+ * colours of a toggle on its own, a pressed one's too (`--toggle-selected-*`). A segment's size and
+ * type are `--toggle-segmented-*`, its look every segmented part's
+ * (`--segmented-control-item-*`); the gap, the weight and the icon are both looks'.
  */
 @layer components {
   [data-slot='toggle'] {
@@ -10,10 +15,12 @@
     align-items: center;
     justify-content: center;
 
-    /* Between the icon and the text: --toggle-gap where a project sets one. */
     --ui-toggle-gap: var(--toggle-gap, var(--gap-control-md));
+    --ui-toggle-icon-size: var(--toggle-icon-size, var(--size-icon-md));
 
+    height: var(--ui-toggle-height);
     gap: var(--ui-toggle-gap);
+    padding-inline: var(--ui-toggle-padding);
 
     /* A tap within 44px on a touch screen. */
     position: relative;
@@ -31,8 +38,8 @@
     }
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--ui-toggle-icon-size);
+      height: var(--ui-toggle-icon-size);
     }
 
     &:active {
@@ -46,10 +53,14 @@
 
     /*
      * An icon beside the label has the same room at its side as above and below it: it moves out
-     * into the padding and the gap gives the length back, as in a Button (button.css). How far is
-     * each look's, below. An icon alone (named by `aria-label`) stays as the padding puts it.
+     * into the padding and the gap gives the length back, as in a Button (button.css). An icon
+     * alone (named by `aria-label`) stays as the padding puts it.
      */
     &:has(> svg):not([aria-label]) {
+      --ui-toggle-icon-outset: calc(
+        var(--ui-toggle-padding) - (var(--ui-toggle-height) - var(--ui-toggle-icon-size)) / 2
+      );
+
       gap: calc(var(--ui-toggle-gap) + var(--ui-toggle-icon-outset));
 
       & > svg {
@@ -58,67 +69,66 @@
     }
 
     &:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
-      --ui-toggle-icon-outset: calc(0.75rem - (var(--height-control-md) - var(--size-icon-md)) / 2);
+      --ui-toggle-height: var(--toggle-height, var(--height-control-md));
+      --ui-toggle-padding: var(--toggle-padding, 0.75rem);
 
-      height: var(--height-control-md);
       min-width: 2rem;
-      border-radius: var(--radius-md);
-      padding-inline: 0.75rem;
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
-      font-weight: 500;
-      color: var(--text-neutral-muted);
+      border-radius: var(--toggle-radius, var(--radius-md));
+      background-color: var(--toggle-bg, transparent);
+      font-size: var(--toggle-font-size, var(--text-md));
+      line-height: var(--toggle-line-height, var(--text-md--line-height));
+      font-weight: var(--toggle-font-weight, 500);
+      color: var(--toggle-text, var(--text-neutral-muted));
 
       @media (hover: hover) {
         &:hover {
-          background-color: var(--bg-neutral-subtle-hover);
-          color: var(--text-neutral);
+          background-color: var(--toggle-bg-hover, var(--bg-neutral-subtle-hover));
+          color: var(--toggle-text-hover, var(--text-neutral));
         }
       }
 
       &:active {
-        background-color: var(--bg-neutral-subtle-pressed);
+        background-color: var(--toggle-bg-pressed, var(--bg-neutral-subtle-pressed));
       }
 
       &[data-pressed] {
-        background-color: var(--bg-primary-subtle);
-        color: var(--text-primary);
+        background-color: var(--toggle-selected-bg, var(--bg-primary-subtle));
+        color: var(--toggle-selected-text, var(--text-primary));
       }
 
       @media (hover: hover) {
         &:hover[data-pressed] {
-          background-color: var(--bg-primary-subtle-hover);
+          background-color: var(--toggle-selected-bg-hover, var(--bg-primary-subtle-hover));
         }
       }
 
       &:active[data-pressed] {
-        background-color: var(--bg-primary-subtle-pressed);
+        background-color: var(--toggle-selected-bg-pressed, var(--bg-primary-subtle-pressed));
       }
     }
 
     :where([data-slot='toggle-group'][data-variant='segmented']) & {
-      --ui-toggle-icon-outset: var(--margin-control-icon);
+      --ui-toggle-height: var(--toggle-segmented-height, var(--height-control-sm));
+      --ui-toggle-padding: var(--toggle-segmented-padding, var(--padding-control-sm));
 
-      height: var(--height-control-sm);
       flex: auto;
-      border-radius: var(--radius-sm);
-      padding-inline: var(--padding-control-sm);
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-      font-weight: 500;
+      border-radius: var(--segmented-control-item-radius, var(--radius-sm));
+      font-size: var(--toggle-segmented-font-size, var(--text-xs));
+      line-height: var(--toggle-segmented-line-height, var(--text-xs--line-height));
+      font-weight: var(--toggle-font-weight, var(--segmented-control-item-font-weight, 500));
       white-space: nowrap;
-      color: var(--text-neutral-muted);
+      color: var(--segmented-control-item-text, var(--text-neutral-muted));
 
       @media (hover: hover) {
         &:hover {
-          color: var(--text-neutral);
+          color: var(--segmented-control-item-text-hover, var(--text-neutral));
         }
       }
 
       &[data-pressed] {
-        background-color: var(--surface);
-        color: var(--text-neutral);
-        box-shadow: var(--elevation-raised);
+        background-color: var(--segmented-control-item-selected-bg, var(--surface));
+        color: var(--segmented-control-item-selected-text, var(--text-neutral));
+        box-shadow: var(--segmented-control-item-selected-shadow, var(--elevation-raised));
       }
     }
   }

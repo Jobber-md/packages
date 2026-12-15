@@ -35,6 +35,25 @@ body {
   --ui-button-font-size: var(--text-lg);
   --ui-button-line-height: var(--text-lg--line-height);
   --ui-input-height: 3.5rem;
+  --ui-tabs-tab-height: 3rem;
+  --ui-tabs-tab-padding: 1.25rem;
+  --ui-tabs-tab-font-size: var(--text-md);
+  --ui-tabs-tab-line-height: var(--text-md--line-height);
+}
+
+/* A group's size is on the group, and its parts' variables on the parts. */
+[data-size='2xl'] [data-slot='chip'] {
+  --ui-chip-height: 3.25rem;
+  --ui-chip-padding: 1.25rem;
+  --ui-chip-font-size: var(--text-md);
+  --ui-chip-line-height: var(--text-md--line-height);
+}
+
+[data-size='2xl'] [data-slot='segmented-control-item'] {
+  --ui-segmented-control-item-height: 3rem;
+  --ui-segmented-control-item-padding: 1.25rem;
+  --ui-segmented-control-item-font-size: var(--text-md);
+  --ui-segmented-control-item-line-height: var(--text-md--line-height);
 }
 
 /*

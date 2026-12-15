@@ -39,12 +39,15 @@ test('a variable of one size has the one of every size behind it', () => {
  * A size of an app's own sets the `--ui-*` variables a family reads, so each must be set on the
  * element for the kit's sizes, and nothing of a size may be read past them.
  */
-test('the sizes of buttons, badges, cards and fields go through one variable each', () => {
+test('every size of a family goes through one variable each', () => {
   const families = {
     button: 'components/button/button.css',
     badge: 'components/badge/badge.css',
     card: 'components/card/card.css',
     input: 'styles/shared/control.css',
+    chip: 'components/chip/chip.css',
+    'segmented-control-item': 'components/segmented-control/segmented-control.css',
+    'tabs-tab': 'components/tabs/tabs.css',
   };
 
   for (const [family, file] of Object.entries(families)) {
@@ -59,6 +62,49 @@ test('the sizes of buttons, badges, cards and fields go through one variable eac
 
     for (const property of sized) {
       assert.ok(code.includes(`--ui-${family}-${property}:`), `--ui-${family}-${property} is set`);
+    }
+  }
+});
+
+/*
+ * What is chosen (checked, pressed, selected) is one word in every name, before what it sets, so
+ * its own hover can follow: `--chip-selected-bg-hover`. `pressed` is a part held down.
+ */
+test('a chosen part is `selected` in a name, whatever its attribute', () => {
+  const names = componentTokens.map(({ name }) => name);
+
+  for (const name of names) {
+    assert.doesNotMatch(name, /checked|active|-on-|pressed-/, name);
+  }
+
+  for (const component of ['checkbox', 'radio', 'switch', 'chip', 'toggle']) {
+    assert.ok(names.includes(`${component}-selected-bg`), component);
+  }
+});
+
+/* Segmented Tabs and a segmented ToggleGroup are drawn as a SegmentedControl: one set of variables. */
+test('every segmented part takes its track and its raised segment from --segmented-control-*', () => {
+  const track = ['bg', 'radius', 'padding', 'gap'];
+  const segment = [
+    'radius',
+    'text',
+    'text-hover',
+    'selected-bg',
+    'selected-text',
+    'selected-shadow',
+  ];
+  const wanted = {
+    'segmented-control/segmented-control.css': [track, segment],
+    'tabs/tabs.css': [track, segment],
+    'toggle-group/toggle-group.css': [track, []],
+    'toggle/toggle.css': [[], segment],
+  };
+
+  for (const [file, [ofTrack, ofSegment]] of Object.entries(wanted)) {
+    const code = css(`components/${file}`).replace(/\s+/g, ' ');
+
+    for (const name of [...ofTrack, ...ofSegment.map((property) => `item-${property}`)]) {
+      assert.ok(code.includes(`--segmented-control-${name},`), `${file} reads ${name}`);
     }
   }
 });

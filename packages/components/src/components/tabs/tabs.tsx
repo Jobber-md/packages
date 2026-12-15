@@ -9,7 +9,6 @@ import type { Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
 
-import { tabsVariants } from './tabs-variants.js';
 import type { TabsSize, TabsVariant } from './tabs-variants.js';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
@@ -57,22 +56,18 @@ function useTabs(part: string) {
 type TabsLook = { 'data-variant': TabsVariant; 'data-size': TabsSize };
 
 /*
- * Each look's attributes, made once at module level: the context's value is the same object for
- * the same look, so the root's re-render doesn't re-render its parts.
+ * Each look's attributes, made once: the context's value is the same object for the same look, so
+ * the root's re-render doesn't re-render its parts. By name, as a size may be the app's own.
  */
-const looks = new Map<string, TabsLook>(
-  tabsVariants.variant.flatMap((variant) =>
-    tabsVariants.size.map((size) => [
-      `${variant} ${size}`,
-      { 'data-variant': variant, 'data-size': size },
-    ]),
-  ),
-);
-
-const defaultLook: TabsLook = { 'data-variant': 'segmented', 'data-size': 'md' };
+const looks = new Map<string, TabsLook>();
 
 function lookOf(variant: TabsVariant = 'segmented', size: TabsSize = 'md'): TabsLook {
-  return looks.get(`${variant} ${size}`) ?? defaultLook;
+  const name = `${variant} ${size}`;
+  const look = looks.get(name) ?? { 'data-variant': variant, 'data-size': size };
+
+  looks.set(name, look);
+
+  return look;
 }
 
 const TabsLookContext = createContext(lookOf());
@@ -149,7 +144,7 @@ export type TabsProps<Value extends string = string> = Loose<
   /** Selects tabs from anywhere: `createTabsController()`. */
   controller?: TabsController<Value> | undefined;
   variant?: TabsVariant | undefined;
-  /** The tabs' height and type: md (the default) or sm. */
+  /** The tabs' height and type: md (the default), sm, or a size the app added. */
   size?: TabsSize | undefined;
 };
 

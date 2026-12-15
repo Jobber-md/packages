@@ -13,9 +13,14 @@ import { fileURLToPath } from 'node:url';
 
 const src = new URL('../src/', import.meta.url);
 
-/** What a variable may set: the last words of its name, before a state or a size. */
+/**
+ * What a variable may set: the last words of its name, before a state or a size. `size` is a square
+ * part's side (a checkbox, a slider's thumb) or a line's thickness (its track).
+ */
 export const properties = [
   'height',
+  'width',
+  'size',
   'padding',
   'gap',
   'radius',
@@ -112,8 +117,28 @@ export function componentTokens() {
   const tokens = new Map();
 
   for (const css of styles) {
+    let lent = false;
+
     for (const { name: property, fallback } of variables(css)) {
+      // Read as what another is where an app doesn't set it (a border its fill): the value behind it
+      // there is the other's.
+      const borrowed = lent;
+
+      lent = false;
+
       if (fallback === undefined || !isPublic(property)) {
+        continue;
+      }
+
+      const [next] = variables(fallback);
+
+      lent =
+        fallback.startsWith('var(') &&
+        next?.fallback !== undefined &&
+        isPublic(next.name) &&
+        name.exec(next.name)[2] !== name.exec(property)[2];
+
+      if (borrowed) {
         continue;
       }
 
