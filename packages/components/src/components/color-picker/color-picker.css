@@ -10,19 +10,42 @@
 @layer components {
   /* Each part dims itself when disabled: the inputs and the button do so already. */
   [data-slot='color-picker'] {
-    @apply flex w-full min-w-0 flex-col gap-3;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   /* Touch moves the thumb, so it mustn't scroll the page. */
   [data-slot='color-picker-area'] {
-    @apply relative h-40 w-full cursor-crosshair touch-none rounded-md select-none;
-    @apply [background:var(--color-area-background)];
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-readonly:cursor-default;
+    position: relative;
+    height: 10rem;
+    width: 100%;
+    cursor: crosshair;
+    touch-action: none;
+    border-radius: var(--radius-md);
+    -webkit-user-select: none;
+    user-select: none;
+    background: var(--color-area-background);
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-readonly] {
+      cursor: default;
+    }
   }
 
   /* Paints the area pixel by pixel where no gradient can (`srgb`, `oklch`). */
   [data-slot='color-picker-area-canvas'] {
-    @apply absolute inset-0 size-full rounded-[inherit];
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
   }
 
   /*
@@ -31,39 +54,100 @@
    */
   [data-slot='color-picker-area-thumb'],
   [data-slot='color-picker-slider-thumb'] {
-    @apply size-4 -translate-1/2 rounded-full border-2 border-(--on-media) shadow-raised;
-    @apply bg-(--color-picker-color) outline-1 outline-(--backdrop) outline-solid;
-    @apply tap-target focus-ring;
-    @apply transition-[scale] duration-fast ease-out active:scale-110;
-    @apply data-disabled:cursor-not-allowed;
+    width: 1rem;
+    height: 1rem;
+    translate: -50% -50%;
+    border-radius: calc(infinity * 1px);
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--on-media);
+    box-shadow: var(--elevation-raised);
+    background-color: var(--color-picker-color);
+    outline-width: 1px;
+    outline-color: var(--backdrop);
+    outline-style: solid;
+    transition-property: scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: 1.1;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
   }
 
   /* A slider's thumb sits on the middle of its track, across it. */
-  [data-slot='color-picker-slider-thumb'] {
-    @apply data-[orientation=horizontal]:top-1/2 data-[orientation=vertical]:left-1/2;
+  [data-slot='color-picker-slider-thumb'][data-orientation='horizontal'] {
+    top: 50%;
+  }
+
+  [data-slot='color-picker-slider-thumb'][data-orientation='vertical'] {
+    left: 50%;
   }
 
   [data-slot='color-picker-slider'] {
-    @apply relative cursor-pointer touch-none rounded-pill select-none;
-    @apply [background:var(--color-slider-background),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
-    @apply data-[orientation=horizontal]:h-3 data-[orientation=horizontal]:w-full;
-    @apply data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3;
-    @apply data-disabled:cursor-not-allowed data-disabled:opacity-disabled data-readonly:cursor-default;
+    position: relative;
+    cursor: pointer;
+    touch-action: none;
+    border-radius: var(--radius-pill);
+    -webkit-user-select: none;
+    user-select: none;
+    background:
+      var(--color-slider-background),
+      repeating-conic-gradient(var(--bg-neutral-subtle-pressed) 0 25%, var(--surface) 0 50%) 0
+        0/0.5rem 0.5rem;
+
+    &[data-orientation='horizontal'] {
+      height: 0.75rem;
+      width: 100%;
+    }
+
+    &[data-orientation='vertical'] {
+      height: 10rem;
+      width: 0.75rem;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-readonly] {
+      cursor: default;
+    }
   }
 
   /* The colour as a gradient over the squares, since a plain colour can only be the last layer. */
   [data-slot='color-picker-swatch'] {
-    @apply size-control-md shrink-0 rounded-md border border-control data-disabled:opacity-disabled;
-    @apply [background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-control);
+    background:
+      linear-gradient(var(--color-picker-color), var(--color-picker-color)),
+      repeating-conic-gradient(var(--bg-neutral-subtle-pressed) 0 25%, var(--surface) 0 50%) 0
+        0/0.5rem 0.5rem;
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
   }
 
   [data-slot='color-picker-input'] {
-    @apply tabular-nums;
+    font-variant-numeric: tabular-nums;
   }
 
   /* After the frame, whose padding it narrows. */
   [data-slot='color-picker-channel-input'] {
-    @apply px-2 text-center tabular-nums;
+    padding-inline: 0.5rem;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   /*
@@ -71,26 +155,56 @@
    * button.css), as tall as a field. The browsers that can't pick from the screen show none.
    */
   [data-slot='color-picker-eye-dropper'] {
-    @apply size-control-md;
-    border-radius: var(--button-radius, theme(--radius-md));
+    width: var(--size-control-md);
+    height: var(--size-control-md);
+    border-radius: var(--button-radius, var(--radius-md));
 
     &[data-unsupported] {
-      @apply hidden;
+      display: none;
     }
   }
 
   /* On the list, not its items: ui-sdk marks an item disabled in a read-only picker too. */
   [data-slot='color-picker-swatches'] {
-    @apply flex flex-wrap gap-2 data-disabled:opacity-disabled;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
   }
 
   [data-slot='color-picker-swatch-item'] {
-    @apply relative size-7 shrink-0 rounded-md border border-control outline-none;
-    @apply [background:linear-gradient(var(--color-picker-color),var(--color-picker-color)),repeating-conic-gradient(var(--bg-neutral-subtle-pressed)_0_25%,var(--surface)_0_50%)_0_0/--spacing(2)_--spacing(2)];
-    @apply transition-[scale] duration-fast ease-out active:scale-press;
+    position: relative;
+    width: 1.75rem;
+    height: 1.75rem;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-control);
+    outline-style: none;
+    background:
+      linear-gradient(var(--color-picker-color), var(--color-picker-color)),
+      repeating-conic-gradient(var(--bg-neutral-subtle-pressed) 0 25%, var(--surface) 0 50%) 0
+        0/0.5rem 0.5rem;
+    transition-property: scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
     /* The chosen one: a ring with a gap, so it reads beside a preset of any colour. */
-    @apply data-selected:border-surface data-selected:ring-2 data-selected:ring-primary;
-    @apply focus-ring;
-    @apply data-disabled:cursor-not-allowed;
+    &[data-selected] {
+      border-color: var(--surface);
+      box-shadow: 0 0 0 2px var(--border-primary);
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
   }
 }

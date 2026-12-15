@@ -154,8 +154,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   rule of `button/button.css`, and the kit's
   parts that take it are listed in one `:is([data-slot='…'], …)` rule at the end of its file, not an `@apply` in each
   part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
-  rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a
-  dialog's content) applies it in its own file. A file moved to plain CSS (docs/plain-css-proposal.md, step 3;
+  rule does, so the part's file, later, still overrides it; where a
+  part must stand to take the look is a `:where()` (a `time-input` outside a picker), and a part told by its place (a
+  dialog's ×) has a rule of its own beside the list. A file moved to plain CSS (docs/plain-css-proposal.md, step 3;
   `test/plain-css.test.mjs` lists them) writes declarations, never `@apply`, and takes a shared look by its slot in the
   look's `:is()` list (`control.css`, `focus-ring.css`, `tap-target.css`) until the looks are classes (step 4).
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,

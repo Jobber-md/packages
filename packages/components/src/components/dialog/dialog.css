@@ -9,47 +9,41 @@
    * its children, which would shrink it to nothing.
    */
   [data-slot='dialog-backdrop'] {
-    @apply backdrop size-full;
+    width: 100%;
+    height: 100%;
   }
 
   /*
-   * The dialog itself, in the top layer, centred by `inset-0 m-auto` on its own height and 16px
+   * The dialog itself, in the top layer, centred by `inset` 0 and `margin` auto on its own height and 16px
    * clear of the screen's edges, a phone page's padding. It doesn't scroll: what is taller than
    * the screen scrolls in the scroller, or in the body when there is one.
    */
   [data-slot='dialog-content'] {
-    @apply fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] flex-col;
-    @apply dialog-frame;
-    @apply border border-neutral bg-surface-overlay text-neutral shadow-overlay outline-none;
-    @apply in-place-popup;
-    @apply modal-motion;
-    @apply nested-dialog-motion;
-    @apply sheet-presentation;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    margin: auto;
+    display: flex;
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    width: calc(100% - 2rem);
+    flex-direction: column;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+    box-shadow: var(--elevation-overlay);
+    outline-style: none;
+
     /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
-    @apply data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0;
-    /* Its scroller has the dialog's padding already: the sheet adds the home bar's room alone. */
-    @apply data-[presentation=sheet]:px-0 data-[presentation=sheet]:pt-0;
+    &[data-presentation='sheet'] {
+      bottom: auto;
+      margin: 0;
 
-    /*
-     * How wide it may grow, md by default. Weak (`:where`), so a sheet's own width still wins, as
-     * it did over the size's class.
-     */
-    @apply modal-width-md;
-
-    &:where([data-size='sm']) {
-      @apply modal-width-sm;
-    }
-
-    &:where([data-size='lg']) {
-      @apply modal-width-lg;
-    }
-
-    &:where([data-size='xl']) {
-      @apply modal-width-xl;
-    }
-
-    &:where([data-size='2xl']) {
-      @apply modal-width-2xl;
+      /* Its scroller has the dialog's padding already: the sheet adds the home bar's room alone. */
+      padding-inline: 0;
+      padding-top: 0;
     }
 
     /*
@@ -59,7 +53,7 @@
      */
     & > [data-close-button],
     & > [data-slot='dialog-scroller'] > [data-close-button] {
-      @apply popup-close [--ui-close-inset:--spacing(3)];
+      --ui-close-inset: 0.75rem;
     }
   }
 
@@ -72,30 +66,23 @@
    * renders in place, inside it, and may have a body of its own.
    */
   [data-slot='dialog-scroller'] {
-    @apply min-h-0 overflow-y-auto overscroll-contain rounded-[inherit] p-(--ui-dialog-p);
-    @apply has-[>[data-dialog-body],>*>[data-dialog-body]]:flex has-[>[data-dialog-body],>*>[data-dialog-body]]:flex-col has-[>[data-dialog-body],>*>[data-dialog-body]]:overflow-hidden;
-  }
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: inherit;
+    padding: var(--ui-dialog-p);
 
-  /* The title and its description; what follows sets its own distance (a form's mt-5). */
-  [data-slot='dialog-header'] {
-    @apply popup-header;
-  }
-
-  [data-slot='dialog-title'] {
-    @apply popup-title;
-  }
-
-  [data-slot='dialog-description'] {
-    @apply popup-description;
+    &:has(> [data-dialog-body], > * > [data-dialog-body]) {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
   }
 
   /* The popup's sides. */
   [data-dialog-body] {
-    @apply popup-body mt-5 [--popup-gutter:var(--ui-dialog-p)];
-
-    & > [data-slot='scroll-area-viewport'] {
-      @apply popup-body-viewport;
-    }
+    margin-top: 1.25rem;
+    --popup-gutter: var(--ui-dialog-p);
   }
 
   /*
@@ -103,6 +90,6 @@
    * in the markup) on top.
    */
   [data-slot='dialog-footer'] {
-    @apply mt-6 popup-footer;
+    margin-top: 1.5rem;
   }
 }

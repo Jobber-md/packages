@@ -210,8 +210,10 @@
  * The kit's own parts that take these looks: one rule per look, not a copy of it in each part's
  * rule, so the compiled CSS holds it once. Every selector in a list weighs one attribute, as the
  * part's own rule does, and this file comes before the components' files (styles.css), so a
- * part's own rule still overrides it. A part that takes a look under a longer selector (a
- * dialog's content) applies it in its own file.
+ * part's own rule still overrides it. What is told by its place (a ×, a body's viewport) weighs an
+ * attribute more, so it wins over the rule of the part it is on (a Button, a ScrollArea). A part
+ * whose CSS still uses Tailwind applies the look in its own file until it moves
+ * (docs/plain-css-proposal.md, step 3).
  */
 @layer components {
   :is(
@@ -231,10 +233,13 @@
   }
 
   :is(
+    [data-slot='alert-dialog-content'],
     [data-slot='autocomplete-content'],
     [data-slot='chart-tooltip-content'],
     [data-slot='combobox-content'],
     [data-slot='date-picker-content'],
+    [data-slot='dialog-content'],
+    [data-slot='drawer-content'],
     [data-slot='hover-card-content'],
     [data-slot='menu-content'],
     [data-slot='navigation-menu-viewport'],
@@ -274,13 +279,119 @@
   }
 
   :is(
+    [data-slot='alert-dialog-content'],
     [data-slot='autocomplete-content'],
     [data-slot='combobox-content'],
     [data-slot='date-picker-content'],
+    [data-slot='dialog-content'],
     [data-slot='menu-content'],
     [data-slot='popover-content'],
     [data-slot='select-content']
   ) {
     @apply sheet-presentation;
+  }
+
+  :is([data-slot='alert-dialog-backdrop'], [data-slot='dialog-backdrop']) {
+    @apply backdrop;
+  }
+
+  :is([data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
+    @apply dialog-frame;
+  }
+
+  /* `nested-dialog-motion` after `modal-motion`: its transition list holds the other's. */
+  :is([data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
+    @apply modal-motion;
+  }
+
+  :is([data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
+    @apply nested-dialog-motion;
+  }
+
+  /*
+   * How wide a modal may grow, md by default. The size is weak (`:where`), so a sheet's own width
+   * still wins, as it did over the size's class.
+   */
+  :is([data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
+    @apply modal-width-md;
+  }
+
+  :is([data-slot='alert-dialog-content'], [data-slot='dialog-content']):where([data-size='sm']) {
+    @apply modal-width-sm;
+  }
+
+  [data-slot='dialog-content']:where([data-size='lg']) {
+    @apply modal-width-lg;
+  }
+
+  [data-slot='dialog-content']:where([data-size='xl']) {
+    @apply modal-width-xl;
+  }
+
+  [data-slot='dialog-content']:where([data-size='2xl']) {
+    @apply modal-width-2xl;
+  }
+
+  /* A child only, of the popup or of its scroller: a popup opened from inside it renders in it. */
+  :is([data-slot='dialog-content'], [data-slot='drawer-content'], [data-slot='popover-content'])
+    > [data-close-button],
+  [data-slot='dialog-content'] > [data-slot='dialog-scroller'] > [data-close-button],
+  [data-slot='drawer-content'] > [data-slot='drawer-scroller'] > [data-close-button] {
+    @apply popup-close;
+  }
+
+  /* What follows a header sets its own distance (a form's mt-5). */
+  :is(
+    [data-slot='alert-dialog-header'],
+    [data-slot='dialog-header'],
+    [data-slot='drawer-header'],
+    [data-slot='popover-header']
+  ) {
+    @apply popup-header;
+  }
+
+  :is(
+    [data-slot='alert-dialog-title'],
+    [data-slot='dialog-title'],
+    [data-slot='drawer-title'],
+    [data-slot='popover-title'],
+    [data-slot='tour-title']
+  ) {
+    @apply popup-title;
+  }
+
+  :is(
+    [data-slot='alert-dialog-description'],
+    [data-slot='dialog-description'],
+    [data-slot='drawer-description'],
+    [data-slot='popover-description'],
+    [data-slot='tour-description']
+  ) {
+    @apply popup-description;
+  }
+
+  :is(
+    [data-slot='alert-dialog-footer'],
+    [data-slot='dialog-footer'],
+    [data-slot='drawer-footer'],
+    [data-slot='popover-footer']
+  ) {
+    @apply popup-footer;
+  }
+
+  :is([data-dialog-body], [data-drawer-body]) {
+    @apply popup-body;
+  }
+
+  :is([data-dialog-body], [data-drawer-body]) > [data-slot='scroll-area-viewport'] {
+    @apply popup-body-viewport;
+  }
+
+  :is([data-slot='hover-card-arrow'], [data-slot='popover-arrow'], [data-slot='tooltip-arrow']) {
+    @apply popup-arrow;
+  }
+
+  :is([data-slot='hover-card-arrow'], [data-slot='popover-arrow']) {
+    @apply popup-arrow-border;
   }
 }

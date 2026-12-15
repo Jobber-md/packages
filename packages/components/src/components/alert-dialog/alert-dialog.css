@@ -8,47 +8,38 @@
    * its children (a row Field's), which would shrink it to nothing.
    */
   [data-slot='alert-dialog-backdrop'] {
-    @apply backdrop size-full;
+    width: 100%;
+    height: 100%;
   }
 
   /*
-   * In the top layer, centred by `inset-0 m-auto` on its own height; it scrolls when taller than
+   * In the top layer, centred by `inset` 0 and `margin` auto on its own height; it scrolls when taller than
    * the screen, a page's phone padding clear of its edges.
    */
   [data-slot='alert-dialog-content'] {
-    @apply fixed inset-0 z-50 m-auto h-fit max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)];
-    @apply overflow-y-auto overscroll-contain;
-    @apply dialog-frame;
-    @apply border border-neutral bg-surface-overlay p-(--ui-dialog-p) text-neutral shadow-overlay outline-none;
-    @apply in-place-popup;
-    @apply modal-motion;
-    @apply nested-dialog-motion;
-    @apply sheet-presentation;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    margin: auto;
+    height: fit-content;
+    max-height: calc(100dvh - 2rem);
+    width: calc(100% - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface-overlay);
+    padding: var(--ui-dialog-p);
+    color: var(--text-neutral);
+    box-shadow: var(--elevation-overlay);
+    outline-style: none;
+
     /* As a sheet ui-sdk places it itself (its top, left and right inline): the centring goes. */
-    @apply data-[presentation=sheet]:bottom-auto data-[presentation=sheet]:m-0;
-
-    /*
-     * sm 24rem, for a short question with its answers side by side; md 32rem (the default). Weak
-     * (`:where`), so a sheet's own width still wins.
-     */
-    @apply modal-width-md;
-
-    &:where([data-size='sm']) {
-      @apply modal-width-sm;
+    &[data-presentation='sheet'] {
+      bottom: auto;
+      margin: 0;
     }
-  }
-
-  /* The title and its description; what follows sets its own distance (a form's mt-5). */
-  [data-slot='alert-dialog-header'] {
-    @apply popup-header;
-  }
-
-  [data-slot='alert-dialog-title'] {
-    @apply popup-title;
-  }
-
-  [data-slot='alert-dialog-description'] {
-    @apply popup-description;
   }
 
   /*
@@ -56,7 +47,7 @@
    * in the markup) on top.
    */
   [data-slot='alert-dialog-footer'] {
-    @apply mt-6 popup-footer;
+    margin-top: 1.5rem;
   }
 
   /*
@@ -66,7 +57,11 @@
    */
   [data-slot='alert-dialog-cancel'],
   [data-slot='alert-dialog-action'] {
-    @apply h-control-md gap-2 px-control-md text-md;
-    border-radius: var(--button-radius, theme(--radius-md));
+    height: var(--height-control-md);
+    gap: 0.5rem;
+    padding-inline: var(--padding-control-md);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    border-radius: var(--button-radius, var(--radius-md));
   }
 }

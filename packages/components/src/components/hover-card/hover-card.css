@@ -6,11 +6,9 @@
   /* ui-sdk sets --available-width on the content itself. */
   [data-slot='hover-card-content'] {
     /* Its padding is a popover's: --popover-padding where a project sets one. */
-    @apply w-80 max-w-(--available-width) p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
-  }
-
-  /* Points at the link from the side the card landed on: a corner of its framed surface. */
-  [data-slot='hover-card-arrow'] {
-    @apply popup-arrow popup-arrow-border;
+    width: 20rem;
+    max-width: var(--available-width);
+    padding: var(--ui-popup-p);
+    --ui-popup-p: var(--popover-padding, calc(1rem * var(--density)));
   }
 }

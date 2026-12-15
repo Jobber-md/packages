@@ -23,6 +23,7 @@ const fixture = `/* The file. */
 
     /* Pressed. */
     @apply active:scale-95 data-open:translate-y-1 shadow-raised focus-visible:ring-2;
+    @apply data-selected:ring-2 data-selected:ring-primary pe-[calc(--spacing(1)+var(--x-end,0px))];
   }
 }
 `;
@@ -48,6 +49,8 @@ test('a draft is plain CSS: the scale rem, the theme values, the pairs one prope
     'border-radius: var(--x-radius, var(--radius-md));',
     'box-shadow: var(--elevation-raised);',
     'box-shadow: 0 0 0 2px currentcolor, var(--elevation-raised);',
+    'box-shadow: 0 0 0 2px var(--border-primary), var(--elevation-raised);',
+    'padding-inline-end: calc(0.25rem + var(--x-end,0px));',
     'scale: 95%;',
     'translate: 0 0.25rem;',
   ]) {
@@ -57,7 +60,7 @@ test('a draft is plain CSS: the scale rem, the theme values, the pairs one prope
   assert.doesNotMatch(code(css), /@apply|theme\(|--spacing|--tw-/);
   assert.ok(css.includes('`@apply focus-ring`, a shared look'), 'marks the shared look');
   assert.deepEqual(report.uses, [{ look: 'focus-ring', path: "[data-slot='x']" }]);
-  assert.equal(report.composed, 4, 'the shadows, the scale and the translate are to check');
+  assert.equal(report.composed, 5, 'the shadows, the scale and the translate are to check');
   // The text size's line height reads `--tw-leading`, which leading-6 sets: one value, written once.
   assert.equal(css.match(/line-height:/g).length, 1);
   assert.deepEqual(report.dropped, []);

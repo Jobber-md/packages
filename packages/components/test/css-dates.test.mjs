@@ -200,9 +200,17 @@ test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput
   const outside = `:not(:where([data-slot='date-picker-group'] *))`;
 
   for (const file of ['components/date-input/date-input.css', 'styles/utilities/control.css']) {
-    const css = await readFile(`${src}${file}`, 'utf8');
+    // The text's size is the one look both take (`control-text`): not left out.
+    const css = (await readFile(`${src}${file}`, 'utf8')).replace(
+      /:is\([^{}]*\{\s*@apply control-text;/,
+      '',
+    );
 
-    for (const slot of ['time-input', 'time-input-segment']) {
+    const slots = file.startsWith('styles/')
+      ? ['time-input']
+      : ['time-input', 'time-input-segment'];
+
+    for (const slot of slots) {
       const [, ...after] = css.split(`[data-slot='${slot}']`);
 
       assert.ok(after.length > 0, `${file} styles ${slot}`);

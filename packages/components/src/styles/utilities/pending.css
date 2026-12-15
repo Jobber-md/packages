@@ -16,3 +16,13 @@
     transition-delay: 0.15s;
   }
 }
+
+/*
+ * The kit's parts that take it, in plain CSS: one rule, weighing one attribute and before the
+ * components' files, as focus-ring.css's.
+ */
+@layer components {
+  :is([data-slot='toast-action'], [data-slot='toast-cancel']) {
+    @apply pending-dim;
+  }
+}

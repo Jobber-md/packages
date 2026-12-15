@@ -12,14 +12,29 @@
    */
   [data-slot='tour-content'] {
     /* Its padding is a popover's: --popover-padding where a project sets one. */
-    @apply flex w-84 max-w-(--available-width) flex-col gap-4 p-(--ui-popup-p) [--ui-popup-p:var(--popover-padding,calc(--spacing(4)*var(--density)))];
+    display: flex;
+    width: 21rem;
+    max-width: var(--available-width);
+    flex-direction: column;
+    gap: 1rem;
+    padding: var(--ui-popup-p);
+    --ui-popup-p: var(--popover-padding, calc(1rem * var(--density)));
+
     /*
      * ui-sdk places it with an inline `inset` (top and left), which glides between steps; only
      * then, so that it keeps up with its element when the page scrolls.
      */
-    @apply data-moving:transition-[inset,opacity,scale,height] data-moving:duration-slow data-moving:ease-out;
+    &[data-moving] {
+      transition-property: inset, opacity, scale, height;
+      transition-duration: var(--transition-duration-slow);
+      transition-timing-function: var(--ease-out);
+    }
+
     /* A card (a phone): the whole width less the page's gutters, and no arrow. */
-    @apply data-[layout=card]:w-[calc(100vw-2rem)] data-[layout=card]:max-w-none;
+    &[data-layout='card'] {
+      width: calc(100vw - 2rem);
+      max-width: none;
+    }
   }
 
   /*
@@ -28,44 +43,84 @@
    * step, in the top layer, is above it.
    */
   [data-slot='tour-spotlight'] {
-    @apply pointer-events-none fixed inset-0 z-50 bg-backdrop;
-    @apply transition-opacity duration-normal ease-out data-hidden:opacity-0 starting:opacity-0;
-    @apply data-modal:pointer-events-auto;
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: var(--backdrop);
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    &[data-hidden] {
+      opacity: 0;
+    }
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    &[data-modal] {
+      pointer-events: auto;
+    }
   }
 
-  /* The focus colour round the hole; `rounded-lg` is the least a hole is rounded. */
+  /* The focus colour round the hole; --radius-lg is the least a hole is rounded. */
   [data-slot='tour-ring'] {
-    @apply absolute top-0 left-0 rounded-lg outline-2 outline-offset-2 outline-focus outline-solid;
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: var(--radius-lg);
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+    outline-style: solid;
   }
 
   /* While the popup grows to a longer text, the text is cut, not the footer. */
   [data-slot='tour-header'] {
-    @apply flex min-h-0 flex-col gap-1 overflow-hidden;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow: hidden;
   }
 
   /* A new step's text fades in where the last one was. */
   [data-slot='tour-text'] {
-    @apply contents *:transition-opacity *:duration-normal *:ease-out *:starting:opacity-0;
+    display: contents;
+
+    & > * {
+      transition-property: opacity;
+      transition-duration: var(--transition-duration-normal);
+      transition-timing-function: var(--ease-out);
+
+      @starting-style {
+        opacity: 0;
+      }
+    }
   }
 
   [data-slot='tour-progress'] {
-    @apply text-xs font-medium text-neutral-subtle tabular-nums;
-  }
-
-  [data-slot='tour-title'] {
-    @apply popup-title;
-  }
-
-  [data-slot='tour-description'] {
-    @apply popup-description;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    color: var(--text-neutral-subtle);
+    font-variant-numeric: tabular-nums;
   }
 
   /* Skip on the start, back and next on the end; on the popup's bottom edge as it resizes. */
   [data-slot='tour-footer'] {
-    @apply mt-auto flex items-center gap-2;
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   [data-slot='tour-actions'] {
-    @apply ms-auto flex items-center gap-2;
+    margin-inline-start: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
 }
