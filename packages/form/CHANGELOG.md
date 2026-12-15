@@ -1,5 +1,143 @@
 # @jobber-space/form
 
+## 0.0.12
+
+### Patch Changes
+
+- b33f7d3: The looks the components share (`popup-surface`, `list-row`, `control-text`, `focus-ring`, `tap-target` and the rest of
+  the README's table) are plain classes in `@layer components` now, no longer Tailwind utilities, and `form.css` and
+  `editor.css` are plain CSS too (`docs/plain-css-proposal.md`, step 4). The components, the fields and the editor look and
+  behave as before, and the classes keep their names.
+  
+  What changes for an app that uses these classes on elements of its own:
+  
+  - **No variant.** `md:popup-surface` or `focus-visible:focus-ring` builds nothing: write the class without it
+    (`focus-ring` shows only on keyboard focus by itself), or a rule of the app's own. Search for `:` before a look's name.
+  - **No `@apply`.** `@apply focus-ring` is a build error, "Cannot apply unknown utility class": put the class on the
+    element.
+  - **A utility on the same element wins in every state.** `outline-none focus-ring` shows no ring any more, and `list-row
+    bg-surface` no highlight: take that utility away. Search for `outline-none` beside `focus-ring`.
+  - A class sorter (oxfmt, Prettier) takes them for classes it doesn't know and puts them first.
+  
+  `container`, `sidebar-glide` and the safe-area family (`pt-safe`, `pb-safe-4` …) stay Tailwind utilities, with variants
+  and `@apply`, and the first two are classes as well, for an app without Tailwind.
+  
+  Take the three packages together: an older `editor.css` applies `prose-article` and doesn't build with these components.
+- 2d9382c: The kit works without Tailwind, the last step of `docs/plain-css-proposal.md`:
+  
+  - **An app on Tailwind** imports `@jobber-space/components/tailwind.css` after `tailwindcss`, in place of `theme.css`.
+    Its utilities, `dark:` and `sidebar-collapsed:` are what they were.
+  - **An app without it** imports `@jobber-space/components/styles.css`, plain CSS the browser reads as it is.
+    `tailwindcss` is an optional peer dependency.
+  
+  `styles.css` no longer brings the theme's utilities. An app on Tailwind that imports it (from a snapshot) builds with no
+  error and loses `bg-surface`, `rounded-md`, `dark:` and the rest: search the app's CSS for
+  `@jobber-space/components/styles.css` and make it `tailwind.css`.
+  
+  Without Tailwind's reset, a shared look on an app's own element (`popup-surface`, `list-row`) keeps its size, and a tap
+  on a part of the kit no longer flashes grey on a phone.
+- ed60915: The rest of the move to nested CSS:
+  
+  - `@jobber-space/editor` draws TextEditor, its toolbar, link popover and media, and TextView from `editor.css`, in `@layer components`. Its elements are found by `data-slot` (`text-editor-…`, `text-view`), and the kit's parts it styles by `data-editor-part`. It uses no `cn` or `tv` any more.
+  - `@jobber-space/form` draws its fields' own pieces (a checkbox's row, a switch's column, a number's width) from `form.css` the same way, by `data-slot` (`form-…`) and `data-form-part`.
+  - `@jobber-space/components` drops the `@jobber-space/components/<component>/styles` entry and the last two recipes, `button.styles.ts` and `icon-button.styles.ts`, which no part used any more. A story or a tool reads a component's axes from `<name>Variants`.
+  - `@jobber-space/config` drops `recipeImportPatterns`, which forbade that entry in apps. An app that spread it into its own `no-restricted-imports` removes it.
+- d320ded: **Breaking:** the move of the kit's looks to CSS is finished. Run the codemod after the upgrade, which does most of the steps below and lists what it leaves:
+  
+  ```sh
+  node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
+  ```
+  
+  - **One stylesheet.** An app imports `@jobber-space/components/tailwind.css`, the theme and every component, after `tailwindcss`. `theme.css` is no longer an entry, and the kit needs no `@source`: its components write no classes.
+  - **`tailwindcss` is an optional peer dependency** (`^4.3.5`), for an app that imports `tailwind.css`.
+  - **`@jobber-space/components/utils` is gone** (`cn`, `tv`, `mergeClass`, `ClassName`, `VariantProps`). An app takes `cn` itself, built over its own CSS with the kit's `codemod/cn.config.mjs`, and `tailwind-variants` directly (README, "Classes in an app"). The kit no longer depends on `cn` or `tailwind-variants`.
+  - **`@jobber-space/components/recipes` is gone.** Each look is a class: `popupSurface` → `popup-surface`, `listItem` → `list-row`, and so on (README, "Shared looks"). `pressable` is a new one.
+  - **`appearance` is `variant`** on Card, Radio, Empty, AudioPlayer and RowList, as on Button and Badge. The `data-appearance` attribute is `data-variant`, and the `…Appearance` types are `…Variant`. Badge's deprecated `appearance` is gone.
+  - **The font stack no longer reads `--font-geist-sans`.** An app sets its families as `--font-family-sans` and `--font-family-mono`.
+  
+  `@jobber-space/editor` and `@jobber-space/form` document `tailwind.css` as the import before their own CSS, or `styles.css` without Tailwind.
+- bd972de: Date pickers share one set of parts. DateRangePicker and DateTimePicker take DatePicker's box, fields, calendar button, error, popup, footer and Clear, and the calendar in every popup is `CalendarMonths`, which `DatePickerContent` draws by itself when given no children. A range's own parts (Dash, Button, Bounds, Presets, Draft, Apply, Cancel) and the time's `DateTimePickerTime` stay. The pickers' own state is in primitives now, with no React context of the kit's.
+  
+  Breaking, for a layout of one's own (a picker without children needs no change). Each of these is imported from `@jobber-space/components/date-picker` instead, under one name:
+  
+  - `DateRangePickerGroup`, `DateTimePickerGroup` → `DatePickerGroup`
+  - `DateRangePickerInput`, `DateTimePickerInput` → `DatePickerInput` (a range's second field keeps `end`)
+  - `DateRangePickerTrigger`, `DateTimePickerTrigger` → `DatePickerTrigger`
+  - `DateRangePickerError`, `DateTimePickerError` → `DatePickerError`
+  - `DateRangePickerContent`, `DateTimePickerContent` → `DatePickerContent`
+  - `DateRangePickerFooter`, `DateTimePickerFooter` → `DatePickerFooter`
+  - `DateRangePickerClear`, `DateTimePickerClear` → `DatePickerClear`
+  - `DatePickerCalendar`, `DateRangePickerCalendar`, `DateTimePickerCalendar` → `CalendarMonths` from `@jobber-space/components/calendar`, given the picker's `months` when it shows more than one
+  
+  Their `…Props` types go the same way. In an app's CSS, `date-range-picker-*` and `date-time-picker-*` of the same parts are `date-picker-*` (`date-picker-group`, `date-picker-error`, `date-picker-footer`), a range is `[data-slot='date-picker'][data-mode='range']`, and a popup's calendar is `calendar-months`. The calendar button's name is ui-sdk's own ("Choose date, Friday, November 20, 2026").
+- 1b37686: `useForm`'s `onSuccess(result, values)` gets the checked values beside the result, so a message can name what was saved.
+- 30342dd: A refusal is a problem (RFC 9457): `onSubmit`'s `{ ok: false, error }` takes `error: { detail, fields }`, as `@jobber-space/api`'s client gives it, so its result goes to the form as it is. `onError(problem, hidden)` gets the problem, typed as the result's own (its codes), instead of a text. An app changes `error: { text }` to `error: { detail }`, `onError: (text) => toast.error(text)` to `onError: (problem) => toast.error(problem.detail)`, and drops any `text` it added to `Problem` for the forms. A field's `Issue` is `{ message }` alone.
+- Updated dependencies [c557bfa]
+- Updated dependencies [5ed44e3]
+- Updated dependencies [26d99fa]
+- Updated dependencies [d2b539e]
+- Updated dependencies [304f9c5]
+- Updated dependencies [1b1ca3e]
+- Updated dependencies [085be9c]
+- Updated dependencies [09295fc]
+- Updated dependencies [8a8adee]
+- Updated dependencies [639234c]
+- Updated dependencies [c4d560e]
+- Updated dependencies [66629c8]
+- Updated dependencies [f4d18c0]
+- Updated dependencies [76e313a]
+- Updated dependencies [a8a9da5]
+- Updated dependencies [e5af161]
+- Updated dependencies [bdb25e2]
+- Updated dependencies [c12395a]
+- Updated dependencies [1b37686]
+- Updated dependencies [9e31388]
+- Updated dependencies [5bedefd]
+- Updated dependencies [4100485]
+- Updated dependencies [3ec54c5]
+- Updated dependencies [3cdb87e]
+- Updated dependencies [f161279]
+- Updated dependencies [3b73e90]
+- Updated dependencies [11602e6]
+- Updated dependencies [7041642]
+- Updated dependencies [284e288]
+- Updated dependencies [c12a6aa]
+- Updated dependencies [81de8f7]
+- Updated dependencies [65ae733]
+- Updated dependencies [fd48589]
+- Updated dependencies [7067258]
+- Updated dependencies [d0dabbd]
+- Updated dependencies [e3a1804]
+- Updated dependencies [99e3177]
+- Updated dependencies [aab90ec]
+- Updated dependencies [bc38d14]
+- Updated dependencies [38a9c75]
+- Updated dependencies [b33f7d3]
+- Updated dependencies [2e122d8]
+- Updated dependencies [d92f708]
+- Updated dependencies [66d0946]
+- Updated dependencies [9a9351f]
+- Updated dependencies [fc3287c]
+- Updated dependencies [1b3c748]
+- Updated dependencies [6a6194a]
+- Updated dependencies [0cc74fe]
+- Updated dependencies [6bc929d]
+- Updated dependencies [f53d153]
+- Updated dependencies [58a88fb]
+- Updated dependencies [86672ae]
+- Updated dependencies [cdc9d03]
+- Updated dependencies [bf031e0]
+- Updated dependencies [6592b37]
+- Updated dependencies [d5c1e91]
+- Updated dependencies [1965a68]
+- Updated dependencies [2d9382c]
+- Updated dependencies [ed60915]
+- Updated dependencies [d320ded]
+- Updated dependencies [bd972de]
+- Updated dependencies [b4c465a]
+- Updated dependencies [3c1e394]
+  - @jobber-space/components@0.0.12
+
 ## 0.0.11
 
 ### Patch Changes

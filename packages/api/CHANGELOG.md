@@ -1,5 +1,61 @@
 # @jobber-space/api
 
+## 0.0.5
+
+### Patch Changes
+
+- 9c01a23: What an app had to do around the package, it now says to it.
+  
+  - **A JSON body is read only of a JSON type** (`application/json`, `…+json`): another type is a 415, so a form another site posts as `text/plain` is never read as JSON. A key that reaches a prototype (`__proto__`, a `constructor` with a `prototype`), at any depth, is a 400. A body of optional fields a caller may leave out says so in its schema (`.default({})`).
+  - **`app.refuse` goes through every module's `around` and hook,** as any request: CORS marks its answer, a module's storage is there for its texts.
+  - **A module's `drain`** (and `.on('drain')`, `app.drain()`) runs as the server takes no more requests, beside those under way: a worker that takes no more jobs and finishes its own. `stop()` drains first, unless the app was; `serve` drains while it waits for the requests under way.
+  - **`serve` ends the process by the signal it got** (143 for `SIGTERM`), as a supervisor expects, not with 0.
+  - **`RateStore.hit(key, limit)` gets the whole limit,** no longer `ttlMs` alone: a store of the app's own changes its signature. A limit's `blockMs` refuses the caller that went over it for that long at least, counting nothing meanwhile.
+  - **`rateLimiter({ refusal })`** says the 429's values and details from `{ limit, retryAfter, availableAt }`: when the caller may ask again. Its code stays the rule's.
+  - **`rateLimit` counts by a value of the request** (`by.value`), its body too: a macro's `body()` reads the JSON body once, and the handler gets the same.
+  - **`duty`'s `owe()`** owes a duty again once done: a check asked for after another passed.
+  - A field named as an object's own key (`constructor`) is a field like another in a problem's `fields`.
+- d553c90: The client's `cookies`, for a server that renders a page and calls the API for it: `get()` gives the `Cookie` header of every call and of a subscription, and `set(cookie)` gets each cookie a response sets, in order, before `onResponse`, read as a browser reads its `Set-Cookie` (`SetCookie`: its value decoded, its attributes in the shape a framework sets, so in Next.js `(await cookies()).set(cookie)`). A call's own `cookie` header wins over it.
+- 56deced: `defineCookie(name, options)` in `/server`: a cookie's name and attributes said once, safe unless said otherwise (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/`), read of a request, set and cleared on an answer's headers, in a handler or a macro. A clear carries the attributes of the set. With `secrets`, its value is signed (HMAC-SHA-256): the first secret signs, every one checks, and a `null` lets unsigned values through while an app moves to signed cookies.
+- 52b0272: A module answers its contract as a Hono app is written: `new Api({ name, contract }).use(auth).get('/tests', handler)`, joined with `defineApp().use(module)`. There is no server any more: `defineServer`, `.macro`, `server.routes()`, `Routes` and `defineModule` are gone.
+  
+  - Middleware replaces macros. `middleware(fn)` adds what `fn` returns to the handler's input, typed, or refuses by throwing; `wrap((input, next) => …)` is around what comes after it. `.use(m)` reaches the routes written after it, before the request's parts are checked; a route's own middleware, given before its handler (`.post(path, m, handler)`), runs once they are, typed by them.
+  - `timeout(ms)` and `cacheControl(value)` are middleware. `rateLimiter({ store, refusal })` says once where requests are counted, and gives `rateLimit(limits)`, a middleware; limits of one `name` count together wherever they run, which replaces `every`.
+  - What every module answers with (`common`, `refusalOf`, `translate`, `problem`, `limits`, `keepAliveMs`) is said once to `defineApp`; a module gives its own in `new Api({ … })` where it differs. `ServerOptions` is `ApiOptions`.
+  - A route of a path outside the contract, or a second route of one operation, throws as it is written; an operation without a route, as the app joins the module.
+  - The contracts' joined type `Api` is `ApiContracts`, and its init `ContractsInit`: `Api` is the module.
+  - A module without routes is any object with a name (`{ name, start, stop, around }`).
+- c4309e3: A contract says what both sides know, and no more: `meta` and `defineMeta` are gone. Breaking:
+  
+  - **No `meta`.** An operation has no `meta`, an `Entry` none, and `defineMeta`, `Definers`, `KnownMeta` and `Meta`
+    are no longer exported. What a route runs on the server (who may call, the roles it needs, a rate) is said at the
+    route, by its server's macros: `.get('/health', { auth: false }, handler)`, not `meta: { public: true }`.
+  - **`defineApp()` takes no type argument,** and its hooks no `entry.meta`: `App`, `Module`, `AppHooks` and the hook
+    events are no longer generic. A hook's rule reads the operation's address, method or path; a rule of one route is a
+    macro.
+- f2c31c8: A path is matched segment by segment from the left, an exact segment before a param at each, however many params follow. Two modules may now have paths of one shape when a param's schema refuses the other's exact segment (`/users/:user` of a UUID and `/users/export`); only paths that may truly be one address refuse to join.
+- 41f1f23: A server and its macros replace the context, and a route says what it runs: who may call, a time limit, a cache, its
+  rate limits (#205). Breaking:
+  
+  - **`defineServer(api, options)`** replaces `defineContext`. `.macro(name, { default, needs, derive, beforeHandle,
+    around })` gives back a server with one more macro: `derive` adds to the handler's input before the request is
+    checked, `beforeHandle` refuses after, `around` wraps the answer. A route turns a macro on by a value under its name
+    (`.post('/sign-in', { auth: false, rateLimit: […] }, handler)`), off by `false`; one with a `default` is on wherever a
+    route says nothing. A route's options are typed by its server and its input: a name of no macro, a value of another
+    type, a macro whose `needs` the route turns off, are type errors.
+  - **`rateLimit({ store, refusal, every })`** is a macro whose value at a route is a list of limits, `{ limit, windowMs,
+    blockMs?, key? }`: by the caller's address, or by what `key` reads of the checked input (`body.email`, a caller's id);
+    `limit` may be read of the input too. `every` are limits each route counts beside its own. `rateLimiter`, its rules
+    and `limits.count` are gone; a `RateStore` takes `windowMs` for `ttlMs`.
+  - **`timeout({ default })`** and **`cacheControl()`** are macros a route gives its value: `{ timeoutMs: 5000 }`,
+    `{ cache: 'private, max-age=60' }`. Macros by a `meta` key, and `defineApp({ macros })`, are gone.
+  - **`defineModule({ server, routes })`** takes the server its routes were written with, for `context`; routes of another
+    server are a type error, and throw as the module joins.
+- f6b0d7f: Two names are no longer exported, as no app uses them:
+  
+  - `Answers`, the type of an operation's `response`: an app's declarations don't need it.
+  - `fieldsOf`, which the server makes a 400's `fields` with: code that checks before the API does builds its own.
+
 ## 0.0.4
 
 ### Patch Changes
