@@ -22,7 +22,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { files, importLine, importsOf } from './css.mjs';
+import { files, importLine, importsOf, tagAt } from './css.mjs';
 
 const KIT = '@jobber-space/components';
 
@@ -46,38 +46,6 @@ const tagDefaults = {
 };
 
 const slotSelector = /data-slot\s*=\s*\\?['"]?icon-button(?![\w-])/;
-
-/**
- * The end of a tag's attributes from just after its name: the index of its `>` or `/>`, past
- * braces and quotes, and the names of the attributes written outside braces.
- */
-function tagAt(text, from) {
-  const names = new Set();
-  let depth = 0;
-  let quote = '';
-
-  for (let index = from; index < text.length; index += 1) {
-    const char = text[index];
-
-    if (quote) {
-      if (char === quote && text[index - 1] !== '\\') {
-        quote = '';
-      }
-    } else if (char === '"' || char === "'" || (char === '`' && depth > 0)) {
-      quote = char;
-    } else if (char === '{') {
-      depth += 1;
-    } else if (char === '}') {
-      depth -= 1;
-    } else if (depth === 0 && (char === '>' || (char === '/' && text[index + 1] === '>'))) {
-      return { end: index, names };
-    } else if (depth === 0 && /[\s\n]/.test(text[index - 1] ?? '') && /[\w-]/.test(char)) {
-      names.add(/^[\w-]+/.exec(text.slice(index))[0]);
-    }
-  }
-
-  return { end: text.length, names };
-}
 
 /** A script moved: its new text, and what a person should look at. */
 export function transformScript(source) {
@@ -160,9 +128,9 @@ export function transformScript(source) {
 
       for (const match of text.matchAll(opening)) {
         const after = match.index + match[0].length;
-        const { names } = tagAt(text, after);
+        const { attributes } = tagAt(text, after);
         const missing = defaults
-          .filter(([name]) => !names.has(name))
+          .filter(([name]) => !attributes.has(name))
           .map(([, attribute]) => attribute);
 
         result += `${text.slice(last, match.index)}<${to}${missing.length > 0 ? ` ${missing.join(' ')}` : ''}`;
