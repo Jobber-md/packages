@@ -138,6 +138,13 @@
   --padding-control-md: var(--padding-control-md);
   --padding-control-lg: var(--padding-control-lg);
   --padding-control-xl: var(--padding-control-xl);
+  --margin-control-icon: var(--margin-control-icon);
+  --padding-surface-2xs: var(--padding-surface-2xs);
+  --padding-surface-xs: var(--padding-surface-xs);
+  --padding-surface-sm: var(--padding-surface-sm);
+  --padding-surface-md: var(--padding-surface-md);
+  --padding-surface-lg: var(--padding-surface-lg);
+  --padding-surface-xl: var(--padding-surface-xl);
   --shadow-raised: var(--elevation-raised);
   --shadow-overlay: var(--elevation-overlay);
   --shadow-sheet: var(--elevation-sheet);
@@ -177,6 +184,9 @@
   --size-icon-sm: var(--size-icon-sm);
   --size-icon-md: var(--size-icon-md);
   --size-icon-lg: var(--size-icon-lg);
+  --gap-control-xs: var(--gap-control-xs);
+  --gap-control-sm: var(--gap-control-sm);
+  --gap-control-md: var(--gap-control-md);
   --width-sidebar: var(--width-sidebar);
   --width-search: var(--width-search);
   --container-measure: var(--container-measure);

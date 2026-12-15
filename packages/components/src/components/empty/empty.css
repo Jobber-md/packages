@@ -15,7 +15,7 @@
  */
 @layer components {
   [data-slot='empty'] {
-    --ui-empty-px: var(--empty-padding, calc(1.5rem * var(--density)));
+    --ui-empty-px: var(--empty-padding, var(--padding-surface-xl));
     --ui-empty-py: var(--empty-padding, calc(2.5rem * var(--density)));
     display: flex;
     flex-direction: column;
@@ -27,7 +27,7 @@
     text-align: center;
 
     @media (width < 40rem) {
-      --ui-empty-px: var(--empty-padding, calc(1rem * var(--density)));
+      --ui-empty-px: var(--empty-padding, var(--padding-surface-md));
       --ui-empty-py: var(--empty-padding, calc(2rem * var(--density)));
     }
 
@@ -39,8 +39,8 @@
 
     /* One line in place of a block of a page: the text, an action at the end. */
     &[data-layout='inline'] {
-      --ui-empty-px: var(--empty-padding, calc(1rem * var(--density)));
-      --ui-empty-py: var(--empty-padding, calc(0.75rem * var(--density)));
+      --ui-empty-px: var(--empty-padding, var(--padding-surface-md));
+      --ui-empty-py: var(--empty-padding, var(--padding-surface-sm));
       flex-direction: row;
       justify-content: flex-start;
       text-align: left;

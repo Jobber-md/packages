@@ -132,6 +132,7 @@ const groups = {
   height: ['h', 'min-h', 'max-h'],
   size: ['size'],
   padding: ['p', 'px', 'py', 'ps', 'pe', 'pt', 'pb', 'pl', 'pr'],
+  margin: ['m', 'mx', 'my', 'ms', 'me', 'mt', 'mb', 'ml', 'mr'],
   width: ['w', 'min-w', 'max-w'],
   container: ['w', 'min-w', 'max-w'],
   'max-height': ['max-h'],
@@ -177,8 +178,8 @@ export function cnConfig() {
   return `/*
  * For an app's \`cn build --config\` (README, "Classes in an app"): written by scripts/bridge.mjs
  * from src/styles/tokens.ts, never edited. The size namespaces of the theme (--height-*,
- * --size-*, --padding-*, --width-*, --container-*, --max-height-*, --transition-duration-*,
- * --opacity-*, --scale-*) aren't scales cn reads by itself, so their names join the class groups
+ * --size-*, --padding-*, --margin-*, --gap-*, --width-*, --container-*, --max-height-*,
+ * --transition-duration-*, --opacity-*, --scale-*) aren't scales cn reads by itself, so their names join the class groups
  * of the utilities that read them: \`h-control-md h-10\` merges to \`h-10\`, as \`p-3 p-4\` does. A
  * background image (\`bg-brand-glow\`) joins \`bg-image\`, so it doesn't take a colour's place.
  */

@@ -151,7 +151,7 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--ui-drawer-p);
-    --ui-drawer-p: var(--drawer-padding, calc(1rem * var(--density)));
+    --ui-drawer-p: var(--drawer-padding, var(--padding-surface-md));
     padding-bottom: max(env(safe-area-inset-bottom), var(--ui-drawer-p));
 
     &:has(> [data-drawer-body], > * > [data-drawer-body]) {

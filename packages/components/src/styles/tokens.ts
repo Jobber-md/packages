@@ -179,6 +179,15 @@ export const themeKeys: readonly ThemeKey[] = [
   ['padding-control-md', 'padding-control-md'],
   ['padding-control-lg', 'padding-control-lg'],
   ['padding-control-xl', 'padding-control-xl'],
+  ['margin-control-icon', 'margin-control-icon'],
+
+  /* Surfaces, from --density */
+  ['padding-surface-2xs', 'padding-surface-2xs'],
+  ['padding-surface-xs', 'padding-surface-xs'],
+  ['padding-surface-sm', 'padding-surface-sm'],
+  ['padding-surface-md', 'padding-surface-md'],
+  ['padding-surface-lg', 'padding-surface-lg'],
+  ['padding-surface-xl', 'padding-surface-xl'],
 
   /* Elevation */
   ['shadow-raised', 'elevation-raised'],
@@ -228,6 +237,9 @@ export const themeKeys: readonly ThemeKey[] = [
   ['size-icon-sm', 'size-icon-sm'],
   ['size-icon-md', 'size-icon-md'],
   ['size-icon-lg', 'size-icon-lg'],
+  ['gap-control-xs', 'gap-control-xs'],
+  ['gap-control-sm', 'gap-control-sm'],
+  ['gap-control-md', 'gap-control-md'],
   ['width-sidebar', 'width-sidebar'],
   ['width-search', 'width-search'],
   ['container-measure', 'container-measure'],

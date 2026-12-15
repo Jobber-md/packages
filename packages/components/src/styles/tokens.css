@@ -46,6 +46,14 @@
     --size-icon-md: 1rem;
     --size-icon-lg: 1.125rem;
 
+    /*
+     * Between an icon and the text, or two such parts, inside one control: 4, 6 and 8 px, the same
+     * at every density. Not the room between controls or in a layout, which is each part's own.
+     */
+    --gap-control-xs: 0.25rem;
+    --gap-control-sm: 0.375rem;
+    --gap-control-md: 0.5rem;
+
     /* The open sidebar; its icon strip comes from its rows' height. */
     --width-sidebar: 15.5rem;
     /* A list's search (ListBar): the bar's widest field grows to 1.5 of it. */
@@ -173,6 +181,25 @@
     --padding-control-md: calc(0.875rem * var(--density));
     --padding-control-lg: calc(1rem * var(--density));
     --padding-control-xl: calc(1.125rem * var(--density));
+    /*
+     * How far an icon beside a control's text moves out into the padding, for the same room at its
+     * side as above and below it (button.css). Every size's padding is half its height less 4px by
+     * --density, so one length does for all of them.
+     */
+    --margin-control-icon: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
+
+    /*
+     * The room inside a surface, all from --density: at 1, 4 and 8 px (a list in a popup, a menu),
+     * 12 (a calendar, the sidebar), 16 (a popover, a small card), 20 (a card), 24 (a dialog, a
+     * large card). What a component's own variable (`--card-padding-md`, `--popup-padding`) falls
+     * back to, so one of these moves every surface of its step.
+     */
+    --padding-surface-2xs: calc(0.25rem * var(--density));
+    --padding-surface-xs: calc(0.5rem * var(--density));
+    --padding-surface-sm: calc(0.75rem * var(--density));
+    --padding-surface-md: calc(1rem * var(--density));
+    --padding-surface-lg: calc(1.25rem * var(--density));
+    --padding-surface-xl: calc(1.5rem * var(--density));
 
     /*
      * Type, two scales. Fixed, for text inside elements of a fixed height (buttons, fields, menu

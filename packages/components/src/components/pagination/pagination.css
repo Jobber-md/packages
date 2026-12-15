@@ -28,7 +28,7 @@
     min-width: 1.75rem;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
+    gap: var(--gap-control-xs);
     border-radius: var(--radius-md);
     padding-inline: 0.5rem;
     font-size: var(--text-sm);

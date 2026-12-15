@@ -164,7 +164,7 @@
    */
   :is(.dialog-frame, [data-slot='alert-dialog-content'], [data-slot='dialog-content']) {
     --ui-dialog-r: var(--dialog-radius, var(--radius-xl));
-    --ui-dialog-p: var(--dialog-padding, calc(1.5rem * var(--density)));
+    --ui-dialog-p: var(--dialog-padding, var(--padding-surface-xl));
     --dialog-inner-radius: max(0px, calc(var(--ui-dialog-r) - var(--ui-dialog-p)));
 
     border-radius: var(--ui-dialog-r);

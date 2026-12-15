@@ -74,6 +74,28 @@ them (`tokens.css`), so an element without the attribute keeps its page's. `--ro
 (`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. `rounded-full` stays
 round, for what is round by nature (an avatar, a radio, a status dot).
 
+Lengths come from shared scales, and a component's own variable wins over them. One line changes every part of a step,
+or one component:
+
+```css
+:root {
+  --gap-control-md: 0.625rem; /* every control whose icon and text are 8px apart */
+  --chip-gap: 0.25rem; /* chips alone, at both sizes */
+  --padding-surface-lg: 1.5rem; /* every surface with 20px inside */
+  --card-padding-sm: 0.75rem; /* small cards alone */
+}
+```
+
+| Scale                                       | Steps                                                               | What falls back to it                                                                                                                                                                                                                  |
+| ------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--gap-control-*`                           | `xs` 4, `sm` 6, `md` 8px, the same at every density                 | `--button-gap`, `--chip-gap`, `--tabs-tab-gap`, `--segmented-control-item-gap`, `--toggle-gap`; with no variable of their own, a Select's trigger, a Badge, a Toolbar's buttons and the like                                           |
+| `--padding-surface-*`                       | `2xs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 20, `xl` 24px, by --density | `--popup-padding`, `--popover-padding`, `--dialog-padding`, `--drawer-padding`, `--card-padding-*`, `--choice-card-padding`, `--calendar-padding`, `--sidebar-padding`, `--alert-padding`, `--table-padding` and the other `*-padding` |
+| `--height-control-*`, `--padding-control-*` | `sm`, `md`, `lg`, `xl`, by --density                                | a control's own size                                                                                                                                                                                                                   |
+
+A step or a component's variable may be set on any element, for what is inside it. An element with `data-color-scheme`
+computes the steps that follow `--density` anew, so a step set on the page is set on it too. Tailwind has the scales as
+utilities (`gap-control-md`, `p-surface-lg`).
+
 A **tone** is what a part means: `neutral`, `primary`, `success`, `warning`, `danger` or `info`, a component's `tone`
 prop. Each is one of the theme's roles, and each component writes its colours per tone straight from them
 (`--bg-danger-subtle`, `--text-danger`), so a role set by hand recolours every part in that tone. An element of an

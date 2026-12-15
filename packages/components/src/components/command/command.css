@@ -80,7 +80,7 @@
     max-height: 25rem;
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.5rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-xs));
   }
 
   /* Seen while the results load; otherwise for screen readers alone. */

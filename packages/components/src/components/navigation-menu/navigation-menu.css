@@ -30,7 +30,7 @@
     display: inline-flex;
     height: var(--height-control-md);
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-control-xs);
     border-radius: var(--radius-md);
     padding-inline: 0.75rem;
     font-size: var(--text-md);
@@ -87,7 +87,7 @@
     display: inline-flex;
     height: 100%;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-control-xs);
     padding-inline: 0.625rem;
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);
@@ -147,7 +147,7 @@
     width: max-content;
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.75rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-sm));
     transition-property: opacity, translate;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-out);

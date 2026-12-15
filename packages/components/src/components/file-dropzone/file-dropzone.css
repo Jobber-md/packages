@@ -62,8 +62,8 @@
 
   /* The button that fills the zone: a click anywhere opens the picker. */
   [data-slot='file-input-trigger'] {
-    --ui-file-dropzone-px: var(--file-dropzone-padding, calc(1rem * var(--density)));
-    --ui-file-dropzone-py: var(--file-dropzone-padding, calc(1.5rem * var(--density)));
+    --ui-file-dropzone-px: var(--file-dropzone-padding, var(--padding-surface-md));
+    --ui-file-dropzone-py: var(--file-dropzone-padding, var(--padding-surface-xl));
     display: flex;
     width: 100%;
     cursor: pointer;

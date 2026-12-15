@@ -39,7 +39,7 @@
     max-width: var(--available-width);
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.25rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-2xs));
   }
 
   [data-slot='autocomplete-status'] {

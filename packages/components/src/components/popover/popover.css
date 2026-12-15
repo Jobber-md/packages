@@ -8,7 +8,7 @@
     /* Its padding: --popover-padding where a project sets one, 16px by --density otherwise. */
     max-width: var(--available-width);
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popover-padding, calc(1rem * var(--density)));
+    --ui-popup-p: var(--popover-padding, var(--padding-surface-md));
 
     /*
      * The × (PopoverCloseButton, a ghost icon Button): 8px from the corner, within the popover's 16px

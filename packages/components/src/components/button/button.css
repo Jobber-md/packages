@@ -399,22 +399,25 @@
     /*
      * How far an icon beside the text moves out into the padding: as much as leaves the same room
      * at its side as above and below it. The padding is the text's, whose letters are shorter than
-     * their line; an icon is a full square, and would look pushed in. Every size's padding is half
-     * its height less 4px by --density, so one length does for all of them.
+     * their line; an icon is a full square, and would look pushed in.
      */
-    --ui-button-icon-outset: calc(var(--size-icon-md) / 2 - 0.25rem * var(--density));
+    --ui-button-icon-outset: var(--margin-control-icon);
+
+    /* Between the icon and the text: --button-gap where a project sets one, for every size. */
+    --ui-button-gap: var(--button-gap, var(--gap-control-md));
 
     /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
     height: var(--height-control-md);
-    gap: 0.5rem;
+    gap: var(--ui-button-gap);
     padding-inline: var(--padding-control-md);
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);
     border-radius: var(--button-radius, var(--radius-md));
 
     &[data-size='sm'] {
+      --ui-button-gap: var(--button-gap, var(--gap-control-sm));
+
       height: var(--height-control-sm);
-      gap: 0.375rem;
       padding-inline: var(--padding-control-sm);
       font-size: var(--text-sm);
       line-height: var(--text-sm--line-height);
@@ -437,11 +440,7 @@
      * what is left between the two.
      */
     &:has(> svg, > [data-slot$='-icon']) {
-      gap: calc(0.5rem + var(--ui-button-icon-outset));
-
-      &[data-size='sm'] {
-        gap: calc(0.375rem + var(--ui-button-icon-outset));
-      }
+      gap: calc(var(--ui-button-gap) + var(--ui-button-icon-outset));
     }
 
     & > :is(svg, [data-slot$='-icon']) {

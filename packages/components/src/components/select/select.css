@@ -23,7 +23,7 @@
     cursor: default;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
+    gap: var(--gap-control-md);
     text-align: start;
 
     /* A tap within 44px on a touch screen: a list's filter or its page size. */
@@ -136,7 +136,7 @@
     flex-direction: column;
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.25rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-2xs));
   }
 
   [data-slot='select-list'] {

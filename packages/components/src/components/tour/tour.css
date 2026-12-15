@@ -18,7 +18,7 @@
     flex-direction: column;
     gap: 1rem;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popover-padding, calc(1rem * var(--density)));
+    --ui-popup-p: var(--popover-padding, var(--padding-surface-md));
 
     /*
      * ui-sdk places it with an inline `inset` (top and left), which glides between steps; only

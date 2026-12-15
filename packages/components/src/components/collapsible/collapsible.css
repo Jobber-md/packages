@@ -12,7 +12,7 @@
   [data-slot='collapsible-trigger'] {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--gap-control-md);
     border-radius: var(--radius-sm);
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);

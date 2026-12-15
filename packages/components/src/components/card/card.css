@@ -46,15 +46,15 @@
     }
 
     &[data-variant='outline'][data-size='sm'] {
-      --ui-card-p: var(--card-padding-sm, calc(1rem * var(--density)));
+      --ui-card-p: var(--card-padding-sm, var(--padding-surface-md));
     }
 
     &[data-variant='outline'][data-size='md'] {
-      --ui-card-p: var(--card-padding-md, calc(1.25rem * var(--density)));
+      --ui-card-p: var(--card-padding-md, var(--padding-surface-lg));
     }
 
     &[data-variant='outline'][data-size='lg'] {
-      --ui-card-p: var(--card-padding-lg, calc(1.5rem * var(--density)));
+      --ui-card-p: var(--card-padding-lg, var(--padding-surface-xl));
     }
 
     &[data-variant='outline']:is([data-size='sm'], [data-size='md'], [data-size='lg']) {
@@ -75,7 +75,7 @@
     /* On a phone a large card steps down to the middle one, so its content keeps the width. */
     &[data-variant='outline'][data-size='lg'] {
       @media (width < 48rem) {
-        --ui-card-p: var(--card-padding-md, calc(1.25rem * var(--density)));
+        --ui-card-p: var(--card-padding-md, var(--padding-surface-lg));
         gap: 1rem;
       }
     }

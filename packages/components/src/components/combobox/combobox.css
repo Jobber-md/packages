@@ -60,7 +60,7 @@
     max-width: var(--available-width);
     overflow-y: auto;
     padding: var(--ui-popup-p);
-    --ui-popup-p: var(--popup-padding, calc(0.25rem * var(--density)));
+    --ui-popup-p: var(--popup-padding, var(--padding-surface-2xs));
   }
 
   [data-slot='combobox-status'] {
@@ -176,7 +176,7 @@
   [data-slot='combobox-chip'] {
     display: inline-flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--gap-control-xs);
     border-radius: var(--radius-sm);
     background-color: var(--bg-neutral-subtle);
     padding-inline: 0.5rem;
