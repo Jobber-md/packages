@@ -179,7 +179,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   (`sidebar/sidebar.primitive.ts`: `sidebar`, `sidebarNav`; `sidebar/sidebar.preference.ts`: `sidebarPreference`).
   Other plain code without React is a file named by what it holds (`chart/chart-scale.ts`, `flag/flag-store.ts`). A part only some screens render goes in a file of
   its own that the component loads with `lazy()`, so it isn't in every page's first load: `sidebar-drawer.tsx`, the
-  sidebar on a phone; so does a skeleton, a server component (`button-skeleton.tsx`). A file is split by what a piece
+  sidebar on a phone; so does a skeleton, a server component (`button-skeleton.tsx`), and a client
+  component's parts without hooks or context (`popover-parts.tsx`, `tooltip-arrow.tsx`), in a file without 'use client'. A file is split by what a piece
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
   file per part.
 - **Descriptions are JSDoc,** so an editor shows them on hover: what a component is and how it's used is a

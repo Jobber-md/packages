@@ -4,7 +4,7 @@
  * header), lg is for a profile. Needs tokens.css.
  */
 @layer components {
-  /* Relative: ui-sdk keeps the image, while it loads, as an absolute 1px box inside. */
+  /* Relative: the image lies over the fallback, as an absolute box of the avatar's size. */
   :is([data-slot='avatar'], [data-slot='avatar-group-count']) {
     position: relative;
     display: inline-flex;
@@ -43,16 +43,23 @@
   }
 
   /*
-   * Fades in once loaded, over the fallback's colour: until then ui-sdk gives it an inline
-   * `opacity: 0` (with data-loading-status="loading"), which it drops on load.
+   * Over the fallback, so an image that loads before the page is interactive covers it with no
+   * script. Once interactive, AvatarImage marks it: out of sight while it loads, then faded in
+   * over the fallback's colour; one that failed is `hidden` and the fallback shows.
    */
   [data-slot='avatar-image'] {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition-property: opacity;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-out);
+
+    &[data-loading-status='loading'] {
+      opacity: 0;
+    }
   }
 
   [data-slot='avatar-fallback'] {
@@ -61,6 +68,11 @@
     height: 100%;
     align-items: center;
     justify-content: center;
+
+    /* Under a loaded image a screen reader hears the image's alt, not the initials as well. */
+    [data-slot='avatar']:has(> [data-loading-status='loaded']) > & {
+      visibility: hidden;
+    }
   }
 
   /* Each over the edge of the one before, a ring of the surface between them. */

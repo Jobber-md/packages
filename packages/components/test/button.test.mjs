@@ -46,8 +46,11 @@ test('what reads the state sees it pending while `loading`', () => {
   assert.match(idle, />idle</);
 });
 
-test('`spinner={false}` leaves the wait to the children', () => {
-  assert.doesNotMatch(render({ loading: true, spinner: false }), /data-slot="spinner"/);
+test('children of a function lay out the wait themselves, with no spinner', () => {
+  assert.doesNotMatch(
+    render({ loading: true }, (state) => (state.pending ? 'Saving' : 'Save')),
+    /data-slot="spinner"/,
+  );
 });
 
 /*
