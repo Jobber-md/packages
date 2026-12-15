@@ -3,21 +3,45 @@
  * default, `soft`, `solid`), `data-tone` its colours: the tone's text and border, its fill and
  * label colour when solid. Needs tokens.css.
  */
+
 @layer components {
   [data-slot='icon-tile'] {
-    @apply relative inline-flex shrink-0 items-center justify-center align-middle;
-    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0;
-    @apply size-10 [&_svg:not([class*=size-])]:size-5;
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    width: 2.5rem;
+    height: 2.5rem;
+
     /* Neutral's outline is a divider's, quieter than a control's edge. */
-    @apply border border-neutral bg-surface text-neutral-muted;
-    border-radius: var(--icon-tile-radius, theme(--radius-md));
+    border-style: solid;
+    border-width: 1px;
+    border-color: var(--border-neutral);
+    background-color: var(--surface);
+    color: var(--text-neutral-muted);
+    border-radius: var(--icon-tile-radius, var(--radius-md));
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: 1.25rem;
+      height: 1.25rem;
+    }
 
     &[data-variant='soft'] {
-      @apply border-0 bg-current/10;
+      border-style: solid;
+      border-width: 0;
+      background-color: color-mix(in oklab, currentcolor 10%, transparent);
     }
 
     &[data-variant='solid'] {
-      @apply border-0;
+      border-style: solid;
+      border-width: 0;
       background-color: var(--bg-neutral);
       color: var(--text-on-neutral);
     }
@@ -73,23 +97,47 @@
     }
 
     &[data-size='xs'] {
-      @apply size-6 [&_svg:not([class*=size-])]:size-icon-sm;
+      width: 1.5rem;
+      height: 1.5rem;
+
+      & svg:not([class*='size-']) {
+        width: var(--size-icon-sm);
+        height: var(--size-icon-sm);
+      }
     }
 
     &[data-size='sm'] {
-      @apply size-8 [&_svg:not([class*=size-])]:size-icon-md;
+      width: 2rem;
+      height: 2rem;
+
+      & svg:not([class*='size-']) {
+        width: var(--size-icon-md);
+        height: var(--size-icon-md);
+      }
     }
 
     &[data-size='lg'] {
-      @apply size-12 [&_svg:not([class*=size-])]:size-6;
+      width: 3rem;
+      height: 3rem;
+
+      & svg:not([class*='size-']) {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
     }
 
     &[data-size='xl'] {
-      @apply size-14 [&_svg:not([class*=size-])]:size-7;
+      width: 3.5rem;
+      height: 3.5rem;
+
+      & svg:not([class*='size-']) {
+        width: 1.75rem;
+        height: 1.75rem;
+      }
     }
 
     &[data-radius='full'] {
-      @apply rounded-full;
+      border-radius: calc(infinity * 1px);
     }
   }
 }

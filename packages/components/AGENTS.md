@@ -111,7 +111,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
   `pending-dim` (`utilities/pending.css`), so a quick action doesn't flicker.
-- **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`):
+- **A pressable part smaller than 44px** takes `relative tap-target` in its CSS (`styles/utilities/tap-target.css`;
+  a part in plain CSS is `position: relative` and its slot in that file's `:is()` list):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's. A component that
@@ -154,7 +155,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   parts that take it are listed in one `:is([data-slot='…'], …)` rule at the end of its file, not an `@apply` in each
   part's rule: the compiled CSS holds the look once. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; a part that takes the look under a longer selector (a
-  dialog's content) applies it in its own file. `styles.css` imports
+  dialog's content) applies it in its own file. A file moved to plain CSS (docs/plain-css-proposal.md, step 3;
+  `test/plain-css.test.mjs` lists them) writes declarations, never `@apply`, and takes a shared look by its slot in the
+  look's `:is()` list (`focus-ring.css`, `tap-target.css`) until the looks are classes (step 4). `styles.css` imports
   every component's file after the tokens and the bridge; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes

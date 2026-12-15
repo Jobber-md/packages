@@ -3,16 +3,18 @@
  * default, is grey). What a project may set: --alert-padding (both sides; 8px by 12px by
  * --density otherwise) and --alert-radius (--radius-md otherwise). Needs tokens.css.
  */
+
 @layer components {
   /*
    * The box, an alert's and its skeleton's: the skeleton's lines are this type's, so it is as
    * tall as an alert of as many lines.
    */
   :is([data-slot='alert'], [data-slot='alert-skeleton']) {
-    @apply text-md;
-    padding-inline: var(--alert-padding, calc(--spacing(3) * var(--density)));
-    padding-block: var(--alert-padding, calc(--spacing(2) * var(--density)));
-    border-radius: var(--alert-radius, theme(--radius-md));
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    padding-inline: var(--alert-padding, calc(0.75rem * var(--density)));
+    padding-block: var(--alert-padding, calc(0.5rem * var(--density)));
+    border-radius: var(--alert-radius, var(--radius-md));
   }
 
   /*
@@ -20,12 +22,20 @@
    * screen's (one in a narrow card on a wide screen drops them under it too).
    */
   [data-slot='alert'] {
-    @apply @container/alert flex flex-wrap items-start gap-2;
+    container-type: inline-size;
+    container-name: alert;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 0.5rem;
     background-color: var(--bg-neutral-subtle);
     color: var(--text-neutral-muted);
 
     & > svg {
-      @apply mt-0.5 size-icon-md shrink-0;
+      margin-top: 0.125rem;
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+      flex-shrink: 0;
     }
 
     &[data-tone='primary'] {
@@ -56,11 +66,17 @@
 
   /* Wide enough for a line of text: past that, actions beside it drop under it. */
   [data-slot='alert-body'] {
-    @apply flex min-w-48 flex-1 flex-col gap-1;
+    display: flex;
+    min-width: 12rem;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   [data-slot='alert-title'] {
-    @apply text-md font-medium;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
   }
 
   /*
@@ -69,10 +85,15 @@
    * keep their room.
    */
   [data-slot='alert-actions'] {
-    @apply flex flex-wrap items-center gap-2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
 
     [data-slot='alert'] > & {
-      @apply @md/alert:-my-1.5;
+      @container alert (width >= 28rem) {
+        margin-block: -0.375rem;
+      }
     }
   }
 
@@ -81,10 +102,12 @@
    * follow each other without one. The block itself is skeleton.css's.
    */
   [data-slot='alert-skeleton'] {
-    @apply flex flex-col gap-1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
   [data-slot='alert-skeleton-line'] {
-    @apply h-lh;
+    height: 1lh;
   }
 }

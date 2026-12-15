@@ -10,6 +10,7 @@
  * its roles (`--bg-danger`, `--text-danger` …): no variables between them, so what a button
  * looks like is read here, in one place.
  */
+
 @layer components {
   /*
    * What every button of the kit shares, with or without text: Button's slot and the parts that
@@ -38,37 +39,86 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle']
   ) {
-    @apply inline-flex shrink-0 items-center justify-center font-medium whitespace-nowrap select-none;
-    /* On a touch screen a tap lands within 44px around it, however small it looks. */
-    @apply tap-target relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+
+    /*
+     * On a touch screen a tap lands within 44px around it, however small it looks: the list in
+     * tap-target.css, which needs it positioned.
+     */
+    position: relative;
+
     /* Colours follow the pointer at once; the press is a slight shrink the user feels, not watches. */
-    @apply transition-[background-color,border-color,color,scale] duration-fast ease-out active:scale-press;
-    @apply disabled:pointer-events-none disabled:opacity-disabled data-disabled:opacity-disabled;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+
+      &:not([aria-disabled='true']) {
+        pointer-events: none;
+      }
+    }
+
     /*
      * Disabled and still focusable (`focusableWhenDisabled`, aria-disabled, as under a tooltip
      * that says why): it keeps the pointer, so its tooltip opens on hover; ui-sdk ignores the
      * press.
      */
-    @apply aria-disabled:cursor-not-allowed data-disabled:not-aria-disabled:pointer-events-none;
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
     /*
      * While an onClick's promise runs (ui-sdk's pending): the cursor says it's busy, and the
      * spinner a Button puts first stands in for a leading icon.
      */
-    @apply data-pending:cursor-progress data-pending:[&>[data-slot=spinner]+svg]:hidden;
+    &[data-pending] {
+      cursor: progress;
+
+      & > [data-slot='spinner'] + svg {
+        display: none;
+      }
+    }
+
     /* Icons inside get the medium icon size unless they set their own. */
-    @apply [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-md;
-    @apply focus-ring;
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
 
     &[data-variant='outline'] {
-      @apply border;
+      border-style: solid;
+      border-width: 1px;
     }
 
     /*
      * The colours weigh no more than the list (`:where()`), and a state one attribute more, as
-   * a variable's contract did: a part's own rule, later, still sets its colours (a pressed tool,
-   * an open picker's button).
-   *
-   * Neutral is grey: a filled button that doesn't lead is its tint, a step stronger than a
+     * a variable's contract did: a part's own rule, later, still sets its colours (a pressed tool,
+     * an open picker's button).
+     *
+     * Neutral is grey: a filled button that doesn't lead is its tint, a step stronger than a
      * ghost's hover, and its label is the page's text, not the muted one. A ghost keeps the muted
      * label at rest and takes the text's on hover.
      */
@@ -339,26 +389,38 @@
 
     /* Danger focuses in its own colour. */
     &[data-tone='danger'] {
-      @apply focus-visible:outline-danger-focus;
+      &:focus-visible {
+        outline-color: var(--text-danger);
+      }
     }
   }
 
   [data-slot='button'] {
     /* Height, padding and type per size (32 / 36 / 40 / 44, `--height-control-*`); md by default. */
-    @apply h-control-md gap-2 px-control-md text-md;
-    border-radius: var(--button-radius, theme(--radius-md));
+    height: var(--height-control-md);
+    gap: 0.5rem;
+    padding-inline: var(--padding-control-md);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    border-radius: var(--button-radius, var(--radius-md));
 
     &[data-size='sm'] {
-      @apply h-control-sm gap-1.5 px-control-sm text-sm;
+      height: var(--height-control-sm);
+      gap: 0.375rem;
+      padding-inline: var(--padding-control-sm);
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
     }
 
     &[data-size='lg'] {
-      @apply h-control-lg px-control-lg;
+      height: var(--height-control-lg);
+      padding-inline: var(--padding-control-lg);
     }
 
     /* A page of one form (signing in): as tall as the tap target, beside xl fields. */
     &[data-size='xl'] {
-      @apply h-control-xl px-control-xl;
+      height: var(--height-control-xl);
+      padding-inline: var(--padding-control-xl);
     }
 
     /*
@@ -366,8 +428,20 @@
      * the sizes, whose height, padding and type it takes back. A link to a page is a TextLink.
      */
     &[data-variant='link'] {
-      @apply h-auto rounded-sm px-0 text-[length:inherit] leading-[inherit];
-      @apply underline decoration-1 underline-offset-4 hover:decoration-2;
+      height: auto;
+      border-radius: var(--radius-sm);
+      padding-inline: 0;
+      font-size: inherit;
+      line-height: inherit;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+
+      @media (hover: hover) {
+        &:hover {
+          text-decoration-thickness: 2px;
+        }
+      }
     }
 
     /*
@@ -381,24 +455,30 @@
     &[aria-label]:has(> svg, > [data-slot$='-icon']):not(
         :has(> :not(svg, [data-slot$='-icon'], [data-slot='status-indicator']))
       ) {
-      @apply size-control-md gap-0 px-0;
+      width: var(--size-control-md);
+      height: var(--size-control-md);
+      gap: 0;
+      padding-inline: 0;
 
       &[data-size='sm'] {
-        @apply size-control-sm;
+        width: var(--size-control-sm);
+        height: var(--size-control-sm);
       }
 
       &[data-size='lg'] {
-        @apply size-control-lg;
+        width: var(--size-control-lg);
+        height: var(--size-control-lg);
       }
 
       &[data-size='xl'] {
-        @apply size-control-xl;
+        width: var(--size-control-xl);
+        height: var(--size-control-xl);
       }
     }
 
     /* Round, an icon button's or a pill's: a text button's corners by default (`md`). */
     &[data-rounded='full'] {
-      @apply rounded-full;
+      border-radius: calc(infinity * 1px);
     }
   }
 
@@ -407,39 +487,44 @@
    * `data-square`, an icon button's square.
    */
   [data-slot='button-skeleton'] {
-    @apply h-control-md w-24;
-    border-radius: var(--button-radius, theme(--radius-md));
+    height: var(--height-control-md);
+    width: 6rem;
+    border-radius: var(--button-radius, var(--radius-md));
 
     &[data-size='sm'] {
-      @apply h-control-sm;
+      height: var(--height-control-sm);
     }
 
     &[data-size='lg'] {
-      @apply h-control-lg;
+      height: var(--height-control-lg);
     }
 
     &[data-size='xl'] {
-      @apply h-control-xl;
+      height: var(--height-control-xl);
     }
 
     &[data-square] {
-      @apply size-control-md;
+      width: var(--size-control-md);
+      height: var(--size-control-md);
 
       &[data-size='sm'] {
-        @apply size-control-sm;
+        width: var(--size-control-sm);
+        height: var(--size-control-sm);
       }
 
       &[data-size='lg'] {
-        @apply size-control-lg;
+        width: var(--size-control-lg);
+        height: var(--size-control-lg);
       }
 
       &[data-size='xl'] {
-        @apply size-control-xl;
+        width: var(--size-control-xl);
+        height: var(--size-control-xl);
       }
     }
 
     &[data-rounded='full'] {
-      @apply rounded-full;
+      border-radius: calc(infinity * 1px);
     }
   }
 }

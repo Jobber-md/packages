@@ -368,3 +368,10 @@ While it's under way plain and `@apply` files live side by side: `styles.css` im
    Tailwind default the next line of its rule overrides is dropped and listed. The safe-area utilities expand. On
    the files of step 1: 103 drafts with none of Tailwind's syntax left, 118 composed values to check, and 26
    declarations dropped, each a default that its rule sets again.
+6. **Step 3, the toned group.** `button`, `badge`, `alert`, `status` and `icon-tile` are plain, finished from their
+   drafts. While the shared looks are still `@utility` (step 4), a plain part takes one by its slot in the look's
+   `:is()` list, at the end of the look's file (`focus-ring.css`, `tap-target.css`), as `control.css` and
+   `popup.css` already do; a part that takes it in one state alone (a badge that is a link) has a rule of its own
+   there, which weighs what the state does. `test/plain-css.test.mjs` lists the plain files, a group at a time, and
+   becomes every file in step 5. Besides the screenshots, every computed style of the group (392 elements, at rest,
+   hovered, pressed and focused, with a mouse and a touch screen, `::before` too) is the same in Chrome as on `main`.
