@@ -68,7 +68,10 @@ const groups: { value: string; label: string; items: CommandDemoItem[] }[] = [
   },
 ];
 
-/** The command menu from its parts: open state of its own, a choice closes it. */
+/**
+ * The command menu from its parts: open state of its own, a choice closes it. An app's trigger
+ * takes `shortcut="mod+k"` too, as the story's code says; here that key is the playground's search.
+ */
 export function CommandDemo({
   variant,
   hints,

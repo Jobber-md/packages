@@ -5,7 +5,7 @@ fields of `@jobber-space/form` take their paths with `form.field(path)`, the for
 `form.props` and the submit button `form.submit`.
 
 `onSubmit` gets the values once the schema takes them, and returns the server's result as it
-is; `onSuccess` runs when it's `ok`. While it's on its way the form is `pending`, and
+is; `onSuccess` runs when it's `ok`, with the result and the values it was for. While it's on its way the form is `pending`, and
 `useFormStore` reads that, or whether anything has `changed`, where the page shows it.
 
 <Example id="profile" />

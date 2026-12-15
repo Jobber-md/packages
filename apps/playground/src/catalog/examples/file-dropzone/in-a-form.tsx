@@ -1,7 +1,6 @@
 'use client';
 
 import { UploadIcon } from 'lucide-react';
-import { useId } from 'react';
 
 import { Button } from '@jobber-space/components/button';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
@@ -40,8 +39,6 @@ const schema = {
 };
 
 export default function InAForm() {
-  const label = useId();
-
   const form = useForm(schema, {
     defaults: { invoice: null },
     // An app uploads the file here, or sends it in a FormData; this one shows what it got.
@@ -55,11 +52,9 @@ export default function InAForm() {
       <form.Field name="invoice">
         {(field) => (
           <Field name={field.name} invalid={field.errors.length > 0}>
-            <FieldLabel id={label}>Invoice</FieldLabel>
+            <FieldLabel>Invoice</FieldLabel>
             <FileDropzone
               accept="application/pdf"
-              aria-labelledby={label}
-              invalid={field.errors.length > 0}
               // A new choice replaces the file: the form holds one.
               onFiles={(files) => field.onValueChange(files[0] ?? field.value)}
             >

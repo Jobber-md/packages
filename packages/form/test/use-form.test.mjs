@@ -190,6 +190,19 @@ test('onThrow may say a throw was a success', async () => {
   assert.deepEqual(saved, [{ ok: true }]);
 });
 
+test('onSuccess gets the checked values beside the result', async () => {
+  const saved = [];
+  const form = makeForm({
+    onSubmit: async () => ({ ok: true }),
+    onSuccess: (result, values) => saved.push([result, values]),
+  });
+
+  assert.equal(await form.submitForm(), true);
+  assert.equal(saved.length, 1);
+  assert.deepEqual(saved[0][0], { ok: true });
+  assert.deepEqual(saved[0][1], form.store.core.get().values);
+});
+
 test('subFields gives a group the refs of the keys it edits, the same as subField', () => {
   const form = makeForm({ defaults: { window: { from: '09:00', to: '18:00', timeZone: 'UTC' } } });
   const window = form.field('window');

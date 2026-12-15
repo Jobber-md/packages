@@ -3,28 +3,18 @@
 import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
+import { addDays, todayDate } from '@jobber-space/components/date';
 import { DateRangePicker } from '@jobber-space/components/date-range-picker';
 import type { DateRange, DateRangePreset } from '@jobber-space/components/date-range-picker';
 
-/** A day counted from today, as an ISO date: `'2026-12-21'`. */
-function daysFromToday(days: number) {
-  const date = new Date();
-
-  date.setDate(date.getDate() + days);
-
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
-}
-
 /** The periods a report is most often read over, ending today. */
 function recentPeriods(): DateRangePreset[] {
-  const today = daysFromToday(0);
+  const today = todayDate();
 
   return [
     { label: 'Today', value: { start: today, end: today } },
-    { label: 'Last 7 days', value: { start: daysFromToday(-6), end: today } },
-    { label: 'Last 30 days', value: { start: daysFromToday(-29), end: today } },
+    { label: 'Last 7 days', value: { start: addDays(today, -6), end: today } },
+    { label: 'Last 30 days', value: { start: addDays(today, -29), end: today } },
   ];
 }
 

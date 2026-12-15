@@ -14,11 +14,7 @@ export default function LinkCard() {
         <li key={course.id} className="flex">
           {/* The whole card is the link: it holds nothing else to press. An app gives its router's link. */}
           <Card
-            render={({ children, ...props }) => (
-              <a {...props} href={`#${course.id}`}>
-                {children}
-              </a>
-            )}
+            render={<a href={`#${course.id}`} />}
             size="sm"
             className="flex-1 transition-colors duration-fast ease-out hover:bg-neutral-subtle-hover"
           >

@@ -23,7 +23,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>` (`src/components/<component>/`),
   `styles.css` (the theme and every component's CSS) and the plumbing that is no component, each a folder of `src/`
   with an exact entry of its own before `./*`: `theme` (the colour scheme's preference and the theme at run time),
-  `locale` (`LocaleProvider`, `useLocale`), `diagram-layout` (`layoutLayered`, `layoutTree`), and ui-sdk's
+  `locale` (`LocaleProvider`, `useLocale`), `diagram-layout` (`layoutLayered`, `layoutTree`), `date` (`todayDate`, `addDays`, `formatDate`), and ui-sdk's
   `preferences`, `shortcuts`, `async-options` and `primitive`, re-exported. Every component's `index.ts` names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,

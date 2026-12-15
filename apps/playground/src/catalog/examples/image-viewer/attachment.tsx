@@ -16,14 +16,14 @@ const images: ImageViewerImage[] = [
   { src: screenshot, alt: 'The order page, with the refund button greyed out' },
 ];
 
-// The bar's own button for the image on show: a link that saves it, named as the button is.
+// The bar's own button for the image on show: a link that saves it.
 function downloadAction(index: number) {
   return (
     <Button
       variant="ghost"
       tone="neutral"
       aria-label="Download"
-      render={<a href={images[index]?.src} download="screenshot.svg" aria-label="Download" />}
+      render={<a href={images[index]?.src} download="screenshot.svg" />}
     >
       <DownloadIcon aria-hidden />
     </Button>

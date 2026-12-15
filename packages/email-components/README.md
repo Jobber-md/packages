@@ -92,6 +92,9 @@ light theme of `@jobber-space/components`.
 | `colors.primaryText`                           | links                              |
 | `fontFamily`, `codeFontFamily`                 | everything, and a code             |
 
+A part made with `element` takes the font from the card or the layout it is in. Outlook on Windows may not pass it into a
+table inside: give each cell of one `font-family` and `font-size` of its own.
+
 The colours are used as given: check that each text reads on its background.
 
 One server makes letters of two companies at the same time: each has its own parts.

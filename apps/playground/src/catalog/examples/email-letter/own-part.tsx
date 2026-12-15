@@ -4,7 +4,7 @@ import { createEmailComponents, defaultEmailTheme, element } from '@jobber-space
 
 const parts = createEmailComponents();
 
-const { colors, fontFamily } = defaultEmailTheme;
+const { colors } = defaultEmailTheme;
 
 const order = {
   customer: 'Ana Rusu',
@@ -22,7 +22,6 @@ const order = {
 function orderLines(lines: typeof order.lines, total: string) {
   const cell = {
     padding: '8px 0',
-    'font-family': fontFamily,
     'font-size': '15px',
     color: colors.text,
   };

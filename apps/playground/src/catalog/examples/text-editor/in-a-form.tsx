@@ -1,7 +1,6 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useId } from 'react';
 
 import { Button } from '@jobber-space/components/button';
 import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
@@ -49,8 +48,6 @@ const schema = {
 };
 
 export default function InAForm() {
-  const label = useId();
-
   const form = useForm(schema, {
     defaults: { answer: null },
     // An app stores the JSON as it is; this one says it got it.
@@ -66,13 +63,11 @@ export default function InAForm() {
       <form.Field name="answer">
         {(field) => (
           <Field name={field.name} invalid={field.errors.length > 0}>
-            <FieldLabel id={label}>How do I return an order?</FieldLabel>
+            <FieldLabel>How do I return an order?</FieldLabel>
             {/* The editor reads its value once and owns it after: the form follows its changes. */}
             <TextEditor
               defaultValue={field.value}
               onChange={(doc) => field.onValueChange(doc)}
-              labelledBy={label}
-              invalid={field.errors.length > 0}
               placeholder="Write the answer customers will read…"
               features={{ tables: false, media: false }}
               size="sm"

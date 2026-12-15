@@ -26,6 +26,7 @@ export default function Search() {
         </InputGroupAddon>
         <InputGroupInput
           ref={input}
+          type="search"
           aria-label="Search people"
           placeholder="Search people"
           value={query}

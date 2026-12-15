@@ -12,7 +12,8 @@ pages that write: readers never download it.
 ## In a form
 
 The editor reads `defaultValue` once and owns the text after, so a form follows it through
-`onChange`. An empty editor still holds an empty paragraph: a schema that wants a text looks
+`onChange`. Inside a `Field` it is the field's control, named by its label and invalid with it;
+outside one it takes `labelledBy` and `invalid`. An empty editor still holds an empty paragraph: a schema that wants a text looks
 for words in it.
 
 <Example id="in-a-form" />

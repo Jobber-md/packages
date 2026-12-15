@@ -197,8 +197,18 @@ export function MenuRadioItem(props: Loose<ComponentProps<typeof Headless.MenuRa
   return <Headless.MenuRadioItem {...defined(props)} />;
 }
 
-export function MenuCheckboxItem(props: Loose<ComponentProps<typeof Headless.MenuCheckboxItem>>) {
-  return <Headless.MenuCheckboxItem {...defined(props)} />;
+type HeadlessMenuCheckboxItemProps = ComponentProps<typeof Headless.MenuCheckboxItem>;
+
+export type MenuCheckboxItemProps = Loose<Omit<HeadlessMenuCheckboxItemProps, 'value'>> & {
+  /** Names the item among the menu's; made up when left out, as an item with its own `checked` needs none. */
+  value?: string | undefined;
+};
+
+/** An item turned on and off: `checked` with `onCheckedChange`, or `defaultChecked`. */
+export function MenuCheckboxItem({ value, ...props }: MenuCheckboxItemProps) {
+  const id = useId();
+
+  return <Headless.MenuCheckboxItem {...defined(props)} value={value ?? id} />;
 }
 
 /** The check at the end of a radio or checkbox item, while it's checked. */

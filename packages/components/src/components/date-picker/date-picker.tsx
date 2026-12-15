@@ -1,7 +1,7 @@
 'use client';
 
 import type { ChangeDetails } from '@ui-sdk/core';
-import { formatDate as formatIsoDate, todayDate } from '@ui-sdk/core/date';
+import { todayDate } from '@ui-sdk/core/date';
 import * as Headless from '@ui-sdk/react/date-picker';
 import type { DatePickerValueChangeReason } from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
@@ -321,11 +321,6 @@ export function DatePickerClear({ children = 'Clear', render, ...props }: DatePi
     { render: <Headless.DatePickerClear {...defined({ ...props, children, render })} /> },
     'button',
   );
-}
-
-/** `30 Oct 2026` in the locale's medium format, for `'2026-10-30'`; `null` for no day. */
-export function formatDate(value: string | null, locale: string): string | null {
-  return value ? formatIsoDate(value, locale, { dateStyle: 'medium' }) : null;
 }
 
 /*

@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 
+import { formatDate } from '@jobber-space/components/date';
 import { DateInput } from '@jobber-space/components/date-input';
-import { formatDate } from '@jobber-space/components/date-picker';
 import { Field, FieldDescription, FieldLabel } from '@jobber-space/components/field';
 import { useLocale } from '@jobber-space/components/locale';
 

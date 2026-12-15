@@ -119,6 +119,17 @@ test('the theme: what is set, and the defaults for the rest', () => {
   assert.ok(String(parts.button({ href: 'https://example.com' }, 'x')).includes(colors.primary));
 });
 
+test('the theme’s font is on the letter and its card, for a part of the project’s own', () => {
+  const { card, layout } = createEmailComponents({ fontFamily: 'Georgia, serif' });
+  const own = element('table', {}, element('tbody', {}, []));
+
+  assert.match(String(card(own)), /^<tr><td style="[^"]*font-family:Georgia, serif[^"]*"><table>/);
+  assert.match(
+    layout({ lang: 'en', title: '' }, []),
+    /<td align="center" style="[^"]*font-family:Georgia, serif"/,
+  );
+});
+
 test('a preview page escapes the letters it shows', () => {
   const email = { subject: attack, html: attack, text: attack };
   const page = previewPage([{ name: attack, variants: [{ name: attack, email }] }], {

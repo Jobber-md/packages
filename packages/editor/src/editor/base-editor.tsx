@@ -3,6 +3,7 @@
 import { EditorContent, useEditor } from '@tiptap/react';
 import { TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import type { RefCallback } from 'react';
 
 import { Alert, AlertBody } from '@jobber-space/components/alert';
 import { useFieldControl } from '@jobber-space/components/field';
@@ -32,6 +33,15 @@ function setAttribute(element: HTMLElement, name: string, value: string | undefi
   }
 }
 
+/** What a Field gives its control, as far as the editing area takes it. */
+interface FieldControlAttributes {
+  id?: string;
+  'aria-labelledby'?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: string;
+  ref?: RefCallback<HTMLElement>;
+}
+
 /** What an editor is made of, ready: its features in one order, its tools, what it says. */
 export interface EditorSetup {
   features: readonly TextFeature[];
@@ -45,8 +55,9 @@ export interface BaseEditorProps {
   defaultValue: JSONContent | null;
   onChange: (doc: JSONContent) => void;
   placeholder?: string;
-  /** The label element's id: the editable area is named by it. */
+  /** The label element's id: the editable area is named by it. In a Field its FieldLabel names it. */
   labelledBy?: string;
+  /** Draws it as invalid; left out, it is as the Field around it. */
   invalid?: boolean;
   /** How tall the text is while it's short: a few lines (`sm`) or a page (`md`). */
   size?: TextEditorSize;
@@ -131,7 +142,6 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
         // editor.css draws it by its slot, a few lines tall or a page by its size.
         'data-slot': 'text-editor-content',
         'data-size': size ?? 'md',
-        ...(labelledBy ? { 'aria-labelledby': labelledBy } : {}),
         'aria-multiline': 'true',
         role: 'textbox',
       },
@@ -141,22 +151,44 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
     onUpdate: ({ editor: current }) => onChange(JSON.parse(JSON.stringify(current.getJSON()))),
   });
 
-  // In a Field the editing area is its control: described by its hint or error, invalid
-  // with it. The area is ProseMirror's element, so the attributes go on it from here.
-  const control = useFieldControl()?.props({}) as Record<string, unknown> | undefined;
-  const describedBy = control?.['aria-describedby'];
-  const describedById =
-    typeof describedBy === 'string' && describedBy !== '' ? describedBy : undefined;
-  const markedInvalid = invalid ?? false;
+  // In a Field the editing area is its control: named by its label, which focuses it when
+  // pressed, described by its hint or error, invalid with it. The area is ProseMirror's element,
+  // so the attributes go on it from here.
+  const control = useFieldControl()?.props({}) as FieldControlAttributes | undefined;
+  const id = control?.id;
+  const labelId = labelledBy ?? control?.['aria-labelledby'];
+  const describedById = control?.['aria-describedby'] || undefined;
+  const markedInvalid = invalid ?? control?.['aria-invalid'] === 'true';
 
   useEffect(() => {
     if (!editor || editor.isDestroyed) {
       return;
     }
 
+    setAttribute(editor.view.dom, 'id', id);
+    setAttribute(editor.view.dom, 'aria-labelledby', labelId);
     setAttribute(editor.view.dom, 'aria-describedby', describedById);
     setAttribute(editor.view.dom, 'aria-invalid', markedInvalid ? 'true' : undefined);
-  }, [editor, describedById, markedInvalid]);
+  }, [editor, id, labelId, describedById, markedInvalid]);
+
+  // After the attributes: the field reads the area's id as it joins.
+  const joinField = control?.ref;
+
+  useEffect(() => {
+    if (!editor || editor.isDestroyed || !joinField) {
+      return;
+    }
+
+    const leave = joinField(editor.view.dom);
+
+    return () => {
+      if (typeof leave === 'function') {
+        leave();
+      } else {
+        joinField(null);
+      }
+    };
+  }, [editor, joinField]);
 
   // No editing area and no toolbar: nothing here can reach `onChange`, so the form keeps the saved text.
   if (unreadable) {
@@ -194,7 +226,7 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
 
   return (
     <EditorSettingsContext value={settings}>
-      <div data-slot="text-editor" data-invalid={invalid ? '' : undefined}>
+      <div data-slot="text-editor" data-invalid={markedInvalid ? '' : undefined}>
         {inside}
         {editor ? (
           <>

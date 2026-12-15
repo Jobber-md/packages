@@ -16,7 +16,7 @@ const table = { role: 'presentation', width: '100%', cellPadding: 0, cellSpacing
  *     footer('…'),
  *   ])
  */
-export function createLayout({ colors }: EmailTheme) {
+export function createLayout({ colors, fontFamily }: EmailTheme) {
   return function layout(
     { lang, title }: { lang: string; title: string },
     children: Children,
@@ -42,7 +42,12 @@ export function createLayout({ colors }: EmailTheme) {
         element(
           'tr',
           {},
-          element('td', { align: 'center', style: { padding: '32px 16px' } }, column),
+          // The font for a row of the project's own beside the card, which sets none.
+          element(
+            'td',
+            { align: 'center', style: { padding: '32px 16px', 'font-family': fontFamily } },
+            column,
+          ),
         ),
       ),
     );

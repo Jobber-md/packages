@@ -4,19 +4,8 @@ import { useState } from 'react';
 
 import { Calendar } from '@jobber-space/components/calendar';
 import type { CalendarValue } from '@jobber-space/components/calendar';
-import { formatDate } from '@jobber-space/components/date-picker';
+import { addDays, formatDate, todayDate } from '@jobber-space/components/date';
 import { useLocale } from '@jobber-space/components/locale';
-
-/** A day counted from today, as an ISO date: `'2026-12-21'`. */
-function daysFromToday(days: number) {
-  const date = new Date();
-
-  date.setDate(date.getDate() + days);
-
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part) => String(part).padStart(2, '0'))
-    .join('-');
-}
 
 /** The nights between two ISO dates: the days of a stay, less the day of leaving. */
 function nightsBetween(start: string, end: string) {
@@ -27,8 +16,8 @@ export default function BookingRange() {
   const locale = useLocale();
   const [stay, setStay] = useState<CalendarValue>(null);
   // Invented bookings a few days ahead, so the cabin is taken whenever this is opened.
-  const [booked] = useState(() => ({ from: daysFromToday(6), to: daysFromToday(9) }));
-  const [today] = useState(() => daysFromToday(0));
+  const [booked] = useState(() => ({ from: addDays(todayDate(), 6), to: addDays(todayDate(), 9) }));
+  const [today] = useState(() => todayDate());
 
   const [arrival, departure] = Array.isArray(stay) ? stay : [];
   const nights = arrival && departure ? nightsBetween(arrival, departure) : 0;

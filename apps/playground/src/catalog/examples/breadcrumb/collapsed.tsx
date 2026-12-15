@@ -38,8 +38,6 @@ export default function Collapsed() {
               {hidden.map((folder) => (
                 <MenuLinkItem
                   key={folder}
-                  // The item's text is the link's: the part puts it in.
-                  // oxlint-disable-next-line jsx-a11y/control-has-associated-label
                   render={<a href={`?folder=${encodeURIComponent(folder)}`} />}
                 >
                   {folder}

@@ -18,7 +18,6 @@ import {
   DatePickerGroup,
   DatePickerInput,
   DatePickerTrigger,
-  formatDate,
   PickerRoot,
 } from '#/components/date-picker/date-picker.js';
 import type {
@@ -32,6 +31,7 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from '#/components/segmented-control/segmented-control.js';
+import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
