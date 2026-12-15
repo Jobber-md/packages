@@ -43,7 +43,11 @@
     --sidebar-item-padding: calc((var(--sidebar-row-height) - var(--size-icon-sm)) / 2);
     --sidebar-width-collapsed: calc(var(--sidebar-row-height) + 2 * var(--ui-sidebar-p));
 
-    & > * {
+    /*
+     * Not to the <nav> in the drawer: it works the padding out itself, and a variable made of the
+     * one it makes is a circle, which leaves it with no padding at all.
+     */
+    & > :not([data-slot='sidebar']) {
       --sidebar-padding: var(--ui-sidebar-p);
     }
   }

@@ -122,6 +122,16 @@ test('no default names a private variable', () => {
  * A select's list, a menu and the command palette hold the same rows on the same panel, so one set
  * of variables draws them: a component's file sizes a row only by the rows' own variables.
  */
+// On one element `--a: var(--b)` and `--b: var(--a)` are a circle, and both are then nothing.
+test('the sidebar hands its padding to what is inside, not to the <nav> in the drawer', () => {
+  const rules = css('components/sidebar/sidebar.css').matchAll(
+    /([^{}]+)\{[^{}]*--sidebar-padding:/g,
+  );
+  const selectors = [...rules].map(([, selector]) => selector.split(';').at(-1).trim());
+
+  assert.deepEqual(selectors, ["& > :not([data-slot='sidebar'])"]);
+});
+
 test('every list in a popup takes its panel from --popup-* and its rows from --popup-item-*', () => {
   const components = new Set(componentTokens.map(({ component }) => component));
 
