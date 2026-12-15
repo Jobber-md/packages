@@ -164,12 +164,10 @@
     [data-slot='combobox-chips'],
     [data-slot='date-input'],
     [data-slot='date-picker-group'],
-    [data-slot='date-range-picker-group'],
-    [data-slot='date-time-picker-group'],
     [data-slot='input-group'],
     [data-slot='number-input-group'],
     [data-slot='phone-input'],
-    [data-slot='time-input']:not(:where([data-slot='date-time-picker-group'] *))
+    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))
   ) {
     @apply control-group;
   }
@@ -189,7 +187,7 @@
   :is(
     [data-slot='date-input-segment'],
     [data-slot='phone-input-dial'],
-    [data-slot='time-input-segment']:not(:where([data-slot='date-time-picker-group'] *))
+    [data-slot='time-input-segment']:not(:where([data-slot='date-picker-group'] *))
   ) {
     @apply control-text;
   }

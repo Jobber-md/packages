@@ -3,10 +3,10 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
+import { CalendarMonths } from '@jobber-space/components/calendar';
 import type { CalendarLabels } from '@jobber-space/components/calendar';
 import {
   DatePicker,
-  DatePickerCalendar,
   DatePickerClear,
   DatePickerContent,
   DatePickerFooter,
@@ -84,7 +84,7 @@ export const DateField = memo(function DateField({
           <DatePickerTrigger />
         </DatePickerGroup>
         <DatePickerContent>
-          <DatePickerCalendar labels={calendarLabels} />
+          <CalendarMonths labels={calendarLabels} />
           {required ? null : (
             <DatePickerFooter>
               <DatePickerClear>{clearLabel}</DatePickerClear>

@@ -3,23 +3,25 @@
 import { Fragment, useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
+import { CalendarMonths } from '@jobber-space/components/calendar';
+import {
+  DatePickerClear,
+  DatePickerContent,
+  DatePickerError,
+  DatePickerFooter,
+  DatePickerGroup,
+  DatePickerInput,
+  DatePickerTrigger,
+} from '@jobber-space/components/date-picker';
 import {
   DateRangePicker,
   DateRangePickerApply,
-  DateRangePickerCalendar,
   DateRangePickerCancel,
-  DateRangePickerClear,
-  DateRangePickerContent,
   DateRangePickerDash,
   DateRangePickerDraft,
-  DateRangePickerError,
-  DateRangePickerFooter,
-  DateRangePickerGroup,
-  DateRangePickerInput,
   DateRangePickerPreset,
   DateRangePickerPresets,
   DateRangePickerPresetSeparator,
-  DateRangePickerTrigger,
 } from '@jobber-space/components/date-range-picker';
 import type {
   DateRange,
@@ -74,18 +76,18 @@ export function DateRangePickerDemo({
   const calendar = (
     <>
       {/* The calendar's own scale stops at lg: an xl field takes the largest one. */}
-      <DateRangePickerCalendar size={size === 'xl' ? 'lg' : size} labels={calendarLabels} />
+      <CalendarMonths months={months} size={size === 'xl' ? 'lg' : size} labels={calendarLabels} />
       {(clear || commit === 'apply') && (
-        <DateRangePickerFooter>
+        <DatePickerFooter>
           {commit === 'apply' && <DateRangePickerDraft />}
-          {clear && <DateRangePickerClear>Clear</DateRangePickerClear>}
+          {clear && <DatePickerClear>Clear</DatePickerClear>}
           {commit === 'apply' && (
             <>
               <DateRangePickerCancel />
               <DateRangePickerApply />
             </>
           )}
-        </DateRangePickerFooter>
+        </DatePickerFooter>
       )}
     </>
   );
@@ -154,14 +156,14 @@ export function DateRangePickerDemo({
         months={months}
         commit={commit}
       >
-        <DateRangePickerGroup size={size}>
-          <DateRangePickerInput aria-label="From" />
+        <DatePickerGroup size={size}>
+          <DatePickerInput aria-label="From" />
           <DateRangePickerDash />
-          <DateRangePickerInput end aria-label="To" />
-          <DateRangePickerTrigger />
-        </DateRangePickerGroup>
-        <DateRangePickerError />
-        <DateRangePickerContent className="flex max-sm:flex-col">
+          <DatePickerInput end aria-label="To" />
+          <DatePickerTrigger />
+        </DatePickerGroup>
+        <DatePickerError />
+        <DatePickerContent className="flex max-sm:flex-col">
           <DateRangePickerPresets aria-label="Periods">
             {presets.map((preset, index) => (
               <Fragment key={preset.label}>
@@ -171,7 +173,7 @@ export function DateRangePickerDemo({
             ))}
           </DateRangePickerPresets>
           <div>{calendar}</div>
-        </DateRangePickerContent>
+        </DatePickerContent>
       </DateRangePicker>
       {shown}
     </div>

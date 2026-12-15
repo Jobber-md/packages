@@ -82,7 +82,12 @@ function WorkbenchView({
         </h2>
         <WorkbenchCode
           label="the import"
-          code={`import { ${story.imports} } from '${story.module}';`}
+          code={[
+            ...Object.entries(story.alsoImports ?? {}).map(
+              ([module, names]) => `import { ${names} } from '${module}';`,
+            ),
+            `import { ${story.imports} } from '${story.module}';`,
+          ].join('\n')}
         />
         <WorkbenchCode label="the JSX" code={story.code(values)} />
       </section>

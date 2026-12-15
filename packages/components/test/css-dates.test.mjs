@@ -103,17 +103,8 @@ test('Calendar: every slot calendar.css selects is one a calendar renders', asyn
     render(Calendar, month) +
     render(Calendar, { ...month, caption: 'label' }) +
     render(CalendarSkeleton);
-  // A date picker's popup draws the same months under its own root: its tests are the picker's.
-  const pickers = [
-    'date-picker-calendar',
-    'date-range-picker-calendar',
-    'date-time-picker-calendar',
-  ];
-
   for (const slot of await slotsOf('calendar/calendar.css')) {
-    if (!pickers.includes(slot)) {
-      assert.match(html, new RegExp(`data-slot="${slot}"`), slot);
-    }
+    assert.match(html, new RegExp(`data-slot="${slot}"`), slot);
   }
 });
 
@@ -206,7 +197,7 @@ test('DateInput: a segment takes the className as it is', () => {
 });
 
 test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput's look", async () => {
-  const outside = `:not(:where([data-slot='date-time-picker-group'] *))`;
+  const outside = `:not(:where([data-slot='date-picker-group'] *))`;
 
   for (const file of ['components/date-input/date-input.css', 'styles/utilities/control.css']) {
     const css = await readFile(`${src}${file}`, 'utf8');
@@ -255,13 +246,13 @@ test("DatePicker's parts: the className as it is", () => {
   assert.equal(attributesOf(html, 'date-picker-trigger').class, 'trigger-x');
 });
 
-test("DateRangePicker: its fields' box and dash by slot; its one button an outline button of its own slot", () => {
+test("DateRangePicker: DatePicker's box with its dash; its one button an outline button of its own slot", () => {
   const fields = render(DateRangePicker, {
     defaultValue: { start: '2026-11-02', end: '2026-11-06' },
     locale: 'en-GB',
   });
 
-  assert.equal(attributesOf(fields, 'date-range-picker-group')['data-size'], 'md');
+  assert.equal(attributesOf(fields, 'date-picker-group')['data-size'], 'md');
   assert.match(fields, /data-slot="date-range-picker-dash"/);
   assert.deepEqual(classesBut(fields, ['sr-only', 'lucide', /^lucide-/]), []);
 
@@ -280,7 +271,7 @@ test("DateRangePicker: its fields' box and dash by slot; its one button an outli
 test("DateTimePicker: the time keeps ui-sdk's time-input slot, in a Field of a slot of its own", () => {
   const html = render(DateTimePicker, { defaultValue: '2026-11-12T09:30', locale: 'en-GB' });
 
-  assert.equal(attributesOf(html, 'date-time-picker-group')['data-size'], 'md');
+  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], 'md');
   assert.match(
     html,
     /data-slot="date-time-picker-time-field"[^>]*>(<[^>]*>)*?<div [^>]*data-slot="time-input"/,

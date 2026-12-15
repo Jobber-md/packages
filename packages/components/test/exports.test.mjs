@@ -33,7 +33,6 @@ const indexFolders = [
  * app: what they export is the kit's own.
  */
 const internalFiles = new Set([
-  'calendar/calendar-months.d.ts',
   'chart/chart-colors.d.ts',
   'chart/chart-data.d.ts',
   'chart/chart-number.d.ts',
@@ -54,13 +53,10 @@ const internalFiles = new Set([
 const internalNames = new Set([
   // APCA on two colours already read, for generateColors' search; `contrast` is the public one.
   'theme/lightnessContrast',
-  'date-picker/chooseDateLabel',
-  'date-picker/PickerInput',
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',
   'date-picker/PickerRoot',
   'date-picker/HeadlessValue',
-  'date-picker/usePicker',
 ]);
 
 /** The names a declaration file exports, values and types alike. */

@@ -1,7 +1,6 @@
 export {
   createDatePickerController,
   DatePicker,
-  DatePickerCalendar,
   DatePickerClear,
   DatePickerContent,
   DatePickerError,
@@ -15,10 +14,11 @@ export type {
   DatePickerController,
   DatePickerProps,
   DatePickerValueDetails,
+  DatePickerClearProps,
+  DatePickerContentProps,
   DatePickerGroupProps,
   DatePickerInputProps,
   DatePickerTriggerProps,
-  DatePickerCalendarProps,
   DateErrorText,
   DateFieldError,
 } from './date-picker.js';

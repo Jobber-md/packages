@@ -1,5 +1,5 @@
 /*
- * The date pickers (DatePicker, DateRangePicker, DateTimePicker) share their parts (picker.tsx):
+ * The date pickers (DatePicker, DateRangePicker, DateTimePicker) share their parts (date-picker.tsx):
  * the field's box, a control group's frame (`@utility control-group`, utilities/control.css: the
  * focus outline while a part inside has focus, red while what was typed isn't taken), the text
  * field a date is typed in, the calendar button at its end, the error under the box, and a popup
@@ -13,9 +13,7 @@
     @apply contents;
   }
 
-  [data-slot='date-picker-group'],
-  [data-slot='date-range-picker-group'],
-  [data-slot='date-time-picker-group'] {
+  [data-slot='date-picker-group'] {
     --ui-control-h: var(--height-control-md);
 
     @apply ps-1 tabular-nums;
@@ -39,7 +37,11 @@
     @apply read-only:cursor-default disabled:cursor-not-allowed;
 
     /* A range's two, and a DateTimePicker's day before its time, share the box: as wide as a date. */
-    :is([data-slot='date-range-picker-group'], [data-slot='date-time-picker-group']) & {
+    :is(
+        [data-slot='date-picker'][data-mode='range'] [data-slot='date-picker-group'],
+        [data-slot='date-picker-group']:has([data-slot='time-input'])
+      )
+      & {
       @apply w-[calc(10ch+1rem)] flex-none;
     }
   }
@@ -54,11 +56,7 @@
     @apply data-open:bg-neutral-subtle-hover data-open:text-neutral;
   }
 
-  :is(
-    [data-slot='date-picker-error'],
-    [data-slot='date-range-picker-error'],
-    [data-slot='date-time-picker-error']
-  ) {
+  [data-slot='date-picker-error'] {
     @apply text-sm text-danger;
   }
 
@@ -76,11 +74,7 @@
   }
 
   /* A row under the calendar, its items at the end. */
-  :is(
-    [data-slot='date-picker-footer'],
-    [data-slot='date-range-picker-footer'],
-    [data-slot='date-time-picker-footer']
-  ) {
+  [data-slot='date-picker-footer'] {
     @apply flex items-center justify-end gap-2 border-t border-neutral px-3 py-2;
   }
 

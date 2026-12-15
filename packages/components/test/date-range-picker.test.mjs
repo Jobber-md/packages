@@ -8,7 +8,6 @@ import {
   boundOf,
   changeIsDraft,
   fromHeadlessValue,
-  pressDetails,
   toHeadlessValue,
   valueForBound,
 } from '../dist/components/date-range-picker/date-range-picker-value.js';
@@ -22,7 +21,7 @@ const render = (props) =>
     createElement(DateRangePicker, { defaultOpen: true, locale: 'en-GB', ...props }),
   );
 
-const footer = (html) => html.match(/data-slot="date-range-picker-footer"[\s\S]*$/)?.[0] ?? '';
+const footer = (html) => html.match(/data-slot="date-picker-footer"[\s\S]*$/)?.[0] ?? '';
 
 test('with `commit="apply"` a day or a preset pressed in the open popup is only the draft', () => {
   assert.equal(changeIsDraft('item-press', true), true);
@@ -36,20 +35,6 @@ test('what changes the value from outside the calendar does so at once', () => {
 
   // A day pressed while the popup is closed (a controller's, say) is no draft either.
   assert.equal(changeIsDraft('item-press', false), false);
-});
-
-test("Apply's details say why and how, and `cancel()` is seen", () => {
-  const details = pressDetails('apply-press', { detail: 1, pointerType: 'mouse' });
-
-  assert.equal(details.reason, 'apply-press');
-  assert.equal(details.source, 'mouse');
-  assert.equal(details.canceled, false);
-
-  details.cancel();
-
-  assert.equal(details.canceled, true);
-  // A click with no pointer behind it is a key's (Enter or Space on the button).
-  assert.equal(pressDetails('apply-press', { detail: 0, pointerType: '' }).source, 'keyboard');
 });
 
 test('`commit="apply"` draws the draft, Cancel and Apply under the calendar', () => {
@@ -83,10 +68,13 @@ test('by default the second click commits: no draft, no Apply', () => {
   assert.doesNotMatch(html, /date-range-picker-draft|>Apply<|>Cancel</);
 });
 
-test('the calendar button is named by the value', () => {
+test('the calendar button is named by the value, as ui-sdk names it', () => {
   const html = render({ commit: 'apply', defaultValue: week });
 
-  assert.match(html, /aria-label="Choose dates, 3 Nov 2026 – 9 Nov 2026"/);
+  assert.match(
+    html,
+    /aria-label="Choose dates, Tuesday, 3 November 2026 to Monday, 9 November 2026"/,
+  );
 });
 
 const periods = [

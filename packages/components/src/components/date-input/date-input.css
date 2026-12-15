@@ -13,7 +13,7 @@
 
 @layer components {
   [data-slot='date-input'],
-  [data-slot='time-input']:not(:where([data-slot='date-time-picker-group'] *)) {
+  [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)) {
     --ui-control-h: var(--height-control-md);
 
     /* No buttons in it, so it clips what a narrow field can't hold. */
@@ -37,7 +37,7 @@
 
   /* As wide as its digits (tabular, a `ch` each) and half a digit for its focus fill's padding. */
   [data-slot='date-input-segment'],
-  [data-slot='time-input-segment']:not(:where([data-slot='date-time-picker-group'] *)) {
+  [data-slot='time-input-segment']:not(:where([data-slot='date-picker-group'] *)) {
     height: 1.5rem;
     width: 2.5ch;
     flex-shrink: 0;
