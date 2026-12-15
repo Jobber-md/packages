@@ -2,34 +2,29 @@
 
 import type { ChangeDetails } from '@ui-sdk/core';
 import * as Headless from '@ui-sdk/react/date-picker';
+import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { CalendarIcon, CheckIcon } from 'lucide-react';
-import { createContext, use, useMemo, useState } from 'react';
-import type { ComponentProps, MouseEvent, ReactNode } from 'react';
+import { useMemo, useState } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { Button } from '#/components/button/button.js';
 import type { ButtonProps } from '#/components/button/button.js';
+import { CalendarMonths } from '#/components/calendar/calendar.js';
 import {
-  DatePickerCalendar,
   DatePickerClear,
   DatePickerContent,
   DatePickerError,
   DatePickerFooter,
   DatePickerGroup,
+  DatePickerInput,
   DatePickerTrigger,
   formatDate,
-  PickerInput,
   PickerRoot,
-  usePicker,
 } from '#/components/date-picker/date-picker.js';
 import type {
-  DatePickerCalendarProps,
-  DatePickerGroupProps,
-  DatePickerInputProps,
-  DatePickerTriggerProps,
   DatePickerValueDetails,
   PickerLayoutProps,
   PickerOptions,
-  HeadlessValue,
 } from '#/components/date-picker/date-picker.js';
 import type { ControlSize } from '#/components/input/control-size.js';
 import {
@@ -37,21 +32,14 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from '#/components/segmented-control/segmented-control.js';
+import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import {
-  boundOf,
-  changeIsDraft,
-  endsKey,
-  formatShortRange,
-  fromHeadlessValue,
-  pressDetails,
-  toHeadlessValue,
-  valueForBound,
-} from './date-range-picker-value.js';
 import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker-value.js';
+import { dateRangePicker } from './date-range-picker.primitive.js';
+import type { OpenRangeText } from './date-range-picker.primitive.js';
 
 /** A closed range of days, both ends included, as ISO dates: `'2026-11-01'`. */
 export interface DateRange {
@@ -93,8 +81,7 @@ export interface DateRangeBoundLabels {
   until: string;
 }
 
-/** A range with an open end as text, from its one day as the locale writes it (`16 Nov 2026`). */
-export type OpenRangeText = (bound: 'from' | 'until', date: string) => string;
+export type { OpenRangeText } from './date-range-picker.primitive.js';
 
 export interface DateRangePickerProps<Value extends DateRange | OpenDateRange = DateRange>
   extends PickerOptions, PickerLayoutProps {
@@ -191,20 +178,22 @@ export interface DateRangePickerProps<Value extends DateRange | OpenDateRange = 
  * <DateRangePicker trigger="button" openEnd value={range} onValueChange={setRange} />
  * ```
  *
- * Children replace that layout, for presets or names of one's own:
+ * Children replace that layout, for presets or names of one's own. The box, the fields, the
+ * calendar button, the error, the popup, its footer and Clear are DatePicker's parts, as they
+ * are; the parts below are a range's own:
  *
  * ```tsx
  * <DateRangePicker value={range} onValueChange={setRange} locale={locale} months={2}>
- *   <DateRangePickerGroup>
- *     <DateRangePickerInput aria-label="From" />
+ *   <DatePickerGroup>
+ *     <DatePickerInput aria-label="From" />
  *     <DateRangePickerDash />
- *     <DateRangePickerInput end aria-label="To" />
- *     <DateRangePickerTrigger />
- *   </DateRangePickerGroup>
- *   <DateRangePickerError />
- *   <DateRangePickerContent>
- *     <DateRangePickerCalendar labels={calendarLabels} />
- *   </DateRangePickerContent>
+ *     <DatePickerInput end aria-label="To" />
+ *     <DatePickerTrigger />
+ *   </DatePickerGroup>
+ *   <DatePickerError />
+ *   <DatePickerContent>
+ *     <CalendarMonths months={2} labels={calendarLabels} />
+ *   </DatePickerContent>
  * </DateRangePicker>
  * ```
  *
@@ -228,14 +217,14 @@ export interface DateRangePickerProps<Value extends DateRange | OpenDateRange = 
  * ```tsx
  * <DateRangePicker value={range} onValueChange={setRange} commit="apply">
  *   …
- *   <DateRangePickerContent>
- *     <DateRangePickerCalendar labels={calendarLabels} />
- *     <DateRangePickerFooter>
+ *   <DatePickerContent>
+ *     <CalendarMonths labels={calendarLabels} />
+ *     <DatePickerFooter>
  *       <DateRangePickerDraft />
  *       <DateRangePickerCancel />
  *       <DateRangePickerApply />
- *     </DateRangePickerFooter>
- *   </DateRangePickerContent>
+ *     </DatePickerFooter>
+ *   </DatePickerContent>
  * </DateRangePicker>
  * ```
  */
@@ -247,7 +236,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   commit = trigger === 'button' ? 'apply' : 'select',
   openEnd = false,
   boundLabels,
-  openRangeText = englishOpenRangeText,
+  openRangeText,
   presets,
   presetsLabel = 'Presets',
   placeholder,
@@ -259,202 +248,118 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   cancelText,
   controller: given,
   onOpenChange,
+  locale,
   children,
   ...props
 }: DateRangePickerProps<Value>) {
   // The same ends while they stay: callers pass a new object each render.
   const range = useEndsValue(value);
   const initial = useEndsValue(defaultValue);
-  // Apply and Cancel close the popup through it, and a change asks it whether it's open.
+  // Apply, Cancel and a preset close the popup through it, and a change asks it whether it's open.
   const [ownController] = useState(Headless.createDatePickerController);
   const controller = given ?? ownController;
-  // A draft, or an end left open, which ui-sdk's range can't hold: ui-sdk is then given what
-  // to show, and an uncontrolled value is kept here.
-  const managed = commit === 'apply' || openEnd;
-  const [own, setOwn] = useState<DateRangeEnds | null>(initial ?? null);
-  // `undefined` while there is none: the popup shows the value.
-  const [draft, setDraft] = useState<DateRangeEnds | null | undefined>(undefined);
-  // The bound the switch was turned to in the open popup; else the shown value's.
-  const [chosenBound, setChosenBound] = useState<DateRangeBound | undefined>(undefined);
-  const drafting = commit === 'apply';
-  const applied = range === undefined ? own : range;
-  const shown = draft === undefined ? applied : draft;
-  const bound = openEnd ? (chosenBound ?? boundOf(shown)) : 'between';
-
-  const emit = (next: DateRangeEnds | null, details: DateRangePickerValueDetails) => {
-    onValueChange?.(next as Value | null, details);
-  };
-
-  // A change that is the value at once: emitted, and kept here unless the caller cancels it.
-  const take = (next: DateRangeEnds | null, details: DateRangePickerValueDetails) => {
-    emit(next, details);
-
-    if (!details.canceled) {
-      setOwn(next);
-      setDraft(undefined);
-    }
-  };
-
-  const change = (next: HeadlessValue, details: DatePickerValueDetails) => {
-    const ends = fromHeadlessValue(next, bound);
-
-    if (!managed) {
-      emit(ends, details);
-
-      return;
-    }
-
-    if (drafting && changeIsDraft(details.reason, controller.isOpen())) {
-      setDraft(ends);
-
-      return;
-    }
-
-    take(ends, details);
-  };
-
-  const close = (event: MouseEvent) => {
-    controller.setOpen(false, { reason: 'close-press', event: event.nativeEvent });
-  };
-
-  const apply = (event: MouseEvent) => {
-    if (draft !== undefined && endsKey(draft) !== endsKey(applied)) {
-      const details = pressDetails('apply-press', event.nativeEvent);
-
-      emit(draft, details);
-
-      if (details.canceled) {
-        return;
-      }
-
-      setOwn(draft);
-    }
-
-    close(event);
-  };
-
-  const chooseBound = (next: DateRangeBound) => {
-    setChosenBound(next);
-
-    // The draft keeps the day it can; with the second click committing, the value stays
-    // until a day is pressed.
-    if (drafting) {
-      setDraft(valueForBound(shown, next));
-    }
-  };
-
-  // A preset pressed while the calendar picks one end, which ui-sdk's single mode can't take
-  // as a range: the calendar turns back to both ends, and the range is the draft or the value.
-  const pickPreset = (preset: DateRange, event: MouseEvent) => {
-    setChosenBound(undefined);
-    controller.setMonth(preset.start.slice(0, 7), { reason: 'imperative' });
-
-    if (drafting) {
-      setDraft(preset);
-
-      return;
-    }
-
-    const details = pressDetails('preset-press', event.nativeEvent);
-
-    take(preset, details);
-
-    if (!details.canceled) {
-      controller.setOpen(false, { reason: 'preset-press', event: event.nativeEvent });
-    }
-  };
-
-  const context: RangeContextValue = {
-    applied: managed ? applied : undefined,
-    apply: drafting ? apply : nothing,
-    cancel: drafting ? close : nothing,
+  const language = useLocale(locale);
+  const handle = usePrimitive(dateRangePicker, {
+    value: range,
+    defaultValue: initial,
+    onValueChange: onValueChange as (
+      value: DateRangeEnds | null,
+      details: DateRangePickerValueDetails,
+    ) => void,
+    commit,
+    openEnd,
     presets,
-    bound,
-    chooseBound,
-    pickPreset,
     openRangeText,
-  };
+    locale: language,
+    picker: controller,
+  });
+  const drafting = commit === 'apply';
 
   const footer = drafting ? (
-    <DateRangePickerFooter>
+    <DatePickerFooter>
       <DateRangePickerDraft />
-      {clearable ? <DateRangePickerClear>{clearText}</DateRangePickerClear> : null}
+      {clearable ? <DatePickerClear>{clearText}</DatePickerClear> : null}
       <DateRangePickerCancel>{cancelText}</DateRangePickerCancel>
       <DateRangePickerApply>{applyText}</DateRangePickerApply>
-    </DateRangePickerFooter>
+    </DatePickerFooter>
   ) : clearable ? (
-    <DateRangePickerFooter>
-      <DateRangePickerClear>{clearText}</DateRangePickerClear>
-    </DateRangePickerFooter>
+    <DatePickerFooter>
+      <DatePickerClear>{clearText}</DatePickerClear>
+    </DatePickerFooter>
   ) : null;
 
   const calendar = (
     <>
       {openEnd && trigger === 'button' ? <DateRangePickerBounds labels={boundLabels} /> : null}
-      <DateRangePickerCalendar labels={calendarLabels} />
+      <CalendarMonths months={props.months} labels={calendarLabels} />
       {footer}
     </>
   );
 
-  return (
-    <RangeContext value={context}>
-      <PickerRoot
-        mode={bound === 'between' ? 'range' : 'single'}
-        value={managed ? toHeadlessValue(shown, bound) : headlessRange(range)}
-        defaultValue={headlessRange(initial)}
-        onValueChange={change}
-        closeOnSelect={!drafting}
-        controller={controller}
-        onOpenChange={(next, details) => {
-          onOpenChange?.(next, details);
-
-          // Each opening starts from the value, and each closing drops the draft (Apply's
-          // has made it the value first) and what the switch was turned to.
-          if (!details.canceled) {
-            setDraft(undefined);
-            setChosenBound(undefined);
-          }
-        }}
-        {...props}
-      >
-        {children ?? (
+  const layout = children ?? (
+    <>
+      {trigger === 'button' ? (
+        <DateRangePickerButton size={size} placeholder={placeholder} />
+      ) : (
+        <>
+          <DatePickerGroup size={size}>
+            <DatePickerInput />
+            <DateRangePickerDash />
+            <DatePickerInput end />
+            <DatePickerTrigger />
+          </DatePickerGroup>
+          <DatePickerError />
+        </>
+      )}
+      <DatePickerContent>
+        {presets?.length ? (
           <>
-            {trigger === 'button' ? (
-              <DateRangePickerButton size={size} placeholder={placeholder} />
-            ) : (
-              <>
-                <DateRangePickerGroup size={size}>
-                  <DateRangePickerInput />
-                  <DateRangePickerDash />
-                  <DateRangePickerInput end />
-                  <DateRangePickerTrigger />
-                </DateRangePickerGroup>
-                <DateRangePickerError />
-              </>
-            )}
-            {presets?.length ? (
-              <DateRangePickerContent>
-                <DateRangePickerPresets aria-label={presetsLabel}>
-                  {presets.map((preset) => (
-                    <DateRangePickerPreset key={preset.label} value={preset.value}>
-                      {preset.label}
-                    </DateRangePickerPreset>
-                  ))}
-                </DateRangePickerPresets>
-                <div>{calendar}</div>
-              </DateRangePickerContent>
-            ) : (
-              <DateRangePickerContent>{calendar}</DateRangePickerContent>
-            )}
+            <DateRangePickerPresets aria-label={presetsLabel}>
+              {presets.map((preset) => (
+                <DateRangePickerPreset key={preset.label} value={preset.value}>
+                  {preset.label}
+                </DateRangePickerPreset>
+              ))}
+            </DateRangePickerPresets>
+            <div>{calendar}</div>
           </>
+        ) : (
+          calendar
         )}
-      </PickerRoot>
-    </RangeContext>
+      </DatePickerContent>
+    </>
+  );
+
+  return usePart(
+    handle,
+    'root',
+    {},
+    {
+      render: (root, state) => (
+        <PickerRoot
+          {...mergeProps(root, defined(props))}
+          locale={language}
+          mode={state.bound === 'between' ? 'range' : 'single'}
+          // A draft or an open end is the picker's to show; else ui-sdk holds the range.
+          value={handle.api.managed() ? state.headlessValue : headlessRange(range)}
+          defaultValue={headlessRange(initial)}
+          onValueChange={(next, details) => handle.api.changed(next, details)}
+          closeOnSelect={!drafting}
+          controller={controller}
+          onOpenChange={(next, details) => {
+            onOpenChange?.(next, details);
+
+            if (!details.canceled) {
+              handle.api.opened();
+            }
+          }}
+        >
+          {layout}
+        </PickerRoot>
+      ),
+    },
   );
 }
-
-const englishOpenRangeText: OpenRangeText = (bound, date) =>
-  bound === 'from' ? `From ${date}` : `Until ${date}`;
 
 const englishBoundLabels: DateRangeBoundLabels = {
   group: 'Range',
@@ -465,33 +370,11 @@ const englishBoundLabels: DateRangeBoundLabels = {
 
 /** A whole range as ui-sdk's range mode holds it; `null` for none or one with an open end. */
 const headlessRange = (value: DateRangeEnds | null | undefined) =>
-  value === undefined ? undefined : (toHeadlessValue(value, 'between') as [string, string] | null);
-
-interface RangeContextValue {
-  /** The value when the picker keeps it (a draft, an open end), which the draft doesn't change; else unset (ui-sdk's is). */
-  applied?: DateRangeEnds | null | undefined;
-  apply: (event: MouseEvent) => void;
-  cancel: (event: MouseEvent) => void;
-  /** The root's named periods, which the button names a range by. */
-  presets?: readonly DateRangePreset[] | undefined;
-  /** Which ends the calendar picks, and the switch that turns it. */
-  bound: DateRangeBound;
-  chooseBound: (bound: DateRangeBound) => void;
-  /** A preset pressed while the calendar picks one end. */
-  pickPreset: (preset: DateRange, event: MouseEvent) => void;
-  openRangeText: OpenRangeText;
-}
-
-const nothing = () => {};
-
-const RangeContext = createContext<RangeContextValue>({
-  apply: nothing,
-  cancel: nothing,
-  bound: 'between',
-  chooseBound: nothing,
-  pickPreset: nothing,
-  openRangeText: englishOpenRangeText,
-});
+  value === undefined
+    ? undefined
+    : value?.start && value.end
+      ? ([value.start, value.end] as [string, string])
+      : null;
 
 function useEndsValue(
   value: DateRange | OpenDateRange | null | undefined,
@@ -506,77 +389,6 @@ function useEndsValue(
   );
 }
 
-/** The picker's value, never the draft. */
-function useAppliedEnds(): DateRangeEnds | null {
-  const { value } = usePicker();
-  const { applied } = use(RangeContext);
-
-  if (applied !== undefined) {
-    return applied;
-  }
-
-  return Array.isArray(value) ? { start: value[0], end: value[1] } : null;
-}
-
-/** Ends as text: a whole range as `formatRange` writes it, an open one by `openRangeText`. */
-function useEndsText() {
-  const { locale } = usePicker();
-  const { openRangeText } = use(RangeContext);
-
-  return (value: DateRangeEnds | null, whole: (start: string, end: string) => string) => {
-    if (value?.start && value.end) {
-      return whole(value.start, value.end);
-    }
-
-    if (value?.start) {
-      return openRangeText('from', formatDate(value.start, locale) ?? value.start);
-    }
-
-    if (value?.end) {
-      return openRangeText('until', formatDate(value.end, locale) ?? value.end);
-    }
-
-    return null;
-  };
-}
-
-/** A range's trigger as a screen reader names it: "Choose dates", "Choose dates, 30 Oct – 5 Nov 2026". */
-function chooseDatesLabel(value: string | null): string {
-  return value ? `Choose dates, ${value}` : 'Choose dates';
-}
-
-/** The picker's range as the calendar button names it, or `null`. */
-function useShownRange() {
-  const { locale } = usePicker();
-  const text = useEndsText();
-
-  return text(useAppliedEnds(), (start, end) => formatDateRange({ start, end }, locale) ?? '');
-}
-
-export type DateRangePickerGroupProps = DatePickerGroupProps;
-
-/** The field's box: the two text fields, the dash between and the calendar button. */
-export function DateRangePickerGroup(props: DateRangePickerGroupProps) {
-  return <DatePickerGroup data-slot="date-range-picker-group" {...props} />;
-}
-
-export type DateRangePickerInputProps = DatePickerInputProps & {
-  /** The range's end; without it, the start. */
-  end?: boolean;
-};
-
-/**
- * A text field of the range: the start, or with `end` the end. Each takes its own name
- * (`aria-label`), as wide as a date: the two share the box.
- */
-export function DateRangePickerInput(props: DateRangePickerInputProps) {
-  // The end's field has no label of its own: the Field's names the start. "End date" unless
-  // the caller names it.
-  const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
-
-  return <PickerInput {...(props.end && !named ? { 'aria-label': 'End date' } : {})} {...props} />;
-}
-
 /** The dash between the start's field and the end's. */
 export function DateRangePickerDash(props: ComponentProps<'span'>) {
   return (
@@ -584,13 +396,6 @@ export function DateRangePickerDash(props: ComponentProps<'span'>) {
       –
     </span>
   );
-}
-
-export type DateRangePickerTriggerProps = DatePickerTriggerProps;
-
-/** The calendar button at the box's end, named "Choose dates, 30 oct. – 5 nov. 2026". */
-export function DateRangePickerTrigger(props: DateRangePickerTriggerProps) {
-  return <DatePickerTrigger aria-label={chooseDatesLabel(useShownRange())} {...props} />;
 }
 
 export type DateRangePickerButtonProps = Loose<
@@ -607,9 +412,9 @@ export type DateRangePickerButtonProps = Loose<
  * filters beside it, with a calendar and the range as text in the page's locale (`16 – 20
  * Nov 2026`, from the LocaleProvider or `locale`), an open one as `openRangeText` says it
  * ("From 16 Nov 2026"), the name of the root's preset it equals, or `placeholder`. It shows
- * the value, never the draft. A screen reader hears "Choose
- * dates, 16 – 20 Nov 2026"; the caller's `aria-label` wins. The popup opens under it; focus
- * goes into the calendar and comes back to it on closing. Children replace its icon and text.
+ * the value, never the draft; ui-sdk names it for a screen reader ("Choose dates, …"), and
+ * the caller's `aria-label` wins. The popup opens under it; focus goes into the calendar and
+ * comes back to it on closing. Children replace its icon and text.
  */
 export function DateRangePickerButton({
   size = 'md',
@@ -618,59 +423,29 @@ export function DateRangePickerButton({
   children,
   ...props
 }: DateRangePickerButtonProps) {
-  const { locale, groupRef } = usePicker();
-  const { presets } = use(RangeContext);
-  const value = useAppliedEnds();
-  const text = useEndsText();
-  const preset = presets?.find(
-    ({ value: { start, end } }) => start === value?.start && end === value?.end,
+  return usePart(
+    dateRangePicker,
+    'button',
+    {},
+    {
+      ...(children === undefined && {
+        children: (state) => (
+          <>
+            <CalendarIcon aria-hidden />
+            <span data-slot="date-range-picker-button-text">{state.text ?? placeholder}</span>
+          </>
+        ),
+      }),
+      // ui-sdk's trigger under a slot of its own: its trigger slot is the box's calendar button's.
+      render: (
+        <Headless.DatePickerTrigger
+          data-size={size}
+          {...defined({ ...props, children })}
+          render={withSlot('date-range-picker-button', 'button', render)}
+        />
+      ),
+    },
   );
-  const shown = preset?.label ?? text(value, (start, end) => formatShortRange(start, end, locale));
-
-  return (
-    <Headless.DatePickerTrigger
-      aria-label={chooseDatesLabel(shown)}
-      {...defined(props)}
-      // The popup lines up with it, as with the fields' box.
-      ref={(element: HTMLButtonElement | null) => {
-        groupRef.current = element;
-      }}
-      data-placeholder={shown === null ? '' : undefined}
-      // An outline button's look (date-picker.css), under a slot of its own: ui-sdk's trigger
-      // slot is the box's calendar button's.
-      data-variant="outline"
-      data-tone="neutral"
-      data-size={size}
-      render={withSlot('date-range-picker-button', 'button', render)}
-    >
-      {children ?? (
-        <>
-          <CalendarIcon aria-hidden />
-          <span data-slot="date-range-picker-button-text">{shown ?? placeholder}</span>
-        </>
-      )}
-    </Headless.DatePickerTrigger>
-  );
-}
-
-/** Why a typed date is refused, under the box. */
-export function DateRangePickerError(props: Omit<ComponentProps<'p'>, 'children'>) {
-  return <DatePickerError data-slot="date-range-picker-error" {...props} />;
-}
-
-/** The popup under the box; placement props (`align`, `side`) and `className` go to it. */
-export function DateRangePickerContent(props: ComponentProps<typeof DatePickerContent>) {
-  return <DatePickerContent aria-label="Choose dates" {...props} />;
-}
-
-export type DateRangePickerCalendarProps = DatePickerCalendarProps;
-
-/**
- * The calendar of the popup: two clicks choose a range and close it, or with
- * `commit="apply"` mark the draft.
- */
-export function DateRangePickerCalendar(props: DateRangePickerCalendarProps) {
-  return <DatePickerCalendar data-slot="date-range-picker-calendar" {...props} />;
 }
 
 export interface DateRangePickerBoundsProps {
@@ -684,27 +459,32 @@ export interface DateRangePickerBoundsProps {
  * "Range"; turning it keeps the draft's day where it can, which the footer then says.
  */
 export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
-  const { bound, chooseBound } = use(RangeContext);
   const names = { ...englishBoundLabels, ...labels };
 
-  return (
-    <div data-slot="date-range-picker-bounds">
-      <SegmentedControl<DateRangeBound>
-        aria-label={names.group}
-        size="sm"
-        value={bound}
-        onValueChange={(next) => {
-          if (next) {
-            chooseBound(next);
-          }
-        }}
-      >
-        <SegmentedControlIndicator />
-        <SegmentedControlItem value="between">{names.between}</SegmentedControlItem>
-        <SegmentedControlItem value="from">{names.from}</SegmentedControlItem>
-        <SegmentedControlItem value="until">{names.until}</SegmentedControlItem>
-      </SegmentedControl>
-    </div>
+  return usePart(
+    dateRangePicker,
+    'bounds',
+    {},
+    {
+      render: <div data-slot="date-range-picker-bounds" />,
+      children: (state) => (
+        <SegmentedControl<DateRangeBound>
+          aria-label={names.group}
+          size="sm"
+          value={state.bound}
+          onValueChange={(next) => {
+            if (next) {
+              state.choose(next);
+            }
+          }}
+        >
+          <SegmentedControlIndicator />
+          <SegmentedControlItem value="between">{names.between}</SegmentedControlItem>
+          <SegmentedControlItem value="from">{names.from}</SegmentedControlItem>
+          <SegmentedControlItem value="until">{names.until}</SegmentedControlItem>
+        </SegmentedControl>
+      ),
+    },
   );
 }
 
@@ -712,17 +492,19 @@ export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
  * Ready periods beside the calendar ("Last 7 days", "This month"), one click each; the popup
  * lays them out beside it (above it on a narrow screen) whenever it holds them:
  *
- *   <DateRangePickerContent>
- *     <DateRangePickerPresets aria-label="Presets">
- *       <DateRangePickerPreset value={week}>Last 7 days</DateRangePickerPreset>
- *       <DateRangePickerPresetSeparator />
- *       …
- *     </DateRangePickerPresets>
- *     <div>
- *       <DateRangePickerCalendar labels={calendarLabels} />
- *       <DateRangePickerFooter>…</DateRangePickerFooter>
- *     </div>
- *   </DateRangePickerContent>
+ * ```tsx
+ * <DatePickerContent>
+ *   <DateRangePickerPresets aria-label="Presets">
+ *     <DateRangePickerPreset value={week}>Last 7 days</DateRangePickerPreset>
+ *     <DateRangePickerPresetSeparator />
+ *     …
+ *   </DateRangePickerPresets>
+ *   <div>
+ *     <CalendarMonths labels={calendarLabels} />
+ *     <DatePickerFooter>…</DatePickerFooter>
+ *   </div>
+ * </DatePickerContent>
+ * ```
  */
 export function DateRangePickerPresets(props: ComponentProps<'fieldset'>) {
   return <fieldset data-slot="date-range-picker-presets" {...props} />;
@@ -739,45 +521,45 @@ export interface DateRangePickerPresetProps extends Loose<
 /**
  * One ready period: picks `value` and closes, like the calendar's second click, or with
  * `commit="apply"` makes it the draft and turns the calendar to it; with the calendar on one
- * end (`openEnd`), it turns it back to both. The one equal to the
- * chosen range is marked with a tick and announced as pressed (ui-sdk's `aria-pressed`,
- * `data-selected`).
+ * end (`openEnd`), it turns it back to both. The one equal to the chosen range is marked with
+ * a tick and announced as pressed (ui-sdk's `aria-pressed`, `data-selected`).
  */
-export function DateRangePickerPreset({
-  value,
-  className,
-  children,
-  ...props
-}: DateRangePickerPresetProps) {
+export function DateRangePickerPreset({ value, children, ...props }: DateRangePickerPresetProps) {
   const range = useMemo((): [string, string] => [value.start, value.end], [value.start, value.end]);
-  const { bound, pickPreset } = use(RangeContext);
 
-  // While the calendar picks one end, ui-sdk's single mode can't take a range: the press is
-  // the picker's own, which turns the calendar back to both ends.
-  if (bound !== 'between') {
-    return (
-      <button
-        type="button"
-        data-slot="date-picker-preset"
-        aria-pressed={false}
-        disabled={props.disabled}
-        onClick={(event) => pickPreset(value, event)}
-        className={typeof className === 'string' ? className : undefined}
-      >
-        <span data-slot="date-range-picker-preset-text">{children}</span>
-      </button>
-    );
-  }
-
-  return (
-    <Headless.DatePickerPreset {...defined(props)} value={range} {...defined({ className })}>
-      {(state) => (
-        <>
-          <span data-slot="date-range-picker-preset-text">{children}</span>
-          {state.selected ? <CheckIcon aria-hidden /> : null}
-        </>
-      )}
-    </Headless.DatePickerPreset>
+  return usePart(
+    dateRangePicker,
+    'preset',
+    { value: `${value.start}/${value.end}` },
+    {
+      render: (preset, { between }) =>
+        between ? (
+          <Headless.DatePickerPreset {...mergeProps(preset, defined(props))} value={range}>
+            {(state) => (
+              <>
+                <span data-slot="date-range-picker-preset-text">{children}</span>
+                {state.selected ? <CheckIcon aria-hidden /> : null}
+              </>
+            )}
+          </Headless.DatePickerPreset>
+        ) : (
+          // ui-sdk's className and style may be functions of its state, which a plain button has
+          // none of: only a string is handed on.
+          <button
+            {...preset}
+            {...defined({
+              disabled: props.disabled,
+              className: typeof props.className === 'string' ? props.className : undefined,
+            })}
+            type="button"
+            data-slot="date-picker-preset"
+            aria-pressed={false}
+          >
+            <span data-slot="date-range-picker-preset-text">{children}</span>
+          </button>
+        ),
+    },
+    'button',
   );
 }
 
@@ -786,37 +568,21 @@ export function DateRangePickerPresetSeparator(props: ComponentProps<'hr'>) {
   return <hr data-slot="date-range-picker-preset-separator" {...props} />;
 }
 
-/** A row under the calendar for Clear, Cancel and Apply, at its end. */
-export function DateRangePickerFooter(props: ComponentProps<'div'>) {
-  return <DatePickerFooter data-slot="date-range-picker-footer" {...props} />;
-}
-
-/**
- * Empties the picker and closes it, with `commit="apply"` too (the filter removed at once);
- * its text as children.
- */
-export function DateRangePickerClear(props: ComponentProps<typeof DatePickerClear>) {
-  return <DatePickerClear {...props} />;
-}
-
 /**
  * The range the calendar holds, as text at the footer's start (`3 Nov – 9 Nov 2026`, `From
- * 3 Nov 2026`): with
- * `commit="apply"` the draft, which a screen reader hears as it changes, since the fields
- * behind the popup can't be reached from it. Nothing while no range is chosen.
+ * 3 Nov 2026`): with `commit="apply"` the draft, which a screen reader hears as it changes,
+ * since the fields behind the popup can't be reached from it. Nothing while no range is chosen.
  */
 export function DateRangePickerDraft(props: Omit<ComponentProps<'p'>, 'children'>) {
-  const { value, locale } = usePicker();
-  const { bound } = use(RangeContext);
-  const text = useEndsText();
-
-  return (
-    <p data-slot="date-range-picker-draft" aria-live="polite" aria-atomic {...props}>
-      {text(
-        fromHeadlessValue(value, bound),
-        (start, end) => formatDateRange({ start, end }, locale) ?? '',
-      )}
-    </p>
+  return usePart(
+    dateRangePicker,
+    'draft',
+    {},
+    {
+      render: <p data-slot="date-range-picker-draft" {...props} />,
+      children: (state) => state.text,
+    },
+    'p',
   );
 }
 
@@ -827,27 +593,19 @@ export type DateRangePickerApplyProps = ButtonProps;
  * given its text, a small solid button. Nothing changes when the draft is the value already;
  * `event.preventDefault()` in `onClick` keeps it from applying.
  */
-export function DateRangePickerApply({
-  onClick,
-  children = 'Apply',
-  ...props
-}: DateRangePickerApplyProps) {
-  const { apply } = use(RangeContext);
-
-  return (
-    <Button
-      size="sm"
-      {...props}
-      onClick={(event, details) => {
-        onClick?.(event, details);
-
-        if (!event.defaultPrevented) {
-          apply(event);
-        }
-      }}
-    >
-      {children}
-    </Button>
+export function DateRangePickerApply({ children = 'Apply', ...props }: DateRangePickerApplyProps) {
+  return usePart(
+    dateRangePicker,
+    'apply',
+    {},
+    {
+      render: (
+        <Button size="sm" {...props}>
+          {children}
+        </Button>
+      ),
+    },
+    'button',
   );
 }
 
@@ -855,28 +613,21 @@ export type DateRangePickerCancelProps = ButtonProps;
 
 /** Closes the popup and drops the draft: "Cancel" unless given its text, a small outline button. */
 export function DateRangePickerCancel({
-  onClick,
   children = 'Cancel',
   ...props
 }: DateRangePickerCancelProps) {
-  const { cancel } = use(RangeContext);
-
-  return (
-    <Button
-      variant="outline"
-      tone="neutral"
-      size="sm"
-      {...props}
-      onClick={(event, details) => {
-        onClick?.(event, details);
-
-        if (!event.defaultPrevented) {
-          cancel(event);
-        }
-      }}
-    >
-      {children}
-    </Button>
+  return usePart(
+    dateRangePicker,
+    'cancel',
+    {},
+    {
+      render: (
+        <Button variant="outline" tone="neutral" size="sm" {...props}>
+          {children}
+        </Button>
+      ),
+    },
+    'button',
   );
 }
 

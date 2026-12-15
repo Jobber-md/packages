@@ -1,4 +1,3 @@
-import type { ChangeDetails, ChangeSource } from '@ui-sdk/core';
 import { formatDateRange } from '@ui-sdk/core/date';
 
 /**
@@ -15,41 +14,6 @@ export type DateRangeCommit = 'select' | 'apply';
  */
 export function changeIsDraft(reason: string, open: boolean): boolean {
   return open && (reason === 'item-press' || reason === 'preset-press');
-}
-
-/**
- * The details of a change a press of ours makes (Apply, or a preset pressed while the
- * calendar picks one end), in the shape ui-sdk gives its own: the press, how it was made, and
- * `cancel()`, which keeps things as they were.
- */
-export function pressDetails<Reason extends string>(
-  reason: Reason,
-  event: MouseEvent,
-): ChangeDetails<Reason> {
-  let canceled = false;
-
-  return {
-    reason,
-    event,
-    source: sourceOf(event),
-    cancel: () => {
-      canceled = true;
-    },
-    get canceled() {
-      return canceled;
-    },
-  } as ChangeDetails<Reason>;
-}
-
-/* How a click was made: a pointer's type, else a key (a click with no pointer behind it). */
-function sourceOf(event: MouseEvent): ChangeSource {
-  const pointer = 'pointerType' in event ? (event as PointerEvent).pointerType : '';
-
-  if (pointer === 'mouse' || pointer === 'touch' || pointer === 'pen') {
-    return pointer;
-  }
-
-  return event.detail === 0 ? 'keyboard' : 'mouse';
 }
 
 /**

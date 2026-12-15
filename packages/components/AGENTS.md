@@ -29,7 +29,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) and Tailwind, with th
   out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
-  the files that share pieces between parts (`calendar/calendar-months.tsx`) and the names a part exports for a sibling
+  the files that share pieces between parts (`date-range-picker/date-range-picker-value.ts`) and the names a part exports for a sibling
   alone (DatePicker's root, which DateRangePicker and DateTimePicker build on): `test/exports.test.mjs` holds both. The shared looks for a piece of an app's own that no part is (a popup on a canvas) are `@utility` classes (`popup-surface`, `list-row` …): the ones in the README's table are public API, so one added or gone is a decision. An exact entry hides a component of the same name behind `./*`: no component is named as one (the same test, which also reads the plumbing's indexes). An app doesn't dress an element of its own as a part (a link with a
   button's look); it takes the part with `render` (`<Button render={<Link href="…" />}>`, `<DialogClose render={<Button variant="outline" />}>`). Nothing
   looks like a part without being one: a picture of the interface uses the real part under `inert` (the brand

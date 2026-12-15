@@ -11,11 +11,11 @@
     @apply contents;
   }
 
-  [data-slot='date-time-picker-group'] [data-slot='time-input'] {
+  [data-slot='date-picker-group'] [data-slot='time-input'] {
     @apply flex shrink-0 items-center tabular-nums;
   }
 
-  [data-slot='date-time-picker-group'] [data-slot='time-input-segment'] {
+  [data-slot='date-picker-group'] [data-slot='time-input-segment'] {
     @apply h-6 w-[2.5ch] shrink-0 rounded-sm bg-transparent px-0.5 text-center control-text text-neutral caret-transparent outline-none;
     @apply selection:bg-transparent placeholder:text-neutral-subtle;
     @apply focus:bg-primary focus:text-on-primary focus:placeholder:text-on-primary;

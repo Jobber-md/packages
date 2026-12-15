@@ -1,28 +1,13 @@
 /*
  * Calendar: a month grid on ui-sdk's calendar parts (`calendar-grid`, `calendar-day` …) and the
  * kit's wrappers around them. Every size is a day cell (--cell-size): the grid, the caption and the
- * navigation follow it. `data-size` on the root is the cell, sm 28, md 32 (the default), lg 36 px.
- * A date picker's popup draws the same months under its own root (`date-picker-calendar` …), so
- * those roots take the calendar's frame here too. Needs tokens.css.
+ * navigation follow it. `data-size` on the months is the cell, sm 28, md 32 (the default), lg 36 px.
+ * The months (`calendar-months`) carry the frame, so a date picker's popup, which draws the same
+ * months over its own calendar, has it as Calendar does. Needs tokens.css.
  */
 @layer components {
-  [data-slot='calendar'],
-  [data-slot='date-picker-calendar'],
-  [data-slot='date-range-picker-calendar'],
-  [data-slot='date-time-picker-calendar'] {
-    --cell-size: --spacing(8);
-
-    /* Its padding: --calendar-padding where a project sets one, 12px by --density otherwise. */
+  [data-slot='calendar'] {
     @apply relative w-fit text-neutral;
-    @apply p-(--ui-calendar-p) [--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))];
-
-    &[data-size='sm'] {
-      --cell-size: --spacing(7);
-    }
-
-    &[data-size='lg'] {
-      --cell-size: --spacing(9);
-    }
   }
 
   /*
@@ -56,8 +41,20 @@
     }
   }
 
+  /* Its padding: --calendar-padding where a project sets one, 12px by --density otherwise. */
   [data-slot='calendar-months'] {
-    @apply relative flex flex-col gap-4 md:flex-row;
+    --cell-size: --spacing(8);
+
+    @apply relative flex w-fit flex-col gap-4 text-neutral md:flex-row;
+    @apply p-(--ui-calendar-p) [--ui-calendar-p:var(--calendar-padding,calc(--spacing(3)*var(--density)))];
+
+    &[data-size='sm'] {
+      --cell-size: --spacing(7);
+    }
+
+    &[data-size='lg'] {
+      --cell-size: --spacing(9);
+    }
   }
 
   [data-slot='calendar-month'] {
@@ -65,7 +62,7 @@
   }
 
   [data-slot='calendar-nav'] {
-    @apply absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1;
+    @apply absolute inset-x-(--ui-calendar-p) top-(--ui-calendar-p) flex items-center justify-between gap-1;
   }
 
   /* Previous / next month: a square ghost button the size of a day. */

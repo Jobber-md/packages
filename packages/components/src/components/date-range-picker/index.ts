@@ -3,20 +3,12 @@ export {
   DateRangePickerApply,
   DateRangePickerBounds,
   DateRangePickerButton,
-  DateRangePickerCalendar,
   DateRangePickerCancel,
-  DateRangePickerClear,
-  DateRangePickerContent,
   DateRangePickerDash,
   DateRangePickerDraft,
-  DateRangePickerError,
-  DateRangePickerFooter,
-  DateRangePickerGroup,
-  DateRangePickerInput,
   DateRangePickerPreset,
   DateRangePickerPresets,
   DateRangePickerPresetSeparator,
-  DateRangePickerTrigger,
   formatDateRange,
 } from './date-range-picker.js';
 export type {
@@ -33,10 +25,6 @@ export type {
   DateRangePickerValueDetails,
   DateRangePickerApplyProps,
   DateRangePickerCancelProps,
-  DateRangePickerGroupProps,
-  DateRangePickerInputProps,
-  DateRangePickerTriggerProps,
-  DateRangePickerCalendarProps,
   DateRangePickerPresetProps,
 } from './date-range-picker.js';
 export { DateRangePickerSkeleton } from './date-range-picker-skeleton.js';

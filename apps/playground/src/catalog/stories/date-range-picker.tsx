@@ -24,7 +24,12 @@ export const dateRangePickerStory = defineStory({
     'A range of days typed in two fields or chosen with two clicks, or a filter button whose draft applies once, an end left open; ready periods beside it',
   module: '@jobber-space/components/date-range-picker',
   imports:
-    'DateRangePicker, DateRangePickerApply, DateRangePickerBounds, DateRangePickerButton, DateRangePickerCalendar, DateRangePickerCancel, DateRangePickerClear, DateRangePickerContent, DateRangePickerDash, DateRangePickerDraft, DateRangePickerError, DateRangePickerFooter, DateRangePickerGroup, DateRangePickerInput, DateRangePickerPreset, DateRangePickerPresets, DateRangePickerTrigger',
+    'DateRangePicker, DateRangePickerApply, DateRangePickerBounds, DateRangePickerButton, DateRangePickerCancel, DateRangePickerDash, DateRangePickerDraft, DateRangePickerPreset, DateRangePickerPresets',
+  alsoImports: {
+    '@jobber-space/components/calendar': 'CalendarMonths',
+    '@jobber-space/components/date-picker':
+      'DatePickerClear, DatePickerContent, DatePickerError, DatePickerFooter, DatePickerGroup, DatePickerInput, DatePickerTrigger',
+  },
   controls,
   render: ({ size, trigger, months, commit, openEnd, presets, clear }) => (
     <DateRangePickerDemo
@@ -49,14 +54,14 @@ export const dateRangePickerStory = defineStory({
     const apply = values.commit === 'apply';
     const footer = [
       apply && '  <DateRangePickerDraft />',
-      values.clear && '  <DateRangePickerClear>Clear</DateRangePickerClear>',
+      values.clear && '  <DatePickerClear>Clear</DatePickerClear>',
       apply && '  <DateRangePickerCancel />\n  <DateRangePickerApply />',
     ].filter(Boolean);
 
-    const calendar = `<DateRangePickerCalendar${attributes(controls, values, ['size'])} labels={calendarLabels} />${footer.length > 0 ? `\n<DateRangePickerFooter>\n${footer.join('\n')}\n</DateRangePickerFooter>` : ''}`;
+    const calendar = `<CalendarMonths months={${values.months}}${attributes(controls, values, ['size'])} labels={calendarLabels} />${footer.length > 0 ? `\n<DatePickerFooter>\n${footer.join('\n')}\n</DatePickerFooter>` : ''}`;
 
-    const content = `<DateRangePickerContent className="flex max-sm:flex-col">\n  <DateRangePickerPresets aria-label="Periods">\n    <DateRangePickerPreset value={{ start: '2026-11-16', end: '2026-11-20' }}>Onboarding week</DateRangePickerPreset>\n    …\n  </DateRangePickerPresets>\n  <div>\n${calendar.replaceAll(/^/gm, '    ')}\n  </div>\n</DateRangePickerContent>`;
+    const content = `<DatePickerContent className="flex max-sm:flex-col">\n  <DateRangePickerPresets aria-label="Periods">\n    <DateRangePickerPreset value={{ start: '2026-11-16', end: '2026-11-20' }}>Onboarding week</DateRangePickerPreset>\n    …\n  </DateRangePickerPresets>\n  <div>\n${calendar.replaceAll(/^/gm, '    ')}\n  </div>\n</DatePickerContent>`;
 
-    return `<DateRangePicker value={range} onValueChange={setRange} locale={locale} months={${values.months}}${attributes(controls, values, ['commit'])}>\n  <DateRangePickerGroup${attributes(controls, values, ['size'])}>\n    <DateRangePickerInput aria-label="From" />\n    <DateRangePickerDash />\n    <DateRangePickerInput end aria-label="To" />\n    <DateRangePickerTrigger />\n  </DateRangePickerGroup>\n  <DateRangePickerError />\n${content.replaceAll(/^/gm, '  ')}\n</DateRangePicker>`;
+    return `<DateRangePicker value={range} onValueChange={setRange} locale={locale} months={${values.months}}${attributes(controls, values, ['commit'])}>\n  <DatePickerGroup${attributes(controls, values, ['size'])}>\n    <DatePickerInput aria-label="From" />\n    <DateRangePickerDash />\n    <DatePickerInput end aria-label="To" />\n    <DatePickerTrigger />\n  </DatePickerGroup>\n  <DatePickerError />\n${content.replaceAll(/^/gm, '  ')}\n</DateRangePicker>`;
   },
 });

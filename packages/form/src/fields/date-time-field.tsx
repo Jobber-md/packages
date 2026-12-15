@@ -3,19 +3,18 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
+import { CalendarMonths } from '@jobber-space/components/calendar';
 import type { CalendarLabels } from '@jobber-space/components/calendar';
-import type { DateErrorText } from '@jobber-space/components/date-picker';
 import {
-  DateTimePicker,
-  DateTimePickerCalendar,
-  DateTimePickerClear,
-  DateTimePickerContent,
-  DateTimePickerFooter,
-  DateTimePickerGroup,
-  DateTimePickerInput,
-  DateTimePickerTime,
-  DateTimePickerTrigger,
-} from '@jobber-space/components/date-time-picker';
+  DatePickerClear,
+  DatePickerContent,
+  DatePickerFooter,
+  DatePickerGroup,
+  DatePickerInput,
+  DatePickerTrigger,
+} from '@jobber-space/components/date-picker';
+import type { DateErrorText } from '@jobber-space/components/date-picker';
+import { DateTimePicker, DateTimePickerTime } from '@jobber-space/components/date-time-picker';
 import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
 import { useFieldRoot } from '../field-root.js';
@@ -89,19 +88,19 @@ export const DateTimeField = memo(function DateTimeField({
         onErrorChange={(message) => refuse(message === null ? undefined : { message })}
         {...(defaultTime !== undefined && { defaultTime })}
       >
-        <DateTimePickerGroup>
-          <DateTimePickerInput />
+        <DatePickerGroup>
+          <DatePickerInput />
           <DateTimePickerTime aria-label={timeLabel} />
-          <DateTimePickerTrigger />
-        </DateTimePickerGroup>
-        <DateTimePickerContent>
-          <DateTimePickerCalendar labels={calendarLabels} />
+          <DatePickerTrigger />
+        </DatePickerGroup>
+        <DatePickerContent>
+          <CalendarMonths labels={calendarLabels} />
           {required ? null : (
-            <DateTimePickerFooter>
-              <DateTimePickerClear>{clearLabel}</DateTimePickerClear>
-            </DateTimePickerFooter>
+            <DatePickerFooter>
+              <DatePickerClear>{clearLabel}</DatePickerClear>
+            </DatePickerFooter>
           )}
-        </DateTimePickerContent>
+        </DatePickerContent>
       </DateTimePicker>
       {description ? <FieldDescription>{description}</FieldDescription> : null}
       <FieldErrors errors={errors} />

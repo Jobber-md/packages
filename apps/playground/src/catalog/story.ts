@@ -27,6 +27,8 @@ export interface Story<C extends Controls> {
   module: string;
   /** What the import line names: `Button`, or `Card, CardHeader, CardTitle`. */
   imports: string;
+  /** The JSX's parts from other modules, by module: DatePicker's box inside a DateRangePicker. */
+  alsoImports?: Readonly<Record<string, string>>;
   controls: C;
   render: (values: ControlValues<C>) => ReactNode;
   /** The JSX for the values; `attributes()` writes the props that differ from the first ones. */
@@ -45,6 +47,7 @@ export interface StoryEntry {
   about: string;
   module: string;
   imports: string;
+  alsoImports?: Readonly<Record<string, string>>;
   controls: Controls;
   render: (values: Record<string, ControlValue | undefined>) => ReactNode;
   code: (values: Record<string, ControlValue | undefined>) => string;

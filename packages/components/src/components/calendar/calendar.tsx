@@ -2,15 +2,16 @@
 
 import { todayDate } from '@ui-sdk/core/date';
 import * as Headless from '@ui-sdk/react/calendar';
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
+
+import { repeat } from '@jobber-space/utils/arrays';
 
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
-import { CalendarMonths } from './calendar-months.js';
-import type { CalendarLabels } from './calendar-months.js';
 import { CalendarSkeleton } from './calendar-skeleton.js';
 import type { CalendarSize } from './calendar-variants.js';
 
@@ -18,7 +19,25 @@ import type { CalendarSize } from './calendar-variants.js';
 export { createCalendarController } from '@ui-sdk/react/calendar';
 export type { CalendarController } from '@ui-sdk/react/calendar';
 
-export type { CalendarLabels } from './calendar-months.js';
+/** The calendar's accessible names: English by default, each the app's own in another language. */
+export interface CalendarLabels {
+  /** "Previous month" */
+  previous: string;
+  /** "Next month" */
+  next: string;
+  /** The month's select: "Month". */
+  month: string;
+  /** The year's select: "Year". */
+  year: string;
+}
+
+/** The calendar's names in English, which `labels` overrides one by one. */
+const englishLabels: CalendarLabels = {
+  previous: 'Previous month',
+  next: 'Next month',
+  month: 'Month',
+  year: 'Year',
+};
 
 export type CalendarProps = Omit<
   Loose<ComponentProps<typeof Headless.Calendar>>,
@@ -127,13 +146,132 @@ export function Calendar({
     >
       <CalendarMonths
         months={months}
-        language={language}
-        monthFormat={monthFormat}
+        size={size}
         labels={labels}
         caption={caption}
         marked={marked}
       />
     </Headless.Calendar>
+  );
+}
+
+export interface CalendarMonthsProps extends ComponentProps<'div'> {
+  /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
+  months?: number | undefined;
+  /** The day cell, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
+  size?: CalendarSize | undefined;
+  /** The buttons' and selects' names: English by default, each the app's own in another language. */
+  labels?: Partial<CalendarLabels> | undefined;
+  /**
+   * The first month's caption: the month and the year as selects (default), or its name.
+   * The other months show their names.
+   */
+  caption?: 'selects' | 'label' | undefined;
+  /** Days with something on them (events): bold and underlined. */
+  marked?: readonly string[] | undefined;
+}
+
+/**
+ * The months of a calendar, in the theme's look: the heading for screen readers, the
+ * previous and next buttons, and a grid for each month under its caption. ui-sdk's calendar
+ * parts read the calendar they're in, so the same months render inside Calendar and inside a
+ * date picker's popup, where ui-sdk's date picker is the calendar:
+ *
+ * ```tsx
+ * <DatePickerContent>
+ *   <CalendarMonths labels={calendarLabels} />
+ *   <DatePickerFooter>…</DatePickerFooter>
+ * </DatePickerContent>
+ * ```
+ *
+ * The month names come from the calendar's own (its `locale` and `monthFormat`); each
+ * caption reads its month from its grid.
+ */
+export function CalendarMonths({
+  months = 1,
+  size = 'md',
+  labels: given,
+  caption = 'selects',
+  marked = [],
+  ...props
+}: CalendarMonthsProps) {
+  const labels = { ...englishLabels, ...given };
+  const markedDays = new Set(marked);
+
+  return (
+    <div data-slot="calendar-months" data-size={size} {...props}>
+      {/* Names the months shown for screen readers and announces each turn. */}
+      <Headless.CalendarHeading />
+      <div data-slot="calendar-nav">
+        <Headless.CalendarPrevious aria-label={labels.previous}>
+          <ChevronLeftIcon aria-hidden />
+        </Headless.CalendarPrevious>
+        <Headless.CalendarNext aria-label={labels.next}>
+          <ChevronRightIcon aria-hidden />
+        </Headless.CalendarNext>
+      </div>
+      {repeat(months, (offset) => (
+        <Headless.CalendarGrid
+          key={offset}
+          offset={offset}
+          // The month's caption sits above its grid, from the grid's own state.
+          render={(grid, state) => (
+            <div data-slot="calendar-month">
+              <div data-slot="calendar-caption">
+                {offset === 0 && caption === 'selects' ? (
+                  <>
+                    <Headless.CalendarMonthSelect aria-label={labels.month} render={dropdown} />
+                    <Headless.CalendarYearSelect aria-label={labels.year} render={dropdown} />
+                  </>
+                ) : (
+                  <span data-slot="calendar-caption-label" aria-hidden>
+                    {state.label}
+                  </span>
+                )}
+              </div>
+              <table {...grid} />
+            </div>
+          )}
+        >
+          <Headless.CalendarWeekdays>
+            {(index) => <Headless.CalendarWeekday index={index} />}
+          </Headless.CalendarWeekdays>
+          <Headless.CalendarWeeks>
+            {(cell) => (
+              <Headless.CalendarDay
+                value={cell.date}
+                data-marked={markedDays.has(cell.date) ? '' : undefined}
+              >
+                {(day) => <span data-slot="calendar-day-label">{day.label}</span>}
+              </Headless.CalendarDay>
+            )}
+          </Headless.CalendarWeeks>
+        </Headless.CalendarGrid>
+      ))}
+    </div>
+  );
+}
+
+type SelectState = Parameters<
+  Extract<
+    ComponentProps<typeof Headless.CalendarMonthSelect>['render'],
+    (...args: never[]) => unknown
+  >
+>[1];
+
+/**
+ * The month's or the year's select: the native <select> lies invisible over the label, which
+ * shows the option chosen, named as the calendar names it.
+ */
+function dropdown(select: ComponentProps<'select'>, state: SelectState) {
+  return (
+    <span data-slot="calendar-dropdown">
+      <select {...select} />
+      <span data-slot="calendar-dropdown-label" aria-hidden>
+        {state.options.find((option) => option.value === state.value)?.label ?? state.value}
+        <ChevronDownIcon />
+      </span>
+    </span>
   );
 }
 
