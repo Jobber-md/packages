@@ -4,6 +4,9 @@
  * while it has focus, as a DateInput's. The time keeps ui-sdk's `time-input` slot, which its Field
  * reads to find the control, so its rules are written by the box around it (date-input.css leaves
  * it out). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its parts are a DateInput's,
+ * `--date-input-segment-*`.
  */
 @layer components {
   /* The time's own Field takes no room: the box lays out the time's parts. */
@@ -19,14 +22,14 @@
   }
 
   [data-slot='date-picker-group'] [data-slot='time-input-segment'] {
-    height: 1.5rem;
+    height: var(--date-input-segment-height, 1.5rem);
     width: 2.5ch;
     flex-shrink: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--date-input-segment-radius, var(--radius-sm));
     background-color: transparent;
     padding-inline: 0.125rem;
     text-align: center;
-    color: var(--text-neutral);
+    color: var(--input-text, var(--text-neutral));
     caret-color: transparent;
     outline-style: none;
 
@@ -36,15 +39,15 @@
     }
 
     &::placeholder {
-      color: var(--text-neutral-subtle);
+      color: var(--input-placeholder, var(--text-neutral-subtle));
     }
 
     &:focus {
-      background-color: var(--bg-primary);
-      color: var(--text-on-primary);
+      background-color: var(--date-input-segment-selected-bg, var(--bg-primary));
+      color: var(--date-input-segment-selected-text, var(--text-on-primary));
 
       &::placeholder {
-        color: var(--text-on-primary);
+        color: var(--date-input-segment-selected-text, var(--text-on-primary));
       }
     }
 
@@ -52,7 +55,7 @@
     &[data-type='literal'] {
       width: auto;
       padding-inline: 0;
-      color: var(--text-neutral-muted);
+      color: var(--date-input-separator-text, var(--text-neutral-muted));
     }
   }
 }

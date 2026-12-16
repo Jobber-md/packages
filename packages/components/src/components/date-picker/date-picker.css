@@ -6,6 +6,11 @@
  * without padding (the calendar has its own). `data-size` on the box is its height, sm 32, md 36
  * (the default), lg 40, xl 44 px by --density. The calendar in the popup is calendar.css's.
  * Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the actions under the months
+ * (`--date-picker-footer-*`) and the range's text beside them (`--date-picker-draft-*`). The popup
+ * is `--popup-*`, the presets its rows (`--popup-item-*`), the field `--input-*`, the months
+ * `--calendar-*`, the error a Field's (`--field-error-*`).
  */
 @layer components {
   /* ui-sdk's root is a <div> around the field; it takes no room, as a popover's root. */
@@ -24,7 +29,7 @@
 
     &[aria-invalid='true'],
     &[data-invalid] {
-      color: var(--text-danger);
+      color: var(--field-error-text, var(--text-danger));
     }
 
     &:read-only {
@@ -61,15 +66,15 @@
     }
 
     &[data-open] {
-      background-color: var(--bg-neutral-subtle-hover);
+      background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
       color: var(--text-neutral);
     }
   }
 
   [data-slot='date-picker-error'] {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-danger);
+    font-size: var(--field-error-font-size, var(--text-sm));
+    line-height: var(--field-error-line-height, var(--text-sm--line-height));
+    color: var(--field-error-text, var(--text-danger));
   }
 
   /*
@@ -95,12 +100,12 @@
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 0.5rem;
+    gap: var(--date-picker-footer-gap, 0.5rem);
     border-top-style: solid;
     border-top-width: 1px;
-    border-color: var(--border-neutral);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
+    border-color: var(--popup-separator-border, var(--border-neutral));
+    padding-inline: var(--date-picker-footer-padding, 0.75rem);
+    padding-block: var(--date-picker-footer-padding-block, 0.5rem);
   }
 
   /* A range's draft, at the footer's start before its buttons (DateRangePicker). */
@@ -110,9 +115,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--date-picker-draft-font-size, var(--text-sm));
+    line-height: var(--date-picker-draft-line-height, var(--text-sm--line-height));
+    color: var(--date-picker-draft-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
@@ -126,7 +131,7 @@
     border-style: solid;
     border-width: 0 0 1px;
     padding: 0.5rem;
-    border-color: var(--border-neutral);
+    border-color: var(--popup-separator-border, var(--border-neutral));
 
     @media (width >= 40rem) {
       min-width: 12rem;
@@ -137,23 +142,23 @@
 
   [data-slot='date-picker-preset'] {
     display: flex;
-    height: var(--height-control-md);
+    height: var(--popup-item-height, var(--height-control-md));
     width: 100%;
     align-items: center;
     justify-content: space-between;
-    gap: var(--gap-control-md);
-    border-radius: var(--radius-md);
-    padding-inline: 0.625rem;
+    gap: var(--popup-item-gap, var(--gap-control-md));
+    border-radius: var(--popup-item-radius, var(--radius-md));
+    padding-inline: var(--popup-item-padding, 0.625rem);
     text-align: start;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--popup-item-font-size, var(--text-md));
+    line-height: var(--popup-item-line-height, var(--text-md--line-height));
     white-space: nowrap;
-    color: var(--text-neutral);
+    color: var(--popup-item-text, var(--text-neutral));
     outline-style: none;
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--popup-item-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
@@ -162,9 +167,9 @@
     }
 
     &[aria-pressed='true'] {
-      background-color: var(--bg-primary-subtle);
-      font-weight: 500;
-      color: var(--text-primary);
+      background-color: var(--popup-item-selected-bg, var(--bg-primary-subtle));
+      font-weight: var(--popup-item-selected-font-weight, 500);
+      color: var(--popup-item-selected-text, var(--text-primary));
     }
 
     @media (width < 40rem) {
@@ -174,8 +179,8 @@
     }
 
     & svg {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
+      width: var(--popup-item-icon-size, var(--size-icon-sm));
+      height: var(--popup-item-icon-size, var(--size-icon-sm));
       flex-shrink: 0;
     }
   }
@@ -191,7 +196,7 @@
     flex-shrink: 0;
     border-top-style: solid;
     border-top-width: 1px;
-    border-color: var(--border-neutral);
+    border-color: var(--popup-separator-border, var(--border-neutral));
   }
 
   /*
@@ -206,7 +211,7 @@
     font-variant-numeric: tabular-nums;
 
     &[data-open] {
-      background-color: var(--bg-neutral-subtle-hover);
+      background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
     }
 
     &[data-placeholder] {

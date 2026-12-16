@@ -3,6 +3,10 @@
  * Badge's tone does: the root takes it and the indicator inside paints with the tone's fill, so
  * the tone is given once (primary by default; `success` for a goal met, `danger` past a limit).
  * Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the track's thickness, corners and colour
+ * (`--progress-track-*`), the filled part's colour (`--progress-indicator-bg`), the label and the
+ * value (`--progress-label-*`, `--progress-value-*`) and the gap under them (`--progress-gap`).
  */
 @layer components {
   [data-slot='progress'] {
@@ -11,14 +15,14 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: 0.75rem;
-    row-gap: 0.5rem;
+    row-gap: var(--progress-gap, 0.5rem);
   }
 
   [data-slot='progress-label'] {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    font-size: var(--progress-label-font-size, var(--text-sm));
+    line-height: var(--progress-label-line-height, var(--text-sm--line-height));
+    font-weight: var(--progress-label-font-weight, 500);
+    color: var(--progress-label-text, var(--text-neutral));
 
     &[data-disabled] {
       opacity: var(--opacity-disabled);
@@ -27,19 +31,19 @@
 
   [data-slot='progress-value'] {
     grid-column-start: 2;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--progress-value-font-size, var(--text-sm));
+    line-height: var(--progress-value-line-height, var(--text-sm--line-height));
+    color: var(--progress-value-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
   [data-slot='progress-track'] {
     grid-column: span 2 / span 2;
-    height: 0.5rem;
+    height: var(--progress-track-size, 0.5rem);
     width: 100%;
     overflow: hidden;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-neutral-subtle);
+    border-radius: var(--progress-track-radius, var(--radius-pill));
+    background-color: var(--progress-track-bg, var(--bg-neutral-subtle));
   }
 
   /*
@@ -50,14 +54,14 @@
    */
   [data-slot='progress-indicator'] {
     height: 100%;
-    border-radius: var(--radius-pill);
+    border-radius: var(--progress-track-radius, var(--radius-pill));
     transition-property: width;
     transition-duration: var(--transition-duration-slow);
     transition-timing-function: linear;
-    background-color: var(--bg-neutral);
+    background-color: var(--progress-indicator-bg, var(--bg-neutral));
 
     [data-slot='progress'][data-tone]:not(:where([data-tone='neutral'])) & {
-      background-color: var(--tone-bg);
+      background-color: var(--progress-indicator-bg, var(--tone-bg));
     }
 
     &[data-indeterminate] {

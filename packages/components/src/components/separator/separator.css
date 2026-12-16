@@ -2,24 +2,27 @@
  * Separator: a line in the divider's colour across its container, or down it when vertical
  * (ui-sdk's `data-orientation`), stretched to the row's height. A className of the app's
  * (`h-4 self-center`) sits above either. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its colour and thickness
+ * (`--separator-border`, `--separator-border-width`).
  */
 @layer components {
   [data-slot='separator'] {
     flex-shrink: 0;
-    border-color: var(--border-neutral);
+    border-color: var(--separator-border, var(--border-neutral));
 
     /* It is a span, so it takes its own line; a vertical one is an item of its row. */
     &:not([data-orientation='vertical']) {
       display: block;
       width: 100%;
       border-top-style: solid;
-      border-top-width: 1px;
+      border-top-width: var(--separator-border-width, 1px);
     }
 
     &[data-orientation='vertical'] {
       align-self: stretch;
       border-left-style: solid;
-      border-left-width: 1px;
+      border-left-width: var(--separator-border-width, 1px);
     }
   }
 }

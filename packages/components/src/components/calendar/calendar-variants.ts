@@ -1,3 +1,5 @@
+import type { Extended } from '#/styles/extension.js';
+
 /*
  * Its axes, apart from calendar.tsx: that file is a client module, and a server component (the
  * playground's catalog) gets only a reference from it, not the lists.
@@ -9,4 +11,4 @@ export const calendarVariants = {
 } as const;
 
 /** A day cell's size, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
-export type CalendarSize = (typeof calendarVariants.size)[number];
+export type CalendarSize = Extended<(typeof calendarVariants.size)[number], 'calendarSize'>;

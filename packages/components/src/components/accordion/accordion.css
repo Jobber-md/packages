@@ -3,6 +3,11 @@
  * a chevron that turns as its panel opens. ui-sdk's height pattern: --accordion-panel-height is
  * measured, so the panel's padding goes on the div inside it (`accordion-content`). Needs
  * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the line under each item
+ * (`--accordion-border`, `--accordion-border-width`), the trigger's room, gap, type, colour and
+ * arrow (`--accordion-trigger-*`) and the answer's type, colour and the room under it
+ * (`--accordion-content-*`).
  */
 @layer components {
   [data-slot='accordion'] {
@@ -13,8 +18,8 @@
 
   [data-slot='accordion-item'] {
     border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-color: var(--border-neutral);
+    border-bottom-width: var(--accordion-border-width, 1px);
+    border-color: var(--accordion-border, var(--border-neutral));
   }
 
   [data-slot='accordion-header'] {
@@ -27,14 +32,14 @@
     flex: 1;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem;
-    border-radius: var(--radius-sm);
-    padding-block: 0.75rem;
+    gap: var(--accordion-trigger-gap, 1rem);
+    border-radius: var(--accordion-trigger-radius, var(--radius-sm));
+    padding-block: var(--accordion-trigger-padding-block, 0.75rem);
     text-align: start;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    font-size: var(--accordion-trigger-font-size, var(--text-md));
+    line-height: var(--accordion-trigger-line-height, var(--text-md--line-height));
+    font-weight: var(--accordion-trigger-font-weight, 500);
+    color: var(--accordion-trigger-text, var(--text-neutral));
 
     @media (hover: hover) {
       &:hover:not([data-disabled]) {
@@ -50,10 +55,10 @@
 
   /* Turns with the panel: same duration and curve, so both read as one motion. */
   [data-slot='accordion-icon'] {
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--accordion-trigger-icon-size, var(--size-icon-md));
+    height: var(--accordion-trigger-icon-size, var(--size-icon-md));
     flex-shrink: 0;
-    color: var(--text-neutral-subtle);
+    color: var(--accordion-trigger-icon, var(--text-neutral-subtle));
     transition-property: transform, translate, scale, rotate;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-out);
@@ -87,9 +92,9 @@
   }
 
   [data-slot='accordion-content'] {
-    padding-bottom: 0.75rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral-muted);
+    padding-bottom: var(--accordion-content-padding-block, 0.75rem);
+    font-size: var(--accordion-content-font-size, var(--text-md));
+    line-height: var(--accordion-content-line-height, var(--text-md--line-height));
+    color: var(--accordion-content-text, var(--text-neutral-muted));
   }
 }

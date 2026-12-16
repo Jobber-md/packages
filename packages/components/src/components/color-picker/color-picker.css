@@ -6,6 +6,12 @@
  * its own slot. Needs tokens.css.
  *
  * Under a colour that lets light through lie squares, so how much of it is transparent shows.
+ *
+ * What a project may set (README, "Component tokens"): the gap between parts, the area's height and
+ * corners (`--color-picker-area-*`), a slider's thickness and corners (`--color-picker-slider-*`),
+ * the thumbs (`--color-picker-thumb-*`), the swatch of the colour chosen
+ * (`--color-picker-swatch-*`) and the presets (`--color-picker-preset-*`). The text inputs are
+ * fields (`--input-*`).
  */
 @layer components {
   /* Each part dims itself when disabled: the inputs and the button do so already. */
@@ -14,17 +20,17 @@
     width: 100%;
     min-width: 0;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--color-picker-gap, 0.75rem);
   }
 
   /* Touch moves the thumb, so it mustn't scroll the page. */
   [data-slot='color-picker-area'] {
     position: relative;
-    height: 10rem;
+    height: var(--color-picker-area-height, 10rem);
     width: 100%;
     cursor: crosshair;
     touch-action: none;
-    border-radius: var(--radius-md);
+    border-radius: var(--color-picker-area-radius, var(--radius-md));
     -webkit-user-select: none;
     user-select: none;
     background: var(--color-area-background);
@@ -54,14 +60,14 @@
    */
   [data-slot='color-picker-area-thumb'],
   [data-slot='color-picker-slider-thumb'] {
-    width: 1rem;
-    height: 1rem;
+    width: var(--color-picker-thumb-size, 1rem);
+    height: var(--color-picker-thumb-size, 1rem);
     translate: -50% -50%;
     border-radius: calc(infinity * 1px);
     border-style: solid;
-    border-width: 2px;
-    border-color: var(--on-media);
-    box-shadow: var(--elevation-raised);
+    border-width: var(--color-picker-thumb-border-width, 2px);
+    border-color: var(--color-picker-thumb-border, var(--on-media));
+    box-shadow: var(--color-picker-thumb-shadow, var(--elevation-raised));
     background-color: var(--color-picker-color);
     outline-width: 1px;
     outline-color: var(--backdrop);
@@ -92,7 +98,7 @@
     position: relative;
     cursor: pointer;
     touch-action: none;
-    border-radius: var(--radius-pill);
+    border-radius: var(--color-picker-slider-radius, var(--radius-pill));
     -webkit-user-select: none;
     user-select: none;
     background:
@@ -101,13 +107,13 @@
         0/0.5rem 0.5rem;
 
     &[data-orientation='horizontal'] {
-      height: 0.75rem;
+      height: var(--color-picker-slider-size, 0.75rem);
       width: 100%;
     }
 
     &[data-orientation='vertical'] {
-      height: 10rem;
-      width: 0.75rem;
+      height: var(--color-picker-area-height, 10rem);
+      width: var(--color-picker-slider-size, 0.75rem);
     }
 
     &[data-disabled] {
@@ -122,13 +128,13 @@
 
   /* The colour as a gradient over the squares, since a plain colour can only be the last layer. */
   [data-slot='color-picker-swatch'] {
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--color-picker-swatch-size, var(--size-control-md));
+    height: var(--color-picker-swatch-size, var(--size-control-md));
     flex-shrink: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--color-picker-swatch-radius, var(--radius-md));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
+    border-width: var(--color-picker-swatch-border-width, 1px);
+    border-color: var(--color-picker-swatch-border, var(--border-control));
     background:
       linear-gradient(var(--color-picker-color), var(--color-picker-color)),
       repeating-conic-gradient(var(--bg-neutral-subtle-pressed) 0 25%, var(--surface) 0 50%) 0
@@ -168,7 +174,7 @@
   [data-slot='color-picker-swatches'] {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: var(--color-picker-preset-gap, 0.5rem);
 
     &[data-disabled] {
       opacity: var(--opacity-disabled);
@@ -177,13 +183,13 @@
 
   [data-slot='color-picker-swatch-item'] {
     position: relative;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: var(--color-picker-preset-size, 1.75rem);
+    height: var(--color-picker-preset-size, 1.75rem);
     flex-shrink: 0;
-    border-radius: var(--radius-md);
+    border-radius: var(--color-picker-preset-radius, var(--radius-md));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
+    border-width: var(--color-picker-preset-border-width, 1px);
+    border-color: var(--color-picker-preset-border, var(--border-control));
     outline-style: none;
     background:
       linear-gradient(var(--color-picker-color), var(--color-picker-color)),
@@ -200,7 +206,7 @@
     /* The chosen one: a ring with a gap, so it reads beside a preset of any colour. */
     &[data-selected] {
       border-color: var(--surface);
-      box-shadow: 0 0 0 2px var(--border-primary);
+      box-shadow: 0 0 0 2px var(--color-picker-preset-selected-border, var(--border-primary));
     }
 
     &[data-disabled] {

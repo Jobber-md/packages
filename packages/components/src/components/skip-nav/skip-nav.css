@@ -2,6 +2,9 @@
  * SkipNav: out of sight (but read) until keyboard focus lands on it, then a small raised panel in
  * the page's top corner, over the sidebar and the header, so nothing moves under it. Focus undoes
  * the hiding one property at a time. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its padding, corners, type, fill, text and
+ * shadow (`--skip-nav-*`).
  */
 @layer components {
   [data-slot='skip-nav'] {
@@ -14,18 +17,18 @@
     clip-path: inset(50%);
     white-space: nowrap;
     border-width: 0;
-    border-radius: var(--radius-md);
-    background-color: var(--surface);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    border-radius: var(--skip-nav-radius, var(--radius-md));
+    background-color: var(--skip-nav-bg, var(--surface));
+    font-size: var(--skip-nav-font-size, var(--text-sm));
+    line-height: var(--skip-nav-line-height, var(--text-sm--line-height));
+    font-weight: var(--skip-nav-font-weight, 500);
+    color: var(--skip-nav-text, var(--text-neutral));
+    box-shadow: var(--skip-nav-shadow, var(--elevation-overlay));
 
     &:focus {
       width: auto;
       height: auto;
-      padding: 0.5rem 0.75rem;
+      padding: var(--skip-nav-padding, 0.5rem 0.75rem);
       margin: 0;
       overflow: visible;
       clip-path: none;

@@ -2,17 +2,20 @@
  * Flag: a country's flag, 3:2, as tall as a medium icon by default (`className="h-6"` for a larger
  * one), with a hairline inside so a white flag still has an edge. The frame is there from the
  * server render on, so nothing moves when the picture arrives. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its height, corners and hairline
+ * (`--flag-*`).
  */
 @layer components {
   [data-slot='flag'] {
     position: relative;
     display: inline-block;
     aspect-ratio: 3 / 2;
-    height: var(--size-icon-md);
+    height: var(--flag-height, var(--size-icon-md));
     width: auto;
     flex-shrink: 0;
     overflow: hidden;
-    border-radius: 2px;
+    border-radius: var(--flag-radius, 2px);
     background-color: var(--surface-muted);
     vertical-align: middle;
 
@@ -22,9 +25,9 @@
       inset: 0;
       border-radius: inherit;
       border-style: solid;
-      border-width: 1px;
+      border-width: var(--flag-border-width, 1px);
       content: '';
-      border-color: var(--border-neutral);
+      border-color: var(--flag-border, var(--border-neutral));
     }
   }
 

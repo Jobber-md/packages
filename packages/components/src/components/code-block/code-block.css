@@ -4,7 +4,10 @@
  * `data-tone` gives the panel its tone's tint, border and text, as an Alert's; neutral is the
  * muted surface. Needs tokens.css.
  *
- * What a project may set: --code-block-radius (--radius-md otherwise).
+ * What a project may set (README, "Component tokens"): the code's padding, type and colours, the
+ * corners and the border (`--code-block-*`), the header's height (`--code-block-header-height`),
+ * and the title's and the footer's type and colour (`--code-block-title-*`,
+ * `--code-block-footer-*`).
  */
 @layer components {
   [data-slot='code-block'] {
@@ -14,34 +17,34 @@
     flex-direction: column;
     overflow: hidden;
     border-style: solid;
-    border-width: 1px;
+    border-width: var(--code-block-border-width, 1px);
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    border-color: var(--border-neutral);
-    background-color: var(--surface-muted);
-    color: var(--text-neutral);
+    font-size: var(--code-block-font-size, var(--text-xs));
+    line-height: var(--code-block-line-height, var(--text-xs--line-height));
+    border-color: var(--code-block-border, var(--border-neutral));
+    background-color: var(--code-block-bg, var(--surface-muted));
+    color: var(--code-block-text, var(--text-neutral));
     border-radius: var(--code-block-radius, var(--radius-md));
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      border-color: var(--tone-border);
-      background-color: var(--tone-subtle);
-      color: var(--tone-text);
+      border-color: var(--code-block-border, var(--tone-border));
+      background-color: var(--code-block-bg, var(--tone-subtle));
+      color: var(--code-block-text, var(--tone-text));
     }
   }
 
   /* Tall enough for a button's focus ring, which the block's rounded clip would cut. */
   [data-slot='code-block-header'] {
     display: flex;
-    min-height: 2.5rem;
+    min-height: var(--code-block-header-height, 2.5rem);
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     border-bottom-style: solid;
-    border-bottom-width: 1px;
+    border-bottom-width: var(--code-block-border-width, 1px);
     border-color: inherit;
     padding-block: 0.25rem;
-    padding-inline-start: 0.75rem;
+    padding-inline-start: var(--code-block-padding, 0.75rem);
     padding-inline-end: 0.375rem;
   }
 
@@ -51,9 +54,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--code-block-title-font-size, var(--text-sm));
+    line-height: var(--code-block-title-line-height, var(--text-sm--line-height));
+    color: var(--code-block-title-text, var(--text-neutral-muted));
   }
 
   /* In the header at its end; straight in the block, over its top end corner. */
@@ -98,8 +101,8 @@
   /* Long lines wrap (a payload), or keep their shape and scroll sideways (code, `data-wrap="false"`). */
   [data-slot='code-block-content'] {
     margin: 0;
-    padding: 0.75rem;
-    line-height: 1.625;
+    padding: var(--code-block-padding, 0.75rem);
+    line-height: var(--code-block-line-height, 1.625);
     overflow-wrap: break-word;
     white-space: pre-wrap;
 
@@ -122,13 +125,13 @@
     align-items: center;
     gap: 0.5rem;
     border-top-style: solid;
-    border-top-width: 1px;
+    border-top-width: var(--code-block-border-width, 1px);
     border-color: inherit;
-    padding-inline: 0.75rem;
+    padding-inline: var(--code-block-padding, 0.75rem);
     padding-block: 0.375rem;
     font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--code-block-footer-font-size, var(--text-sm));
+    line-height: var(--code-block-footer-line-height, var(--text-sm--line-height));
+    color: var(--code-block-footer-text, var(--text-neutral-muted));
   }
 }

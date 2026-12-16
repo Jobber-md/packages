@@ -3,6 +3,9 @@
  * divider's colour, no fill of its own, so it reads the same on the page and in the sidebar.
  * KbdShortcut is a Kbd under a slot of its own, and so are the popups' shortcuts, ui-sdk's parts that
  * show the keys opening a dialog, a drawer, a popover or a tooltip in its trigger. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): a key's height, padding, corners, type,
+ * fill, text and border (`--kbd-*`) and the gap between keys (`--kbd-group-gap`).
  */
 @layer components {
   :is(
@@ -16,27 +19,28 @@
   ) {
     pointer-events: none;
     display: inline-flex;
-    height: 1.25rem;
-    min-width: 1.25rem;
+    height: var(--kbd-height, 1.25rem);
+    min-width: var(--kbd-height, 1.25rem);
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--kbd-radius, var(--radius-sm));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    padding-inline: 0.25rem;
+    border-width: var(--kbd-border-width, 1px);
+    border-color: var(--kbd-border, var(--border-neutral));
+    padding-inline: var(--kbd-padding, 0.25rem);
     font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    font-size: var(--kbd-font-size, var(--text-xs));
+    line-height: var(--kbd-line-height, var(--text-xs--line-height));
+    font-weight: var(--kbd-font-weight, 500);
+    color: var(--kbd-text, var(--text-neutral-muted));
     -webkit-user-select: none;
     user-select: none;
+    background-color: var(--kbd-bg, transparent);
   }
 
   [data-slot='kbd-group'] {
     display: inline-flex;
     align-items: center;
-    gap: 0.125rem;
+    gap: var(--kbd-group-gap, 0.125rem);
   }
 }

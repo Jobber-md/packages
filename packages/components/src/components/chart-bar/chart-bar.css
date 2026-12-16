@@ -5,6 +5,12 @@
  * nothing hides behind a hover. In a narrow list (a phone, a half-width card, a container query
  * on the list) the note goes under the name, so the name keeps the line's width. Its skeleton,
  * and BarChart's, are here too. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): ChartBars' gaps, between the rows and inside
+ * one (`--chart-bars-gap`, `--chart-bar-gap`), a row's type and colours (`--chart-bar-text`,
+ * `--chart-bar-note-text`, `--chart-bar-value-*`), the track's thickness, corners and colour
+ * (`--chart-bar-track-*`), and the filled part's and the mark's colours (`--chart-bar-fill-bg`,
+ * `--chart-bar-mark-bg`).
  */
 @layer components {
   :is([data-slot='chart-bars'], [data-slot='chart-bars-skeleton']) {
@@ -12,13 +18,13 @@
     container-name: chart-bars;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: var(--chart-bars-gap, 0.75rem);
   }
 
   :is([data-slot='chart-bar'], [data-slot='chart-bars-skeleton-item']) {
     display: flex;
     flex-direction: column;
-    gap: 0.375rem;
+    gap: var(--chart-bar-gap, 0.375rem);
   }
 
   [data-slot='chart-bar-header'] {
@@ -26,8 +32,8 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: baseline;
     column-gap: 0.75rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--chart-bar-font-size, var(--text-md));
+    line-height: var(--chart-bar-line-height, var(--text-md--line-height));
 
     @container chart-bars (width < 28rem) {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -39,11 +45,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: var(--text-neutral);
+    color: var(--chart-bar-text, var(--text-neutral));
   }
 
   [data-slot='chart-bar-note'] {
-    color: var(--text-neutral-muted);
+    color: var(--chart-bar-note-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
 
     @container chart-bars (width < 28rem) {
@@ -57,8 +63,8 @@
     grid-row-start: 1;
     min-width: 2.5rem;
     text-align: end;
-    font-weight: 500;
-    color: var(--text-neutral);
+    font-weight: var(--chart-bar-value-font-weight, 500);
+    color: var(--chart-bar-value-text, var(--text-neutral));
     font-variant-numeric: tabular-nums;
 
     @container chart-bars (width < 28rem) {
@@ -75,10 +81,10 @@
     [data-slot='chart-bars-skeleton-item'] > [data-slot='skeleton']
   ) {
     position: relative;
-    height: 0.5rem;
+    height: var(--chart-bar-track-size, 0.5rem);
     width: 100%;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-neutral-subtle);
+    border-radius: var(--chart-bar-track-radius, var(--radius-pill));
+    background-color: var(--chart-bar-track-bg, var(--bg-neutral-subtle));
   }
 
   /*
@@ -87,8 +93,8 @@
    */
   [data-slot='chart-bar-fill'] {
     height: 100%;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-primary);
+    border-radius: var(--chart-bar-track-radius, var(--radius-pill));
+    background-color: var(--chart-bar-fill-bg, var(--bg-primary));
   }
 
   /*
@@ -101,7 +107,7 @@
     width: 0.125rem;
     translate: -50% 0;
     border-radius: var(--radius-pill);
-    background-color: var(--bg-neutral);
+    background-color: var(--chart-bar-mark-bg, var(--bg-neutral));
     opacity: 0.6;
 
     &:where(:dir(rtl)) {

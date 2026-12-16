@@ -7,6 +7,9 @@
  * is weak (`:where()`): each component's own rules give its skeleton a size and corners whatever
  * order the files load in. A Skeleton given a slot that isn't in the list has no look: a new
  * skeleton of the kit's adds its slot here (`test/css-display.test.mjs` holds it).
+ *
+ * What a project may set (README, "Component tokens"): its colour, on a light surface, and its
+ * corners where the part it stands for has none of its own (`--skeleton-bg`, `--skeleton-radius`).
  */
 @layer components {
   :where(
@@ -24,8 +27,8 @@
     [data-slot='row-skeleton-media']
   ) {
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    border-radius: var(--radius-md);
-    background-color: var(--bg-neutral-subtle);
+    border-radius: var(--skeleton-radius, var(--radius-md));
+    background-color: var(--skeleton-bg, var(--bg-neutral-subtle));
 
     @media (prefers-reduced-motion: reduce) {
       animation: none;

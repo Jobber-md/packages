@@ -4,12 +4,16 @@
  * touch screen the links grow to about 40 px and close up instead of taking a 44 px tap target
  * (tap-target.css): in a column 8 px apart its square would lie over the next link, as a
  * checkbox's in a stack. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the gap between links (`--contents-gap`),
+ * the title (`--contents-title-*`), and a link's room, type, colours and the line beside it, the
+ * current one's too (`--contents-link-*`, `--contents-link-selected-*`).
  */
 @layer components {
   [data-slot='contents'] {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--contents-gap, 0.5rem);
 
     @media (pointer: coarse) {
       gap: 0;
@@ -18,23 +22,23 @@
 
   [data-slot='contents-title'] {
     padding-bottom: 0.25rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    font-size: var(--contents-title-font-size, var(--text-xs));
+    line-height: var(--contents-title-line-height, var(--text-xs--line-height));
+    font-weight: var(--contents-title-font-weight, 500);
+    color: var(--contents-title-text, var(--text-neutral-muted));
   }
 
   [data-slot='contents-link'] {
     border-start-end-radius: var(--radius-sm);
     border-end-end-radius: var(--radius-sm);
     border-inline-start-style: solid;
-    border-inline-start-width: 2px;
-    border-color: var(--border-neutral);
-    padding-block: 0.125rem;
-    padding-inline-start: 0.75rem;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    border-inline-start-width: var(--contents-link-border-width, 2px);
+    border-color: var(--contents-link-border, var(--border-neutral));
+    padding-block: var(--contents-link-padding-block, 0.125rem);
+    padding-inline-start: var(--contents-link-padding, 0.75rem);
+    font-size: var(--contents-link-font-size, var(--text-sm));
+    line-height: var(--contents-link-line-height, var(--text-sm--line-height));
+    color: var(--contents-link-text, var(--text-neutral-muted));
     transition-property: border-color, color;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
@@ -45,13 +49,13 @@
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--contents-link-text-hover, var(--text-neutral));
       }
     }
 
     &[aria-current='location'] {
-      border-color: var(--border-primary);
-      color: var(--text-primary);
+      border-color: var(--contents-link-selected-border, var(--border-primary));
+      color: var(--contents-link-selected-text, var(--text-primary));
     }
 
     &:focus-visible {

@@ -3,25 +3,29 @@
  * diameter (64, 80 or 96 px) and `data-tone` the arc's colour, its tone's text (primary by
  * default). What the next step would fill (`preview`) is drawn light and stays hidden until a
  * `group/ring` around it is hovered or holds the keyboard's focus. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its diameter by size
+ * (`--progress-ring-size-lg`, `--progress-ring-size`) and the colours of the ring, of the filled
+ * part and of the notch (`--progress-ring-track-bg`, `--progress-ring-indicator-bg`,
+ * `--progress-ring-mark-bg`). A size of an app's own sets `--ui-progress-ring-size`.
  */
 @layer components {
   [data-slot='progress-ring'] {
+    --ui-progress-ring-size: var(--progress-ring-size-md, var(--progress-ring-size, 5rem));
     position: relative;
     display: inline-flex;
-    width: 5rem;
-    height: 5rem;
+    width: var(--ui-progress-ring-size);
+    height: var(--ui-progress-ring-size);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
 
     &[data-size='sm'] {
-      width: 4rem;
-      height: 4rem;
+      --ui-progress-ring-size: var(--progress-ring-size-sm, var(--progress-ring-size, 4rem));
     }
 
     &[data-size='lg'] {
-      width: 6rem;
-      height: 6rem;
+      --ui-progress-ring-size: var(--progress-ring-size-lg, var(--progress-ring-size, 6rem));
     }
   }
 
@@ -34,12 +38,14 @@
   }
 
   [data-slot='progress-ring-track'] {
-    color: var(--text-neutral-subtle);
-    opacity: 0.3;
+    color: var(
+      --progress-ring-track-bg,
+      color-mix(in oklab, var(--text-neutral-subtle) 30%, transparent)
+    );
   }
 
   [data-slot='progress-ring-preview'] {
-    color: var(--text-primary);
+    color: var(--progress-ring-indicator-bg, var(--text-primary));
     opacity: 0;
     transition-property: opacity;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -57,15 +63,15 @@
   }
 
   [data-slot='progress-ring-indicator'] {
-    color: var(--text-neutral-muted);
+    color: var(--progress-ring-indicator-bg, var(--text-neutral-muted));
 
     [data-slot='progress-ring'][data-tone]:not(:where([data-tone='neutral'])) & {
-      color: var(--tone-text);
+      color: var(--progress-ring-indicator-bg, var(--tone-text));
     }
   }
 
   [data-slot='progress-ring-mark'] {
-    color: var(--text-neutral);
+    color: var(--progress-ring-mark-bg, var(--text-neutral));
   }
 
   [data-slot='progress-ring-content'] {

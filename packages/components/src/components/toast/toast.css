@@ -9,6 +9,11 @@
  * quick succession retarget instead of restarting; enter and swipe-out share
  * --transition-duration-slow (a sheet's) with the --ease-out curve, height changes take
  * --transition-duration-normal. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): a toast's width from 40rem up, padding, gap,
+ * corners, fill, text, border, shadow and icon's size (`--toast-*`), the distance between toasts
+ * spread out (`--toast-region-gap`), the title and the description (`--toast-title-*`,
+ * `--toast-description-*`), the answers (`--toast-action-*`) and the cross (`--toast-close-*`).
  */
 @layer components {
   [data-slot='toast-region'] {
@@ -22,7 +27,7 @@
     background-color: transparent;
     padding: 0;
     outline-style: none;
-    --gap: 0.75rem;
+    --gap: var(--toast-region-gap, 0.75rem);
 
     /*
      * Under the header (--height-nav, 52px on a phone; AppShell) and the status bar; in sight
@@ -66,7 +71,7 @@
     @media (width >= 40rem) {
       inset-inline: 0;
       margin-inline: auto;
-      width: 22.5rem;
+      width: var(--toast-width, 22.5rem);
     }
 
     @media (width >= 48rem) {
@@ -75,9 +80,8 @@
   }
 
   /*
-   * One toast. What a project may set: --toast-radius (--radius-lg otherwise); its padding is
-   * the content's, --toast-padding. Its states stand in this order and weight for their
-   * transforms: an exit's wins over the expanded stack's.
+   * One toast. Its states stand in this order and weight for their transforms: an exit's wins over
+   * the expanded stack's.
    */
   [data-slot='toast'] {
     /*
@@ -107,11 +111,11 @@
       scale(var(--scale));
     border-radius: var(--ui-toast-r);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    border-width: var(--toast-border-width, 1px);
+    border-color: var(--toast-border, var(--border-neutral));
+    background-color: var(--toast-bg, var(--surface-overlay));
+    color: var(--toast-text, var(--text-neutral));
+    box-shadow: var(--toast-shadow, var(--elevation-overlay));
     -webkit-user-select: none;
     user-select: none;
     --height: var(--toast-front-height, var(--toast-height));
@@ -172,7 +176,7 @@
      */
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
+    gap: var(--toast-gap, 0.75rem);
     overflow: hidden;
     padding-block: var(--ui-toast-p);
     padding-inline-start: var(--ui-toast-p);
@@ -190,8 +194,8 @@
   /* The status icon, aligned with the title's first line, in its type's colour. */
   [data-slot='toast-icon'] {
     margin-top: 0.125rem;
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--toast-icon-size, var(--size-icon-md));
+    height: var(--toast-icon-size, var(--size-icon-md));
     flex-shrink: 0;
 
     &[data-type='success'] {
@@ -229,34 +233,34 @@
   }
 
   [data-slot='toast-title'] {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    font-size: var(--toast-title-font-size, var(--text-md));
+    line-height: var(--toast-title-line-height, var(--text-md--line-height));
+    font-weight: var(--toast-title-font-weight, 500);
     text-wrap: pretty;
-    color: var(--text-neutral);
+    color: var(--toast-title-text, var(--text-neutral));
   }
 
   [data-slot='toast-description'] {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    font-size: var(--toast-description-font-size, var(--text-sm));
+    line-height: var(--toast-description-line-height, var(--text-sm--line-height));
     text-wrap: pretty;
-    color: var(--text-neutral-muted);
+    color: var(--toast-description-text, var(--text-neutral-muted));
   }
 
   /* The action, like Undo, and the cancel button of a toast that has one. */
   [data-slot='toast-action'],
   [data-slot='toast-cancel'] {
     display: inline-flex;
-    height: var(--height-control-sm);
+    height: var(--toast-action-height, var(--height-control-sm));
     flex-shrink: 0;
     align-items: center;
-    border-radius: var(--radius-md);
-    background-color: var(--bg-neutral-subtle);
-    padding-inline: var(--padding-control-sm);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    border-radius: var(--toast-action-radius, var(--radius-md));
+    background-color: var(--toast-action-bg, var(--bg-neutral-subtle));
+    padding-inline: var(--toast-action-padding, var(--padding-control-sm));
+    font-size: var(--toast-action-font-size, var(--text-md));
+    line-height: var(--toast-action-line-height, var(--text-md--line-height));
+    font-weight: var(--toast-action-font-weight, 500);
+    color: var(--toast-action-text, var(--text-neutral));
 
     /* Pending dims late and briefly (`pending-dim`); its fill's own transition keeps no delay. */
     transition:
@@ -265,12 +269,12 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-pressed);
+        background-color: var(--toast-action-bg-hover, var(--bg-neutral-subtle-pressed));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
+      background-color: var(--toast-action-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
 
     &[data-pending] {
@@ -291,8 +295,8 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
-    color: var(--text-neutral-subtle);
+    border-radius: var(--toast-close-radius, var(--radius-md));
+    color: var(--toast-close-text, var(--text-neutral-subtle));
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -300,13 +304,13 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
-        color: var(--text-neutral);
+        background-color: var(--toast-close-bg-hover, var(--bg-neutral-subtle-hover));
+        color: var(--toast-close-text-hover, var(--text-neutral));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
+      background-color: var(--toast-close-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
 
     & > svg:not([class*='size-']) {
