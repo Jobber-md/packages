@@ -440,6 +440,34 @@
     }
 
     /*
+     * Beside a part of the kit (a Badge, a Kbd, an Avatar) or between two elements there are pairs
+     * with no icon in them, whose gap nothing would give back. There the icon's place says its
+     * side: the first moves out at the start, the last at the end, and every gap is the size's
+     * own. A single element with no `data-slot` is the label itself, which may be hidden on a
+     * phone; a StatusIndicator in the corner takes no room.
+     */
+    &:has(
+      > :not(svg, [data-slot$='-icon']):where(
+        [data-slot]:not([data-slot='status-indicator'][data-placement='corner']),
+        :not(:first-child, :last-child)
+      )
+    ) {
+      gap: var(--ui-button-gap);
+
+      & > :is(svg, [data-slot$='-icon']) {
+        margin-inline: 0;
+
+        &:first-child {
+          margin-inline-start: calc(var(--ui-button-icon-outset) * -1);
+        }
+
+        &:last-child {
+          margin-inline-end: calc(var(--ui-button-icon-outset) * -1);
+        }
+      }
+    }
+
+    /*
      * In its tone's colour (above) and underlined as TextLink is, at the text's own size: after
      * the sizes, whose height, padding and type it takes back. A link to a page is a TextLink.
      */

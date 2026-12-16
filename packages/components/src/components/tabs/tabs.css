@@ -230,8 +230,21 @@
           margin-inline: calc(var(--ui-tabs-tab-icon-outset) * -1);
         }
 
-        & > [data-slot='tabs-tab-count'] {
-          margin-inline-start: calc(var(--ui-tabs-tab-icon-outset) * -1);
+        /* Beside a part of the kit or between two elements, its place says its side (button.css). */
+        &:has(> :not(svg):where([data-slot], :not(:first-child, :last-child))) {
+          gap: var(--ui-tabs-tab-gap);
+
+          & > svg {
+            margin-inline: 0;
+
+            &:first-child {
+              margin-inline-start: calc(var(--ui-tabs-tab-icon-outset) * -1);
+            }
+
+            &:last-child {
+              margin-inline-end: calc(var(--ui-tabs-tab-icon-outset) * -1);
+            }
+          }
         }
       }
     }
