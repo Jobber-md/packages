@@ -116,7 +116,7 @@ import {
 } from '@jobber-space/components/table';
 import type { TableSize } from '@jobber-space/components/table';
 import { Tabs, TabsBar, TabsList, TabsTab } from '@jobber-space/components/tabs';
-import { componentTokens, parseTheme, themeToCss } from '@jobber-space/components/theme';
+import { componentTokens } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 import {
@@ -270,9 +270,6 @@ const sidebarLook = {
   '--sidebar-label-text': 'var(--text-inverse)',
 } satisfies Record<`--${string}`, string>;
 
-/** A tone the kit doesn't have, computed from one colour as the kit's own are. */
-const premium = themeToCss(parseTheme({ mode: 'advanced', tones: { premium: '#7c3aed' } }));
-
 const variants = ['solid', 'soft', 'outline', 'ghost', 'link'] as const;
 
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
@@ -282,13 +279,12 @@ const groups = Map.groupBy(componentTokens, ({ component }) => component);
 
 /**
  * The components' own variables: the same form as the kit draws it and with a look of an app's
- * own, a tone and two sizes the kit doesn't have, and the list of every variable.
+ * own, a tone and two sizes the kit doesn't have (the playground's theme.config.ts), and the list of
+ * every variable.
  */
 export function ComponentTokensFoundation() {
   return (
     <>
-      <style>{premium}</style>
-
       <Card>
         <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
           The kit&apos;s look, and an app&apos;s
