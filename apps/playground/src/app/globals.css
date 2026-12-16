@@ -48,6 +48,11 @@ body {
   --ui-tabs-tab-padding: 1.25rem;
   --ui-tabs-tab-font-size: var(--text-md);
   --ui-tabs-tab-line-height: var(--text-md--line-height);
+  --ui-avatar-size: 4.5rem;
+  --ui-avatar-font-size: var(--text-heading-3);
+  --ui-avatar-line-height: var(--text-heading-3--line-height);
+  --ui-icon-tile-size: 4.5rem;
+  --ui-icon-tile-icon-size: 2.25rem;
 }
 
 /* A group's size is on the group, and its parts' variables on the parts. */

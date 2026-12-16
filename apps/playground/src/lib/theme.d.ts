@@ -14,5 +14,7 @@ declare module '@jobber-space/components/theme' {
     segmentedControlSize: '2xl';
     dialogSize: 'xs';
     tableSize: 'xs';
+    avatarSize: '2xl';
+    iconTileSize: '2xl';
   }
 }
