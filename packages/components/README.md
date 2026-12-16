@@ -182,7 +182,8 @@ It imports the CSS after the kit's, and names `.theme/theme.d.ts` in the `includ
 
 An app without Tailwind imports `.theme/theme.css` after `styles.css`. `pre…` scripts run by the script's name: a script
 called `dev:web` needs `predev:web`, or `jobber-theme && next dev` in itself. The command runs once; to follow changes
-while the app runs, start `jobber-theme --watch` beside it. `--config` and `--out` take another file and folder, and
+while the app runs, start `jobber-theme --watch` beside it, rather than the command again by hand: Turbopack may miss
+that one write and show the old theme until the next change of CSS. `--config` and `--out` take another file and folder, and
 `--check` fails when the files aren't what the config says, for an app that commits them.
 
 - **A mistake fails the command** with its path, and so the build: a colour that isn't one, a name the kit doesn't have.
@@ -201,7 +202,9 @@ while the app runs, start `jobber-theme --watch` beside it. `--config` and `--ou
   size of text. Each is a custom property of the same name too, `var(--color-promo)`; a name in none of Tailwind's
   namespaces is that alone. A value is one string, a colour per scheme, or a function of the theme's `colors` and
   `seeds`. The kit's own names are refused, and the message says where they are set. A `breakpoint-*` or `container-*` is
-  a plain length, since a query can't read a variable; an animation's `@keyframes` stay in the app's CSS.
+  a plain length, since a query can't read a variable; an animation's `@keyframes` stay in the app's CSS. A `var(--…)`
+  in a value is read where the token is declared, on the page, not on the element that uses it: a token made of a
+  variable its element sets stays in the app's CSS, in `@theme inline`.
 - **Node runs the file,** so its imports are ones Node resolves: a package, or a relative path with its extension. A theme
   read from somewhere first, a file or an API, is awaited in the config, or exported as a promise. It is then fixed when
   the app is built; one that changes while the app runs is a tenant's.

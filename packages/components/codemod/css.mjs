@@ -63,7 +63,8 @@ const appearanceSlots = { Radio: 'radio', RowList: 'row-list' };
 
 /**
  * The shared looks (src/styles/shared/) that are plain classes, so a variant before one draws
- * nothing. `container` and `sidebar-glide` are utilities too (bridge.css) and take one.
+ * nothing. `container` and `sidebar-glide` are utilities too (bridge.css) and take one, and so does
+ * `scrollbar-none`, which Tailwind has under the same name.
  */
 export const sharedLooks = [
   'anchored-motion',
@@ -109,7 +110,6 @@ export const sharedLooks = [
   'scroll-fade-x',
   'scroll-fade-y',
   'scrollbar-hover',
-  'scrollbar-none',
   'scrollbar-stable',
   'sheet-presentation',
   'sidebar-fade',
@@ -388,7 +388,7 @@ function partNotes(text) {
           );
         }
 
-        if (attributes.has('mark')) {
+        if (attributes.has('mark') && !/(?<![\w:-])size-full(?![\w-])/.test(valueOf('mark'))) {
           notes.add(
             "SidebarBrand's `mark`: a child with a size of its own (`size-8`) keeps it now, the part no longer stretches it: give it `size-full`",
           );

@@ -1,7 +1,8 @@
 'use client';
 
-import { DownloadIcon, SettingsIcon } from 'lucide-react';
+import { DownloadIcon, ListFilterIcon, SettingsIcon } from 'lucide-react';
 
+import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
 
 export default function WithIcon() {
@@ -10,6 +11,11 @@ export default function WithIcon() {
       <Button variant="outline" tone="neutral">
         <DownloadIcon aria-hidden />
         Export
+      </Button>
+      <Button variant="outline" tone="neutral">
+        <ListFilterIcon aria-hidden />
+        Filters
+        <Badge>3</Badge>
       </Button>
       <Button variant="ghost" tone="neutral" aria-label="Settings">
         <SettingsIcon aria-hidden />

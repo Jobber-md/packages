@@ -148,10 +148,14 @@ test('the shared looks listed are every class that is no utility of the bridge',
     ),
   );
   const bridge = readFileSync(new URL('styles/bridge.css', src), 'utf8');
+  // Tailwind's own utility too, so it takes a variant.
+  const tailwinds = ['scrollbar-none'];
 
   assert.deepEqual(
     sharedLooks,
-    [...new Set(classes)].filter((name) => !bridge.includes(`@utility ${name} {`)).toSorted(),
+    [...new Set(classes)]
+      .filter((name) => !bridge.includes(`@utility ${name} {`) && !tailwinds.includes(name))
+      .toSorted(),
   );
 });
 
@@ -211,6 +215,13 @@ test("SidebarBrand's frame and the size of its mark are listed", () => {
     /^`border-neutral` on SidebarBrand.*`sidebar-collapsed:border-transparent`/,
   );
   assert.match(notes[1], /^SidebarBrand's `mark`/);
+
+  assert.deepEqual(
+    transformScript(
+      `${kit}<SidebarBrand mark={<Logo className="size-full" />}>Acme</SidebarBrand>;\n`,
+    ).notes,
+    [],
+  );
 });
 
 /** Whether a rule of the part's, under a state, sets the property: the rules around it, joined. */

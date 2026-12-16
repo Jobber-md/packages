@@ -66,6 +66,23 @@
       & > svg {
         margin-inline: calc(var(--ui-toggle-icon-outset) * -1);
       }
+
+      /* Beside a part of the kit or between two elements, its place says its side (button.css). */
+      &:has(> :not(svg):where([data-slot], :not(:first-child, :last-child))) {
+        gap: var(--ui-toggle-gap);
+
+        & > svg {
+          margin-inline: 0;
+
+          &:first-child {
+            margin-inline-start: calc(var(--ui-toggle-icon-outset) * -1);
+          }
+
+          &:last-child {
+            margin-inline-end: calc(var(--ui-toggle-icon-outset) * -1);
+          }
+        }
+      }
     }
 
     &:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
