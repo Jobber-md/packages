@@ -1,5 +1,129 @@
 # @jobber-space/components
 
+## 0.0.13
+
+### Patch Changes
+
+- b83be45: Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs and SegmentedControl can be set from outside, as Button, Badge, Card
+  and the fields are. Nothing looks different until an app sets something.
+  
+  - **Component tokens.** `--checkbox-*`, `--radio-*`, `--switch-*`, `--slider-*`, `--chip-*`, `--toggle-*`, `--tabs-*` and
+    `--segmented-control-*` set sizes, corners, borders, type and colours, on the page or on any part of it. What is chosen
+    (checked, pressed, the open tab) is `selected`: `--checkbox-selected-bg`, `--chip-selected-bg-hover`. The README has the
+    table, `componentTokens` every name with its default.
+  - **One segmented look.** `--segmented-control-*` sets the track and the raised segment of a SegmentedControl, of segmented
+    Tabs and of a segmented ToggleGroup alike; their sizes stay each one's own.
+  - **Sizes of an app's own** for Chip, Tabs and SegmentedControl: `chipSize`, `tabsSize` and `segmentedControlSize` in
+    `ThemeExtensions`.
+  - A Switch's knob slides as far as the track leaves it, so a wider switch needs `--switch-width` alone.
+  - `componentTokens` also lists `--chart-axis-y-width`, `--chart-line-width` and `--scroll-fade-size`, which apps could set
+    already.
+- c8f156d: Button, Badge, Card and every field can be set from outside, and an app can add tones and sizes of its own. Nothing looks
+  different until an app sets something.
+  
+  - **Component tokens.** `--button-*`, `--badge-*`, `--card-*` and `--input-*` (Input, Select, Combobox, DatePicker and the
+    other fields alike) set the height, padding, gap, corners, border, type, shadow and colours, for one size
+    (`--button-height-sm`), for every size (`--button-height`) or for a variant (`--button-outline-bg-hover`), on the page
+    or on any part of it. `componentTokens` in `@jobber-space/components/theme` lists every one with its default; the README
+    has the table.
+  - **Tones of an app's own.** `data-tone` gives an element its `--tone-*` colours again and every component that takes a tone
+    reads them, so `tones: { premium: '#7c3aed' }` in a theme (`parseTheme`, `themeToCss`, `generateColors`) works in all of
+    them.
+  - **Sizes of an app's own.** A rule on `[data-size='2xl']` sets the variables a family reads (`--ui-button-height` …).
+  - `ThemeExtensions`, an interface an app extends, adds both to the `tone` and `size` props' types.
+  - Buttons that aren't a Button (a dialog's answers, a picker's clear button, CopyButton, a carousel's arrows) and the
+    skeletons follow the same variables. A square button is as wide as it is high: it reads `--height-control-*`, no longer
+    `--size-control-*`.
+  - The private `--ui-control-h` is `--ui-input-height`, `--ui-card-p` is `--ui-card-padding` and `--ui-card-r` is
+    `--ui-card-radius`.
+- 1e24899: The codemod to the CSS looks (`codemod/css.mjs`) takes `tv` and `VariantProps` from `tailwind-variants/lite`, the build
+  the kit's own was: an app already moved to `tailwind-variants` changes the import by hand. It renames `data-appearance`
+  only on Radio and RowList, which wrote it, and leaves an app's own. It now lists what breaks with no type error: a shared
+  look under a variant (`max-md:scroll-fade-x`), a theme variable under its old Tailwind name
+  (`var(--background-color-surface)`), a colour utility that takes a component's hover and pressed colours away, and
+  SidebarBrand's frame and mark. The README says what to write instead, and lists `scroll-fade-x` and `scroll-fade-y` among
+  the shared looks.
+- 6d95d0b: Table, RowList, DataList, Pagination, Breadcrumb and Sidebar can be set from outside, as the controls and the popups are.
+  Nothing looks different until an app sets something, but for a plain `<td>` in a dense table (`size="sm"`): it takes the
+  dense type, as a `TableCell` does.
+  
+  - **Tables and lists.** `--table-*` sets a frame, the head, the rows by size (`--table-row-height-sm`), hover and selection,
+    and what a cell holds (`--table-name-*`, `--table-meta-*`, `--table-fact-*`); `--row-*` a RowList's rows and their title
+    and facts; `--data-list-*` the gaps and the type by size.
+  - **Navigation.** `--sidebar-*` sets the panel, `--sidebar-item-*` its items (`--sidebar-item-height`,
+    `--sidebar-item-selected-bg`), `--sidebar-inset-*` the page beside it; `--pagination-*` and `--breadcrumb-*` theirs. The
+    folded sidebar's flyout is a popup: it takes `--popup-*` and `--popup-item-*`.
+  - **Sizes of an app's own** for Table and DataList: `tableSize` and `dataListSize` in `ThemeExtensions`.
+  - `-padding-block` joins the words a variable's name ends with: the room over and under, where the sides have their own.
+- 20e6755: A Button, Chip, Toggle, segmented tab or SegmentedControl's item with an icon, text and one more part
+  (`<ListFilterIcon /> Filters <Badge>3</Badge>`) has the same gap between all of them: the one before the part was 4px
+  wider in a Button. An element of an app's own after the text gets the same with a `data-slot` on it. A button whose label
+  hides on a phone is square by itself, so a smaller padding there (`max-sm:px-2.5`) goes. The codemod to the CSS looks no
+  longer lists `scrollbar-none` under a variant, which Tailwind has too, nor a SidebarBrand's `mark` already `size-full`.
+- bf96423: An icon beside the text of a Chip, a segmented tab, a SegmentedControl's item or a Toggle has the same room at its side
+  as above and below it, as in a Button: it stands 2 to 5px closer to the edge, the gap to the text stays as it was, and
+  the part is as much narrower. The options of a RadioGroup and a CheckboxGroup, plain `<label>`s, take presses in the gap
+  between them too, where a click did nothing. A Diagram's controls and node toolbar round their buttons as a Toolbar does
+  (4px in the default theme, 6px before).
+- 9b4995d: Icons and nested corners sit where the eye expects them. An icon beside a Button's text has the same room at its side as
+  above and below it: it stands 4px closer to the edge, on either side, and the gap to the text stays as it was, so a
+  button with an icon is 4px narrower. `--card-inner-radius` is at least half of the card's radius: it was 0 at every
+  padding of the default theme, so what used it was square. A Toolbar's buttons, toggles, links and inputs round
+  concentrically with its frame (4px in the default theme, 6px before).
+- e7b6efa: Select, Combobox, Autocomplete, Menu, Command, Popover, HoverCard, Tour, Dialog, AlertDialog, Drawer and Tooltip can be
+  set from outside, as the controls are. Nothing looks different until an app sets something.
+  
+  - **One panel, one kind of row.** `--popup-*` sets the surface of every popup opened at a trigger, `--popup-item-*` the rows
+    of every list: size, type, corners, icons, the highlighted row (`--popup-item-bg-hover`) and the chosen one
+    (`--popup-item-selected-bg`, `-text`, `-icon`).
+  - **Dialogs:** `--dialog-*` sets a Dialog and an AlertDialog: width by size (`--dialog-width-lg`), padding, the gap between
+    its parts, corners, border, shadow, colours and the type of its title. `--drawer-*`, `--popover-*`, `--sheet-*`,
+    `--tooltip-*` and `--command-*` set theirs.
+  - **A width of an app's own** for Dialog: `dialogSize` in `ThemeExtensions`, and a rule that sets `--ui-dialog-width`.
+  - The line between two groups of a list reaches the popup's edges whatever `--popup-padding` and `--density` are.
+- ca595ae: The rest of the components can be set from outside, as the controls, the popups and the tables are, so every component now
+  has its variables. Nothing looks different until an app sets something.
+  
+  - **Dates.** `--calendar-*` sets a day's size by `size` (`--calendar-day-size-sm`), its corners and colours
+    (`--calendar-day-selected-bg`, `--calendar-range-bg`), the weekdays, the month's name and the buttons;
+    `--date-input-*` a typed date's parts. The presets beside a range's months are a popup's rows (`--popup-item-*`).
+  - **Charts and Diagram.** `--chart-*` sets the type, the grid and the marks (`--chart-height`, `--chart-column-radius`,
+    `--chart-bar-track-size`), `--diagram-*` the grid, the ports, the edges and the minimap.
+  - **Media.** AudioPlayer, Carousel, ImageViewer, ImageCropper, ColorPicker, FileDropzone and Avatar.
+  - **Feedback.** Alert, Toast, Empty, Status, Progress, Meter, ProgressRing, Message, Skeleton and Spinner.
+  - **Structure and navigation.** Toolbar, NavigationMenu, Menubar, ActionBar, Tree, Accordion, Contents, Field, CodeBlock,
+    IconTile, Kbd, ChoiceCard and the small ones.
+  - **Sizes of an app's own** for Avatar, Calendar, IconTile, ProgressRing and Status: `avatarSize`, `calendarSize`,
+    `iconTileSize`, `progressRingSize` and `statusSize` in `ThemeExtensions`.
+  - **What else follows a family now.** A date's and a code's boxes take `--input-*` (an OTP's border, fill and text), an
+    ImageCropper's zoom `--slider-*`, a Diagram's controls `--toolbar-*`, a date picker's error `--field-error-*`.
+  - A calendar's own `--cell-size`, never documented, is `--ui-calendar-day-size`: an app that set it sets
+    `--calendar-day-size`.
+- 98f32f1: Lengths the components share are tokens, and a component's own variable falls back to them: `--gap-control-xs`, `-sm`
+  and `-md` (4, 6 and 8px) between an icon and the text of a control, and `--padding-surface-2xs` to `-xl` (4 to 24px, by
+  `--density`) inside a card, a popup, a dialog and the other surfaces. New variables of a component's own: `--button-gap`,
+  `--chip-gap`, `--tabs-tab-gap`, `--segmented-control-item-gap` and `--toggle-gap`. Tailwind has the tokens as utilities
+  (`gap-control-md`, `p-surface-lg`, `-mx-control-icon`). Nothing looks different with the default theme. A surface's
+  padding now follows `--density` where the controls' sizes already did: on the page or on an element with
+  `data-color-scheme`, no longer on any other element.
+- 009c283: An app's look is one file, `theme.config.ts`, and a command, `jobber-theme`, that an app runs in `predev` and `prebuild`
+  (README, "An app's own theme"). `defineTheme` takes:
+  
+  - the seeds, the colours by hand, roundness, density, and `tones` of the app's own;
+  - `scales`, the kit's shared steps (`'height-control-md'`, `'radius-lg'`, the type, the shadows, the motion);
+  - `components`, the components' variables (`'button-radius'`, `'card-bg': { light, dark }`);
+  - `sizes` the kit doesn't have (`button: { '2xl': { height: '3.5rem' } }`);
+  - `tokens` of the app's own, with their Tailwind utilities (`'color-promo': { light, dark }`).
+  
+  The command writes the CSS the app imports, the types of its `tone` and `size`, so `declare module` by hand isn't needed,
+  and a config for `cn`. A wrong name or value fails it, with the path. It takes the place of `--seed-brand` in an app's
+  CSS, which does nothing since the colours are computed in JavaScript. Nothing changes for an app without the file.
+  
+  `themeToCss` and `themeToStyle` take the app's theme as `base`. Without it, a tenant's colour equal to the kit's default
+  was left out, and an app with colours of its own showed those instead.
+- 0f2ca8e: Sidebar: its drawer on a phone has its padding (12px, or `--sidebar-padding`). It had none: the menu's items stood at the
+  drawer's very edge.
+
 ## 0.0.12
 
 ### Patch Changes
