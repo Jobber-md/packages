@@ -43,8 +43,12 @@ const internalFiles = new Set([
   'discard-changes/discard-changes-link.d.ts',
   'flag/flag-store.d.ts',
   'sidebar/sidebar-drawer.d.ts',
+  'theme/app-theme-to-css.d.ts',
   'theme/color.d.ts',
   'theme/color-space.d.ts',
+  'theme/css-text.d.ts',
+  'theme/resolve-theme.d.ts',
+  'theme/token-value.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
@@ -53,6 +57,13 @@ const internalFiles = new Set([
 const internalNames = new Set([
   // APCA on two colours already read, for generateColors' search; `contrast` is the public one.
   'theme/lightnessContrast',
+  // What `jobber-theme` reads (bin/theme-files.mjs): the names an app's config may set, a check of
+  // what it exports, and what a page has before a theme.
+  'theme/isPlain',
+  'theme/scaleTokens',
+  'theme/sizeFamilies',
+  'theme/sizeFamily',
+  'theme/under',
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',
   'date-picker/PickerRoot',
@@ -136,6 +147,7 @@ const publicTheme = [
   'componentTokens',
   'contrast',
   'defaultSeeds',
+  'defineTheme',
   'generateColors',
   'parseTheme',
   'readTokens',

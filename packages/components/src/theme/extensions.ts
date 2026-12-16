@@ -1,7 +1,7 @@
 /**
  * What an app adds to the kit's own values, for the types alone: a `tone` of its own, and the sizes
- * it gave a family of components. Empty here; an app declares what its CSS holds, once, and the
- * props take it:
+ * it gave a family of components. Empty here: `jobber-theme` declares what an app's theme.config
+ * holds, and the props take it. An app without one declares what its CSS holds itself:
  *
  * ```ts
  * declare module '@jobber-space/components/theme' {

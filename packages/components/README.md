@@ -56,7 +56,8 @@ colors.fill['bg-primary']; // { light: '#3d63dd', dark: '#…' }
 colors.text['text-primary']; // the brand's text, Lc 75 on every surface
 ```
 
-An app with colours of its own writes them with `themeToCss`, in its root layout, on the server: no provider, no flash.
+An app with colours of its own names them in its `theme.config.ts` ("An app's own theme", below). Colours known only at
+run time, a tenant's, are written with `themeToCss`, in the root layout, on the server: no provider, no flash.
 The values sit outside layers, so they beat the kit's `@layer theme` whatever the order of the stylesheets.
 
 ```tsx
@@ -116,6 +117,106 @@ own takes the same colours with `data-tone="premium"` and `var(--tone-subtle)`, 
 
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
 '#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
+
+### An app's own theme
+
+Everything an app changes in the look is one file beside its `package.json`:
+
+```ts
+// theme.config.ts
+import { defineTheme } from '@jobber-space/components/theme';
+
+export default defineTheme({
+  // The dials: every colour, corner and control size is computed from these.
+  seeds: { brand: '#3d63dd' },
+  roundness: 3,
+  density: 0.875,
+
+  // A tone of its own: <Button tone="premium">.
+  tones: { premium: '#7c3aed' },
+
+  // A step of the kit's shared scales, for everything that reads it.
+  scales: { 'height-control-md': '2.5rem', 'radius-lg': '0.625rem' },
+
+  // One component's variables ("Component tokens", below).
+  components: {
+    'button-radius': '999px',
+    'card-shadow': 'none',
+    'tooltip-bg': { light: '#171717', dark: '#f5f5f5' },
+  },
+
+  // A size the kit doesn't have: <Button size="2xl">.
+  sizes: { button: { '2xl': { height: '3.5rem', padding: '1.75rem' } } },
+
+  // Tokens of its own: bg-promo, gap-section, var(--color-hero).
+  tokens: {
+    'color-promo': { light: '#8a5a00', dark: '#ffd27a' },
+    'gap-section': '2.5rem',
+    'color-hero': ({ seeds }) => `oklch(from ${seeds.brand} 0.3 c h)`,
+  },
+});
+```
+
+`jobber-theme` writes it into `.theme/` (a line for `.gitignore`): the CSS, its keys for Tailwind, the types of the new
+`tone` and `size`, and the config for `cn`. The app runs it before its bundler and its type check:
+
+```json
+{
+  "scripts": {
+    "predev": "jobber-theme",
+    "dev": "next dev",
+    "prebuild": "jobber-theme",
+    "build": "next build",
+    "typecheck": "jobber-theme && tsc --noEmit"
+  }
+}
+```
+
+It imports the CSS after the kit's, and names `.theme/theme.d.ts` in the `include` of its `tsconfig.json`:
+
+```css
+@import 'tailwindcss';
+@import '@jobber-space/components/tailwind.css';
+@import '../../.theme/tailwind.css';
+```
+
+An app without Tailwind imports `.theme/theme.css` after `styles.css`. `pre…` scripts run by the script's name: a script
+called `dev:web` needs `predev:web`, or `jobber-theme && next dev` in itself. The command runs once; to follow changes
+while the app runs, start `jobber-theme --watch` beside it. `--config` and `--out` take another file and folder, and
+`--check` fails when the files aren't what the config says, for an app that commits them.
+
+- **A mistake fails the command** with its path, and so the build: a colour that isn't one, a name the kit doesn't have.
+  An editor underlines a wrong name before that.
+- **`seeds`, `light`, `dark`, `tones`, `roundness`, `density`** are the parts of a stored theme ("The theme at run
+  time", below). A `--seed-brand` in an app's CSS does nothing: the colours are computed before the CSS.
+- **`scales`** are the radii, the controls' heights, paddings and gaps, the surfaces' paddings, the type, the icons, the
+  shadows, the motion and the fixed sizes, by their names in `tokens.css` without `--`. A step set here no longer follows
+  its dial, and a duration stays 0 for a reader who asks for less motion. `font-scale` scales the whole type.
+- **`components`** takes a string or a colour per scheme. `var(--…)` reads the theme, a tenant's too.
+- **`sizes`** are by family: `button`, `input`, `badge`, `card`, `chip`, `tabs`, `segmentedControl`, `dialog`, `table`,
+  `dataList`. What one leaves out is the middle size's (a badge's, the small one's). A size may also set a component's
+  variable by its whole name (`'table-head-font-size'`), for what is inside an element of that size.
+- **`tokens`** are the app's own, by their key in Tailwind's theme without `--`: `color-promo` gives `bg-promo`,
+  `text-promo` and `border-promo`, `gap-section` gives `gap-section`, `text-display` with `text-display--line-height` a
+  size of text. Each is a custom property of the same name too, `var(--color-promo)`; a name in none of Tailwind's
+  namespaces is that alone. A value is one string, a colour per scheme, or a function of the theme's `colors` and
+  `seeds`. The kit's own names are refused, and the message says where they are set. A `breakpoint-*` or `container-*` is
+  a plain length, since a query can't read a variable; an animation's `@keyframes` stay in the app's CSS.
+- **Node runs the file,** so its imports are ones Node resolves: a package, or a relative path with its extension. A theme
+  read from somewhere first, a file or an API, is awaited in the config, or exported as a promise. It is then fixed when
+  the app is built; one that changes while the app runs is a tenant's.
+
+An app whose tenants have themes gives its own as the `base`, so a tenant's is laid over it and the app's computed
+tokens follow:
+
+```tsx
+import theme from '../../theme.config';
+
+<style id="theme">{themeToCss(parseTheme(await getTenantTheme()), { base: theme })}</style>;
+```
+
+A colour the app set by hand in `light` or `dark` gives way where the tenant changes what it is computed from: the app's
+own `bg-primary` doesn't hide a tenant's brand. The `base` is the theme itself, not a promise of it.
 
 ### Component tokens
 
@@ -197,7 +298,8 @@ padding and a radius for now (`--toast-radius`, `--calendar-padding` …). `comp
 
 ### Sizes and tones of an app's own
 
-A size the kit doesn't have is a rule on its `data-size`, which sets the variables the family reads:
+They are `sizes` and `tones` of the app's `theme.config.ts` (above), which writes the CSS and the types. In an app without
+one, a size the kit doesn't have is a rule on its `data-size`, which sets the variables the family reads:
 
 ```css
 [data-size='2xl'] {
@@ -244,6 +346,7 @@ app's own (`advanced`).
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `generateColors`  | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
 | `colorTokens`     | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
+| `defineTheme`     | An app's own theme, checked: `theme.config.ts`                                                                           |
 | `parseTheme`      | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
 | `themeToCss`      | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
 | `themeToStyle`    | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
@@ -303,7 +406,7 @@ pnpm exec cn build --css src/app/globals.css --config node_modules/@jobber-space
 ```
 
 The config teaches `cn` the theme's size namespaces (`h-control-md`, `size-icon-sm` …), which it doesn't read by
-itself.
+itself. An app with tokens of its own takes `.theme/cn.config.mjs` instead, which has both.
 
 ```ts
 // src/lib/cn.ts
