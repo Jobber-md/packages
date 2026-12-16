@@ -1,5 +1,9 @@
 /*
  * A scroller whose scrollbars sit over its edges. The parts are ui-sdk's, with their own slots.
+ *
+ * What a project may set (README, "Component tokens"): the bar's thickness
+ * (`--scroll-area-scrollbar-size`), its thumb (`--scroll-area-thumb-*`) and the button to the end
+ * (`--scroll-area-button-*`).
  */
 @layer components {
   [data-slot='scroll-area'] {
@@ -47,20 +51,20 @@
     }
 
     &[data-orientation='horizontal'] {
-      height: 0.625rem;
+      height: var(--scroll-area-scrollbar-size, 0.625rem);
       flex-direction: column;
     }
 
     &[data-orientation='vertical'] {
-      width: 0.625rem;
+      width: var(--scroll-area-scrollbar-size, 0.625rem);
     }
   }
 
   /* The theme's scrollbar colour (Lc 53), the one native scrollbars use too. */
   [data-slot='scroll-area-thumb'] {
     flex: 1;
-    border-radius: var(--radius-pill);
-    background-color: var(--border-control);
+    border-radius: var(--scroll-area-thumb-radius, var(--radius-pill));
+    background-color: var(--scroll-area-thumb-bg, var(--border-control));
   }
 
   /*
@@ -74,26 +78,26 @@
     left: 50%;
     z-index: 10;
     display: flex;
-    width: var(--size-control-md);
-    height: var(--size-control-md);
+    width: var(--scroll-area-button-size, var(--size-control-md));
+    height: var(--scroll-area-button-size, var(--size-control-md));
     translate: -50% 0.5rem;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-pill);
+    border-radius: var(--scroll-area-button-radius, var(--radius-pill));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
+    border-width: var(--scroll-area-button-border-width, 1px);
+    border-color: var(--scroll-area-button-border, var(--border-neutral));
+    background-color: var(--scroll-area-button-bg, var(--surface-overlay));
+    color: var(--scroll-area-button-text, var(--text-neutral));
     opacity: 0;
-    box-shadow: var(--elevation-raised);
+    box-shadow: var(--scroll-area-button-shadow, var(--elevation-raised));
     transition-property: opacity, translate;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--scroll-area-button-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
@@ -108,8 +112,8 @@
     }
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--scroll-area-button-icon-size, var(--size-icon-md));
+      height: var(--scroll-area-button-icon-size, var(--size-icon-md));
     }
   }
 }

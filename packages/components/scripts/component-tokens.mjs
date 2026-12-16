@@ -42,7 +42,7 @@ export const properties = [
 ];
 
 /** The states and the sizes a name may end with. */
-export const suffixes = ['hover', 'pressed', 'sm', 'md', 'lg', 'xl', '2xl'];
+export const suffixes = ['hover', 'pressed', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
 
 const name = new RegExp(`^([a-z][a-z-]*?)-(${properties.join('|')})(?:-(${suffixes.join('|')}))?$`);
 
@@ -180,7 +180,8 @@ export function componentTokens() {
 export function componentTokensModule() {
   const quote = (text) => `'${text.replaceAll("'", "\\'")}'`;
 
-  const lines = componentTokens().map(
+  const tokens = componentTokens();
+  const lines = tokens.map(
     (token) =>
       `  { name: ${quote(token.name)}, component: ${quote(token.component)}, defaults: [${token.defaults.map(quote).join(', ')}] },`,
   );
@@ -206,6 +207,10 @@ export interface ComponentToken {
 export const componentTokens: readonly ComponentToken[] = [
 ${lines.join('\n')}
 ];
+
+/** The name of one of them: what \`components\` of \`defineTheme\` takes. */
+export type ComponentTokenName =
+${tokens.map((token) => `  | '${token.name}'`).join('\n')};
 `;
 }
 

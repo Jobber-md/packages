@@ -13,7 +13,11 @@
     "url": "git+https://github.com/Jobber-md/packages.git",
     "directory": "packages/components"
   },
+  "bin": {
+    "jobber-theme": "./bin/jobber-theme.mjs"
+  },
   "files": [
+    "bin",
     "dist",
     "src",
     "codemod",

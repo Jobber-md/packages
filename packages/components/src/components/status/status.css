@@ -7,31 +7,67 @@
  * The dot (StatusIndicator) takes the Status's tone and size: the root hands its colour down as
  * --status-dot, resolved on the root, so an indicator's own `data-tone` changes nothing inside a
  * Status. On its own (a row's urgency, the corner of an icon button) it takes its own.
+ *
+ * What a project may set (README, "Component tokens"): the word's type, the dot's size and the gap
+ * between them by size (`--status-font-size-sm`, `--status-indicator-size-lg`, `--status-gap` …),
+ * the word's colour (`--status-text`) and the dot's colour and corners (`--status-indicator-bg`,
+ * `--status-indicator-radius`). A size of an app's own sets `--ui-status-font-size`,
+ * `-line-height`, `-gap` and `-indicator-size`.
  */
 
 @layer components {
+  /* A dot of its own has its own size; one in a Status takes the Status's. */
+  :is([data-slot='status'], [data-slot='status-indicator']:not(:where([data-slot='status'] *))) {
+    --ui-status-font-size: var(--status-font-size-md, var(--status-font-size, var(--text-sm)));
+    --ui-status-line-height: var(
+      --status-line-height-md,
+      var(--status-line-height, var(--text-sm--line-height))
+    );
+    --ui-status-gap: var(--status-gap-md, var(--status-gap, 0.5rem));
+    --ui-status-indicator-size: var(
+      --status-indicator-size-md,
+      var(--status-indicator-size, 0.4375rem)
+    );
+
+    &[data-size='sm'] {
+      --ui-status-font-size: var(--status-font-size-sm, var(--status-font-size, var(--text-xs)));
+      --ui-status-line-height: var(
+        --status-line-height-sm,
+        var(--status-line-height, var(--text-xs--line-height))
+      );
+      --ui-status-gap: var(--status-gap-sm, var(--status-gap, 0.375rem));
+      --ui-status-indicator-size: var(
+        --status-indicator-size-sm,
+        var(--status-indicator-size, 0.375rem)
+      );
+    }
+
+    &[data-size='lg'] {
+      --ui-status-font-size: var(--status-font-size-lg, var(--status-font-size, var(--text-md)));
+      --ui-status-line-height: var(
+        --status-line-height-lg,
+        var(--status-line-height, var(--text-md--line-height))
+      );
+      --ui-status-gap: var(--status-gap-lg, var(--status-gap, 0.5rem));
+      --ui-status-indicator-size: var(
+        --status-indicator-size-lg,
+        var(--status-indicator-size, 0.5rem)
+      );
+    }
+  }
+
   [data-slot='status'] {
-    --status-dot: var(--text-neutral-subtle);
+    --status-dot: var(--status-indicator-bg, var(--text-neutral-subtle));
     display: inline-block;
     max-width: 100%;
     min-width: 0;
     vertical-align: bottom;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral);
+    font-size: var(--ui-status-font-size);
+    line-height: var(--ui-status-line-height);
+    color: var(--status-text, var(--text-neutral));
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      --status-dot: var(--tone-text);
-    }
-
-    &[data-size='sm'] {
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-    }
-
-    &[data-size='lg'] {
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
+      --status-dot: var(--status-indicator-bg, var(--tone-text));
     }
 
     /*
@@ -52,25 +88,15 @@
 
   [data-slot='status-indicator'] {
     display: inline-block;
-    width: 0.4375rem;
-    height: 0.4375rem;
+    width: var(--ui-status-indicator-size);
+    height: var(--ui-status-indicator-size);
     flex-shrink: 0;
-    border-radius: calc(infinity * 1px);
+    border-radius: var(--status-indicator-radius, calc(infinity * 1px));
     background-color: currentcolor;
-    color: var(--text-neutral-subtle);
+    color: var(--status-indicator-bg, var(--text-neutral-subtle));
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      color: var(--tone-text);
-    }
-
-    &[data-size='sm'] {
-      width: 0.375rem;
-      height: 0.375rem;
-    }
-
-    &[data-size='lg'] {
-      width: 0.5rem;
-      height: 0.5rem;
+      color: var(--status-indicator-bg, var(--tone-text));
     }
 
     /* The corner of an icon button (`relative`), cut out of the page by a ring of its colour. */
@@ -88,25 +114,9 @@
     [data-slot='status'] & {
       position: relative;
       top: -1px;
-      margin-inline-end: 0.5rem;
+      margin-inline-end: var(--ui-status-gap);
       vertical-align: middle;
       color: var(--status-dot);
-    }
-
-    [data-slot='status'][data-size='sm'] & {
-      margin-inline-end: 0.375rem;
-      width: 0.375rem;
-      height: 0.375rem;
-    }
-
-    [data-slot='status'][data-size='md'] & {
-      width: 0.4375rem;
-      height: 0.4375rem;
-    }
-
-    [data-slot='status'][data-size='lg'] & {
-      width: 0.5rem;
-      height: 0.5rem;
     }
   }
 }

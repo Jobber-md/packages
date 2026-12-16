@@ -41,7 +41,7 @@
 
     &[data-none],
     &[data-placeholder] {
-      color: var(--text-neutral-muted);
+      color: var(--input-placeholder, var(--text-neutral-muted));
     }
   }
 

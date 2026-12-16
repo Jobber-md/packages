@@ -1,11 +1,13 @@
 /*
  * Spinner: work in progress, as an icon of the medium size that turns, still where the reader asks
  * for less motion. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its size (`--spinner-size`).
  */
 @layer components {
   [data-slot='spinner'] {
-    width: var(--size-icon-md);
-    height: var(--size-icon-md);
+    width: var(--spinner-size, var(--size-icon-md));
+    height: var(--spinner-size, var(--size-icon-md));
     flex-shrink: 0;
     animation: spin 1s linear infinite;
 

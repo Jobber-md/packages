@@ -3,10 +3,14 @@
  * `sortable-item` and `sortable-handle`. An item shows its state, which a row's own look can
  * build on: picked up with the keys, an outline; dragged, a faint place-holder where it will
  * land, while its copy (`data-drag-preview`) follows the pointer, raised. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): an item's corners, and its shadow while it
+ * is carried (`--sortable-item-*`), and the handle's icon, colour and corners
+ * (`--sortable-handle-*`).
  */
 @layer components {
   [data-slot='sortable-item'] {
-    border-radius: var(--radius-md);
+    border-radius: var(--sortable-item-radius, var(--radius-md));
 
     &[data-moving]:not([data-dragging]) {
       outline-width: 2px;
@@ -20,7 +24,7 @@
     }
 
     &[data-drag-preview] {
-      box-shadow: var(--elevation-overlay);
+      box-shadow: var(--sortable-item-shadow, var(--elevation-overlay));
     }
   }
 
@@ -34,22 +38,22 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-sm);
+    border-radius: var(--sortable-handle-radius, var(--radius-sm));
     touch-action: none;
     -webkit-user-select: none;
     user-select: none;
 
     cursor: grab;
-    color: var(--text-neutral-subtle);
+    color: var(--sortable-handle-text, var(--text-neutral-subtle));
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--sortable-handle-icon-size, var(--size-icon-md));
+      height: var(--sortable-handle-icon-size, var(--size-icon-md));
     }
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--sortable-handle-text-hover, var(--text-neutral));
       }
     }
 

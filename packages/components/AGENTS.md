@@ -88,10 +88,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`shared/popup.css`) and
   `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
-  by pointer or by arrow keys. Button, Badge, Card, the fields, Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs,
-  SegmentedControl, the popups, Dialog, Drawer, Command, Tooltip, Table, RowList, DataList, Pagination, Breadcrumb and
-  Sidebar have the whole set; the other components have a padding and a radius, e.g.
-  `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
+  by pointer or by arrow keys. Every component has a set, so a new one comes with its own: the sizes, corners,
+  type and colours an app would brand read a variable first (`color: var(--toast-text, var(--text-neutral))`); what holds
+  the layout together and small secondary text take the theme's. A token added or gone:
   `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
   `test/component-tokens.test.mjs`, and the README's table names it.
   The theme's value is a step of a shared scale: `--gap-control-*` between an icon and the text of a control,
@@ -156,6 +155,14 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
   from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
   holds; the test holds every threshold for random seeds.
+- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS and types by `jobber-theme`
+  (`bin/jobber-theme.mjs`; the files are `bin/theme-files.mjs`'s) and the `base` a tenant's is laid over
+  (`src/theme/resolve-theme.ts`). `bin/` is plain JS over `dist`, as the codemods are, so pnpm can link the command
+  before a build. `defineTheme` checks values, the command names: the kit's whole lists stay out of an app that imports
+  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there), `componentTokens`
+  and `sizeFamilies` (a component that takes an app's sizes, `Extended<…>`, is added there with what its CSS reads by
+  size): `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
+  the kit and an app. A change to what the command writes changes every app's files: say so in the changeset.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:

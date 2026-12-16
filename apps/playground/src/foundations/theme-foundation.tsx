@@ -16,6 +16,8 @@ import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
 import { cn } from '#/lib/cn';
 
+import appTheme from '../../theme.config';
+
 /** The two type scales: fluid roles for free text, fixed sizes inside controls. */
 const fluidRoles = [
   ['text-heading-1', 'heading-1 · 600 · 24 → 28'],
@@ -138,7 +140,8 @@ const densitySteps = [
  * controls under another company colour, roundness and density, light and dark side
  * by side. Each preview is a `data-color-scheme` scope with the colours `generateColors` computes
  * from the company colour (`themeToStyle`), as company settings will; the radii and the
- * controls' sizes follow its --roundness and --density.
+ * controls' sizes follow its --roundness and --density. The two tokens under each are the
+ * playground's own (`theme.config.ts`): one fixed, one computed from the company colour.
  */
 export function ThemeFoundation() {
   const [brand, setBrand] = useState('#64748b');
@@ -292,14 +295,14 @@ export function ThemeFoundation() {
           <div className="grid gap-4 md:grid-cols-2">
             <div
               data-color-scheme="light"
-              style={themeToStyle(theme, 'light') as CSSProperties}
+              style={themeToStyle(theme, 'light', { base: appTheme }) as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Light" />
             </div>
             <div
               data-color-scheme="dark"
-              style={themeToStyle(theme, 'dark') as CSSProperties}
+              style={themeToStyle(theme, 'dark', { base: appTheme }) as CSSProperties}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Dark" />
@@ -357,6 +360,10 @@ function ThemePreview({ label }: { label: string }) {
         <li className="text-info">● In progress</li>
         <li className="rounded-md bg-primary-subtle px-2 py-1 text-primary">Current page</li>
       </ul>
+      <p className="rounded-md bg-hero px-3 py-2 text-md text-neutral">
+        <span className="font-medium text-promo">The playground’s own tokens:</span> the plate
+        follows the company colour, the words in front don’t.
+      </p>
       <Card size="sm">
         <CardTitle>Small card</CardTitle>
         <CardContent className="text-md text-neutral-muted">

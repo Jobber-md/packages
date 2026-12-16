@@ -1,6 +1,8 @@
 import { defaultSeeds, parseTheme, themeToCss } from '@jobber-space/components/theme';
 import type { ThemeSeeds } from '@jobber-space/components/theme';
 
+import appTheme from '../../theme.config';
+
 /*
  * The playground's own colours, chosen in its bar (components/site-colors.tsx): the seeds every
  * colour of the theme is computed from, kept in this browser. An app keeps its theme on its server
@@ -26,8 +28,9 @@ const listeners = new Set<() => void>();
 
 let seeds: ThemeSeeds | undefined;
 
+/** Over the playground's own theme, so its computed tokens follow the seeds too. */
 function cssOf(value: ThemeSeeds) {
-  return themeToCss(parseTheme({ mode: 'advanced', seeds: value }));
+  return themeToCss(parseTheme({ mode: 'advanced', seeds: value }), { base: appTheme });
 }
 
 /** The saved seeds, what isn't a colour left out: another version of the playground wrote them. */

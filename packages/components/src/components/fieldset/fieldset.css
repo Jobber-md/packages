@@ -1,17 +1,23 @@
-/* FieldSet: its fields in a column under the legend, titled as a group on the page. Needs tokens.css. */
+/*
+ * FieldSet: its fields in a column under the legend, titled as a group on the page. Needs
+ * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the gap (`--fieldset-gap`) and the legend's
+ * type and colour (`--fieldset-legend-*`).
+ */
 
 @layer components {
   [data-slot='field-set'] {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--fieldset-gap, 1rem);
   }
 
   [data-slot='field-legend'] {
-    font-size: var(--text-heading-3);
-    line-height: var(--text-heading-3--line-height);
+    font-size: var(--fieldset-legend-font-size, var(--text-heading-3));
+    line-height: var(--fieldset-legend-line-height, var(--text-heading-3--line-height));
     letter-spacing: var(--text-heading-3--letter-spacing);
-    font-weight: var(--text-heading-3--font-weight);
-    color: var(--text-neutral);
+    font-weight: var(--fieldset-legend-font-weight, var(--text-heading-3--font-weight));
+    color: var(--fieldset-legend-text, var(--text-neutral));
   }
 }

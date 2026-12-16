@@ -1,56 +1,44 @@
-import { generateColors } from './generate-colors.js';
-import type { ColorScheme, GeneratedColors, SchemeColor } from './generate-colors.js';
+import { block, changedTokens, changedTones, rules, scopes, shape } from './css-text.js';
+import type { ThemeVariables } from './css-text.js';
+import type { AppTheme } from './define-theme.js';
+import type { ColorScheme } from './generate-colors.js';
 import type { ParsedTheme } from './parse-theme.js';
+import { resolveTheme } from './resolve-theme.js';
+import type { ResolvedTheme } from './resolve-theme.js';
 
-/** A theme's custom properties, by name with their dashes: `{ '--bg-primary': '#0f766e' }`. */
-export type ThemeVariables = Record<`--${string}`, string>;
+export type { ThemeVariables } from './css-text.js';
 
-/** Roundness and density: what a theme sets besides its colours. */
-function shape(theme: ParsedTheme): ThemeVariables {
-  const variables: ThemeVariables = {};
-
-  for (const key of ['roundness', 'density'] as const) {
-    const value = theme[key];
-
-    if (typeof value === 'number' && Number.isFinite(value)) {
-      variables[`--${key}`] = String(value);
-    }
-  }
-
-  return variables;
+/** What `themeToCss` and `themeToStyle` take besides the theme. */
+export interface ThemeOptions {
+  /**
+   * The app's own theme (`defineTheme`), which the page already has from `jobber-theme`: a user's
+   * or a tenant's is laid over it, and the app's own tokens follow.
+   */
+  base?: AppTheme | undefined;
 }
 
-/** Every token of the colours, by its name, without the tones. */
-function tokens(colors: GeneratedColors) {
-  const entries: [string, SchemeColor][] = [];
-
-  for (const [group, values] of Object.entries(colors)) {
-    if (group !== 'tones') {
-      entries.push(...Object.entries(values as Record<string, SchemeColor>));
-    }
-  }
-
-  return entries;
-}
-
-/** One value for both schemes: the browser picks its side by `color-scheme`. */
-function both({ light, dark }: SchemeColor) {
-  return light === dark ? light : `light-dark(${light}, ${dark})`;
-}
-
-function block(selector: string, variables: ThemeVariables) {
-  const lines = Object.entries(variables).map(([name, value]) => `  ${name}: ${value};`);
-
-  return lines.length === 0 ? '' : `${selector} {\n${lines.join('\n')}\n}`;
-}
-
-let kitColors: Map<string, string> | undefined;
+let kitTheme: ResolvedTheme | undefined;
 
 /** The kit's own colours, as themes/default.css holds them, to leave out what a theme keeps. */
 function kit() {
-  kitColors ??= new Map(tokens(generateColors()).map(([name, value]) => [name, both(value)]));
+  kitTheme ??= resolveTheme({ mode: 'advanced' });
 
-  return kitColors;
+  return kitTheme;
+}
+
+const baseThemes = new WeakMap<AppTheme, ResolvedTheme>();
+
+/** What the page has before the theme: the app's tokens, or the kit's without one. */
+export function under(base?: AppTheme) {
+  if (base === undefined) {
+    return kit();
+  }
+
+  const resolved = baseThemes.get(base) ?? resolveTheme({ mode: 'advanced' }, base);
+
+  baseThemes.set(base, resolved);
+
+  return resolved;
 }
 
 /**
@@ -64,39 +52,30 @@ function kit() {
  * ```tsx
  * <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
  * ```
+ *
+ * In an app with a theme of its own (`theme.config.ts`), that theme is the `base`: without it a
+ * tenant's colour that happens to be the kit's is left out, and the page keeps the app's.
+ *
+ * ```tsx
+ * <style id="theme">{themeToCss(parseTheme(await getTenantTheme()), { base: theme })}</style>
+ * ```
  */
-export function themeToCss(theme: ParsedTheme) {
-  const colors = generateColors(theme);
-  const variables: ThemeVariables = shape(theme);
+export function themeToCss(theme: ParsedTheme, { base }: ThemeOptions = {}) {
+  const resolved = resolveTheme(theme, base);
+  const before = under(base);
 
-  for (const [name, value] of tokens(colors)) {
-    const css = both(value);
-
-    if (kit().get(name) !== css) {
-      variables[`--${name}`] = css;
-    }
-  }
-
-  const tones = Object.entries(colors.tones).map(([name, values]) =>
-    block(
-      `[data-tone='${name}']`,
-      Object.fromEntries(
-        Object.entries(values).map(([part, value]) => [`--tone-${part}`, both(value)]),
-      ),
-    ),
-  );
-
-  return [block(':root,\n[data-color-scheme]', variables), ...tones]
-    .filter((part) => part !== '')
-    .join('\n\n');
+  return rules([
+    block(scopes, { ...shape(theme), ...changedTokens(resolved, before) }),
+    ...changedTones(resolved, before),
+  ]);
 }
 
 /**
  * A theme's variables for one scheme, for a preview's `style`: every colour, so the element shows
  * the theme whatever the page's own is, with its roundness and density. On an element whose
  * `data-color-scheme` is the same scheme, which makes it a scope: `light` keeps it light on a dark
- * page, `dark` makes it dark on a light one. An app's own tones need their rules (`themeToCss`): a
- * `style` can't hold them.
+ * page, `dark` makes it dark on a light one. With the app's theme as `base`, the app's own tokens
+ * too. An app's own tones need their rules (`themeToCss`): a `style` can't hold them.
  *
  * ```tsx
  * <div data-color-scheme="light" style={themeToStyle(theme, 'light')}>
@@ -104,11 +83,18 @@ export function themeToCss(theme: ParsedTheme) {
  * </div>
  * ```
  */
-export function themeToStyle(theme: ParsedTheme, colorScheme: ColorScheme): ThemeVariables {
-  const variables: ThemeVariables = shape(theme);
+export function themeToStyle(
+  theme: ParsedTheme,
+  colorScheme: ColorScheme,
+  { base }: ThemeOptions = {},
+): ThemeVariables {
+  const variables: ThemeVariables = {
+    ...(base === undefined ? {} : shape(base)),
+    ...shape(theme),
+  };
 
-  for (const [name, value] of tokens(generateColors(theme))) {
-    variables[`--${name}`] = value[colorScheme];
+  for (const [name, value] of resolveTheme(theme, base).values) {
+    variables[`--${name}`] = typeof value === 'string' ? value : value[colorScheme];
   }
 
   return variables;

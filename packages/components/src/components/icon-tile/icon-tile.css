@@ -2,25 +2,33 @@
  * IconTile: an icon in a square or a circle, in a tone. `data-variant` is the look (`outline` by
  * default, `soft`, `solid`), `data-tone` its colours: the tone's text and border, its fill and
  * label colour when solid. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the tile's side and the icon's by size
+ * (`--icon-tile-size-lg`, `--icon-tile-icon-size` …), the corners of a square one
+ * (`--icon-tile-radius`), the border's thickness, and each variant's colours
+ * (`--icon-tile-outline-bg`, `--icon-tile-soft-text`, `--icon-tile-solid-bg` …). A size of an app's
+ * own sets `--ui-icon-tile-size` and `--ui-icon-tile-icon-size`.
  */
 
 @layer components {
   [data-slot='icon-tile'] {
+    --ui-icon-tile-size: var(--icon-tile-size-md, var(--icon-tile-size, 2.5rem));
+    --ui-icon-tile-icon-size: var(--icon-tile-icon-size-md, var(--icon-tile-icon-size, 1.25rem));
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     vertical-align: middle;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: var(--ui-icon-tile-size);
+    height: var(--ui-icon-tile-size);
 
     /* Neutral's outline is a divider's, quieter than a control's edge. */
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
-    color: var(--text-neutral-muted);
+    border-width: var(--icon-tile-border-width, 1px);
+    border-color: var(--icon-tile-outline-border, var(--border-neutral));
+    background-color: var(--icon-tile-outline-bg, var(--surface));
+    color: var(--icon-tile-outline-text, var(--text-neutral-muted));
     border-radius: var(--icon-tile-radius, var(--radius-md));
 
     & svg {
@@ -29,71 +37,65 @@
     }
 
     & svg:not([class*='size-']) {
-      width: 1.25rem;
-      height: 1.25rem;
+      width: var(--ui-icon-tile-icon-size);
+      height: var(--ui-icon-tile-icon-size);
     }
 
     &[data-variant='soft'] {
       border-style: solid;
       border-width: 0;
-      background-color: color-mix(in oklab, currentcolor 10%, transparent);
+      background-color: var(
+        --icon-tile-soft-bg,
+        color-mix(in oklab, currentcolor 10%, transparent)
+      );
+      color: var(--icon-tile-soft-text, var(--text-neutral-muted));
     }
 
     &[data-variant='solid'] {
       border-style: solid;
       border-width: 0;
-      background-color: var(--bg-neutral);
-      color: var(--text-on-neutral);
+      background-color: var(--icon-tile-solid-bg, var(--bg-neutral));
+      color: var(--icon-tile-solid-text, var(--text-on-neutral));
     }
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      color: var(--tone-text);
-      border-color: var(--tone-border);
+      color: var(--icon-tile-outline-text, var(--tone-text));
+      border-color: var(--icon-tile-outline-border, var(--tone-border));
+
+      &[data-variant='soft'] {
+        color: var(--icon-tile-soft-text, var(--tone-text));
+      }
 
       &[data-variant='solid'] {
-        background-color: var(--tone-bg);
-        color: var(--tone-on);
+        background-color: var(--icon-tile-solid-bg, var(--tone-bg));
+        color: var(--icon-tile-solid-text, var(--tone-on));
       }
     }
 
     &[data-size='xs'] {
-      width: 1.5rem;
-      height: 1.5rem;
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-sm);
-        height: var(--size-icon-sm);
-      }
+      --ui-icon-tile-size: var(--icon-tile-size-xs, var(--icon-tile-size, 1.5rem));
+      --ui-icon-tile-icon-size: var(
+        --icon-tile-icon-size-xs,
+        var(--icon-tile-icon-size, var(--size-icon-sm))
+      );
     }
 
     &[data-size='sm'] {
-      width: 2rem;
-      height: 2rem;
-
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-md);
-        height: var(--size-icon-md);
-      }
+      --ui-icon-tile-size: var(--icon-tile-size-sm, var(--icon-tile-size, 2rem));
+      --ui-icon-tile-icon-size: var(
+        --icon-tile-icon-size-sm,
+        var(--icon-tile-icon-size, var(--size-icon-md))
+      );
     }
 
     &[data-size='lg'] {
-      width: 3rem;
-      height: 3rem;
-
-      & svg:not([class*='size-']) {
-        width: 1.5rem;
-        height: 1.5rem;
-      }
+      --ui-icon-tile-size: var(--icon-tile-size-lg, var(--icon-tile-size, 3rem));
+      --ui-icon-tile-icon-size: var(--icon-tile-icon-size-lg, var(--icon-tile-icon-size, 1.5rem));
     }
 
     &[data-size='xl'] {
-      width: 3.5rem;
-      height: 3.5rem;
-
-      & svg:not([class*='size-']) {
-        width: 1.75rem;
-        height: 1.75rem;
-      }
+      --ui-icon-tile-size: var(--icon-tile-size-xl, var(--icon-tile-size, 3.5rem));
+      --ui-icon-tile-icon-size: var(--icon-tile-icon-size-xl, var(--icon-tile-icon-size, 1.75rem));
     }
 
     &[data-radius='full'] {

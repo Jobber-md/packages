@@ -2,6 +2,9 @@
  * Collapsible: a trigger that shows and hides its panel. The panel animates
  * --collapsible-panel-height, as the accordion's does, so its padding goes on a child. Needs
  * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the trigger's gap, corners and type
+ * (`--collapsible-trigger-*`).
  */
 @layer components {
   [data-slot='collapsible'] {
@@ -12,11 +15,11 @@
   [data-slot='collapsible-trigger'] {
     display: inline-flex;
     align-items: center;
-    gap: var(--gap-control-md);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    gap: var(--collapsible-trigger-gap, var(--gap-control-md));
+    border-radius: var(--collapsible-trigger-radius, var(--radius-sm));
+    font-size: var(--collapsible-trigger-font-size, var(--text-md));
+    line-height: var(--collapsible-trigger-line-height, var(--text-md--line-height));
+    font-weight: var(--collapsible-trigger-font-weight, 500);
 
     &[data-disabled] {
       cursor: not-allowed;

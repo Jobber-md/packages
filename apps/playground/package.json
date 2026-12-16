@@ -7,9 +7,9 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "predev": "next typegen",
+    "predev": "jobber-theme && next typegen",
     "dev": "NODE_OPTIONS=\"--max-old-space-size=1536 $NODE_OPTIONS\" next dev --port 3200",
-    "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
+    "typecheck": "jobber-theme && next typegen && tsc -p tsconfig.json --noEmit",
     "lint": "oxlint",
     "format": "oxfmt",
     "visual": "node scripts/visual.mjs"

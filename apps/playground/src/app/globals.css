@@ -5,6 +5,8 @@
 @import '@jobber-space/components/tailwind.css';
 @import '@jobber-space/editor/editor.css';
 @import '@jobber-space/form/form.css';
+/* The playground's own theme, after the kit's: theme.config.ts, written by `jobber-theme`. */
+@import '../../.theme/tailwind.css';
 
 /* Geist, which next/font puts on <html> (src/lib/fonts.ts), as the kit's families. */
 :root {
@@ -14,55 +16,6 @@
 
 body {
   @apply bg-surface font-sans text-neutral;
-}
-
-/*
- * Two sizes the kit doesn't have, as an app adds them (the kit's README, "Sizes and tones of an app's
- * own"): the variables each family reads. Their names are in src/lib/theme.d.ts.
- */
-[data-size='xs'] {
-  --ui-button-height: 1.5rem;
-  --ui-button-padding: 0.5rem;
-  --ui-button-gap: 0.25rem;
-  --ui-button-font-size: var(--text-xs);
-  --ui-button-line-height: var(--text-xs--line-height);
-  --ui-button-icon-size: var(--size-icon-xs);
-  --ui-dialog-width: 19rem;
-  --ui-table-font-size: var(--text-xs);
-  --ui-table-line-height: var(--text-xs--line-height);
-  --ui-table-row-height: 1.75rem;
-  --ui-table-head-height: 1.75rem;
-  --ui-table-cell-padding-block: 0.25rem;
-  --table-head-font-size: var(--text-xs);
-  --table-meta-font-size: var(--text-xs);
-  --table-fact-font-size: var(--text-xs);
-}
-
-[data-size='2xl'] {
-  --ui-button-height: 3.5rem;
-  --ui-button-padding: 1.75rem;
-  --ui-button-font-size: var(--text-lg);
-  --ui-button-line-height: var(--text-lg--line-height);
-  --ui-input-height: 3.5rem;
-  --ui-tabs-tab-height: 3rem;
-  --ui-tabs-tab-padding: 1.25rem;
-  --ui-tabs-tab-font-size: var(--text-md);
-  --ui-tabs-tab-line-height: var(--text-md--line-height);
-}
-
-/* A group's size is on the group, and its parts' variables on the parts. */
-[data-size='2xl'] [data-slot='chip'] {
-  --ui-chip-height: 3.25rem;
-  --ui-chip-padding: 1.25rem;
-  --ui-chip-font-size: var(--text-md);
-  --ui-chip-line-height: var(--text-md--line-height);
-}
-
-[data-size='2xl'] [data-slot='segmented-control-item'] {
-  --ui-segmented-control-item-height: 3rem;
-  --ui-segmented-control-item-padding: 1.25rem;
-  --ui-segmented-control-item-font-size: var(--text-md);
-  --ui-segmented-control-item-line-height: var(--text-md--line-height);
 }
 
 /*

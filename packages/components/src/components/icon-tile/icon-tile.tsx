@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
@@ -15,7 +16,7 @@ export const iconTileVariants = {
 export type IconTileVariant = (typeof iconTileVariants.variant)[number];
 
 /** 24 to 56 px. */
-export type IconTileSize = (typeof iconTileVariants.size)[number];
+export type IconTileSize = Extended<(typeof iconTileVariants.size)[number], 'iconTileSize'>;
 
 /** A square's corners or a circle. */
 export type IconTileRadius = (typeof iconTileVariants.radius)[number];

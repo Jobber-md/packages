@@ -3,6 +3,11 @@
  * thirds while a pointer drags, handles for a box, and a zoom in the look of our Slider. Every
  * part is ui-sdk's, with its own slot; `data-shape`, `data-position`, `data-dragging` are
  * ui-sdk's too. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the well's padding, corners and fill and the
+ * gap under it (`--image-cropper-*`), the crop's border (`--image-cropper-selection-*`), the
+ * dimming round it (`--image-cropper-overlay-bg`), the thirds (`--image-cropper-grid-border`) and
+ * the handles (`--image-cropper-handle-*`). The zoom is a Slider (`--slider-*`).
  */
 @layer components {
   [data-slot='image-cropper'] {
@@ -10,7 +15,7 @@
     width: 100%;
     flex-direction: column;
     align-items: center;
-    gap: 1rem;
+    gap: var(--image-cropper-gap, 1rem);
   }
 
   /*
@@ -21,9 +26,9 @@
   [data-slot='image-cropper-viewport'] {
     isolation: isolate;
     width: 100%;
-    border-radius: var(--radius-lg);
-    background-color: var(--bg-neutral-subtle-pressed);
-    padding: 0.75rem;
+    border-radius: var(--image-cropper-radius, var(--radius-lg));
+    background-color: var(--image-cropper-bg, var(--bg-neutral-subtle-pressed));
+    padding: var(--image-cropper-padding, 0.75rem);
     aspect-ratio: var(--image-cropper-aspect-ratio, 16 / 9);
 
     &[data-disabled] {
@@ -40,9 +45,9 @@
   /* The picture outside the crop is dimmed by its shadow. */
   [data-slot='image-cropper-selection'] {
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--on-media);
-    box-shadow: 0 0 0 100vmax var(--backdrop);
+    border-width: var(--image-cropper-selection-border-width, 1px);
+    border-color: var(--image-cropper-selection-border, var(--on-media));
+    box-shadow: 0 0 0 100vmax var(--image-cropper-overlay-bg, var(--backdrop));
 
     &[data-shape='circle'] {
       border-radius: calc(infinity * 1px);
@@ -73,7 +78,10 @@
       border-inline-style: solid;
       border-inline-width: 1px;
       content: '';
-      border-color: color-mix(in oklab, var(--on-media) 60%, transparent);
+      border-color: var(
+        --image-cropper-grid-border,
+        color-mix(in oklab, var(--on-media) 60%, transparent)
+      );
     }
 
     &::after {
@@ -84,7 +92,10 @@
       border-block-style: solid;
       border-block-width: 1px;
       content: '';
-      border-color: color-mix(in oklab, var(--on-media) 60%, transparent);
+      border-color: var(
+        --image-cropper-grid-border,
+        color-mix(in oklab, var(--on-media) 60%, transparent)
+      );
     }
   }
 
@@ -107,9 +118,9 @@
     &::after {
       display: block;
       border-radius: calc(infinity * 1px);
-      background-color: var(--on-media);
+      background-color: var(--image-cropper-handle-bg, var(--on-media));
       content: '';
-      box-shadow: var(--elevation-raised);
+      box-shadow: var(--image-cropper-handle-shadow, var(--elevation-raised));
     }
 
     &:focus-visible::after {
@@ -160,34 +171,34 @@
 
     &::-webkit-slider-runnable-track,
     &::-moz-range-track {
-      height: 0.375rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--bg-neutral-subtle);
+      height: var(--slider-track-size, 0.375rem);
+      border-radius: var(--slider-track-radius, var(--radius-pill));
+      background-color: var(--slider-track-bg, var(--bg-neutral-subtle));
     }
 
     &::-webkit-slider-thumb {
-      margin-top: -0.3125rem;
-      width: 1rem;
-      height: 1rem;
+      margin-top: calc((var(--slider-track-size, 0.375rem) - var(--slider-thumb-size, 1rem)) / 2);
+      width: var(--slider-thumb-size, 1rem);
+      height: var(--slider-thumb-size, 1rem);
       appearance: none;
-      border-radius: var(--radius-pill);
+      border-radius: var(--slider-thumb-radius, var(--radius-pill));
       border-style: solid;
-      border-width: 2px;
-      border-color: var(--border-primary);
-      background-color: var(--surface);
-      box-shadow: var(--elevation-raised);
+      border-width: var(--slider-thumb-border-width, 2px);
+      border-color: var(--slider-thumb-border, var(--slider-indicator-bg, var(--border-primary)));
+      background-color: var(--slider-thumb-bg, var(--surface));
+      box-shadow: var(--slider-thumb-shadow, var(--elevation-raised));
     }
 
     &::-moz-range-thumb {
       box-sizing: border-box;
-      width: 1rem;
-      height: 1rem;
-      border-radius: var(--radius-pill);
+      width: var(--slider-thumb-size, 1rem);
+      height: var(--slider-thumb-size, 1rem);
+      border-radius: var(--slider-thumb-radius, var(--radius-pill));
       border-style: solid;
-      border-width: 2px;
-      border-color: var(--border-primary);
-      background-color: var(--surface);
-      box-shadow: var(--elevation-raised);
+      border-width: var(--slider-thumb-border-width, 2px);
+      border-color: var(--slider-thumb-border, var(--slider-indicator-bg, var(--border-primary)));
+      background-color: var(--slider-thumb-bg, var(--surface));
+      box-shadow: var(--slider-thumb-shadow, var(--elevation-raised));
     }
 
     &:focus-visible {

@@ -1,16 +1,20 @@
 /*
  * A conversation's lines (a call's transcript, a chat): each a message with its sender over it,
- * its bubble and a footer under it, at the start, the end or the middle. The bubble's radius and
- * padding are variables a project may set (`--message-bubble-radius`, `--message-bubble-padding`).
+ * its bubble and a footer under it, at the start, the end or the middle.
+ *
+ * What a project may set (README, "Component tokens"): how wide a line grows (`--message-width`),
+ * the gap in it, the bubble's corners, padding and, by size, type (`--message-bubble-*`), each
+ * tone's fill and text (`--message-bubble-primary-bg`, `--message-bubble-neutral-text` …), and what
+ * stands over and under it (`--message-header-*`, `--message-footer-*`).
  */
 @layer components {
   /* A message that names its sender starts a new run, a little apart from the one before. */
   [data-slot='message'] {
     display: flex;
-    max-width: 85%;
+    max-width: var(--message-width, 85%);
     min-width: 0;
     flex-direction: column;
-    gap: 0.125rem;
+    gap: var(--message-gap, 0.125rem);
 
     &:has(> [data-slot='message-header']):not(:first-child) {
       margin-top: 0.5rem;
@@ -35,10 +39,10 @@
 
   [data-slot='message-header'] {
     padding-inline: 0.25rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    font-size: var(--message-header-font-size, var(--text-xs));
+    line-height: var(--message-header-line-height, var(--text-xs--line-height));
+    font-weight: var(--message-header-font-weight, 500);
+    color: var(--message-header-text, var(--text-neutral-muted));
   }
 
   /*
@@ -80,37 +84,51 @@
       padding: var(--ui-message-bubble-p);
 
       &[data-size='sm'] {
-        font-size: var(--text-sm);
-        line-height: var(--text-sm--line-height);
+        font-size: var(
+          --message-bubble-font-size-sm,
+          var(--message-bubble-font-size, var(--text-sm))
+        );
+        line-height: var(
+          --message-bubble-line-height-sm,
+          var(--message-bubble-line-height, var(--text-sm--line-height))
+        );
       }
 
       &[data-size='md'] {
-        font-size: var(--text-md);
-        line-height: var(--text-md--line-height);
+        font-size: var(
+          --message-bubble-font-size-md,
+          var(--message-bubble-font-size, var(--text-md))
+        );
+        line-height: var(
+          --message-bubble-line-height-md,
+          var(--message-bubble-line-height, var(--text-md--line-height))
+        );
       }
     }
 
     &[data-tone='neutral'] {
-      background-color: var(--bg-neutral-subtle);
+      background-color: var(--message-bubble-neutral-bg, var(--bg-neutral-subtle));
+      color: var(--message-bubble-neutral-text, var(--text-neutral));
     }
 
     &[data-tone='primary'] {
-      background-color: var(--bg-primary-subtle);
+      background-color: var(--message-bubble-primary-bg, var(--bg-primary-subtle));
+      color: var(--message-bubble-primary-text, var(--text-neutral));
     }
 
     /* A note keeps its own type, whatever the size. */
     &[data-tone='muted'] {
-      font-size: var(--text-xs);
-      line-height: var(--text-xs--line-height);
-      color: var(--text-neutral-muted);
+      font-size: var(--message-bubble-muted-font-size, var(--text-xs));
+      line-height: var(--message-bubble-muted-line-height, var(--text-xs--line-height));
+      color: var(--message-bubble-muted-text, var(--text-neutral-muted));
     }
   }
 
   [data-slot='message-footer'] {
     padding-inline: 0.25rem;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--message-footer-font-size, var(--text-xs));
+    line-height: var(--message-footer-line-height, var(--text-xs--line-height));
+    color: var(--message-footer-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 }

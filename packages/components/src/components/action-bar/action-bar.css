@@ -2,11 +2,11 @@
  * ActionBar: the bar of chosen rows (a list's bulk actions). Its dock is sticky to the bottom of
  * the page's scrolling area: over the rows while the list runs past the window, in its own place
  * under the pages once the list ends, so it never covers the last row and needs no spacer.
- * Centred in the page's column, whatever the sidebar's width; across the column on a phone.
+ * Centred in the page's column, whatever the sidebar's width; across the column on a phone. Needs tokens.css.
  *
- * What a project may set on it: `--action-bar-padding` (all sides; 16px at the start and 8px
- * above and below by --density otherwise) and `--action-bar-radius` (--radius-lg otherwise).
- * Needs tokens.css.
+ * What a project may set (README, "Component tokens"): its padding (all sides; 16px at the start
+ * and 8px over and under by --density otherwise), gap, corners, fill, text, border and shadow
+ * (`--action-bar-*`) and the label's type (`--action-bar-label-*`).
  */
 @layer components {
   [data-slot='action-bar-dock'] {
@@ -32,13 +32,13 @@
     max-width: 100%;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--action-bar-gap, 0.5rem);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface-overlay);
-    color: var(--text-neutral);
-    box-shadow: var(--elevation-overlay);
+    border-width: var(--action-bar-border-width, 1px);
+    border-color: var(--action-bar-border, var(--border-neutral));
+    background-color: var(--action-bar-bg, var(--surface-overlay));
+    color: var(--action-bar-text, var(--text-neutral));
+    box-shadow: var(--action-bar-shadow, var(--elevation-overlay));
     border-radius: var(--ui-action-bar-r);
     padding-block: var(--ui-action-bar-py);
     padding-inline-start: var(--ui-action-bar-ps);
@@ -73,9 +73,9 @@
 
   [data-slot='action-bar-label'] {
     margin-inline-end: 0.5rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    font-size: var(--action-bar-label-font-size, var(--text-md));
+    line-height: var(--action-bar-label-line-height, var(--text-md--line-height));
+    font-weight: var(--action-bar-label-font-weight, 500);
     font-variant-numeric: tabular-nums;
   }
 

@@ -6,6 +6,12 @@
  * whatever the page's scheme (`data-color-scheme` on its backdrop and content makes each a scope,
  * which declares the theme's colours again inside), as photos are best seen on black. Needs
  * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): a thumbnail's corners and its colour while
+ * it loads (`--image-viewer-thumbnail-radius`, `-bg`), the colour behind the image
+ * (`--image-viewer-bg`) and of the text (`--image-viewer-text`), the counter and the caption
+ * (`--image-viewer-counter-*`, `--image-viewer-caption-*`) and the arrows' corners
+ * (`--image-viewer-arrow-radius`).
  */
 @layer components {
   /*
@@ -19,7 +25,7 @@
     cursor: zoom-in;
     overflow: hidden;
     border-radius: var(--ui-image-viewer-thumbnail-r);
-    background-color: var(--surface-muted);
+    background-color: var(--image-viewer-thumbnail-bg, var(--surface-muted));
 
     & img {
       width: 100%;
@@ -43,7 +49,7 @@
     z-index: 50;
     width: 100%;
     height: 100%;
-    background-color: var(--surface-page);
+    background-color: var(--image-viewer-bg, var(--surface-page));
     transition-property: opacity;
     transition-duration: var(--transition-duration-slow);
     transition-timing-function: var(--ease-out);
@@ -66,7 +72,7 @@
     width: 100%;
     height: 100%;
     flex-direction: column;
-    color: var(--text-neutral);
+    color: var(--image-viewer-text, var(--text-neutral));
     outline-style: none;
     padding-top: env(safe-area-inset-top);
     padding-right: env(safe-area-inset-right);
@@ -114,9 +120,9 @@
 
   [data-slot='image-viewer-counter'] {
     padding-inline: 0.5rem;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--image-viewer-counter-font-size, var(--text-sm));
+    line-height: var(--image-viewer-counter-line-height, var(--text-sm--line-height));
+    color: var(--image-viewer-counter-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
@@ -276,7 +282,7 @@
   [data-slot='image-viewer-next'] {
     width: var(--ui-button-height);
     height: var(--ui-button-height);
-    border-radius: var(--radius-pill);
+    border-radius: var(--image-viewer-arrow-radius, var(--radius-pill));
     position: absolute;
     top: 50%;
     translate: 0 -50%;
@@ -312,10 +318,10 @@
     padding-top: 0.5rem;
     padding-bottom: 0.75rem;
     text-align: center;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    font-size: var(--image-viewer-caption-font-size, var(--text-sm));
+    line-height: var(--image-viewer-caption-line-height, var(--text-sm--line-height));
     text-wrap: pretty;
-    color: var(--text-neutral-muted);
+    color: var(--image-viewer-caption-text, var(--text-neutral-muted));
   }
 
   /* The arrows point the way the images go: mirrored in a right-to-left page. */
