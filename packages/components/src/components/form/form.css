@@ -1,12 +1,14 @@
 /*
  * Form: the form element of our forms (useForm in @jobber-space/form), a column of its fields
  * and actions 16px apart. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the gap (`--form-gap`).
  */
 
 @layer components {
   [data-slot='form'] {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: var(--form-gap, 1rem);
   }
 }

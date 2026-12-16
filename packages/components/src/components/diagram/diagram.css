@@ -5,6 +5,14 @@
  * wire can land on it; an edge takes a tone, dashes and weight; the controls and the minimap
  * float in a corner (`data-position`). The frame holds the view as --diagram-x, --diagram-y and
  * --diagram-zoom, which the background reads. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the grid's step and colour
+ * (`--diagram-grid-gap`, `--diagram-grid-border`), a node's corners (`--diagram-node-radius`), a
+ * port's size and colours, also while a wire can land on it (`--diagram-port-*`, `-selected-*`), an
+ * edge's thickness and colour (`--diagram-edge-width`, `--diagram-edge-strong-width`,
+ * `--diagram-edge-border`), a wire's and a rectangle's while they are drawn
+ * (`--diagram-wire-border`, `--diagram-lasso-*`) and the minimap (`--diagram-minimap-*`). The
+ * controls are a Toolbar (`--toolbar-*`).
  */
 @layer components {
   [data-slot='diagram-surface'] {
@@ -41,19 +49,31 @@
     inset: 0;
     z-index: -10;
     background-position: var(--diagram-x, 0) var(--diagram-y, 0);
-    background-size: calc(var(--diagram-gap) * var(--diagram-zoom, 1))
-      calc(var(--diagram-gap) * var(--diagram-zoom, 1));
+    background-size: calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1))
+      calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1));
 
     &[data-variant='dots'] {
-      --diagram-gap: 20px;
-      background-image: radial-gradient(circle, var(--border-neutral) 1px, transparent 1.5px);
+      --ui-diagram-gap: var(--diagram-grid-gap, 20px);
+      background-image: radial-gradient(
+        circle,
+        var(--diagram-grid-border, var(--border-neutral)) 1px,
+        transparent 1.5px
+      );
     }
 
     &[data-variant='lines'] {
-      --diagram-gap: 24px;
+      --ui-diagram-gap: var(--diagram-grid-gap, 24px);
       background-image:
-        linear-gradient(to right, var(--border-neutral) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--border-neutral) 1px, transparent 1px);
+        linear-gradient(
+          to right,
+          var(--diagram-grid-border, var(--border-neutral)) 1px,
+          transparent 1px
+        ),
+        linear-gradient(
+          to bottom,
+          var(--diagram-grid-border, var(--border-neutral)) 1px,
+          transparent 1px
+        );
       opacity: 0.6;
     }
 
@@ -63,7 +83,7 @@
   }
 
   [data-slot='diagram-node'] {
-    border-radius: var(--radius-lg);
+    border-radius: var(--diagram-node-radius, var(--radius-lg));
     outline-style: none;
 
     &:focus-visible {
@@ -86,13 +106,13 @@
   [data-slot='diagram-port'] {
     position: absolute;
     z-index: 10;
-    width: 0.625rem;
-    height: 0.625rem;
+    width: var(--diagram-port-size, 0.625rem);
+    height: var(--diagram-port-size, 0.625rem);
     border-radius: calc(infinity * 1px);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
+    border-width: var(--diagram-port-border-width, 1px);
+    border-color: var(--diagram-port-border, var(--border-neutral));
+    background-color: var(--diagram-port-bg, var(--surface));
     transition-property: scale, background-color, border-color;
     transition-duration: 150ms;
     transition-timing-function: var(--ease-out);
@@ -102,18 +122,18 @@
     }
 
     &[data-connect='candidate'] {
-      border-color: var(--border-primary);
+      border-color: var(--diagram-port-selected-border, var(--border-primary));
     }
 
     &[data-connect='target'] {
       scale: 1.5;
-      border-color: var(--border-primary);
-      background-color: var(--bg-primary);
+      border-color: var(--diagram-port-selected-border, var(--border-primary));
+      background-color: var(--diagram-port-selected-bg, var(--bg-primary));
     }
 
     &[data-connect='source'] {
-      border-color: var(--border-primary);
-      background-color: var(--bg-primary);
+      border-color: var(--diagram-port-selected-border, var(--border-primary));
+      background-color: var(--diagram-port-selected-bg, var(--bg-primary));
     }
 
     &[data-side='left'] {
@@ -154,10 +174,10 @@
     width: 1px;
     height: 1px;
     overflow: visible;
-    color: var(--text-neutral-subtle);
+    color: var(--diagram-edge-border, var(--text-neutral-subtle));
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      color: var(--tone-text);
+      color: var(--diagram-edge-border, var(--tone-text));
     }
   }
 
@@ -165,7 +185,7 @@
   [data-slot='diagram-edge'] {
     fill: none;
     stroke: currentcolor;
-    stroke-width: 1.5;
+    stroke-width: var(--diagram-edge-width, 1.5);
     vector-effect: non-scaling-stroke;
 
     &[data-variant='dashed'] {
@@ -173,7 +193,7 @@
     }
 
     &[data-weight='strong'] {
-      stroke-width: 2.5;
+      stroke-width: var(--diagram-edge-strong-width, 2.5);
     }
   }
 
@@ -193,8 +213,8 @@
   /* The wire being drawn. */
   [data-slot='diagram-wire'] {
     fill: none;
-    stroke: var(--border-primary);
-    stroke-width: 1.5;
+    stroke: var(--diagram-wire-border, var(--border-primary));
+    stroke-width: var(--diagram-edge-width, 1.5);
     stroke-dasharray: 5 4;
   }
 
@@ -205,8 +225,11 @@
     border-radius: var(--radius-sm);
     border-style: solid;
     border-width: 1px;
-    border-color: var(--border-primary);
-    background-color: color-mix(in oklab, var(--bg-primary-subtle) 50%, transparent);
+    border-color: var(--diagram-lasso-border, var(--border-primary));
+    background-color: var(
+      --diagram-lasso-bg,
+      color-mix(in oklab, var(--bg-primary-subtle) 50%, transparent)
+    );
   }
 
   /*
@@ -217,15 +240,15 @@
   :is([data-slot='diagram-controls'], [data-slot='diagram-node-toolbar']) {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
-    border-radius: var(--radius-lg);
+    gap: var(--toolbar-gap, 0.25rem);
+    border-radius: var(--toolbar-radius, var(--radius-lg));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
-    padding: 0.25rem;
+    border-width: var(--toolbar-border-width, 1px);
+    border-color: var(--toolbar-border, var(--border-neutral));
+    background-color: var(--toolbar-bg, var(--surface));
+    padding: var(--toolbar-padding, 0.25rem);
     z-index: 30;
-    box-shadow: var(--elevation-raised);
+    box-shadow: var(--toolbar-shadow, var(--elevation-raised));
   }
 
   [data-slot='diagram-controls'] {
@@ -286,15 +309,15 @@
   [data-slot='diagram-minimap'] {
     position: absolute;
     z-index: 30;
-    height: 8rem;
-    width: 12rem;
+    height: var(--diagram-minimap-height, 8rem);
+    width: var(--diagram-minimap-width, 12rem);
     overflow: hidden;
-    border-radius: var(--radius-lg);
+    border-radius: var(--diagram-minimap-radius, var(--radius-lg));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
-    box-shadow: var(--elevation-raised);
+    border-width: var(--diagram-minimap-border-width, 1px);
+    border-color: var(--diagram-minimap-border, var(--border-neutral));
+    background-color: var(--diagram-minimap-bg, var(--surface));
+    box-shadow: var(--diagram-minimap-shadow, var(--elevation-raised));
     cursor: pointer;
 
     @media (width < 48rem) {
@@ -328,20 +351,20 @@
   }
 
   [data-slot='diagram-minimap-node'] {
-    fill: var(--bg-neutral);
+    fill: var(--diagram-minimap-node-bg, var(--bg-neutral));
     fill-opacity: 0.3;
 
     &[data-selected] {
-      fill: var(--bg-primary);
+      fill: var(--diagram-minimap-node-selected-bg, var(--bg-primary));
       fill-opacity: 1;
     }
   }
 
   /* The part of the canvas on screen. */
   [data-slot='diagram-minimap-view'] {
-    fill: var(--bg-primary-subtle);
+    fill: var(--diagram-minimap-view-bg, var(--bg-primary-subtle));
     fill-opacity: 0.4;
-    stroke: var(--border-primary);
+    stroke: var(--diagram-minimap-view-border, var(--border-primary));
     stroke-width: 1.5;
     vector-effect: non-scaling-stroke;
   }

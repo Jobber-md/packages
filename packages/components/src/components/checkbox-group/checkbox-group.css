@@ -1,9 +1,13 @@
-/* CheckboxGroup: its checkboxes in a column. Needs tokens.css. */
+/*
+ * CheckboxGroup: its checkboxes in a column. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the gap (`--checkbox-group-gap`).
+ */
 
 @layer components {
   [data-slot='checkbox-group'] {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: var(--checkbox-group-gap, 0.5rem);
   }
 }

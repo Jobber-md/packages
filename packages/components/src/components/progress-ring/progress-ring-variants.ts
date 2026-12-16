@@ -1,3 +1,4 @@
+import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 
 /** Each axis's values, for the playground's controls. */
@@ -7,4 +8,7 @@ export const progressRingVariants = {
 } as const;
 
 /** 64, 80 or 96 px across: md by default. */
-export type ProgressRingSize = (typeof progressRingVariants.size)[number];
+export type ProgressRingSize = Extended<
+  (typeof progressRingVariants.size)[number],
+  'progressRingSize'
+>;

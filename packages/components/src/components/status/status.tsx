@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 
@@ -12,7 +13,7 @@ export const statusVariants = {
 } as const;
 
 /** The word's type, and the dot's size. */
-export type StatusSize = (typeof statusVariants.size)[number];
+export type StatusSize = Extended<(typeof statusVariants.size)[number], 'statusSize'>;
 
 /** A long label: cut with an ellipsis or on the next line. */
 export type StatusOverflow = (typeof statusVariants.overflow)[number];

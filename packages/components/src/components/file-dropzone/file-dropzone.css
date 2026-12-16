@@ -3,17 +3,20 @@
  * `file-input-trigger`), and its text. It takes input, so its dashed frame is the control border,
  * and it shows the focus of the button inside it. Needs tokens.css.
  *
- * What a project may set: --file-dropzone-radius (--radius-lg otherwise) and
- * --file-dropzone-padding (both sides; 24px by 16px by --density otherwise).
+ * What a project may set (README, "Component tokens"): the padding, on every side (16px at the
+ * sides and 24 over and under by --density otherwise), the gap, the corners, the border and the
+ * fill, under the pointer and while a file is dragged over it too (`--file-dropzone-*`, `-hover`,
+ * `--file-dropzone-dragging-*`), the icon, and the text: `--file-dropzone-title-*`,
+ * `--file-dropzone-action-*`, the words to press, and `--file-dropzone-hint-*`.
  */
 @layer components {
   [data-slot='file-input-dropzone'] {
     --ui-file-dropzone-r: var(--file-dropzone-radius, var(--radius-lg));
     display: flex;
-    border-width: 1px;
+    border-width: var(--file-dropzone-border-width, 1px);
     border-style: dashed;
-    border-color: var(--border-control);
-    background-color: var(--surface);
+    border-color: var(--file-dropzone-border, var(--border-control));
+    background-color: var(--file-dropzone-bg, var(--surface));
     border-radius: var(--ui-file-dropzone-r);
     transition-property: background-color, border-color;
     transition-duration: var(--transition-duration-fast);
@@ -21,8 +24,8 @@
 
     @media (hover: hover) {
       &:hover {
-        border-color: var(--border-control-hover);
-        background-color: var(--bg-neutral-subtle-hover);
+        border-color: var(--file-dropzone-border-hover, var(--border-control-hover));
+        background-color: var(--file-dropzone-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
@@ -34,8 +37,8 @@
     }
 
     &[data-dragging] {
-      border-color: var(--border-primary);
-      background-color: var(--bg-primary-subtle);
+      border-color: var(--file-dropzone-dragging-border, var(--border-primary));
+      background-color: var(--file-dropzone-dragging-bg, var(--bg-primary-subtle));
     }
 
     /* A drag it won't take (a type `accept` rules out, too many files): red, not the welcome. */
@@ -69,7 +72,7 @@
     cursor: pointer;
     flex-direction: column;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--file-dropzone-gap, 0.5rem);
     text-align: center;
     outline-style: none;
     padding-inline: var(--ui-file-dropzone-px);
@@ -82,28 +85,28 @@
 
   [data-slot='file-dropzone-icon'] {
     display: flex;
-    color: var(--text-neutral-subtle);
+    color: var(--file-dropzone-icon, var(--text-neutral-subtle));
 
     & svg {
-      width: var(--size-icon-lg);
-      height: var(--size-icon-lg);
+      width: var(--file-dropzone-icon-size, var(--size-icon-lg));
+      height: var(--file-dropzone-icon-size, var(--size-icon-lg));
     }
   }
 
   [data-slot='file-dropzone-title'] {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral);
+    font-size: var(--file-dropzone-title-font-size, var(--text-md));
+    line-height: var(--file-dropzone-title-line-height, var(--text-md--line-height));
+    color: var(--file-dropzone-title-text, var(--text-neutral));
   }
 
   [data-slot='file-dropzone-action'] {
-    font-weight: 500;
-    color: var(--text-primary);
+    font-weight: var(--file-dropzone-action-font-weight, 500);
+    color: var(--file-dropzone-action-text, var(--text-primary));
   }
 
   [data-slot='file-dropzone-hint'] {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--file-dropzone-hint-font-size, var(--text-sm));
+    line-height: var(--file-dropzone-hint-line-height, var(--text-sm--line-height));
+    color: var(--file-dropzone-hint-text, var(--text-neutral-muted));
   }
 }

@@ -3,6 +3,10 @@
  * value. `data-tone` colours the fill, as a Badge's tone does: the root takes it and the indicator
  * inside paints with the tone's fill, so the tone is given once (primary by default). Needs
  * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the track's thickness, corners and colour
+ * (`--meter-track-*`), the filled part's colour (`--meter-indicator-bg`), the label and the value
+ * (`--meter-label-*`, `--meter-value-*`) and the gap under them (`--meter-gap`).
  */
 @layer components {
   [data-slot='meter'] {
@@ -11,14 +15,14 @@
     grid-template-columns: 1fr auto;
     align-items: center;
     column-gap: 0.75rem;
-    row-gap: 0.5rem;
+    row-gap: var(--meter-gap, 0.5rem);
   }
 
   [data-slot='meter-label'] {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    font-size: var(--meter-label-font-size, var(--text-sm));
+    line-height: var(--meter-label-line-height, var(--text-sm--line-height));
+    font-weight: var(--meter-label-font-weight, 500);
+    color: var(--meter-label-text, var(--text-neutral));
 
     &[data-disabled] {
       opacity: var(--opacity-disabled);
@@ -27,28 +31,28 @@
 
   [data-slot='meter-value'] {
     grid-column-start: 2;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--meter-value-font-size, var(--text-sm));
+    line-height: var(--meter-value-line-height, var(--text-sm--line-height));
+    color: var(--meter-value-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
   [data-slot='meter-track'] {
     grid-column: span 2 / span 2;
-    height: 0.5rem;
+    height: var(--meter-track-size, 0.5rem);
     width: 100%;
     overflow: hidden;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-neutral-subtle);
+    border-radius: var(--meter-track-radius, var(--radius-pill));
+    background-color: var(--meter-track-bg, var(--bg-neutral-subtle));
   }
 
   [data-slot='meter-indicator'] {
     height: 100%;
-    border-radius: var(--radius-pill);
-    background-color: var(--bg-neutral);
+    border-radius: var(--meter-track-radius, var(--radius-pill));
+    background-color: var(--meter-indicator-bg, var(--bg-neutral));
 
     [data-slot='meter'][data-tone]:not(:where([data-tone='neutral'])) & {
-      background-color: var(--tone-bg);
+      background-color: var(--meter-indicator-bg, var(--tone-bg));
     }
   }
 }

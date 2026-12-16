@@ -1,7 +1,11 @@
 /*
  * Alert: a message that stays on the page, on its tone's tint in its tone's text (neutral, the
- * default, is grey). What a project may set: --alert-padding (both sides; 8px by 12px by
- * --density otherwise) and --alert-radius (--radius-md otherwise). Needs tokens.css.
+ * default, is grey). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its padding (both sides; 8px by 12px by
+ * --density otherwise), gap, corners, type, icon's size, fill and text (`--alert-*`), a border,
+ * which it has none of until `--alert-border-width` gives it one, and the title's type and colour
+ * (`--alert-title-*`).
  */
 
 @layer components {
@@ -10,8 +14,8 @@
    * tall as an alert of as many lines.
    */
   :is([data-slot='alert'], [data-slot='alert-skeleton']) {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
+    font-size: var(--alert-font-size, var(--text-md));
+    line-height: var(--alert-line-height, var(--text-md--line-height));
     padding-inline: var(--alert-padding, var(--padding-surface-sm));
     padding-block: var(--alert-padding, var(--padding-surface-xs));
     border-radius: var(--alert-radius, var(--radius-md));
@@ -27,20 +31,24 @@
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    gap: 0.5rem;
-    background-color: var(--bg-neutral-subtle);
-    color: var(--text-neutral-muted);
+    gap: var(--alert-gap, 0.5rem);
+    background-color: var(--alert-bg, var(--bg-neutral-subtle));
+    color: var(--alert-text, var(--text-neutral-muted));
+    border-style: solid;
+    border-width: var(--alert-border-width, 0px);
+    border-color: var(--alert-border, var(--border-neutral));
 
     & > svg {
       margin-top: 0.125rem;
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--alert-icon-size, var(--size-icon-md));
+      height: var(--alert-icon-size, var(--size-icon-md));
       flex-shrink: 0;
     }
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
-      background-color: var(--tone-subtle);
-      color: var(--tone-text);
+      background-color: var(--alert-bg, var(--tone-subtle));
+      color: var(--alert-text, var(--tone-text));
+      border-color: var(--alert-border, var(--tone-border));
     }
   }
 
@@ -54,9 +62,10 @@
   }
 
   [data-slot='alert-title'] {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    font-size: var(--alert-title-font-size, var(--text-md));
+    line-height: var(--alert-title-line-height, var(--text-md--line-height));
+    font-weight: var(--alert-title-font-weight, 500);
+    color: var(--alert-title-text, inherit);
   }
 
   /*

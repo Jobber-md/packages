@@ -10,8 +10,11 @@
  *   as a list's TableFrame does.
  * The parts follow the root by selector, so the variant is given once. Needs tokens.css.
  *
- * What a project may set: --empty-padding, both sides of every size and layout (by --density
- * otherwise: 40px by 24px, 32px by 16px on a phone), and --empty-radius (--radius-lg otherwise).
+ * What a project may set (README, "Component tokens"): its padding, both sides of every size and
+ * layout (by --density otherwise), and gap (`--empty-padding`, `--empty-gap`), the frame of the
+ * `muted` look (`--empty-bg`, `--empty-border`, `--empty-border-width`, `--empty-radius`), the
+ * title, the description and the code (`--empty-title-*`, `--empty-description-*`,
+ * `--empty-code-*`).
  */
 @layer components {
   [data-slot='empty'] {
@@ -21,7 +24,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: var(--empty-gap, 0.75rem);
     padding-inline: var(--ui-empty-px);
     padding-block: var(--ui-empty-py);
     text-align: center;
@@ -51,10 +54,10 @@
     }
 
     &[data-variant='muted'] {
-      border-width: 1px;
+      border-width: var(--empty-border-width, 1px);
       border-style: dashed;
-      border-color: var(--border-neutral);
-      background-color: var(--surface-muted);
+      border-color: var(--empty-border, var(--border-neutral));
+      background-color: var(--empty-bg, var(--surface-muted));
       border-radius: var(--empty-radius, var(--radius-lg));
     }
 
@@ -74,10 +77,10 @@
    */
   [data-slot='empty-code'] {
     font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    font-size: var(--empty-code-font-size, var(--text-sm));
+    line-height: var(--empty-code-line-height, var(--text-sm--line-height));
     font-weight: 500;
-    color: var(--text-neutral-subtle);
+    color: var(--empty-code-text, var(--text-neutral-subtle));
   }
 
   [data-slot='empty-header'] {
@@ -102,28 +105,28 @@
 
   /* The section type, the description in body text. */
   [data-slot='empty-title'] {
-    font-size: var(--text-lg);
-    line-height: var(--text-lg--line-height);
-    font-weight: 600;
-    color: var(--text-neutral);
+    font-size: var(--empty-title-font-size, var(--text-lg));
+    line-height: var(--empty-title-line-height, var(--text-lg--line-height));
+    font-weight: var(--empty-title-font-weight, 600);
+    color: var(--empty-title-text, var(--text-neutral));
 
     [data-slot='empty'][data-layout='inline'] & {
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
-      font-weight: 500;
+      font-size: var(--empty-title-font-size, var(--text-md));
+      line-height: var(--empty-title-line-height, var(--text-md--line-height));
+      font-weight: var(--empty-title-font-weight, 500);
     }
 
     [data-slot='empty'][data-size='page'] & {
-      font-size: var(--text-heading-2);
-      line-height: var(--text-heading-2--line-height);
+      font-size: var(--empty-title-font-size, var(--text-heading-2));
+      line-height: var(--empty-title-line-height, var(--text-heading-2--line-height));
       letter-spacing: var(--text-heading-2--letter-spacing);
     }
   }
 
   [data-slot='empty-description'] {
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral-muted);
+    font-size: var(--empty-description-font-size, var(--text-md));
+    line-height: var(--empty-description-line-height, var(--text-md--line-height));
+    color: var(--empty-description-text, var(--text-neutral-muted));
   }
 
   [data-slot='empty-actions'] {

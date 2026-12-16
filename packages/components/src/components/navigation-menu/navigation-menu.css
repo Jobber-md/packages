@@ -10,6 +10,12 @@
  * the side of the trigger they belong to (`data-motion`: `from-start` and `from-end` on the one
  * coming in, `to-start` and `to-end` on the one giving way). Size and position are the only layout
  * properties animated here; ui-sdk documents them for exactly this.
+ *
+ * What a project may set (README, "Component tokens"): the gap between links
+ * (`--navigation-menu-gap`), a link's and a trigger's height, room, gap, corners, type, arrow and
+ * colours, the current one's too (`--navigation-menu-item-*`, `--navigation-menu-item-selected-*`),
+ * and in an app's top bar, theirs, with the line under the current one (`--navigation-menu-bar-*`,
+ * `--navigation-menu-bar-selected-border`, `-border-width`). The popup is `--popup-*`.
  */
 @layer components {
   [data-slot='navigation-menu'] {
@@ -19,7 +25,7 @@
   [data-slot='navigation-menu-list'] {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--navigation-menu-gap, 0.25rem);
   }
 
   /*
@@ -28,54 +34,60 @@
    */
   [data-slot='navigation-menu-trigger']:not([data-variant='bar']) {
     display: inline-flex;
-    height: var(--height-control-md);
+    height: var(--navigation-menu-item-height, var(--height-control-md));
     align-items: center;
-    gap: var(--gap-control-xs);
-    border-radius: var(--radius-md);
-    padding-inline: 0.75rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    gap: var(--navigation-menu-item-gap, var(--gap-control-xs));
+    border-radius: var(--navigation-menu-item-radius, var(--radius-md));
+    padding-inline: var(--navigation-menu-item-padding, 0.75rem);
+    font-size: var(--navigation-menu-item-font-size, var(--text-md));
+    line-height: var(--navigation-menu-item-line-height, var(--text-md--line-height));
+    font-weight: var(--navigation-menu-item-font-weight, 500);
+    color: var(--navigation-menu-item-text, var(--text-neutral));
     -webkit-user-select: none;
     user-select: none;
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--navigation-menu-item-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
+      background-color: var(--navigation-menu-item-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
 
     &[data-open] {
-      background-color: var(--bg-neutral-subtle-hover);
+      background-color: var(--navigation-menu-item-bg-hover, var(--bg-neutral-subtle-hover));
     }
   }
 
   [data-slot='navigation-menu-link']:not([data-variant='bar']) {
     display: block;
-    border-radius: var(--radius-md);
-    padding-inline: 0.75rem;
-    padding-block: 0.5rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral);
+    border-radius: var(--navigation-menu-item-radius, var(--radius-md));
+    padding-inline: var(--navigation-menu-item-padding, 0.75rem);
+    padding-block: var(--navigation-menu-item-padding-block, 0.5rem);
+    font-size: var(--navigation-menu-item-font-size, var(--text-md));
+    line-height: var(--navigation-menu-item-line-height, var(--text-md--line-height));
+    color: var(--navigation-menu-item-text, var(--text-neutral));
+
+    /* Before the pointer's fill, which shows over the current link's. */
+    &[data-current] {
+      color: var(
+        --navigation-menu-item-selected-text,
+        var(--navigation-menu-item-text, var(--text-neutral))
+      );
+      background-color: var(--navigation-menu-item-selected-bg, transparent);
+      font-weight: var(--navigation-menu-item-selected-font-weight, 500);
+    }
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--navigation-menu-item-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
-    }
-
-    &[data-current] {
-      font-weight: 500;
+      background-color: var(--navigation-menu-item-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
   }
 
@@ -87,13 +99,13 @@
     display: inline-flex;
     height: 100%;
     align-items: center;
-    gap: var(--gap-control-xs);
-    padding-inline: 0.625rem;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
+    gap: var(--navigation-menu-item-gap, var(--gap-control-xs));
+    padding-inline: var(--navigation-menu-bar-padding, 0.625rem);
+    font-size: var(--navigation-menu-bar-font-size, var(--text-md));
+    line-height: var(--navigation-menu-bar-line-height, var(--text-md--line-height));
+    font-weight: var(--navigation-menu-bar-font-weight, 500);
     white-space: nowrap;
-    color: var(--text-neutral-muted);
+    color: var(--navigation-menu-bar-text, var(--text-neutral-muted));
     -webkit-user-select: none;
     user-select: none;
     transition-property: color, box-shadow;
@@ -102,17 +114,18 @@
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--navigation-menu-bar-text-hover, var(--text-neutral));
       }
     }
 
     &[data-current] {
-      color: var(--text-neutral);
-      box-shadow: inset 0 -0.125rem 0 var(--text-primary);
+      color: var(--navigation-menu-bar-selected-text, var(--text-neutral));
+      box-shadow: inset 0 calc(-1 * var(--navigation-menu-bar-selected-border-width, 0.125rem)) 0
+        var(--navigation-menu-bar-selected-border, var(--text-primary));
     }
 
     &[data-open] {
-      color: var(--text-neutral);
+      color: var(--navigation-menu-bar-text-hover, var(--text-neutral));
     }
 
     &:focus-visible {
@@ -122,9 +135,9 @@
 
   /* The trigger's chevron turns over while its content is open. */
   [data-slot='navigation-menu-chevron'] {
-    width: var(--size-icon-sm);
-    height: var(--size-icon-sm);
-    color: var(--text-neutral-subtle);
+    width: var(--navigation-menu-item-icon-size, var(--size-icon-sm));
+    height: var(--navigation-menu-item-icon-size, var(--size-icon-sm));
+    color: var(--navigation-menu-item-icon, var(--text-neutral-subtle));
     transition-property: transform, translate, scale, rotate;
     transition-duration: var(--transition-duration-normal);
     transition-timing-function: var(--ease-out);

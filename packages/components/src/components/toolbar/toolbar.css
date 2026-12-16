@@ -1,6 +1,12 @@
 /*
  * Toolbar: a framed row of buttons, links, inputs and groups, or a column (`data-orientation`,
  * which ui-sdk sets from `orientation`), on ui-sdk's slots. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its padding, gap, corners, fill, border and
+ * shadow (`--toolbar-*`), a button's height, padding, gap, corners, type, icon's size and colours,
+ * pressed too (`--toolbar-item-*`, `--toolbar-item-selected-*`), a link's colour
+ * (`--toolbar-link-text`) and the line between groups (`--toolbar-separator-border`). A Diagram's
+ * controls take them too.
  */
 @layer components {
   /*
@@ -9,20 +15,30 @@
    * toolbars are toolbars under slots of their own, in the same frame (diagram.css).
    */
   :is([data-slot='toolbar'], [data-slot='diagram-controls'], [data-slot='diagram-node-toolbar']) {
-    --ui-toolbar-item-r: max(var(--radius-sm), calc(var(--radius-lg) - 0.25rem - 1px));
+    --ui-toolbar-item-r: var(
+      --toolbar-item-radius,
+      max(
+        var(--radius-sm),
+        calc(
+          var(--toolbar-radius, var(--radius-lg)) - var(--toolbar-padding, 0.25rem) -
+            var(--toolbar-border-width, 1px)
+        )
+      )
+    );
   }
 
   [data-slot='toolbar'] {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--toolbar-gap, 0.25rem);
 
-    border-radius: var(--radius-lg);
+    border-radius: var(--toolbar-radius, var(--radius-lg));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
-    padding: 0.25rem;
+    border-width: var(--toolbar-border-width, 1px);
+    border-color: var(--toolbar-border, var(--border-neutral));
+    background-color: var(--toolbar-bg, var(--surface));
+    padding: var(--toolbar-padding, 0.25rem);
+    box-shadow: var(--toolbar-shadow, none);
 
     &[data-orientation='vertical'] {
       width: fit-content;
@@ -45,16 +61,16 @@
     [data-slot='hover-card-trigger']
   ) {
     display: inline-flex;
-    height: var(--height-control-md);
+    height: var(--toolbar-item-height, var(--height-control-md));
     align-items: center;
     justify-content: center;
-    gap: var(--gap-control-md);
+    gap: var(--toolbar-item-gap, var(--gap-control-md));
     border-radius: var(--ui-toolbar-item-r, var(--radius-md));
-    padding-inline: var(--padding-control-sm);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
-    color: var(--text-neutral);
+    padding-inline: var(--toolbar-item-padding, var(--padding-control-sm));
+    font-size: var(--toolbar-item-font-size, var(--text-md));
+    line-height: var(--toolbar-item-line-height, var(--text-md--line-height));
+    font-weight: var(--toolbar-item-font-weight, 500);
+    color: var(--toolbar-item-text, var(--text-neutral));
     transition-property: scale;
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
@@ -64,28 +80,28 @@
     }
 
     & svg:not([class*='size-']) {
-      width: var(--size-icon-md);
-      height: var(--size-icon-md);
+      width: var(--toolbar-item-icon-size, var(--size-icon-md));
+      height: var(--toolbar-item-icon-size, var(--size-icon-md));
     }
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle-hover);
+        background-color: var(--toolbar-item-bg-hover, var(--bg-neutral-subtle-hover));
       }
     }
 
     &:active {
-      background-color: var(--bg-neutral-subtle-pressed);
+      background-color: var(--toolbar-item-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
 
     &[data-pressed] {
-      background-color: var(--bg-primary-subtle);
-      color: var(--text-primary);
+      background-color: var(--toolbar-item-selected-bg, var(--bg-primary-subtle));
+      color: var(--toolbar-item-selected-text, var(--text-primary));
     }
 
     @media (hover: hover) {
       &:hover[data-pressed] {
-        background-color: var(--bg-primary-subtle-hover);
+        background-color: var(--toolbar-item-selected-bg-hover, var(--bg-primary-subtle-hover));
       }
     }
 
@@ -93,7 +109,7 @@
       scale: var(--scale-press);
 
       &[data-pressed] {
-        background-color: var(--bg-primary-subtle-pressed);
+        background-color: var(--toolbar-item-selected-bg-pressed, var(--bg-primary-subtle-pressed));
       }
     }
 
@@ -105,18 +121,18 @@
 
   [data-slot='toolbar-link'] {
     display: inline-flex;
-    height: var(--height-control-md);
+    height: var(--toolbar-item-height, var(--height-control-md));
     align-items: center;
     border-radius: var(--ui-toolbar-item-r, var(--radius-md));
-    padding-inline: var(--padding-control-sm);
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    font-weight: 500;
-    color: var(--text-neutral-muted);
+    padding-inline: var(--toolbar-item-padding, var(--padding-control-sm));
+    font-size: var(--toolbar-item-font-size, var(--text-md));
+    line-height: var(--toolbar-item-line-height, var(--text-md--line-height));
+    font-weight: var(--toolbar-item-font-weight, 500);
+    color: var(--toolbar-link-text, var(--text-neutral-muted));
 
     @media (hover: hover) {
       &:hover {
-        color: var(--text-neutral);
+        color: var(--toolbar-link-text-hover, var(--text-neutral));
       }
     }
   }
@@ -136,7 +152,7 @@
     height: 1.25rem;
     border-left-style: solid;
     border-left-width: 1px;
-    border-color: var(--border-neutral);
+    border-color: var(--toolbar-separator-border, var(--border-neutral));
 
     &[data-orientation='horizontal'] {
       margin-inline: 0;
@@ -153,7 +169,7 @@
   [data-slot='toolbar-group'] {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--toolbar-gap, 0.25rem);
 
     &[data-orientation='vertical'] {
       flex-direction: column;

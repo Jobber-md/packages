@@ -5,14 +5,19 @@
  * depth (`--tree-level`, 1 at the top); the indicator turns with its branch, and the group
  * animates its height (`--tree-group-height`), clipped rather than hidden: a row scrolled into view
  * as its branch opens moves the page, not the group.
+ *
+ * What a project may set (README, "Component tokens"): the type and the text's colour
+ * (`--tree-font-size`, `--tree-line-height`, `--tree-text`), a row's height, gap, corners and fill,
+ * the chosen one's too (`--tree-item-*`, `--tree-item-selected-*`), its arrow (`--tree-item-icon`,
+ * `--tree-item-icon-size`) and how far each level steps in (`--tree-group-padding`).
  */
 @layer components {
   [data-slot='tree'] {
     display: flex;
     flex-direction: column;
-    font-size: var(--text-md);
-    line-height: var(--text-md--line-height);
-    color: var(--text-neutral);
+    font-size: var(--tree-font-size, var(--text-md));
+    line-height: var(--tree-line-height, var(--text-md--line-height));
+    color: var(--tree-text, var(--text-neutral));
   }
 
   [data-slot='tree-item'] {
@@ -52,16 +57,18 @@
 
   [data-slot='tree-label'] {
     display: flex;
-    min-height: 2.75rem;
+    min-height: var(--tree-item-height, 2.75rem);
     min-width: 0;
     cursor: default;
     align-items: center;
-    gap: 0.5rem;
-    border-radius: var(--radius-md);
-    padding-inline-end: 0.5rem;
+    gap: var(--tree-item-gap, 0.5rem);
+    border-radius: var(--tree-item-radius, var(--radius-md));
+    padding-inline-end: var(--tree-item-padding, 0.5rem);
     -webkit-user-select: none;
     user-select: none;
-    padding-inline-start: calc((var(--tree-level, 1) - 1) * 1.25rem + 0.25rem);
+    padding-inline-start: calc(
+      (var(--tree-level, 1) - 1) * var(--tree-group-padding, 1.25rem) + 0.25rem
+    );
     transition-property:
       color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
     transition-duration: 150ms;
@@ -69,17 +76,17 @@
 
     @media (hover: hover) {
       &:hover {
-        background-color: var(--bg-neutral-subtle);
+        background-color: var(--tree-item-bg-hover, var(--bg-neutral-subtle));
       }
     }
 
     &[data-current] {
-      background-color: var(--bg-primary-subtle);
-      font-weight: 500;
+      background-color: var(--tree-item-selected-bg, var(--bg-primary-subtle));
+      font-weight: var(--tree-item-selected-font-weight, 500);
     }
 
     &[data-selected] {
-      background-color: var(--bg-primary-subtle);
+      background-color: var(--tree-item-selected-bg, var(--bg-primary-subtle));
     }
 
     &[data-disabled] {
@@ -97,7 +104,7 @@
       align-items: center;
       justify-content: center;
       border-radius: var(--radius-sm);
-      color: var(--text-neutral-subtle);
+      color: var(--tree-item-icon, var(--text-neutral-subtle));
       transition-property: transform, translate, scale, rotate;
       transition-duration: var(--transition-duration-normal);
       transition-timing-function: var(--ease-out);
@@ -115,8 +122,8 @@
       }
 
       & svg:not([class*='size-']) {
-        width: var(--size-icon-sm);
-        height: var(--size-icon-sm);
+        width: var(--tree-item-icon-size, var(--size-icon-sm));
+        height: var(--tree-item-icon-size, var(--size-icon-sm));
       }
     }
   }

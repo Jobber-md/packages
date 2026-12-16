@@ -49,6 +49,19 @@ export const sizeFamilies = {
     properties: ['gap', 'item-gap', ...type],
     kit: ['sm', 'md', 'lg'],
   },
+  avatar: { prefix: 'avatar', properties: ['size', ...type], kit: ['sm', 'md', 'lg'] },
+  calendar: { prefix: 'calendar', properties: ['day-size'], kit: ['sm', 'md', 'lg'] },
+  iconTile: {
+    prefix: 'icon-tile',
+    properties: ['size', 'icon-size'],
+    kit: ['xs', 'sm', 'md', 'lg', 'xl'],
+  },
+  progressRing: { prefix: 'progress-ring', properties: ['size'], kit: ['sm', 'md', 'lg'] },
+  status: {
+    prefix: 'status',
+    properties: ['gap', ...type, 'indicator-size'],
+    kit: ['sm', 'md', 'lg'],
+  },
 } as const satisfies Record<string, SizeFamily>;
 
 /** A family whose components take sizes of an app's own. */

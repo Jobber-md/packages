@@ -3,14 +3,24 @@
  * is underlined too (`data-underline="always"`, the default), so it doesn't stand apart by its
  * colour alone; one on its own line ("Forgot password?") may keep the line for hover. Needs
  * tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its colour, under the pointer too, and
+ * weight (`--text-link-text`, `--text-link-text-hover`, `--text-link-font-weight`).
  */
 @layer components {
   [data-slot='text-link'] {
-    border-radius: var(--radius-sm);
-    font-weight: 500;
-    color: var(--text-primary);
+    border-radius: var(--text-link-radius, var(--radius-sm));
+    font-weight: var(--text-link-font-weight, 500);
+    color: var(--text-link-text, var(--text-primary));
     text-underline-offset: 4px;
     outline-style: none;
+
+    /* Weighs as much as the colour itself, so whoever sets that one keeps it under the pointer. */
+    @media (hover: hover) {
+      &:where(:hover) {
+        color: var(--text-link-text-hover, var(--text-link-text, var(--text-primary)));
+      }
+    }
 
     &[data-underline='always'] {
       text-decoration-line: underline;

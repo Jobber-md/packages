@@ -1,13 +1,17 @@
 /*
  * Textarea: text of several lines in the control's frame (`control`), as tall as its
  * text and at least two lines. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): how tall it is at least and the room over
+ * and under its text (`--textarea-height`, `--textarea-padding-block`); the rest is every field's
+ * (`--input-*`).
  */
 
 @layer components {
   [data-slot='textarea'] {
     height: auto;
-    min-height: 4rem;
+    min-height: var(--textarea-height, 4rem);
     resize: vertical;
-    padding-block: 0.5rem;
+    padding-block: var(--textarea-padding-block, 0.5rem);
   }
 }

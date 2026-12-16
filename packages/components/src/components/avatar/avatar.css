@@ -2,43 +2,65 @@
  * Avatar: a person's photo in a circle, or their initials while it loads or when there is none.
  * `data-size` is its diameter and type: sm and md are the design's two (32 and 36: a row, a
  * header), lg is for a profile. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its size and type by size
+ * (`--avatar-size-lg`, `--avatar-size`), its corners, weight and colours (`--avatar-radius`,
+ * `--avatar-bg`, `--avatar-text`), in a group how far one stands from the next, less than nothing
+ * as they overlap (`--avatar-group-gap`), and the ring between them (`--avatar-group-border`,
+ * `-border-width`), and how many more there are (`--avatar-group-count-*`). A size of an app's own
+ * sets `--ui-avatar-size`, `-font-size` and `-line-height`.
  */
 @layer components {
+  :is([data-slot='avatar'], [data-slot='avatar-group-count'], [data-slot='avatar-skeleton']) {
+    --ui-avatar-size: var(--avatar-size-md, var(--avatar-size, 2.25rem));
+    --ui-avatar-font-size: var(--avatar-font-size-md, var(--avatar-font-size, var(--text-xs)));
+    --ui-avatar-line-height: var(
+      --avatar-line-height-md,
+      var(--avatar-line-height, var(--text-xs--line-height))
+    );
+
+    &[data-size='sm'] {
+      --ui-avatar-size: var(--avatar-size-sm, var(--avatar-size, 2rem));
+      --ui-avatar-font-size: var(--avatar-font-size-sm, var(--avatar-font-size, var(--text-xs)));
+      --ui-avatar-line-height: var(
+        --avatar-line-height-sm,
+        var(--avatar-line-height, var(--text-xs--line-height))
+      );
+    }
+
+    &[data-size='lg'] {
+      --ui-avatar-size: var(--avatar-size-lg, var(--avatar-size, 3rem));
+      --ui-avatar-font-size: var(--avatar-font-size-lg, var(--avatar-font-size, var(--text-md)));
+      --ui-avatar-line-height: var(
+        --avatar-line-height-lg,
+        var(--avatar-line-height, var(--text-md--line-height))
+      );
+    }
+  }
+
   /* Relative: the image lies over the fallback, as an absolute box of the avatar's size. */
   :is([data-slot='avatar'], [data-slot='avatar-group-count']) {
     position: relative;
     display: inline-flex;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: var(--ui-avatar-size);
+    height: var(--ui-avatar-size);
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border-radius: calc(infinity * 1px);
+    border-radius: var(--avatar-radius, calc(infinity * 1px));
     vertical-align: middle;
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    font-weight: 500;
+    font-size: var(--ui-avatar-font-size);
+    line-height: var(--ui-avatar-line-height);
+    font-weight: var(--avatar-font-weight, 500);
     -webkit-user-select: none;
     user-select: none;
-    background-color: var(--bg-neutral-subtle-pressed);
-    color: var(--text-neutral);
+    background-color: var(--avatar-bg, var(--bg-neutral-subtle-pressed));
+    color: var(--avatar-text, var(--text-neutral));
 
     /* An avatar that is a link or a button (a profile, a menu): the keyboard's ring, a pointer. */
     &:is(a, button) {
       cursor: pointer;
-    }
-
-    &[data-size='sm'] {
-      width: 2rem;
-      height: 2rem;
-    }
-
-    &[data-size='lg'] {
-      width: 3rem;
-      height: 3rem;
-      font-size: var(--text-md);
-      line-height: var(--text-md--line-height);
     }
   }
 
@@ -82,37 +104,27 @@
 
     :where(& > :not(:last-child)) {
       margin-inline-start: 0;
-      margin-inline-end: -0.375rem;
+      margin-inline-end: var(--avatar-group-gap, -0.375rem);
     }
 
     & > * {
       border-style: solid;
-      border-width: 2px;
-      border-color: var(--surface);
+      border-width: var(--avatar-group-border-width, 2px);
+      border-color: var(--avatar-group-border, var(--surface));
     }
   }
 
   /* Those not shown, as one more circle: "+3". */
   [data-slot='avatar-group-count'] {
-    background-color: var(--bg-neutral-subtle);
-    color: var(--text-neutral-muted);
+    background-color: var(--avatar-group-count-bg, var(--bg-neutral-subtle));
+    color: var(--avatar-group-count-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
   }
 
   /* AvatarSkeleton: the same circle per size (skeleton.css). */
   [data-slot='avatar-skeleton'] {
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: calc(infinity * 1px);
-
-    &[data-size='sm'] {
-      width: 2rem;
-      height: 2rem;
-    }
-
-    &[data-size='lg'] {
-      width: 3rem;
-      height: 3rem;
-    }
+    width: var(--ui-avatar-size);
+    height: var(--ui-avatar-size);
+    border-radius: var(--avatar-radius, calc(infinity * 1px));
   }
 }

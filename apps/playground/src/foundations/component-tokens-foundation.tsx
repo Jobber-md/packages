@@ -14,6 +14,7 @@ import { useId } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { Alert, AlertBody, AlertTitle } from '@jobber-space/components/alert';
+import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
 import { Badge } from '@jobber-space/components/badge';
 import {
   Breadcrumb,
@@ -62,6 +63,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from '@jobber-space/components/drawer';
+import { IconTile } from '@jobber-space/components/icon-tile';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@jobber-space/components/input-group';
 import {
@@ -127,6 +129,8 @@ import {
 } from '@jobber-space/components/tooltip';
 
 import { SidebarDemo } from '#/catalog/demos/sidebar-demo';
+
+import { Overview, overviewLook } from './component-tokens-overview';
 
 /** A look of an app's own, as it would stand on `:root`: here on one part of the page. */
 const look = {
@@ -381,6 +385,26 @@ export function ComponentTokensFoundation() {
 
       <Card>
         <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
+          Dates, charts and the rest of a page · the kit&apos;s look, and an app&apos;s
+        </CardTitle>
+        <CardContent className="gap-6">
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="min-w-0 rounded-lg border border-neutral p-5">
+              <Overview />
+            </div>
+            <div
+              className="min-w-0 rounded-lg border border-neutral p-5"
+              style={overviewLook as CSSProperties}
+            >
+              <Overview />
+            </div>
+          </div>
+          <Look variables={overviewLook} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
           A tone of an app&apos;s own
         </CardTitle>
         <CardContent className="gap-4">
@@ -458,6 +482,14 @@ export function ComponentTokensFoundation() {
               </TabsList>
             </Tabs>
             <Invite size="xs">Open an xs dialog</Invite>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Avatar size="2xl">
+              <AvatarFallback>AR</AvatarFallback>
+            </Avatar>
+            <IconTile size="2xl" variant="soft" tone="primary">
+              <MailIcon aria-hidden />
+            </IconTile>
           </div>
           <Tests size="xs" />
         </CardContent>

@@ -42,7 +42,7 @@ export const properties = [
 ];
 
 /** The states and the sizes a name may end with. */
-export const suffixes = ['hover', 'pressed', 'sm', 'md', 'lg', 'xl', '2xl'];
+export const suffixes = ['hover', 'pressed', 'xs', 'sm', 'md', 'lg', 'xl', '2xl'];
 
 const name = new RegExp(`^([a-z][a-z-]*?)-(${properties.join('|')})(?:-(${suffixes.join('|')}))?$`);
 

@@ -1,6 +1,10 @@
 /*
  * OTPInput: a one-time code, a framed slot per character. The one real input lies over the
  * slots and takes the pointer, so the slots read the root's hover. Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): a box's side, corners and type
+ * (`--otp-input-slot-*`), the gap between boxes (`--otp-input-gap`) and the mark between groups
+ * (`--otp-input-separator-text`). Its border, fill and text are every field's (`--input-*`).
  */
 
 @layer components {
@@ -8,17 +12,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: var(--otp-input-gap, 0.5rem);
   }
 
   [data-slot='otp-input-group'] {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: 0.5rem;
+    gap: var(--otp-input-gap, 0.5rem);
 
     @media (width >= 40rem) {
-      gap: 0.75rem;
+      gap: var(--otp-input-gap, 0.75rem);
     }
   }
 
@@ -31,21 +35,21 @@
   [data-slot='otp-input-slot'] {
     position: relative;
     display: flex;
-    width: 3rem;
-    height: 3rem;
+    width: var(--otp-input-slot-size, 3rem);
+    height: var(--otp-input-slot-size, 3rem);
     min-width: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-lg);
+    border-radius: var(--otp-input-slot-radius, var(--radius-lg));
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-control);
-    background-color: var(--surface);
-    font-size: var(--text-heading-2);
-    line-height: var(--text-heading-2--line-height);
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    background-color: var(--input-bg, var(--surface));
+    font-size: var(--otp-input-slot-font-size, var(--text-heading-2));
+    line-height: var(--otp-input-slot-line-height, var(--text-heading-2--line-height));
     letter-spacing: var(--text-heading-2--letter-spacing);
-    font-weight: var(--text-heading-2--font-weight);
-    color: var(--text-neutral);
+    font-weight: var(--otp-input-slot-font-weight, var(--text-heading-2--font-weight));
+    color: var(--input-text, var(--text-neutral));
     font-variant-numeric: tabular-nums;
     transition-property: border-color;
     transition-duration: var(--transition-duration-fast);
@@ -54,12 +58,12 @@
     /* The root's hover, as weak as a class: a filled or active slot's border stays. */
     @media (hover: hover) {
       &:where([data-slot='otp-input']:hover *) {
-        border-color: var(--border-control-hover);
+        border-color: var(--input-border-hover, var(--border-control-hover));
       }
     }
 
     &[data-filled] {
-      border-color: var(--border-control-hover);
+      border-color: var(--input-border-hover, var(--border-control-hover));
     }
 
     &[data-active] {
@@ -99,7 +103,7 @@
 
   [data-slot='otp-input-separator'] {
     display: flex;
-    color: var(--text-neutral-subtle);
+    color: var(--otp-input-separator-text, var(--text-neutral-subtle));
 
     & svg:not([class*='size-']) {
       width: var(--size-icon-md);

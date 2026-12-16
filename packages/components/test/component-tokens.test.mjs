@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { componentTokens, generateColors, parseTheme, themeToCss } from '../dist/theme/index.js';
@@ -24,12 +24,12 @@ test('componentTokens is what scripts/component-tokens.mjs reads from the CSS', 
  */
 test('a variable of one size has the one of every size behind it', () => {
   const names = new Set(componentTokens.map(({ name }) => name));
-  const sized = [...names].filter((name) => /-(sm|md|lg|xl|2xl)$/.test(name));
+  const sized = [...names].filter((name) => /-(xs|sm|md|lg|xl|2xl)$/.test(name));
 
   assert.ok(sized.length > 50);
 
   for (const name of sized) {
-    const every = name.replace(/-(sm|md|lg|xl|2xl)$/, '');
+    const every = name.replace(/-(xs|sm|md|lg|xl|2xl)$/, '');
 
     assert.ok(names.has(every), `${name} falls back to --${every}`);
   }
@@ -55,6 +55,12 @@ test('every size of a family goes through one variable each', () => {
     'table-cell': 'components/table/table.css',
     'data-list': 'components/data-list/data-list.css',
     'data-list-item': 'components/data-list/data-list.css',
+    avatar: 'components/avatar/avatar.css',
+    'calendar-day': 'components/calendar/calendar.css',
+    'icon-tile': 'components/icon-tile/icon-tile.css',
+    'progress-ring': 'components/progress-ring/progress-ring.css',
+    status: 'components/status/status.css',
+    'status-indicator': 'components/status/status.css',
   };
 
   for (const [family, file] of Object.entries(families)) {
@@ -89,7 +95,17 @@ test('a chosen part is `selected` in a name, whatever its attribute', () => {
   }
 
   // Where one is: the page shown, the menu's entry for it, a picked row.
-  for (const part of ['pagination-link', 'sidebar-item', 'table-row', 'popup-item']) {
+  for (const part of [
+    'pagination-link',
+    'sidebar-item',
+    'table-row',
+    'popup-item',
+    'navigation-menu-item',
+    'tree-item',
+    'toolbar-item',
+    'calendar-day',
+    'choice-card',
+  ]) {
     assert.ok(names.includes(`${part}-selected-bg`), part);
   }
 });
@@ -119,6 +135,60 @@ test('every segmented part takes its track and its raised segment from --segment
       assert.ok(code.includes(`--segmented-control-${name},`), `${file} reads ${name}`);
     }
   }
+});
+
+/*
+ * Every component is set from outside, so a stylesheet that reads no public variable is a component
+ * that can't be. These have nothing of their own to set: a place over a card, a fade at an edge.
+ */
+test('every component reads variables an app may set', () => {
+  const none = ['link-overlay', 'scroll-fade'];
+  const names = new Set(componentTokens.map(({ name }) => name));
+  const folder = new URL('../src/components/', import.meta.url);
+
+  const without = readdirSync(folder).filter((component) => {
+    const file = new URL(`${component}/${component}.css`, folder);
+
+    return (
+      existsSync(file) &&
+      ![...readFileSync(file, 'utf8').matchAll(/var\(\s*--([\w-]+),/g)].some(([, name]) =>
+        names.has(name),
+      )
+    );
+  });
+
+  assert.deepEqual(without.sort(), none);
+});
+
+/* A Diagram's controls are drawn as a Toolbar, and a date typed in a picker as a DateInput. */
+test('a part drawn as another component takes its variables', () => {
+  const wanted = {
+    'diagram/diagram.css': ['toolbar-bg', 'toolbar-radius', 'toolbar-padding'],
+    'date-time-picker/date-time-picker.css': ['date-input-segment-radius', 'input-text'],
+    'date-picker/date-picker.css': [
+      'popup-item-height',
+      'popup-item-selected-bg',
+      'field-error-text',
+    ],
+    'otp-input/otp-input.css': ['input-border', 'input-bg', 'input-text'],
+    'image-cropper/image-cropper.css': ['slider-track-size', 'slider-thumb-size'],
+  };
+
+  for (const [file, parts] of Object.entries(wanted)) {
+    const code = css(`components/${file}`).replace(/\s+/g, ' ');
+
+    for (const name of parts) {
+      assert.ok(code.includes(`--${name},`), `${file} reads ${name}`);
+    }
+  }
+});
+
+/* The pointer's fill is written after the current link's, or that one would never show it. */
+test('a current navigation link still shows the pointer', () => {
+  const code = css('components/navigation-menu/navigation-menu.css');
+  const link = code.slice(code.indexOf("[data-slot='navigation-menu-link']:not("));
+
+  assert.ok(link.indexOf('--navigation-menu-item-selected-bg') < link.indexOf('&:hover'));
 });
 
 /* A private copy is the kit's business: an app reading the list gets the value behind it. */

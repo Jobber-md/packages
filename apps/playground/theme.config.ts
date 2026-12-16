@@ -50,6 +50,14 @@ export default defineTheme({
         'line-height': 'var(--text-md--line-height)',
       },
     },
+    avatar: {
+      '2xl': {
+        size: '4.5rem',
+        'font-size': 'var(--text-heading-3)',
+        'line-height': 'var(--text-heading-3--line-height)',
+      },
+    },
+    iconTile: { '2xl': { size: '4.5rem', 'icon-size': '2.25rem' } },
     dialog: { xs: { width: '19rem' } },
     table: {
       xs: {

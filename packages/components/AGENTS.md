@@ -88,10 +88,9 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
   (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`shared/popup.css`) and
   `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
-  by pointer or by arrow keys. Button, Badge, Card, the fields, Checkbox, Radio, Switch, Slider, Chip, Toggle, Tabs,
-  SegmentedControl, the popups, Dialog, Drawer, Command, Tooltip, Table, RowList, DataList, Pagination, Breadcrumb and
-  Sidebar have the whole set; the other components have a padding and a radius, e.g.
-  `--ui-choice-card-p: var(--choice-card-padding, var(--padding-surface-sm))`. A token added or gone:
+  by pointer or by arrow keys. Every component has a set, so a new one comes with its own: the sizes, corners,
+  type and colours an app would brand read a variable first (`color: var(--toast-text, var(--text-neutral))`); what holds
+  the layout together and small secondary text take the theme's. A token added or gone:
   `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
   `test/component-tokens.test.mjs`, and the README's table names it.
   The theme's value is a step of a shared scale: `--gap-control-*` between an icon and the text of a control,

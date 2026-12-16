@@ -59,7 +59,8 @@ export function ProgressRing({
   'aria-label': label,
   ...props
 }: ProgressRingProps) {
-  const stroke = thickness[size];
+  // A size of an app's own is drawn with the middle one's line.
+  const stroke = size in thickness ? thickness[size as keyof typeof thickness] : thickness.md;
   const radius = CENTRE - stroke / 2 - 1;
   const length = 2 * Math.PI * radius;
   const clamp = (v: number) => Math.min(Math.max(v, 0), max) / max;

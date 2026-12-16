@@ -1,16 +1,19 @@
 /*
  * Menubar: a row of menus in a framed strip, or a column (`data-orientation`, which ui-sdk sets
  * from `orientation`). Its menus are Menu's (menu.css). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): its padding, gap, corners, fill and border
+ * (`--menubar-*`). Its menus are `--popup-*`.
  */
 @layer components {
   [data-slot='menubar'] {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: var(--menubar-gap, 0.25rem);
     border-style: solid;
-    border-width: 1px;
-    border-color: var(--border-neutral);
-    background-color: var(--surface);
+    border-width: var(--menubar-border-width, 1px);
+    border-color: var(--menubar-border, var(--border-neutral));
+    background-color: var(--menubar-bg, var(--surface));
 
     /*
      * What a project may set: --menubar-padding (4px by --density otherwise) and --menubar-radius
