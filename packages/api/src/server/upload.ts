@@ -1,11 +1,13 @@
 import type { StreamedForm } from '../contract/contract.js';
+import { bodyOf } from './light-request.js';
 import { Refusal } from './options.js';
 import { ServerRefusal } from './response.js';
+import type { Source } from './source.js';
 
 /*
- * An upload read as it comes (`formData({ stream: true, fileSize })`): multipart over the web's
- * stream, a part at a time, each file a stream the handler reads. Nothing is read but what the
- * handler asks for, so memory holds a chunk of a file, and the fields within `limits.form`.
+ * An upload read as it comes (`formData({ stream: true, fileSize })`): multipart, a part at a time,
+ * each file a stream the handler reads. Nothing is read but what the handler asks for, so memory
+ * holds a chunk of a file, and the fields within `limits.form`.
  */
 
 /** A field of an upload: its name and text. */
@@ -83,20 +85,26 @@ export async function openUpload(
   );
   const value = boundary?.[1] ?? boundary?.[2];
 
-  if (value === undefined || !BOUNDARY.test(value) || !request.body) {
+  if (value === undefined || !BOUNDARY.test(value)) {
     throw new Refusal({ status: 400 });
   }
 
-  return multipart(request.body.getReader(), value, form, memory);
+  const source = bodyOf(request);
+
+  if (!source) {
+    throw new Refusal({ status: 400 });
+  }
+
+  return multipart(source, value, form, memory);
 }
 
 function multipart(
-  reader: ReadableStreamDefaultReader<Uint8Array>,
+  source: Source<Uint8Array>,
   boundary: string,
   form: StreamedForm,
   memory: number,
 ): Upload {
-  const body = new Body(reader, new TextEncoder().encode(`\r\n--${boundary}`), memory);
+  const body = new Body(source, Buffer.from(`\r\n--${boundary}`), memory);
   const open = new Set<OpenFile>();
   let failure: unknown;
 
@@ -126,7 +134,7 @@ function multipart(
             chunks.push(piece);
           }
 
-          yield { kind: 'field', name, value: decoder.decode(join(chunks)) };
+          yield { kind: 'field', name, value: decoder.decode(Buffer.concat(chunks)) };
           continue;
         }
 
@@ -162,7 +170,7 @@ function multipart(
         file.close();
       }
 
-      await reader.cancel().catch(() => {});
+      await source.stop().catch(() => {});
     },
   };
 }
@@ -280,15 +288,11 @@ class Body {
   // line break here.
   private buffer: Uint8Array = Uint8Array.of(13, 10);
   private memory: number;
-  private readonly reader: ReadableStreamDefaultReader<Uint8Array>;
+  private readonly source: Source<Uint8Array>;
   private readonly delimiter: Uint8Array;
 
-  constructor(
-    reader: ReadableStreamDefaultReader<Uint8Array>,
-    delimiter: Uint8Array,
-    memory: number,
-  ) {
-    this.reader = reader;
+  constructor(source: Source<Uint8Array>, delimiter: Uint8Array, memory: number) {
+    this.source = source;
     this.delimiter = delimiter;
     this.memory = memory + 2;
   }
@@ -396,13 +400,13 @@ class Body {
 
   /** The next chunk, after what is left; a body that ends before its last delimiter is a 400. */
   private async more(): Promise<void> {
-    const { done, value } = await this.reader.read();
+    const chunk = await this.source.next();
 
-    if (done) {
+    if (!chunk) {
       throw new Refusal({ status: 400 });
     }
 
-    this.buffer = this.buffer.byteLength === 0 ? value : join([this.buffer, value]);
+    this.buffer = this.buffer.byteLength === 0 ? chunk : plain(Buffer.concat([this.buffer, chunk]));
   }
 }
 
@@ -413,16 +417,9 @@ function indexOf(bytes: Uint8Array, sought: Uint8Array): number {
   return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).indexOf(sought);
 }
 
-function join(chunks: readonly Uint8Array[]): Uint8Array {
-  const bytes = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.byteLength, 0));
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return bytes;
+/** A `Buffer`'s bytes as plain ones, which a file's stream gives its handler. */
+function plain({ buffer, byteOffset, byteLength }: Buffer): Uint8Array {
+  return new Uint8Array(buffer, byteOffset, byteLength);
 }
 
 /** A part's name, file name and type, from its headers; a part without a name is no form's. */

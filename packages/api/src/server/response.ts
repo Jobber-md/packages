@@ -1,3 +1,5 @@
+import { STATUS_CODES } from 'node:http';
+
 import type { Bytes, Entry, Events, Problem } from '../contract/contract.js';
 import { codesAt } from '../contract/entries.js';
 import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
@@ -316,49 +318,17 @@ function statusCodeOf(options: Settings, status: number): string {
 
 /* A refusal as RFC 9457's problem: `application/problem+json`, its type, title and status. */
 
-/** A status's own words (RFC 9110 and the RFCs that add a status), the title of `about:blank`. */
-const TITLES: Readonly<Record<number, string>> = {
-  400: 'Bad Request',
-  401: 'Unauthorized',
-  402: 'Payment Required',
-  403: 'Forbidden',
-  404: 'Not Found',
-  405: 'Method Not Allowed',
-  406: 'Not Acceptable',
-  407: 'Proxy Authentication Required',
-  408: 'Request Timeout',
-  409: 'Conflict',
-  410: 'Gone',
-  411: 'Length Required',
-  412: 'Precondition Failed',
+/** The names RFC 9110 gave two statuses: Node's list still has their older ones. */
+const RENAMED: Readonly<Record<number, string>> = {
   413: 'Content Too Large',
-  414: 'URI Too Long',
-  415: 'Unsupported Media Type',
-  416: 'Range Not Satisfiable',
-  417: 'Expectation Failed',
-  421: 'Misdirected Request',
   422: 'Unprocessable Content',
-  423: 'Locked',
-  424: 'Failed Dependency',
-  425: 'Too Early',
-  426: 'Upgrade Required',
-  428: 'Precondition Required',
-  429: 'Too Many Requests',
-  431: 'Request Header Fields Too Large',
-  451: 'Unavailable For Legal Reasons',
-  500: 'Internal Server Error',
-  501: 'Not Implemented',
-  502: 'Bad Gateway',
-  503: 'Service Unavailable',
-  504: 'Gateway Timeout',
-  505: 'HTTP Version Not Supported',
-  507: 'Insufficient Storage',
-  508: 'Loop Detected',
-  511: 'Network Authentication Required',
 };
 
-export function statusTitle(status: number): string {
-  return TITLES[status] ?? (status >= 500 ? 'Server Error' : 'Client Error');
+/** A status's own words, the title of `about:blank`. */
+function statusTitle(status: number): string {
+  return (
+    RENAMED[status] ?? STATUS_CODES[status] ?? (status >= 500 ? 'Server Error' : 'Client Error')
+  );
 }
 
 /** The refusal as its problem, `about:blank` and titled by its status, then the app's `problem`. */
