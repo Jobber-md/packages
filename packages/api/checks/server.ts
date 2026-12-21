@@ -1,3 +1,5 @@
+import { createReadStream } from 'node:fs';
+
 import { Api } from '@jobber-space/api/app';
 import {
   cacheControl,
@@ -281,6 +283,18 @@ const access = middleware(({ request }) => {
     },
   };
 });
+
+// A file of the disk is an answer as it is; its pieces are bytes.
+new Api({ name: 'flows', contract: flows })
+  .get('/flows/:flow/recording', ({ response }) => response(200, createReadStream('a.wav')))
+  .get('/flows/:flow/recording', ({ response }) =>
+    // @ts-expect-error pieces of no bytes
+    response(200, numbers()),
+  );
+
+async function* numbers() {
+  yield 1;
+}
 
 export const helperApi = new Api({ name: 'flows', contract: flows })
   .get('/flows/:flow/recording', (input) => {

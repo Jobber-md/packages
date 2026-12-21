@@ -1,4 +1,5 @@
 import type { Entry } from '../contract/contract.js';
+import { withHeaders } from './light-response.js';
 import { ServerRefusal } from './response.js';
 
 /*
@@ -135,10 +136,6 @@ export function cacheControl(value: string): Middleware {
 
     headers.set('cache-control', value);
 
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
+    return withHeaders(response, headers);
   });
 }

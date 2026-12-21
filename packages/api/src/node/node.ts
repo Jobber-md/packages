@@ -2,7 +2,8 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { isSpent, requestOf, textOf } from '../server/internal.js';
+import { contentOf, isSpent, readerSource, requestOf } from '../server/internal.js';
+import type { Source } from '../server/internal.js';
 import { callerOf, trustOf } from './proxy.js';
 import type { TrustProxy } from './proxy.js';
 
@@ -140,56 +141,110 @@ async function send(response: Response, outgoing: ServerResponse, shared: Shared
     headers['connection'] = 'close';
   }
 
-  const text = textOf(response);
+  const content = contentOf(response);
 
-  if (text !== undefined) {
-    headers['content-length'] = String(Buffer.byteLength(text));
+  if (typeof content === 'string' || content instanceof Uint8Array) {
+    headers['content-length'] = String(Buffer.byteLength(content));
     outgoing.writeHead(response.status, headers);
-    outgoing.end(text);
+    outgoing.end(content);
 
     return;
   }
 
+  if (content instanceof Blob) {
+    headers['content-length'] = String(content.size);
+  }
+
+  const source =
+    content === undefined || content instanceof Blob
+      ? response.body && readerSource(response.body)
+      : content;
+
   outgoing.writeHead(response.status, headers);
 
-  if (!response.body) {
+  if (!source) {
     outgoing.end();
 
     return;
   }
 
-  const reader = response.body.getReader();
-  const cancel = () => {
-    reader.cancel().catch(() => {});
-  };
   const events = response.headers.get('content-type')?.startsWith('text/event-stream') === true;
 
-  outgoing.once('close', cancel);
-
   if (events) {
-    shared.streams.add(cancel);
+    // A page knows its stream is open before the first event comes.
+    outgoing.flushHeaders();
   }
+
+  await pour(source, outgoing, events ? shared.streams : undefined);
+}
+
+/** A source written to its end, a piece at a time; `streams` holds what ends it as the server stops. */
+async function pour(
+  source: Source,
+  outgoing: ServerResponse,
+  streams: Set<() => void> | undefined,
+): Promise<void> {
+  const { idle } = source;
+  let over = false;
+
+  const finish = () => {
+    over = true;
+    clearInterval(timer);
+    outgoing.off('close', leave);
+    streams?.delete(end);
+  };
+  const leave = () => {
+    finish();
+    source.stop().catch(() => {});
+  };
+  // A piece may be awaited for long: the answer ends without it.
+  const end = () => {
+    leave();
+    outgoing.end();
+  };
+  const timer =
+    idle &&
+    setInterval(() => {
+      if (!outgoing.writableNeedDrain) {
+        outgoing.write(idle.text);
+      }
+    }, idle.ms);
+
+  // The client left before the answer was ready: no event is still to come.
+  if (outgoing.destroyed) {
+    leave();
+
+    return;
+  }
+
+  outgoing.once('close', leave);
+  streams?.add(end);
 
   try {
     for (;;) {
-      const { done, value } = await reader.read();
+      const piece = await source.next();
 
-      if (done) {
+      if (over) {
+        return;
+      }
+
+      if (piece === undefined) {
         break;
       }
 
-      if (!outgoing.write(value)) {
+      if (!outgoing.write(piece)) {
         await drained(outgoing);
       }
     }
 
+    finish();
     outgoing.end();
   } catch {
     // A body that fails halfway can't be answered again: the client sees the connection cut.
-    outgoing.destroy();
-  } finally {
-    outgoing.off('close', cancel);
-    shared.streams.delete(cancel);
+    if (!over) {
+      leave();
+      outgoing.destroy();
+    }
   }
 }
 

@@ -111,7 +111,7 @@ export type BodyOut<B> = B extends Schema ? OutputOf<B> : B extends Bytes ? Blob
 export type BodyIn<B> = B extends Schema
   ? InputOf<B>
   : B extends Bytes
-    ? Blob | ReadableStream<Uint8Array> | Uint8Array | string
+    ? Blob | ReadableStream<Uint8Array> | AsyncIterable<Uint8Array> | Uint8Array | string
     : B extends EventStream<infer E>
       ? AsyncIterable<EventIn<E>>
       : never;

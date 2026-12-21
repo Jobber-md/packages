@@ -1,13 +1,15 @@
-import type { Entry, Events, Problem } from '../contract/contract.js';
+import type { Bytes, Entry, Events, Problem } from '../contract/contract.js';
 import { codesAt } from '../contract/entries.js';
 import { fieldsOf, PROBLEM_MEDIA_TYPE } from '../contract/problem.js';
 import { check } from '../contract/schema.js';
 import type { Issue } from '../contract/schema.js';
+import type { BodyIn } from '../contract/types.js';
 import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import type { Reply } from './handler.js';
-import { textResponse } from './light-response.js';
+import { responseOf } from './light-response.js';
 import { Refusal } from './options.js';
 import type { RunOptions } from './options.js';
+import { iterableSource, started } from './source.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
@@ -75,7 +77,7 @@ export async function answer(
       headers.set('content-type', type || 'application/octet-stream');
     }
 
-    return new Response(reply.body as BodyInit, { status: reply.status, headers });
+    return bytesResponse(options, entry, reply, headers, request);
   }
 
   if (declared.kind === 'stream') {
@@ -94,7 +96,45 @@ export async function answer(
 function jsonResponse(request: Request, status: number, body: unknown, headers: Headers): Response {
   headers.set('content-type', 'application/json');
 
-  return textResponse(request, JSON.stringify(body), status, headers);
+  return responseOf(request, JSON.stringify(body), status, headers);
+}
+
+/** A file: text or bytes at once, a `Blob` with its size, anything read as it is sent piece by piece. */
+async function bytesResponse(
+  options: Settings,
+  entry: Entry,
+  reply: Reply,
+  headers: Headers,
+  request: Request,
+): Promise<Response> {
+  const body = reply.body as BodyIn<Bytes>;
+
+  if (typeof body === 'string' || body instanceof Uint8Array || body instanceof Blob) {
+    return responseOf(request, body, reply.status, headers);
+  }
+
+  if (body instanceof ReadableStream || !(Symbol.asyncIterator in body)) {
+    return new Response(body, { status: reply.status, headers });
+  }
+
+  // Its first piece is read before the answer starts: a file that isn't there is a 500, not a
+  // success cut short. Until then an error is the handler's own, and reported as one.
+  let sending = false;
+  const source = await started(
+    iterableSource(
+      body,
+      (piece) => piece,
+      (error) => {
+        if (sending) {
+          options.report?.({ kind: 'error', entry, error }, request);
+        }
+      },
+    ),
+  );
+
+  sending = true;
+
+  return responseOf(request, source, reply.status, headers);
 }
 
 /** An `AsyncIterable` of events as `text/event-stream`, each event's data checked by its schema. */
@@ -106,97 +146,36 @@ function eventStream(
   headers: Headers,
   request: Request,
 ): Response {
-  const events = reply.body as AsyncIterable<{ event: string; data: unknown }>;
-  const encoder = new TextEncoder();
-  let keepAlive: ReturnType<typeof setInterval> | undefined;
-  let iterator: AsyncIterator<{ event: string; data: unknown }> | undefined;
-  // The caller may leave while `pull` awaits: the stream is closed then, and takes nothing more.
-  let cancelled = false;
+  // An event the contract doesn't allow is left out, with a report.
+  const dropped = (issues: readonly Issue[]) => {
+    options.report?.({ kind: 'invalid-answer', entry, status: reply.status, issues }, request);
 
-  const body = new ReadableStream<Uint8Array>({
-    start(controller) {
-      keepAlive = setInterval(
-        () => controller.enqueue(encoder.encode(writeComment('keep-alive'))),
-        options.keepAliveMs ?? 25_000,
-      );
-    },
-    async pull(controller) {
-      iterator ??= events[Symbol.asyncIterator]();
+    return undefined;
+  };
 
-      try {
-        // A dropped event enqueues nothing, and a stream calls `pull` again only once one is
-        // enqueued: the next event is read here, or the stream would wait for the keep-alive.
-        for (;;) {
-          const next = await iterator.next();
+  const source = iterableSource(
+    reply.body as AsyncIterable<{ event: string; data: unknown }>,
+    async ({ event, data }) => {
+      const schema = declared[event];
 
-          if (cancelled) {
-            return;
-          }
-
-          if (next.done) {
-            clearInterval(keepAlive);
-            controller.close();
-            return;
-          }
-
-          const schema = declared[next.value.event];
-          let data = next.value.data;
-
-          if (schema === undefined) {
-            options.report?.(
-              {
-                kind: 'invalid-answer',
-                entry,
-                status: reply.status,
-                issues: [
-                  { message: `The event "${next.value.event}" isn't in the contract`, path: [] },
-                ],
-              },
-              request,
-            );
-            continue;
-          }
-
-          const checked = await check(schema, data);
-
-          if (cancelled) {
-            return;
-          }
-
-          if (!checked.ok) {
-            options.report?.(
-              { kind: 'invalid-answer', entry, status: reply.status, issues: checked.issues },
-              request,
-            );
-            continue;
-          }
-
-          data = checked.value;
-
-          controller.enqueue(encoder.encode(writeEvent(next.value.event, JSON.stringify(data))));
-
-          return;
-        }
-      } catch (error) {
-        clearInterval(keepAlive);
-
-        if (!cancelled) {
-          options.report?.({ kind: 'error', entry, error }, request);
-          controller.error(error);
-        }
+      if (schema === undefined) {
+        return dropped([{ message: `The event "${event}" isn't in the contract`, path: [] }]);
       }
+
+      const checked = await check(schema, data);
+
+      return checked.ok
+        ? writeEvent(event, JSON.stringify(checked.value))
+        : dropped(checked.issues);
     },
-    async cancel() {
-      cancelled = true;
-      clearInterval(keepAlive);
-      await iterator?.return?.();
-    },
-  });
+    (error) => options.report?.({ kind: 'error', entry, error }, request),
+    { text: writeComment('keep-alive'), ms: options.keepAliveMs ?? 25_000 },
+  );
 
   headers.set('content-type', EVENT_STREAM);
   headers.set('cache-control', 'no-store');
 
-  return new Response(body, { status: reply.status, headers });
+  return responseOf(request, source, reply.status, headers);
 }
 
 /**
@@ -404,5 +383,5 @@ export async function problemResponse(
 
   headers.set('content-type', PROBLEM_MEDIA_TYPE);
 
-  return textResponse(request, JSON.stringify(problem), status, headers);
+  return responseOf(request, JSON.stringify(problem), status, headers);
 }
