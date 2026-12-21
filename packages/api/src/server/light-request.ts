@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import { delegate } from './delegate.js';
+import { readerSource, streamOf } from './source.js';
+import type { Source } from './source.js';
 
 /*
  * The web's `Request` of a Node one, made as it is asked for. The web's own costs more than the
@@ -114,7 +116,8 @@ export class LightRequest {
         headers: this.#headers.whole,
         signal: this.signal,
         ...(bodied && {
-          body: bodyOf(this.#incoming),
+          // A chunk is read as one is asked for, none ahead.
+          body: streamOf(incomingSource(this.#incoming), { highWaterMark: 0 }),
           // A body that streams in is sent half-duplex: the answer may start before it ends.
           duplex: 'half',
         }),
@@ -130,19 +133,17 @@ export class LightRequest {
   }
 
   /**
-   * Reads its body's bytes with no stream between: `undefined` once they pass the limit. None for
-   * a request whose body something may have taken already: that is read by its stream.
+   * Its body as Node's request gives it, with no stream of the web's between. None for a request
+   * whose body something may have taken already: that is read by its stream.
    */
-  get direct(): ((limit: number) => Promise<Uint8Array<ArrayBuffer> | undefined>) | undefined {
+  take(): Source<Uint8Array> | undefined {
     if (this.#made || this.#read || !hasBody(this.method)) {
       return undefined;
     }
 
-    return (limit) => {
-      this.#read = true;
+    this.#read = true;
 
-      return bytesOf(this.#incoming, limit);
-    };
+    return incomingSource(this.#incoming);
   }
 }
 
@@ -196,80 +197,81 @@ function targetOf(line: string): string {
   return `/.${pathname}${search}`;
 }
 
-/** A body's bytes, `undefined` once they pass the limit: the rest of it is left to come. */
-function bytesOf(
-  incoming: IncomingMessage,
-  limit: number,
-): Promise<Uint8Array<ArrayBuffer> | undefined> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer<ArrayBuffer>[] = [];
-    let size = 0;
+/** A request's body in pieces: from Node's own request where it can be, or the web's stream. */
+export function bodyOf(request: Request): Source<Uint8Array> | undefined {
+  const taken = request instanceof LightRequest ? request.take() : undefined;
 
-    const settle = () => {
-      incoming.off('data', take);
-      incoming.off('end', end);
-      incoming.off('error', fail);
-      incoming.off('close', fail);
-    };
-    const take = (chunk: Buffer<ArrayBuffer>) => {
-      size += chunk.byteLength;
-
-      if (size > limit) {
-        settle();
-        resolve(undefined);
-      } else {
-        chunks.push(chunk);
-      }
-    };
-    const end = () => {
-      settle();
-      resolve(chunks.length === 1 ? chunks[0]! : Buffer.concat(chunks, size));
-    };
-    const fail = (error?: Error) => {
-      settle();
-      reject(error ?? new Error('The client left before its body ended'));
-    };
-
-    // The client left before anyone read: no event is still to come.
-    if (incoming.destroyed) {
-      fail(incoming.errored ?? undefined);
-
-      return;
-    }
-
-    incoming.on('data', take);
-    incoming.on('end', end);
-    incoming.on('error', fail);
-    incoming.on('close', fail);
-  });
+  return taken ?? (request.body ? readerSource(request.body) : undefined);
 }
 
 /**
- * A request's body as it comes, a chunk read as one is asked for. A reader that stops (a body over
- * its limit) leaves the connection alone, which `Readable.toWeb` would end: the answer goes back
- * on it, and the next request comes.
+ * Node's request as a source of its body, read as `readable` says there is more: its own iterator
+ * does the same and costs a small body more. One that is stopped (a body over its limit) leaves
+ * the connection alone, which `Readable.toWeb` would end: the answer goes back on it, and the next
+ * request comes.
  */
-function bodyOf(incoming: IncomingMessage): ReadableStream<Uint8Array<ArrayBuffer>> {
-  const chunks = incoming.iterator({ destroyOnReturn: false }) as AsyncIterableIterator<
-    Buffer<ArrayBuffer>
-  >;
+function incomingSource(incoming: IncomingMessage): Source<Uint8Array> {
+  let listening = false;
+  let over = false;
+  let wake: (() => void) | undefined;
 
-  return new ReadableStream(
-    {
-      async pull(controller) {
-        const { done, value } = await chunks.next();
+  const more = () => wake?.();
+  const listen = () => {
+    listening = true;
 
-        if (done) {
-          controller.close();
-        } else {
-          controller.enqueue(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
+    for (const event of EVENTS) {
+      incoming.on(event, more);
+    }
+  };
+  // Left on, `readable` would keep what is left of the body from being read past.
+  const finish = () => {
+    over = true;
+
+    if (listening) {
+      listening = false;
+
+      for (const event of EVENTS) {
+        incoming.off(event, more);
+      }
+    }
+  };
+
+  return {
+    async next() {
+      while (!over) {
+        const chunk = incoming.read() as Buffer | null;
+
+        if (chunk) {
+          // Plain bytes, as the web's stream gives them: a `Buffer`'s `slice` shares its memory.
+          return new Uint8Array(chunk.buffer, chunk.byteOffset, chunk.byteLength);
         }
-      },
-      cancel() {
-        // Not waited for: a read under way would hold it until the client sends more.
-        chunks.return?.().catch(() => {});
-      },
+
+        // Node has the whole of it, and all of that was read: `end` would say so a tick later.
+        if (incoming.complete && incoming.readableLength === 0) {
+          finish();
+        } else if (incoming.destroyed) {
+          finish();
+
+          throw incoming.errored ?? new Error('The client left before its body ended');
+        } else {
+          if (!listening) {
+            listen();
+          }
+
+          await new Promise<void>((resolve) => {
+            wake = resolve;
+          });
+        }
+      }
+
+      return undefined;
     },
-    { highWaterMark: 0 },
-  );
+    async stop() {
+      finish();
+      more();
+    },
+  };
 }
+
+/** What tells that a body has more to read, or has no more. */
+const EVENTS = ['readable', 'end', 'error', 'close'] as const;

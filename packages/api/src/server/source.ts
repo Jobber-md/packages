@@ -4,9 +4,9 @@
  * anything else that reads the answer it is a `ReadableStream` (`streamOf`).
  */
 
-export interface Source {
+export interface Source<T extends string | Uint8Array = string | Uint8Array> {
   /** The next piece, `undefined` after the last; a source that was stopped has none left. */
-  next(): Promise<string | Uint8Array | undefined>;
+  next(): Promise<T | undefined>;
   /** Nobody reads it any more: what makes the pieces is let go. */
   stop(): Promise<void>;
   /** What is sent each `ms`, so that a proxy doesn't close a connection that waits. */
@@ -87,46 +87,52 @@ export async function started(source: Source): Promise<Source> {
 const encoder = new TextEncoder();
 
 /** The source as the web's stream. */
-export function streamOf(source: Source): ReadableStream<Uint8Array<ArrayBuffer>> {
+export function streamOf(
+  source: Source,
+  strategy?: QueuingStrategy,
+): ReadableStream<Uint8Array<ArrayBuffer>> {
   const { idle } = source;
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const bytes = (piece: string | Uint8Array) =>
     (typeof piece === 'string' ? encoder.encode(piece) : piece) as Uint8Array<ArrayBuffer>;
 
-  return new ReadableStream({
-    start(controller) {
-      if (idle) {
-        timer = setInterval(() => controller.enqueue(bytes(idle.text)), idle.ms);
-      }
-    },
-    async pull(controller) {
-      try {
-        const piece = await source.next();
-
-        if (piece !== undefined) {
-          controller.enqueue(bytes(piece));
-
-          return;
+  return new ReadableStream(
+    {
+      start(controller) {
+        if (idle) {
+          timer = setInterval(() => controller.enqueue(bytes(idle.text)), idle.ms);
         }
+      },
+      async pull(controller) {
+        try {
+          const piece = await source.next();
 
+          if (piece !== undefined) {
+            controller.enqueue(bytes(piece));
+
+            return;
+          }
+
+          clearInterval(timer);
+          // Closed already, if its reader left while the piece was awaited.
+          controller.close();
+        } catch (error) {
+          clearInterval(timer);
+          controller.error(error);
+        }
+      },
+      async cancel() {
         clearInterval(timer);
-        // Closed already, if its reader left while the piece was awaited.
-        controller.close();
-      } catch (error) {
-        clearInterval(timer);
-        controller.error(error);
-      }
+        await source.stop();
+      },
     },
-    async cancel() {
-      clearInterval(timer);
-      await source.stop();
-    },
-  });
+    strategy,
+  );
 }
 
 /** The web's stream as a source. */
-export function readerSource(stream: ReadableStream<Uint8Array>): Source {
+export function readerSource(stream: ReadableStream<Uint8Array>): Source<Uint8Array> {
   const reader = stream.getReader();
 
   return {

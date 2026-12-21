@@ -2,7 +2,7 @@ import type { Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Schema } from '../contract/schema.js';
 import type { RequestOf } from './handler.js';
-import { LightRequest } from './light-request.js';
+import { bodyOf } from './light-request.js';
 import { Refusal } from './options.js';
 import type { Connection, Exchange, ApiOptions } from './options.js';
 import { perRequest } from './per-request.js';
@@ -139,52 +139,23 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
     throw new ServerRefusal(413);
   }
 
-  const direct = request instanceof LightRequest ? request.direct : undefined;
-
-  if (direct) {
-    const bytes = await direct(limit);
-
-    if (!bytes) {
-      throw new ServerRefusal(413);
-    }
-
-    return bytes;
-  }
-
+  const source = bodyOf(request);
   const chunks: Uint8Array[] = [];
   let size = 0;
 
-  if (request.body) {
-    const reader = request.body.getReader();
+  for (let chunk = await source?.next(); chunk; chunk = await source?.next()) {
+    size += chunk.byteLength;
 
-    for (;;) {
-      const { done, value } = await reader.read();
+    if (size > limit) {
+      await source?.stop();
 
-      if (done) {
-        break;
-      }
-
-      size += value.byteLength;
-
-      if (size > limit) {
-        await reader.cancel();
-
-        throw new ServerRefusal(413);
-      }
-
-      chunks.push(value);
+      throw new ServerRefusal(413);
     }
+
+    chunks.push(chunk);
   }
 
-  const bytes = new Uint8Array(size);
-  let offset = 0;
-
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-
-  return bytes;
+  return Buffer.concat(chunks, size);
 }
 
 /** Each request's JSON body, read once: a macro that reads it reads what its operation will. */

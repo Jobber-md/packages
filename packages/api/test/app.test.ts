@@ -840,3 +840,24 @@ test('drain: one that fails or takes too long keeps no other from draining, nor 
   );
   assert.deepEqual(log, ['items started', 'items stopped']);
 });
+
+test('a problem’s title is its status’s name in RFC 9110, where Node’s list has an older one too', async () => {
+  const titles: unknown[] = [];
+
+  for (const status of [404, 413, 422, 599, 499]) {
+    const app = defineApp().on('request', () => {
+      throw new Refusal({ status });
+    });
+    const answer = await app.fetch(new Request('https://app.example.com/'));
+
+    titles.push(((await answer.json()) as { title: string }).title);
+  }
+
+  assert.deepEqual(titles, [
+    'Not Found',
+    'Content Too Large',
+    'Unprocessable Content',
+    'Server Error',
+    'Client Error',
+  ]);
+});
