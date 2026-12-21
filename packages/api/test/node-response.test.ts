@@ -4,12 +4,10 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { bytes, defineContract } from '@jobber-space/api';
-import { Api, cors, defineApp } from '@jobber-space/api/app';
-import type { ResponseEvent } from '@jobber-space/api/app';
-import { serve } from '@jobber-space/api/node';
-import { Refusal, wrap } from '@jobber-space/api/server';
+import { Api, cors, defineApp, serve, Refusal, wrap } from '@jobber-space/api/server';
+import type { ResponseEvent } from '@jobber-space/api/server';
 
-/* The answer of an operation over `/node`: its text written at once, and the web's to a hook. */
+/* The answer of an operation over `serve`: its text written at once, and the web's to a hook. */
 
 const contract = defineContract([
   { method: 'GET', path: '/name', response: { 200: z.string(), 409: 'names.taken' } },
@@ -22,7 +20,7 @@ const makeApp = (hook: (event: ResponseEvent) => Response | void | Promise<Respo
 
 /** What a client gets of the app at a real server. */
 async function ask(app: ReturnType<typeof makeApp>, init?: RequestInit) {
-  const server = await serve(app, { port: 0, signals: false });
+  const server = await serve(app, { port: 0, host: '127.0.0.1', signals: false });
 
   try {
     const answer = await fetch(`http://127.0.0.1:${server.port}/name`, init);
@@ -132,7 +130,7 @@ test('an answer read before it was sent is a 500 with a report, and the server g
         .get('/file', ({ response }) => response(200, new Uint8Array(10)))
         .get('/name', ({ response }) => response(200, 'Ana')),
     );
-  const server = await serve(app, { port: 0, signals: false });
+  const server = await serve(app, { port: 0, host: '127.0.0.1', signals: false });
 
   try {
     for (const path of ['/file', '/name']) {
@@ -159,7 +157,7 @@ test('an answer read before it was sent is a 500 with a report, and the server g
   assert.match(reported[0]!, /response\.clone\(\)/);
 });
 
-test('an app that isn’t `/app`’s and gives a read answer gets a 500, and the server goes on', async () => {
+test('an app that isn’t `defineApp`’s and gives a read answer gets a 500, and the server goes on', async () => {
   const server = await serve(
     {
       fetch: async (request) => {
@@ -172,7 +170,7 @@ test('an app that isn’t `/app`’s and gives a read answer gets a 500, and the
         return answer;
       },
     },
-    { port: 0, signals: false },
+    { port: 0, host: '127.0.0.1', signals: false },
   );
 
   try {

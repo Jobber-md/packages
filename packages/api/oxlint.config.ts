@@ -8,7 +8,7 @@ const web = {
   message: 'The web platform only: no React, no Node, nothing of the kit.',
 };
 
-// The server's side (`/server`, `/app`, `/node`) runs on Node alone, and takes its modules.
+// The server runs on Node alone, and takes its modules.
 const node = {
   group: ['@jobber-space/*', 'react', 'react/*', 'react-dom', 'react-dom/*'],
   message: 'Node and the web platform only: nothing of React or the kit.',
@@ -35,9 +35,7 @@ export default defineConfig({
       files: ['src/contract/**'],
       rules: {
         'no-restricted-imports': apart(web, 'The contract knows no side: both build on it.', [
-          '../app/*',
           '../client/*',
-          '../node/*',
           '../server/*',
           '../sse.js',
         ]),
@@ -49,63 +47,24 @@ export default defineConfig({
         'no-restricted-imports': apart(
           web,
           'The sse format alone: no contract, no schema, no side.',
-          ['./app/*', './contract/*', './client/*', './node/*', './server/*'],
+          ['./contract/*', './client/*', './server/*'],
         ),
       },
     },
     {
       files: ['src/server/**'],
       rules: {
-        'no-restricted-imports': apart(
-          node,
-          'The server takes nothing of the client or the app: an app is built on it.',
-          ['../app/*', '../client/*', '../node/*'],
-        ),
+        'no-restricted-imports': apart(node, 'The server takes nothing of the client.', [
+          '../client/*',
+        ]),
       },
     },
     {
       files: ['src/client/**'],
       rules: {
-        'no-restricted-imports': apart(web, 'The client takes nothing of the server or the app.', [
-          '../app/*',
-          '../node/*',
+        'no-restricted-imports': apart(web, 'The client takes nothing of the server.', [
           '../server/*',
         ]),
-      },
-    },
-    {
-      files: ['src/app/**'],
-      rules: {
-        // The server's internals reach the app through one file, so what it builds on is listed there.
-        'no-restricted-imports': apart(
-          node,
-          'The app is built on the server, by its entry and `server/internal.ts`: it carries no client.',
-          [
-            '../client/*',
-            '../node/*',
-            '../server/*',
-            '!../server/index.js',
-            '!../server/internal.js',
-          ],
-        ),
-      },
-    },
-    {
-      files: ['src/node/**'],
-      rules: {
-        // As the app: the server's internals through one file, so what it builds on is listed there.
-        'no-restricted-imports': apart(
-          node,
-          '/node adapts anything that answers a `Request`: of the rest, `server/internal.ts` alone.',
-          [
-            '../app/*',
-            '../client/*',
-            '../contract/*',
-            '../sse.js',
-            '../server/*',
-            '!../server/internal.js',
-          ],
-        ),
       },
     },
   ],

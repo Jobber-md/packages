@@ -12,12 +12,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import * as z from 'zod';
 
 import { bytes, defineContract, stream } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
-import type { App, ReportEvent } from '@jobber-space/api/app';
-import { serve } from '@jobber-space/api/node';
-import { cacheControl, events } from '@jobber-space/api/server';
+import { Api, defineApp, serve, cacheControl, events } from '@jobber-space/api/server';
+import type { App, ReportEvent } from '@jobber-space/api/server';
 
-/* A file and a stream of events over `/node`: written as they are, and the web's to a hook. */
+/* A file and a stream of events over `serve`: written as they are, and the web's to a hook. */
 
 const file = defineContract([{ method: 'GET', path: '/file', response: { 200: bytes() } }]);
 const live = defineContract([
@@ -33,7 +31,7 @@ const fileApp = (body: () => FileBody) =>
 
 /** The app at a server for as long as the test uses it. */
 async function served(app: App, use: (at: string) => Promise<void>) {
-  const server = await serve(app, { port: 0, signals: false, drainMs: 500 });
+  const server = await serve(app, { port: 0, host: '127.0.0.1', signals: false, drainMs: 500 });
 
   try {
     await use(`http://127.0.0.1:${server.port}`);

@@ -1,8 +1,7 @@
-import { defineApp } from '@jobber-space/api/app';
-import { serve } from '@jobber-space/api/node';
+import { defineApp, serve } from '@jobber-space/api/server';
 
 /*
- * A process that serves an app until a signal, for the tests of `/node`: its module's stop takes
+ * A process that serves an app until a signal, for the tests of `serve`: its module's stop takes
  * a moment, so a second signal comes before it ends.
  */
 
@@ -14,5 +13,5 @@ const app = defineApp().use({
   },
 });
 
-await serve(app, { port: 0 });
+await serve(app, { port: 0, host: '127.0.0.1' });
 process.stdout.write('listening\n');

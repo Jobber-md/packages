@@ -1,14 +1,10 @@
 import type { Contract, HttpMethod, Operation } from '../contract/contract.js';
-import type {
-  ApiOptions,
-  Handler,
-  Middleware,
-  MiddlewareInput,
-  RequestOf,
-} from '../server/index.js';
-import { stepOf } from '../server/internal.js';
-import type { Route } from '../server/internal.js';
+import type { Handler, RequestOf } from './handler.js';
+import { stepOf } from './middleware.js';
+import type { Middleware, MiddlewareInput } from './middleware.js';
 import type { Around, Module } from './module.js';
+import type { ApiOptions } from './options.js';
+import type { Route } from './router.js';
 
 /*
  * A module that serves its contract, as a Hono app is written: `new Api({ name, contract })`,

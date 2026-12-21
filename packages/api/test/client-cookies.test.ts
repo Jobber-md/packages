@@ -4,10 +4,9 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import type { SetCookie } from '@jobber-space/api/client';
-import { defineCookie } from '@jobber-space/api/server';
+import { Api, defineApp, defineCookie } from '@jobber-space/api/server';
 
 import { fakeFetch } from './fixtures.ts';
 import type { api } from './fixtures.ts';

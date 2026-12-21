@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { App } from '@jobber-space/api/app';
 import { defineClient, subscribe } from '@jobber-space/api/client';
 import type { ClientOptions } from '@jobber-space/api/client';
+import type { App } from '@jobber-space/api/server';
 
 import { api, fakeFetch, flowId, makeServer } from './fixtures.ts';
 

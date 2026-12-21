@@ -4,10 +4,16 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract } from '@jobber-space/api';
-import { Api, cors, defineApp, health } from '@jobber-space/api/app';
-import type { AppOptions, Module } from '@jobber-space/api/app';
-import { exchangeOf, middleware, Refusal } from '@jobber-space/api/server';
-import type { ApiOptions, Report } from '@jobber-space/api/server';
+import {
+  Api,
+  cors,
+  defineApp,
+  health,
+  exchangeOf,
+  middleware,
+  Refusal,
+} from '@jobber-space/api/server';
+import type { AppOptions, Module, ApiOptions, Report } from '@jobber-space/api/server';
 
 /* An app of two modules, each its own API: invented resources, invented data. */
 

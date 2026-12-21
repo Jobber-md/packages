@@ -8,11 +8,16 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, formData, stream } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
-import { requestListener, serve } from '@jobber-space/api/node';
-import { events, exchangeOf } from '@jobber-space/api/server';
+import {
+  Api,
+  defineApp,
+  requestListener,
+  serve,
+  events,
+  exchangeOf,
+} from '@jobber-space/api/server';
 
-/* `/node`: an app on a real `node:http` server, behind proxies, stopped in order. Invented data. */
+/* `serve`: an app on a real `node:http` server, behind proxies, stopped in order. Invented data. */
 
 const ops = defineContract([
   {
@@ -91,7 +96,7 @@ const until = async (check: () => boolean) => {
 
 test('serve: the app started, its requests and answers as the web’s, a body in, each cookie apart', async () => {
   const { app, seen } = makeApp();
-  const server = await serve(app, { port: 0, signals: false });
+  const server = await serve(app, { port: 0, host: '127.0.0.1', signals: false });
   const at = `http://127.0.0.1:${server.port}`;
 
   assert.deepEqual(seen, ['started']);
@@ -129,10 +134,11 @@ test('trustProxy: the caller behind a trusted proxy; without it, the socket’s 
   };
   const trusting = await serve(makeApp().app, {
     port: 0,
+    host: '127.0.0.1',
     signals: false,
     trustProxy: ['private'],
   });
-  const plain = await serve(makeApp().app, { port: 0, signals: false });
+  const plain = await serve(makeApp().app, { port: 0, host: '127.0.0.1', signals: false });
 
   try {
     const behind = await fetch(`http://127.0.0.1:${trusting.port}/who`, { headers: forwarded });
@@ -156,7 +162,7 @@ test('trustProxy: the caller behind a trusted proxy; without it, the socket’s 
 
 test('stop: no more requests, open streams ended, the app drained while those under way are answered, then stopped', async () => {
   const { app, seen, release } = makeApp();
-  const server = await serve(app, { port: 0, signals: false });
+  const server = await serve(app, { port: 0, host: '127.0.0.1', signals: false });
   const at = `http://127.0.0.1:${server.port}`;
   const ticks = await fetch(`${at}/ticks`);
   const reader = ticks.body!.getReader();
@@ -188,21 +194,23 @@ test('stop: no more requests, open streams ended, the app drained while those un
 });
 
 test('serve: a port taken stops the app it started, and throws', async () => {
-  const taken = createServer().listen(0);
+  const taken = createServer().listen(0, '127.0.0.1');
 
   await once(taken, 'listening');
 
   const { app, seen } = makeApp();
   const { port } = taken.address() as AddressInfo;
 
-  await assert.rejects(serve(app, { port, signals: false }), { code: 'EADDRINUSE' });
+  await assert.rejects(serve(app, { port, host: '127.0.0.1', signals: false }), {
+    code: 'EADDRINUSE',
+  });
   assert.deepEqual(seen, ['started', 'drained', 'stopped']);
   taken.close();
 });
 
 test('requestListener: the app on a server of its own; a client that leaves ends its stream', async () => {
   const { app, seen } = makeApp();
-  const server = createServer(requestListener(app)).listen(0);
+  const server = createServer(requestListener(app)).listen(0, '127.0.0.1');
 
   await once(server, 'listening');
 
@@ -247,7 +255,11 @@ test('a body cut at its limit: a 413, and the connection takes the next request'
       return response(204);
     })
     .post('/texts', ({ response }) => response(204));
-  const server = await serve(defineApp().use(files), { port: 0, signals: false });
+  const server = await serve(defineApp().use(files), {
+    port: 0,
+    host: '127.0.0.1',
+    signals: false,
+  });
   // One connection, kept alive: a request on a dead one fails, a new one would hide it.
   const agent = new Agent({ keepAlive: true, maxSockets: 1 });
   const post = (path: string, type: string, body: string) =>

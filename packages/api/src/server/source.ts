@@ -1,5 +1,5 @@
 /*
- * A body that comes in pieces: a file read as it is sent, a stream of events. `/node` asks for a
+ * A body that comes in pieces: a file read as it is sent, a stream of events. `serve` asks for a
  * piece, writes it to its socket and asks for the next, with no stream of the web's between; for
  * anything else that reads the answer it is a `ReadableStream` (`streamOf`).
  */
