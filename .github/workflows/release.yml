@@ -17,9 +17,10 @@ name: Release
 # The snapshot is a job of this workflow for that reason: npm trusts the file,
 # whatever branch it runs on, and a workflow of its own would have to be trusted package by package.
 #
-# The pull request is opened with GITHUB_TOKEN, and GitHub runs no workflow on a pull request
-# that token opens: "Version packages" has no CI run. It changes only versions and CHANGELOGs,
-# whose code was checked in its own pull requests.
+# The pull request is opened with GITHUB_TOKEN, and GitHub holds the workflows of a pull request
+# that token opens until a person approves them: the CI of "Version packages" starts with "Approve
+# and run workflows" on its page, again after each update of the branch. The checks are required on
+# main, so it can't be merged before that.
 on:
   push:
     branches: [main]

@@ -134,8 +134,9 @@ with provenance, and tags them. No one publishes from a laptop, and there is no 
 
 ### Preparing a release
 
-"Version packages" has no CI run (GitHub runs none on a pull request opened with `GITHUB_TOKEN`), and a version on npm
-can't be taken back: what it brings is checked by hand before a person merges it.
+The CI of "Version packages" waits for a person to start it (GitHub holds the workflows of a pull request opened with
+`GITHUB_TOKEN`), and `main` takes no pull request whose CI isn't green. CI doesn't see what a release brings, and a
+version on npm can't be taken back: that is checked by hand before a person merges it.
 
 1. **Every change that reaches the apps has its changeset.** List what changed in the packages since the last release
    and compare it with the CHANGELOGs of "Version packages":
@@ -154,7 +155,7 @@ can't be taken back: what it brings is checked by hand before a person merges it
    own pull request first. Each CHANGELOG line says, for an app, what changed and what it has to do: a renamed prop, a
    new ui-sdk beta, a new rule of the lint plugin that may fail its lint.
 
-3. **Check the branch locally,** as CI would have:
+3. **Check the branch locally,** as CI does:
 
    ```sh
    git switch changeset-release/main && git pull
@@ -170,7 +171,10 @@ can't be taken back: what it brings is checked by hand before a person merges it
    app that uses the kit, through `pnpm link`, the tarballs of `pnpm pack` or a snapshot, above all when ui-sdk's version moves
    or a component's props change.
 
-5. **Merge it** (a person), then check the release: the run of `release.yml` is green (`gh run list --workflow
+5. **Start its CI** (a person): "Approve and run workflows" on the pull request, once nothing else is to be merged
+   before the release. Every merge to `main` that remakes the branch leaves a new run waiting for its own approval.
+
+6. **Merge it** (a person) when CI is green, then check the release: the run of `release.yml` is green (`gh run list --workflow
    release.yml`), `npm view @jobber-space/components version` shows the new version for each package, and the tags
    `@jobber-space/<package>@<version>` are on GitHub.
 
