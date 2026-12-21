@@ -2,6 +2,7 @@ import type { Entry, Operation } from '../contract/contract.js';
 import { check, isSchema } from '../contract/schema.js';
 import type { Schema } from '../contract/schema.js';
 import type { RequestOf } from './handler.js';
+import { LightRequest } from './light-request.js';
 import { Refusal } from './options.js';
 import type { Connection, Exchange, ApiOptions } from './options.js';
 import { perRequest } from './per-request.js';
@@ -128,16 +129,6 @@ async function checkPart(schema: Schema, value: unknown): Promise<unknown> {
 }
 
 /**
- * Where an adapter's request offers its body's bytes, read within a limit and with no stream
- * between: `undefined` once they pass it. Any other request is read by its stream.
- */
-const BYTES = Symbol.for('@jobber-space/api/bytes');
-
-interface Readable {
-  readonly [BYTES]?: (limit: number) => Promise<Uint8Array<ArrayBuffer> | undefined>;
-}
-
-/**
  * The body's bytes, counted as they come: a 413 as soon as they pass the limit, so a body that
  * says it is small and isn't (or says nothing) is cut there too.
  */
@@ -148,7 +139,7 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
     throw new ServerRefusal(413);
   }
 
-  const direct = (request as Readable)[BYTES];
+  const direct = request instanceof LightRequest ? request.direct : undefined;
 
   if (direct) {
     const bytes = await direct(limit);
@@ -214,6 +205,8 @@ export function jsonBody(request: Request, options: Pick<ApiOptions, 'limits'>):
   return read;
 }
 
+const decoder = new TextDecoder();
+
 /** A JSON body's media type: `application/json`, or a type of its own over JSON (`+json`). */
 const JSON_TYPE = /^application\/(?:[\w.+-]+\+)?json\s*(?:;|$)/i;
 
@@ -234,7 +227,7 @@ async function readJson(request: Request, limit: number): Promise<unknown> {
     throw new ServerRefusal(415);
   }
 
-  const text = new TextDecoder().decode(bytes);
+  const text = decoder.decode(bytes);
 
   if (text.trim() === '') {
     return undefined;

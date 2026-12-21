@@ -1,0 +1,5 @@
+{
+  // So an editor and type-aware lint read this folder as the build does (tsconfig.node.json).
+  "extends": "../../tsconfig.node.json",
+  "include": ["."]
+}

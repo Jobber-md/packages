@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
+import { Api, cors, defineApp } from '@jobber-space/api/app';
 import { defineClient } from '@jobber-space/api/client';
+import { serve } from '@jobber-space/api/node';
 
 /*
  * The README's recipes, as they are written there: an app tested through its client with no
- * network, and a page that runs against a mock app of the contracts it needs. Invented data.
+ * network, and a page that runs against a mock app of the contracts it needs, served beside it. Invented data.
  */
 
 const Note = z.object({ id: z.string(), text: z.string() });
@@ -89,23 +90,30 @@ test('an app tested through its client: no network, every answer checked by the 
 test('a page against a mock app: the contracts it mocks answer, the rest are a 404', async () => {
   // The mock serves the notes alone: a module of the contract it mocks, with the same common codes.
   const kept = [{ id: 'n1', text: 'Buy milk' }];
-  const mock = defineApp({ common }).use(
-    new Api({ name: 'mock', contract: notes })
-      .post('/notes', ({ body, response }) => response(201, { id: 'n2', text: body.text }))
-      .get('/notes/:note', ({ params, response, fail }) => {
-        const note = kept.find((one) => one.id === params.note);
+  const origin = 'http://localhost:3000';
+  const mock = defineApp({ common })
+    .use(cors({ origin }))
+    .use(
+      new Api({ name: 'mock', contract: notes })
+        .post('/notes', ({ body, response }) => response(201, { id: 'n2', text: body.text }))
+        .get('/notes/:note', ({ params, response, fail }) => {
+          const note = kept.find((one) => one.id === params.note);
 
-        return note ? response(200, note) : fail(404, 'notes.not-found');
-      }),
-  );
-  // The page's own client, typed by the whole API, its `fetch` the mock's.
+          return note ? response(200, note) : fail(404, 'notes.not-found');
+        }),
+    );
+  const server = await serve(mock, { port: 0, signals: false });
+
+  // The page's own client, typed by the whole API, at the mock's address.
   const http = defineClient<typeof api>()({
-    baseUrl: 'http://app.test',
-    fetch: (input, init) => mock.fetch(new Request(input, init)),
+    baseUrl: `http://localhost:${server.port}`,
+    headers: () => ({ origin }),
   });
 
   const found = await http.get('/notes/:note', { params: { note: 'n1' } });
   const unmocked = await http.get('/people');
+
+  await server.stop();
 
   assert.ok(found.ok);
   assert.equal(found.data.text, 'Buy milk');
