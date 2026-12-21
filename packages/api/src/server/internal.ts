@@ -8,7 +8,7 @@
 export { join } from '../contract/entries.js';
 export type { AppSettings, RunOptions, StatusCodes } from './options.js';
 export { requestOf } from './light-request.js';
-export { textOf, withHeaders } from './light-response.js';
+export { isSpent, textOf, withHeaders } from './light-response.js';
 export { perRequest } from './per-request.js';
 export { stepOf } from './middleware.js';
 export { exchange } from './request.js';

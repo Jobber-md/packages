@@ -2,6 +2,7 @@ import type { Contract, Entry } from '../contract/contract.js';
 import { exchangeOf, Refusal } from '../server/index.js';
 import type { ApiOptions, Connection, RefusalInit, Report } from '../server/index.js';
 import {
+  isSpent,
   bind,
   createRouter,
   join,
@@ -575,6 +576,12 @@ export function defineApp(options: AppOptions = {}): App {
 
     try {
       response = await run();
+
+      if (isSpent(response)) {
+        throw new TypeError(
+          "An answer's body was read before it was sent: read `response.clone()`, or answer with a new `Response`",
+        );
+      }
     } catch (error) {
       response = await refuse(own, undefined, error, request, new Headers());
     }

@@ -2,7 +2,7 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { requestOf, textOf } from '../server/internal.js';
+import { isSpent, requestOf, textOf } from '../server/internal.js';
 import { callerOf, trustOf } from './proxy.js';
 import type { TrustProxy } from './proxy.js';
 
@@ -103,7 +103,12 @@ async function answer(
     return;
   }
 
-  await send(response, outgoing, shared);
+  try {
+    await send(response, outgoing, shared);
+  } catch {
+    // An answer that can't be written (its body read already): the server goes on.
+    plain(outgoing, 500, 'Internal Server Error');
+  }
 }
 
 /**
@@ -112,6 +117,10 @@ async function answer(
  * the server stops.
  */
 async function send(response: Response, outgoing: ServerResponse, shared: Shared): Promise<void> {
+  if (isSpent(response)) {
+    throw new TypeError("The answer's body was read already");
+  }
+
   const headers: Record<string, string | string[]> = {};
 
   for (const [name, value] of response.headers) {
