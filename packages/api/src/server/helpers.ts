@@ -1,3 +1,5 @@
+import { perRequest } from './per-request.js';
+
 /* What a handler answers with, and what it must do: a stream from a callback, a file's name, a duty. */
 
 /* Events from a callback. */
@@ -190,7 +192,7 @@ export interface Duty {
 }
 
 /** The duties of each request, as its macros made them. */
-const duties = new WeakMap<Request, { readonly name: string; done: boolean }[]>();
+const duties = perRequest<{ readonly name: string; done: boolean }[]>('duties');
 
 /**
  * What a handler must do before it answers a success: ask for access, count its request. The

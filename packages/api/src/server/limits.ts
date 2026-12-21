@@ -2,6 +2,7 @@ import { middleware } from './middleware.js';
 import type { Middleware, MiddlewareInput } from './middleware.js';
 import { Refusal } from './options.js';
 import type { RefusalInit } from './options.js';
+import { perRequest } from './per-request.js';
 import { exchangeOf } from './request.js';
 
 /* How often a caller may ask: limits counted by the package in the app's store. */
@@ -258,7 +259,7 @@ interface Standing {
   readonly reset: number;
 }
 
-const standings = new WeakMap<Request, Standing>();
+const standings = perRequest<Standing>('standing');
 
 /** Keeps the request's standing by a limit, when it is the nearest yet. */
 function standing(request: Request, limit: number, window: Window, now: number): void {

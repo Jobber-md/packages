@@ -4,6 +4,7 @@ import type { Schema } from '../contract/schema.js';
 import type { RequestOf } from './handler.js';
 import { Refusal } from './options.js';
 import type { Connection, Exchange, ApiOptions } from './options.js';
+import { perRequest } from './per-request.js';
 import { InvalidRequest, ServerRefusal } from './response.js';
 import { openUpload } from './upload.js';
 import type { Upload } from './upload.js';
@@ -16,7 +17,7 @@ import type { Upload } from './upload.js';
 const MiB = 1024 * 1024;
 
 /** Each request the server answers, as it knows it: its id, and what its adapter gave. */
-const exchanges = new WeakMap<Request, Exchange>();
+const exchanges = perRequest<Exchange>('exchange');
 
 /**
  * What the server knows of a request it answers: its id, the caller's address and host, as the
@@ -127,6 +128,16 @@ async function checkPart(schema: Schema, value: unknown): Promise<unknown> {
 }
 
 /**
+ * Where an adapter's request offers its body's bytes, read within a limit and with no stream
+ * between: `undefined` once they pass it. Any other request is read by its stream.
+ */
+const BYTES = Symbol.for('@jobber-space/api/bytes');
+
+interface Readable {
+  readonly [BYTES]?: (limit: number) => Promise<Uint8Array<ArrayBuffer> | undefined>;
+}
+
+/**
  * The body's bytes, counted as they come: a 413 as soon as they pass the limit, so a body that
  * says it is small and isn't (or says nothing) is cut there too.
  */
@@ -135,6 +146,18 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
 
   if (declared > limit) {
     throw new ServerRefusal(413);
+  }
+
+  const direct = (request as Readable)[BYTES];
+
+  if (direct) {
+    const bytes = await direct(limit);
+
+    if (!bytes) {
+      throw new ServerRefusal(413);
+    }
+
+    return bytes;
   }
 
   const chunks: Uint8Array[] = [];
@@ -174,7 +197,7 @@ async function readBytes(request: Request, limit: number): Promise<Uint8Array<Ar
 }
 
 /** Each request's JSON body, read once: a macro that reads it reads what its operation will. */
-const bodies = new WeakMap<Request, Promise<unknown>>();
+const bodies = perRequest<Promise<unknown>>('body');
 
 /**
  * The request's JSON body as read, before its schema: within its limit, of a JSON type,

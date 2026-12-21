@@ -547,6 +547,13 @@ const server = await serve(app, { port: 3000, trustProxy: ['private'] });
   each idle connection, ends every open stream of events (its client reconnects elsewhere), drains the app while it
   waits up to `drainMs` (10 s) for the requests under way, then stops the app.
 - **A client that leaves** aborts its request's `signal` and cancels its answer's body: a stream's source stops.
+- **A body cut at its limit** is a 413 on a connection that lives: what is left of it is read past, and the next request
+  comes.
+- **The request is the web's, made as it is asked for.** Its address, method, headers and JSON body are read from Node's
+  own, and the rest of a `Request` is there once something reads it. One limit: the platform's own constructor doesn't
+  take it, so `new Request(request)` and `fetch(request)` throw. A request handed on is `request.clone()`, or
+  `new Request(url, request)` for another address.
+- **A JSON answer** is written at once, with its `Content-Length`.
 - **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
   stopping are then the app's.
 

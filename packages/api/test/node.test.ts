@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { createServer } from 'node:http';
+import { Agent, createServer, request as send } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test } from 'node:test';
 
 import * as z from 'zod';
 
-import { defineContract, stream } from '@jobber-space/api';
+import { defineContract, formData, stream } from '@jobber-space/api';
 import { Api, defineApp } from '@jobber-space/api/app';
 import { requestListener, serve } from '@jobber-space/api/node';
 import { events, exchangeOf } from '@jobber-space/api/server';
@@ -103,6 +103,9 @@ test('serve: the app started, its requests and answers as the web’s, a body in
   });
 
   assert.equal(created.status, 201);
+  // A JSON answer is written at once, its length known, not a chunk at a time.
+  assert.equal(created.headers.get('content-length'), '19');
+  assert.equal(created.headers.get('transfer-encoding'), null);
   assert.deepEqual(await created.json(), { text: 'Buy milk' });
 
   const signedIn = await fetch(`${at}/sign-in`, { method: 'POST' });
@@ -212,6 +215,82 @@ test('requestListener: the app on a server of its own; a client that leaves ends
   await until(() => seen.includes('ticks ended'));
   server.closeAllConnections();
   server.close();
+});
+
+/** A form of one file, of as many bytes. */
+const form = (size: number) =>
+  `--b\r\ncontent-disposition: form-data; name="file"; filename="a.txt"\r\n\r\n${'x'.repeat(size)}\r\n--b--\r\n`;
+
+test('a body cut at its limit: a 413, and the connection takes the next request', async () => {
+  const limited = defineContract([
+    {
+      method: 'POST',
+      path: '/files',
+      body: formData({ stream: true, fileSize: 1024 }),
+      response: { 204: null },
+    },
+    {
+      method: 'POST',
+      path: '/texts',
+      body: z.object({ text: z.string() }),
+      response: { 204: null },
+    },
+  ]);
+  const files = new Api({ name: 'files', contract: limited, limits: { json: 1024 } })
+    .post('/files', async ({ body, response }) => {
+      for await (const part of body) {
+        if (part.kind === 'file') {
+          await new Response(part.stream).arrayBuffer();
+        }
+      }
+
+      return response(204);
+    })
+    .post('/texts', ({ response }) => response(204));
+  const server = await serve(defineApp().use(files), { port: 0, signals: false });
+  // One connection, kept alive: a request on a dead one fails, a new one would hide it.
+  const agent = new Agent({ keepAlive: true, maxSockets: 1 });
+  const post = (path: string, type: string, body: string) =>
+    new Promise<{ status: number | undefined; from: number | undefined }>((resolve, reject) => {
+      const call = send(
+        { port: server.port, path, method: 'POST', agent, headers: { 'content-type': type } },
+        (answer) => {
+          const from = answer.socket.localPort;
+
+          answer.resume();
+          answer.on('end', () => resolve({ status: answer.statusCode, from }));
+        },
+      );
+
+      call.on('error', reject);
+      // Two writes: chunked, so nothing says the size before it comes.
+      call.write(body.slice(0, 10));
+      call.end(body.slice(10));
+    });
+
+  try {
+    const { status, from } = await post('/files', 'multipart/form-data; boundary=b', form(10));
+
+    assert.equal(status, 204);
+
+    for (const size of [5_000, 500_000]) {
+      const refused = { status: 413, from };
+      const text = JSON.stringify({ text: 'x'.repeat(size) });
+
+      assert.deepEqual(
+        await post('/files', 'multipart/form-data; boundary=b', form(size)),
+        refused,
+      );
+      assert.deepEqual(await post('/texts', 'application/json', text), refused);
+      assert.deepEqual(await post('/texts', 'application/json', '{"text":"small"}'), {
+        status: 204,
+        from,
+      });
+    }
+  } finally {
+    agent.destroy();
+    await server.stop();
+  }
 });
 
 /** A process serving an app (`node-process.ts`), sent SIGTERM `signals` times: how it ended. */

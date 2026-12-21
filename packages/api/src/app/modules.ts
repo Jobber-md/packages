@@ -1,3 +1,4 @@
+import { withHeaders } from '../server/internal.js';
 import type { Module } from './module.js';
 
 /* The modules every app may want, each a module like the app's own: CORS, health. */
@@ -85,11 +86,7 @@ export function cors(options: CorsOptions): Module {
       mark(headers, given);
       headers.set('access-control-expose-headers', expose);
 
-      return new Response(response.body, {
-        status: response.status,
-        statusText: response.statusText,
-        headers,
-      });
+      return withHeaders(response, headers);
     },
   };
 }
