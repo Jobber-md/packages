@@ -1,5 +1,33 @@
 # @jobber-space/api
 
+## 0.0.6
+
+### Patch Changes
+
+- 0ab109f: Over `/node`, a file's bytes and a stream of events are written straight to the socket: a file of 1 MB takes about a
+  third of the processor's time it did, an event about a quarter less, and a file's bytes and a `Blob` have their
+  `Content-Length`. A `bytes()` answer may be any `AsyncIterable` of bytes, `createReadStream(path)` as it is. A stream of
+  events opens before its first event, and one whose client left before it was ready is let go. The bytes of an answer
+  are no longer copied: don't change them after.
+- 6cd2fbb: The server's side (`/server`, `/app`, `/node`) runs on Node alone: no longer in a browser or on an edge runtime. The
+  contract and the client run in a browser as before, and handlers still get the web's `Request`. A signed cookie is
+  checked by Node's own HMAC, so a request with one takes about a third less of the processor's time, and a streamed
+  upload about 40% less. A mock that ran in the page (`fetch: … => mock.fetch(…)`) is served beside it: `serve(mock, { port: 3001 })`.
+- 9097e2f: A hook or a middleware that reads an answer's body and gives none back gets a 500 and a report, over `/node` and from
+  `app.fetch` alike; read `response.clone()` instead. Over `/node`, a request's address always has the host its `Host` or
+  a trusted proxy says: `GET //example.com/a` was read as another host's.
+- b2fc599: `/node` answers with about 40% less of the processor's time and less than half the memory under load. The request it
+  gives is made as it is asked for, a JSON body is read with no stream between, and a JSON answer is written at once with
+  its `Content-Length`. A body cut at its limit (413) no longer breaks the connection for the next request. What changes
+  for an app: over `/node`, `new Request(request)` and `fetch(request)` throw; hand on `request.clone()`, or
+  `new Request(url, request)`.
+- 64cdc93: An upload read as it comes (`formData({ stream: true, … })`) is read from Node's own request, for about 14% less of the
+  processor's time. Nothing changes for an app.
+- 5cce174: The server's side is one entry: `@jobber-space/api/app` and `@jobber-space/api/node` are gone, and all they had is in
+  `@jobber-space/api/server`, by the same names. In an app, rename the two in its imports:
+  `git grep -lE "@jobber-space/api/(app|node)" | xargs perl -pi -e 's#(\@jobber-space/api)/(app|node)\b#$1/server#g'`,
+  then join the imports of a file that has several of the entry.
+
 ## 0.0.5
 
 ### Patch Changes
