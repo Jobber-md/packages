@@ -2,8 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { defineContract } from '@jobber-space/api';
-import { Api } from '@jobber-space/api/app';
-import { defineCookie, middleware, Refusal } from '@jobber-space/api/server';
+import { Api, defineCookie, middleware, Refusal } from '@jobber-space/api/server';
 
 import { serve } from './fixtures.ts';
 

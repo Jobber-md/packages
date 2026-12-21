@@ -1,7 +1,7 @@
 import { createReadStream } from 'node:fs';
 
-import { Api } from '@jobber-space/api/app';
 import {
+  Api,
   cacheControl,
   defineCookie,
   duty,

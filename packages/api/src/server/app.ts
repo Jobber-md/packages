@@ -1,21 +1,24 @@
 import type { Contract, Entry } from '../contract/contract.js';
-import { exchangeOf, Refusal } from '../server/index.js';
-import type { ApiOptions, Connection, RefusalInit, Report } from '../server/index.js';
-import {
-  isSpent,
-  bind,
-  createRouter,
-  join,
-  exchange,
-  perRequest,
-  noOperation,
-  refuse,
-  runFound,
-  withHeaders,
-} from '../server/internal.js';
-import type { AppSettings, Bound, Router, RunOptions, StatusCodes } from '../server/internal.js';
+import { join } from '../contract/entries.js';
 import { Api, partsOf } from './api.js';
+import { isSpent, withHeaders } from './light-response.js';
 import type { AppState, AppStatus, Module } from './module.js';
+import { Refusal } from './options.js';
+import type {
+  ApiOptions,
+  Connection,
+  RefusalInit,
+  Report,
+  AppSettings,
+  RunOptions,
+  StatusCodes,
+} from './options.js';
+import { perRequest } from './per-request.js';
+import { exchangeOf, exchange } from './request.js';
+import { refuse } from './response.js';
+import { bind, createRouter } from './router.js';
+import type { Bound, Router } from './router.js';
+import { noOperation, runFound } from './server.js';
 
 /*
  * An app of modules: each module its API's server, what it starts and stops, and what it wraps

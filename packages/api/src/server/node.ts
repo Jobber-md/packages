@@ -2,10 +2,12 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-import { contentOf, isSpent, readerSource, requestOf } from '../server/internal.js';
-import type { Source } from '../server/internal.js';
+import { requestOf } from './light-request.js';
+import { contentOf, isSpent } from './light-response.js';
 import { callerOf, trustOf } from './proxy.js';
 import type { TrustProxy } from './proxy.js';
+import { readerSource } from './source.js';
+import type { Source } from './source.js';
 
 /*
  * `node:http` for an app that speaks the web's `Request` and `Response`: each request made one,
@@ -13,7 +15,7 @@ import type { TrustProxy } from './proxy.js';
  * a stream of events too. `serve` starts the app, listens, and stops both in order.
  */
 
-/** What the adapter serves: an app of `/app`, or anything that answers a `Request`. */
+/** What the adapter serves: an app of `defineApp`, or anything that answers a `Request`. */
 export interface Served {
   /** Answers a request; what the adapter knows of its caller goes with it. */
   fetch(request: Request, connection: { ip?: string; host?: string }): Promise<Response>;
@@ -98,7 +100,7 @@ async function answer(
       ...(caller.host !== undefined && { host: caller.host }),
     });
   } catch {
-    // An app of `/app` answers its own errors: this is a bug of the adapter's caller.
+    // An app of `defineApp` answers its own errors: this is a bug of the adapter's caller.
     plain(outgoing, 500, 'Internal Server Error');
 
     return;

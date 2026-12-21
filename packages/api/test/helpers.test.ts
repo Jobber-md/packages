@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { bytes, defineContract, stream } from '@jobber-space/api';
-import { Api } from '@jobber-space/api/app';
 import {
+  Api,
   contentDisposition,
   duty,
   events,

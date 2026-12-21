@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, formData } from '@jobber-space/api';
-import { Api } from '@jobber-space/api/app';
+import { Api } from '@jobber-space/api/server';
 import type { FormPart, HandlerInput } from '@jobber-space/api/server';
 
 import { serve } from './fixtures.ts';

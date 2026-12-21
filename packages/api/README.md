@@ -12,17 +12,15 @@ need it.
 pnpm add @jobber-space/api
 ```
 
-| Entry                      | What it is                                                                              |
-| -------------------------- | --------------------------------------------------------------------------------------- |
-| `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `bytes()`, `stream()`               |
-| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                   |
-| `@jobber-space/api/server` | `middleware`, `wrap`, `rateLimiter`: what runs before a handler; refusals, helpers      |
-| `@jobber-space/api/app`    | `Api`, `defineApp`: a module of a contract, an app of modules; `cors`, `health`         |
-| `@jobber-space/api/node`   | `serve`, `requestListener`: an app on `node:http`, behind its proxies, stopped in order |
+| Entry                      | What it is                                                                                                                        |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `@jobber-space/api`        | `defineContract`, `defineContracts` and the bodies: `bytes()`, `stream()`                                                         |
+| `@jobber-space/api/client` | `defineClient`, `createHref`, `ApiError`, and `subscribe` to a stream                                                             |
+| `@jobber-space/api/server` | On Node: `Api`, a module of a contract; `defineApp`, an app of them; `serve`, on `node:http`; `middleware` and what a route needs |
 
-The contract and the client run in a browser and on Node. The server's side (`/server`, `/app`, `/node`) runs on Node
-alone, not in a browser and not on an edge runtime; its handlers still get the web's `Request`, and `app.fetch` answers
-one with a `Response`, so a test needs no network and a framework on Node can call it.
+The contract and the client run in a browser and on Node. The server runs on Node alone, not in a browser and not on an
+edge runtime; its handlers still get the web's `Request`, and `app.fetch` answers one with a `Response`, so a test needs
+no network and a framework on Node can call it.
 
 ## A contract
 
@@ -99,12 +97,11 @@ a body throw as the contract is made.
 A module answers its contract, as a Hono app is written: `new Api({ name, contract })`, its middleware with `.use`, and
 each operation's route by its method and full path. A route file knows the dozen paths of its resource, not the API's
 hundreds. Middleware runs before a handler: it adds to what the handler gets (who is asking), refuses a request (a rate
-over its limit), or wraps the answer (a time limit). The app (`@jobber-space/api/app`) joins the modules and says once
+over its limit), or wraps the answer (a time limit). The app (`defineApp`) joins the modules and says once
 what every one answers with.
 
 ```ts
-import { Api } from '@jobber-space/api/app';
-import { duty, middleware, rateLimiter, Refusal, timeout } from '@jobber-space/api/server';
+import { Api, duty, middleware, rateLimiter, Refusal, timeout } from '@jobber-space/api/server';
 import type { MiddlewareInput } from '@jobber-space/api/server';
 
 // Who is asking, and what they may do. A handler that never asks `access` is a bug, answered 500.
@@ -378,7 +375,7 @@ new Api({ name: 'sessions', contract: sessionContract })
 - **A value is a string,** encoded as it is set and decoded as it is read; `read` gives `undefined` for none. An app
   writes what it keeps in it (an id, a JSON) and checks it as it reads it.
 - **An answer has one `Set-Cookie` of a cookie,** the last one written: a clear, then a set, sends the set.
-- **`secrets` sign the value** (HMAC-SHA-256 of Web Crypto, the cookie's name signed with it): a value the server
+- **`secrets` sign the value** (HMAC-SHA-256, the cookie's name signed with it): a value the server
   didn't set, or a value of another cookie, reads as `undefined`. The first secret signs and every one checks: a new
   key goes first, the old ones after it until the cookies they signed have expired. A `null` after them lets an
   unsigned value through, while an app moves to signed cookies; a signature that doesn't check never does. A signature
@@ -392,8 +389,8 @@ An app of several parts (its resources, an extension's) is an app of modules. Th
 request; each module is what it starts, stops and wraps every request in, and an `Api`, the contract it answers.
 
 ```ts
-import { cors, defineApp, health } from '@jobber-space/api/app';
-import type { Module } from '@jobber-space/api/app';
+import { cors, defineApp, health } from '@jobber-space/api/server';
+import type { Module } from '@jobber-space/api/server';
 
 // A module without routes: any object with a name.
 const database: Module = {
@@ -531,11 +528,11 @@ the operation, not a route's middleware.
 
 ## On Node
 
-`@jobber-space/api/node` puts an app on `node:http`, as `@hono/node-server` puts Hono's: each request made the web's,
+`serve` puts an app on `node:http`, as `@hono/node-server` puts Hono's: each request made the web's,
 each answer written back as it comes.
 
 ```ts
-import { serve } from '@jobber-space/api/node';
+import { serve } from '@jobber-space/api/server';
 
 const server = await serve(app, { port: 3000, trustProxy: ['private'] });
 ```

@@ -8,11 +8,10 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
-import { requestListener } from '@jobber-space/api/node';
-import type { Served } from '@jobber-space/api/node';
+import { Api, defineApp, requestListener } from '@jobber-space/api/server';
+import type { Served } from '@jobber-space/api/server';
 
-/* The request `/node` gives: made as it is asked for, and the web's whatever is asked. */
+/* The request `serve` gives: made as it is asked for, and the web's whatever is asked. */
 
 /** A server over an app, or over what a test makes of a request. */
 async function listen(app: Served | ((request: Request) => Promise<unknown>)) {
@@ -20,7 +19,8 @@ async function listen(app: Served | ((request: Request) => Promise<unknown>)) {
     typeof app === 'function'
       ? { fetch: async (request) => Response.json((await app(request)) ?? null) }
       : app;
-  const server = createServer(requestListener(served)).listen(0);
+  // This host alone: on every address, another program may hold the same port here, and answer.
+  const server = createServer(requestListener(served)).listen(0, '127.0.0.1');
 
   await once(server, 'listening');
 

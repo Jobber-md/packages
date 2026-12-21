@@ -4,8 +4,7 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, stream } from '@jobber-space/api';
-import { Api, defineApp } from '@jobber-space/api/app';
-import { exchangeOf, middleware, Refusal } from '@jobber-space/api/server';
+import { Api, defineApp, exchangeOf, middleware, Refusal } from '@jobber-space/api/server';
 import type { MiddlewareInput, Report } from '@jobber-space/api/server';
 
 import {

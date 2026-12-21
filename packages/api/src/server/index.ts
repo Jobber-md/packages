@@ -1,8 +1,6 @@
 /*
- * The server's side of an API, `@jobber-space/api/server`: what a route's handler gets and
- * answers, the middleware that runs before it (a caller, a rate, a time limit), refusals, and
- * the helpers of an answer. A module of `@jobber-space/api/app` (`new Api({ name, contract })`)
- * writes its routes with them, and answers the web's `Request` with a `Response`.
+ * The server's side of an API, `@jobber-space/api/server`, on Node: a module answers a contract, an
+ * app joins the modules, and `serve` puts it on `node:http`.
  *
  *   export const auth = middleware(async ({ request }) => ({ caller: await callerOf(request) }));
  *   export const rateLimit = rateLimiter({ store });
@@ -18,10 +16,46 @@
  *       },
  *     );
  *
+ *   const app = defineApp({ prefix: '/api', translate, problem, statusCodes, common })
+ *     .use(cors({ origin: 'https://app.example.com', credentials: true }))
+ *     .use(health())
+ *     .use(flows);
+ *
+ *   const server = await serve(app, { port: 3000, trustProxy: ['private'] });
+ *
  * Every request is checked by its operation's schemas before the handler, and every answer by
  * its status's schema after: what the schema doesn't name never leaves. A refusal carries its
  * code and its text in the caller's language: a `Problem` of RFC 9457, `application/problem+json`.
+ * All of it speaks the web's `Request` and `Response`: a test asks `app.fetch(request)`, with no
+ * server.
  */
+
+/* A module and its app. */
+
+export { Api } from './api.js';
+export type { ApiInit, RouteInput, RouteMethod } from './api.js';
+export { defineApp } from './app.js';
+export type {
+  App,
+  AppFail,
+  AppHooks,
+  AppOptions,
+  FailureEvent,
+  RequestEvent,
+  ReportEvent,
+  ResponseEvent,
+} from './app.js';
+export type { AppState, AppStatus, Around, Module } from './module.js';
+export { cors, health } from './modules.js';
+export type { CorsOptions, HealthOptions } from './modules.js';
+
+/* The app on `node:http`. */
+
+export { requestListener, serve } from './node.js';
+export type { ListenerOptions, NodeServer, Served, ServeOptions } from './node.js';
+export type { TrustProxy } from './proxy.js';
+
+/* What a route is written with: its middleware, its refusals, its answer. */
 
 export type { Entry } from '../contract/contract.js';
 export { Refusal } from './options.js';

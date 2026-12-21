@@ -4,9 +4,8 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract, defineContracts } from '@jobber-space/api';
-import { Api, cors, defineApp } from '@jobber-space/api/app';
 import { defineClient } from '@jobber-space/api/client';
-import { serve } from '@jobber-space/api/node';
+import { Api, cors, defineApp, serve } from '@jobber-space/api/server';
 
 /*
  * The README's recipes, as they are written there: an app tested through its client with no
@@ -102,7 +101,7 @@ test('a page against a mock app: the contracts it mocks answer, the rest are a 4
           return note ? response(200, note) : fail(404, 'notes.not-found');
         }),
     );
-  const server = await serve(mock, { port: 0, signals: false });
+  const server = await serve(mock, { port: 0, host: '127.0.0.1', signals: false });
 
   // The page's own client, typed by the whole API, at the mock's address.
   const http = defineClient<typeof api>()({

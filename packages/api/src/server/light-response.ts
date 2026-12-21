@@ -5,7 +5,7 @@ import type { Source } from './source.js';
 
 /*
  * An answer that keeps what it was made of: a text (a JSON body as a rule), bytes, a source of
- * pieces. The web's own `Response` wraps each in a stream, which `/node` would read back: to a
+ * pieces. The web's own `Response` wraps each in a stream, which `serve` would read back: to a
  * request of its own the answer stays as it is, and the web's own is made only when something
  * asks for more of it.
  */
@@ -61,7 +61,7 @@ function webResponse(content: Content, status: number, headers: Headers): Respon
 }
 
 /**
- * The answer of a content: a light one to a request of `/node`, the platform's own to any other,
+ * The answer of a content: a light one to a request of `serve`, the platform's own to any other,
  * as a framework that calls `app.fetch` hands it to a `Response` of its own.
  */
 export function responseOf(
@@ -75,7 +75,7 @@ export function responseOf(
     : webResponse(content, status, headers);
 }
 
-/** What an answer was made of, for `/node` to write; none for one that has only its stream. */
+/** What an answer was made of, for `serve` to write; none for one that has only its stream. */
 export function contentOf(response: Response): Content | undefined {
   return response instanceof LightResponse ? response.content : undefined;
 }

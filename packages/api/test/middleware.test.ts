@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import * as z from 'zod';
 
 import { defineContract } from '@jobber-space/api';
-import { Api } from '@jobber-space/api/app';
 import {
+  Api,
   cacheControl,
   middleware,
   rateLimiter,
