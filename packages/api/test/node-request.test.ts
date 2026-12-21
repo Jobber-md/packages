@@ -283,3 +283,32 @@ test('what the web makes no request of is a 400, before the app', async () => {
     server.close();
   }
 });
+
+test('its address is the caller’s host and the path asked for, however the line says it', async () => {
+  const server = await listen(async ({ url }) => url);
+  const asked = {
+    '/a?b=1': '/a?b=1',
+    '/': '/',
+    '/?b': '/?b',
+    '/x/../a': '/a',
+    '//evil.example/a': '//evil.example/a',
+    '/\\\\evil.example/a': '///evil.example/a',
+    '///evil.example/a': '///evil.example/a',
+    'http://evil.example/a?b=1': '/a?b=1',
+    'http://evil.example//other.example/a': '//other.example/a',
+  };
+
+  try {
+    for (const [line, path] of Object.entries(asked)) {
+      const answer = await raw(server.port, [
+        `GET ${line} HTTP/1.1`,
+        'Host: app.example.com',
+        'Connection: close',
+      ]);
+
+      assert.ok(answer.includes(`"http://app.example.com${path}"`), `${line}: ${answer}`);
+    }
+  } finally {
+    server.close();
+  }
+});

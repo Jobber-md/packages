@@ -163,13 +163,37 @@ export function requestOf(
   scheme: string,
   authority: string | undefined,
 ): Request {
-  const url = new URL(incoming.url ?? '/', `${scheme}://${authority ?? 'localhost'}`);
+  const url = new URL(targetOf(incoming.url ?? '/'), `${scheme}://${authority ?? 'localhost'}`);
 
   if (url.username !== '' || url.password !== '' || incoming.method === 'TRACE') {
     throw new TypeError('No request of the web');
   }
 
   return new LightRequest(incoming, outgoing, url.href) as unknown as Request;
+}
+
+/**
+ * The path and query a request line asks for, to be read beside the caller's host. A path may
+ * begin with two slashes (`//example.com/a`), which a URL reads as another host: `/.` before it
+ * keeps it a path. A line that names a host of its own (`GET http://example.com/a`) gives its path
+ * alone: the host is the one `Host` or a trusted proxy says, as everywhere else.
+ */
+function targetOf(line: string): string {
+  if (line.startsWith('/')) {
+    return `/.${line}`;
+  }
+
+  if (line === '*') {
+    return '/*';
+  }
+
+  const { pathname, search, username, password } = new URL(line);
+
+  if (username !== '' || password !== '') {
+    throw new TypeError('No request of the web');
+  }
+
+  return `/.${pathname}${search}`;
 }
 
 /** A body's bytes, `undefined` once they pass the limit: the rest of it is left to come. */

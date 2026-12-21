@@ -558,6 +558,8 @@ const server = await serve(app, { port: 3000, trustProxy: ['private'] });
   take it, so `new Request(request)` and `fetch(request)` throw. A request handed on is `request.clone()`, or
   `new Request(url, request)` for another address.
 - **A JSON answer** is written at once, with its `Content-Length`.
+- **An answer's body is read once,** by its client. A hook or a middleware that wants it reads `response.clone()`: one
+  that reads the answer itself, and gives none back, makes it a 500, with a report.
 - **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
   stopping are then the app's.
 
