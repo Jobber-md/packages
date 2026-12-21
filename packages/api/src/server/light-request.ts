@@ -1,5 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
+import { delegate } from './delegate.js';
+
 /*
  * The web's `Request` of a Node one, made as it is asked for. The web's own costs more than the
  * rest of a request's way through the server: its headers copied, a signal that follows another,
@@ -56,16 +58,7 @@ class LightHeaders {
   }
 }
 
-/**
- * Where a request offers its body's bytes, read within a limit: `undefined` once they pass it.
- * The server reads them there, with no stream between, and knows the adapter by this key alone.
- */
-const BYTES = Symbol.for('@jobber-space/api/bytes');
-
-/** The key of a text, on a request whose adapter takes one and on an answer made of one. */
-export const TEXT = Symbol.for('@jobber-space/api/text');
-
-class LightRequest {
+export class LightRequest {
   readonly #incoming: IncomingMessage;
   readonly #outgoing: ServerResponse;
   readonly #headers: LightHeaders;
@@ -136,12 +129,11 @@ class LightRequest {
     return this.#made;
   }
 
-  /** The adapter writes a text as it is: an answer needs no stream around one. */
-  get [TEXT](): true {
-    return true;
-  }
-
-  get [BYTES](): ((limit: number) => Promise<Uint8Array<ArrayBuffer> | undefined>) | undefined {
+  /**
+   * Reads its body's bytes with no stream between: `undefined` once they pass the limit. None for
+   * a request whose body something may have taken already: that is read by its stream.
+   */
+  get direct(): ((limit: number) => Promise<Uint8Array<ArrayBuffer> | undefined>) | undefined {
     if (this.#made || this.#read || !hasBody(this.method)) {
       return undefined;
     }
@@ -156,38 +148,6 @@ class LightRequest {
 
 delegate(LightHeaders.prototype, Headers.prototype);
 delegate(LightRequest.prototype, Request.prototype);
-
-/** Every member the light one lacks, asked of the whole one; and an instance of its class. */
-function delegate(light: { readonly whole: object }, web: object): void {
-  for (const key of Reflect.ownKeys(web)) {
-    const member = Object.getOwnPropertyDescriptor(web, key)!;
-
-    if (Object.hasOwn(light, key)) {
-      continue;
-    }
-
-    if (member.get) {
-      Object.defineProperty(light, key, {
-        configurable: true,
-        get(this: { readonly whole: object }) {
-          return Reflect.get(this.whole, key) as unknown;
-        },
-      });
-    } else if (typeof member.value === 'function') {
-      Object.defineProperty(light, key, {
-        configurable: true,
-        value(this: { readonly whole: object }, ...given: unknown[]) {
-          return (Reflect.get(this.whole, key) as (...given: unknown[]) => unknown).apply(
-            this.whole,
-            given,
-          );
-        },
-      });
-    }
-  }
-
-  Object.setPrototypeOf(light, web);
-}
 
 function hasBody(method: string): boolean {
   return method !== 'GET' && method !== 'HEAD';

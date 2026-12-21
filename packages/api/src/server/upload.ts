@@ -408,28 +408,9 @@ class Body {
 
 const EMPTY_LINE = Uint8Array.of(13, 10, 13, 10);
 
+/** Where the sought bytes start, -1 when they don't: Node's own search, as a file is all bytes to look through. */
 function indexOf(bytes: Uint8Array, sought: Uint8Array): number {
-  const [first] = sought;
-  let at = bytes.indexOf(first!);
-
-  while (at >= 0 && at + sought.byteLength <= bytes.byteLength) {
-    let same = true;
-
-    for (let i = 1; i < sought.byteLength; i += 1) {
-      if (bytes[at + i] !== sought[i]) {
-        same = false;
-        break;
-      }
-    }
-
-    if (same) {
-      return at;
-    }
-
-    at = bytes.indexOf(first!, at + 1);
-  }
-
-  return -1;
+  return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).indexOf(sought);
 }
 
 function join(chunks: readonly Uint8Array[]): Uint8Array {

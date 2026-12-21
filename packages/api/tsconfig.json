@@ -3,10 +3,10 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
-    // fetch, Headers, Response and AbortSignal: the web's, which browsers, Node and edge runtimes share.
+    // fetch, Headers, Response and AbortSignal: the web's, which browsers and Node share.
     "lib": ["es2024", "dom", "dom.iterable"]
   },
   "include": ["src"],
-  // Built on its own, with Node's types (tsconfig.node.json).
-  "exclude": ["src/node"]
+  // Built on their own, with Node's types (tsconfig.node.json).
+  "exclude": ["src/server", "src/app", "src/node"]
 }

@@ -2,9 +2,9 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
+import { requestOf, textOf } from '../server/internal.js';
 import { callerOf, trustOf } from './proxy.js';
 import type { TrustProxy } from './proxy.js';
-import { requestOf, TEXT } from './request.js';
 
 /*
  * `node:http` for an app that speaks the web's `Request` and `Response`: each request made one,
@@ -131,7 +131,7 @@ async function send(response: Response, outgoing: ServerResponse, shared: Shared
     headers['connection'] = 'close';
   }
 
-  const text = (response as { [TEXT]?: string })[TEXT];
+  const text = textOf(response);
 
   if (text !== undefined) {
     headers['content-length'] = String(Buffer.byteLength(text));

@@ -1,3 +1,5 @@
+import { createHmac, timingSafeEqual } from 'node:crypto';
+
 import { perRequest } from './per-request.js';
 
 /*
@@ -155,15 +157,15 @@ export function defineCookie(name: string, options: CookieOptions = {}): Cookie 
         return decoded(raw);
       }
 
-      const verified = await keys.verify(raw);
+      const verified = keys.verify(raw);
 
       return verified === undefined ? undefined : decoded(verified);
     },
     async set(headers, value) {
       const encoded = encodeURIComponent(value);
-      const written = keys ? await keys.sign(encoded) : encoded;
+      const written = keys ? keys.sign(encoded) : encoded;
 
-      if (new TextEncoder().encode(`${full}=${written}`).byteLength > MAX_SIZE) {
+      if (Buffer.byteLength(`${full}=${written}`) > MAX_SIZE) {
         throw new TypeError(
           `The cookie "${full}" is over ${String(MAX_SIZE)} bytes: a browser drops it`,
         );
@@ -254,55 +256,34 @@ function jarOf(request: Request): ReadonlyMap<string, string> {
 
 interface Signing {
   /** The value with its signature: `value.signature`. */
-  sign(value: string): Promise<string>;
+  sign(value: string): string;
   /** The value of a signed one whose signature checks, or of an unsigned one a `null` lets through. */
-  verify(raw: string): Promise<string | undefined>;
+  verify(raw: string): string | undefined;
 }
 
 /**
  * A cookie's signatures, by its secrets. Each signs the name with the value, so a value signed
- * for one cookie isn't another's. The keys are made once, at the first use: Web Crypto, in a
- * browser, on Node and at the edge alike.
+ * for one cookie isn't another's. Node's own HMAC: the web's asks another thread for each, which
+ * costs ten times the hash, and a session's cookie is read with every request.
  */
 function signing(name: string, secrets: NonNullable<CookieOptions['secrets']>): Signing {
   const list: readonly (string | null)[] = typeof secrets === 'string' ? [secrets] : secrets;
   const unsigned = list.includes(null);
   const given = list.filter((secret): secret is string => secret !== null);
+  const [first] = given;
 
-  if (list[0] === null || given.length === 0 || given.some((secret) => secret === '')) {
+  if (list[0] === null || first === undefined || given.some((secret) => secret === '')) {
     throw new TypeError(
       `The cookie "${name}": its secrets are strings, not empty, and the first signs`,
     );
   }
 
-  let keys: Promise<CryptoKey[]> | undefined;
-
-  const keysOf = () => {
-    keys ??= Promise.all(
-      given.map((secret) =>
-        crypto.subtle.importKey(
-          'raw',
-          new TextEncoder().encode(secret),
-          { name: 'HMAC', hash: 'SHA-256' },
-          false,
-          ['sign', 'verify'],
-        ),
-      ),
-    );
-
-    return keys;
-  };
-
-  const signed = (value: string) => new TextEncoder().encode(`${name}=${value}`);
+  const signatureOf = (secret: string, value: string) =>
+    createHmac('sha256', secret).update(`${name}=${value}`).digest();
 
   return {
-    async sign(value) {
-      const [key] = await keysOf();
-      const signature = await crypto.subtle.sign('HMAC', key as CryptoKey, signed(value));
-
-      return `${value}.${base64url(new Uint8Array(signature))}`;
-    },
-    async verify(raw) {
+    sign: (value) => `${value}.${signatureOf(first, value).toString('base64url')}`,
+    verify(raw) {
       // An encoded value keeps its `.`, so the signature is what follows the last one.
       const at = raw.lastIndexOf('.');
       const signature = at === -1 ? '' : raw.slice(at + 1);
@@ -312,29 +293,12 @@ function signing(name: string, secrets: NonNullable<CookieOptions['secrets']>): 
       }
 
       const value = raw.slice(0, at);
-      const bytes = fromBase64url(signature);
+      const bytes = Buffer.from(signature, 'base64url');
 
-      for (const key of await keysOf()) {
-        // Web Crypto's `verify` compares in constant time: a signature isn't guessed a byte at a time.
-        if (await crypto.subtle.verify('HMAC', key, bytes, signed(value))) {
-          return value;
-        }
-      }
-
-      return undefined;
+      // Compared in constant time: a signature isn't guessed a byte at a time.
+      return given.some((secret) => timingSafeEqual(signatureOf(secret, value), bytes))
+        ? value
+        : undefined;
     },
   };
-}
-
-function base64url(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes))
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/, '');
-}
-
-function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
-  return Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (char) =>
-    char.charCodeAt(0),
-  );
 }

@@ -20,6 +20,10 @@ pnpm add @jobber-space/api
 | `@jobber-space/api/app`    | `Api`, `defineApp`: a module of a contract, an app of modules; `cors`, `health`         |
 | `@jobber-space/api/node`   | `serve`, `requestListener`: an app on `node:http`, behind its proxies, stopped in order |
 
+The contract and the client run in a browser and on Node. The server's side (`/server`, `/app`, `/node`) runs on Node
+alone, not in a browser and not on an edge runtime; its handlers still get the web's `Request`, and `app.fetch` answers
+one with a `Response`, so a test needs no network and a framework on Node can call it.
+
 ## A contract
 
 A resource's operations are a list, in a file of their own:
@@ -557,8 +561,7 @@ const server = await serve(app, { port: 3000, trustProxy: ['private'] });
 - **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
   stopping are then the app's.
 
-`serve` takes any `{ fetch(request, connection), start?, drain?, stop? }`. `/node` is the package's only part on Node: the
-contract, the client, the server and the app stay on the web's `Request` and `Response`.
+`serve` takes any `{ fetch(request, connection), start?, drain?, stop? }`.
 
 ## The client
 
@@ -686,21 +689,22 @@ await app.start();
 const created = await http.post('/notes', { body: { text: 'Buy milk' } });
 ```
 
-**A page against a mock.** The server runs where `Request` does, a browser too: a mock is an app of the contracts the
-page needs, its handlers giving invented data, their answers checked by the same schemas. An address the mock doesn't
-have is its 404 (`http-404`).
+**A page against a mock.** A mock is an app of the contracts the page needs, on a port of its own: its handlers give
+invented data, their answers checked by the same schemas. An address the mock doesn't have is its 404 (`http-404`).
 
 ```ts
-const mock = defineApp({ common }).use(
-  new Api({ name: 'mock', contract: notes }).get('/notes/:note', ({ response }) =>
-    response(200, { id: 'n1', text: 'Buy milk' }),
-  ),
-);
+const mock = defineApp({ common })
+  .use(cors({ origin: 'http://localhost:3000' }))
+  .use(
+    new Api({ name: 'mock', contract: notes }).get('/notes/:note', ({ response }) =>
+      response(200, { id: 'n1', text: 'Buy milk' }),
+    ),
+  );
 
-const http = defineClient<typeof api>()({
-  baseUrl: 'http://app.test/api',
-  fetch: (input, init) => mock.fetch(new Request(input, init)),
-});
+await serve(mock, { port: 3001 });
+
+// In the page:
+const http = defineClient<typeof api>()({ baseUrl: 'http://localhost:3001' });
 ```
 
 `test/recipes.test.ts` runs both, as they are written here.

@@ -1,10 +1,10 @@
 {
   "extends": "./tsconfig.json",
-  // `/node` alone sees Node's types: in the rest of `src`, a Node global is an error, as it would be
-  // in a browser or at the edge. It imports nothing of the other folders, so it builds on its own.
+  // The server's side runs on Node alone and sees its types: in the contract and the client a Node
+  // global is an error, as it would be in a browser, so those are built without them first.
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src/node"],
+  "include": ["src/server", "src/app", "src/node"],
   "exclude": []
 }
