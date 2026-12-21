@@ -1,0 +1,70 @@
+name: Bug report
+description: A package does something other than what its README or types say
+title: '<package>: '
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository is public: use invented data in examples (`ana@example.com`), with no client's name and no internal links.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - '@jobber-space/api'
+        - '@jobber-space/components'
+        - '@jobber-space/config'
+        - '@jobber-space/editor'
+        - '@jobber-space/email-components'
+        - '@jobber-space/form'
+        - '@jobber-space/i18n'
+        - '@jobber-space/i18n-next'
+        - '@jobber-space/oxlint-plugin'
+        - '@jobber-space/password-strength'
+        - '@jobber-space/utils'
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The installed one, as `pnpm why <package>` shows it.
+      placeholder: 0.0.13
+    validations:
+      required: true
+  - type: textarea
+    id: what-happens
+    attributes:
+      label: What happens
+      description: With the error's full text, if there is one. A screenshot helps when it is about looks.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Repro
+      description: The smallest code that shows it, or a link to a repository.
+      placeholder: |
+        ```tsx
+        import { Button } from '@jobber-space/components/button';
+        ```
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: What may matter here, such as Node, React, Next.js, TypeScript, the browser and the OS, with versions.
+  - type: textarea
+    id: context
+    attributes:
+      label: Why it matters, workarounds
+      description: What it blocks, and how you get around it for now.

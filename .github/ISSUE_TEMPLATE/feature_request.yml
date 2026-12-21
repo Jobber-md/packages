@@ -1,0 +1,46 @@
+name: Feature request
+description: Something a package can't do yet, or could do better
+title: '<package>: '
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The kit knows nothing of the apps that use it: what one app alone needs stays in that app. This repository is public, so use invented data in examples.
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      multiple: true
+      options:
+        - '@jobber-space/api'
+        - '@jobber-space/components'
+        - '@jobber-space/config'
+        - '@jobber-space/editor'
+        - '@jobber-space/email-components'
+        - '@jobber-space/form'
+        - '@jobber-space/i18n'
+        - '@jobber-space/i18n-next'
+        - '@jobber-space/oxlint-plugin'
+        - '@jobber-space/password-strength'
+        - '@jobber-space/utils'
+        - A new package
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What you are trying to do, and what stands in the way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it could look, with the code you would like to write if you have it in mind.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: What you tried or do now instead.
