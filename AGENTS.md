@@ -30,8 +30,9 @@ read the one of the part you change.
   `.changeset/README.md`), never with a version of its own: "Version packages" bumps it. A change to the playground or
   the tooling alone needs none.
 - **"Version packages" is a release:** a person merges it, as any PR, when the kit should come out, once it is checked
-  as README's "Preparing a release" says (it has no CI run of its own). An agent asked to prepare a release runs those
-  checks and reports them; the merge stays the person's.
+  as README's "Preparing a release" says. Its CI waits for a person's "Approve and run workflows", and it can't be merged
+  without it. An agent asked to prepare a release runs those checks and reports them; the approval and the merge stay the
+  person's.
 - **Publishing is CI's alone** (`.github/workflows/release.yml`): trusted publishing with provenance, no npm token. No
   one runs `npm publish` from a laptop. A snapshot of a branch (README, "A snapshot") is the same workflow, run by a
   person: an agent may suggest one, never run it.
