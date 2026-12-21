@@ -477,6 +477,23 @@ test('cors: a preflight answered, an answer marked for an origin that may call, 
   assert.equal(any.headers.get('access-control-allow-origin'), '*');
 });
 
+test('an answer a module keeps carries each request’s own id, and none is left on it', async () => {
+  const kept = new Response(null, { status: 204 });
+  const app = defineApp().use({ name: 'kept', around: async () => kept });
+  const ask = (id: string) =>
+    app.fetch(new Request('https://app.example.com/kept', { headers: { 'x-request-id': id } }));
+
+  for (const id of ['r-1', 'r-2']) {
+    const answer = await ask(id);
+
+    assert.equal(answer.status, 204);
+    assert.equal(answer.headers.get('x-request-id'), id);
+    assert.equal(answer.headers.get('x-content-type-options'), 'nosniff');
+  }
+
+  assert.deepEqual([...kept.headers], []);
+});
+
 test('health: live while the process runs, ready only while the app runs', async () => {
   const app = makeApp().use(health()).use(itemsModule());
   const ask = async (path: string) => {

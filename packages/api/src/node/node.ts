@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
 import type { IncomingMessage, Server, ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { Readable } from 'node:stream';
 
 import { callerOf, trustOf } from './proxy.js';
 import type { TrustProxy } from './proxy.js';
+import { requestOf, TEXT } from './request.js';
 
 /*
  * `node:http` for an app that speaks the web's `Request` and `Response`: each request made one,
@@ -69,19 +69,19 @@ async function answer(
   outgoing: ServerResponse,
 ): Promise<void> {
   const caller = callerOf(incoming, trusts);
-  // A client that leaves aborts its request: a handler that reads `request.signal` stops.
-  const left = new AbortController();
 
-  outgoing.once('close', () => {
-    if (!outgoing.writableFinished) {
-      left.abort();
+  // What the app left of the body is read past, as Node does with one nobody read: the connection
+  // takes its next request only after it.
+  outgoing.once('finish', () => {
+    if (!incoming.readableEnded) {
+      incoming.resume();
     }
   });
 
   let request: Request;
 
   try {
-    request = toRequest(incoming, caller.scheme, caller.authority, left.signal);
+    request = requestOf(incoming, outgoing, caller.scheme, caller.authority);
   } catch {
     // A request line or host no URL is made of: nothing the app could read.
     plain(outgoing, 400, 'Bad Request');
@@ -106,39 +106,9 @@ async function answer(
   await send(response, outgoing, shared);
 }
 
-/** The web's request of a Node one: its URL by the caller's scheme and host, its body as it comes. */
-function toRequest(
-  incoming: IncomingMessage,
-  scheme: string,
-  authority: string | undefined,
-  signal: AbortSignal,
-): Request {
-  const url = new URL(incoming.url ?? '/', `${scheme}://${authority ?? 'localhost'}`);
-  const headers = new Headers();
-  const raw = incoming.rawHeaders;
-
-  for (let index = 0; index < raw.length; index += 2) {
-    headers.append(raw[index]!, raw[index + 1]!);
-  }
-
-  const method = incoming.method ?? 'GET';
-  const bodied = method !== 'GET' && method !== 'HEAD';
-
-  return new Request(url, {
-    method,
-    headers,
-    signal,
-    ...(bodied && {
-      body: Readable.toWeb(incoming) as ReadableStream<Uint8Array>,
-      // A body that streams in is sent half-duplex: the answer may start before it ends.
-      duplex: 'half',
-    }),
-  } as RequestInit);
-}
-
 /**
- * The answer written back: its headers, each cookie apart, and its body as it comes, waiting
- * while the socket is full. A client that leaves cancels the body; a stream of events ends as
+ * The answer written back: its headers, each cookie apart, and its body: a text at once, anything
+ * else as it comes, waiting while the socket is full. A client that leaves cancels the body; a stream of events ends as
  * the server stops.
  */
 async function send(response: Response, outgoing: ServerResponse, shared: Shared): Promise<void> {
@@ -159,6 +129,16 @@ async function send(response: Response, outgoing: ServerResponse, shared: Shared
   // A server that stops takes no more requests on a connection kept open.
   if (shared.stopping) {
     headers['connection'] = 'close';
+  }
+
+  const text = (response as { [TEXT]?: string })[TEXT];
+
+  if (text !== undefined) {
+    headers['content-length'] = String(Buffer.byteLength(text));
+    outgoing.writeHead(response.status, headers);
+    outgoing.end(text);
+
+    return;
   }
 
   outgoing.writeHead(response.status, headers);

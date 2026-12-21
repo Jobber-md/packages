@@ -7,6 +7,7 @@ import { EVENT_STREAM, writeComment, writeEvent } from '../sse.js';
 import type { Reply } from './handler.js';
 import { Refusal } from './options.js';
 import type { RunOptions } from './options.js';
+import { textResponse } from './text.js';
 
 /* The answer: a success checked by its status's schema, a stream of events, or a refusal as its problem. */
 
@@ -87,13 +88,13 @@ export async function answer(
     return notAllowed(checked.issues);
   }
 
-  return jsonResponse(reply.status, checked.value, headers);
+  return jsonResponse(request, reply.status, checked.value, headers);
 }
 
-function jsonResponse(status: number, body: unknown, headers: Headers): Response {
+function jsonResponse(request: Request, status: number, body: unknown, headers: Headers): Response {
   headers.set('content-type', 'application/json');
 
-  return new Response(JSON.stringify(body), { status, headers });
+  return textResponse(request, JSON.stringify(body), status, headers);
 }
 
 /** An `AsyncIterable` of events as `text/event-stream`, each event's data checked by its schema. */
@@ -403,5 +404,5 @@ export async function problemResponse(
 
   headers.set('content-type', PROBLEM_MEDIA_TYPE);
 
-  return new Response(JSON.stringify(problem), { status, headers });
+  return textResponse(request, JSON.stringify(problem), status, headers);
 }

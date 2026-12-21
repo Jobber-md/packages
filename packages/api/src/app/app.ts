@@ -6,9 +6,11 @@ import {
   createRouter,
   join,
   exchange,
+  perRequest,
   noOperation,
   refuse,
   runFound,
+  withHeaders,
 } from '../server/internal.js';
 import type { AppSettings, Bound, Router, RunOptions, StatusCodes } from '../server/internal.js';
 import { Api, partsOf } from './api.js';
@@ -172,7 +174,7 @@ const answerOf = (value: unknown): Response | undefined =>
   value instanceof Response ? value : undefined;
 
 /** The operation each request the app answers goes to, as its router found it. */
-const entries = new WeakMap<Request, Entry>();
+const entries = perRequest<Entry>('entry');
 
 /** What a hook knows of a request: its id and connection, its operation, and where the app is. */
 function eventOf(request: Request, app: AppState): RequestEvent {
@@ -511,7 +513,7 @@ export function defineApp(options: AppOptions = {}): App {
 
     async fetch(request, connection) {
       // 1. The request's id and connection, once for the whole app.
-      const headers = new Headers();
+      const headers = new Headers(NO_SNIFFING);
 
       exchange(request, connection, idHeader, headers);
 
@@ -577,7 +579,7 @@ export function defineApp(options: AppOptions = {}): App {
       response = await refuse(own, undefined, error, request, new Headers());
     }
 
-    return withHeaders(response, idHeader, request);
+    return marked(response, idHeader, request);
   };
 
   return app;
@@ -594,23 +596,30 @@ function see<E>(hooks: readonly ((event: E) => void | Promise<void>)[], event: E
   }
 }
 
-/** Every answer of the app: its request's id, and no sniffing of its type. */
-function withHeaders(response: Response, idHeader: string, request: Request): Response {
+/** What every answer carries beside its request's id: a browser doesn't guess its type. */
+const NO_SNIFFING = { 'x-content-type-options': 'nosniff' };
+
+/**
+ * Every answer of the app: its request's id, and no sniffing of its type. An operation's has both
+ * from its start; one a module made itself (a preflight, `/health`) is copied with them, as it may
+ * be kept for the next request, or a fetched one, whose headers nothing can change.
+ */
+function marked(response: Response, idHeader: string, request: Request): Response {
   const id = response.headers.get(idHeader);
+
+  if (id !== null && response.headers.get('x-content-type-options') === 'nosniff') {
+    return response;
+  }
+
   const headers = new Headers(response.headers);
 
   headers.set('x-content-type-options', 'nosniff');
 
   if (id === null) {
-    // An answer a module made itself (a preflight, `/health`) has no id yet.
     headers.set(idHeader, exchangeOf(request).id);
   }
 
-  return new Response(response.body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
+  return withHeaders(response, headers);
 }
 
 /** Options given, without those left `undefined`: a module's don't hide the app's. */

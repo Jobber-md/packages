@@ -1,3 +1,5 @@
+import { perRequest } from './per-request.js';
+
 /*
  * A cookie the server sets and reads: its name and attributes said once, so a cookie cleared is
  * the one that was set, and its value signed when it has secrets.
@@ -207,7 +209,7 @@ function put(headers: Headers, name: string, parts: readonly string[]): void {
 /* The request's cookies. */
 
 /** Each request's cookies, read once however many ask. */
-const jars = new WeakMap<Request, ReadonlyMap<string, string>>();
+const jars = perRequest<ReadonlyMap<string, string>>('cookies');
 
 /**
  * The request's cookies by name, their values as sent. A name sent twice (a cookie of a path

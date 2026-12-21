@@ -7,9 +7,11 @@
 
 export { join } from '../contract/entries.js';
 export type { AppSettings, RunOptions, StatusCodes } from './options.js';
+export { perRequest } from './per-request.js';
 export { stepOf } from './middleware.js';
 export { exchange } from './request.js';
 export { refuse } from './response.js';
 export { bind, createRouter } from './router.js';
 export type { Bound, Route, Router } from './router.js';
 export { noOperation, runFound } from './server.js';
+export { withHeaders } from './text.js';
