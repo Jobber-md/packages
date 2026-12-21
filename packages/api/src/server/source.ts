@@ -1,3 +1,5 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
+
 /*
  * A body that comes in pieces: a file read as it is sent, a stream of events. `serve` asks for a
  * piece, writes it to its socket and asks for the next, with no stream of the web's between; for
@@ -13,7 +15,11 @@ export interface Source<T extends string | Uint8Array = string | Uint8Array> {
   readonly idle?: { readonly text: string; readonly ms: number };
 }
 
-/** The pieces of an iterable: a generator's, a file's (`createReadStream`). */
+/**
+ * The pieces of an iterable: a generator's, a file's (`createReadStream`). It runs in the context
+ * it was given in, the request's (a module's `around` with an `AsyncLocalStorage`): `serve` asks
+ * for the pieces once that has returned.
+ */
 export function iterableSource<T>(
   iterable: AsyncIterable<T>,
   /** A piece as it is sent; `undefined` for one left out. */
@@ -22,42 +28,45 @@ export function iterableSource<T>(
   failed: (error: unknown) => void,
   idle?: Source['idle'],
 ): Source {
+  const inContext = AsyncLocalStorage.snapshot();
   let pieces: AsyncIterator<T> | undefined;
   // Its reader may leave while a piece is awaited: that piece goes nowhere, nor does its error.
   let stopped = false;
 
-  return {
-    ...(idle && { idle }),
-    async next() {
-      try {
-        while (!stopped) {
-          pieces ??= iterable[Symbol.asyncIterator]();
+  const read = async (): Promise<string | Uint8Array | undefined> => {
+    try {
+      while (!stopped) {
+        pieces ??= iterable[Symbol.asyncIterator]();
 
-          const { done, value } = await pieces.next();
+        const { done, value } = await pieces.next();
 
-          if (done || stopped) {
-            return undefined;
-          }
-
-          const written = await write(value);
-
-          if (written !== undefined && !stopped) {
-            return written;
-          }
+        if (done || stopped) {
+          return undefined;
         }
-      } catch (error) {
-        if (!stopped) {
-          failed(error);
 
-          throw error;
+        const written = await write(value);
+
+        if (written !== undefined && !stopped) {
+          return written;
         }
       }
+    } catch (error) {
+      if (!stopped) {
+        failed(error);
 
-      return undefined;
-    },
+        throw error;
+      }
+    }
+
+    return undefined;
+  };
+
+  return {
+    ...(idle && { idle }),
+    next: () => inContext(read),
     async stop() {
       stopped = true;
-      await pieces?.return?.();
+      await inContext(() => pieces?.return?.());
     },
   };
 }
