@@ -557,7 +557,14 @@ const server = await serve(app, { port: 3000, trustProxy: ['private'] });
   own, and the rest of a `Request` is there once something reads it. One limit: the platform's own constructor doesn't
   take it, so `new Request(request)` and `fetch(request)` throw. A request handed on is `request.clone()`, or
   `new Request(url, request)` for another address.
-- **A JSON answer** is written at once, with its `Content-Length`.
+- **A JSON answer** is written at once, with its `Content-Length`; so are a file's bytes, not copied: don't change them
+  after. A `Blob` has its size too.
+- **A file of the disk** is an answer as it is, `response(200, createReadStream(path))`, or any `AsyncIterable` of bytes:
+  read as the client takes it, and let go once the client leaves. An error before its first bytes (no such file) is a
+  500; a later one cuts the answer, and both are reported. Its size is yours to say:
+  `responseHeaders.set('content-length', String(size))`.
+- **A stream of events** opens before its first event. A hook that only changes a header sets it on `response.headers`:
+  a new `Response` of its body is sent too, through the web's stream, which costs more.
 - **An answer's body is read once,** by its client. A hook or a middleware that wants it reads `response.clone()`: one
   that reads the answer itself, and gives none back, makes it a 500, with a report.
 - **A server of the app's own** (HTTPS, a port it shares) takes `requestListener(app, { trustProxy })`; starting and
