@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  // The contract and the client run in a browser too: `typecheck` reads them once more without
+  // Node's types, so a Node global there is an error.
+  "compilerOptions": {
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["src/index.ts", "src/sse.ts", "src/contract", "src/client"]
+}

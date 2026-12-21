@@ -4,9 +4,10 @@
     "rootDir": "src",
     "outDir": "dist",
     // fetch, Headers, Response and AbortSignal: the web's, which browsers and Node share.
-    "lib": ["es2024", "dom", "dom.iterable"]
+    "lib": ["es2024", "dom", "dom.iterable"],
+    // The server's side runs on Node; the contract and the client, checked without it, are not to
+    // (tsconfig.web.json).
+    "types": ["node"]
   },
-  "include": ["src"],
-  // Built on their own, with Node's types (tsconfig.node.json).
-  "exclude": ["src/server", "src/app", "src/node"]
+  "include": ["src"]
 }
