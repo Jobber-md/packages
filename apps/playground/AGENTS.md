@@ -11,9 +11,10 @@ component with its props as controls, and a page for the theme. It has no build,
   every page they render: 4–5 GB after a full `pnpm visual capture`, against 1.5–2.3 GB with the cap. Your own `NODE_OPTIONS`
   are kept, and a `--max-old-space-size` of yours wins.
 - **Its own theme** is `theme.config.ts`, as an app's: `dev` and `typecheck` run `jobber-theme` first, which writes
-  `.theme/`, the CSS for `globals.css` and the types of its tone and sizes. Without it (`next dev` alone, on a fresh
-  checkout) the import fails. It only adds to the kit (a tone, sizes, tokens), never seeds, scales or a component's
+  `.theme/`, the CSS for `globals.css`. Without it (`next dev` alone, on a fresh
+  checkout) the import fails. It only adds tokens to the kit, never seeds, scales or a component's
   variables: the kit is seen here as it is. A sample that shows those sets them on itself.
+  Its own tone and sizes are rules in `src/app/variants.css`, their names in `src/variants.ts`.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
   provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root

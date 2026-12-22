@@ -283,7 +283,7 @@ const groups = Map.groupBy(componentTokens, ({ component }) => component);
 
 /**
  * The components' own variables: the same form as the kit draws it and with a look of an app's
- * own, a tone and two sizes the kit doesn't have (the playground's theme.config.ts), and the list of
+ * own, a tone and two sizes the kit doesn't have (src/app/variants.css), and the list of
  * every variable.
  */
 export function ComponentTokensFoundation() {

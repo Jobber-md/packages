@@ -1,0 +1,85 @@
+/*
+ * A tone and sizes of the playground's own, the component tokens page's examples, as an app writes
+ * them: a rule sets the variables that every part of the family reads. Their names are in
+ * src/variants.ts, for the types. Outside layers, or they would lose to the kit's own.
+ */
+
+/* What generateColors('#7c3aed') gives for the primary role, so it holds the theme's contrast. */
+[data-tone='premium'] {
+  --tone-subtle: light-dark(#f3f1ff, #1f1b2f);
+  --tone-subtle-hover: light-dark(#f8f7ff, #191723);
+  --tone-subtle-pressed: light-dark(#edeaff, #271f3f);
+  --tone-bg: light-dark(#7c3aed, #b6a0ff);
+  --tone-bg-hover: light-dark(#7235da, #c1afff);
+  --tone-bg-pressed: light-dark(#6a31ca, #c9bbff);
+  --tone-on: light-dark(#ffffff, #000000);
+  --tone-border: light-dark(#7c3aed, #b6a0ff);
+  --tone-text: light-dark(#652ec3, #d3c8ff);
+}
+
+[data-size='xs'] {
+  --ui-button-height: 1.5rem;
+  --ui-button-padding: 0.5rem;
+  --ui-button-gap: 0.25rem;
+  --ui-button-font-size: var(--text-xs);
+  --ui-button-line-height: var(--text-xs--line-height);
+  --ui-button-icon-size: var(--size-icon-xs);
+}
+
+[data-size='2xl'] {
+  --ui-button-height: 3.5rem;
+  --ui-button-padding: 1.75rem;
+  --ui-button-font-size: var(--text-lg);
+  --ui-button-line-height: var(--text-lg--line-height);
+}
+
+[data-size='2xl'] {
+  --ui-input-height: 3.5rem;
+}
+
+[data-slot='chip-group'][data-size='2xl'] [data-slot='chip'] {
+  --ui-chip-height: 3.25rem;
+  --ui-chip-padding: 1.25rem;
+  --ui-chip-font-size: var(--text-md);
+  --ui-chip-line-height: var(--text-md--line-height);
+}
+
+[data-size='2xl'] {
+  --ui-tabs-tab-height: 3rem;
+  --ui-tabs-tab-padding: 1.25rem;
+  --ui-tabs-tab-font-size: var(--text-md);
+  --ui-tabs-tab-line-height: var(--text-md--line-height);
+}
+
+[data-slot='segmented-control'][data-size='2xl'] [data-slot='segmented-control-item'] {
+  --ui-segmented-control-item-height: 3rem;
+  --ui-segmented-control-item-padding: 1.25rem;
+  --ui-segmented-control-item-font-size: var(--text-md);
+  --ui-segmented-control-item-line-height: var(--text-md--line-height);
+}
+
+[data-size='2xl'] {
+  --ui-avatar-size: 4.5rem;
+  --ui-avatar-font-size: var(--text-heading-3);
+  --ui-avatar-line-height: var(--text-heading-3--line-height);
+}
+
+[data-size='2xl'] {
+  --ui-icon-tile-size: 4.5rem;
+  --ui-icon-tile-icon-size: 2.25rem;
+}
+
+[data-size='xs'] {
+  --ui-dialog-width: 19rem;
+}
+
+[data-size='xs'] {
+  --ui-table-font-size: var(--text-xs);
+  --ui-table-line-height: var(--text-xs--line-height);
+  --ui-table-row-height: 1.75rem;
+  --ui-table-head-height: 1.75rem;
+  --ui-table-cell-padding-block: 0.25rem;
+  --table-head-font-size: var(--text-xs);
+  --table-meta-font-size: var(--text-xs);
+  --table-fact-font-size: var(--text-xs);
+}

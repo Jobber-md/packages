@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -12,11 +11,10 @@ export const segmentedControlVariants = {
 } as const;
 
 /**
- * The whole control's height: 28, 36 (beside a field or an `md` button) or 40 px, or a size the app
- * added (`ThemeExtensions`).
+ * The whole control's height: 28, 36 (beside a field or an `md` button) or 40 px.
  */
 export type SegmentedControlSize = VariantOf<
   'segmentedControl',
   'size',
-  Extended<(typeof segmentedControlVariants.size)[number], 'segmentedControlSize'>
+  (typeof segmentedControlVariants.size)[number]
 >;

@@ -83,7 +83,6 @@ test('writes the theme, its Tailwind keys and the cn config, and only what chang
     'cn.config.mjs',
     'tailwind.css',
     'theme.css',
-    'theme.d.ts',
   ]);
 
   const css = readFileSync(join(app, '.theme', 'theme.css'), 'utf8');
@@ -187,10 +186,7 @@ test('fails with the reason, and writes nothing', (t) => {
     [theme(`{ tokens: { 'button-radius': '0' } }`), /tokens\.button-radius: .* in components/],
     [theme(`{ scales: { 'height-controls': '4rem' } }`), /scales\.height-controls: not a step/],
     [theme(`{ components: { 'buton-radius': '0' } }`), /components\.buton-radius: not a comp/],
-    [
-      theme(`{ sizes: { button: { '2xl': { width: '4rem' } } } }`),
-      /sizes\.button\.2xl\.width: not one of height, padding/,
-    ],
+    [theme(`{ sizes: { button: {} } }`), /sizes: not a part of a theme/],
     [theme(`{ tokens: { 'chart-1': '#000' } }`), /tokens\.chart-1: the kit's own colour/],
     [theme(`{ tokens: { 'breakpoint-wide': 'var(--x)' } }`), /tokens\.breakpoint-wide: a width/],
   ]) {
@@ -215,73 +211,27 @@ test('a theme that comes later, a promise, is awaited', (t) => {
 });
 
 const styled = theme(`{
-  tones: { premium: '#7c3aed' },
   scales: { 'radius-lg': '1rem', 'transition-duration-fast': '50ms' },
   components: { 'button-radius': '999px', 'card-bg': { light: '#fff', dark: '#111' } },
-  sizes: {
-    button: { '2xl': { height: '3.5rem' }, xs: { height: '1.5rem' } },
-    chip: { '2xl': { height: '3rem' } },
-    table: { xs: { 'row-height': '1.75rem', 'table-head-font-size': 'var(--text-xs)' } },
-  },
 }`);
 
-test('scales, components and tones are in the theme’s layer, sizes above the components’', (t) => {
+test('scales and components are in the theme’s layer', (t) => {
   const app = appWith(t, styled);
 
   run(app);
 
   const css = readFileSync(join(app, '.theme', 'theme.css'), 'utf8');
-  const [layered, unlayered] = css.split(/\n\}\n/, 2);
 
-  assert.match(layered, /@layer theme \{\n {2}:root,\n {2}\[data-color-scheme\] \{/);
-  assert.match(layered, / {4}--radius-lg: 1rem;/);
-  assert.match(layered, / {4}--button-radius: 999px;/);
-  assert.match(layered, / {4}--card-bg: light-dark\(#fff, #111\);/);
-  assert.match(layered, / {2}\[data-tone='premium'\] \{\n {4}--tone-/);
+  assert.match(css, /@layer theme \{\n {2}:root,\n {2}\[data-color-scheme\] \{/);
+  assert.match(css, / {4}--radius-lg: 1rem;/);
+  assert.match(css, / {4}--button-radius: 999px;/);
+  assert.match(css, / {4}--card-bg: light-dark\(#fff, #111\);/);
   // The kit's 0 for a reader who asks for less motion stands.
   assert.match(
-    layered,
+    css,
     /@media \(prefers-reduced-motion: no-preference\) \{[^}]*--transition-duration-fast: 50ms;/,
   );
   assert.equal(css.match(/--transition-duration-fast/g).length, 1);
-
-  assert.match(unlayered, /^\n\[data-size='2xl'\] \{\n {2}--ui-button-height: 3\.5rem;/);
-  assert.ok(css.includes("[data-slot='chip-group'][data-size='2xl'] [data-slot='chip'] {"));
-  assert.match(css, /--ui-table-row-height: 1\.75rem;\n {2}--table-head-font-size: var/);
-});
-
-test('the types of `tone` and `size` take what the config adds, and nothing else', (t) => {
-  const app = appWith(t, styled);
-
-  run(app);
-
-  const check = (source) => {
-    writeFileSync(join(app, 'use.ts'), source);
-
-    return spawnSync(
-      process.execPath,
-      [
-        join(kit, 'node_modules', 'typescript', 'bin', 'tsc'),
-        '--noEmit',
-        '--skipLibCheck',
-        '--strict',
-        '--module',
-        'nodenext',
-        'use.ts',
-        '.theme/theme.d.ts',
-      ],
-      { encoding: 'utf8', cwd: app },
-    );
-  };
-  const props = "import type { ButtonProps } from '@jobber-space/components/button';";
-
-  const good = check(`${props}\nexport const p: ButtonProps = { size: '2xl', tone: 'premium' };`);
-
-  assert.equal(good.status, 0, good.stdout);
-  assert.match(
-    check(`${props}\nexport const p: ButtonProps = { size: '3xl' };`).stdout,
-    /TS2820|TS2322/,
-  );
 });
 
 /** Waits until it holds, and fails when it doesn't in ten seconds. */

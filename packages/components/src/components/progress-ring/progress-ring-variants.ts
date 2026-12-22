@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
@@ -12,5 +11,5 @@ export const progressRingVariants = {
 export type ProgressRingSize = VariantOf<
   'progressRing',
   'size',
-  Extended<(typeof progressRingVariants.size)[number], 'progressRingSize'>
+  (typeof progressRingVariants.size)[number]
 >;

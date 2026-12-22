@@ -33,14 +33,10 @@ test('defineTheme names every mistake at once', () => {
         light: { 'bg-main': '#000' },
         roundness: 9,
         radius: 2,
-        tones: { primary: '#000' },
+        tones: { premium: '#7c3aed' },
+        sizes: { button: { '2xl': { height: '3.5rem' } } },
         scales: { 'radius-md': { light: '#fff', dark: '#000' } },
         components: { 'button-radius': 4, 'card-bg': { light: '#fff' } },
-        sizes: {
-          button: { md: { height: '3rem' }, 'X L': { height: '3rem' }, '2xl': { height: '' } },
-          buttons: {},
-          card: 'large',
-        },
         tokens: {
           'bg-primary': '#000',
           '--gap-section': '2rem',
@@ -57,15 +53,12 @@ test('defineTheme names every mistake at once', () => {
         'light.bg-main: not a colour token',
         'roundness: not a number from 0 to 4',
         'radius: not a part of a theme',
-        "tones.primary: not a tone's name",
+        // The app's own CSS and its `Variants` hold these.
+        'tones: not a part of a theme',
+        'sizes: not a part of a theme',
         'scales.radius-md: not a value: a string, one for both schemes',
         'components.button-radius: not a value',
         'components.card-bg: no colour for dark',
-        "sizes.button.md: the kit's own size",
-        "sizes.button.X L: not a size's name",
-        'sizes.button.2xl.height: empty',
-        'sizes.buttons: not a family that takes sizes',
-        'sizes.card: not a set of values',
         "tokens.bg-primary: the kit's own colour",
         'tokens.--gap-section: not a name',
         'tokens.gap-card: a value alone',
@@ -90,10 +83,8 @@ test('what is not a plain object is no theme, instead of one that sets nothing',
 test('a theme defineTheme returned passes it again, and a quoted `;` is part of a value', () => {
   const theme = defineTheme({
     seeds: { brand: '#3B4FD8' },
-    tones: { premium: '#7c3aed' },
     scales: { 'radius-lg': '1rem' },
     components: { 'button-radius': '999px' },
-    sizes: { button: { '2xl': { height: '3.5rem' } } },
     tokens: {
       'background-image-dot': 'url(data:image/svg+xml;utf8,x)',
       'font-brand': "'A; B', serif",
@@ -188,30 +179,11 @@ test('a computed token that gives no value names itself', () => {
   assert.throws(() => themeToCss(simple('#b91c5c'), { base: broken }), /tokens\.color-lost/);
 });
 
-test("a tone of the app's is written for a tenant only where the tenant changes it", () => {
-  const toned = defineTheme({ tones: { premium: '#7c3aed', gold: '#b45309' } });
-
-  assert.equal(themeToCss(parseTheme({ mode: 'advanced' }), { base: toned }), '');
-
-  const written = themeToCss(
-    parseTheme({ mode: 'advanced', tones: { gold: '#a16207', own: '#0f766e' } }),
-    { base: toned },
-  );
-
-  assert.doesNotMatch(written, /premium/);
-  assert.match(written, /\[data-tone='gold'\] \{/);
-  assert.match(written, /\[data-tone='own'\] \{/);
-});
-
-test("a tenant's theme leaves the app's scales, components and sizes to the page", () => {
+test("a tenant's theme leaves the app's scales and components to the page", () => {
   const styled = defineTheme({
     scales: { 'radius-lg': '1rem' },
     components: { 'button-radius': '999px' },
-    sizes: { button: { '2xl': { height: '3.5rem' } } },
   });
 
-  assert.doesNotMatch(
-    themeToCss(simple('#b91c5c'), { base: styled }),
-    /radius-lg|button-radius|data-size/,
-  );
+  assert.doesNotMatch(themeToCss(simple('#b91c5c'), { base: styled }), /radius-lg|button-radius/);
 });

@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -12,11 +11,6 @@ export const dialogVariants = {
 } as const;
 
 /**
- * How wide a dialog may grow: sm 24rem, md 32rem (as without one), lg 42rem, xl 56rem, 2xl 72rem, or a
- * size the app added (`ThemeExtensions`).
+ * How wide a dialog may grow: sm 24rem, md 32rem (as without one), lg 42rem, xl 56rem, 2xl 72rem.
  */
-export type DialogSize = VariantOf<
-  'dialog',
-  'size',
-  Extended<(typeof dialogVariants.size)[number], 'dialogSize'>
->;
+export type DialogSize = VariantOf<'dialog', 'size', (typeof dialogVariants.size)[number]>;
