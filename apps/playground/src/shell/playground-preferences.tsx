@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 
-import { colorScheme, ThemeColorSync } from '@jobber-space/components/color-scheme';
+import { BrowserBarColor, colorScheme } from '@jobber-space/components/color-scheme';
 import { Preferences } from '@jobber-space/components/preferences';
 import type { PreferenceLike } from '@jobber-space/components/preferences';
 
@@ -17,7 +17,7 @@ const PREFERENCES: readonly PreferenceLike[] = [colorScheme];
 export function PlaygroundPreferences({ children }: { children: ReactNode }) {
   return (
     <Preferences preferences={PREFERENCES}>
-      <ThemeColorSync property="--surface-page" />
+      <BrowserBarColor property="--surface-page" />
       {children}
     </Preferences>
   );

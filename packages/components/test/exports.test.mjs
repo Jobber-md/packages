@@ -127,9 +127,9 @@ test('the color-scheme entry offers the scheme, and loads on the server', async 
   const scheme = await import('@jobber-space/components/color-scheme');
 
   assert.deepEqual(Object.keys(scheme).toSorted(), [
-    'ThemeColorSync',
+    'BrowserBarColor',
     'colorScheme',
-    'themeColors',
+    'kitPageColors',
     'viewportThemeColor',
   ]);
   assert.deepEqual(scheme.viewportThemeColor({ light: '#fdf8f1', dark: '#1a1712' }), [

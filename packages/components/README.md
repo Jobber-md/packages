@@ -206,7 +206,7 @@ utilities and the safe-area family (`pt-safe-4`). An app may start from a copy.
 // preferences.tsx
 'use client';
 
-import { colorScheme, ThemeColorSync } from '@jobber-space/components/color-scheme';
+import { BrowserBarColor, colorScheme } from '@jobber-space/components/color-scheme';
 import { Preferences } from '@jobber-space/components/preferences';
 
 const preferences = [colorScheme];
@@ -215,7 +215,7 @@ const preferences = [colorScheme];
 export function AppPreferences({ children }: { children: React.ReactNode }) {
   return (
     <Preferences preferences={preferences}>
-      <ThemeColorSync property="--surface-page" />
+      <BrowserBarColor property="--surface-page" />
       {children}
     </Preferences>
   );
@@ -225,9 +225,9 @@ export function AppPreferences({ children }: { children: React.ReactNode }) {
 | Export               | What it does                                                                                              |
 | -------------------- | --------------------------------------------------------------------------------------------------------- |
 | `colorScheme`        | The choice: `get()` gives `{ value, system, resolved }`, `set('light' \| 'dark' \| 'system')` saves it    |
-| `ThemeColorSync`     | Keeps the browser's bar in the colour of `property`, a custom property of the app's, as the page shows it |
+| `BrowserBarColor`    | Keeps the browser's bar in the colour of `property`, a custom property of the app's, as the page shows it |
 | `viewportThemeColor` | Next's `viewport.themeColor` for the first paint, from a pair: `{ light: '#fdf8f1', dark: '#1a1712' }`    |
-| `themeColors`        | The kit's own pair, `themeColors.page`, for an app that keeps the kit's page colour                       |
+| `kitPageColors`      | The kit's own pair, for an app that keeps the kit's page colour                                           |
 
 ### Component tokens
 
@@ -544,7 +544,9 @@ An app with no `theme.config.ts` copies `bridge.css` alone, and `cn`'s config fr
 
 | From `@jobber-space/components/theme`                                                                                 | Now                                                                                                         |
 | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `colorScheme`, `ThemeColorSync`, `themeColors`, `viewportThemeColor`                                                  | `@jobber-space/components/color-scheme`, the same                                                           |
+| `colorScheme`, `viewportThemeColor`                                                                                   | `@jobber-space/components/color-scheme`, the same                                                           |
+| `ThemeColorSync`                                                                                                      | `BrowserBarColor` from `@jobber-space/components/color-scheme`, the same props                              |
+| `themeColors.page`                                                                                                    | `kitPageColors` from `@jobber-space/components/color-scheme`, the pair itself                               |
 | `defineTheme`, `componentTokens`                                                                                      | Gone: the variables are in "Component tokens"                                                               |
 | `generateColors`, `defaultSeeds`, `parseTheme`, `themeToCss`, `themeToStyle`, `colorTokens`, `contrast`, `readTokens` | Gone. An app that computes colours at run time copies `src/theme` of 0.0.14, the last release with it (MIT) |
 

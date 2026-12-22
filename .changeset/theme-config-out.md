@@ -8,5 +8,5 @@
 - `theme.config.ts` becomes CSS variables: `.theme/theme.css`, as `jobber-theme` last wrote it, is that file.
 - On Tailwind, import `styles.css` in place of `tailwind.css`, and name the tokens in an `@theme inline reference` of your own: the old `bridge.css`, copied, is that file. In that form a utility reads its variable on the element, so it follows the nearest `[data-color-scheme]`. A utility left without its key builds nothing, with no error.
 - `cn build --config` takes a config of the app's own, with the names of its size tokens: the last `.theme/cn.config.mjs`, copied, is that file.
-- `colorScheme`, `ThemeColorSync`, `themeColors` and `viewportThemeColor` come from `@jobber-space/components/color-scheme`, unchanged. `viewportThemeColor` takes an app's own pair of page colours, whose type is `SchemeColors`.
+- `colorScheme` and `viewportThemeColor` come from `@jobber-space/components/color-scheme`, unchanged. Two more come from it under new names: `ThemeColorSync` is `BrowserBarColor`, and `themeColors.page` is `kitPageColors`, the pair itself. `viewportThemeColor` takes an app's own pair of page colours, whose type is `SchemeColors`.
 - An app that computes colours at run time takes that code over: `src/theme` of 0.0.14 is the last with it.

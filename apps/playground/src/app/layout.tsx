@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
-import { themeColors, viewportThemeColor } from '@jobber-space/components/color-scheme';
+import { kitPageColors, viewportThemeColor } from '@jobber-space/components/color-scheme';
 import { LocaleProvider } from '@jobber-space/components/locale';
 import { Toaster } from '@jobber-space/components/toast';
 
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
-  themeColor: viewportThemeColor(themeColors.page),
+  themeColor: viewportThemeColor(kitPageColors),
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

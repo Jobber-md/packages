@@ -1,4 +1,4 @@
 export { colorScheme } from './color-scheme.preference.js';
-export { themeColors, viewportThemeColor } from './theme-color.js';
+export { kitPageColors, viewportThemeColor } from './theme-color.js';
 export type { SchemeColors } from './theme-color.js';
-export { ThemeColorSync } from './theme-color-sync.js';
+export { BrowserBarColor } from './browser-bar-color.js';

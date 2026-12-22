@@ -58,7 +58,7 @@ function writeThemeColor(property: string) {
  * when the system's scheme changes under `system`; and once the document has loaded, since
  * the company's colour may stream in after the shell. Renders nothing.
  */
-export function ThemeColorSync({ property }: { property: string }) {
+export function BrowserBarColor({ property }: { property: string }) {
   useEffect(() => {
     const update = () => writeThemeColor(property);
 

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { themeColors } from '../dist/color-scheme/index.js';
+import { kitPageColors } from '../dist/color-scheme/index.js';
 import { contrast } from './contrast.mjs';
 import { compileCss } from './tailwind.mjs';
 
@@ -118,8 +118,8 @@ test("contrast is APCA's Lc, signed by polarity", () => {
   assert.ok(Number.isNaN(contrast('var(--x)', '#fff')));
 });
 
-test("themeColors.page is the page's colour in default.css", () => {
-  assert.deepEqual(themeColors.page, {
+test("kitPageColors is the page's colour in default.css", () => {
+  assert.deepEqual(kitPageColors, {
     light: colorsOf('light')['surface-page'],
     dark: colorsOf('dark')['surface-page'],
   });
