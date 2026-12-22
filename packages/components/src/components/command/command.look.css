@@ -54,12 +54,14 @@
       opacity: var(--opacity-disabled);
     }
 
-    & svg {
+    & svg,
+    & [data-slot$='-indicator-icon'] {
       flex-shrink: 0;
       color: var(--ui-popup-item-icon);
     }
 
-    &:where([data-highlighted]) svg {
+    &:where([data-highlighted]) svg,
+    &:where([data-highlighted]) [data-slot$='-indicator-icon'] {
       color: var(--popup-item-icon-hover, var(--ui-popup-item-icon));
     }
 

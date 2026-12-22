@@ -7,6 +7,8 @@
  * (`--otp-input-separator-text`). Its border, fill and text are every field's (`--input-*`).
  */
 
+@import './otp-input.look.css';
+
 @layer components {
   [data-slot='otp-input'] {
     display: flex;
@@ -105,7 +107,8 @@
     display: flex;
     color: var(--otp-input-separator-text, var(--text-neutral-subtle));
 
-    & svg:not([class*='size-']) {
+    & svg:not([class*='size-']),
+    & > [data-slot='otp-input-separator-icon'] {
       width: var(--size-icon-md);
       height: var(--size-icon-md);
     }

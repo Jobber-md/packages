@@ -23,6 +23,7 @@ const src = new URL('../src/', import.meta.url);
 const looks = [
   'control',
   'focus-ring',
+  'icon',
   'list',
   'pending',
   'popup',
@@ -30,7 +31,6 @@ const looks = [
   'scroll-fade',
   'sidebar',
   'tap-target',
-  'icon',
   'button',
 ];
 

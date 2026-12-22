@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
+import './fields.css';
 import './look.css';
 import './popups.css';
 

@@ -39,7 +39,6 @@ const noDefaultInCss = [
   'chart.highlight',
   'diagram.side',
   'diagram.position',
-  'field.orientation',
   'linkOverlay.focus',
   'scrollFade.orientation',
   'sidebar.variant',
@@ -50,25 +49,13 @@ const noDefaultInCss = [
 
 /** Files that still write a `variant`, a `tone` or a `size` nobody gave. */
 const defaultsInMarkup = [
-  'autocomplete/autocomplete.tsx',
   'calendar/calendar-skeleton.tsx',
   'calendar/calendar.tsx',
-  'combobox/combobox.tsx',
-  'date-input/date-input.tsx',
-  'date-picker/date-picker.tsx',
-  'date-range-picker/date-range-picker.tsx',
   'diagram/diagram.tsx',
-  'input/input.tsx',
-  'input-group/input-group.tsx',
   'navigation-menu/navigation-menu.tsx',
-  'number-input/number-input.tsx',
-  'password-input/password-input.tsx',
   'radio/radio.tsx',
-  'segmented-control/segmented-control.tsx',
-  'select/select.tsx',
   'sidebar/sidebar.tsx',
   'table/table.tsx',
-  'time-input/time-input.tsx',
 ];
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

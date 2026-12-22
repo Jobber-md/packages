@@ -5,6 +5,9 @@ import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
 import { CopyButton } from '@jobber-space/components/copy-button';
 import { DialogContent } from '@jobber-space/components/dialog';
+import { Field } from '@jobber-space/components/field';
+import { Input } from '@jobber-space/components/input';
+import { InputGroup } from '@jobber-space/components/input-group';
 import { ProgressRing } from '@jobber-space/components/progress-ring';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
@@ -18,6 +21,9 @@ export const own = (
     <AlertDialogAction tone="alarm" />
     <CopyButton variant="word" />
     <AudioPlayer src="" variant="strip" />
+    <Field orientation="ledger" />
+    <Input size="headline" />
+    <InputGroup surface="ledger" />
   </>
 );
 
@@ -41,5 +47,11 @@ export const themes = (
     <CopyButton variant="ghost" />
     {/* @ts-expect-error a variant of the kit's theme */}
     <AudioPlayer src="" variant="card" />
+    {/* @ts-expect-error an orientation of the kit's theme */}
+    <Field orientation="horizontal" />
+    {/* @ts-expect-error a size of the kit's theme */}
+    <Input size="lg" />
+    {/* @ts-expect-error a surface of the kit's theme */}
+    <InputGroup surface="brand" />
   </>
 );

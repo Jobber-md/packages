@@ -58,6 +58,7 @@
     flex-shrink: 0;
     color: var(--text-neutral-subtle);
 
+    &:empty,
     & svg:not([class*='size-']) {
       width: var(--size-icon-sm);
       height: var(--size-icon-sm);
@@ -103,7 +104,8 @@
       }
     }
 
-    & svg:not([class*='size-']) {
+    & svg:not([class*='size-']),
+    & > [data-slot='select-clear-icon'] {
       width: var(--size-icon-sm);
       height: var(--size-icon-sm);
     }
@@ -150,16 +152,12 @@
     border-bottom-width: 1px;
     border-color: var(--border-neutral);
     padding-inline: 0.75rem;
+  }
 
-    & > svg {
-      flex-shrink: 0;
-      color: var(--text-neutral-subtle);
-    }
-
-    & > svg:not([class*='size-']) {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
-    }
+  [data-slot='select-search-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    color: var(--text-neutral-subtle);
   }
 
   [data-slot='select-input'] {
@@ -286,21 +284,8 @@
   }
 
   /* The check or dash is smaller than the row's icons: after list-row's rule, which sizes them. */
-  [data-slot='select-item-indicator'] > svg:not([class*='size-']) {
+  [data-slot='select-item-indicator-icon'] {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
-  }
-
-  /* How many items a search found, for screen readers alone. */
-  [data-slot='select-results-text'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 }

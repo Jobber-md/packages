@@ -1,3 +1,4 @@
+import { Fields } from './fields';
 import { Popups } from './popups';
 import { ReaderCard } from './reader-card';
 import { ReadingRoom } from './reading-room';
@@ -7,6 +8,7 @@ export default function Page() {
     <main>
       <ReadingRoom />
       <ReaderCard />
+      <Fields />
       <Popups />
     </main>
   );

@@ -30,7 +30,9 @@
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
     [data-slot='dialog-close-button'],
     [data-slot='image-viewer-close'],
     [data-slot='image-viewer-next'],
@@ -148,18 +150,12 @@
   /*
    * The colours of a variant in a tone, for the parts that take either from outside. One that is
    * always the same button (a dialog's ×, Cancel, a player's play) is in a list after this rule, and
-   * a carousel's arrows and a password's toggle write their own.
+   * a carousel's arrows, a password's toggle and a date picker's buttons write their own.
    *
    * Without the attributes a Button is solid and primary, an alert dialog's action solid too, and a
    * CopyButton ghost and neutral.
    */
-  :is(
-    [data-slot='alert-dialog-action'],
-    [data-slot='button'],
-    [data-slot='copy-button'],
-    [data-slot='date-picker-clear'],
-    [data-slot='date-range-picker-button']
-  ) {
+  :is([data-slot='alert-dialog-action'], [data-slot='button'], [data-slot='copy-button']) {
     /*
      * The colours weigh no more than the list (`:where()`), and a state one attribute more, as
      * a variable's contract did: a part's own rule, later, still sets its colours (a pressed tool,
@@ -457,7 +453,9 @@
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
     [data-slot='dialog-close-button'],
     [data-slot='image-viewer-close'],
     [data-slot='image-viewer-next'],
@@ -488,6 +486,8 @@
       [data-slot='carousel-previous'],
       [data-slot='copy-button']:not([data-size]),
       [data-slot='date-picker-clear'],
+      [data-slot='date-range-picker-apply'],
+      [data-slot='date-range-picker-cancel'],
       [data-slot='dialog-close-button'],
       [data-slot='popover-close-button'],
       [data-slot='tour-back'],
@@ -560,7 +560,9 @@
     [data-slot='audio-player-speed'],
     [data-slot='button'],
     [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
     [data-slot='tour-back'],
     [data-slot='tour-next'],
     [data-slot='tour-skip']

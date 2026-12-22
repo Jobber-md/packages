@@ -78,20 +78,6 @@
 }
 
 @layer components {
-  @media (pointer: coarse) {
-    :is([data-slot='color-picker-area-thumb'], [data-slot='color-picker-eye-dropper'], [data-slot='color-picker-slider-thumb'])::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, var(--height-tap));
-      height: max(100%, var(--height-tap));
-      translate: -50% -50%;
-    }
-  }
-}
-
-@layer components {
   [data-slot='color-picker-eye-dropper-icon'] {
     display: block;
     flex-shrink: 0;
@@ -101,6 +87,20 @@
 
     @media (forced-colors: active) {
       background-color: ButtonText;
+    }
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot='color-picker-area-thumb'], [data-slot='color-picker-eye-dropper'], [data-slot='color-picker-slider-thumb'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
     }
   }
 }

@@ -72,30 +72,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  [data-slot='phone-input-chevron'] {
+  [data-slot='phone-input-chevron-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
     color: var(--text-neutral-subtle);
-
-    &:not([class*='size-']) {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
-    }
-  }
-
-  /* The country's name, which the trigger reads out: only its flag shows. */
-  [data-slot='phone-input-country-name'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 
   /* No country chosen yet. */
-  [data-slot='phone-input-globe'] {
+  [data-slot='phone-input-globe-icon'] {
     width: var(--size-icon-md);
     height: var(--size-icon-md);
   }

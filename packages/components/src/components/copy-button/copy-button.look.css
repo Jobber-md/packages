@@ -9,20 +9,6 @@
 }
 
 @layer components {
-  @media (pointer: coarse) {
-    [data-slot='copy-button']::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: max(100%, var(--height-tap));
-      height: max(100%, var(--height-tap));
-      translate: -50% -50%;
-    }
-  }
-}
-
-@layer components {
   [data-slot='copy-button-icon'] {
     display: block;
     flex-shrink: 0;
@@ -32,6 +18,20 @@
 
     @media (forced-colors: active) {
       background-color: ButtonText;
+    }
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    [data-slot='copy-button']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
     }
   }
 }

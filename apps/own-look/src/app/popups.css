@@ -173,8 +173,8 @@ h2 {
   right: 1.25rem;
 }
 
-/* The icons are words. */
-[data-slot$='-icon']::before {
+/* The icons are words, but for the parts whose own rule draws another (fields.css). */
+:where([data-slot$='-icon'])::before {
   content: var(--word);
 }
 

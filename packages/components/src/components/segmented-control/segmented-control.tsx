@@ -46,7 +46,7 @@ export type SegmentedControlProps<Value extends string = string> = Loose<
  * sliding between items. An item with only an icon takes an `aria-label`.
  */
 export function SegmentedControl<Value extends string = string>({
-  size = 'md',
+  size,
   ...props
 }: SegmentedControlProps<Value>) {
   return <Headless.SegmentedControl<Value> {...defined(props)} data-size={size} />;
