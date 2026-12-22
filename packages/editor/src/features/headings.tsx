@@ -1,10 +1,10 @@
 'use client';
 
 import { useEditorState } from '@tiptap/react';
-import { Heading2Icon, Heading3Icon } from 'lucide-react';
 
 import { Toggle } from '@jobber-space/components/toggle';
 
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import { defineEditorFeature } from '../editor/editor-feature.js';
 import type { EditorFeature, EditorToolsProps } from '../editor/editor-feature.js';
@@ -39,7 +39,7 @@ function HeadingTools({ editor }: EditorToolsProps) {
           />
         }
       >
-        <Heading2Icon aria-hidden />
+        <EditorIcon name="heading2" />
       </EditorTool>
       <EditorTool
         label={texts.heading3}
@@ -51,7 +51,7 @@ function HeadingTools({ editor }: EditorToolsProps) {
           />
         }
       >
-        <Heading3Icon aria-hidden />
+        <EditorIcon name="heading3" />
       </EditorTool>
     </>
   );

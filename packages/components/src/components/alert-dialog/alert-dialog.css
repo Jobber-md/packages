@@ -57,4 +57,9 @@
    * close parts, under slots of their own: Cancel an outline neutral one, the action a solid one in
    * its `data-tone`, primary without one.
    */
+
+  /* What throws the changes away takes the danger colours (tones.css), its focus too. */
+  [data-slot='alert-dialog-action'][data-discard]:focus-visible {
+    outline-color: var(--text-danger);
+  }
 }

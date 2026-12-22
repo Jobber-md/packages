@@ -194,7 +194,7 @@ const defaults: Record<DiscardKind, Required<DiscardTexts>> = {
 /**
  * The question of a guard (`useDiscardGuard`, `useLeaveGuard`), an alert dialog on its
  * `createConfirm`: keeping the changes is the first answer, which takes the focus, and
- * Escape; losing them is the danger one, which an agent may not press without a person.
+ * Escape; losing them is the danger one (`data-discard`, for the CSS), which an agent may not press without a person.
  */
 export function DiscardChangesDialog({
   confirm,
@@ -212,7 +212,7 @@ export function DiscardChangesDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>{words.keepLabel}</AlertDialogCancel>
-          <AlertDialogAction tone="danger" data-agent-confirm="Throws away the unsaved changes">
+          <AlertDialogAction data-discard="" data-agent-confirm="Throws away the unsaved changes">
             {words.discardLabel}
           </AlertDialogAction>
         </AlertDialogFooter>

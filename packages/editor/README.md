@@ -15,7 +15,12 @@ pnpm add @jobber-space/editor @jobber-space/components
 @import '@jobber-space/editor/editor.css';
 ```
 
-Without Tailwind, `styles.css` in place of the first two imports.
+Without Tailwind, `styles.css` in place of the first two imports. `editor.css` is the look of the editor and of the text
+in its reader, and it stands on `foundation.css` too.
+
+An app that draws the editor itself imports `@jobber-space/editor/required.css` in its place, beside the components', and
+writes rules for the slots (`text-editor`, `text-editor-content`, `text-view` …). A tool's icon is an empty element told
+by `data-icon` (`bold`, `link`, `remove` …), a tool over an image by `data-action`.
 
 `TextEditor` runs in the browser only: load it where it is shown, without a server render.
 

@@ -1,0 +1,23 @@
+/*
+ * `@jobber-space/form/required.css`: what the fields need to work, with no look in it, for an app
+ * that writes the look itself, beside the components' required.css. form.css takes it too.
+ *
+ * As theirs: only what breaks a part when it is missing, no token and no colour, in the `base` layer
+ * with no weight, so any rule of a look wins.
+ */
+@layer theme, base, components, utilities;
+
+@layer base {
+  /* The skeleton is hidden from assistive technology, so the field says it loads itself. */
+  :where([data-slot='form-loading-text']) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border-width: 0;
+  }
+}

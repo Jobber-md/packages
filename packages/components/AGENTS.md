@@ -15,9 +15,7 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 ## The look leaves the parts
 
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
-app may leave out (README, "A look of your own"). Button, ToggleGroup, Drawer, the marks and surfaces (Badge, Card,
-Progress …), the fields (Input, Select, DatePicker …), the popups (Dialog, Menu, Tour …), and the navigation and data
-parts (Tabs, Sidebar, Table, the charts …) are there. For each:
+app may leave out (README, "A look of your own"). The form's fields and the editor are the same. For each part:
 
 - **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
@@ -36,8 +34,9 @@ parts (Tabs, Sidebar, Table, the charts …) are there. For each:
 - **Its types come from `VariantOf`** (`src/variants`), and its theme values are in `ThemeVariants`.
 - **What it needs to work is in `styles/required.css`,** without a token or a colour; the rest is in its `<name>.css`, which
   stands on `foundation.css` alone, not on another component's file.
-- **`test/variants.test.mjs` holds each value to a rule in the CSS,** and lists what still waits: a part that is done leaves
-  its lists.
+- **`test/variants.test.mjs` holds each value to a rule in the CSS.**
+- **A default that goes, or a slot renamed, is in `codemod/defaults.mjs`,** since a selector of an app's that named it
+  breaks with no error.
 - `apps/own-look` draws it with no theme at all.
 
 ## A wrapper
@@ -203,14 +202,14 @@ parts (Tabs, Sidebar, Table, the charts …) are there. For each:
     part stays a server component where it can.
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, written in
-  plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
+  plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size`, as given, and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per
   variant from the tone (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
   variant sets. What two components share is written once: the buttons' look, the fields', the popups', their lists', the focus ring and the tap area in
   `styles/looks/`, which `pnpm looks` lays out into each component's `<name>.look.css` (imported first by `<name>.css`,
   never edited by hand; `test/looks.test.mjs`), so a component's file is all of its look; the test
-  lists the files that still dress another's part, a list to shorten. Only
-  the editor's `shared/prose.css` isn't laid out yet. The kit's
+  lists the files that still dress another's part, a list to shorten. The editor's
+  share (its buttons, its icons, an article's typography) goes to `packages/editor/src/editor.look.css`. The kit's
   parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy by hand in each
   part's rule: the source holds the look once. A look that starts from another (`control` from `control-text`) is in the
   other's list too. Each selector in the list weighs one attribute, as the part's own

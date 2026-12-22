@@ -25,6 +25,8 @@
   [data-slot='meter']:not([data-tone]),
   [data-slot='progress']:not([data-tone]),
   [data-slot='progress-ring']:not([data-tone]),
+  [data-slot='text-editor-embed-insert'],
+  [data-slot='text-editor-link-apply'],
   [data-slot='tour-next'] {
     --tone-bg: var(--bg-primary);
     --tone-bg-hover: var(--bg-primary-hover);
@@ -61,7 +63,9 @@
     --tone-border: var(--border-warning);
   }
 
-  [data-tone='danger'] {
+  /* What throws the changes away (DiscardChangesDialog) is danger, told by its mark. */
+  [data-tone='danger'],
+  [data-slot='alert-dialog-action'][data-discard]:not([data-tone]) {
     --tone-bg: var(--bg-danger);
     --tone-bg-hover: var(--bg-danger-hover);
     --tone-bg-pressed: var(--bg-danger-pressed);

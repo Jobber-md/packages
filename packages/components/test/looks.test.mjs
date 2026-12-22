@@ -26,7 +26,7 @@ test('scripts/looks.mjs gives the committed files, byte for byte, and no other',
   assert.deepEqual(
     stylesheets.filter((file) => file.endsWith('.look.css')).toSorted(byName),
     Object.keys(files)
-      .filter((path) => path.endsWith('.look.css'))
+      .filter((path) => path.startsWith('components/') && path.endsWith('.look.css'))
       .map((path) => path.replace('components/', ''))
       .toSorted(byName),
   );
@@ -40,6 +40,12 @@ test('a component imports its share of the looks, before its own rules', () => {
 
     assert.ok(css.trim().startsWith(`@import './${name}';`), `${folder}.css imports ${name} first`);
   }
+});
+
+test('the editor imports its share too, before its own rules, and what it needs before that', () => {
+  const css = read('../../editor/src/editor.css').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  assert.match(css.trim(), /^@import '\.\/required\.css';\s*@import '\.\/editor\.look\.css';/);
 });
 
 /** Every component, one without CSS of its own too: its parts may be dressed in another's file. */
@@ -153,14 +159,12 @@ test("a component's file dresses no other's part by itself, but for the ones kno
 
 /*
  * What foundation.css brings is on every page of an app that takes one component's file, so it
- * dresses no part. These looks aren't shared out yet: a list to empty too.
+ * dresses no part.
  */
-const unshared = ['prose.css'];
-
-test('foundation.css dresses no part, but for the looks not shared out yet', () => {
+test('foundation.css dresses no part', () => {
   const dressing = readdirSync(new URL('styles/shared/', src)).filter(
     (file) => dressed(`styles/shared/${file}`).length > 0,
   );
 
-  assert.deepEqual(dressing.toSorted(byName), unshared);
+  assert.deepEqual(dressing, []);
 });

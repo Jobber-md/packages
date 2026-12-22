@@ -1,7 +1,6 @@
 'use client';
 
 import { EditorContent, useEditor } from '@tiptap/react';
-import { TriangleAlertIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { RefCallback } from 'react';
 
@@ -10,6 +9,7 @@ import { useFieldControl } from '@jobber-space/components/field';
 import { createPopoverController } from '@jobber-space/components/popover';
 import { toast } from '@jobber-space/components/toast';
 
+import { EditorIcon } from '../editor-icon.js';
 import { featureExtensions } from '../schema/extensions.js';
 import { openableRichText } from '../schema/index.js';
 import type { JSONContent, TextFeature } from '../schema/index.js';
@@ -59,7 +59,7 @@ export interface BaseEditorProps {
   labelledBy?: string;
   /** Draws it as invalid; left out, it is as the Field around it. */
   invalid?: boolean;
-  /** How tall the text is while it's short: a few lines (`sm`) or a page (`md`). */
+  /** How tall the text is while it's short: a few lines (`sm`) or a page (`md`, as without it). */
   size?: TextEditorSize;
   /** The `Intl` locale of the numbers it shows (a size, a percentage); the page's `lang` without one. */
   locale?: string;
@@ -139,9 +139,9 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
     },
     editorProps: {
       attributes: {
-        // editor.css draws it by its slot, a few lines tall or a page by its size.
+        // editor.css draws it by its slot, a page tall, or as its size says.
         'data-slot': 'text-editor-content',
-        'data-size': size ?? 'md',
+        ...(size && { 'data-size': size }),
         'aria-multiline': 'true',
         role: 'textbox',
       },
@@ -193,8 +193,8 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
   // No editing area and no toolbar: nothing here can reach `onChange`, so the form keeps the saved text.
   if (unreadable) {
     return (
-      <Alert tone="danger">
-        <TriangleAlertIcon aria-hidden />
+      <Alert data-editor-part="unreadable">
+        <EditorIcon name="warning" slot="text-editor-unreadable-icon" />
         <AlertBody>{texts.unreadable}</AlertBody>
       </Alert>
     );

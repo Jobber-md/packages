@@ -31,7 +31,8 @@
     flex-direction: column;
   }
 
-  [data-slot='field'][data-orientation='horizontal'] {
+  /* A SwitchField of @jobber-space/form is always this row, and writes no orientation. */
+  [data-slot='field']:is([data-orientation='horizontal'], [data-form-part='switch']) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-field-control, 17rem));
     align-items: flex-start;

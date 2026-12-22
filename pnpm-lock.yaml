@@ -246,6 +246,12 @@ importers:
       '@jobber-space/components':
         specifier: workspace:*
         version: link:../../packages/components
+      '@jobber-space/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
+      '@jobber-space/form':
+        specifier: workspace:*
+        version: link:../../packages/form
       next:
         specifier: 'catalog:'
         version: 16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -372,9 +378,6 @@ importers:
       libphonenumber-js:
         specifier: ^1.13.18
         version: 1.13.18
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -482,9 +485,6 @@ importers:
       '@tiptap/static-renderer':
         specifier: ^3.35.2
         version: 3.35.2(@tiptap/core@3.35.2(@tiptap/pm@3.35.2))(@tiptap/pm@3.35.2)(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      lucide-react:
-        specifier: 'catalog:'
-        version: 1.89.0(@types/react@19.3.3)(react@19.3.1)
     devDependencies:
       '@jobber-space/components':
         specifier: workspace:*

@@ -1,5 +1,4 @@
 import type { Node } from '@tiptap/pm/model';
-import { ImageOffIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import {
@@ -9,6 +8,7 @@ import {
   VideoProvider,
   videoEmbedSrc,
 } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { media as mediaSchema } from '../schema/index.js';
 import { defineViewFeature } from './view-feature.js';
 import type { NodeViewProps, ViewFeature } from './view-feature.js';
@@ -89,7 +89,7 @@ function mediaFigure(
     <figure data-size={name === MediaNode.Image ? size : undefined}>
       {body ?? (
         <div data-slot="text-view-unavailable">
-          <ImageOffIcon aria-hidden />
+          <EditorIcon name="unavailable" slot="text-view-unavailable-icon" />
           {unavailableText}
         </div>
       )}
