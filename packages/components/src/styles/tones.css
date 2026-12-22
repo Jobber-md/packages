@@ -17,10 +17,15 @@
 @layer theme {
   /* These given no tone are primary, also inside an element that has one. */
   [data-tone='primary'],
+  [data-slot='alert-dialog-action']:not([data-tone]),
+  [data-slot='audio-player-play'],
   [data-slot='button']:not([data-tone]),
+  [data-slot='image-viewer-next'],
+  [data-slot='image-viewer-previous'],
   [data-slot='meter']:not([data-tone]),
   [data-slot='progress']:not([data-tone]),
-  [data-slot='progress-ring']:not([data-tone]) {
+  [data-slot='progress-ring']:not([data-tone]),
+  [data-slot='tour-next'] {
     --tone-bg: var(--bg-primary);
     --tone-bg-hover: var(--bg-primary-hover);
     --tone-bg-pressed: var(--bg-primary-pressed);

@@ -190,3 +190,17 @@
     }
   }
 }
+
+@layer components {
+  :is([data-slot='menu-item-indicator-icon'], [data-slot='menu-submenu-icon']) {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+}

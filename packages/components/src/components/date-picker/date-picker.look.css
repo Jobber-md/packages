@@ -285,7 +285,7 @@
     &[data-pending] {
       cursor: progress;
 
-      & > [data-slot='spinner'] + svg {
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
         display: none;
       }
     }
@@ -308,7 +308,7 @@
 
   :is([data-slot='date-picker-clear'], [data-slot='date-range-picker-button']) {
     &:where([data-tone='neutral']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+      &:where([data-variant='solid']) {
         background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
         color: var(--button-solid-text, var(--text-neutral));
 
@@ -375,7 +375,7 @@
     }
 
     &:where([data-tone]:not([data-tone='neutral'])) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+      &:where([data-variant='solid']) {
         background-color: var(--button-solid-bg, var(--tone-bg));
         color: var(--button-solid-text, var(--tone-on));
 

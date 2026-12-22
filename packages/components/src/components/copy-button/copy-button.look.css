@@ -23,6 +23,20 @@
 }
 
 @layer components {
+  [data-slot='copy-button-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+}
+
+@layer components {
   [data-slot='copy-button'] {
     display: inline-flex;
     flex-shrink: 0;
@@ -61,7 +75,7 @@
     &[data-pending] {
       cursor: progress;
 
-      & > [data-slot='spinner'] + svg {
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
         display: none;
       }
     }
@@ -82,9 +96,15 @@
     }
   }
 
+  [data-slot='copy-button-icon'] {
+    pointer-events: none;
+    width: var(--ui-button-icon-size, var(--size-icon-md));
+    height: var(--ui-button-icon-size, var(--size-icon-md));
+  }
+
   [data-slot='copy-button'] {
-    &:where([data-tone='neutral']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+    &:where([data-tone='neutral'], [data-slot='copy-button']:not([data-tone])) {
+      &:where([data-variant='solid']) {
         background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
         color: var(--button-solid-text, var(--text-neutral));
 
@@ -130,7 +150,7 @@
         }
       }
 
-      &:where([data-variant='ghost']) {
+      &:where([data-variant='ghost'], [data-slot='copy-button']:not([data-variant])) {
         color: var(--button-ghost-text, var(--text-neutral-muted));
 
         @media (hover: hover) {
@@ -151,7 +171,7 @@
     }
 
     &:where([data-tone]:not([data-tone='neutral'])) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+      &:where([data-variant='solid']) {
         background-color: var(--button-solid-bg, var(--tone-bg));
         color: var(--button-solid-text, var(--tone-on));
 
@@ -197,7 +217,7 @@
         }
       }
 
-      &:where([data-variant='ghost']) {
+      &:where([data-variant='ghost'], [data-slot='copy-button']:not([data-variant])) {
         color: var(--button-ghost-text, var(--tone-text));
 
         @media (hover: hover) {
@@ -232,7 +252,7 @@
     --ui-button-line-height: var(--button-line-height-md, var(--button-line-height, var(--text-md--line-height)));
     --ui-button-icon-size: var(--button-icon-size-md, var(--button-icon-size, var(--size-icon-md)));
 
-    &[data-size='sm'] {
+    &:is([data-size='sm'], [data-slot='copy-button']:not([data-size])) {
       --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
       --ui-button-padding: var(--button-padding-sm, var(--button-padding, var(--padding-control-sm)));
       --ui-button-gap: var(--button-gap-sm, var(--button-gap, var(--gap-control-sm)));

@@ -6,8 +6,11 @@
  *
  * What a project may set (README, "Component tokens"): its padding (all sides; 16px at the start
  * and 8px over and under by --density otherwise), gap, corners, fill, text, border and shadow
- * (`--action-bar-*`) and the label's type (`--action-bar-label-*`).
+ * (`--action-bar-*`) and the label's type (`--action-bar-label-*`). Its × is a plain icon button
+ * (looks/button.css).
  */
+@import './action-bar.look.css';
+
 @layer components {
   [data-slot='action-bar-dock'] {
     pointer-events: none;
@@ -97,8 +100,7 @@
    * On a phone the count and the × take the first row, and the actions the rows below: the
    * actions come after a break, an empty line of the bar's own as wide as the row. A row gap
    * would stand on both sides of the break, so the actions keep their 8px apart by a margin
-   * of their own instead. ActionBarClear is marked by an attribute of its own, as Button's
-   * `data-slot` wins over the part's.
+   * of their own instead.
    */
   @media (width < 48rem) {
     [data-slot='action-bar'] {
@@ -116,12 +118,12 @@
       margin-top: 0.5rem;
     }
 
-    [data-slot='action-bar'] > :is([data-slot='action-bar-label'], [data-action-bar-clear]) {
+    [data-slot='action-bar'] > :is([data-slot='action-bar-label'], [data-slot='action-bar-clear']) {
       order: 0;
       margin-top: 0;
     }
 
-    [data-slot='action-bar'] > [data-action-bar-clear] {
+    [data-slot='action-bar'] > [data-slot='action-bar-clear'] {
       margin-inline-start: auto;
     }
   }

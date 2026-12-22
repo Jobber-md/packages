@@ -1,3 +1,5 @@
+import type { alertDialogVariants } from '#/components/alert-dialog/alert-dialog-variants.js';
+import type { audioPlayerVariants } from '#/components/audio-player/audio-player-variants.js';
 import type { avatarVariants } from '#/components/avatar/avatar-variants.js';
 import type { badgeVariants } from '#/components/badge/badge.js';
 import type { buttonVariants } from '#/components/button/button-variants.js';
@@ -5,7 +7,9 @@ import type { cardVariants } from '#/components/card/card-variants.js';
 import type { chipVariants } from '#/components/chip/chip-variants.js';
 import type { codeBlockVariants } from '#/components/code-block/code-block-variants.js';
 import type { commandTriggerVariants } from '#/components/command-trigger/command-trigger-variants.js';
+import type { copyButtonVariants } from '#/components/copy-button/copy-button-variants.js';
 import type { dataListVariants } from '#/components/data-list/data-list-variants.js';
+import type { dialogVariants } from '#/components/dialog/dialog-variants.js';
 import type { emptyVariants } from '#/components/empty/empty-variants.js';
 import type { iconTileVariants } from '#/components/icon-tile/icon-tile.js';
 import type { messageVariants } from '#/components/message/message-variants.js';
@@ -26,6 +30,8 @@ type Values<Axes extends Record<string, readonly string[]>> = {
  */
 export type ThemeVariants = {
   tone: (typeof tones)[number];
+  alertDialog: Values<typeof alertDialogVariants>;
+  audioPlayer: Omit<Values<typeof audioPlayerVariants>, 'size'>;
   avatar: Values<typeof avatarVariants>;
   badge: Omit<Values<typeof badgeVariants>, 'tone'>;
   button: Omit<Values<typeof buttonVariants>, 'tone'>;
@@ -33,7 +39,9 @@ export type ThemeVariants = {
   chip: Values<typeof chipVariants>;
   codeBlock: Omit<Values<typeof codeBlockVariants>, 'tone'>;
   commandTrigger: Values<typeof commandTriggerVariants>;
+  copyButton: Omit<Values<typeof copyButtonVariants>, 'tone'>;
   dataList: Values<typeof dataListVariants>;
+  dialog: Values<typeof dialogVariants>;
   empty: Values<typeof emptyVariants>;
   iconTile: Omit<Values<typeof iconTileVariants>, 'tone'>;
   message: Values<typeof messageVariants>;

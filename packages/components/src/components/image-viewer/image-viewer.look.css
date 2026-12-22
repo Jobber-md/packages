@@ -1,6 +1,6 @@
 /* Written by scripts/looks.mjs from styles/looks/, never by hand: what image-viewer.css shares with others. */
 @layer components {
-  :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-trigger'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']):focus-visible {
+  :is([data-slot='image-viewer-close'], [data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-trigger'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']):focus-visible {
     outline-style: solid;
     outline-width: 2px;
     outline-offset: 2px;
@@ -25,7 +25,7 @@
 
 @layer components {
   @media (pointer: coarse) {
-    :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut'])::before {
+    :is([data-slot='image-viewer-close'], [data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut'])::before {
       content: '';
       position: absolute;
       top: 50%;
@@ -38,7 +38,25 @@
 }
 
 @layer components {
-  :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
+  :is([data-slot='image-viewer-close-icon'], [data-slot='image-viewer-next-icon'], [data-slot='image-viewer-previous-icon'], [data-slot='image-viewer-zoomIn-icon'], [data-slot='image-viewer-zoomOut-icon']) {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  [data-slot='image-viewer-close-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  :is([data-slot='image-viewer-close'], [data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
@@ -76,7 +94,7 @@
     &[data-pending] {
       cursor: progress;
 
-      & > [data-slot='spinner'] + svg {
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
         display: none;
       }
     }
@@ -97,149 +115,43 @@
     }
   }
 
-  :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
-    &:where([data-tone='neutral']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
-        color: var(--button-solid-text, var(--text-neutral));
+  :is([data-slot='image-viewer-close-icon'], [data-slot='image-viewer-next-icon'], [data-slot='image-viewer-previous-icon'], [data-slot='image-viewer-zoomIn-icon'], [data-slot='image-viewer-zoomOut-icon']) {
+    pointer-events: none;
+    width: var(--ui-button-icon-size, var(--size-icon-md));
+    height: var(--ui-button-icon-size, var(--size-icon-md));
+  }
 
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-solid-bg-hover, var(--button-solid-bg, var(--bg-neutral-subtle-hover)));
-          }
-        }
+  :is([data-slot='image-viewer-close'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
+    color: var(--button-ghost-text, var(--text-neutral-muted));
 
-        &:active {
-          background-color: var(--button-solid-bg-pressed, var(--button-solid-bg, var(--bg-neutral-subtle-pressed)));
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--button-soft-bg, var(--bg-neutral-subtle));
-        color: var(--button-soft-text, var(--text-neutral));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-soft-bg-hover, var(--button-soft-bg, var(--bg-neutral-subtle-hover)));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-soft-bg-pressed, var(--button-soft-bg, var(--bg-neutral-subtle-pressed)));
-        }
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--button-outline-bg, var(--surface));
-        border-color: var(--button-outline-border, var(--border-control));
-        color: var(--button-outline-text, var(--text-neutral));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
-        }
-      }
-
-      &:where([data-variant='ghost']) {
-        color: var(--button-ghost-text, var(--text-neutral-muted));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
-            color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
-        }
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--button-link-text, var(--text-neutral));
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
+        color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
       }
     }
 
-    &:where([data-tone]:not([data-tone='neutral'])) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
-        background-color: var(--button-solid-bg, var(--tone-bg));
-        color: var(--button-solid-text, var(--tone-on));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-solid-bg-hover, var(--button-solid-bg, var(--tone-bg-hover)));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-solid-bg-pressed, var(--button-solid-bg, var(--tone-bg-pressed)));
-        }
-      }
-
-      &:where([data-variant='soft']) {
-        background-color: var(--button-soft-bg, var(--tone-subtle));
-        color: var(--button-soft-text, var(--tone-text));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-soft-bg-hover, var(--button-soft-bg, var(--tone-subtle-hover)));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-soft-bg-pressed, var(--button-soft-bg, var(--tone-subtle-pressed)));
-        }
-      }
-
-      &:where([data-variant='outline']) {
-        background-color: var(--button-outline-bg, var(--surface));
-        border-color: var(--button-outline-border, var(--tone-border));
-        color: var(--button-outline-text, var(--tone-text));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-outline-bg-hover, var(--tone-subtle-hover));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-outline-bg-pressed, var(--tone-subtle-pressed));
-        }
-      }
-
-      &:where([data-variant='ghost']) {
-        color: var(--button-ghost-text, var(--tone-text));
-
-        @media (hover: hover) {
-          &:hover {
-            background-color: var(--button-ghost-bg-hover, var(--tone-subtle-hover));
-            color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--tone-text)));
-          }
-        }
-
-        &:active {
-          background-color: var(--button-ghost-bg-pressed, var(--tone-subtle-pressed));
-        }
-      }
-
-      &:where([data-variant='link']) {
-        color: var(--button-link-text, var(--tone-text));
-      }
-    }
-
-    &[data-tone='danger'] {
-      &:focus-visible {
-        outline-color: var(--text-danger);
-      }
+    &:active {
+      background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
     }
   }
 
-  :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
+  :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous']) {
+    background-color: var(--button-solid-bg, var(--tone-bg));
+    color: var(--button-solid-text, var(--tone-on));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-solid-bg-hover, var(--button-solid-bg, var(--tone-bg-hover)));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-solid-bg-pressed, var(--button-solid-bg, var(--tone-bg-pressed)));
+    }
+  }
+
+  :is([data-slot='image-viewer-close'], [data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut']) {
     --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
     --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
     --ui-button-gap: var(--button-gap-md, var(--button-gap, var(--gap-control-md)));
@@ -273,5 +185,14 @@
       --ui-button-line-height: var(--button-line-height-xl, var(--button-line-height, var(--text-md--line-height)));
       --ui-button-icon-size: var(--button-icon-size-xl, var(--button-icon-size, var(--size-icon-md)));
     }
+  }
+
+  [data-slot='image-viewer-close'] {
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
+    gap: 0;
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
   }
 }

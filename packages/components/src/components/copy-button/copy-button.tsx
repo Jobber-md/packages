@@ -2,16 +2,30 @@
 
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { CheckIcon, CopyIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
 
-import type { ButtonProps } from '#/components/button/button.js';
+import type { Tone } from '#/styles/tone.js';
 
+import type {
+  CopyButtonRounded,
+  CopyButtonSize,
+  CopyButtonVariant,
+} from './copy-button-variants.js';
 import { copyButton } from './copy-button.primitive.js';
 import type { CopyButtonOptions } from './copy-button.primitive.js';
 
 export type CopyButtonProps = CopyButtonOptions &
-  Omit<PartProps<'button', { copied: boolean }>, 'children'> &
-  Pick<ButtonProps, 'variant' | 'tone' | 'size' | 'rounded'> & {
+  Omit<PartProps<'button', { copied: boolean }>, 'children'> & {
+    /** How it looks: the theme's ghost without one. */
+    variant?: CopyButtonVariant | undefined;
+    /** Its colours: neutral in the theme without one. */
+    tone?: Tone | undefined;
+    /** How large: the theme's sm, 32 px, without one. */
+    size?: CopyButtonSize | undefined;
+    /** Its corners (`md`, as without one), or a circle. */
+    rounded?: CopyButtonRounded | undefined;
+    /** An icon of one's own in place of the theme's, or a function of whether it has just copied. */
+    children?: ReactNode | ((state: { copied: boolean }) => ReactNode);
     /** It has no text: what a screen reader calls it, "Copy" by default ("Copy the payload"). */
     'aria-label'?: string | undefined;
   };
@@ -25,9 +39,9 @@ export type CopyButtonProps = CopyButtonOptions &
  * <CopyButton text={payload} aria-label="Copy the payload" />
  * ```
  *
- * An icon button's look (ghost and small by default; `variant`, `tone`, `size`, `rounded`), in
- * CSS (copy-button.css), so a `className` of the app's sits above it; `data-copied` while it
- * shows the check. Our own primitive (copy-button.primitive.ts): ui-sdk
+ * Its look is CSS (copy-button.css), the icon too, on an empty `copy-button-icon`: a small ghost
+ * icon button in the theme, and what `variant`, `tone`, `size` and `rounded` say when given.
+ * `data-copied` is on it while it shows the check. Our own primitive (copy-button.primitive.ts): ui-sdk
  * doesn't ship one.
  */
 export function CopyButton({
@@ -35,11 +49,12 @@ export function CopyButton({
   onCopy,
   onError,
   copiedMessage,
-  variant = 'ghost',
-  tone = 'neutral',
-  size = 'sm',
-  rounded = 'md',
+  variant,
+  tone,
+  size,
+  rounded,
   'aria-label': label = 'Copy',
+  children,
   ...props
 }: CopyButtonProps) {
   const handle = usePrimitive(copyButton, { text, onCopy, onError, copiedMessage });
@@ -60,8 +75,7 @@ export function CopyButton({
       ...props,
       'aria-label': label,
       ...look,
-      children: (state: { copied: boolean }) =>
-        state.copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />,
+      children: children ?? <span data-slot="copy-button-icon" aria-hidden />,
     },
     'button',
   );

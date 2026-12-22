@@ -1,0 +1,514 @@
+/*
+ * The popups and the buttons the parts draw themselves, by their slots: slips of the same paper,
+ * and a typewriter's words in square brackets where the kit's theme has icons.
+ */
+
+h2 {
+  margin: 0;
+}
+
+/* A slip laid over the page. */
+:is(
+  [data-slot='alert-dialog-content'],
+  [data-slot='dialog-content'],
+  [data-slot='menu-content'],
+  [data-slot='popover-content'],
+  [data-slot='tour-content']
+) {
+  border: 2px solid var(--ink);
+  background: var(--card);
+  box-shadow: 8px 8px 0 var(--ink);
+  color: var(--ink);
+  font:
+    1rem/1.5 'Courier New',
+    ui-monospace,
+    monospace;
+}
+
+[data-slot='dialog-backdrop'],
+[data-slot='alert-dialog-backdrop'] {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, rgb(29 42 68 / 55%) 0 4px, transparent 4px 8px);
+}
+
+[data-slot='dialog-content'],
+[data-slot='alert-dialog-content'] {
+  position: fixed;
+  inset: 0;
+  width: min(28rem, calc(100% - 2rem));
+  height: fit-content;
+  max-height: calc(100dvh - 4rem);
+  margin: auto;
+}
+
+[data-slot='dialog-content'][data-size='folio'] {
+  width: min(56rem, calc(100% - 2rem));
+}
+
+[data-slot='dialog-scroller'],
+[data-slot='alert-dialog-content'],
+[data-slot='popover-content'],
+[data-slot='tour-content'] {
+  padding: 1.25rem;
+}
+
+[data-slot='popover-content'],
+[data-slot='tour-content'] {
+  width: 18rem;
+}
+
+[data-slot='tour-content'] {
+  gap: 1rem;
+}
+
+:is(
+  [data-slot='alert-dialog-title'],
+  [data-slot='dialog-title'],
+  [data-slot='popover-title'],
+  [data-slot='tour-title']
+) {
+  margin: 0;
+  padding-right: 5rem;
+  font-size: 1.25rem;
+}
+
+:is(
+  [data-slot='alert-dialog-description'],
+  [data-slot='dialog-description'],
+  [data-slot='popover-description'],
+  [data-slot='tour-description'],
+  [data-slot='tour-progress']
+) {
+  margin: 0.25rem 0 0;
+}
+
+:is(
+  [data-slot='alert-dialog-footer'],
+  [data-slot='dialog-footer'],
+  [data-slot='tour-actions'],
+  [data-slot='tour-footer']
+) {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-slot='alert-dialog-footer'],
+[data-slot='dialog-footer'] {
+  margin-top: 1.25rem;
+}
+
+[data-slot='tour-footer'] {
+  justify-content: space-between;
+}
+
+/* What the parts draw a button for: a word, underlined under the pointer. */
+:is(
+  [data-slot='action-bar-clear'],
+  [data-slot='alert-close'],
+  [data-slot='alert-dialog-action'],
+  [data-slot='alert-dialog-cancel'],
+  [data-slot='audio-player-mute'],
+  [data-slot='audio-player-play'],
+  [data-slot='audio-player-skip'],
+  [data-slot='audio-player-speed'],
+  [data-slot='color-picker-eye-dropper'],
+  [data-slot='copy-button'],
+  [data-slot='dialog-close-button'],
+  [data-slot='image-viewer-close'],
+  [data-slot='image-viewer-next'],
+  [data-slot='image-viewer-previous'],
+  [data-slot='image-viewer-zoomIn'],
+  [data-slot='image-viewer-zoomOut'],
+  [data-slot='popover-close-button'],
+  [data-slot='toast-close'],
+  [data-slot='tour-back'],
+  [data-slot='tour-next'],
+  [data-slot='tour-skip']
+) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--alarm);
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &[data-disabled] {
+    opacity: 0.4;
+  }
+
+  &[data-pending] {
+    cursor: progress;
+  }
+}
+
+:is(
+  [data-slot='alert-dialog-action'],
+  [data-slot='alert-dialog-cancel'],
+  [data-slot='tour-back'],
+  [data-slot='tour-next']
+) {
+  border: 2px solid var(--ink);
+  padding: 0.375rem 0.75rem;
+  color: var(--ink);
+
+  &[data-tone='alarm'] {
+    border-color: var(--alarm);
+    color: var(--alarm);
+  }
+}
+
+[data-slot='tour-next'],
+[data-slot='alert-dialog-action'] {
+  font-weight: 700;
+}
+
+[data-close-button] {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+/* The icons are words. */
+[data-slot$='-icon']::before {
+  content: var(--word);
+}
+
+:is(
+  [data-slot='action-bar-clear-icon'],
+  [data-slot='alert-close-icon'],
+  [data-slot='dialog-close-icon'],
+  [data-slot='image-viewer-close-icon'],
+  [data-slot='popover-close-icon'],
+  [data-slot='toast-close-icon']
+) {
+  --word: '[close]';
+}
+
+[data-slot='audio-player-play-icon'] {
+  --word: '[play]';
+
+  [data-playing] > & {
+    --word: '[stop]';
+  }
+}
+
+[data-slot='audio-player-skip-icon'] {
+  --word: '[<<]';
+
+  &[data-direction='forward'] {
+    --word: '[>>]';
+  }
+}
+
+[data-slot='audio-player-mute-icon'] {
+  --word: '[loud]';
+
+  &[data-volume='low'] {
+    --word: '[soft]';
+  }
+
+  &[data-volume='off'] {
+    --word: '[mute]';
+  }
+}
+
+[data-slot='color-picker-eye-dropper-icon'] {
+  --word: '[pick]';
+}
+
+[data-slot='copy-button-icon'] {
+  --word: '[copy]';
+
+  [data-copied] > & {
+    --word: '[copied]';
+  }
+}
+
+[data-slot='image-viewer-next-icon'] {
+  --word: '[next]';
+}
+
+[data-slot='image-viewer-previous-icon'] {
+  --word: '[back]';
+}
+
+[data-slot='image-viewer-zoomIn-icon'] {
+  --word: '[+]';
+}
+
+[data-slot='image-viewer-zoomOut-icon'] {
+  --word: '[-]';
+}
+
+[data-slot='menu-item-indicator-icon'] {
+  --word: 'x ';
+}
+
+[data-slot='menu-submenu-icon'] {
+  --word: ' >';
+}
+
+[data-slot='toast-icon'] {
+  --word: '*';
+}
+
+[data-slot='copy-button'][data-variant='word'] {
+  color: inherit;
+  text-decoration: underline wavy 1px;
+}
+
+/* A wait: a square that turns, in a button of this app's or of a part's. */
+[data-slot='spinner']:empty {
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.5em;
+  background: currentcolor;
+}
+
+[data-slot='alert-close'][data-pending] > [data-slot='alert-close-icon'] {
+  display: none;
+}
+
+[data-slot='alert'] {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-slot^='menu-']:is([role^='menuitem']) {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  cursor: default;
+
+  &[data-highlighted] {
+    outline: none;
+    background: var(--ink);
+    color: var(--card);
+  }
+
+  &[data-destructive]:not([data-highlighted]) {
+    color: var(--alarm);
+  }
+}
+
+[data-slot='menu-submenu-icon'] {
+  margin-left: auto;
+}
+
+[data-slot='menu-separator'] {
+  border-top: 1px dashed var(--ink);
+}
+
+[data-slot='popover-arrow'] {
+  position: absolute;
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--ink);
+
+  &[data-side='bottom'] {
+    top: -0.75rem;
+  }
+
+  &[data-side='top'] {
+    bottom: -0.75rem;
+  }
+}
+
+[data-slot='tooltip-content'] {
+  border: 0;
+  padding: 0.125rem 0.5rem;
+  background: var(--ink);
+  color: var(--card);
+  font-size: 0.875rem;
+}
+
+[data-slot='toast-region'] {
+  inset: 1rem 1rem auto auto;
+  width: 20rem;
+  height: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  translate: none;
+}
+
+[data-slot='toast'] {
+  margin-bottom: 0.5rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+}
+
+[data-slot='toast-content'] {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+[data-slot='toast-body'] {
+  flex: 1;
+}
+
+[data-slot='toast-title'] {
+  font-weight: 700;
+}
+
+[data-slot='action-bar-dock'] {
+  width: 100%;
+}
+
+[data-slot='action-bar'] {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border: 2px solid var(--ink);
+  padding: 0.75rem 1rem;
+  background: var(--card);
+}
+
+[data-slot='action-bar-clear'] {
+  margin-left: auto;
+}
+
+/* A player: ruled paper under the reading, a strip of it for a note. */
+[data-slot='audio-player'] {
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px solid var(--ink);
+  padding: 1rem;
+  background: var(--card);
+
+  &[data-variant='strip'] {
+    border-width: 0 0 2px;
+    padding: 0.5rem 0;
+    background: none;
+  }
+
+  &[data-size='compact'],
+  & [data-slot='audio-player-controls'] {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+}
+
+[data-slot='audio-player-seek'] {
+  flex: 1;
+  height: 3rem;
+}
+
+[data-slot='audio-player-wave'] {
+  gap: 4px;
+  opacity: 0.35;
+
+  &[data-played] {
+    opacity: 1;
+  }
+}
+
+[data-slot='audio-player-bar'] {
+  background: var(--ink);
+}
+
+[data-slot='audio-player-seek-thumb'] {
+  width: 2px;
+  height: 100%;
+  background: var(--alarm);
+}
+
+[data-slot='audio-player-spacer'] {
+  flex: 1;
+}
+
+/* The plates, and the wall they are seen on. */
+[data-slot='image-viewer-trigger'] {
+  border: 2px solid var(--ink);
+  padding: 0;
+  background: none;
+  cursor: zoom-in;
+
+  & img {
+    display: block;
+  }
+}
+
+[data-slot='image-viewer-backdrop'] {
+  background: var(--paper);
+}
+
+[data-slot='image-viewer-bar'] {
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem;
+}
+
+[data-slot='image-viewer-actions'] {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-slot='image-viewer-counter'] {
+  margin: 0;
+}
+
+:is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous']) {
+  position: absolute;
+  top: 50%;
+}
+
+[data-slot='image-viewer-next'] {
+  right: 1rem;
+}
+
+[data-slot='image-viewer-previous'] {
+  left: 1rem;
+}
+
+[data-slot='image-viewer-fit'] {
+  inset: 0 6rem;
+}
+
+[data-slot='image-viewer-caption'] {
+  padding: 1rem;
+  text-align: center;
+}
+
+[data-slot='color-picker'] {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+[data-slot='color-picker-area'] {
+  width: 12rem;
+  height: 6rem;
+  border: 2px solid var(--ink);
+  background: var(--color-area-background);
+}
+
+[data-slot='color-picker-area-thumb'] {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--card);
+  outline: 2px solid var(--ink);
+}
+
+[data-slot='color-picker-swatch'] {
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--ink);
+  background: var(--color-picker-color);
+}
+
+[data-slot='tour-spotlight'] {
+  background: rgb(29 42 68 / 45%);
+}
+
+[data-slot='tour-ring'] {
+  outline: 3px dotted var(--alarm);
+}

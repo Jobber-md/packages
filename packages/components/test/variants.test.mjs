@@ -35,7 +35,6 @@ const drawnInMarkup = ['diagram.background'];
 
 /** Axes with a rule for every value and none for a part without the attribute. */
 const noDefaultInCss = [
-  'audioPlayer.size',
   'carousel.controls',
   'chart.highlight',
   'diagram.side',
@@ -51,18 +50,14 @@ const noDefaultInCss = [
 
 /** Files that still write a `variant`, a `tone` or a `size` nobody gave. */
 const defaultsInMarkup = [
-  'alert-dialog/alert-dialog.tsx',
-  'audio-player/audio-player.tsx',
   'autocomplete/autocomplete.tsx',
   'calendar/calendar-skeleton.tsx',
   'calendar/calendar.tsx',
   'combobox/combobox.tsx',
-  'copy-button/copy-button.tsx',
   'date-input/date-input.tsx',
   'date-picker/date-picker.tsx',
   'date-range-picker/date-range-picker.tsx',
   'diagram/diagram.tsx',
-  'dialog/dialog.tsx',
   'input/input.tsx',
   'input-group/input-group.tsx',
   'navigation-menu/navigation-menu.tsx',

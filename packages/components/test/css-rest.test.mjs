@@ -152,22 +152,24 @@ test("ToolbarButton drawn as a trigger: the trigger's slot, and the mark that ke
   assert.match(html, /<button(?=[^>]*data-slot="menu-trigger")(?=[^>]*data-toolbar-button="")/);
 });
 
-test('CopyButton: an icon button ghost, neutral, sm and md-cornered by default, on its own slot', () => {
+test('CopyButton: its look on its own slot when given; its icon the CSS’s, or the children', () => {
   const html = render(CopyButton, { text: 'ana@example.com', className: 'app' });
 
   assert.match(html, /data-slot="copy-button"/);
-  assert.match(html, /data-variant="ghost"/);
-  assert.match(html, /data-tone="neutral"/);
-  assert.match(html, /data-size="sm"/);
-  assert.match(html, /data-rounded="md"/);
+  assert.doesNotMatch(html, /data-(variant|tone|size|rounded)=/);
+  assert.match(html, /<span data-slot="copy-button-icon" aria-hidden="true"><\/span>/);
   assert.match(html, /class="app"/);
   assert.match(
     render(CopyButton, { text: 'x', variant: 'outline', rounded: 'full' }),
     /data-variant="outline"[^>]*data-rounded="full"|data-rounded="full"[^>]*data-variant="outline"/,
   );
+  assert.match(
+    render(CopyButton, { text: 'x' }, ({ copied }) => (copied ? 'Copied' : 'Copy it')),
+    />Copy it<\/button>/,
+  );
 });
 
-test("AlertDialog: Cancel and the action are a button's look under slots of their own", () => {
+test('AlertDialog: Cancel and the action are slots of their own, with a tone only when given', () => {
   const html = render(
     AlertDialog,
     { defaultOpen: true },
@@ -186,11 +188,8 @@ test("AlertDialog: Cancel and the action are a button's look under slots of thei
 
   assert.match(html, /data-slot="alert-dialog-cancel"/);
   assert.match(html, /data-slot="alert-dialog-action"/);
-  assert.match(
-    html,
-    /data-variant="outline" data-tone="neutral"|data-tone="neutral"[^>]*data-variant="outline"/,
-  );
-  assert.match(html, /data-tone="danger"/);
+  assert.doesNotMatch(html, /data-(variant|size)=/);
+  assert.deepEqual(html.match(/data-tone="\w+"/g), ['data-tone="danger"']);
   assert.doesNotMatch(html, /class=/);
 });
 

@@ -12,7 +12,17 @@
 
 @layer base {
   /* The padding and the border an app gives them count in their size, or they'd outgrow the window. */
-  :where([data-slot='drawer-content'], [data-slot='drawer-scroller']) {
+  :where(
+    [data-slot='alert-dialog-content'],
+    [data-slot='dialog-content'],
+    [data-slot='dialog-scroller'],
+    [data-slot='drawer-content'],
+    [data-slot='drawer-scroller'],
+    [data-slot='menu-content'],
+    [data-slot='popover-content'],
+    [data-slot='tooltip-content'],
+    [data-slot='tour-content']
+  ) {
     box-sizing: border-box;
   }
 
@@ -48,16 +58,245 @@
     overflow: hidden;
   }
 
-  :where([data-drawer-body]) {
+  /*
+   * A dialog is the same column, no larger than the window; without a body its scroller is a plain
+   * block. An alert dialog has no scroller and scrolls itself.
+   */
+  :where([data-slot='dialog-content']) {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+
+  :where([data-slot='alert-dialog-content']) {
+    max-width: 100%;
+    max-height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where([data-slot='dialog-scroller']) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where([data-slot='dialog-scroller']:has(> [data-dialog-body], > * > [data-dialog-body])) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  :where([data-dialog-body], [data-drawer-body]) {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-height: 0;
   }
 
-  :where([data-drawer-body] > [data-slot='scroll-area-viewport']) {
+  :where(:is([data-dialog-body], [data-drawer-body]) > [data-slot='scroll-area-viewport']) {
     flex: 1;
     min-height: 0;
+  }
+
+  /*
+   * A popup beside its trigger is no larger than the room there, which is measured as it opens and
+   * written on it (`--available-*`). A menu longer than that scrolls; the browser would scroll a
+   * popover and a tooltip too, and cut the arrow at their edge.
+   */
+  :where(
+    [data-slot='menu-content'],
+    [data-slot='popover-content'],
+    [data-slot='tooltip-content'],
+    [data-slot='tour-content']
+  ) {
+    max-width: var(--available-width);
+  }
+
+  :where([data-slot='menu-content']) {
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+
+  :where([data-slot='popover-content'][popover], [data-slot='tooltip-content'][popover]) {
+    overflow: visible;
+  }
+
+  /* A menu's heading is for the sheet it may open as: under its button, the button says it. */
+  :where([data-slot='menu-sheet-title']) {
+    display: none;
+  }
+
+  :where([data-presentation='sheet'] > [data-slot='menu-sheet-title']) {
+    display: block;
+  }
+
+  /* The bar of chosen rows stays in sight, and the page beside it takes its presses. */
+  :where([data-slot='action-bar-dock']) {
+    pointer-events: none;
+    position: sticky;
+    bottom: 0;
+  }
+
+  :where([data-slot='action-bar']) {
+    pointer-events: auto;
+  }
+
+  /* A drag moves a colour's thumb, not the page; the thumb stands centred on its point. */
+  :where([data-slot='color-picker-area'], [data-slot='color-picker-slider']) {
+    position: relative;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where([data-slot='color-picker-area-canvas']) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  :where([data-slot='color-picker-area-thumb'], [data-slot='color-picker-slider-thumb']) {
+    translate: -50% -50%;
+  }
+
+  :where([data-slot='color-picker-slider-thumb'][data-orientation='horizontal']) {
+    top: 50%;
+  }
+
+  :where([data-slot='color-picker-slider-thumb'][data-orientation='vertical']) {
+    left: 50%;
+  }
+
+  /* A browser that can't pick from the screen shows no button for it. */
+  :where([data-slot='color-picker-eye-dropper'][data-unsupported]) {
+    display: none;
+  }
+
+  /*
+   * A recording's seek bar: the waveform drawn twice, one over the other, and the slider over both,
+   * all as large as the bar.
+   */
+  :where([data-slot='audio-player-seek']) {
+    position: relative;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where(
+    [data-slot='audio-player-seek-control'],
+    [data-slot='audio-player-seek-track'],
+    [data-slot='audio-player-wave']
+  ) {
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-slot='audio-player-wave']) {
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+  }
+
+  :where([data-slot='audio-player-bar']) {
+    flex: 1;
+  }
+
+  /*
+   * The image viewer takes the whole window. Its stage takes the gestures and is what the image is
+   * fitted to, in its own proportions (`--ui-image-viewer-ratio`); an image without any yet isn't
+   * shown. Its name is a screen reader's alone.
+   */
+  :where([data-slot='image-viewer-backdrop'], [data-slot='image-viewer-content']) {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  :where([data-slot='image-viewer-content']) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where([data-slot='image-viewer']) {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: clip;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where([data-slot='image-viewer-world'], [data-slot='image-viewer-fit']) {
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-slot='image-viewer-fit']) {
+    container-type: size;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :where([data-slot='image-viewer-image']) {
+    display: block;
+    width: min(100cqw, calc(100cqh * var(--ui-image-viewer-ratio, 1)));
+    max-width: none;
+    height: auto;
+    aspect-ratio: var(--ui-image-viewer-ratio, 1);
+  }
+
+  :where([data-slot='image-viewer-image'][data-sizing]) {
+    opacity: 0;
+  }
+
+  :where([data-slot='image-viewer-title']) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /*
+   * A tour's spotlight covers the window and lets presses through, but for a modal step. The step's
+   * text is cut while the popup grows to it, not the buttons under it.
+   */
+  :where([data-slot='tour-spotlight']) {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+  }
+
+  :where([data-slot='tour-spotlight'][data-modal]) {
+    pointer-events: auto;
+  }
+
+  :where([data-slot='tour-spotlight'][data-hidden]) {
+    opacity: 0;
+  }
+
+  :where([data-slot='tour-ring']) {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  :where([data-slot='tour-content']) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where([data-slot='tour-header']) {
+    min-height: 0;
+    overflow: hidden;
   }
 
   /*
@@ -102,11 +341,61 @@
 
   /* On a touch screen a tap lands within 44px around a button, however small it looks. */
   @media (pointer: coarse) {
-    :where([data-slot='button'], [data-slot='drawer-close-button'], [data-slot='toggle']) {
+    :where(
+      [data-slot='action-bar-clear'],
+      [data-slot='alert-close'],
+      [data-slot='alert-dialog-action'],
+      [data-slot='alert-dialog-cancel'],
+      [data-slot='audio-player-mute'],
+      [data-slot='audio-player-play'],
+      [data-slot='audio-player-skip'],
+      [data-slot='audio-player-speed'],
+      [data-slot='button'],
+      [data-slot='color-picker-eye-dropper'],
+      [data-slot='copy-button'],
+      [data-slot='dialog-close-button'],
+      [data-slot='drawer-close-button'],
+      [data-slot='image-viewer-close'],
+      [data-slot='image-viewer-next'],
+      [data-slot='image-viewer-previous'],
+      [data-slot='image-viewer-zoomIn'],
+      [data-slot='image-viewer-zoomOut'],
+      [data-slot='popover-close-button'],
+      [data-slot='toast-close'],
+      [data-slot='toggle'],
+      [data-slot='tour-back'],
+      [data-slot='tour-next'],
+      [data-slot='tour-skip']
+    ) {
       position: relative;
     }
 
-    :where([data-slot='button'], [data-slot='drawer-close-button'], [data-slot='toggle'])::before {
+    :where(
+      [data-slot='action-bar-clear'],
+      [data-slot='alert-close'],
+      [data-slot='alert-dialog-action'],
+      [data-slot='alert-dialog-cancel'],
+      [data-slot='audio-player-mute'],
+      [data-slot='audio-player-play'],
+      [data-slot='audio-player-skip'],
+      [data-slot='audio-player-speed'],
+      [data-slot='button'],
+      [data-slot='color-picker-eye-dropper'],
+      [data-slot='copy-button'],
+      [data-slot='dialog-close-button'],
+      [data-slot='drawer-close-button'],
+      [data-slot='image-viewer-close'],
+      [data-slot='image-viewer-next'],
+      [data-slot='image-viewer-previous'],
+      [data-slot='image-viewer-zoomIn'],
+      [data-slot='image-viewer-zoomOut'],
+      [data-slot='popover-close-button'],
+      [data-slot='toast-close'],
+      [data-slot='toggle'],
+      [data-slot='tour-back'],
+      [data-slot='tour-next'],
+      [data-slot='tour-skip']
+    )::before {
       content: '';
       position: absolute;
       top: 50%;

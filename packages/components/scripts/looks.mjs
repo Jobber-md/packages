@@ -30,6 +30,7 @@ const looks = [
   'scroll-fade',
   'sidebar',
   'tap-target',
+  'icon',
   'button',
 ];
 

@@ -1,0 +1,54 @@
+/*
+ * The icons the parts draw themselves (a dialog's ×, a player's play): an empty element of its own
+ * slot, `*-icon`, whose drawing is a mask over the text's colour, so another look draws another.
+ * Which one is `--ui-icon`: here for a drawing several components have, in the component's own file
+ * for the rest. How large it is, the part it stands in says.
+ *
+ * Forced colours paint every background with the page's: the system's text colour keeps an icon
+ * seen.
+ *
+ * No class for an app's own element: there an icon is an `<svg>`. scripts/looks.mjs lays it out, as
+ * popup.css's.
+ */
+@layer components {
+  :is(
+    [data-slot='action-bar-clear-icon'],
+    [data-slot='alert-close-icon'],
+    [data-slot='audio-player-mute-icon'],
+    [data-slot='audio-player-play-icon'],
+    [data-slot='audio-player-skip-icon'],
+    [data-slot='color-picker-eye-dropper-icon'],
+    [data-slot='copy-button-icon'],
+    [data-slot='dialog-close-icon'],
+    [data-slot='image-viewer-close-icon'],
+    [data-slot='image-viewer-next-icon'],
+    [data-slot='image-viewer-previous-icon'],
+    [data-slot='image-viewer-zoomIn-icon'],
+    [data-slot='image-viewer-zoomOut-icon'],
+    [data-slot='menu-item-indicator-icon'],
+    [data-slot='menu-submenu-icon'],
+    [data-slot='popover-close-icon'],
+    [data-slot='toast-close-icon']
+  ) {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  :is(
+    [data-slot='action-bar-clear-icon'],
+    [data-slot='alert-close-icon'],
+    [data-slot='dialog-close-icon'],
+    [data-slot='image-viewer-close-icon'],
+    [data-slot='popover-close-icon'],
+    [data-slot='toast-close-icon']
+  ) {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+  }
+}

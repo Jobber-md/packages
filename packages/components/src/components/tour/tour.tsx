@@ -7,8 +7,8 @@ import { useState, useSyncExternalStore } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { Button } from '#/components/button/index.js';
-import type { ButtonProps } from '#/components/button/index.js';
+import { ButtonPart } from '#/components/button/button-part.js';
+import type { ButtonPartProps } from '#/components/button/button-part.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
@@ -23,8 +23,11 @@ const parts = createParts(tour, {
   next: 'button',
 });
 
-/** A tour's button: its look is the part's own; its children plain, as TourSkip's are Close's. */
-export type TourButtonProps = Omit<ButtonProps, 'variant' | 'tone' | 'children'> & {
+/**
+ * A tour's button: what a Button does, its look the CSS's by its slot (`tour-skip`, `tour-back`,
+ * `tour-next`); its children plain, as TourSkip's are Close's.
+ */
+export type TourButtonProps = Omit<ButtonPartProps, 'children'> & {
   children?: ReactNode;
 };
 
@@ -257,9 +260,7 @@ export function TourActions(props: ComponentProps<'div'>) {
  */
 export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
-    <Headless.PopoverClose
-      render={<Button variant="ghost" tone="neutral" size="sm" {...defined(props)} />}
-    >
+    <Headless.PopoverClose render={<ButtonPart {...defined(props)} slot="tour-skip" />}>
       {children}
     </Headless.PopoverClose>
   );
@@ -267,11 +268,7 @@ export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
 
 /** The step before ("Back" by default); not on the first one. Also ←. */
 export function TourBack({ children = 'Back', ...props }: TourButtonProps) {
-  return (
-    <parts.Back render={<Button variant="outline" tone="neutral" size="sm" {...props} />}>
-      {children}
-    </parts.Back>
-  );
+  return <parts.Back render={<ButtonPart {...props} slot="tour-back" />}>{children}</parts.Back>;
 }
 
 /**
@@ -279,5 +276,5 @@ export function TourBack({ children = 'Back', ...props }: TourButtonProps) {
  * ends the tour as completed. Also →. Takes the focus.
  */
 export function TourNext({ children = 'Next', ...props }: TourButtonProps) {
-  return <parts.Next render={<Button size="sm" {...props} />}>{children}</parts.Next>;
+  return <parts.Next render={<ButtonPart {...props} slot="tour-next" />}>{children}</parts.Next>;
 }
