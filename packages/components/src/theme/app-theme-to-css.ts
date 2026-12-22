@@ -2,11 +2,10 @@
  * An app's theme as the stylesheet `jobber-theme` writes (bin/theme-files.mjs). Inside the package
  * only.
  */
-import { both, block, changedTokens, changedTones, rules, scopes, shape } from './css-text.js';
+import { both, block, changedTokens, rules, scopes, shape } from './css-text.js';
 import type { ThemeVariables } from './css-text.js';
 import type { AppTheme } from './define-theme.js';
 import type { SchemeColor } from './generate-colors.js';
-import { sizeFamily } from './size-families.js';
 import { under } from './theme-to-css.js';
 
 /**
@@ -35,60 +34,28 @@ function variables(
   return result;
 }
 
-/** A rule for each size of the app's own. */
-function sizeRules(theme: AppTheme) {
-  return Object.entries(theme.sizes ?? {}).flatMap(([name, sizes]) => {
-    const family = sizeFamily(name);
-
-    if (family === undefined) {
-      return [];
-    }
-
-    const { prefix, properties, within } = family;
-    // One family's properties aren't another's, so their union has no type to read by a name.
-    const own: Readonly<Record<string, Readonly<Record<string, string>>>> = sizes;
-
-    return Object.entries(own).map(([size, values]) =>
-      block(
-        within === undefined
-          ? `[data-size='${size}']`
-          : `[data-slot='${within.root}'][data-size='${size}'] [data-slot='${within.part}']`,
-        Object.fromEntries(
-          Object.entries(values).map(([property, value]) => [
-            properties.includes(property) ? `--ui-${prefix}-${property}` : `--${property}`,
-            value,
-          ]),
-        ),
-      ),
-    );
-  });
-}
-
-/**
- * What differs from the kit's, in the kit's own layer, and the app's sizes outside layers: a size
- * of the kit's is in the components' layer, above the theme's.
- */
+/** What differs from the kit's, in the kit's own layer. */
 export function appThemeToCss(theme: AppTheme) {
   const resolved = under(theme);
   const kit = under();
   const scales = theme.scales ?? {};
 
-  const layered = rules([
-    block(scopes, {
-      ...shape(theme),
-      ...variables(scales, (name) => !motion.test(name)),
-      ...changedTokens(resolved, kit),
-      ...variables(theme.components ?? {}),
-    }),
-    around(
-      '@media (prefers-reduced-motion: no-preference)',
-      block(
-        scopes,
-        variables(scales, (name) => motion.test(name)),
+  return around(
+    '@layer theme',
+    rules([
+      block(scopes, {
+        ...shape(theme),
+        ...variables(scales, (name) => !motion.test(name)),
+        ...changedTokens(resolved, kit),
+        ...variables(theme.components ?? {}),
+      }),
+      around(
+        '@media (prefers-reduced-motion: no-preference)',
+        block(
+          scopes,
+          variables(scales, (name) => motion.test(name)),
+        ),
       ),
-    ),
-    ...changedTones(resolved, kit),
-  ]);
-
-  return rules([around('@layer theme', layered), ...sizeRules(theme)]);
+    ]),
+  );
 }

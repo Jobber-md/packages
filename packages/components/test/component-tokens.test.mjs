@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { componentTokens, generateColors, parseTheme, themeToCss } from '../dist/theme/index.js';
+import { componentTokens } from '../dist/theme/index.js';
 import { componentTokens as read } from '../scripts/component-tokens.mjs';
 
 const css = (file) =>
@@ -247,7 +247,7 @@ const parts = [
 ];
 
 /* A tone lacking one colour would draw a component without it, with no error. */
-test("every tone but neutral sets each of a tone's colours, and an app's the same ones", () => {
+test("every tone but neutral sets each of a tone's colours", () => {
   const rules = [...css('styles/tones.css').matchAll(/\[data-tone='([\w-]+)'\][^{]*\{([^}]*)\}/g)];
   const set = (body) => new Set([...body.matchAll(/--tone-([\w-]+):/g)].map(([, part]) => part));
 
@@ -259,11 +259,6 @@ test("every tone but neutral sets each of a tone's colours, and an app's the sam
   for (const [, tone, body] of rules) {
     assert.deepEqual(set(body), new Set(parts), tone);
   }
-
-  const theme = { mode: 'advanced', tones: { premium: '#7c3aed' } };
-
-  assert.deepEqual(set(themeToCss(parseTheme(theme))), new Set(parts));
-  assert.deepEqual(new Set(Object.keys(generateColors(theme).tones.premium)), new Set(parts));
 });
 
 /* Tones are written once: a component naming one of the kit's would leave an app's tone out. */

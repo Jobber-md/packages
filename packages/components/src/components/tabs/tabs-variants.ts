@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -14,9 +13,5 @@ export const tabsVariants = {
 
 export type TabsVariant = VariantOf<'tabs', 'variant', (typeof tabsVariants.variant)[number]>;
 
-/** The tabs' height and type, or a size the app added (`ThemeExtensions`). */
-export type TabsSize = VariantOf<
-  'tabs',
-  'size',
-  Extended<(typeof tabsVariants.size)[number], 'tabsSize'>
->;
+/** The tabs' height and type. */
+export type TabsSize = VariantOf<'tabs', 'size', (typeof tabsVariants.size)[number]>;

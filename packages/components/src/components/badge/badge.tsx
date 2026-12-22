@@ -2,7 +2,6 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
 import type { Loose } from '#/sdk/loose.js';
-import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
 import type { VariantOf } from '#/variants/variant-of.js';
@@ -17,12 +16,8 @@ export const badgeVariants = {
 /** How it looks: its tone's tint, filled, or inside a border. */
 export type BadgeVariant = VariantOf<'badge', 'variant', (typeof badgeVariants.variant)[number]>;
 
-/** 20 or 24 px tall, or a size the app added (`ThemeExtensions`). */
-export type BadgeSize = VariantOf<
-  'badge',
-  'size',
-  Extended<(typeof badgeVariants.size)[number], 'badgeSize'>
->;
+/** 20 or 24 px tall. */
+export type BadgeSize = VariantOf<'badge', 'size', (typeof badgeVariants.size)[number]>;
 
 export interface BadgeProps extends Loose<PartProps<'span'>> {
   /** How it looks: subtle (its tone's tint) by default, solid, or outline. */

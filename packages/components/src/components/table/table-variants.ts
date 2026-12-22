@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /** Each axis's values, for the playground's controls. */
@@ -12,14 +11,9 @@ export const tableVariants = {
 export type TableLayout = VariantOf<'table', 'layout', (typeof tableVariants.layout)[number]>;
 
 /**
- * The rows' room: `md` (the default) or `sm`, dense, for a long list read across, or a size the app
- * added (`ThemeExtensions`).
+ * The rows' room: `md` (the default) or `sm`, dense, for a long list read across.
  */
-export type TableSize = VariantOf<
-  'table',
-  'size',
-  Extended<(typeof tableVariants.size)[number], 'tableSize'>
->;
+export type TableSize = VariantOf<'table', 'size', (typeof tableVariants.size)[number]>;
 
 /** What a cell holds; see TableCell. */
 export type TableCellKind = VariantOf<'table', 'kind', (typeof tableVariants.kind)[number]>;

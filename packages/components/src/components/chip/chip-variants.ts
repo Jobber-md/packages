@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -19,9 +18,5 @@ export type ChipVariant = VariantOf<'chip', 'variant', (typeof chipVariants.vari
 /** How a pressed chip stands out: the brand's colour, or the inverse surface. */
 export type ChipTone = VariantOf<'chip', 'tone', (typeof chipVariants.tone)[number]>;
 
-/** 28 or 32 px tall, or a size the app added (`ThemeExtensions`). */
-export type ChipSize = VariantOf<
-  'chip',
-  'size',
-  Extended<(typeof chipVariants.size)[number], 'chipSize'>
->;
+/** 28 or 32 px tall. */
+export type ChipSize = VariantOf<'chip', 'size', (typeof chipVariants.size)[number]>;

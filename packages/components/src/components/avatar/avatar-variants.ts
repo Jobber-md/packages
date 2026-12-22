@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -12,8 +11,4 @@ export const avatarVariants = {
 } as const;
 
 /** 32, 36 or 48 px: a row, a header, a profile. */
-export type AvatarSize = VariantOf<
-  'avatar',
-  'size',
-  Extended<(typeof avatarVariants.size)[number], 'avatarSize'>
->;
+export type AvatarSize = VariantOf<'avatar', 'size', (typeof avatarVariants.size)[number]>;

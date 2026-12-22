@@ -62,8 +62,6 @@ const internalNames = new Set([
   // what it exports, and what a page has before a theme.
   'theme/isPlain',
   'theme/scaleTokens',
-  'theme/sizeFamilies',
-  'theme/sizeFamily',
   'theme/under',
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',

@@ -161,7 +161,7 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's, and an app's own
-  (`tones` of its theme). A component that colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress)
+  (a rule for its `data-tone` and a name in `Variants`). A component that colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress)
   takes them all. `styles/tones.css` gives an element with `data-tone` its `--tone-*` colours; a component writes neutral
   as its base, straight from the roles, and every other tone once, from those variables, under
   `[data-tone]:not(:where([data-tone='neutral']))`. Never a tone by its name in a component: an app's would be left out
@@ -182,13 +182,12 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
   from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
   holds; the test holds every threshold for random seeds.
-- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS and types by `jobber-theme`
+- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS by `jobber-theme`
   (`bin/jobber-theme.mjs`; the files are `bin/theme-files.mjs`'s) and the `base` a tenant's is laid over
   (`src/theme/resolve-theme.ts`). `bin/` is plain JS over `dist`, as the codemods are, so pnpm can link the command
   before a build. `defineTheme` checks values, the command names: the kit's whole lists stay out of an app that imports
-  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there), `componentTokens`
-  and `sizeFamilies` (a component that takes an app's sizes, `Extended<…>`, is added there with what its CSS reads by
-  size): `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
+  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there) and `componentTokens`:
+  `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
   the kit and an app. A change to what the command writes changes every app's files: say so in the changeset.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).

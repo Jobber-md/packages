@@ -7,6 +7,7 @@
 @import '@jobber-space/form/form.css';
 /* The playground's own theme, after the kit's: theme.config.ts, written by `jobber-theme`. */
 @import '../../.theme/tailwind.css';
+@import './variants.css';
 
 /* Geist, which next/font puts on <html> (src/lib/fonts.ts), as the kit's families. */
 :root {

@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /** Each axis's values, for the playground's controls. */
@@ -14,9 +13,5 @@ export type DataListOrientation = VariantOf<
   (typeof dataListVariants.orientation)[number]
 >;
 
-/** The type and the gaps: md by default, or a size the app added (`ThemeExtensions`). */
-export type DataListSize = VariantOf<
-  'dataList',
-  'size',
-  Extended<(typeof dataListVariants.size)[number], 'dataListSize'>
->;
+/** The type and the gaps: md by default. */
+export type DataListSize = VariantOf<'dataList', 'size', (typeof dataListVariants.size)[number]>;
