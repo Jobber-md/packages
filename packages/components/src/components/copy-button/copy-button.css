@@ -4,6 +4,8 @@
  * small by default, set by `data-variant`, `data-tone`, `data-size` and `data-rounded`. Needs
  * tokens.css.
  */
+@import './copy-button.look.css';
+
 @layer components {
   [data-slot='copy-button'] {
     width: var(--ui-button-height);

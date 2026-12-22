@@ -5,6 +5,8 @@
  * list is Select's (select.css). Needs tokens.css.
  */
 
+@import './phone-input.look.css';
+
 @layer components {
   [data-slot='phone-input'] {
     /* Wide enough for a long name and its calling code. */

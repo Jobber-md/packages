@@ -4,6 +4,8 @@
  * What a project may set (README, "Component tokens"): the gap (`--radio-group-gap`).
  */
 
+@import './radio-group.look.css';
+
 @layer components {
   [data-slot='radio-group'] {
     display: flex;

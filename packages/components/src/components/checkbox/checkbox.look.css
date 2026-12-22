@@ -1,0 +1,9 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what checkbox.css shares with others. */
+@layer components {
+  [data-slot='checkbox']:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}

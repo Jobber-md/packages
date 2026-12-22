@@ -5,6 +5,8 @@
  * 40, xl 44 px by --density. What a project may set (README, "Component tokens"): the trigger is a
  * field (`--input-*`), the list a popup (`--popup-*`, `--popup-item-*`). Needs tokens.css.
  */
+@import './select.look.css';
+
 @layer components {
   [data-slot='select-label'] {
     font-size: var(--text-sm);

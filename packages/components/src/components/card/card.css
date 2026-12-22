@@ -11,6 +11,8 @@
  * computes from its own: concentric with them, and never under half of them, or a padding wider
  * than the radius would leave it square.
  */
+@import './card.look.css';
+
 @layer components {
   /* A card that is a link (`render={<Link />}`) shows the keyboard's ring around it. */
   [data-slot='card'] {

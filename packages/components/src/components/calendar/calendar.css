@@ -13,6 +13,8 @@
  * name (`--calendar-caption-*`) and the buttons beside it (`--calendar-nav-*`). A size of an app's
  * own sets `--ui-calendar-day-size` on the months and the skeleton.
  */
+@import './calendar.look.css';
+
 @layer components {
   [data-slot='calendar'] {
     position: relative;

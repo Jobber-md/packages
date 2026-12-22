@@ -1,0 +1,23 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what radio-group.css shares with others. */
+@layer components {
+  [data-slot='radio-group'] > label:not([data-slot]) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      inset-block: -0.25rem;
+    }
+
+    &:first-child::before {
+      top: 0;
+    }
+
+    &:last-child::before {
+      bottom: 0;
+    }
+  }
+}

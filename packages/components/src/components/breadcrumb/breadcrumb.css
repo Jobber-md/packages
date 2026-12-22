@@ -4,6 +4,8 @@
  * and the colours of the trail (`--breadcrumb-*`), and those of the current page
  * (`--breadcrumb-page-*`). Needs tokens.css.
  */
+@import './breadcrumb.look.css';
+
 @layer components {
   [data-slot='breadcrumb-list'] {
     display: flex;

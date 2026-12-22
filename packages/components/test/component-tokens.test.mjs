@@ -41,7 +41,7 @@ test('a variable of one size has the one of every size behind it', () => {
  */
 test('every size of a family goes through one variable each', () => {
   const families = {
-    button: 'components/button/button.css',
+    button: 'styles/looks/button.css',
     badge: 'components/badge/badge.css',
     card: 'components/card/card.css',
     input: 'styles/shared/control.css',
@@ -280,7 +280,8 @@ test('a component reads a tone from its variables, never by its name', () => {
   ];
 
   for (const name of toned) {
-    const code = css(`components/${name}/${name}.css`);
+    const file = name === 'button' ? 'styles/looks/button.css' : `components/${name}/${name}.css`;
+    const code = css(file);
 
     assert.match(code, /var\(--tone-/, name);
     assert.doesNotMatch(

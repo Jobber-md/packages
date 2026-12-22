@@ -46,7 +46,12 @@ test('every plain file is one styles.css imports', () => {
   const looks = code('styles/shared/index.css');
 
   for (const file of plain) {
-    if (['styles/styles.css', 'styles/foundation.css'].includes(file)) {
+    // A look's source is read by scripts/looks.mjs alone, and a component's share by its own file.
+    if (
+      ['styles/styles.css', 'styles/foundation.css'].includes(file) ||
+      file.startsWith('styles/looks/') ||
+      file.endsWith('.look.css')
+    ) {
       continue;
     }
 

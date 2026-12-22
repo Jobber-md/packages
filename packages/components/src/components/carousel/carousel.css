@@ -12,6 +12,8 @@
  * dots, the current one's length and colour too (`--carousel-indicator-*`, `-selected-width`,
  * `-selected-bg`), and the strip under them over a picture (`--carousel-overlay-bg`).
  */
+@import './carousel.look.css';
+
 @layer components {
   [data-slot='carousel'] {
     --ui-carousel-per-view: var(--carousel-per-view, 1);

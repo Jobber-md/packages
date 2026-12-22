@@ -9,6 +9,8 @@
  * type are `--toggle-segmented-*`, its look every segmented part's
  * (`--segmented-control-item-*`); the gap, the weight and the icon are both looks'.
  */
+@import './toggle.look.css';
+
 @layer components {
   [data-slot='toggle'] {
     display: inline-flex;

@@ -1,0 +1,115 @@
+/*
+ * `tap-target`: on a touch screen (`pointer: coarse`) the element takes a tap at least 44px
+ * wide and tall (`--height-tap`) around its centre, while it still looks its own size: a
+ * ::before as the hit area. A mouse and a wide screen get nothing, so the desktop look and
+ * hit areas don't change.
+ *
+ * The class of an app's own element; the kit's parts are in its list by their slots. The element
+ * must be positioned: `relative` beside it, as the kit's CSS writes it for each part. Its ::before
+ * is then taken; a part that draws its
+ * own ::before draws it in a child instead. Neighbours closer than 12px share the overlap:
+ * the later one gets it. A target at the edge of a scrolling box adds no overflow as long
+ * as the box's padding holds the hit area (6px beside a 32px button).
+ *
+ * The list weighs as focus-ring.css's. A badge takes it only as a link or a button, a
+ * breadcrumb's dots only as a button and a tree's chevron by its place, so each of those weighs
+ * what the part's own rule does.
+ *
+ * scripts/looks.mjs lays it out: the class in shared/tap-target.css, each component's parts in its own
+ * <name>.look.css, which its file imports first.
+ */
+@layer components {
+  @media (pointer: coarse) {
+    :is(
+      .tap-target,
+      .control-group-button,
+      .overlay-button,
+      .overlay-trigger,
+      .overlay-clear,
+      [data-slot='alert-dialog-action'],
+      [data-slot='alert-dialog-cancel'],
+      [data-slot='audio-player-play'],
+      [data-slot='audio-player-skip'],
+      [data-slot='autocomplete-clear'],
+      [data-slot='autocomplete-trigger'],
+      [data-slot='button'],
+      [data-slot='carousel-indicator'],
+      [data-slot='carousel-next'],
+      [data-slot='carousel-play-toggle'],
+      [data-slot='carousel-previous'],
+      [data-slot='chip'],
+      [data-slot='color-picker-area-thumb'],
+      [data-slot='color-picker-eye-dropper'],
+      [data-slot='color-picker-slider-thumb'],
+      [data-slot='combobox-clear'],
+      [data-slot='combobox-trigger'],
+      [data-slot='copy-button'],
+      [data-slot='date-picker-clear'],
+      [data-slot='date-picker-trigger'],
+      [data-slot='date-range-picker-button'],
+      [data-slot='drawer-close-button'],
+      [data-slot='drawer-handle'],
+      [data-slot='image-viewer-next'],
+      [data-slot='image-viewer-previous'],
+      [data-slot='image-viewer-zoomIn'],
+      [data-slot='image-viewer-zoomOut'],
+      [data-slot='input-group-button'],
+      [data-slot='number-input-decrement'],
+      [data-slot='number-input-increment'],
+      [data-slot='pagination-link'],
+      [data-slot='pagination-next'],
+      [data-slot='pagination-previous'],
+      [data-slot='password-input-toggle'],
+      [data-slot='phone-input-country'],
+      [data-slot='segmented-control-item'],
+      [data-slot='select-clear'],
+      [data-slot='select-trigger'],
+      [data-slot='sortable-handle'],
+      [data-slot='switch'],
+      [data-slot='tabs-tab'],
+      [data-slot='toast-close'],
+      [data-slot='toggle']
+    )::before,
+    [data-slot='badge']:is(a, button)::before,
+    [data-slot='breadcrumb-ellipsis']:is(button)::before,
+    [data-slot='tree-label'] > [data-slot='tree-indicator']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}
+
+/*
+ * The options of a group of radios or checkboxes, each a `<label>` of the app's own, leave no dead
+ * strip between them: every label takes presses in its half of the group's 8px gap, with a mouse
+ * as with a finger, and nothing moves. Only toward its neighbours, not past the group's ends. The
+ * ::before lies under the label's content, so a link in it still works. Not a ChoiceCard, which
+ * has an edge to press within, nor any part with a slot of its own.
+ */
+@layer components {
+  :is([data-slot='checkbox-group'], [data-slot='radio-group']) > label:not([data-slot]) {
+    position: relative;
+    isolation: isolate;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset-inline: 0;
+      inset-block: -0.25rem;
+    }
+
+    &:first-child::before {
+      top: 0;
+    }
+
+    &:last-child::before {
+      bottom: 0;
+    }
+  }
+}

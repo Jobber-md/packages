@@ -11,6 +11,8 @@
  * the chosen one's too (`--tree-item-*`, `--tree-item-selected-*`), its arrow (`--tree-item-icon`,
  * `--tree-item-icon-size`) and how far each level steps in (`--tree-group-padding`).
  */
+@import './tree.look.css';
+
 @layer components {
   [data-slot='tree'] {
     display: flex;

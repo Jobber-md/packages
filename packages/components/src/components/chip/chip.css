@@ -20,6 +20,8 @@
  * one `data-size`, the corners, the colours of a variant, and those of a pressed chip
  * (`--chip-selected-*`), the same for every variant and tone.
  */
+@import './chip.look.css';
+
 @layer components {
   [data-slot='chip-group'] {
     display: flex;

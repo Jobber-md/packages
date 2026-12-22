@@ -8,6 +8,8 @@
  * one `data-size`, the corners, and the colours of a variant.
  */
 
+@import './badge.look.css';
+
 @layer components {
   /*
    * A badge's size, in variables it and its skeleton read: 20px tall (sm, the default) or 24. Each

@@ -1,0 +1,14 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what combobox.css shares with others. */
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot='combobox-clear'], [data-slot='combobox-trigger'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

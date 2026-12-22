@@ -16,6 +16,8 @@
  * kit: segmented Tabs (tabs.css) and a segmented ToggleGroup (toggle-group.css, toggle.css) read
  * the same variables, and keep sizes of their own.
  */
+@import './segmented-control.look.css';
+
 @layer components {
   [data-slot='segmented-control'] {
     position: relative;
