@@ -82,26 +82,6 @@ a value has its rule in the CSS.
 The icons a part draws itself are the CSS's as well: an empty element with a slot (`dialog-close-icon`), which the theme
 draws as a mask, and children of the part replace.
 
-### A copy of the kit's look
-
-An app that starts from the kit's look and wants it for its own takes a copy: the CSS is in its repository, to change as it
-likes, and a change of the kit's look no longer reaches it. A command copies it once, over the sources of every app that
-is to share the copy:
-
-```sh
-node node_modules/@jobber-space/components/codemod/copy-look.mjs src --out src/look
-```
-
-- **It copies the components the sources import,** with those they draw inside, on the tokens, the tones, the shared
-  classes and Tailwind's bridge, and `form.css` and `editor.css` where the app uses those packages. A component that comes
-  into use later needs its file.
-- **It lists the imports to change:** `look/tailwind.css` (or `look/styles.css` without Tailwind) in place of the kit's,
-  and the form's and the editor's gone. `required.css` stays the kit's: the copy imports it. The app's `.theme/` still
-  comes after.
-- **`look/variants.ts` names the values** each component's props take, one for every rule there: a value added or taken
-  out goes in both.
-- It writes over nothing: a folder with files in it is refused.
-
 ## Theme
 
 Every colour of the theme is computed in JavaScript, from a few seeds: `generateColors` takes the company's colour, or a

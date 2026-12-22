@@ -35,8 +35,6 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
 - **What it needs to work is in `styles/required.css`,** without a token or a colour; the rest is in its `<name>.css`, which
   stands on `foundation.css` alone, not on another component's file.
 - **`test/variants.test.mjs` holds each value to a rule in the CSS.**
-- **`codemod/copy-look.mjs` copies the look into an app** (README, "A copy of the kit's look"), choosing the components by
-  the build's own imports: a part's CSS that isn't in the folder of its component, or of one it imports, is named in its `drawnBy`.
 - **A default that goes, or a slot renamed, is in `codemod/defaults.mjs`,** since a selector of an app's that named it
   breaks with no error.
 - `apps/own-look` draws it with no theme at all.
