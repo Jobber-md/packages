@@ -78,15 +78,10 @@
    * The plot with its y axis's labels beside it and its x axis's under it. Its height is the
    * caller's; the room at the top is for the highest label, centred on its line, and a horizontal
    * plot's room at the end for the last value's label, centred on its line. Its width decides how
-   * many x labels show: a container query, so the server's HTML is already right.
+   * many x labels show: a container query, so the server's HTML is already right. The grid itself,
+   * and where each mark stands on the plot, is required.css's.
    */
   [data-slot='chart-plot'] {
-    container-type: inline-size;
-    container-name: chart-plot;
-    display: grid;
-    min-width: 0;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
     column-gap: 0.5rem;
     row-gap: 0.375rem;
     padding-top: 0.5rem;
@@ -112,18 +107,8 @@
     }
   }
 
-  [data-slot='chart-plot-area'] {
-    position: relative;
-    grid-column-start: 2;
-    grid-row-start: 1;
-  }
-
   /* Values' labels are short; a horizontal plot's categories take up to 40% of its width. */
   [data-slot='chart-axis-y'] {
-    position: relative;
-    grid-column-start: 1;
-    grid-row-start: 1;
-
     [data-slot='chart-plot'][data-orientation='vertical'] & {
       width: var(--chart-axis-y-width, 2.25rem);
     }
@@ -134,179 +119,59 @@
   }
 
   /*
-   * A value's label, centred on its line; or, with a category (`data-category`), a category
-   * beside its band: two lines at most, cut with an ellipsis, as its tooltip has it all. Aligned
-   * to its start: Chrome draws a clamped end-aligned line's ellipsis past the edge.
+   * A category beside its band (`data-category`): two lines at most, cut with an ellipsis, as its
+   * tooltip has it all. Aligned to its start: Chrome draws a clamped end-aligned line's ellipsis
+   * past the edge.
    */
-  [data-slot='chart-axis-y-tick']:not([data-category]) {
-    position: absolute;
-    inset-inline-end: 0;
-    translate: 0 50%;
-    white-space: nowrap;
-  }
-
   [data-slot='chart-axis-y-tick'][data-category] {
-    position: absolute;
-    inset-inline: 0;
     overflow: hidden;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    translate: 0 -50%;
     text-align: start;
     line-height: 1rem;
     overflow-wrap: break-word;
   }
 
   [data-slot='chart-axis-x'] {
-    position: relative;
-    grid-column-start: 2;
-    grid-row-start: 2;
     height: 1rem;
   }
 
-  /*
-   * A category's label under its point, or a horizontal plot's value under its line. Where the
-   * categories don't all fit, `data-show` lists the plot's widths it shows at (about one label
-   * per 72px, chart-scale.ts): every second, third… from the first, evenly. At each width a label
-   * is shown or hidden; both rules weigh the same, so a wider width's, coming after, wins.
-   */
-  [data-slot='chart-axis-x-tick'] {
-    position: absolute;
-    top: 0;
-    translate: -50% 0;
-    white-space: nowrap;
-
-    &:where(:dir(rtl)) {
-      translate: 50% 0;
-    }
-
-    &[data-show]:not([data-show~='base']) {
-      display: none;
-    }
-
-    &[data-show][data-show~='base'] {
-      display: inline;
-    }
-
-    @container chart-plot (width >= 24rem) {
-      &[data-show]:not([data-show~='sm']) {
-        display: none;
-      }
-
-      &[data-show][data-show~='sm'] {
-        display: inline;
-      }
-    }
-
-    @container chart-plot (width >= 32rem) {
-      &[data-show]:not([data-show~='lg']) {
-        display: none;
-      }
-
-      &[data-show][data-show~='lg'] {
-        display: inline;
-      }
-    }
-
-    @container chart-plot (width >= 42rem) {
-      &[data-show]:not([data-show~='2xl']) {
-        display: none;
-      }
-
-      &[data-show][data-show~='2xl'] {
-        display: inline;
-      }
-    }
-
-    @container chart-plot (width >= 56rem) {
-      &[data-show]:not([data-show~='4xl']) {
-        display: none;
-      }
-
-      &[data-show][data-show~='4xl'] {
-        display: inline;
-      }
-    }
-
-    @container chart-plot (width >= 72rem) {
-      &[data-show]:not([data-show~='6xl']) {
-        display: none;
-      }
-
-      &[data-show][data-show~='6xl'] {
-        display: inline;
-      }
-    }
-  }
-
   /* The value lines, behind the marks: across a vertical plot, down a horizontal one. */
-  [data-slot='chart-grid'] {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-  }
-
   [data-slot='chart-grid-line'] {
-    position: absolute;
     border-color: var(--chart-grid-border, var(--border-neutral));
 
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-inline: 0;
-      bottom: var(--ui-chart-at);
       border-top-style: solid;
       border-top-width: var(--chart-grid-border-width, 1px);
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-block: 0;
-      inset-inline-start: var(--ui-chart-at);
       border-inline-start-style: solid;
       border-inline-start-width: var(--chart-grid-border-width, 1px);
     }
   }
 
   /*
-   * The points: a band per category over the whole plot (a column, or a row of a horizontal
-   * plot), ui-sdk's toolbar and its buttons under slots of their own, so toolbar.css doesn't
-   * draw them. Hovered, focused or tapped, a band shows its line across the plot, or is tinted,
-   * and rings its values.
+   * A point: a band per category over the whole plot (a column, or a row of a horizontal plot), a
+   * toolbar's button under a slot of its own, so toolbar.css doesn't draw it. Hovered, focused or
+   * tapped, a band shows its line across the plot, or is tinted, and rings its values.
    */
-  [data-slot='chart-points'] {
-    position: absolute;
-    inset: 0;
-  }
-
   [data-slot='chart-point'] {
-    position: absolute;
     cursor: default;
     outline-style: none;
 
     &:focus-visible {
       background-color: var(--chart-band-bg, var(--bg-neutral-subtle));
     }
-
-    [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-block: 0;
-      inset-inline-start: var(--ui-chart-band-at);
-      width: var(--ui-chart-band);
-    }
-
-    [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-inline: 0;
-      top: var(--ui-chart-band-at);
-      height: var(--ui-chart-band);
-    }
   }
 
   /*
    * What a hovered or focused point shows across the plot: a line through its values
-   * (`data-highlight="line"`, a line chart), or its whole band tinted (`band`, a column or bar
-   * chart's group).
+   * (`data-highlight="line"`, as without one), or its whole band tinted (`band`, as without one
+   * among a ColumnChart's or a BarChart's columns).
    */
   [data-slot='chart-point-crosshair'] {
-    pointer-events: none;
-    position: absolute;
     opacity: 0;
 
     @media (hover: hover) {
@@ -319,15 +184,9 @@
       opacity: 1;
     }
 
-    [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-inline: 0;
-    }
-
-    [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-block: 0;
-    }
-
-    &[data-highlight='line'] {
+    &:is(:not([data-highlight]), [data-highlight='line']):not(
+        :where([data-frame='columns'] :not([data-highlight]))
+      ) {
       background-color: var(--chart-crosshair-bg, var(--border-control));
 
       [data-slot='chart-plot'][data-orientation='vertical'] & {
@@ -341,7 +200,7 @@
       }
     }
 
-    &[data-highlight='band'] {
+    &:is([data-highlight='band'], :where([data-frame='columns'] :not([data-highlight]))) {
       border-radius: var(--chart-band-radius, var(--radius-sm));
       background-color: var(--chart-band-bg, var(--bg-neutral-subtle));
 
@@ -355,28 +214,8 @@
     }
   }
 
-  /* Where the tooltip points: the value's place in the middle of the band. */
-  [data-slot='chart-point-mark'] {
-    pointer-events: none;
-    position: absolute;
-    width: 0;
-    height: 0;
-
-    [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-inline-start: calc(1 / 2 * 100%);
-      bottom: var(--ui-chart-at);
-    }
-
-    [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-inline-start: var(--ui-chart-at);
-      top: 50%;
-    }
-  }
-
   /* A value of the point, ringed in its series' colour (the part's inline border colour). */
   [data-slot='chart-point-dot'] {
-    pointer-events: none;
-    position: absolute;
     width: var(--chart-point-size, 0.625rem);
     height: var(--chart-point-size, 0.625rem);
     border-radius: calc(infinity * 1px);
@@ -393,26 +232,6 @@
 
     [data-slot='chart-point']:focus & {
       opacity: 1;
-    }
-
-    [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-inline-start: calc(1 / 2 * 100%);
-      bottom: var(--ui-chart-at);
-      translate: -50% 50%;
-
-      &:where(:dir(rtl)) {
-        translate: 50% 50%;
-      }
-    }
-
-    [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-inline-start: var(--ui-chart-at);
-      top: 50%;
-      translate: -50% -50%;
-
-      &:where(:dir(rtl)) {
-        translate: 50% -50%;
-      }
     }
   }
 

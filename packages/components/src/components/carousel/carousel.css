@@ -27,7 +27,7 @@
       grid-template-rows: minmax(0, 1fr);
     }
 
-    &[data-controls='below'] {
+    &:is(:not([data-controls]), [data-controls='below']) {
       grid-template-columns: auto 1fr auto auto;
       column-gap: 0.5rem;
       row-gap: 0.75rem;
@@ -50,24 +50,17 @@
       cursor: grabbing;
     }
 
-    [data-slot='carousel'][data-controls='below'] & {
+    [data-slot='carousel']:is(:not([data-controls]), [data-controls='below']) & {
       grid-column: 1 / -1;
     }
   }
 
   [data-slot='carousel-content'] {
-    display: flex;
     gap: var(--ui-carousel-gap);
-
-    &[data-orientation='vertical'] {
-      flex-direction: column;
-    }
   }
 
   /* As wide as a view's share, the gaps between taken out (`--carousel-per-view`). */
   [data-slot='carousel-item'] {
-    min-height: 0;
-    min-width: 0;
     flex-basis: calc(
       (100% - (var(--ui-carousel-per-view) - 1) * var(--ui-carousel-gap)) /
         var(--ui-carousel-per-view)
@@ -116,6 +109,11 @@
     background-color: var(--carousel-button-bg, var(--surface));
     color: var(--carousel-button-text, var(--text-neutral));
 
+    & > [data-slot$='-icon'] {
+      width: var(--ui-button-icon-size);
+      height: var(--ui-button-icon-size);
+    }
+
     @media (hover: hover) {
       &:hover {
         background-color: var(--carousel-button-bg-hover, var(--bg-neutral-subtle-hover));
@@ -153,12 +151,12 @@
      * Mirrored right to left, where Previous is on the right; an up or down chevron, being
      * symmetric, stays as it is.
      */
-    &:where(:dir(rtl)) svg {
+    &:where(:dir(rtl)) :is(svg, [data-slot$='-icon']) {
       scale: -1 1;
     }
 
     /* Up and down when the slides go that way. */
-    [data-slot='carousel'][data-orientation='vertical'] & svg {
+    [data-slot='carousel'][data-orientation='vertical'] & :is(svg, [data-slot$='-icon']) {
       rotate: 90deg;
     }
   }
@@ -177,7 +175,8 @@
     justify-self: center;
   }
 
-  [data-slot='carousel'][data-controls='below'] [data-slot='carousel-previous'] {
+  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
+    [data-slot='carousel-previous'] {
     grid-column-start: 1;
     grid-row-start: 2;
   }
@@ -196,7 +195,8 @@
     justify-self: center;
   }
 
-  [data-slot='carousel'][data-controls='below'] [data-slot='carousel-next'] {
+  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
+    [data-slot='carousel-next'] {
     grid-column-start: 4;
     grid-row-start: 2;
   }
@@ -208,7 +208,8 @@
     justify-self: flex-end;
   }
 
-  [data-slot='carousel'][data-controls='below'] [data-slot='carousel-play-toggle'] {
+  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
+    [data-slot='carousel-play-toggle'] {
     grid-column-start: 3;
     grid-row-start: 2;
   }
@@ -250,7 +251,7 @@
       padding-block: 0.625rem;
     }
 
-    [data-slot='carousel'][data-controls='below'] & {
+    [data-slot='carousel']:is(:not([data-controls]), [data-controls='below']) & {
       grid-column-start: 2;
       grid-row-start: 2;
       justify-self: center;

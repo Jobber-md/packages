@@ -340,6 +340,625 @@
   }
 
   /*
+   * A box that scrolls along its axis. No minimum width: in a flex row (a bar of tabs with something at
+   * its end) it shrinks and scrolls instead of pushing the row wider.
+   */
+  :where([data-slot='scroll-fade']) {
+    min-width: 0;
+  }
+
+  :where([data-slot='scroll-fade'][data-orientation='horizontal']) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  :where([data-slot='scroll-fade'][data-orientation='vertical']) {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  /*
+   * A wide table scrolls sideways, and one with a height (`maxHeight`) down too.
+   */
+  :where([data-slot='table-container']) {
+    position: relative;
+    overflow-x: auto;
+  }
+
+  :where([data-slot='table-container'][data-scroll-y]) {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /*
+   * A carousel's slides stand in a row, or a column, a view wide unless the look says how many show.
+   */
+  :where([data-slot='carousel-content']) {
+    display: flex;
+  }
+
+  :where([data-slot='carousel-content'][data-orientation='vertical']) {
+    flex-direction: column;
+  }
+
+  :where([data-slot='carousel-item']) {
+    flex-basis: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /*
+   * The month's and the year's native selects lie unseen over the label that shows their value: they
+   * take the press and the keys, and open the platform's list.
+   *
+   * By a filter: Tailwind's reset gives every select `opacity: 1`, which outweighs a `:where()` here.
+   */
+  :where([data-slot='calendar-dropdown']) {
+    position: relative;
+  }
+
+  :where([data-slot='calendar-month-select'], [data-slot='calendar-year-select']) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    appearance: none;
+    filter: opacity(0);
+  }
+
+  /*
+   * The months shown, named for a screen reader, which announces them as they turn.
+   */
+  :where([data-slot='calendar-months'] > [data-slot='calendar-heading']) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /*
+   * A finger on a handle drags rather than scrolls the page, and a drag selects no text.
+   */
+  :where([data-slot='sortable-handle']) {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /*
+   * SortableList's root: the list is the group, and the root around it lays out nothing.
+   */
+  :where([data-sortable-list]) {
+    display: contents;
+  }
+
+  /*
+   * A card or a row that opens a page wherever it is pressed: its link's ::after covers it, under the
+   * buttons and the links it holds.
+   */
+  :where([data-link-overlay]) {
+    position: relative;
+  }
+
+  :where(
+    [data-link-overlay]
+      :is(a[href], button, input, select, textarea, label, [role='button']):not(
+        [data-slot='link-overlay-link']
+      )
+  ) {
+    position: relative;
+    z-index: 1;
+  }
+
+  :where([data-slot='link-overlay-link'])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /*
+   * The sidebar stands beside the page from a tablet up; on a phone its <nav> is in a drawer. Its menu
+   * scrolls between the header and the footer, and the page beside it scrolls itself.
+   */
+  :where([data-slot='sidebar']:not([data-slot='drawer-content'] > *)) {
+    display: none;
+    flex-shrink: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (width >= 48rem) {
+    :where([data-slot='sidebar']:not([data-slot='drawer-content'] > *)) {
+      display: flex;
+    }
+  }
+
+  :where([data-slot='drawer-content'] > [data-slot='sidebar']) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :where([data-slot='sidebar-nav']) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :where([data-slot='sidebar-content']) {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  :where([data-slot='sidebar-inset']) {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /*
+   * Beside a sidebar at the end, the page comes first in the row.
+   */
+  :where([data-slot='sidebar-inset'][data-side='end']) {
+    order: -9999;
+  }
+
+  /*
+   * The flyout repeats a parent's sub-items for the strip of icons, which a look shows it in.
+   */
+  :where([data-slot='sidebar-nav-flyout']) {
+    display: none;
+  }
+
+  /*
+   * A chart's marks stand in percent of the plot, by the variables their parts write (chart-scale.ts):
+   * the labels of its axes beside it and under it, then the grid, the marks and the points over each
+   * other. Its height is the look's to say.
+   */
+  :where([data-slot='chart-plot']) {
+    container-type: inline-size;
+    container-name: chart-plot;
+    display: grid;
+    min-width: 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  :where([data-slot='chart-plot-area']) {
+    position: relative;
+    grid-column-start: 2;
+    grid-row-start: 1;
+  }
+
+  :where([data-slot='chart-axis-y']) {
+    position: relative;
+    grid-column-start: 1;
+    grid-row-start: 1;
+  }
+
+  :where([data-slot='chart-axis-x']) {
+    position: relative;
+    grid-column-start: 2;
+    grid-row-start: 2;
+  }
+
+  /*
+   * A value's label is centred on its line, a category's (`data-category`) on its band.
+   */
+  :where([data-slot='chart-axis-y-tick']:not([data-category])) {
+    position: absolute;
+    inset-inline-end: 0;
+    translate: 0 50%;
+    white-space: nowrap;
+  }
+
+  :where([data-slot='chart-axis-y-tick'][data-category]) {
+    position: absolute;
+    inset-inline: 0;
+    translate: 0 -50%;
+  }
+
+  /*
+   * Where the categories don't all fit, `data-show` lists the plot's widths a label shows at (about one
+   * label per 72px, chart-scale.ts): every second, third… from the first, evenly. At each width a
+   * label is shown or hidden, and a wider width's rule comes after, so it wins.
+   */
+  :where([data-slot='chart-axis-x-tick']) {
+    position: absolute;
+    top: 0;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+
+  :where([data-slot='chart-axis-x-tick']:dir(rtl)) {
+    translate: 50% 0;
+  }
+
+  :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='base'])) {
+    display: none;
+  }
+
+  @container chart-plot (width >= 24rem) {
+    :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='sm'])) {
+      display: none;
+    }
+
+    :where([data-slot='chart-axis-x-tick'][data-show~='sm']) {
+      display: inline;
+    }
+  }
+
+  @container chart-plot (width >= 32rem) {
+    :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='lg'])) {
+      display: none;
+    }
+
+    :where([data-slot='chart-axis-x-tick'][data-show~='lg']) {
+      display: inline;
+    }
+  }
+
+  @container chart-plot (width >= 42rem) {
+    :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='2xl'])) {
+      display: none;
+    }
+
+    :where([data-slot='chart-axis-x-tick'][data-show~='2xl']) {
+      display: inline;
+    }
+  }
+
+  @container chart-plot (width >= 56rem) {
+    :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='4xl'])) {
+      display: none;
+    }
+
+    :where([data-slot='chart-axis-x-tick'][data-show~='4xl']) {
+      display: inline;
+    }
+  }
+
+  @container chart-plot (width >= 72rem) {
+    :where([data-slot='chart-axis-x-tick'][data-show]:not([data-show~='6xl'])) {
+      display: none;
+    }
+
+    :where([data-slot='chart-axis-x-tick'][data-show~='6xl']) {
+      display: inline;
+    }
+  }
+
+  :where([data-slot='chart-grid'], [data-slot='chart-columns']) {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-slot='chart-points']) {
+    position: absolute;
+    inset: 0;
+  }
+
+  :where([data-slot='chart-grid-line']) {
+    position: absolute;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-grid-line']) {
+    inset-inline: 0;
+    bottom: var(--ui-chart-at);
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-grid-line']) {
+    inset-block: 0;
+    inset-inline-start: var(--ui-chart-at);
+  }
+
+  /*
+   * A category's band, for its point and for its columns: a column of the plot, or a horizontal one's row.
+   */
+  :where([data-slot='chart-point'], [data-slot='chart-column-group']) {
+    position: absolute;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point'],
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-column-group']
+  ) {
+    inset-block: 0;
+    inset-inline-start: var(--ui-chart-band-at);
+    width: var(--ui-chart-band);
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point'],
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-column-group']
+  ) {
+    inset-inline: 0;
+    top: var(--ui-chart-band-at);
+    height: var(--ui-chart-band);
+  }
+
+  :where(
+    [data-slot='chart-point-crosshair'],
+    [data-slot='chart-point-mark'],
+    [data-slot='chart-point-dot']
+  ) {
+    pointer-events: none;
+    position: absolute;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point-crosshair']
+  ) {
+    inset-block: 0;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point-crosshair']
+  ) {
+    inset-inline: 0;
+  }
+
+  /*
+   * A value's place in the middle of its band, which the tooltip points at too.
+   */
+  :where([data-slot='chart-point-mark']) {
+    width: 0;
+    height: 0;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point-mark'],
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point-dot']
+  ) {
+    inset-inline-start: calc(1 / 2 * 100%);
+    bottom: var(--ui-chart-at);
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point-mark'],
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point-dot']
+  ) {
+    inset-inline-start: var(--ui-chart-at);
+    top: 50%;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point-dot']) {
+    translate: -50% 50%;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-point-dot']:dir(rtl)
+  ) {
+    translate: 50% 50%;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point-dot']) {
+    translate: -50% -50%;
+  }
+
+  :where(
+    [data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-point-dot']:dir(rtl)
+  ) {
+    translate: 50% -50%;
+  }
+
+  /*
+   * A line is a drawing stretched over the plot, its dots elements of their own, so they stay round.
+   */
+  :where([data-slot='chart-line']) {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  :where([data-slot='chart-line']:dir(rtl)) {
+    scale: -1 1;
+  }
+
+  :where([data-slot='chart-line-path']) {
+    fill: none;
+  }
+
+  :where([data-slot='chart-dot']) {
+    pointer-events: none;
+    position: absolute;
+    translate: -50% -50%;
+  }
+
+  :where([data-slot='chart-dot']:dir(rtl)) {
+    translate: 50% -50%;
+  }
+
+  /*
+   * A column is placed from where it starts (`relative`, shifted from the axis's start to it): the zero
+   * line, or the end of the column under it in a stack, whose columns lie over each other, the whole
+   * band wide.
+   */
+  :where([data-slot='chart-column-group']) {
+    display: flex;
+    justify-content: center;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-column-group']) {
+    align-items: flex-end;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-column-group']) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  :where([data-slot='chart-column']) {
+    position: relative;
+    flex: 1;
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='vertical'] [data-slot='chart-column']) {
+    inset-inline: 0;
+    bottom: var(--ui-chart-start);
+    height: var(--ui-chart-length);
+  }
+
+  :where([data-slot='chart-plot'][data-orientation='horizontal'] [data-slot='chart-column']) {
+    inset-block: 0;
+    inset-inline-start: var(--ui-chart-start);
+    width: var(--ui-chart-length);
+  }
+
+  :where([data-slot='chart-column-group'][data-stacked] [data-slot='chart-column']) {
+    position: absolute;
+    margin: auto;
+  }
+
+  /*
+   * A diagram's canvas fills its box, clips what it shows and takes every gesture itself. The edges
+   * are drawn from its corner, under the nodes, and only a line takes the pointer: a wider one over it
+   * that isn't seen.
+   */
+  :where([data-slot='diagram-surface']) {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    overflow: clip;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where([data-slot='diagram-edge-drawing']) {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+  }
+
+  :where([data-slot='diagram-edge'], [data-slot='diagram-edge-hit'], [data-slot='diagram-wire']) {
+    fill: none;
+  }
+
+  :where([data-slot='diagram-edge'], [data-slot='diagram-minimap-view']) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  :where([data-slot='diagram-edge-hit']) {
+    pointer-events: stroke;
+    stroke-width: 16;
+  }
+
+  /*
+   * A port stands on the middle of its node's side, half outside it: where its wires leave.
+   */
+  :where([data-slot='diagram-port']) {
+    position: absolute;
+    z-index: 10;
+  }
+
+  :where([data-slot='diagram-port']:is([data-side='left'], [data-side='right'])) {
+    top: 50%;
+    translate: -50% -50%;
+  }
+
+  :where([data-slot='diagram-port']:is([data-side='top'], [data-side='bottom'])) {
+    left: 50%;
+    translate: -50% -50%;
+  }
+
+  :where([data-slot='diagram-port'][data-side='left']) {
+    left: 0;
+  }
+
+  :where([data-slot='diagram-port'][data-side='right']) {
+    right: 0;
+    translate: 50% -50%;
+  }
+
+  :where([data-slot='diagram-port'][data-side='top']) {
+    top: 0;
+  }
+
+  :where([data-slot='diagram-port'][data-side='bottom']) {
+    bottom: 0;
+    translate: -50% 50%;
+  }
+
+  :where([data-slot='diagram-source']) {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where([data-slot='diagram-lasso']) {
+    pointer-events: none;
+  }
+
+  /*
+   * What floats over the canvas, the controls and the minimap in the corner they are given.
+   */
+  :where(
+    [data-slot='diagram-controls'],
+    [data-slot='diagram-lasso'],
+    [data-slot='diagram-minimap']
+  ) {
+    position: absolute;
+    z-index: 30;
+  }
+
+  :where([data-slot='diagram-node-toolbar']) {
+    z-index: 30;
+  }
+
+  :where([data-slot='diagram-drag-preview']) {
+    z-index: 50;
+  }
+
+  :where(:is([data-slot='diagram-controls'], [data-slot='diagram-minimap'])[data-position^='top']) {
+    top: 0;
+  }
+
+  :where(
+    :is([data-slot='diagram-controls'], [data-slot='diagram-minimap'])[data-position^='bottom']
+  ) {
+    bottom: 0;
+  }
+
+  :where(
+    :is([data-slot='diagram-controls'], [data-slot='diagram-minimap'])[data-position$='left']
+  ) {
+    left: 0;
+  }
+
+  :where(
+    :is([data-slot='diagram-controls'], [data-slot='diagram-minimap'])[data-position$='right']
+  ) {
+    right: 0;
+  }
+
+  :where([data-slot='diagram-minimap']) {
+    overflow: hidden;
+  }
+
+  :where([data-slot='diagram-minimap-canvas']) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /*
    * What a field says to a screen reader alone: the format of a date and why one is refused, the
    * country behind its flag, how many options a search found.
    */
@@ -418,6 +1037,10 @@
       [data-slot='autocomplete-clear'],
       [data-slot='autocomplete-trigger'],
       [data-slot='button'],
+      [data-slot='carousel-indicator'],
+      [data-slot='carousel-next'],
+      [data-slot='carousel-play-toggle'],
+      [data-slot='carousel-previous'],
       [data-slot='color-picker-eye-dropper'],
       [data-slot='combobox-clear'],
       [data-slot='combobox-trigger'],
@@ -437,12 +1060,18 @@
       [data-slot='input-group-button'],
       [data-slot='number-input-decrement'],
       [data-slot='number-input-increment'],
+      [data-slot='pagination-link'],
+      [data-slot='pagination-next'],
+      [data-slot='pagination-previous'],
       [data-slot='password-input-toggle'],
       [data-slot='phone-input-country'],
       [data-slot='popover-close-button'],
       [data-slot='segmented-control-item'],
       [data-slot='select-clear'],
       [data-slot='select-trigger'],
+      [data-slot='sidebar-trigger'],
+      [data-slot='sortable-handle'],
+      [data-slot='tabs-tab'],
       [data-slot='toast-close'],
       [data-slot='toggle'],
       [data-slot='tour-back'],
@@ -464,6 +1093,10 @@
       [data-slot='autocomplete-clear'],
       [data-slot='autocomplete-trigger'],
       [data-slot='button'],
+      [data-slot='carousel-indicator'],
+      [data-slot='carousel-next'],
+      [data-slot='carousel-play-toggle'],
+      [data-slot='carousel-previous'],
       [data-slot='color-picker-eye-dropper'],
       [data-slot='combobox-clear'],
       [data-slot='combobox-trigger'],
@@ -483,12 +1116,18 @@
       [data-slot='input-group-button'],
       [data-slot='number-input-decrement'],
       [data-slot='number-input-increment'],
+      [data-slot='pagination-link'],
+      [data-slot='pagination-next'],
+      [data-slot='pagination-previous'],
       [data-slot='password-input-toggle'],
       [data-slot='phone-input-country'],
       [data-slot='popover-close-button'],
       [data-slot='segmented-control-item'],
       [data-slot='select-clear'],
       [data-slot='select-trigger'],
+      [data-slot='sidebar-trigger'],
+      [data-slot='sortable-handle'],
+      [data-slot='tabs-tab'],
       [data-slot='toast-close'],
       [data-slot='toggle'],
       [data-slot='tour-back'],

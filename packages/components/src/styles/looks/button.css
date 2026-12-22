@@ -41,6 +41,7 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle'],
     [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
     [data-slot='tour-back'],
     [data-slot='tour-next'],
     [data-slot='tour-skip']
@@ -463,6 +464,7 @@
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
     [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
     [data-slot='tour-back'],
     [data-slot='tour-next'],
     [data-slot='tour-skip']

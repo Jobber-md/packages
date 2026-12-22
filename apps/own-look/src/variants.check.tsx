@@ -9,6 +9,8 @@ import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup } from '@jobber-space/components/input-group';
 import { ProgressRing } from '@jobber-space/components/progress-ring';
+import { Tabs } from '@jobber-space/components/tabs';
+import { TextLink } from '@jobber-space/components/text-link';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
 export const own = (
@@ -21,6 +23,8 @@ export const own = (
     <AlertDialogAction tone="alarm" />
     <CopyButton variant="word" />
     <AudioPlayer src="" variant="strip" />
+    <Tabs variant="notes" />
+    <TextLink underline="dotted" />
     <Field orientation="ledger" />
     <Input size="headline" />
     <InputGroup surface="ledger" />
@@ -47,6 +51,10 @@ export const themes = (
     <CopyButton variant="ghost" />
     {/* @ts-expect-error a variant of the kit's theme */}
     <AudioPlayer src="" variant="card" />
+    {/* @ts-expect-error a variant of the kit's theme */}
+    <Tabs variant="line" />
+    {/* @ts-expect-error an underline of the kit's theme */}
+    <TextLink underline="hover" />
     {/* @ts-expect-error an orientation of the kit's theme */}
     <Field orientation="horizontal" />
     {/* @ts-expect-error a size of the kit's theme */}

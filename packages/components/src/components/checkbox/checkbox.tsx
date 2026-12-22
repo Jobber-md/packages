@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/checkbox';
-import { CheckIcon, MinusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -35,8 +34,8 @@ export function CheckboxIndicator({ children, ...props }: Loose<HeadlessIndicato
     <Headless.CheckboxIndicator {...defined(props)}>
       {children ?? (
         <>
-          <CheckIcon data-slot="checkbox-check" />
-          <MinusIcon data-slot="checkbox-dash" />
+          <span data-slot="checkbox-check" />
+          <span data-slot="checkbox-dash" />
         </>
       )}
     </Headless.CheckboxIndicator>

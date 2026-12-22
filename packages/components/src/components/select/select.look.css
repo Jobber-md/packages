@@ -94,7 +94,7 @@
 }
 
 @layer components {
-  :is([data-slot='select-clear-icon'], :where([data-slot='select-icon']):empty, [data-slot='select-item-indicator-icon'], [data-slot='select-search-icon']) {
+  :is(:where([data-slot='select-icon']):empty, [data-slot='select-clear-icon'], [data-slot='select-item-indicator-icon'], [data-slot='select-search-icon']) {
     display: block;
     flex-shrink: 0;
     background-color: currentcolor;

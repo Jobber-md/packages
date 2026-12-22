@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/navigation-menu';
-import { ChevronDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -45,7 +44,7 @@ export function NavigationMenuList(
 }
 
 export function NavigationMenuTrigger({
-  variant = 'default',
+  variant,
   children,
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & {
@@ -56,7 +55,7 @@ export function NavigationMenuTrigger({
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
-          <ChevronDownIcon data-slot="navigation-menu-chevron" aria-hidden />
+          <span data-slot="navigation-menu-chevron" aria-hidden />
         </>
       )}
     </Headless.NavigationMenuTrigger>
@@ -70,7 +69,7 @@ export function NavigationMenuContent(
 }
 
 export function NavigationMenuLink({
-  variant = 'default',
+  variant,
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & {
   variant?: NavigationMenuVariant | undefined;

@@ -29,7 +29,7 @@ export function BarChartSkeleton({ rows, bars = 1, style, ...props }: BarChartSk
       {repeat(rows, (index) => (
         <div key={index} data-slot="bar-chart-skeleton-row">
           <div data-slot="bar-chart-skeleton-label">
-            <TextSkeleton size="sm" />
+            <TextSkeleton />
           </div>
           <div data-slot="bar-chart-skeleton-track">
             <Skeleton />

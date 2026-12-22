@@ -204,7 +204,7 @@ test('Card, Empty and CodeBlock: their axes as data-* when given, a className as
   ]);
 });
 
-test('DataList, Table and TextLink: their axes as data-*, a className as it is', () => {
+test('DataList, Table and TextLink: the axes given as data-*, a className as it is', () => {
   assertAttributes([
     {
       html: render(DataList, { orientation: 'horizontal', className: 'app' }),
@@ -217,7 +217,7 @@ test('DataList, Table and TextLink: their axes as data-*, a className as it is',
     {
       html: render(Table, { className: 'app' }),
       slot: 'table',
-      expected: { 'data-slot': 'table', 'data-layout': 'table', 'data-size': 'md', class: 'app' },
+      expected: { 'data-slot': 'table', class: 'app' },
     },
     {
       html: render(TextLink, { href: '#plan', className: 'app' }, 'Plan'),
@@ -225,14 +225,13 @@ test('DataList, Table and TextLink: their axes as data-*, a className as it is',
         href: '#plan',
         class: 'app',
         'data-slot': 'text-link',
-        'data-underline': 'always',
       },
     },
   ]);
 
   assert.match(
     render(Table, {}, h('tbody', {}, h('tr', {}, h(TableCell, {}, '1')))),
-    /<td data-slot="table-cell" data-kind="default">/,
+    /<td data-slot="table-cell">/,
   );
 });
 
@@ -277,10 +276,7 @@ test("Tabs: the list, each tab and the indicator carry the root's look, for tabs
   const segmented = tabs({});
   const line = tabs({ variant: 'line', size: 'sm' });
 
-  assert.equal(attributesOf(segmented, 'tabs-list')['data-variant'], 'segmented');
-  assert.equal(attributesOf(segmented, 'tabs-indicator')['data-variant'], 'segmented');
-  assert.equal(attributesOf(segmented, 'tabs-tab')['data-variant'], 'segmented');
-  assert.equal(attributesOf(segmented, 'tabs-tab')['data-size'], 'md');
+  assert.doesNotMatch(segmented, / data-(variant|size)=/);
   assert.equal(attributesOf(line, 'tabs-tab')['data-variant'], 'line');
   assert.equal(attributesOf(line, 'tabs-tab')['data-size'], 'sm');
   assert.doesNotMatch(segmented, / class=/);

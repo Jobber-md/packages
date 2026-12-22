@@ -65,6 +65,11 @@
       background-color: var(--radio-tile-bg, var(--surface));
       color: var(--radio-tile-text, var(--text-neutral-muted));
 
+      /* An empty tile's: one given with something else stays. */
+      & > [data-slot='radio-indicator']:only-child {
+        display: none;
+      }
+
       & svg {
         width: var(--radio-tile-icon-size, var(--size-icon-md));
         height: var(--radio-tile-icon-size, var(--size-icon-md));

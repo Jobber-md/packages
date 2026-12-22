@@ -3,7 +3,6 @@
 import type { ChangeDetails } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { GripVerticalIcon } from 'lucide-react';
 import { createContext, use, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
@@ -129,7 +128,7 @@ export function SortableHandle({
       'aria-describedby': hint,
       ...props,
       'aria-label': name,
-      children: children ?? <GripVerticalIcon aria-hidden />,
+      children: children ?? <span data-slot="sortable-handle-icon" aria-hidden />,
     },
     'button',
   );
