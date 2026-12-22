@@ -1,0 +1,69 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what textarea.css shares with others. */
+@layer components {
+  [data-slot='textarea'] {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  [data-slot='textarea'] {
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
+    padding-inline: var(--input-padding, 0.75rem);
+    border-style: solid;
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    color: var(--input-text, var(--text-neutral));
+    outline-style: none;
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &::placeholder {
+      color: var(--input-placeholder, var(--text-neutral-subtle));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--input-border-hover, var(--border-control-hover));
+      }
+    }
+
+    &:focus-visible {
+      border-color: var(--focus);
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--focus);
+    }
+
+    &[data-invalid] {
+      border-color: var(--border-danger);
+
+      &:focus-visible {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &:is(:disabled, [data-disabled]) {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-readonly] {
+      background-color: var(--surface-muted);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--input-border, var(--border-control));
+        }
+      }
+    }
+  }
+}

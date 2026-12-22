@@ -1,0 +1,26 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what scroll-fade.css shares with others. */
+@layer components {
+  [data-slot='scroll-fade'][data-orientation='horizontal'] {
+    scroll-padding-inline: var(--scroll-fade-size, 1.5rem);
+
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(to right, transparent, black var(--scroll-fade-start), black calc(100% - var(--scroll-fade-end)), transparent);
+      animation: scroll-fade-start linear both, scroll-fade-end linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(self x);
+      animation-range: 0 var(--scroll-fade-size, 1.5rem), calc(100% - var(--scroll-fade-size, 1.5rem)) 100%;
+    }
+  }
+
+  [data-slot='scroll-fade'][data-orientation='vertical'] {
+    scroll-padding-block: var(--scroll-fade-size, 1.5rem);
+
+    @supports (animation-timeline: scroll()) {
+      mask-image: linear-gradient(to bottom, transparent, black var(--scroll-fade-start), black calc(100% - var(--scroll-fade-end)), transparent);
+      animation: scroll-fade-start linear both, scroll-fade-end linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(self y);
+      animation-range: 0 var(--scroll-fade-size, 1.5rem), calc(100% - var(--scroll-fade-size, 1.5rem)) 100%;
+    }
+  }
+}

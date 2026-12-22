@@ -1,93 +1,6 @@
-/*
- * What the kit's fields share: Input and Textarea take `control`, InputGroup `control-group` and
- * its parts `control-group-input` and `control-group-button`, Combobox and Autocomplete
- * `overlay-group` and the `overlay-*` parts over it. An element of an app's own takes them as
- * classes.
- *
- * One rule per look: its class and the slots of the kit's parts that take it, in one list, so the
- * CSS holds the look once. A look that starts from another (`control` from `control-text`) is in
- * the other's list too, and comes after it. Every selector in a list weighs one attribute, as a
- * part's own rule does (where the part stands, by a `:where()`: a `time-input` outside a picker, a
- * `combobox-input` among chips), and this file comes before the components' files (styles.css), so
- * a part's own rule still overrides it.
- *
- * What a project may set is `--input-*` (README, "Component tokens"), one set for every field: the
- * height of every size or of one, the padding, the corners, the border, the type and the colours.
- */
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: the look as a class, for an app's own element. */
 @layer components {
-  /*
-   * A field's height, in a variable its frame reads: 32, 36, 40 or 44px (`--height-control-*`), md
-   * without a `data-size`. Each is the project's variable for that size, else its variable for
-   * every size, else the theme's. A size of an app's own is a rule that sets the same variable on
-   * `[data-size='…']`.
-   */
-  :is(
-    [data-slot='autocomplete-input'],
-    [data-slot='combobox-chips'],
-    [data-slot='combobox-input'],
-    [data-slot='date-input'],
-    [data-slot='date-picker-group'],
-    [data-slot='input'],
-    [data-slot='number-input-group'],
-    [data-slot='password-input'],
-    [data-slot='phone-input'],
-    [data-slot='select-trigger'],
-    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))
-  ) {
-    --ui-input-height: var(--input-height-md, var(--input-height, var(--height-control-md)));
-
-    &[data-size='sm'] {
-      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
-    }
-
-    &[data-size='lg'] {
-      --ui-input-height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
-    }
-
-    &[data-size='xl'] {
-      --ui-input-height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
-    }
-  }
-
-  /*
-   * The text of a control one types into or opens: 14px, and 16px on a touch screen, since Safari
-   * on iOS zooms the page into a focused field whose text is smaller and the layout shifts. By the
-   * pointer, not by the width: an iPad is as wide as a laptop and zooms all the same. So
-   * --input-font-size is the size under a mouse alone.
-   */
-  :is(
-    .control-text,
-    .control,
-    .control-group,
-    .control-group-input,
-    .overlay-input,
-    [data-slot='autocomplete-input'],
-    [data-slot='color-picker-channel-input'],
-    [data-slot='color-picker-input'],
-    [data-slot='combobox-chips'],
-    :where([data-slot='combobox-chips']) > [data-slot='combobox-input'],
-    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *)),
-    [data-slot='command-input'],
-    [data-slot='date-input'],
-    [data-slot='date-input-segment'],
-    [data-slot='date-picker-group'],
-    [data-slot='date-picker-input'],
-    [data-slot='field-control'],
-    [data-slot='input'],
-    [data-slot='input-group'],
-    [data-slot='input-group-input'],
-    [data-slot='number-input-control'],
-    [data-slot='number-input-group'],
-    [data-slot='password-input-control'],
-    [data-slot='phone-input'],
-    [data-slot='phone-input-dial'],
-    [data-slot='select-input'],
-    [data-slot='select-trigger'],
-    [data-slot='textarea'],
-    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)),
-    [data-slot='time-input-segment'],
-    [data-slot='toolbar-input']
-  ) {
+  :is(.control-text, .control, .control-group, .control-group-input, .overlay-input) {
     font-size: var(--input-font-size, var(--text-md));
     line-height: var(--input-line-height, var(--text-md--line-height));
 
@@ -97,32 +10,10 @@
     }
   }
 
-  /*
-   * A text input's or a select-like trigger's frame: the control border (Lc 45), darker under the
-   * pointer; focused, the border and a 1px outline in the focus colour make 2px. Its height is
-   * --ui-input-height, set by the control's own size (above) or by a group around it, the medium
-   * one otherwise.
-   */
-  :is(
-    .control,
-    .overlay-input,
-    [data-slot='autocomplete-input'],
-    [data-slot='color-picker-channel-input'],
-    [data-slot='color-picker-input'],
-    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *)),
-    [data-slot='field-control'],
-    [data-slot='input'],
-    [data-slot='password-input-control'],
-    [data-slot='select-trigger'],
-    [data-slot='textarea'],
-    [data-slot='toolbar-input']
-  ) {
+  :is(.control, .overlay-input) {
     width: 100%;
     min-width: 0;
-    height: var(
-      --ui-input-height,
-      var(--input-height-md, var(--input-height, var(--height-control-md)))
-    );
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
     padding-inline: var(--input-padding, 0.75rem);
     border-style: solid;
     border-width: var(--input-border-width, 1px);
@@ -165,10 +56,6 @@
       opacity: var(--opacity-disabled);
     }
 
-    /*
-     * Read-only (ui-sdk's `data-readonly`): seen, not changed, so it looks still: a muted fill, no
-     * darker border under the pointer.
-     */
     &[data-readonly] {
       background-color: var(--surface-muted);
 
@@ -180,29 +67,12 @@
     }
   }
 
-  /*
-   * A frame that shows the focus of an input inside it. It doesn't clip what's inside: a button in
-   * it takes taps 44px around it on a touch screen (`tap-target`), past the field's edges, so what
-   * fills the field's ends rounds its own corners.
-   */
-  :is(
-    .control-group,
-    [data-slot='combobox-chips'],
-    [data-slot='date-input'],
-    [data-slot='date-picker-group'],
-    [data-slot='input-group'],
-    [data-slot='number-input-group'],
-    [data-slot='phone-input'],
-    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))
-  ) {
+  .control-group {
     display: flex;
     align-items: center;
     width: 100%;
     min-width: 0;
-    height: var(
-      --ui-input-height,
-      var(--input-height-md, var(--input-height, var(--height-control-md)))
-    );
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
     border-style: solid;
     border-width: var(--input-border-width, 1px);
     border-color: var(--input-border, var(--border-control));
@@ -225,7 +95,6 @@
       outline-color: var(--focus);
     }
 
-    /* Red as a control in it is: a Field's error, or the control's own (`aria-invalid`). */
     &:is([data-invalid], :has([aria-invalid='true'])) {
       border-color: var(--border-danger);
 
@@ -239,7 +108,6 @@
       opacity: var(--opacity-disabled);
     }
 
-    /* Read-only, as a `control` is: by its own `data-readonly` or a control's in it. */
     &:is([data-readonly], :has([data-readonly])) {
       background-color: var(--surface-muted);
 
@@ -251,58 +119,19 @@
     }
   }
 
-  /*
-   * A part at an end of a control group fills its corner: the group's radius less its border, so a
-   * button's hover and press fill (or a browser's autofill) keeps the field's shape without the
-   * group clipping it.
-   */
-  :is(
-    .control-group-edge,
-    .control-group-input,
-    .control-group-button,
-    .overlay-button,
-    .overlay-trigger,
-    .overlay-clear,
-    [data-slot='autocomplete-clear'],
-    [data-slot='autocomplete-trigger'],
-    [data-slot='combobox-clear'],
-    :where([data-slot='combobox-chips']) > [data-slot='combobox-input'],
-    [data-slot='combobox-trigger'],
-    [data-slot='date-picker-input'],
-    [data-slot='date-picker-trigger'],
-    [data-slot='input-group-button'],
-    [data-slot='input-group-input'],
-    [data-slot='number-input-control'],
-    [data-slot='number-input-decrement'],
-    [data-slot='number-input-increment']
-  ) {
+  :is(.control-group-edge, .control-group-input, .control-group-button, .overlay-button, .overlay-trigger, .overlay-clear) {
     &:first-child {
-      border-start-start-radius: calc(
-        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
-      );
-      border-end-start-radius: calc(
-        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
-      );
+      border-start-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
     }
 
     &:last-child {
-      border-start-end-radius: calc(
-        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
-      );
-      border-end-end-radius: calc(
-        var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px)
-      );
+      border-start-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
     }
   }
 
-  /* A bare input inside a control group. */
-  :is(
-    .control-group-input,
-    :where([data-slot='combobox-chips']) > [data-slot='combobox-input'],
-    [data-slot='date-picker-input'],
-    [data-slot='input-group-input'],
-    [data-slot='number-input-control']
-  ) {
+  .control-group-input {
     flex: 1;
     width: 100%;
     min-width: 0;
@@ -317,24 +146,7 @@
     }
   }
 
-  /*
-   * An icon-sized button inside a control group: 32px wide and as tall as the field, and on a touch
-   * screen it takes taps 44px around it (tap-target.css lists it).
-   */
-  :is(
-    .control-group-button,
-    .overlay-button,
-    .overlay-trigger,
-    .overlay-clear,
-    [data-slot='autocomplete-clear'],
-    [data-slot='autocomplete-trigger'],
-    [data-slot='combobox-clear'],
-    [data-slot='combobox-trigger'],
-    [data-slot='date-picker-trigger'],
-    [data-slot='input-group-button'],
-    [data-slot='number-input-decrement'],
-    [data-slot='number-input-increment']
-  ) {
+  :is(.control-group-button, .overlay-button, .overlay-trigger, .overlay-clear) {
     position: relative;
     display: flex;
     flex-shrink: 0;
@@ -365,14 +177,7 @@
     }
   }
 
-  /*
-   * A field whose input is its own frame, with buttons and icons lying over its ends: so a popup
-   * placed against the input (a combobox's, an autocomplete's) lines up with the whole field. The
-   * group says which are there, by the end of their `data-slot`: --trigger, --clear, --addon-start
-   * and --addon-end are the room each takes, 0 without it. Its addons go before its buttons, so the
-   * last button rounds the field's end.
-   */
-  :is(.overlay-group, [data-slot='autocomplete-input-group'], [data-slot='combobox-input-group']) {
+  .overlay-group {
     position: relative;
     width: 100%;
     min-width: 0;
@@ -394,22 +199,10 @@
     }
   }
 
-  /*
-   * The frame of an `overlay-group`: a `control` that leaves room for what lies over it, darker
-   * while the pointer is on any of the group, a button over it too. A combobox's input alone has
-   * its own frame; among chips the chips' frame holds it.
-   */
-  :is(
-    .overlay-input,
-    [data-slot='autocomplete-input'],
-    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *))
-  ) {
+  .overlay-input {
     padding-inline-start: calc(var(--input-padding, 0.5rem) + var(--addon-start, 0px));
-    padding-inline-end: calc(
-      var(--input-padding, 0.5rem) + var(--addon-end, 0px) + var(--clear, 0px) + var(--trigger, 0px)
-    );
+    padding-inline-end: calc(var(--input-padding, 0.5rem) + var(--addon-end, 0px) + var(--clear, 0px) + var(--trigger, 0px));
 
-    /* Weak (`:where`), so focus and an error still win. */
     @media (hover: hover) {
       &:where(:hover > *) {
         border-color: var(--input-border-hover, var(--border-control-hover));
@@ -425,19 +218,7 @@
     }
   }
 
-  /*
-   * A `control-group-button` over the end of an `overlay-group`'s input, 1px in from its border:
-   * the trigger at the end, the clear button before it.
-   */
-  :is(
-    .overlay-button,
-    .overlay-trigger,
-    .overlay-clear,
-    [data-slot='autocomplete-clear'],
-    [data-slot='autocomplete-trigger'],
-    [data-slot='combobox-clear'],
-    [data-slot='combobox-trigger']
-  ) {
+  :is(.overlay-button, .overlay-trigger, .overlay-clear) {
     position: absolute;
     inset-block: var(--input-border-width, 1px);
     height: auto;
@@ -448,12 +229,11 @@
     }
   }
 
-  :is(.overlay-trigger, [data-slot='autocomplete-trigger'], [data-slot='combobox-trigger']) {
+  .overlay-trigger {
     inset-inline-end: var(--input-border-width, 1px);
   }
 
-  /* Shown while there is something to clear: it fades in, so the field's end doesn't jump. */
-  :is(.overlay-clear, [data-slot='autocomplete-clear'], [data-slot='combobox-clear']) {
+  .overlay-clear {
     inset-inline-end: calc(var(--input-border-width, 1px) + var(--trigger, 0px));
     transition-property: opacity;
     transition-duration: var(--transition-duration-fast);
@@ -464,8 +244,7 @@
     }
   }
 
-  /* An icon over an `overlay-group`'s input, at its start or before its buttons. */
-  :is(.overlay-addon, [data-slot='combobox-addon']) {
+  .overlay-addon {
     pointer-events: none;
     position: absolute;
     inset-block: var(--input-border-width, 1px);
@@ -483,9 +262,7 @@
     }
 
     &[data-align='end'] {
-      inset-inline-end: calc(
-        var(--input-border-width, 1px) + 0.625rem + var(--clear, 0px) + var(--trigger, 0px)
-      );
+      inset-inline-end: calc(var(--input-border-width, 1px) + 0.625rem + var(--clear, 0px) + var(--trigger, 0px));
     }
   }
 }

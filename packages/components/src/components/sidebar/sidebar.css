@@ -823,7 +823,7 @@
       }
     }
 
-    /* No bar (`scrollbar-none`, shared/scrollbar.css): a classic one would push the icons aside. */
+    /* No bar (`scrollbar-none`, looks/scrollbar.css): a classic one would push the icons aside. */
     [data-slot='sidebar-content'] {
       scrollbar-gutter: auto;
       scrollbar-width: none;
@@ -892,7 +892,7 @@
         }
       }
 
-      /* No bar (`scrollbar-none`, shared/scrollbar.css): a classic one would push the icons aside. */
+      /* No bar (`scrollbar-none`, looks/scrollbar.css): a classic one would push the icons aside. */
       [data-slot='sidebar-content'] {
         scrollbar-gutter: auto;
         scrollbar-width: none;

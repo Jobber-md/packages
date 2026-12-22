@@ -1,5 +1,17 @@
 /* Written by scripts/looks.mjs from styles/looks/, never by hand: what command.css shares with others. */
 @layer components {
+  [data-slot='command-input'] {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+}
+
+@layer components {
   [data-slot='command-item'] {
     --ui-popup-item-height: var(--popup-item-height, var(--height-control-md));
     --ui-popup-item-padding: var(--popup-item-padding, 0.5rem);

@@ -22,7 +22,7 @@ export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & {
  * On ui-sdk: a native `<input>`, wired to the Field it's in (its label, description, error
  * and `aria-invalid`; `data-invalid` for the styles). `value` and `onValueChange(value,
  * details)` control it; a native `onChange` still works. Its `data-slot` is `input`; its look is
- * CSS (shared/control.css), by `data-size`.
+ * CSS (input.css), by `data-size`.
  */
 export function Input({ size = 'md', ...props }: InputProps) {
   return <Headless.Input {...defined(props)} data-size={size} />;

@@ -1,5 +1,143 @@
 /* Written by scripts/looks.mjs from styles/looks/, never by hand: what number-input.css shares with others. */
 @layer components {
+  [data-slot='number-input-group'] {
+    --ui-input-height: var(--input-height-md, var(--input-height, var(--height-control-md)));
+
+    &[data-size='sm'] {
+      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
+    }
+
+    &[data-size='lg'] {
+      --ui-input-height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
+    }
+
+    &[data-size='xl'] {
+      --ui-input-height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
+    }
+  }
+
+  :is([data-slot='number-input-control'], [data-slot='number-input-group']) {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  [data-slot='number-input-group'] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
+    border-style: solid;
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--input-border-hover, var(--border-control-hover));
+      }
+    }
+
+    &:focus-within {
+      border-color: var(--focus);
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--focus);
+    }
+
+    &:is([data-invalid], :has([aria-invalid='true'])) {
+      border-color: var(--border-danger);
+
+      &:focus-within {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &:is([data-readonly], :has([data-readonly])) {
+      background-color: var(--surface-muted);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--input-border, var(--border-control));
+        }
+      }
+    }
+  }
+
+  :is([data-slot='number-input-control'], [data-slot='number-input-decrement'], [data-slot='number-input-increment']) {
+    &:first-child {
+      border-start-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+    }
+
+    &:last-child {
+      border-start-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+    }
+  }
+
+  [data-slot='number-input-control'] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding-inline: var(--input-padding, 0.5rem);
+    background-color: transparent;
+    color: var(--input-text, var(--text-neutral));
+    outline-style: none;
+
+    &::placeholder {
+      color: var(--input-placeholder, var(--text-neutral-subtle));
+    }
+  }
+
+  :is([data-slot='number-input-decrement'], [data-slot='number-input-increment']) {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 100%;
+    color: var(--text-neutral-muted);
+    outline-style: none;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &:focus-visible {
+      background-color: var(--bg-neutral-subtle-hover);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+    }
+  }
+}
+
+@layer components {
   @media (pointer: coarse) {
     :is([data-slot='number-input-decrement'], [data-slot='number-input-increment'])::before {
       content: '';

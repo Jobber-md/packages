@@ -7,6 +7,8 @@
  * (`--input-*`).
  */
 
+@import './textarea.look.css';
+
 @layer components {
   [data-slot='textarea'] {
     height: auto;

@@ -45,12 +45,11 @@ test('a component imports its share of the looks, before its own rules', () => {
 /** Every component, one without CSS of its own too: its parts may be dressed in another's file. */
 const folders = readdirSync(new URL('components/', src)).toSorted((a, b) => b.length - a.length);
 
-/** The parts of other components that a stylesheet's rules are for, wherever those parts stand. */
-function strangers(file) {
-  const own = file.split('/')[0];
+/** The parts a stylesheet's rules are for, wherever those parts stand. */
+function dressed(path) {
   const found = new Set();
 
-  postcss.parse(read(`components/${file}`)).walkRules((rule) => {
+  postcss.parse(read(path)).walkRules((rule) => {
     for (let at = rule.parent; at; at = at.parent) {
       if (at.type === 'rule') {
         return;
@@ -64,13 +63,22 @@ function strangers(file) {
     })) {
       const slot = slotOf(selector);
 
-      if (slot !== undefined && ownerOf(slot, folders) !== own && ownerOf(slot) !== own) {
+      if (slot !== undefined) {
         found.add(slot);
       }
     }
   });
 
   return [...found].toSorted(byName);
+}
+
+/** Those of them that are other components'. */
+function strangers(file) {
+  const own = file.split('/')[0];
+
+  return dressed(`components/${file}`).filter(
+    (slot) => ownerOf(slot, folders) !== own && ownerOf(slot) !== own,
+  );
 }
 
 /*
@@ -106,7 +114,6 @@ const known = {
   ],
 
   'command.css': ['dialog-content'],
-  'date-input.css': ['time-input', 'time-input-segment'],
   'date-time-picker.css': ['date-picker-group'],
   'diagram.css': ['toolbar-button'],
   'kbd.css': [
@@ -149,11 +156,11 @@ test("a component's file dresses no other's part by itself, but for the ones kno
  * What foundation.css brings is on every page of an app that takes one component's file, so it
  * dresses no part. These looks aren't shared out yet: a list to empty too.
  */
-const unshared = ['control.css', 'prose.css', 'scroll-fade.css', 'scrollbar.css', 'sidebar.css'];
+const unshared = ['prose.css'];
 
 test('foundation.css dresses no part, but for the looks not shared out yet', () => {
-  const dressing = readdirSync(new URL('styles/shared/', src)).filter((file) =>
-    /\[data-slot='/.test(read(`styles/shared/${file}`).replace(/\/\*[\s\S]*?\*\//g, '')),
+  const dressing = readdirSync(new URL('styles/shared/', src)).filter(
+    (file) => dressed(`styles/shared/${file}`).length > 0,
   );
 
   assert.deepEqual(dressing.toSorted(byName), unshared);

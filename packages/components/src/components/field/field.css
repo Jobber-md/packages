@@ -15,6 +15,8 @@
  * `--input-*`.
  */
 
+@import './field.look.css';
+
 @layer components {
   [data-slot='field'],
   [data-slot='field-skeleton'] {

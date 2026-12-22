@@ -1,0 +1,70 @@
+/*
+ * What moves with the sidebar as it folds into the icon strip (`sidebar-collapsed:`, tokens.ts),
+ * for the sidebar's own parts and for what an app puts in it (its brand, tabs of its own).
+ *
+ * `sidebar-glide`: the sidebar's clock, the one its width moves on: quick off the mark, no stop
+ * at the end. Name what moves beside it, in a rule of the app's own (`transition-property:
+ * translate`). With Tailwind that is `transition-[translate] sidebar-glide`, and `transition-*`
+ * sets a clock too, a layer above this rule, so the bridge offers the look as a utility as well
+ * (scripts/bridge.mjs). The kit's parts that move with the width (the sidebar, its brand) write the
+ * clock in components/sidebar/sidebar.css, beside what each of them moves: with reduced motion a
+ * list here couldn't take that back from a part's own rule, which comes later.
+ *
+ * `sidebar-fade`: text that fades out in the strip. It keeps its own width and the moving edge
+ * clips it, so no ellipsis comes and goes on the way. Opacity on ease-in-out: on ease-out it
+ * would be gone in the first frames. The strip's condition stands twice, as in
+ * components/sidebar/sidebar.css, which says why.
+ */
+@layer components {
+  .sidebar-glide {
+    transition-duration: var(--transition-duration-slow);
+    transition-timing-function: var(--ease-drawer);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+  }
+
+  :is(
+    .sidebar-fade,
+    [data-slot='sidebar-brand-name'],
+    [data-slot='sidebar-group-label'],
+    [data-slot='sidebar-menu-badge'],
+    [data-slot='sidebar-menu-label']
+  ) {
+    white-space: nowrap;
+    transition-property: opacity;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-in-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-property: none;
+    }
+
+    &:where(
+      [data-sidebar='closed']
+        :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
+          [data-slot='drawer-content'] *,
+          [data-collapsible='none'],
+          [data-collapsible='none'] *
+        )
+    ) {
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    @media (width < 64rem) {
+      &:where(
+        [data-sidebar='auto']
+          :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
+            [data-slot='drawer-content'] *,
+            [data-collapsible='none'],
+            [data-collapsible='none'] *
+          )
+      ) {
+        pointer-events: none;
+        opacity: 0;
+      }
+    }
+  }
+}

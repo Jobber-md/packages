@@ -1,6 +1,6 @@
 /*
  * Autocomplete: an input in a text input's frame with its buttons over its end (`overlay-group`
- * and `overlay-*`, shared/control.css) whose suggestions open in a raised panel
+ * and `overlay-*`, looks/control.css) whose suggestions open in a raised panel
  * (`popup-surface`, looks/popup.css) of `list-row` options (looks/list.css). `data-size`
  * on the input is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. What a
  * project may set (README, "Component tokens"): the field's `--input-*`, the list's `--popup-*` and
