@@ -35,26 +35,18 @@ pnpm add @jobber-space/components @jobber-space/form
 ```
 
 The app's stylesheet imports the kit's styles: the theme and every component's look, nested rules in
-`@layer components`, so the app's own utilities win over them. An app on Tailwind CSS 4 imports them after it, with the
-theme's tokens as utilities (`bg-surface`, `rounded-md`):
+`@layer components`, so the app's own utilities win over them:
 
 ```css
 /* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style wins over it. */
 @layer ui-sdk;
 
-@import 'tailwindcss';
-@import '@jobber-space/components/tailwind.css';
-@import '@jobber-space/form/form.css';
-```
-
-An app without Tailwind imports the plain CSS alone:
-
-```css
-@layer ui-sdk;
-
 @import '@jobber-space/components/styles.css';
 @import '@jobber-space/form/form.css';
 ```
+
+An app on Tailwind CSS 4 imports them after `tailwindcss`, and names the theme's tokens as utilities (`bg-surface`,
+`rounded-md`) in an `@theme` file of its own (`packages/components/README.md`, "On Tailwind").
 
 Each component is its own entry, `@jobber-space/components/<component>`:
 
@@ -78,8 +70,8 @@ left unset keeps the theme's default.
 - **The look:** `--roundness` (every radius); `--density` (1 as designed, 0.875 compact, 1.125 roomy: the controls'
   sizes and the containers' default padding). These two go on `:root`, or on an element with `data-color-scheme` (a
   preview in its own scheme): the radii and the controls' sizes are computed where the page and each scope declare
-  them, so on another element they change only the containers' padding. The colours are computed from the company's colour by `generateColors`
-  and written with `themeToCss` (`packages/components/README.md`, "Theme"), not set as variables by hand.
+  them, so on another element they change only the containers' padding. The colours are variables too, each set on
+  `:root, [data-color-scheme]` (`packages/components/README.md`, "Theme").
 - **A container's padding and radius,** each `--<name>-padding` and `--<name>-radius`:
 
   | Container                                                               | Variables                                                                      |

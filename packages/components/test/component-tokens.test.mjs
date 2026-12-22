@@ -2,20 +2,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { componentTokens } from '../dist/theme/index.js';
-import { componentTokens as read } from '../scripts/component-tokens.mjs';
+import { componentTokens as readTokens } from './component-tokens.mjs';
 
 const css = (file) =>
   readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
-/* The list is a promise to apps, so it is the CSS's own: nothing in it that no rule reads. */
-test('componentTokens is what scripts/component-tokens.mjs reads from the CSS', () => {
-  assert.ok(read().length > 100);
-  assert.deepEqual(
-    componentTokens,
-    read(),
-    'run `pnpm --filter @jobber-space/components component-tokens` and build',
-  );
+/* Read from the CSS, so a variable no rule reads can't be in it. */
+const componentTokens = readTokens();
+
+test('the components read variables an app may set', () => {
+  assert.ok(componentTokens.length > 100);
 });
 
 /*
@@ -193,7 +189,7 @@ test('a current navigation link still shows the pointer', () => {
   assert.ok(link.indexOf('--navigation-menu-item-selected-bg') < link.indexOf('&:hover'));
 });
 
-/* A private copy is the kit's business: an app reading the list gets the value behind it. */
+/* A private copy is the kit's business: what a variable is by default is the value behind it. */
 test('no default names a private variable', () => {
   for (const { name, defaults } of componentTokens) {
     assert.ok(defaults.length > 0, name);

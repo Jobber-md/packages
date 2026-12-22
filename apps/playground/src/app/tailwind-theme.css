@@ -1,11 +1,22 @@
 /*
- * The bridge between the kit's tokens and Tailwind: written by scripts/bridge.mjs from
- * src/styles/tokens.ts, never edited. It holds no token's value: each key of Tailwind's theme reads
- * the kit's custom property (tokens.css, themes/default.css), so `rounded-md` is
- * `border-radius: var(--radius-md)`. `inline reference` writes no variable of its own, so a key
- * of the same name as its token is no loop.
+ * The kit's tokens and the playground's own as Tailwind's utilities (`bg-surface`, `rounded-md`,
+ * `bg-hero`), and the variants and utilities that go with them. An app on Tailwind has a file of
+ * its own like this one, imported after the kit's styles.css, and may start from a copy: keep the
+ * keys it uses, add its own (test/tailwind-theme.test.mjs holds this one to the kit's tokens).
+ *
+ * It holds no value: each key reads a custom property, so `rounded-md` is
+ * `border-radius: var(--radius-md)`.
+ *
+ * - `inline` puts that `var()` in the utility, where the element is, so it follows the nearest
+ *   `data-color-scheme`. Without it Tailwind declares `--background-color-surface: var(--surface)`
+ *   on :root, computed there once, and a dark preview on a light page stays light.
+ * - `reference` writes no variable, so a key named as its token (`--radius-md`) is no loop.
  */
 @theme inline reference {
+  /*
+   * Tailwind's own scales go, so what is left is the design's. `--text-*` clears `--text-color-*`
+   * too, so it comes before the colours.
+   */
   --color-*: initial;
   --text-*: initial;
   --radius-*: initial;
@@ -214,8 +225,16 @@
   --transition-duration-slow: var(--transition-duration-slow);
   --scale-press: var(--scale-press);
   --opacity-disabled: var(--opacity-disabled);
+
+  /* The playground's own (tokens.css). */
+  --color-promo: var(--promo);
+  --color-hero: var(--hero);
 }
 
+/*
+ * `dark:` goes by the scheme on <html> or on the nearest scope, not by the system alone as
+ * Tailwind's does. A light scope inside a dark one is left out, one level deep.
+ */
 @custom-variant dark {
   &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *):not(
       :where(
@@ -238,34 +257,38 @@
   }
 }
 
+/*
+ * `sidebar-collapsed:`, the sidebar's icon strip, for what is inside it: folded by the reader
+ * (`closed`), or by itself on a tablet (`auto`). Never in the phone's drawer.
+ */
 @custom-variant sidebar-collapsed {
   &:where(
-      [data-sidebar='closed']
+    [data-sidebar='closed']
+      :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
+        [data-slot='drawer-content'] *,
+        [data-collapsible='none'],
+        [data-collapsible='none'] *
+      )
+  ) {
+    @slot;
+  }
+
+  @media (width < 64rem) {
+    &:where(
+      [data-sidebar='auto']
         :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
           [data-slot='drawer-content'] *,
           [data-collapsible='none'],
           [data-collapsible='none'] *
         )
     ) {
-    @slot;
-  }
-
-  @media (width < 64rem) {
-    &:where(
-        [data-sidebar='auto']
-          :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
-            [data-slot='drawer-content'] *,
-            [data-collapsible='none'],
-            [data-collapsible='none'] *
-          )
-      ) {
       @slot;
     }
   }
 }
 
 /*
- * `container`, as its class in shared/container.css: Tailwind has one of its own, whose steps by
+ * `container`, the kit's class of the same name: Tailwind has one of its own, whose steps by
  * breakpoint would win over the class. Here the declarations come after Tailwind's and replace them.
  */
 @utility container {
@@ -280,7 +303,7 @@
 }
 
 /*
- * `sidebar-glide`, the sidebar's clock, as its class in shared/sidebar.css: beside
+ * `sidebar-glide`, the sidebar's clock, the kit's class of the same name: beside
  * `transition-[translate]`, which sets a duration and an easing too, only a utility that sets
  * Tailwind's own variables for them keeps the sidebar's.
  */

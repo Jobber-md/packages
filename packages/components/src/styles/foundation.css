@@ -16,7 +16,7 @@
 
 /*
  * The tokens, plain: the shape, the sizes, the type, the motion and the scheme (tokens.css), and
- * the colours (themes/default.css, generateColors' output for the kit's seeds).
+ * the colours (themes/default.css).
  */
 @import './tokens.css';
 @import './themes/default.css';

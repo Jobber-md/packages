@@ -2,18 +2,13 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
-@import '@jobber-space/components/tailwind.css';
+@import '@jobber-space/components/styles.css';
 @import '@jobber-space/editor/editor.css';
 @import '@jobber-space/form/form.css';
-/* The playground's own theme, after the kit's: theme.config.ts, written by `jobber-theme`. */
-@import '../../.theme/tailwind.css';
+/* The playground's own, as an app has them: its tokens, their utilities, its tone and sizes. */
+@import './tokens.css';
+@import './tailwind-theme.css';
 @import './variants.css';
-
-/* Geist, which next/font puts on <html> (src/lib/fonts.ts), as the kit's families. */
-:root {
-  --font-family-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-family-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
-}
 
 body {
   @apply bg-surface font-sans text-neutral;

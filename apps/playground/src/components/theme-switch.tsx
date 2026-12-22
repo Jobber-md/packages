@@ -4,7 +4,7 @@ import { MoonIcon, SunIcon } from 'lucide-react';
 import type { MouseEvent } from 'react';
 
 import { Button } from '@jobber-space/components/button';
-import { colorScheme } from '@jobber-space/components/theme';
+import { colorScheme } from '@jobber-space/components/color-scheme';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 
 import { cn } from '#/lib/cn';

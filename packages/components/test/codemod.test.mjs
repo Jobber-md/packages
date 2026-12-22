@@ -66,12 +66,12 @@ test("appearance is variant on the kit's components only", () => {
   assert.match(text, /let a: CardVariant;/);
 });
 
-test('a stylesheet imports tailwind.css and no longer scans the kit', () => {
+test('a stylesheet imports styles.css and no longer scans the kit', () => {
   const { text } = transformStyles(
     "@import 'tailwindcss';\n@import '@jobber-space/components/theme.css';\n@source '../node_modules/@jobber-space/components';\n",
   );
 
-  assert.equal(text, "@import 'tailwindcss';\n@import '@jobber-space/components/tailwind.css';\n");
+  assert.equal(text, "@import 'tailwindcss';\n@import '@jobber-space/components/styles.css';\n");
 });
 
 test("data-appearance is data-variant where it is Radio's or RowList's", () => {
@@ -141,21 +141,19 @@ test('a shared look under a variant is listed, a bare one and a utility are not'
   );
 });
 
-test('the shared looks listed are every class that is no utility of the bridge', async () => {
+test('the shared looks listed are every class that is no utility of its own', async () => {
   const classes = cssOf('styles/shared/').flatMap((css) =>
     [...css.replace(/@import[^;]*;/g, '').matchAll(/\.([a-z][a-z-]*[a-z])(?![\w-])/g)].map(
       ([, name]) => name,
     ),
   );
-  const bridge = readFileSync(new URL('styles/bridge.css', src), 'utf8');
-  // Tailwind's own utility too, so it takes a variant.
-  const tailwinds = ['scrollbar-none'];
+  // An app declares the first two as utilities (README, "On Tailwind"), and the third is Tailwind's
+  // own too, so they take a variant.
+  const utilities = ['container', 'sidebar-glide', 'scrollbar-none'];
 
   assert.deepEqual(
     sharedLooks,
-    [...new Set(classes)]
-      .filter((name) => !bridge.includes(`@utility ${name} {`) && !tailwinds.includes(name))
-      .toSorted(),
+    [...new Set(classes)].filter((name) => !utilities.includes(name)).toSorted(),
   );
 });
 
@@ -276,19 +274,13 @@ test("the colours listed by part are those the part's states change", () => {
 test('what the notes and the README say to write builds in an app on Tailwind', async () => {
   const styles = new URL('styles/', src).pathname;
   const compiler = await compileCss(
-    "@layer ui-sdk;\n@import 'tailwindcss';\n@import './tailwind.css';",
+    "@layer ui-sdk;\n@import 'tailwindcss';\n@import './styles.css';",
     styles,
   );
   const none = compiler.build([]);
-  const css = compiler.build([
-    'max-md:scroll-fade-x',
-    'focus-visible:focus-ring',
-    'md:mask-none',
-    'sidebar-collapsed:border-transparent',
-  ]);
+  const css = compiler.build(['max-md:scroll-fade-x', 'focus-visible:focus-ring', 'md:mask-none']);
 
   assert.doesNotMatch(css, /max-md\\:scroll-fade-x|focus-visible\\:focus-ring/);
   assert.match(css, /\.md\\:mask-none/);
-  assert.match(css, /\.sidebar-collapsed\\:border-transparent/);
   assert.doesNotMatch(none, /--background-color-surface\s*:/);
 });

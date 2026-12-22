@@ -17,7 +17,7 @@
  *   `…Appearance` types become `…Variant`;
  * - `data-appearance` becomes `data-variant` where it is the kit's: in a selector on the slot of
  *   Radio or RowList, the two parts that wrote it, and in their own `className`;
- * - in CSS, `@jobber-space/components/theme.css` becomes `tailwind.css`, and an `@source` into the
+ * - in CSS, `@jobber-space/components/theme.css` becomes `styles.css`, and an `@source` into the
  *   kit goes.
  *
  * What it lists breaks with no type error: any other `data-appearance`, which may be the app's own;
@@ -29,7 +29,7 @@ import { readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { themeKeys } from '../dist/styles/tokens.js';
+import { colorNames, renamedVariables } from './theme-keys.mjs';
 
 /** A recipe's name and the `@utility` that took its place. */
 export const recipeUtilities = {
@@ -63,7 +63,7 @@ const appearanceSlots = { Radio: 'radio', RowList: 'row-list' };
 
 /**
  * The shared looks (src/styles/shared/) that are plain classes, so a variant before one draws
- * nothing. `container` and `sidebar-glide` are utilities too (bridge.css) and take one, and so does
+ * nothing. `container` and `sidebar-glide` are utilities of the app's too (README, "On Tailwind") and take one, and so does
  * `scrollbar-none`, which Tailwind has under the same name.
  */
 export const sharedLooks = [
@@ -147,23 +147,6 @@ export const statefulColors = {
 };
 
 const KIT = '@jobber-space/components';
-
-/** The theme's variables Tailwind had under a name of its own: that name, and the kit's. */
-const renamedVariables = new Map(themeKeys.filter(([key, token]) => key !== token));
-
-/** The theme's colours a utility takes (`surface` of `bg-surface`), by the utility. */
-const colorNames = Object.fromEntries(
-  Object.entries({ bg: 'background-color-', border: 'border-color-', text: 'text-color-' }).map(
-    ([utility, namespace]) => [
-      utility,
-      new Set(
-        themeKeys
-          .filter(([key]) => key.startsWith(namespace))
-          .map(([key]) => key.slice(namespace.length)),
-      ),
-    ],
-  ),
-);
 
 /** `import { a, type B, c as d } from '<entry>';` and `import type { … } from …`. */
 export function importsOf(source, entry) {
@@ -496,7 +479,7 @@ export function transformScript(source, { cn = '#/lib/cn' } = {}) {
 export function transformStyles(source) {
   const text = renameSelectors(
     source
-      .replaceAll(`${KIT}/theme.css`, `${KIT}/tailwind.css`)
+      .replaceAll(`${KIT}/theme.css`, `${KIT}/styles.css`)
       .replace(/^[ \t]*@source[^;\n]*@jobber-space\/components[^;\n]*;[ \t]*\n/gm, ''),
   );
 

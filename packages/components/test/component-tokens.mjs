@@ -1,15 +1,13 @@
 /*
- * Writes src/theme/component-tokens.ts: every custom property an app may set on one component, read
- * from the components' own CSS, so the list can't promise a variable no rule reads. Run after a
- * change to one (`pnpm --filter @jobber-space/components component-tokens`);
- * test/component-tokens.test.mjs holds the file and the CSS the same.
+ * Every custom property an app may set on one component, read from the components' own CSS, for the
+ * tests that hold how they are named (component-tokens.test.mjs, the editor's plain-css.test.mjs).
+ * The README's table, "Component tokens", is what an app reads.
  *
  * A public variable is one a rule reads with a fallback (`var(--button-height-md, …)`), whose name
  * is its component's and then what it sets, from the vocabulary below. What the kit or ui-sdk
  * writes itself (`--card-inner-radius`, `--toast-height`) is not one, nor is a private `--ui-*`.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { readdirSync, readFileSync } from 'node:fs';
 
 const src = new URL('../src/', import.meta.url);
 
@@ -179,46 +177,4 @@ export function componentTokens() {
       defaults: [...new Set([...defaults].flatMap(told))],
     }))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
-}
-
-/** The module, as the kit ships it. */
-export function componentTokensModule() {
-  const quote = (text) => `'${text.replaceAll("'", "\\'")}'`;
-
-  const tokens = componentTokens();
-  const lines = tokens.map(
-    (token) =>
-      `  { name: ${quote(token.name)}, component: ${quote(token.component)}, defaults: [${token.defaults.map(quote).join(', ')}] },`,
-  );
-
-  return `/*
- * Written by scripts/component-tokens.mjs from the components' CSS, never by hand.
- */
-
-/** A custom property an app may set for one component, on the page or on any element around it. */
-export interface ComponentToken {
-  /** Its name without dashes: \`button-height-md\`. */
-  name: string;
-  /** Whose it is, a variant or a part of it included: \`button\`, \`button-outline\`, \`card-title\`. */
-  component: string;
-  /**
-   * What the component takes where an app sets nothing: one value, or several where it depends on
-   * the size, the tone or the part that reads it.
-   */
-  defaults: readonly string[];
-}
-
-/** Every custom property an app may set on one component (README, "Component tokens"). */
-export const componentTokens: readonly ComponentToken[] = [
-${lines.join('\n')}
-];
-
-/** The name of one of them: what \`components\` of \`defineTheme\` takes. */
-export type ComponentTokenName =
-${tokens.map((token) => `  | '${token.name}'`).join('\n')};
-`;
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  writeFileSync(new URL('theme/component-tokens.ts', src), componentTokensModule());
 }

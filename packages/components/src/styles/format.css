@@ -1,8 +1,0 @@
-/*
- * Only for oxfmt's Tailwind class sorting (oxfmt.config.ts): the tokens and the bridge alone have
- * no utilities to sort by. Not shipped.
- */
-@import 'tailwindcss';
-@import './tokens.css';
-@import './themes/default.css';
-@import './bridge.css';

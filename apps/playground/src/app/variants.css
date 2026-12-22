@@ -4,7 +4,7 @@
  * src/variants.ts, for the types. Outside layers, or they would lose to the kit's own.
  */
 
-/* What generateColors('#7c3aed') gives for the primary role, so it holds the theme's contrast. */
+/* Shades of #7c3aed, chosen to hold the contrast the kit's own tones do. */
 [data-tone='premium'] {
   --tone-subtle: light-dark(#f3f1ff, #1f1b2f);
   --tone-subtle-hover: light-dark(#f8f7ff, #191723);

@@ -7,8 +7,8 @@ import { createLocalStorage, createPreference } from '@ui-sdk/core';
  */
 
 /**
- * The sidebar open or closed: `data-sidebar` on <html>, which the `sidebar-collapsed:`
- * variant (styles/tokens.ts) reads, kept in localStorage and shared between tabs.
+ * The sidebar open or closed: `data-sidebar` on <html>, which sidebar.css and an
+ * app's `sidebar-collapsed:` variant go by, kept in localStorage and shared between tabs.
  *
  * `auto` (nothing chosen) is the width's own: the labels from 64rem, the icon strip on a
  * tablet below it, where an open sidebar took a third of a 768px screen and the lists' filters
@@ -36,7 +36,7 @@ export type SidebarPreferenceValue = 'auto' | 'open' | 'closed';
 /** The phone: the drawer instead of the sidebar (`md`). */
 export const MOBILE_QUERY = '(width < 48rem)';
 
-/** A tablet and up to `lg`: `auto` is the icon strip there (the variant in styles/tokens.ts has the same width). */
+/** A tablet and up to `lg`: `auto` is the icon strip there (sidebar.css has the same width). */
 export const TABLET_QUERY = '(width < 64rem)';
 
 /**

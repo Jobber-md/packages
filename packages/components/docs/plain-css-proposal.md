@@ -2,6 +2,10 @@
 
 Status: a proposal, its design agreed. Nothing in the kit has changed yet.
 
+Since then the theme's configuration and the bridge left the kit (0.0.15): `tokens.ts`, `bridge.css`, `tailwind.css`, the
+colours' generator and `@jobber-space/components/theme`, where this text speaks of them, are gone. An app's theme is its own
+CSS (README, "Theme", "On Tailwind").
+
 The goal:
 
 1. The kit's CSS is plain CSS: no `@apply`, `@utility`, `@theme`, `@variant`, `theme()` or `--spacing()`. It works in

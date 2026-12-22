@@ -21,8 +21,8 @@ function pauseTransitions() {
  * one frame.
  *
  * The theme, ui-sdk's colour scheme: `data-color-scheme` on <html>, `system`, `light` or
- * `dark`. The theme styles by it (tokens.css, tokens.ts): the dark roles and the `dark:` variant match `dark`, and
- * `system` while the system prefers dark, so CSS follows the system by itself.
+ * `dark`. The CSS goes by it: `dark`, and `system` while the
+ * system prefers dark (tokens.css, and an app's own `dark:` variant), so it follows the system by itself.
  * The app's <Preferences> (@jobber-space/components/preferences) puts the choice on <html> before the first paint
  * and keeps it current, other tabs included (localStorage's `storage` event). No provider:
  * nothing in React re-renders for it, the page below never renders again.

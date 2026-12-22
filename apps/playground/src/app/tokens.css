@@ -1,0 +1,21 @@
+/*
+ * The playground's own theme, as an app writes one: custom properties over the kit's, in plain CSS
+ * outside layers, so they win wherever the kit's stylesheet stands. It changes none of the kit's,
+ * which is seen here as it is. An app with a brand sets the kit's own here (`--bg-primary`,
+ * `--roundness`, `--card-radius`).
+ */
+
+/* Geist, which next/font puts on <html> (src/lib/fonts.ts), as the kit's families. */
+:root {
+  --font-family-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-family-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* A colour stands on every scope too, or a dark preview on a light page would keep the page's. */
+:root,
+[data-color-scheme] {
+  /* A notice of an offer. */
+  --promo: light-dark(#8a5a00, #ffd27a);
+  /* The plate it lies on. */
+  --hero: light-dark(oklch(0.92 0.0163 257.42), oklch(0.32 0.0244 257.42));
+}

@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/components",
   "version": "0.0.14",
-  "description": "React components on ui-sdk with their theme, in plain CSS, with or without Tailwind CSS 4.",
+  "description": "React components on ui-sdk with an optional theme, in plain CSS.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/packages/issues"
@@ -13,11 +13,7 @@
     "url": "git+https://github.com/Jobber-md/packages.git",
     "directory": "packages/components"
   },
-  "bin": {
-    "jobber-theme": "./bin/jobber-theme.mjs"
-  },
   "files": [
-    "bin",
     "dist",
     "src",
     "codemod",
@@ -32,14 +28,16 @@
   },
   "exports": {
     "./styles.css": "./src/styles/styles.css",
-    "./tailwind.css": "./src/styles/tailwind.css",
     "./required.css": "./src/styles/required.css",
     "./foundation.css": "./src/styles/foundation.css",
-    "./bridge.css": "./src/styles/bridge.css",
     "./theme/*.css": "./src/components/*/*.css",
     "./async-options": {
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
+    },
+    "./color-scheme": {
+      "types": "./dist/color-scheme/index.d.ts",
+      "default": "./dist/color-scheme/index.js"
     },
     "./date": {
       "types": "./dist/date/index.d.ts",
@@ -65,10 +63,6 @@
       "types": "./dist/shortcuts/index.d.ts",
       "default": "./dist/shortcuts/index.js"
     },
-    "./theme": {
-      "types": "./dist/theme/index.d.ts",
-      "default": "./dist/theme/index.js"
-    },
     "./variants": {
       "types": "./dist/variants/index.d.ts",
       "default": "./dist/variants/index.js"
@@ -88,9 +82,6 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "test": "node --test test/*.test.mjs",
-    "default-theme": "node scripts/default-theme.mjs",
-    "bridge": "node scripts/bridge.mjs",
-    "component-tokens": "node scripts/component-tokens.mjs",
     "looks": "node scripts/looks.mjs"
   },
   "dependencies": {
@@ -111,12 +102,6 @@
   },
   "peerDependencies": {
     "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "tailwindcss": "^4.3.5"
-  },
-  "peerDependenciesMeta": {
-    "tailwindcss": {
-      "optional": true
-    }
+    "react-dom": "^19.2.0"
   }
 }

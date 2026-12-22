@@ -2,7 +2,7 @@
  * Sidebar: the app's menu beside the page, which folds to its icons from a tablet up, and the
  * same <nav> in a drawer on a phone. Its look is `data-variant` (`floating` or `flush`) and
  * `data-side` (`start` or `end`) on the <nav>; the page beside it is SidebarInset's
- * `data-variant` (`flush` or `inset`). The icon strip is `sidebar-collapsed:` (tokens.ts), its
+ * `data-variant` (`flush` or `inset`). The icon strip is `data-sidebar` on <html>, its
  * rules stand together at the end of this file, and the text that fades in it is listed in
  * shared/sidebar.css. What moves with the fold moves on one clock, the width's. The menu's
  * parts are sidebarNav's slots (sidebar.primitive.ts): `sidebar-nav`, `sidebar-nav-item`,
@@ -799,8 +799,8 @@
   /*
    * The icon strip: the sidebar folded by the reader (`data-sidebar="closed"`), or by itself below
    * 64rem while they haven't chosen (`auto`). A selector can't hold a media query, so the rules
-   * stand here twice, the same in both: a change to one goes into the other. The condition is the
-   * one of `sidebar-collapsed:` (tokens.ts), in `:where()`, so each rule weighs what the part's own
+   * stand here twice, the same in both: a change to one goes into the other. The condition is
+   * `data-sidebar` on <html>, in `:where()`, so each rule weighs what the part's own
    * rule above does and wins over it by coming after.
    */
   :where(

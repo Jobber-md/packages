@@ -10,13 +10,10 @@ import { Checkbox } from '@jobber-space/components/checkbox';
 import { Input } from '@jobber-space/components/input';
 import { Switch } from '@jobber-space/components/switch';
 import { Tabs, TabsList, TabsTab } from '@jobber-space/components/tabs';
-import { parseTheme, themeToStyle } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
 import { cn } from '#/lib/cn';
-
-import appTheme from '../../theme.config';
 
 /** The two type scales: fluid roles for free text, fixed sizes inside controls. */
 const fluidRoles = [
@@ -137,22 +134,14 @@ const densitySteps = [
 
 /**
  * The theme itself: type in three languages, the role colours, and the same
- * controls under another company colour, roundness and density, light and dark side
- * by side. Each preview is a `data-color-scheme` scope with the colours `generateColors` computes
- * from the company colour (`themeToStyle`), as company settings will; the radii and the
- * controls' sizes follow its --roundness and --density. The two tokens under each are the
- * playground's own (`theme.config.ts`): one fixed, one computed from the company colour.
+ * controls under another roundness and density, light and dark side by side. Each preview is a
+ * `data-color-scheme` scope, whose radii and controls' sizes follow its --roundness and --density.
+ * The two tokens under each are the playground's own (src/app/tokens.css).
  */
 export function ThemeFoundation() {
-  const [brand, setBrand] = useState('#64748b');
   const [roundness, setRoundness] = useState<string>('2');
   const [density, setDensity] = useState<string>('1');
-  const theme = parseTheme({
-    mode: 'simple',
-    brand,
-    roundness: Number(roundness),
-    density: Number(density),
-  });
+  const shape = { '--roundness': roundness, '--density': density } as CSSProperties;
 
   return (
     <>
@@ -256,19 +245,10 @@ export function ThemeFoundation() {
 
       <Card>
         <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
-          Company colour · roundness · density · light and dark
+          Roundness · density · light and dark
         </CardTitle>
         <CardContent className="gap-4">
           <div className="flex flex-wrap items-center gap-4">
-            <label className="flex items-center gap-2 text-md text-neutral">
-              <input
-                type="color"
-                value={brand}
-                onChange={(event) => setBrand(event.target.value)}
-                className="h-control-md w-12 cursor-pointer rounded-md border border-control bg-surface"
-              />
-              <span className="tabular-nums">{brand}</span>
-            </label>
             <ToggleGroup
               value={[roundness]}
               onValueChange={(value) => setRoundness(value[0] ?? roundness)}
@@ -295,14 +275,14 @@ export function ThemeFoundation() {
           <div className="grid gap-4 md:grid-cols-2">
             <div
               data-color-scheme="light"
-              style={themeToStyle(theme, 'light', { base: appTheme }) as CSSProperties}
+              style={shape}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Light" />
             </div>
             <div
               data-color-scheme="dark"
-              style={themeToStyle(theme, 'dark', { base: appTheme }) as CSSProperties}
+              style={shape}
               className="rounded-lg border border-neutral bg-surface p-5 text-neutral"
             >
               <ThemePreview label="Dark" />
@@ -361,8 +341,8 @@ function ThemePreview({ label }: { label: string }) {
         <li className="rounded-md bg-primary-subtle px-2 py-1 text-primary">Current page</li>
       </ul>
       <p className="rounded-md bg-hero px-3 py-2 text-md text-neutral">
-        <span className="font-medium text-promo">The playground’s own tokens:</span> the plate
-        follows the company colour, the words in front don’t.
+        <span className="font-medium text-promo">The playground’s own tokens:</span> a colour for
+        the plate and one for the words in front, each light and dark.
       </p>
       <Card size="sm">
         <CardTitle>Small card</CardTitle>

@@ -4,9 +4,8 @@
  * are: so a look is written once for every tone, and a tone an app adds works in all of them.
  *
  * The kit's tones are its roles as they are (`--bg-primary`, `--text-danger` …), so a role set by
- * hand changes its tone too. An app's own tone is a colour in its theme
- * (`tones: { premium: '#7c3aed' }`): `generateColors` computes it as it does a role, and
- * `themeToCss` writes its `[data-tone='premium']` rule. A rule of that shape in an app's CSS does too.
+ * hand changes its tone too. An app's own tone is a rule of this shape in its CSS
+ * (`[data-tone='premium']`), with a name in its `Variants`.
  *
  * Neutral isn't here: it is each component's own base (a button's label is the page's text, a
  * badge's is muted), which reads the roles, never these, so a neutral part inside a toned one

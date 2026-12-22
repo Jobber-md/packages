@@ -1,8 +1,8 @@
 /*
  * The kit's tokens, plain CSS: the shape, the sizes, the type, the motion and the scheme; the
  * colours are ./themes/default.css. Every value of the look is declared here, and nothing else
- * computes one: bridge.css only names them for Tailwind (`rounded-md` reads `--radius-md`), and
- * tokens.ts lists which.
+ * computes one. An app on Tailwind names them for its utilities in an `@theme` file of its own
+ * (`rounded-md` reads `--radius-md`; the README, "On Tailwind").
  *
  * Three kinds:
  *   1. Inputs: --roundness, --density and --font-scale, one value each, which an app's CSS sets.
@@ -10,16 +10,16 @@
  *   3. Tokens computed from the inputs or the colours (the radii, the controls' sizes, the type,
  *      the elevation), declared on the page and again on every scope (`data-color-scheme`): a
  *      custom property is computed where it is declared and inherited from there, so a scope with
- *      its own --roundness or --density (a preview, `themeToStyle`) gets its own radii and sizes.
+ *      its own --roundness or --density (a preview) gets its own radii and sizes.
  *
- * Dark: `data-color-scheme` on <html> (src/theme: ui-sdk's colour scheme, put there by the app's
+ * Dark: `data-color-scheme` on <html> (src/color-scheme: ui-sdk's, put there by the app's
  * Preferences), `dark`, or `system` while the system prefers dark. It sets `color-scheme` ("The
  * scheme" below), and every colour is one value, `light-dark(light, dark)`, that the browser
- * resolves by it; the `dark` variant (tokens.ts) matches the same two. Any other element with
+ * resolves by it; an app's `dark:` variant matches the same two. Any other element with
  * `data-color-scheme` is a scope of its own: `dark` on a light page, `light` on a dark one.
  *
- * In the `theme` layer, the lowest: an app's own CSS outside layers (`themeToCss`, a tenant's
- * `<style>` in <head>) sets any of them whatever the order of the stylesheets.
+ * In the `theme` layer, the lowest: an app's own CSS outside layers (a company's
+ * `<style>` in <head> too) sets any of them whatever the order of the stylesheets.
  */
 @layer theme {
   :root {

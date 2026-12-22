@@ -1,14 +1,14 @@
 /*
- * The default colours: generateColors() for the kit's own seeds (src/theme/generate-colors.ts,
- * where each is explained), written by scripts/default-theme.mjs. Not edited by hand: change the
- * generator and run the script again; a test holds the two the same.
+ * The kit's default colours, edited by hand. A colour drawn on another holds its contrast (APCA's
+ * Lc: body text 75, a label on a fill 60, an edge 45): test/default-theme.test.mjs names the pairs
+ * and measures them, so a new value that is too weak fails there.
  *
  * Light and dark in one value, light-dark(light, dark): the scheme is `color-scheme` (tokens.css,
  * "The scheme"), so the browser picks a side where the colour is used. Declared on every
  * [data-color-scheme] scope as well as :root: a build that rewrites light-dark() for older browsers
  * (Lightning CSS, under Next or Vite) turns it into variables that resolve where the token is
- * declared, so a scope dark on a light page declares it again. In Tailwind's `theme` layer, as
- * tokens.css's roles: an app's own values outside layers (`themeToCss`) win.
+ * declared, so a scope dark on a light page declares it again. In the `theme` layer, as
+ * tokens.css's roles: an app's own values outside layers win.
  */
 @layer theme {
   :root,

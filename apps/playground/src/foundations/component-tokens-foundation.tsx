@@ -118,7 +118,6 @@ import {
 } from '@jobber-space/components/table';
 import type { TableSize } from '@jobber-space/components/table';
 import { Tabs, TabsBar, TabsList, TabsTab } from '@jobber-space/components/tabs';
-import { componentTokens } from '@jobber-space/components/theme';
 import { Toggle } from '@jobber-space/components/toggle';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 import {
@@ -278,13 +277,10 @@ const variants = ['solid', 'soft', 'outline', 'ghost', 'link'] as const;
 
 const sizes = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
 
-/** The tokens by the component they belong to, in the list's order. */
-const groups = Map.groupBy(componentTokens, ({ component }) => component);
-
 /**
  * The components' own variables: the same form as the kit draws it and with a look of an app's
- * own, a tone and two sizes the kit doesn't have (src/app/variants.css), and the list of
- * every variable.
+ * own, and a tone and two sizes the kit doesn't have (src/app/variants.css). Every variable is in the
+ * components' README, "Component tokens".
  */
 export function ComponentTokensFoundation() {
   return (
@@ -492,27 +488,6 @@ export function ComponentTokensFoundation() {
             </IconTile>
           </div>
           <Tests size="xs" />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardTitle level={2} className="text-sm font-semibold text-neutral-muted">
-          Every variable · {componentTokens.length}
-        </CardTitle>
-        <CardContent className="gap-6">
-          {[...groups].map(([component, tokens]) => (
-            <section key={component} className="flex flex-col gap-2">
-              <h3 className="text-md font-medium text-neutral">{component}</h3>
-              <dl className="flex flex-col gap-1 font-mono text-xs">
-                {tokens.map(({ name, defaults }) => (
-                  <div key={name} className="grid gap-x-4 sm:grid-cols-[18rem_1fr]">
-                    <dt className="text-neutral">--{name}</dt>
-                    <dd className="text-neutral-muted">{defaults.join(' · ')}</dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
         </CardContent>
       </Card>
     </>
