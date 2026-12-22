@@ -1,11 +1,8 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/drawer';
-import { XIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
 import {
   ScrollArea,
   ScrollAreaScrollbar,
@@ -14,6 +11,7 @@ import {
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import { withSlot } from '#/sdk/with-slot.js';
 
 export {
   createDrawerController,
@@ -122,25 +120,32 @@ export function DrawerFooter(props: ComponentProps<'div'>) {
   return <div data-slot="drawer-footer" {...props} />;
 }
 
-export type DrawerCloseButtonProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
+export type DrawerCloseButtonProps = Loose<ComponentProps<typeof Headless.DrawerClose>> & {
   /** What the × is called for a screen reader: "Close" by default. */
   'aria-label'?: string | undefined;
 };
 
 /**
  * The × in the sheet's top end corner, which closes it. Write it last in the content: it
- * sits in the corner, and the focus goes to what comes first.
+ * sits in the corner, and the focus goes to what comes first. Its `data-slot` is
+ * `drawer-close-button`, and its look is CSS (drawer.css), the × too, on an empty
+ * `drawer-close-icon`; children replace that (an icon or a word of one's own).
  */
 export function DrawerCloseButton({
   'aria-label': label = 'Close',
+  render,
+  children,
   ...props
 }: DrawerCloseButtonProps) {
   return (
     <Headless.DrawerClose
       data-close-button=""
-      render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
+      aria-label={label}
+      {...defined(props)}
+      // ui-sdk's slot is `drawer-close`, any close's (sdk/with-slot.ts).
+      render={withSlot('drawer-close-button', 'button', render)}
     >
-      <XIcon aria-hidden />
+      {children ?? <span data-slot="drawer-close-icon" aria-hidden />}
     </Headless.DrawerClose>
   );
 }

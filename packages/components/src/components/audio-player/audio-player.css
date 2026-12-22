@@ -186,11 +186,11 @@
 
   /*
    * The speed: a small ghost Button, narrower at its sides and as wide for every speed, its
-   * label muted under the pointer too, as the player's other controls are. With `[data-size]`,
-   * so it outranks Button's own size, whose padding it changes, and under the pointer a neutral
+   * label muted under the pointer too, as the player's other controls are. With `[data-slot]`
+   * once more, so it outranks Button's own size, whose padding it changes, and under the pointer a neutral
    * ghost's label (button.css), which it keeps muted.
    */
-  [data-slot='audio-player-controls'] [data-slot='button'][data-size] {
+  [data-slot='audio-player-controls'] [data-slot='button'][data-slot] {
     min-width: 3rem;
     padding-inline: 0.5rem;
     font-variant-numeric: tabular-nums;

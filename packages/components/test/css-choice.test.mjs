@@ -112,8 +112,8 @@ test('Toggle: no class of the kit, alone or in a group; the className as it is',
   assert.doesNotMatch(tagOf(group, 'toggle'), / class=/);
 });
 
-test('ToggleGroup: segmented by default, its variant on the root', () => {
-  assert.match(tagOf(render(ToggleGroup, {}), 'toggle-group'), / data-variant="segmented"/);
+test('ToggleGroup: its variant on the root, and none when none is given', () => {
+  assert.doesNotMatch(tagOf(render(ToggleGroup, {}), 'toggle-group'), / data-variant=/);
 
   const separate = tagOf(
     render(ToggleGroup, { variant: 'separate', className: 'gap-2' }),

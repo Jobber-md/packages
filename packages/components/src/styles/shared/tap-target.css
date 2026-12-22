@@ -44,6 +44,7 @@
       [data-slot='date-picker-clear'],
       [data-slot='date-picker-trigger'],
       [data-slot='date-range-picker-button'],
+      [data-slot='drawer-close-button'],
       [data-slot='drawer-handle'],
       [data-slot='image-viewer-next'],
       [data-slot='image-viewer-previous'],

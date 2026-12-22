@@ -1,5 +1,5 @@
 /*
- * ToggleGroup: `segmented`, one control, a quiet track 2px around and between its segments (its
+ * ToggleGroup: `segmented`, also without a variant, one control, a quiet track 2px around and between its segments (its
  * toggles take the segment's look, toggle.css); `separate`, a row of toggle buttons 4px apart, as
  * a toolbar's (bold, italic, underline). Needs tokens.css.
  *
@@ -16,7 +16,7 @@
       align-items: stretch;
     }
 
-    &[data-variant='segmented'] {
+    &:is(:not([data-variant]), [data-variant='segmented']) {
       gap: var(--segmented-control-gap, 0.125rem);
       border-radius: var(--segmented-control-radius, var(--radius-md));
       background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));

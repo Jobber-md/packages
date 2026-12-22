@@ -20,7 +20,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../dist/components/dialog/dialog.js';
-import { Drawer, DrawerContent, DrawerTitle } from '../dist/components/drawer/drawer.js';
+import {
+  Drawer,
+  DrawerCloseButton,
+  DrawerContent,
+  DrawerTitle,
+} from '../dist/components/drawer/drawer.js';
 import { HoverCard, HoverCardContent } from '../dist/components/hover-card/hover-card.js';
 import {
   Menu,
@@ -302,6 +307,25 @@ test('AlertDialog and Drawer: their parts carry no class of the kit', () => {
 
   assert.match(drawer, /<div data-slot="drawer-scroller">/);
   assert.doesNotMatch(drawer, /popup-|max-h-sheet|rounded-t-xl/);
+});
+
+test('DrawerCloseButton: a slot of its own, its × for the CSS to draw, and children in its place', () => {
+  const close = (props, ...children) =>
+    render(
+      Drawer,
+      { defaultOpen: true },
+      h(DrawerContent, null, h(DrawerCloseButton, props, ...children)),
+    );
+
+  const html = close(null);
+  const button = html.match(/<button[^>]*data-slot="drawer-close-button"[^>]*>/)?.[0];
+
+  assert.match(button, / aria-label="Close"/);
+  assert.match(button, / data-close-button=""/);
+  assert.doesNotMatch(button, / data-(variant|tone|size)=/);
+  assert.match(html, /<span data-slot="drawer-close-icon" aria-hidden="true"><\/span>/);
+  assert.doesNotMatch(html, /<svg/);
+  assert.doesNotMatch(close(null, 'Done'), /drawer-close-icon/);
 });
 
 test('HoverCard: the card carries no class of the kit', () => {

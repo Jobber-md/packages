@@ -142,7 +142,9 @@
    * beside it. A segmented group's toggles are rounded by the group's track (toggle.css).
    */
   :where([data-slot='toolbar'], [data-slot='diagram-controls'], [data-slot='diagram-node-toolbar'])
-    [data-slot='toggle']:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
+    [data-slot='toggle']:not(
+      :where([data-slot='toggle-group']:is(:not([data-variant]), [data-variant='segmented']) *)
+    ) {
     border-radius: var(--ui-toolbar-item-r);
   }
 

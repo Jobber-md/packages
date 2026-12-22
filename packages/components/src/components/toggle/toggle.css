@@ -85,7 +85,9 @@
       }
     }
 
-    &:not(:where([data-slot='toggle-group'][data-variant='segmented'] *)) {
+    &:not(
+      :where([data-slot='toggle-group']:is(:not([data-variant]), [data-variant='segmented']) *)
+    ) {
       --ui-toggle-height: var(--toggle-height, var(--height-control-md));
       --ui-toggle-padding: var(--toggle-padding, 0.75rem);
 
@@ -124,7 +126,7 @@
       }
     }
 
-    :where([data-slot='toggle-group'][data-variant='segmented']) & {
+    :where([data-slot='toggle-group']:is(:not([data-variant]), [data-variant='segmented'])) & {
       --ui-toggle-height: var(--toggle-segmented-height, var(--height-control-sm));
       --ui-toggle-padding: var(--toggle-segmented-padding, var(--padding-control-sm));
 

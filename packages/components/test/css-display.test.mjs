@@ -98,13 +98,12 @@ test("The skeletons of components: their own slot and size, no class of the kit'
     },
     {
       html: render(ButtonSkeleton, { size: 'lg' }),
-      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg', 'data-rounded': 'md' },
+      expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg' },
     },
     {
       html: render(ButtonSkeleton, { square: true, rounded: 'full' }),
       expected: {
         'data-slot': 'button-skeleton',
-        'data-size': 'md',
         'data-rounded': 'full',
         'data-square': '',
       },

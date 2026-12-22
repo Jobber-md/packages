@@ -12,6 +12,21 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 - The `ui-sdk` skill (`.claude/skills/ui-sdk`, linked by pnpm from `@ui-sdk/core`). Where its style rules differ from this repo's
   (comments, blank lines), the repo's win.
 
+## The look leaves the parts
+
+A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
+app may leave out (README, "A look of your own"). Button, ToggleGroup and Drawer are there; the others follow, a group at
+a time. For a part that is:
+
+- **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
+- **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
+- **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot.
+- **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme, children in its place.
+- **Its types come from `VariantOf`** (`src/variants`), and its theme values are in `ThemeVariants`.
+- **What it needs to work is in `styles/required.css`,** without a token or a colour; the rest is in its `<name>.css`, which
+  stands on `foundation.css` alone, not on another component's file.
+- `apps/own-look` draws it with no theme at all.
+
 ## A wrapper
 
 - **Import:** `import * as Headless from '@ui-sdk/react/<component>'` when the wrapper declares parts under the same names
