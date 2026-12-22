@@ -2,13 +2,13 @@
 
 import * as Headless from '@ui-sdk/react/combobox';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { CheckIcon, ChevronDownIcon, XIcon } from 'lucide-react';
 import { Children, createContext, isValidElement, use } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import type { ComboboxSize } from './combobox-variants.js';
 
 type Clashing = 'value' | 'defaultValue' | 'onChange' | 'onSelect';
 
@@ -122,12 +122,12 @@ export function ComboboxInputGroup(props: ComponentProps<'div'>) {
 }
 
 export interface ComboboxAddonProps extends ComponentProps<'span'> {
-  /** Over the input's start (the default), or its end before the buttons. */
-  align?: 'start' | 'end';
+  /** Over the input's start (as without one), or its end before the buttons. */
+  align?: 'start' | 'end' | undefined;
 }
 
 /** An icon over a single combobox's input: a search glass at its start, a spinner at its end. */
-export function ComboboxAddon({ align = 'start', ...props }: ComboboxAddonProps) {
+export function ComboboxAddon({ align, ...props }: ComboboxAddonProps) {
   return <span data-slot="combobox-addon" data-align={align} {...props} />;
 }
 
@@ -147,7 +147,7 @@ export type ComboboxInputProps = Loose<
   /** The clear button's name and tooltip: "Clear" by default. */
   clearLabel?: string | undefined;
   /** The field's height alone: sm 32, md 36 (the default), lg 40 px. Among chips, ComboboxChips' `size`. */
-  size?: ControlSize | undefined;
+  size?: ComboboxSize | undefined;
 };
 
 /**
@@ -161,12 +161,12 @@ export function ComboboxInput({
   showClear = false,
   triggerLabel = 'Show options',
   clearLabel = 'Clear',
-  size = 'md',
+  size,
   ...props
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
-  const input = <Headless.ComboboxInput data-size={size} {...defined(props)} />;
+  const input = <Headless.ComboboxInput {...defined(props)} data-size={size} />;
 
   if (inGroup) {
     return input;
@@ -205,7 +205,7 @@ export function ComboboxTrigger({
 }: Loose<ComponentProps<typeof Headless.ComboboxTrigger>>) {
   return (
     <Headless.ComboboxTrigger {...defined(props)}>
-      {children ?? <ChevronDownIcon aria-hidden />}
+      {children ?? <span data-slot="combobox-trigger-icon" aria-hidden />}
     </Headless.ComboboxTrigger>
   );
 }
@@ -229,7 +229,7 @@ export function ComboboxClear({
 }: ComboboxClearProps) {
   return (
     <Headless.ComboboxClear aria-label={label} title={label} {...defined(props)}>
-      {children ?? <XIcon aria-hidden />}
+      {children ?? <span data-slot="combobox-clear-icon" aria-hidden />}
     </Headless.ComboboxClear>
   );
 }
@@ -382,7 +382,7 @@ export function ComboboxItemIndicator({
 }: Loose<ComponentProps<typeof Headless.ComboboxItemIndicator>>) {
   return (
     <Headless.ComboboxItemIndicator {...defined(props)}>
-      {children ?? <CheckIcon aria-hidden />}
+      {children ?? <span data-slot="combobox-item-indicator-icon" aria-hidden />}
     </Headless.ComboboxItemIndicator>
   );
 }
@@ -401,12 +401,12 @@ export function ComboboxCreate(props: Loose<ComponentProps<typeof Headless.Combo
  * after the input, and lie over its end.
  */
 export function ComboboxChips({
-  size = 'md',
+  size,
   ...props
-}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: ControlSize | undefined }) {
+}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: ComboboxSize | undefined }) {
   return (
     <InChipsContext value>
-      <Headless.ComboboxChips data-size={size} {...defined(props)} />
+      <Headless.ComboboxChips {...defined(props)} data-size={size} />
     </InChipsContext>
   );
 }
@@ -445,7 +445,7 @@ export function ComboboxChipRemove({
 }: Loose<ComponentProps<typeof Headless.ComboboxChipRemove>>) {
   return (
     <Headless.ComboboxChipRemove {...defined(props)}>
-      {children ?? <XIcon aria-hidden />}
+      {children ?? <span data-slot="combobox-chip-remove-icon" aria-hidden />}
     </Headless.ComboboxChipRemove>
   );
 }

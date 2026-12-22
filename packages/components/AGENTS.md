@@ -15,13 +15,14 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 ## The look leaves the parts
 
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
-app may leave out (README, "A look of your own"). Button, ToggleGroup, Drawer, and the marks and surfaces (Badge, Card,
-Progress …) are there; the others follow, a group at a time. For a part that is:
+app may leave out (README, "A look of your own"). Button, ToggleGroup, Drawer, the marks and surfaces (Badge, Card,
+Progress …) and the fields (Input, Select, DatePicker …) are there; the others follow, a group at a time. For a part that is:
 
 - **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
 - **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot.
-- **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme, children in its place.
+- **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme (the fields' are in
+  `styles/looks/icon.css`), children in its place.
 - **The CSS says which value is the default:** the value with no rule of its own, or the one whose rule is
   `&:is(:not([data-variant]), [data-variant='outline'])`. A part primary by default is also in the list of `styles/tones.css`.
 - **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, and

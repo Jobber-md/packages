@@ -1,4 +1,5 @@
 import type { Extended } from '#/styles/extension.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
  * SegmentedControl's axes, apart from segmented-control.tsx: that file is a client module, and a
@@ -14,7 +15,8 @@ export const segmentedControlVariants = {
  * The whole control's height: 28, 36 (beside a field or an `md` button) or 40 px, or a size the app
  * added (`ThemeExtensions`).
  */
-export type SegmentedControlSize = Extended<
-  (typeof segmentedControlVariants.size)[number],
-  'segmentedControlSize'
+export type SegmentedControlSize = VariantOf<
+  'segmentedControl',
+  'size',
+  Extended<(typeof segmentedControlVariants.size)[number], 'segmentedControlSize'>
 >;

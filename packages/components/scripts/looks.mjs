@@ -23,6 +23,7 @@ const src = new URL('../src/', import.meta.url);
 const looks = [
   'control',
   'focus-ring',
+  'icon',
   'list',
   'pending',
   'popup',
