@@ -5,7 +5,7 @@
  * each part's own, in its file.
  *
  * One rule a drawing, and `--ui-icon` is it; one that a single component of the popups has, or a player,
- * is in that component's file. scripts/looks.mjs lays them out into each component's
+ * is in that component's file, and the editor's are in its own (`data-icon`). scripts/looks.mjs lays them out into each component's
  * <name>.look.css; an app's own element has no class for them, it draws an icon as it draws any.
  */
 @layer components {
@@ -58,12 +58,18 @@
     [data-slot='phone-input-chevron-icon'],
     [data-slot='phone-input-globe-icon'],
     [data-slot='popover-close-icon'],
+    [data-slot='scroll-area-scroll-to-end-icon'],
     [data-slot='select-clear-icon'],
     [data-slot='select-item-indicator-icon'],
     [data-slot='select-search-icon'],
     [data-slot='sidebar-nav-indicator-icon'],
     [data-slot='sidebar-trigger-icon'],
     [data-slot='sortable-handle-icon'],
+    [data-slot='text-editor-icon'],
+    [data-slot='text-editor-media-icon'],
+    [data-slot='text-editor-media-unavailable-icon'],
+    [data-slot='text-editor-unreadable-icon'],
+    [data-slot='text-view-unavailable-icon'],
     [data-slot='toast-close-icon'],
     [data-slot='tree-indicator-icon']
   ) {

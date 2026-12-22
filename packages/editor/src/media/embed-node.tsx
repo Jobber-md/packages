@@ -2,9 +2,9 @@
 
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import type { ReactNodeViewProps } from '@tiptap/react';
-import { ClapperboardIcon, Trash2Icon } from 'lucide-react';
 
 import { isVideoLink, MediaNode, videoEmbedSrc } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
 import { EmbedNode } from '../schema/index.js';
@@ -27,11 +27,9 @@ function EmbedView(props: ReactNodeViewProps) {
         label={texts.embed}
         tools={
           <>
-            <ClapperboardIcon data-slot="text-editor-media-icon" aria-hidden />
+            <EditorIcon name="embed" slot="text-editor-media-icon" />
             <span data-slot="text-editor-media-actions">
-              <NodeTool label={texts.remove} danger onClick={() => props.deleteNode()}>
-                <Trash2Icon aria-hidden />
-              </NodeTool>
+              <NodeTool action="remove" label={texts.remove} onClick={() => props.deleteNode()} />
             </span>
           </>
         }

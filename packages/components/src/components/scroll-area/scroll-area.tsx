@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/scroll-area';
-import { ArrowDownIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -103,7 +102,7 @@ export type ScrollAreaScrollToEndProps = Loose<
 
 /**
  * Brings the view back to the end and, with `stickToEnd`, sticks to it again: a round button
- * at the bottom's middle, shown while the view is away from the end. An arrow unless given
+ * at the bottom's middle, shown while the view is away from the end. An arrow, the CSS's, unless given
  * children ("3 new messages").
  */
 export function ScrollAreaScrollToEnd({
@@ -113,7 +112,7 @@ export function ScrollAreaScrollToEnd({
 }: ScrollAreaScrollToEndProps) {
   return (
     <Headless.ScrollAreaScrollToEnd aria-label={label} {...defined(props)}>
-      {children ?? <ArrowDownIcon aria-hidden />}
+      {children ?? <span data-slot="scroll-area-scroll-to-end-icon" aria-hidden />}
     </Headless.ScrollAreaScrollToEnd>
   );
 }

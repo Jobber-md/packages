@@ -7,3 +7,17 @@
     outline-color: var(--focus);
   }
 }
+
+@layer components {
+  [data-slot='scroll-area-scroll-to-end-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+}

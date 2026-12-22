@@ -7,6 +7,8 @@
  *
  * - src/components/<name>/<name>.look.css, the same rules for the component's own parts alone, which
  *   <name>.css imports first, so its own rules still win;
+ * - packages/editor/src/editor.look.css, the same for the editor, whose buttons and icons are the
+ *   kit's and whose text is an article;
  * - src/styles/shared/<look>.css, the look as a class, for an app's own element.
  *
  * Run after a change to a look (`pnpm --filter @jobber-space/components looks`); test/looks.test.mjs
@@ -27,6 +29,7 @@ const looks = [
   'list',
   'pending',
   'popup',
+  'prose',
   'scrollbar',
   'scroll-fade',
   'sidebar',
@@ -39,15 +42,24 @@ const components = readdirSync(new URL('components/', src))
   .filter((name) => existsSync(new URL(`components/${name}/${name}.css`, src)))
   .toSorted((a, b) => b.length - a.length);
 
+/** What takes the looks from another package, and the file its share goes to, from src/. */
+const guests = { 'text-editor': '../../editor/src/editor.look.css' };
+
+const owners = [...components, ...Object.keys(guests)].toSorted((a, b) => b.length - a.length);
+
 /** Parts whose look is in another component's file. */
-const lodgers = { 'date-range-picker': 'date-picker', 'time-input': 'date-input' };
+const lodgers = {
+  'date-range-picker': 'date-picker',
+  'text-view': 'text-editor',
+  'time-input': 'date-input',
+};
 
 /** The component whose part a slot names, among those with CSS of their own unless told others. */
-export function ownerOf(slot, names = components) {
+export function ownerOf(slot, names = owners) {
   const starts = (name) => slot === name || slot.startsWith(`${name}-`);
   const lodger = Object.keys(lodgers).find(starts);
 
-  return names === components && lodger ? lodgers[lodger] : names.find(starts);
+  return names === owners && lodger ? lodgers[lodger] : names.find(starts);
 }
 
 /** Parts told by a mark, since ui-sdk's part under them keeps its own slot: whose each is. */
@@ -272,6 +284,14 @@ export function lookFiles() {
     add(
       `components/${name}/${name}.look.css`,
       `what ${name}.css shares with others.`,
+      looks.map((look) => printed(look, name)).filter(Boolean),
+    );
+  }
+
+  for (const [name, path] of Object.entries(guests)) {
+    add(
+      path,
+      `what ${path.split('/').at(-1).replace('.look', '')} shares with the components.`,
       looks.map((look) => printed(look, name)).filter(Boolean),
     );
   }

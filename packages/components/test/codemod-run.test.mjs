@@ -23,6 +23,11 @@ const cases = [
     'import { IconButton } from \'@jobber-space/components/icon-button\';\n<IconButton aria-label="Add" />;\n',
     /<Button variant="ghost"/,
   ],
+  [
+    'defaults.mjs',
+    "document.querySelector(\"[data-slot='card'][data-size='md']\");\n",
+    /:is\(:not\(\[data-size\]\),\[data-size='md'\]\)/,
+  ],
 ];
 
 for (const [name, source, moved] of cases) {

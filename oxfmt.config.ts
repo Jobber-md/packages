@@ -21,6 +21,7 @@ export default defineConfig(
       '**/theme/component-tokens.ts',
       // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.
       '**/src/components/*/*.look.css',
+      '**/src/editor.look.css',
       '**/src/styles/shared/control.css',
       '**/src/styles/shared/focus-ring.css',
       '**/src/styles/shared/list.css',

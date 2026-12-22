@@ -2,7 +2,6 @@
 
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
-import { TableIcon } from 'lucide-react';
 
 import { KbdShortcut } from '@jobber-space/components/kbd';
 import {
@@ -16,6 +15,7 @@ import {
 } from '@jobber-space/components/menu';
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { EditorToolsProps } from '../editor/editor-feature.js';
 import type { TablesTexts } from '../editor/editor-texts.js';
@@ -62,7 +62,7 @@ export function TableMenu({ editor }: EditorToolsProps) {
   return (
     <Menu>
       <EditorTool label={texts.table} render={<ToolbarButton render={<MenuTrigger />} />}>
-        <TableIcon aria-hidden />
+        <EditorIcon name="table" />
       </EditorTool>
       <MenuContent>
         {table ? (

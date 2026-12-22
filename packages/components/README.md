@@ -41,15 +41,9 @@ in `@layer utilities`: `styles.css` declares the order.
 
 ### A look of your own
 
-The kit's look is a theme an app may take whole, in part, or not at all. So far this holds for Button, ToggleGroup (with
-its Toggle), Drawer, the marks and surfaces (Alert, Avatar, Badge, Card, Chip, CodeBlock, CommandTrigger, DataList, Empty,
-IconTile, Message, Meter, Progress, ProgressRing, RowList, Skeleton, Spinner and Status), the fields (Autocomplete,
-Combobox, DateInput, DatePicker, DateRangePicker, DateTimePicker, Field, Input, InputGroup, NumberInput, OTPInput,
-PasswordInput, PhoneInput, SegmentedControl, Select and TimeInput), the popups and what has buttons of its own (ActionBar,
-AlertDialog, AudioPlayer, ColorPicker, CopyButton, Dialog, ImageViewer, Menu, Popover, Toast, Tooltip and Tour), and what
-leads around a page and shows its data: Accordion, Breadcrumb, Calendar, Carousel, the charts, Checkbox, Contents,
-Diagram, LinkOverlay, NavigationMenu, Pagination, Radio, ScrollFade, Sidebar, Sortable, Table, Tabs, TextLink and Tree.
-Any other component may still write some of its look in its markup.
+The kit's look is a theme an app may take whole, in part, or not at all: no component writes a look in its markup. It
+holds for the fields of `@jobber-space/form` and for `@jobber-space/editor` too, whose `form.css` and `editor.css` are
+that theme, and each has a `required.css` of its own.
 
 | Import           | What it holds                                                              |
 | ---------------- | -------------------------------------------------------------------------- |
@@ -84,6 +78,9 @@ declare module '@jobber-space/components/variants' {
 `<Button variant="solid">` is then a type error. A part writes on its element what it is given and nothing else, so the
 look without a variant is the slot's own rule. An axis that isn't declared keeps the theme's values. No type sees whether
 a value has its rule in the CSS.
+
+The icons a part draws itself are the CSS's as well: an empty element with a slot (`dialog-close-icon`), which the theme
+draws as a mask, and children of the part replace.
 
 ## Theme
 
@@ -500,6 +497,28 @@ which doesn't know the theme's tokens.
 A class on a kit component wins over the kit's rule by its layer, in every state: `bg-surface` on a Button is its
 colour under the pointer and pressed too. A colour the component has by its `variant` and `tone` needs no class; one of
 the app's own comes with its states (`bg-lesson hover:bg-lesson-hover active:bg-lesson-pressed`).
+
+## Moving to parts with no look
+
+Since 0.0.14 a part writes `data-variant`, `data-tone`, `data-size` and the like only when it is given one, and the
+theme's rules say what it looks like without. An app on `styles.css` or `tailwind.css` looks the same; a selector of its
+own that picked a part by its default finds nothing, with no error. A codemod moves those, then lists what it leaves to a
+person:
+
+```sh
+node node_modules/@jobber-space/components/codemod/defaults.mjs src
+```
+
+- `[data-slot='card'][data-variant='outline']` allows for a card without the attribute, at the same weight, in CSS and in
+  a script's strings (a test's locator, a class such as `[&_[data-slot=card][data-size=md]]:p-2`);
+- a slot that has another name now is written under it;
+- a `<ToggleGroup variant="separate">` of one choice becomes `deselectable`, which `separate` was;
+- it lists a class under a default (`data-[size=md]:`) on a part, an `svg` looked for in a part whose icon the CSS draws,
+  and `[data-slot='button']` in a part whose own buttons have slots of their own.
+
+A prop a part no longer takes (`variant` on a `DialogCloseButton`) is a type error. A page that shows a stored text with
+`TextView`, or the editor, imports `@jobber-space/editor/editor.css`: the article's typography was in `styles.css`, which
+keeps the `prose-article` class alone.
 
 ## Moving to the CSS looks
 
