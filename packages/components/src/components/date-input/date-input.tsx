@@ -3,11 +3,11 @@
 import * as Headless from '@ui-sdk/react/date-input';
 import type { ComponentProps } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
+import type { DateInputSize } from './date-input-variants.js';
 import { segmentRender } from './segment-render.js';
 
 export { createDateInputController } from '@ui-sdk/react/date-input';
@@ -22,7 +22,7 @@ type HeadlessDateInputProps = ComponentProps<typeof Headless.DateInput>;
 
 export type DateInputProps = Loose<HeadlessDateInputProps> & {
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: ControlSize | undefined;
+  size?: DateInputSize | undefined;
 };
 
 /**
@@ -48,7 +48,7 @@ export type DateInputProps = Loose<HeadlessDateInputProps> & {
  * ui-sdk's own messages for a half-typed or unavailable date are English (`customError`):
  * a FieldError for them takes the app's text with `match="customError"`.
  */
-export function DateInput({ locale, size = 'md', children, ...props }: DateInputProps) {
+export function DateInput({ locale, size, children, ...props }: DateInputProps) {
   const language = useLocale(locale);
 
   return (

@@ -10,6 +10,7 @@
 
 @layer components {
   :is([data-slot='carousel-next-icon'], [data-slot='carousel-play-toggle-icon'], [data-slot='carousel-previous-icon']) {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

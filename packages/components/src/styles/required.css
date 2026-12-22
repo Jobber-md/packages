@@ -719,18 +719,100 @@
     height: 100%;
   }
 
+  /*
+   * What a field says to a screen reader alone: the format of a date and why one is refused, the
+   * country behind its flag, how many options a search found.
+   */
+  :where(
+    [data-slot='date-picker-hint'],
+    [data-slot='date-picker-status'],
+    [data-slot='phone-input-country-name'],
+    [data-slot='select-results-text']
+  ) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A long list scrolls within the window: ui-sdk measures the room there is, on the popup. */
+  :where(
+    [data-slot='autocomplete-content'],
+    [data-slot='combobox-content'],
+    [data-slot='select-content']
+  ) {
+    box-sizing: border-box;
+    max-height: var(--available-height);
+    overflow-y: auto;
+  }
+
+  /* The warning beside a password, only while Caps Lock is on (the root's `data-capslock`). */
+  :where([data-slot='password-input-caps-lock']) {
+    display: none;
+  }
+
+  :where([data-capslock] ~ [data-slot='password-input-caps-lock']) {
+    display: block;
+  }
+
+  /*
+   * The checked segment's surface lies under the labels, over the item ui-sdk measured (so it fits
+   * either orientation and either direction), and isn't there until it did.
+   */
+  :where([data-slot='segmented-control']) {
+    position: relative;
+    z-index: 0;
+  }
+
+  :where([data-slot='segmented-control-indicator']) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    width: var(--segmented-control-indicator-width);
+    height: var(--segmented-control-indicator-height);
+    translate: var(--segmented-control-indicator-left) var(--segmented-control-indicator-top);
+  }
+
+  :where(
+    [data-slot='segmented-control-indicator']:not([style*='--segmented-control-indicator-width'])
+  ) {
+    display: none;
+  }
+
   /* On a touch screen a tap lands within 44px around a button, however small it looks. */
   @media (pointer: coarse) {
     :where(
+      [data-slot='autocomplete-clear'],
+      [data-slot='autocomplete-trigger'],
       [data-slot='button'],
       [data-slot='carousel-indicator'],
       [data-slot='carousel-next'],
       [data-slot='carousel-play-toggle'],
       [data-slot='carousel-previous'],
+      [data-slot='combobox-clear'],
+      [data-slot='combobox-trigger'],
+      [data-slot='date-picker-clear'],
+      [data-slot='date-picker-trigger'],
+      [data-slot='date-range-picker-apply'],
+      [data-slot='date-range-picker-button'],
+      [data-slot='date-range-picker-cancel'],
       [data-slot='drawer-close-button'],
+      [data-slot='input-group-button'],
+      [data-slot='number-input-decrement'],
+      [data-slot='number-input-increment'],
       [data-slot='pagination-link'],
       [data-slot='pagination-next'],
       [data-slot='pagination-previous'],
+      [data-slot='password-input-toggle'],
+      [data-slot='phone-input-country'],
+      [data-slot='segmented-control-item'],
+      [data-slot='select-clear'],
+      [data-slot='select-trigger'],
       [data-slot='sidebar-trigger'],
       [data-slot='sortable-handle'],
       [data-slot='tabs-tab'],
@@ -740,15 +822,32 @@
     }
 
     :where(
+      [data-slot='autocomplete-clear'],
+      [data-slot='autocomplete-trigger'],
       [data-slot='button'],
       [data-slot='carousel-indicator'],
       [data-slot='carousel-next'],
       [data-slot='carousel-play-toggle'],
       [data-slot='carousel-previous'],
+      [data-slot='combobox-clear'],
+      [data-slot='combobox-trigger'],
+      [data-slot='date-picker-clear'],
+      [data-slot='date-picker-trigger'],
+      [data-slot='date-range-picker-apply'],
+      [data-slot='date-range-picker-button'],
+      [data-slot='date-range-picker-cancel'],
       [data-slot='drawer-close-button'],
+      [data-slot='input-group-button'],
+      [data-slot='number-input-decrement'],
+      [data-slot='number-input-increment'],
       [data-slot='pagination-link'],
       [data-slot='pagination-next'],
       [data-slot='pagination-previous'],
+      [data-slot='password-input-toggle'],
+      [data-slot='phone-input-country'],
+      [data-slot='segmented-control-item'],
+      [data-slot='select-clear'],
+      [data-slot='select-trigger'],
       [data-slot='sidebar-trigger'],
       [data-slot='sortable-handle'],
       [data-slot='tabs-tab'],

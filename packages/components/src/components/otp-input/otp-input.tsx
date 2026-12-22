@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/otp-input';
-import { MinusIcon } from 'lucide-react';
 import { Fragment } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -95,7 +94,7 @@ type HeadlessSeparatorProps = ComponentProps<typeof Headless.OTPInputSeparator>;
 export function OTPInputSeparator({ children, ...props }: Loose<HeadlessSeparatorProps>) {
   return (
     <Headless.OTPInputSeparator {...defined(props)}>
-      {children ?? <MinusIcon aria-hidden />}
+      {children ?? <span data-slot="otp-input-separator-icon" aria-hidden />}
     </Headless.OTPInputSeparator>
   );
 }

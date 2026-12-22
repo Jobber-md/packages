@@ -10,6 +10,7 @@
 
 @layer components {
   :is([data-slot='checkbox-check'], [data-slot='checkbox-dash']) {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

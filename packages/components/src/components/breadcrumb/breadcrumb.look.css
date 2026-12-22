@@ -10,6 +10,7 @@
 
 @layer components {
   :is([data-slot='breadcrumb-ellipsis-icon'], [data-slot='breadcrumb-separator-icon']) {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

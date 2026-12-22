@@ -4,10 +4,11 @@ import * as Headless from '@ui-sdk/react/time-input';
 import type { ComponentProps } from 'react';
 
 import { segmentRender } from '#/components/date-input/segment-render.js';
-import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import type { TimeInputSize } from './time-input-variants.js';
 
 export { createTimeInputController } from '@ui-sdk/react/time-input';
 export type {
@@ -20,7 +21,7 @@ type HeadlessTimeInputProps = ComponentProps<typeof Headless.TimeInput>;
 
 export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: ControlSize | undefined;
+  size?: TimeInputSize | undefined;
 };
 
 /**
@@ -41,7 +42,7 @@ export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
  * `emptyText`; the clock is `locale`'s (see DateInput); ui-sdk's
  * message for a half-typed time is English (`customError`), as DateInput's.
  */
-export function TimeInput({ locale, size = 'md', children, ...props }: TimeInputProps) {
+export function TimeInput({ locale, size, children, ...props }: TimeInputProps) {
   const language = useLocale(locale);
 
   return (

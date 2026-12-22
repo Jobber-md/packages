@@ -10,6 +10,7 @@
 
 @layer components {
   [data-slot='sortable-handle-icon'] {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

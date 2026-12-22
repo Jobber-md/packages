@@ -10,6 +10,7 @@
 
 @layer components {
   :is([data-slot='calendar-dropdown-icon'], [data-slot='calendar-next-icon'], [data-slot='calendar-previous-icon']) {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

@@ -81,8 +81,8 @@ test('Status: overflow only when given; the indicator writes its own look', () =
   assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
 });
 
-test('Input: md by default, its size and className on the element as they are', () => {
-  assert.match(render(Input, {}), / data-size="md"/);
+test('Input: no size of its own, the one given and the className on the element as they are', () => {
+  assert.doesNotMatch(render(Input, {}), / data-size=/);
 
   const html = render(Input, { size: 'lg', className: 'w-60' });
 
@@ -108,7 +108,7 @@ test("InputGroup: its look on the root; the input's slot is its own, not Input's
   assert.match(html, /^<div data-surface="brand" data-size="lg" data-slot="input-group">/);
   assert.match(html, /<input class="text-end" data-slot="input-group-input"\/>/);
   assert.match(html, /<button data-slot="input-group-button" type="button" aria-label="Clear">/);
-  assert.match(render(InputGroup, {}), / data-surface="page" data-size="md"/);
+  assert.doesNotMatch(render(InputGroup, {}), / data-surface=| data-size=/);
 });
 
 test("InputGroupInput in a Field keeps the Field's wiring with its own slot", () => {
@@ -125,19 +125,20 @@ test("InputGroupInput in a Field keeps the Field's wiring with its own slot", ()
   );
 });
 
-test("NumberInput: its size on the group, md by default, and no class of the kit's", () => {
+test("NumberInput: no size of its own, the one given on the group, and no class of the kit's", () => {
   const html = render(NumberInput, { size: 'sm' });
 
   assert.match(html, /<div data-size="sm" data-slot="number-input-group"/);
-  assert.doesNotMatch(html.replace(/<svg[^>]*>/g, ''), / class=/);
-  assert.match(render(NumberInput, {}), / data-size="md" data-slot="number-input-group"/);
+  assert.match(html, /<span data-slot="number-input-increment-icon"/);
+  assert.doesNotMatch(html, / class=/);
+  assert.doesNotMatch(render(NumberInput, {}), / data-size=/);
 });
 
 test("PasswordInput: its size on the root, its className as it is, no class of the kit's inside", () => {
   const html = render(PasswordInput, { size: 'lg', className: 'w-60' });
 
   assert.match(html, /^<div class="w-60" data-size="lg" data-slot="password-input">/);
-  assert.equal(html.match(/ class=/g).length, 2, 'the root and the icon only');
+  assert.equal(html.match(/ class=/g).length, 1, 'the root only');
 });
 
 test("OTPInput: its slots with no class of the kit's", () => {

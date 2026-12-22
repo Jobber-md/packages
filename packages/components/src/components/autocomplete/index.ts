@@ -23,3 +23,4 @@ export type {
   AutocompleteInputProps,
 } from './autocomplete.js';
 export { autocompleteVariants } from './autocomplete-variants.js';
+export type { AutocompleteSize } from './autocomplete-variants.js';

@@ -331,7 +331,6 @@ export const datePickerField = definePrimitive({
     }),
     // ui-sdk's Clear only moves the focus to the field; the popup it was pressed in closes.
     clear: slot({
-      attrs: () => ({ 'data-variant': 'ghost', 'data-tone': 'neutral' }),
       on: {
         click: (_event, { api }) => {
           api.close();

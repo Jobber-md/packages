@@ -82,12 +82,15 @@
       opacity: var(--opacity-disabled);
     }
 
-    & svg {
+    /* The check of a chosen one too, which is no <svg> but a mask (icon.css). */
+    & svg,
+    & [data-slot$='-indicator-icon'] {
       flex-shrink: 0;
       color: var(--ui-popup-item-icon);
     }
 
-    &:where([data-highlighted]) svg {
+    &:where([data-highlighted]) svg,
+    &:where([data-highlighted]) [data-slot$='-indicator-icon'] {
       color: var(--popup-item-icon-hover, var(--ui-popup-item-icon));
     }
 

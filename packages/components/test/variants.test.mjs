@@ -46,26 +46,14 @@ const notLooks = [
  */
 
 /** Axes with a rule for every value and none for a part without the attribute. */
-const noDefaultInCss = ['audioPlayer.size', 'field.orientation'];
+const noDefaultInCss = ['audioPlayer.size'];
 
 /** Files that still write a `variant`, a `tone` or a `size` nobody gave. */
 const defaultsInMarkup = [
   'alert-dialog/alert-dialog.tsx',
   'audio-player/audio-player.tsx',
-  'autocomplete/autocomplete.tsx',
-  'combobox/combobox.tsx',
   'copy-button/copy-button.tsx',
-  'date-input/date-input.tsx',
-  'date-picker/date-picker.tsx',
-  'date-range-picker/date-range-picker.tsx',
   'dialog/dialog.tsx',
-  'input/input.tsx',
-  'input-group/input-group.tsx',
-  'number-input/number-input.tsx',
-  'password-input/password-input.tsx',
-  'segmented-control/segmented-control.tsx',
-  'select/select.tsx',
-  'time-input/time-input.tsx',
 ];
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

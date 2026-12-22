@@ -195,7 +195,8 @@
       display: block;
     }
 
-    & svg:not([class*='size-']) {
+    & svg:not([class*='size-']),
+    & > [data-slot='combobox-chip-remove-icon'] {
       width: var(--size-icon-xs);
       height: var(--size-icon-xs);
     }
@@ -216,7 +217,8 @@
       justify-content: center;
       align-self: stretch;
 
-      & svg:not([class*='size-']) {
+      & svg:not([class*='size-']),
+      & > [data-slot='combobox-chip-remove-icon'] {
         width: var(--size-icon-sm);
         height: var(--size-icon-sm);
       }
@@ -232,7 +234,8 @@
   }
 
   /* The check is smaller than the row's icons: after list-row's rule, which sizes them. */
-  [data-slot='combobox-item-indicator'] > svg:not([class*='size-']) {
+  [data-slot='combobox-item-indicator'] > svg:not([class*='size-']),
+  [data-slot='combobox-item-indicator-icon'] {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
   }

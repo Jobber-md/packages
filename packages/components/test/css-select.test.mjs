@@ -19,16 +19,13 @@ const items = [
   { value: 'open', label: 'Open' },
 ];
 
-test("SelectTrigger: md by default, its size and className on the element, no class of the kit's", () => {
-  assert.match(
-    render(Select, { items }, h(SelectTrigger)),
-    /<button data-size="md" data-slot="select-trigger"/,
-  );
+test("SelectTrigger: no size of its own, the one given and className on the element, no class of the kit's", () => {
+  assert.match(render(Select, { items }, h(SelectTrigger)), /<button data-slot="select-trigger"/);
 
   const html = render(Select, { items }, h(SelectTrigger, { size: 'sm', className: 'w-48' }));
 
-  assert.match(html, /<button data-size="sm" class="w-48" data-slot="select-trigger"/);
-  assert.doesNotMatch(html.replace(/<svg[^>]*>/g, '').replace(/ class="w-48"/, ''), / class=/);
+  assert.match(html, /<button class="w-48" data-size="sm" data-slot="select-trigger"/);
+  assert.doesNotMatch(html.replace(/ class="w-48"/, ''), / class=/);
 });
 
 test('SelectValue: `data-none` while the null option is chosen, and only then', () => {

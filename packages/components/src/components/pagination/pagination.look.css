@@ -10,6 +10,7 @@
 
 @layer components {
   :is([data-slot='pagination-ellipsis-icon'], [data-slot='pagination-next-icon'], [data-slot='pagination-previous-icon']) {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;

@@ -16,8 +16,8 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
 app may leave out (README, "A look of your own"). Button, ToggleGroup, Drawer, the marks and surfaces (Badge, Card,
-Progress …), and the navigation and data parts (Tabs, Sidebar, Table, the charts …) are there; the others follow, a
-group at a time. For a part that is:
+Progress …), the fields (Input, Select, DatePicker …), and the navigation and data parts (Tabs, Sidebar, Table, the
+charts …) are there; the others follow, a group at a time. For a part that is:
 
 - **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).

@@ -1,6 +1,7 @@
 /* Written by scripts/looks.mjs from styles/looks/, never by hand: what tree.css shares with others. */
 @layer components {
   [data-slot='tree-indicator-icon'] {
+    display: block;
     flex-shrink: 0;
     background-color: currentcolor;
     -webkit-mask: var(--ui-icon) center / contain no-repeat;
