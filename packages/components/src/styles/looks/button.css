@@ -26,7 +26,9 @@
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
@@ -109,8 +111,8 @@
   }
 
   /*
-   * The colours, for the parts that have a `data-tone`: a carousel's arrows and a password's toggle
-   * have none and write their own.
+   * The colours, for the parts that have a `data-tone`: a carousel's arrows, a password's
+   * toggle and a date picker's buttons have none and write their own.
    */
   :is(
     [data-slot='alert-dialog-action'],
@@ -120,8 +122,6 @@
     [data-slot='button'],
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
-    [data-slot='date-picker-clear'],
-    [data-slot='date-range-picker-button'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
@@ -328,7 +328,9 @@
     [data-slot='color-picker-eye-dropper'],
     [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
@@ -349,7 +351,9 @@
       [data-slot='carousel-next'],
       [data-slot='carousel-play-toggle'],
       [data-slot='carousel-previous'],
-      [data-slot='date-picker-clear']
+      [data-slot='date-picker-clear'],
+      [data-slot='date-range-picker-apply'],
+      [data-slot='date-range-picker-cancel']
     ) {
       --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
       --ui-button-padding: var(
@@ -416,7 +420,9 @@
     [data-slot='alert-dialog-cancel'],
     [data-slot='button'],
     [data-slot='date-picker-clear'],
-    [data-slot='date-range-picker-button']
+    [data-slot='date-range-picker-apply'],
+    [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel']
   ) {
     height: var(--ui-button-height);
     gap: var(--ui-button-gap);

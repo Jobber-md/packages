@@ -235,14 +235,12 @@ export const dateRangePicker = definePrimitive({
         headlessValue: toHeadlessValue(api.shown(state), api.bound(state)),
       }),
     }),
-    // ui-sdk's trigger, as one outline button that shows the value, never the draft.
+    // ui-sdk's trigger, as one button that shows the value, never the draft.
     button: slot<object, { text: string | null }>({
       attrs: (state, { api }) => {
         const text = api.buttonText(state);
 
         return {
-          'data-variant': 'outline',
-          'data-tone': 'neutral',
           'data-placeholder': text === null ? '' : undefined,
           // Its name holds the text it shows (a preset's name, "From 16 Nov 2026"), which
           // ui-sdk's own name for the trigger, the dates in full, wouldn't.

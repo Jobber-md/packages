@@ -4,13 +4,11 @@ import { Field as HeadlessField } from '@ui-sdk/react/field';
 import { InputGroup as HeadlessInputGroup } from '@ui-sdk/react/input';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as HeadlessSelect from '@ui-sdk/react/select';
-import { ChevronsUpDownIcon, GlobeIcon } from 'lucide-react';
 import { useId, useMemo, useRef } from 'react';
 import type { ComponentProps } from 'react';
 
 import { Flag } from '#/components/flag/flag.js';
 import { InputGroupInput } from '#/components/input-group/input-group.js';
-import type { ControlSize } from '#/components/input/control-size.js';
 import {
   Select,
   SelectContent,
@@ -26,6 +24,7 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
+import type { PhoneInputSize } from './phone-input-variants.js';
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.primitive.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.primitive.js';
 
@@ -77,7 +76,7 @@ export type PhoneInputProps = Omit<
    */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: ControlSize | undefined;
+  size?: PhoneInputSize | undefined;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;
   /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
@@ -220,10 +219,10 @@ export function PhoneInput({
               {chosen ? (
                 <Flag code={chosen.code} />
               ) : (
-                <GlobeIcon data-slot="phone-input-globe" aria-hidden />
+                <span data-slot="phone-input-globe-icon" aria-hidden />
               )}
               <span data-slot="phone-input-dial">{chosen?.dial}</span>
-              <ChevronsUpDownIcon data-slot="phone-input-chevron" aria-hidden />
+              <span data-slot="phone-input-chevron-icon" aria-hidden />
             </HeadlessSelect.SelectTrigger>
             <SelectContent align="start">
               <SelectInput aria-label={searchLabel} placeholder={searchLabel} />
@@ -268,7 +267,7 @@ export function PhoneInput({
       render: (
         <HeadlessInputGroup
           render={withSlot('phone-input', 'div', undefined)}
-          data-size={size ?? 'md'}
+          data-size={size}
           {...(className !== undefined && { className })}
         />
       ),

@@ -1,6 +1,9 @@
 /* Read by `pnpm typecheck` alone: the app's variants are the only ones. */
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
+import { Field } from '@jobber-space/components/field';
+import { Input } from '@jobber-space/components/input';
+import { InputGroup } from '@jobber-space/components/input-group';
 import { ProgressRing } from '@jobber-space/components/progress-ring';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
 
@@ -10,6 +13,9 @@ export const own = (
     <ToggleGroup variant="stamps" />
     <Badge tone="alarm" />
     <ProgressRing size="seal" value={1} />
+    <Field orientation="ledger" />
+    <Input size="headline" />
+    <InputGroup surface="ledger" />
   </>
 );
 
@@ -25,5 +31,11 @@ export const themes = (
     <Badge tone="danger" />
     {/* @ts-expect-error a size of the kit's theme */}
     <ProgressRing size="lg" value={1} />
+    {/* @ts-expect-error an orientation of the kit's theme */}
+    <Field orientation="horizontal" />
+    {/* @ts-expect-error a size of the kit's theme */}
+    <Input size="lg" />
+    {/* @ts-expect-error a surface of the kit's theme */}
+    <InputGroup surface="brand" />
   </>
 );

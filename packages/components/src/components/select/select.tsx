@@ -3,13 +3,13 @@
 import { renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import * as Headless from '@ui-sdk/react/select';
-import { CheckIcon, ChevronDownIcon, MinusIcon, SearchIcon, XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
 import type { ClassName } from '#/sdk/class-name.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import type { SelectSize } from './select-variants.js';
 
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
 const NONE = '@jobber-space/components/select:none';
@@ -135,7 +135,7 @@ export function SelectLabel(props: Loose<ComponentProps<typeof Headless.SelectLa
 }
 
 export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrigger>> & {
-  size?: ControlSize | undefined;
+  size?: SelectSize | undefined;
   /** What the trigger shows while nothing is chosen, when it draws its own value. */
   placeholder?: string | undefined;
 };
@@ -144,14 +144,9 @@ export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrig
  * Opens the list. Without children it shows the chosen label (or `placeholder`) and the
  * chevron; children replace both, for a value of one's own (a SelectValue with a function).
  */
-export function SelectTrigger({
-  size = 'md',
-  placeholder,
-  children,
-  ...props
-}: SelectTriggerProps) {
+export function SelectTrigger({ size, placeholder, children, ...props }: SelectTriggerProps) {
   return (
-    <Headless.SelectTrigger data-size={size} {...defined(props)}>
+    <Headless.SelectTrigger {...defined(props)} data-size={size}>
       {children ?? (
         <>
           <SelectValue placeholder={placeholder} />
@@ -202,13 +197,12 @@ export function SelectValue({ className, render, children, ...props }: SelectVal
   );
 }
 
-/** The chevron at the trigger's end: ui-sdk has no part for it. */
-export function SelectIcon({ children, ...props }: ComponentProps<'span'>) {
-  return (
-    <span data-slot="select-icon" aria-hidden {...props}>
-      {children ?? <ChevronDownIcon />}
-    </span>
-  );
+/**
+ * The chevron at the trigger's end: ui-sdk has no part for it. Empty, it is the CSS's to draw
+ * (select.css); children take its place.
+ */
+export function SelectIcon(props: ComponentProps<'span'>) {
+  return <span data-slot="select-icon" aria-hidden {...props} />;
 }
 
 /**
@@ -244,7 +238,7 @@ export interface SelectClearProps extends Loose<ComponentProps<typeof Headless.S
 export function SelectClear({ children, ...props }: SelectClearProps) {
   return (
     <Headless.SelectClear title={props['aria-label']} {...defined(props)}>
-      {children ?? <XIcon aria-hidden />}
+      {children ?? <span data-slot="select-clear-icon" aria-hidden />}
     </Headless.SelectClear>
   );
 }
@@ -283,7 +277,7 @@ export function SelectInput(
 ) {
   return (
     <div data-slot="select-search">
-      <SearchIcon aria-hidden />
+      <span data-slot="select-search-icon" aria-hidden />
       <Headless.SelectInput {...defined(props)} />
     </div>
   );
@@ -358,7 +352,7 @@ export function SelectItem<T = string>({
       )}
       {count === undefined || count === null ? null : <SelectItemCount>{count}</SelectItemCount>}
       <Headless.SelectItemIndicator>
-        <CheckIcon aria-hidden />
+        <span data-slot="select-item-indicator-icon" aria-hidden />
       </Headless.SelectItemIndicator>
     </Headless.SelectItem>
   );
@@ -384,8 +378,9 @@ export function SelectSelectAll({ children = 'Select all', ...props }: SelectSel
         <>
           <span data-slot="select-item-text">{children}</span>
           <span data-slot="select-item-indicator" aria-hidden>
-            {state.checked ? <CheckIcon /> : null}
-            {state.indeterminate ? <MinusIcon /> : null}
+            {state.checked || state.indeterminate ? (
+              <span data-slot="select-item-indicator-icon" />
+            ) : null}
           </span>
         </>
       )}

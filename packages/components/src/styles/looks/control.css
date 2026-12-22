@@ -388,7 +388,7 @@
       --clear: 2rem;
     }
 
-    &:has(> [data-slot$='-addon'][data-align='start']) {
+    &:has(> [data-slot$='-addon']:is(:not([data-align]), [data-align='start'])) {
       --addon-start: calc(0.625rem + var(--size-icon-md));
     }
 
@@ -445,7 +445,8 @@
     inset-block: var(--input-border-width, 1px);
     height: auto;
 
-    & svg:not([class*='size-']) {
+    & svg:not([class*='size-']),
+    & > [data-slot$='-icon'] {
       width: var(--size-icon-sm);
       height: var(--size-icon-sm);
     }
@@ -481,7 +482,7 @@
       height: var(--size-icon-md);
     }
 
-    &[data-align='start'] {
+    &:is(:not([data-align]), [data-align='start']) {
       inset-inline-start: calc(var(--input-border-width, 1px) + 0.625rem);
     }
 

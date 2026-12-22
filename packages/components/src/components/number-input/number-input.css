@@ -44,18 +44,19 @@
   [data-slot='number-input-increment'] {
     border-color: var(--input-border, var(--border-control));
 
-    & > svg:not([class*='size-']) {
+    & > svg:not([class*='size-']),
+    & > [data-slot$='-icon'] {
       width: var(--size-icon-md);
       height: var(--size-icon-md);
     }
 
-    & > svg {
+    & > :is(svg, [data-slot$='-icon']) {
       transition-property: scale;
       transition-duration: var(--transition-duration-fast);
       transition-timing-function: var(--ease-out);
     }
 
-    &:active > svg {
+    &:active > :is(svg, [data-slot$='-icon']) {
       scale: 0.85;
     }
   }

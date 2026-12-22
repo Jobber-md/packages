@@ -7,17 +7,16 @@ import type { DatePickerValueChangeReason } from '@ui-sdk/react/date-picker';
 import { useFieldControl } from '@ui-sdk/react/field';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PrimitiveHandle } from '@ui-sdk/react/primitive';
-import { CalendarIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, Ref } from 'react';
 
 import { CalendarMonths } from '#/components/calendar/calendar.js';
 import type { CalendarLabels } from '#/components/calendar/calendar.js';
-import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
+import type { DatePickerSize } from './date-picker-variants.js';
 import { datePickerField } from './date-picker.primitive.js';
 import type { DateErrorText, DateFieldError } from './date-picker.primitive.js';
 
@@ -140,7 +139,7 @@ export function DatePicker({
 
 export type DatePickerGroupProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** The box's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density. */
-  size?: ControlSize | undefined;
+  size?: DatePickerSize | undefined;
   children?: ReactNode;
 };
 
@@ -151,7 +150,7 @@ export type DatePickerGroupProps = Omit<ComponentProps<'div'>, 'children'> & {
  * screen reader needs and nobody sees: a date in the format to type, and the reason a
  * typed date is refused, said as it appears. `size`: sm, md, lg, xl.
  */
-export function DatePickerGroup({ size = 'md', children, ...props }: DatePickerGroupProps) {
+export function DatePickerGroup({ size, children, ...props }: DatePickerGroupProps) {
   // In a Field, the field's error describes the input; outside one, the hint says it.
   const inField = useFieldControl() !== null;
 
@@ -160,7 +159,7 @@ export function DatePickerGroup({ size = 'md', children, ...props }: DatePickerG
     'group',
     {},
     {
-      render: <div data-size={size} {...props} />,
+      render: <div {...props} data-size={size} />,
       children: (state) => (
         <>
           {/* Before the fields, so the calendar button is the box's last part and rounds its corner. */}
@@ -225,7 +224,7 @@ export type DatePickerTriggerProps = Loose<ComponentProps<typeof Headless.DatePi
 export function DatePickerTrigger({ children, ...props }: DatePickerTriggerProps) {
   return (
     <Headless.DatePickerTrigger {...defined(props)}>
-      {children ?? <CalendarIcon aria-hidden />}
+      {children ?? <span data-slot="date-picker-trigger-icon" aria-hidden />}
     </Headless.DatePickerTrigger>
   );
 }
@@ -309,9 +308,8 @@ export function DatePickerFooter(props: ComponentProps<'div'>) {
 export type DatePickerClearProps = Loose<ComponentProps<typeof Headless.DatePickerClear>>;
 
 /**
- * A small neutral ghost button that empties the picker and closes it, for the popup's footer:
- * "Clear" unless given its text. Its look is a button's (date-picker.css), by `data-variant`
- * and `data-tone`.
+ * Empties the picker and closes it, for the popup's footer: "Clear" unless given its text. It takes
+ * no variants: its look is its slot's, `date-picker-clear` (a small quiet button in date-picker.css).
  */
 export function DatePickerClear({ children = 'Clear', render, ...props }: DatePickerClearProps) {
   return usePart(
@@ -366,7 +364,7 @@ export type PickerOptions = Loose<
 /** What a picker given no children draws with: its box's height, its calendar's names, a Clear. */
 export interface PickerLayoutProps {
   /** The box's height in the layout it draws: sm 32, md 36 (the default), lg 40 px. */
-  size?: ControlSize | undefined;
+  size?: DatePickerSize | undefined;
   /** The names of its calendar's buttons and selects, in the layout it draws. */
   calendarLabels?: Partial<CalendarLabels> | undefined;
   /** A Clear button under the calendar, for a value that may stay empty. */

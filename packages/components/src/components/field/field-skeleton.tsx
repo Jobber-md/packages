@@ -13,14 +13,14 @@ export interface FieldSkeletonProps extends ComponentProps<'div'> {
 
 /**
  * A vertical field while it loads, as tall as the field: the label's line and, optionally, the
- * description's, in FieldContent's column, then the control (field.css).
+ * description's, in FieldContent's column, then the control. The lines' height is field.css's.
  */
 export function FieldSkeleton({ size, description = false, ...props }: FieldSkeletonProps) {
   return (
     <div data-slot="field-skeleton" aria-hidden {...props}>
       <div data-slot="field-skeleton-content">
-        <TextSkeleton size="text-sm" />
-        {description ? <TextSkeleton size="text-sm" /> : null}
+        <TextSkeleton />
+        {description ? <TextSkeleton /> : null}
       </div>
       <ControlSkeleton size={size} />
     </div>

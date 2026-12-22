@@ -4,13 +4,14 @@ The kit's parts with none of the kit's theme: no `styles.css`, no `foundation.cs
 an app can look nothing like the kit, which the playground can't: there the theme is on every page.
 
 - **Run:** `pnpm dev` in this folder, then http://localhost:3202. It isn't part of the root's `pnpm dev`.
-- **`src/app/look.css` is the whole look,** by the parts' `data-slot`, state attributes and this app's own variants.
-  From the kit it imports `required.css` alone, what a part needs to work.
+- **`src/app/look.css` and `src/app/fields.css` are the whole look,** by the parts' `data-slot`, state attributes and this app's own variants.
+  From the kit look.css imports `required.css` alone, what a part needs to work.
 - **`src/variants.ts` names the app's variants** (`Variants` of `@jobber-space/components/variants`), which replace the
   theme's; `src/variants.check.tsx` holds that a value of the theme is then an error.
 - **A look that needs a change in the kit's TSX is a fault of the kit:** fix it there, for every app, never around it here.
 - Only parts whose TSX carries no look belong here: Button, ToggleGroup with its Toggle, Drawer,
-  and the marks and surfaces (`src/app/reader-card.tsx`) so far.
+  the marks and surfaces (`src/app/reader-card.tsx`), and the fields (`src/app/fields.tsx`) so far. A date picker's
+  calendar is its own component's, not done yet.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

@@ -1,15 +1,14 @@
 'use client';
 
 import type { ChangeDetails } from '@ui-sdk/core';
+import * as HeadlessButton from '@ui-sdk/react/button';
 import * as Headless from '@ui-sdk/react/date-picker';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import { CalendarIcon, CheckIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
 import { CalendarMonths } from '#/components/calendar/calendar.js';
+import type { DatePickerSize } from '#/components/date-picker/date-picker-variants.js';
 import {
   DatePickerClear,
   DatePickerContent,
@@ -25,7 +24,6 @@ import type {
   PickerLayoutProps,
   PickerOptions,
 } from '#/components/date-picker/date-picker.js';
-import type { ControlSize } from '#/components/input/control-size.js';
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -402,22 +400,22 @@ export type DateRangePickerButtonProps = Loose<
   ComponentProps<typeof Headless.DatePickerTrigger>
 > & {
   /** Its height, as a Button's: sm 32, md 36 (the default), lg 40 px. */
-  size?: ControlSize | undefined;
+  size?: DatePickerSize | undefined;
   /** Its text while no range is chosen: "Any date" unless given. */
   placeholder?: string | undefined;
 };
 
 /**
- * One button that opens the calendar, for a report's filter bar: an outline button, as the
- * filters beside it, with a calendar and the range as text in the page's locale (`16 – 20
- * Nov 2026`, from the LocaleProvider or `locale`), an open one as `openRangeText` says it
+ * One button that opens the calendar, for a report's filter bar, with a calendar's icon and the
+ * range as text in the page's locale (`16 – 20 Nov 2026`, from the LocaleProvider or `locale`),
+ * an open one as `openRangeText` says it
  * ("From 16 Nov 2026"), the name of the root's preset it equals, or `placeholder`. It shows
  * the value, never the draft; ui-sdk names it for a screen reader ("Choose dates, …"), and
  * the caller's `aria-label` wins. The popup opens under it; focus goes into the calendar and
  * comes back to it on closing. Children replace its icon and text.
  */
 export function DateRangePickerButton({
-  size = 'md',
+  size,
   placeholder = 'Any date',
   render,
   children,
@@ -431,7 +429,7 @@ export function DateRangePickerButton({
       ...(children === undefined && {
         children: (state) => (
           <>
-            <CalendarIcon aria-hidden />
+            <span data-slot="date-range-picker-button-icon" aria-hidden />
             <span data-slot="date-range-picker-button-text">{state.text ?? placeholder}</span>
           </>
         ),
@@ -439,8 +437,8 @@ export function DateRangePickerButton({
       // ui-sdk's trigger under a slot of its own: its trigger slot is the box's calendar button's.
       render: (
         <Headless.DatePickerTrigger
-          data-size={size}
           {...defined({ ...props, children })}
+          data-size={size}
           render={withSlot('date-range-picker-button', 'button', render)}
         />
       ),
@@ -470,7 +468,6 @@ export function DateRangePickerBounds({ labels }: DateRangePickerBoundsProps) {
       children: (state) => (
         <SegmentedControl<DateRangeBound>
           aria-label={names.group}
-          size="sm"
           value={state.bound}
           onValueChange={(next) => {
             if (next) {
@@ -538,7 +535,7 @@ export function DateRangePickerPreset({ value, children, ...props }: DateRangePi
             {(state) => (
               <>
                 <span data-slot="date-range-picker-preset-text">{children}</span>
-                {state.selected ? <CheckIcon aria-hidden /> : null}
+                {state.selected ? <span data-slot="date-picker-preset-icon" aria-hidden /> : null}
               </>
             )}
           </Headless.DatePickerPreset>
@@ -586,34 +583,48 @@ export function DateRangePickerDraft(props: Omit<ComponentProps<'p'>, 'children'
   );
 }
 
-export type DateRangePickerApplyProps = ButtonProps;
+type HeadlessButtonProps = ComponentProps<typeof HeadlessButton.Button>;
+
+export type DateRangePickerApplyProps = Loose<HeadlessButtonProps>;
 
 /**
  * Makes the draft the value and closes the popup, with `commit="apply"`: "Apply" unless
- * given its text, a small solid button. Nothing changes when the draft is the value already;
- * `event.preventDefault()` in `onClick` keeps it from applying.
+ * given its text. Nothing changes when the draft is the value already; `event.preventDefault()` in
+ * `onClick` keeps it from applying. It takes no variants: its look is its slot's,
+ * `date-range-picker-apply` (date-picker.css).
  */
-export function DateRangePickerApply({ children = 'Apply', ...props }: DateRangePickerApplyProps) {
+export function DateRangePickerApply({
+  children = 'Apply',
+  render,
+  ...props
+}: DateRangePickerApplyProps) {
   return usePart(
     dateRangePicker,
     'apply',
     {},
     {
       render: (
-        <Button size="sm" {...props}>
+        <HeadlessButton.Button
+          {...defined(props)}
+          render={withSlot('date-range-picker-apply', 'button', render)}
+        >
           {children}
-        </Button>
+        </HeadlessButton.Button>
       ),
     },
     'button',
   );
 }
 
-export type DateRangePickerCancelProps = ButtonProps;
+export type DateRangePickerCancelProps = Loose<HeadlessButtonProps>;
 
-/** Closes the popup and drops the draft: "Cancel" unless given its text, a small outline button. */
+/**
+ * Closes the popup and drops the draft: "Cancel" unless given its text. It takes no variants: its
+ * look is its slot's, `date-range-picker-cancel` (date-picker.css).
+ */
 export function DateRangePickerCancel({
   children = 'Cancel',
+  render,
   ...props
 }: DateRangePickerCancelProps) {
   return usePart(
@@ -622,9 +633,12 @@ export function DateRangePickerCancel({
     {},
     {
       render: (
-        <Button variant="outline" tone="neutral" size="sm" {...props}>
+        <HeadlessButton.Button
+          {...defined(props)}
+          render={withSlot('date-range-picker-cancel', 'button', render)}
+        >
           {children}
-        </Button>
+        </HeadlessButton.Button>
       ),
     },
     'button',

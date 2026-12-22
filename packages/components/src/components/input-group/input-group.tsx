@@ -35,7 +35,7 @@ export type InputGroupProps = Loose<HeadlessInputGroupProps> & {
  * the group's `data-surface` and `data-size`: `surface="brand"` on the brand's strip,
  * `size="lg"` for a page's own large search (`<InputGroup surface="brand" size="lg">`).
  */
-export function InputGroup({ surface = 'page', size = 'md', ...props }: InputGroupProps) {
+export function InputGroup({ surface, size, ...props }: InputGroupProps) {
   return <Headless.InputGroup {...defined(props)} data-surface={surface} data-size={size} />;
 }
 

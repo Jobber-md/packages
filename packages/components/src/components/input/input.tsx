@@ -24,6 +24,6 @@ export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & {
  * details)` control it; a native `onChange` still works. Its `data-slot` is `input`; its look is
  * CSS (input.css), by `data-size`.
  */
-export function Input({ size = 'md', ...props }: InputProps) {
+export function Input({ size, ...props }: InputProps) {
   return <Headless.Input {...defined(props)} data-size={size} />;
 }
