@@ -1,0 +1,206 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what stepper.css shares with others. */
+@layer components {
+  :is([data-slot='stepper-next'], [data-slot='stepper-previous'], [data-slot='stepper-trigger']):focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}
+
+@layer components {
+  [data-slot='stepper-indicator-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  [data-slot='stepper-indicator-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot='stepper-next'], [data-slot='stepper-previous'], [data-slot='stepper-trigger'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}
+
+@layer components {
+  :is([data-slot='stepper-next'], [data-slot='stepper-previous']) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--button-font-weight, 500);
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+
+      &:not([aria-disabled='true']) {
+        pointer-events: none;
+      }
+    }
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &[data-pending] {
+      cursor: progress;
+
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
+        display: none;
+      }
+    }
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--ui-button-icon-size, var(--size-icon-md));
+      height: var(--ui-button-icon-size, var(--size-icon-md));
+    }
+
+    &:is([data-variant='outline'], [data-slot='stepper-previous']) {
+      border-style: solid;
+      border-width: var(--button-border-width, 1px);
+    }
+  }
+
+  [data-slot='stepper-previous'] {
+    background-color: var(--button-outline-bg, var(--surface));
+    border-color: var(--button-outline-border, var(--border-control));
+    color: var(--button-outline-text, var(--text-neutral));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  [data-slot='stepper-next'] {
+    background-color: var(--button-solid-bg, var(--tone-bg));
+    color: var(--button-solid-text, var(--tone-on));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-solid-bg-hover, var(--button-solid-bg, var(--tone-bg-hover)));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-solid-bg-pressed, var(--button-solid-bg, var(--tone-bg-pressed)));
+    }
+  }
+
+  :is([data-slot='stepper-next'], [data-slot='stepper-previous']) {
+    --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
+    --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
+    --ui-button-gap: var(--button-gap-md, var(--button-gap, var(--gap-control-md)));
+    --ui-button-font-size: var(--button-font-size-md, var(--button-font-size, var(--text-md)));
+    --ui-button-line-height: var(--button-line-height-md, var(--button-line-height, var(--text-md--line-height)));
+    --ui-button-icon-size: var(--button-icon-size-md, var(--button-icon-size, var(--size-icon-md)));
+
+    &[data-size='sm'] {
+      --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+      --ui-button-padding: var(--button-padding-sm, var(--button-padding, var(--padding-control-sm)));
+      --ui-button-gap: var(--button-gap-sm, var(--button-gap, var(--gap-control-sm)));
+      --ui-button-font-size: var(--button-font-size-sm, var(--button-font-size, var(--text-sm)));
+      --ui-button-line-height: var(--button-line-height-sm, var(--button-line-height, var(--text-sm--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='lg'] {
+      --ui-button-height: var(--button-height-lg, var(--button-height, var(--height-control-lg)));
+      --ui-button-padding: var(--button-padding-lg, var(--button-padding, var(--padding-control-lg)));
+      --ui-button-gap: var(--button-gap-lg, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-lg, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-lg, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-lg, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='xl'] {
+      --ui-button-height: var(--button-height-xl, var(--button-height, var(--height-control-xl)));
+      --ui-button-padding: var(--button-padding-xl, var(--button-padding, var(--padding-control-xl)));
+      --ui-button-gap: var(--button-gap-xl, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-xl, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-xl, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-xl, var(--button-icon-size, var(--size-icon-md)));
+    }
+  }
+
+  :is([data-slot='stepper-next'], [data-slot='stepper-previous']) {
+    height: var(--ui-button-height);
+    gap: var(--ui-button-gap);
+    padding-inline: var(--ui-button-padding);
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
+  }
+
+  :is([data-slot='stepper-next'], [data-slot='stepper-previous']) {
+    --ui-button-icon-outset: calc(var(--margin-control-icon) + (var(--ui-button-icon-size) - var(--size-icon-md)) / 2);
+
+    &:has(> svg, > [data-slot$='-icon']) {
+      gap: calc(var(--ui-button-gap) + var(--ui-button-icon-outset));
+    }
+
+    & > :is(svg, [data-slot$='-icon']) {
+      margin-inline: calc(var(--ui-button-icon-outset) * -1);
+    }
+
+    &:has(> :not(svg, [data-slot$='-icon']):where([data-slot]:not([data-slot='status-indicator'][data-placement='corner']), :not(:first-child, :last-child))) {
+      gap: var(--ui-button-gap);
+
+      & > :is(svg, [data-slot$='-icon']) {
+        margin-inline: 0;
+
+        &:first-child {
+          margin-inline-start: calc(var(--ui-button-icon-outset) * -1);
+        }
+
+        &:last-child {
+          margin-inline-end: calc(var(--ui-button-icon-outset) * -1);
+        }
+      }
+    }
+  }
+}

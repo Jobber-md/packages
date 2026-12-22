@@ -1027,6 +1027,35 @@ export const componentTokens: readonly ComponentToken[] = [
   { name: 'status-line-height-md', component: 'status', defaults: ['var(--text-sm--line-height)'] },
   { name: 'status-line-height-sm', component: 'status', defaults: ['var(--text-xs--line-height)'] },
   { name: 'status-text', component: 'status', defaults: ['var(--text-neutral)'] },
+  { name: 'stepper-description-font-size', component: 'stepper-description', defaults: ['var(--text-sm)'] },
+  { name: 'stepper-description-line-height', component: 'stepper-description', defaults: ['var(--text-sm--line-height)'] },
+  { name: 'stepper-description-text', component: 'stepper-description', defaults: ['var(--text-neutral-muted)'] },
+  { name: 'stepper-gap', component: 'stepper', defaults: ['1.25rem'] },
+  { name: 'stepper-indicator-bg', component: 'stepper-indicator', defaults: ['var(--surface)'] },
+  { name: 'stepper-indicator-bg-hover', component: 'stepper-indicator', defaults: ['var(--bg-neutral-subtle-hover)'] },
+  { name: 'stepper-indicator-border', component: 'stepper-indicator', defaults: ['var(--border-control)'] },
+  { name: 'stepper-indicator-border-width', component: 'stepper-indicator', defaults: ['1px'] },
+  { name: 'stepper-indicator-complete-bg', component: 'stepper-indicator-complete', defaults: ['var(--bg-primary-subtle)'] },
+  { name: 'stepper-indicator-complete-border', component: 'stepper-indicator-complete', defaults: ['var(--border-primary)'] },
+  { name: 'stepper-indicator-complete-text', component: 'stepper-indicator-complete', defaults: ['var(--text-primary)'] },
+  { name: 'stepper-indicator-font-size', component: 'stepper-indicator', defaults: ['var(--text-sm)'] },
+  { name: 'stepper-indicator-font-weight', component: 'stepper-indicator', defaults: ['500'] },
+  { name: 'stepper-indicator-icon-size', component: 'stepper-indicator', defaults: ['var(--size-icon-sm)'] },
+  { name: 'stepper-indicator-line-height', component: 'stepper-indicator', defaults: ['var(--text-sm--line-height)'] },
+  { name: 'stepper-indicator-radius', component: 'stepper-indicator', defaults: ['var(--radius-pill)'] },
+  { name: 'stepper-indicator-selected-bg', component: 'stepper-indicator-selected', defaults: ['var(--bg-primary)'] },
+  { name: 'stepper-indicator-selected-border', component: 'stepper-indicator-selected', defaults: ['transparent'] },
+  { name: 'stepper-indicator-selected-text', component: 'stepper-indicator-selected', defaults: ['var(--text-on-primary)'] },
+  { name: 'stepper-indicator-size', component: 'stepper-indicator', defaults: ['1.75rem'] },
+  { name: 'stepper-indicator-text', component: 'stepper-indicator', defaults: ['var(--text-neutral-muted)'] },
+  { name: 'stepper-separator-bg', component: 'stepper-separator', defaults: ['var(--border-neutral)'] },
+  { name: 'stepper-separator-complete-bg', component: 'stepper-separator-complete', defaults: ['var(--bg-primary)'] },
+  { name: 'stepper-separator-size', component: 'stepper-separator', defaults: ['1px'] },
+  { name: 'stepper-title-font-size', component: 'stepper-title', defaults: ['var(--text-md)'] },
+  { name: 'stepper-title-font-weight', component: 'stepper-title', defaults: ['500'] },
+  { name: 'stepper-title-line-height', component: 'stepper-title', defaults: ['var(--text-md--line-height)'] },
+  { name: 'stepper-title-selected-text', component: 'stepper-title-selected', defaults: ['var(--text-neutral)'] },
+  { name: 'stepper-title-text', component: 'stepper-title', defaults: ['var(--text-neutral-muted)'] },
   { name: 'switch-bg', component: 'switch', defaults: ['var(--border-control)'] },
   { name: 'switch-height', component: 'switch', defaults: ['1.25rem'] },
   { name: 'switch-padding', component: 'switch', defaults: ['0.125rem'] },
@@ -2238,6 +2267,35 @@ export type ComponentTokenName =
   | 'status-line-height-md'
   | 'status-line-height-sm'
   | 'status-text'
+  | 'stepper-description-font-size'
+  | 'stepper-description-line-height'
+  | 'stepper-description-text'
+  | 'stepper-gap'
+  | 'stepper-indicator-bg'
+  | 'stepper-indicator-bg-hover'
+  | 'stepper-indicator-border'
+  | 'stepper-indicator-border-width'
+  | 'stepper-indicator-complete-bg'
+  | 'stepper-indicator-complete-border'
+  | 'stepper-indicator-complete-text'
+  | 'stepper-indicator-font-size'
+  | 'stepper-indicator-font-weight'
+  | 'stepper-indicator-icon-size'
+  | 'stepper-indicator-line-height'
+  | 'stepper-indicator-radius'
+  | 'stepper-indicator-selected-bg'
+  | 'stepper-indicator-selected-border'
+  | 'stepper-indicator-selected-text'
+  | 'stepper-indicator-size'
+  | 'stepper-indicator-text'
+  | 'stepper-separator-bg'
+  | 'stepper-separator-complete-bg'
+  | 'stepper-separator-size'
+  | 'stepper-title-font-size'
+  | 'stepper-title-font-weight'
+  | 'stepper-title-line-height'
+  | 'stepper-title-selected-text'
+  | 'stepper-title-text'
   | 'switch-bg'
   | 'switch-height'
   | 'switch-padding'

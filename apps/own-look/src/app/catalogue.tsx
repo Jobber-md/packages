@@ -79,6 +79,17 @@ import {
 } from '@jobber-space/components/sidebar';
 import { SortableHandle, SortableItem, SortableList } from '@jobber-space/components/sortable';
 import {
+  Stepper,
+  StepperItem,
+  StepperList,
+  StepperNext,
+  StepperPanel,
+  StepperPrevious,
+  StepperSeparator,
+  StepperTitle,
+  StepperTrigger,
+} from '@jobber-space/components/stepper';
+import {
   Table,
   TableBody,
   TableCell,
@@ -120,6 +131,12 @@ const queue: Record<string, string> = {
   glue: 'A short history of glue',
   bakery: 'The night bakery',
 };
+
+const loan = [
+  { value: 'book', title: 'Book', text: 'Find its card.' },
+  { value: 'reader', title: 'Reader', text: 'Write the name on it.' },
+  { value: 'date', title: 'Date', text: 'Stamp the day it is due.' },
+];
 
 /** The parts that lead around the catalogue and show its data, on invented data. */
 export function Catalogue() {
@@ -345,6 +362,25 @@ export function Catalogue() {
           </PaginationItem>
         </PaginationList>
       </Pagination>
+
+      <Stepper aria-label="Lend a book" defaultValue="reader">
+        <StepperList>
+          {loan.map((step) => (
+            <StepperItem key={step.value} value={step.value}>
+              <StepperTrigger />
+              <StepperTitle>{step.title}</StepperTitle>
+              <StepperSeparator />
+            </StepperItem>
+          ))}
+        </StepperList>
+        {loan.map((step) => (
+          <StepperPanel key={step.value} value={step.value}>
+            {step.text}
+          </StepperPanel>
+        ))}
+        <StepperPrevious />
+        <StepperNext />
+      </Stepper>
     </>
   );
 }

@@ -42,6 +42,8 @@
     [data-slot='password-input-toggle'],
     [data-slot='popover-close-button'],
     [data-slot='sidebar-trigger'],
+    [data-slot='stepper-next'],
+    [data-slot='stepper-previous'],
     [data-slot='text-editor-embed-cancel'],
     [data-slot='text-editor-embed-insert'],
     [data-slot='text-editor-link-apply'],
@@ -127,6 +129,7 @@
       [data-variant='outline'],
       [data-slot='alert-dialog-cancel'],
       [data-slot='color-picker-eye-dropper'],
+      [data-slot='stepper-previous'],
       [data-slot='text-editor-embed-cancel'],
       [data-slot='text-editor-link-cancel'],
       [data-slot='tour-back']
@@ -398,6 +401,7 @@
   :is(
     [data-slot='alert-dialog-cancel'],
     [data-slot='color-picker-eye-dropper'],
+    [data-slot='stepper-previous'],
     [data-slot='text-editor-embed-cancel'],
     [data-slot='text-editor-link-cancel'],
     [data-slot='tour-back']
@@ -422,6 +426,7 @@
     [data-slot='audio-player-play'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
+    [data-slot='stepper-next'],
     [data-slot='text-editor-embed-insert'],
     [data-slot='text-editor-link-apply'],
     [data-slot='tour-next']
@@ -482,6 +487,8 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='popover-close-button'],
     [data-slot='sidebar-trigger'],
+    [data-slot='stepper-next'],
+    [data-slot='stepper-previous'],
     [data-slot='text-editor-embed-cancel'],
     [data-slot='text-editor-embed-insert'],
     [data-slot='text-editor-link-apply'],
@@ -596,6 +603,8 @@
     [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
     [data-slot='date-range-picker-cancel'],
+    [data-slot='stepper-next'],
+    [data-slot='stepper-previous'],
     [data-slot='text-editor-embed-cancel'],
     [data-slot='text-editor-embed-insert'],
     [data-slot='text-editor-link-apply'],
@@ -616,6 +625,8 @@
   /* An icon beside the text, in the text buttons people put one in. */
   :is(
     [data-slot='button'],
+    [data-slot='stepper-next'],
+    [data-slot='stepper-previous'],
     [data-slot='tour-back'],
     [data-slot='tour-next'],
     [data-slot='tour-skip']
