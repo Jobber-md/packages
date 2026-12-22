@@ -199,7 +199,7 @@ test('DateInput: a segment takes the className as it is', () => {
 test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput's look", async () => {
   const outside = `:not(:where([data-slot='date-picker-group'] *))`;
 
-  for (const file of ['components/date-input/date-input.css', 'styles/shared/control.css']) {
+  for (const file of ['components/date-input/date-input.css', 'styles/looks/control.css']) {
     const css = await readFile(`${src}${file}`, 'utf8');
 
     const slots = file.startsWith('styles/')

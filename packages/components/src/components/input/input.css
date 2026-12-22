@@ -1,0 +1,5 @@
+/*
+ * Input: a text input's frame (`control`, looks/control.css), and nothing of its own. `data-size` is
+ * its height, sm 32, md 36 (the default), lg 40, xl 44px. Needs tokens.css.
+ */
+@import './input.look.css';

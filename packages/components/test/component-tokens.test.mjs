@@ -44,7 +44,7 @@ test('every size of a family goes through one variable each', () => {
     button: 'styles/looks/button.css',
     badge: 'components/badge/badge.css',
     card: 'components/card/card.css',
-    input: 'styles/shared/control.css',
+    input: 'styles/looks/control.css',
     chip: 'components/chip/chip.css',
     'segmented-control-item': 'components/segmented-control/segmented-control.css',
     'tabs-tab': 'components/tabs/tabs.css',
@@ -139,21 +139,23 @@ test('every segmented part takes its track and its raised segment from --segment
 
 /*
  * Every component is set from outside, so a stylesheet that reads no public variable is a component
- * that can't be. These have nothing of their own to set: a place over a card, a fade at an edge.
+ * that can't be. This one has nothing of its own to set: a place over a card.
  */
 test('every component reads variables an app may set', () => {
-  const none = ['link-overlay', 'scroll-fade'];
+  const none = ['link-overlay'];
   const names = new Set(componentTokens.map(({ name }) => name));
   const folder = new URL('../src/components/', import.meta.url);
 
   const without = readdirSync(folder).filter((component) => {
-    const file = new URL(`${component}/${component}.css`, folder);
+    // Its own rules and its share of the looks (scripts/looks.mjs).
+    const code = [`${component}.css`, `${component}.look.css`]
+      .map((name) => new URL(`${component}/${name}`, folder))
+      .filter((file) => existsSync(file))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n');
 
     return (
-      existsSync(file) &&
-      ![...readFileSync(file, 'utf8').matchAll(/var\(\s*--([\w-]+),/g)].some(([, name]) =>
-        names.has(name),
-      )
+      code !== '' && ![...code.matchAll(/var\(\s*--([\w-]+),/g)].some(([, name]) => names.has(name))
     );
   });
 

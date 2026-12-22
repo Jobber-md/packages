@@ -20,7 +20,18 @@ import postcss from 'postcss';
 const src = new URL('../src/', import.meta.url);
 
 /** The looks, in the order their rules must come: a button's colours after the ring they change. */
-const looks = ['focus-ring', 'list', 'pending', 'popup', 'tap-target', 'button'];
+const looks = [
+  'control',
+  'focus-ring',
+  'list',
+  'pending',
+  'popup',
+  'scrollbar',
+  'scroll-fade',
+  'sidebar',
+  'tap-target',
+  'button',
+];
 
 /** The components that have CSS of their own, the longest name first: `date-picker` before `date`. */
 const components = readdirSync(new URL('components/', src))
@@ -28,7 +39,7 @@ const components = readdirSync(new URL('components/', src))
   .toSorted((a, b) => b.length - a.length);
 
 /** Parts whose look is in another component's file. */
-const lodgers = { 'date-range-picker': 'date-picker' };
+const lodgers = { 'date-range-picker': 'date-picker', 'time-input': 'date-input' };
 
 /** The component whose part a slot names, among those with CSS of their own unless told others. */
 export function ownerOf(slot, names = components) {
@@ -75,14 +86,14 @@ export function members(list) {
 
 /** The part a selector starts at: the first slot or mark it names, a condition (`:not`, `:has`) aside. */
 export function slotOf(selector) {
-  let own = selector;
+  let rest = selector;
 
-  for (let at = own.search(/:(not|has)\(/); at >= 0; at = own.search(/:(not|has)\(/)) {
-    own = own.slice(0, at) + own.slice(closing(own, own.indexOf('(', at)) + 1);
+  for (let at = rest.search(/:(not|has)\(/); at >= 0; at = rest.search(/:(not|has)\(/)) {
+    rest = rest.slice(0, at) + rest.slice(closing(rest, rest.indexOf('(', at)) + 1);
   }
 
   const [, slot, mark] =
-    /\[(?:data-slot='([\w-]+)'|(data-(?:dialog|drawer)-body))\]/.exec(own) ?? [];
+    /\[(?:data-slot='([\w-]+)'|(data-(?:dialog|drawer)-body))\]/.exec(rest) ?? [];
 
   return slot ?? marks[mark];
 }
@@ -104,10 +115,22 @@ function owner(selector) {
   return name;
 }
 
+/** A selector without what its brackets hold. */
+function own(selector) {
+  let out = selector;
+
+  for (let at = out.indexOf('('); at >= 0; at = out.indexOf('(')) {
+    out = out.slice(0, at) + out.slice(closing(out, at) + 1);
+  }
+
+  return out.trim();
+}
+
 /**
  * The selector with only `keep`'s members in each of its lists, or nothing once a list is empty. In
  * a nested rule the lists on the element itself (`&:is(…)`) alone: past a combinator they name its
- * children, which may be any component's (a button's spinner).
+ * children, which may be any component's (a button's spinner), and a member with one says where the
+ * element stands (in a folded sidebar), whoever's it is.
  */
 function narrow(selector, keep, nested) {
   let out = '';
@@ -124,7 +147,8 @@ function narrow(selector, keep, nested) {
     const end = closing(rest, open);
     const inside = rest.slice(open + 1, end);
     const child = nested && /[\s>+~]/.test((out + rest.slice(0, at)).trim());
-    const condition = child || /^:(not|has)/.test(rest.slice(at));
+    const place = nested && members(inside).every((one) => /[\s>+~]/.test(own(one)));
+    const condition = child || place || /^:(not|has)/.test(rest.slice(at));
 
     if (condition || !members(inside).some((one) => owner(one) !== undefined)) {
       out += rest.slice(0, end + 1);
@@ -175,6 +199,12 @@ function rulesFor(css, name) {
 
         node.selectors = kept;
         visit(node, true);
+      } else if (node.type === 'atrule' && definitions.includes(node.name)) {
+        if (name !== undefined) {
+          node.remove();
+        }
+
+        continue;
       } else if (node.type === 'atrule') {
         visit(node, nested);
       }
@@ -190,18 +220,24 @@ function rulesFor(css, name) {
   return root;
 }
 
+/** On one line, whatever lines the source broke it into. */
+const tidy = (text) => text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+
+/** What foundation.css defines once, for every component's share that names it. */
+const definitions = ['keyframes', 'property'];
+
 /** Two spaces a level, a blank line before a block, whatever the source had. */
 function print(container, indent = '') {
   return container.nodes
     .map((node, at) => {
       if (node.type === 'decl') {
-        return `${indent}${node.prop}: ${node.value.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')')};`;
+        return `${indent}${node.prop}: ${tidy(node.value)};`;
       }
 
       const head =
         node.type === 'rule'
-          ? node.selectors.map((one) => one.replace(/\s+/g, ' ')).join(`,\n${indent}`)
-          : `@${node.name} ${node.params}`;
+          ? node.selectors.map((one) => tidy(one)).join(`,\n${indent}`)
+          : `@${node.name} ${node.params}`.trim();
 
       return `${at > 0 ? '\n' : ''}${indent}${head} {\n${print(node, `${indent}  `)}\n${indent}}`;
     })

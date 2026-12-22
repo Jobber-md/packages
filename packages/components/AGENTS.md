@@ -99,7 +99,7 @@ a time. For a part that is:
   `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
   one is a breaking change. A family shares one set: `--button-*` is every part in `styles/looks/button.css`'s lists, `--input-*` every
-  field's (`shared/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
+  field's (`looks/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
   (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`looks/popup.css`) and
   `--popup-item-*` every list's rows (`looks/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
@@ -140,7 +140,7 @@ a time. For a part that is:
   gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
   svg:not([class*='size-'])`). Only `--size-icon-*`
   under 20 px, never a length; tiles and empty states, which are larger, take a length in rem.
-- **A control's text** is `control-text` (`shared/control.css`): 16px on a touch screen (`pointer-coarse:`), an
+- **A control's text** is `control-text` (`looks/control.css`): 16px on a touch screen (`pointer-coarse:`), an
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
   `pending-dim` (`looks/pending.css`), so a quick action doesn't flicker.
@@ -193,11 +193,11 @@ a time. For a part that is:
   plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per
   variant from the tone (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
-  variant sets. What two components share is written once: the buttons' look, the popups', their lists', the focus ring and the tap area in
+  variant sets. What two components share is written once: the buttons' look, the fields', the popups', their lists', the focus ring and the tap area in
   `styles/looks/`, which `pnpm looks` lays out into each component's `<name>.look.css` (imported first by `<name>.css`,
   never edited by hand; `test/looks.test.mjs`), so a component's file is all of its look; the test
-  lists the files that still dress another's part, a list to shorten. The
-  rest, not laid out yet, is a class in `styles/shared/` (`shared/control.css`). Either way the kit's
+  lists the files that still dress another's part, a list to shorten. Only
+  the editor's `shared/prose.css` isn't laid out yet. The kit's
   parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy by hand in each
   part's rule: the source holds the look once. A look that starts from another (`control` from `control-text`) is in the
   other's list too. Each selector in the list weighs one attribute, as the part's own

@@ -2,9 +2,9 @@
  * The looks the components share, one file per family, in plain CSS: each a class in
  * `@layer components`, whose rule lists the kit's parts that take it by their slots. styles.css
  * imports this file before the components, so a part's own rule overrides a look, and an app gets
- * the classes with the components; add new files here. focus-ring.css, list.css, pending.css,
- * popup.css and tap-target.css are the classes alone, written by scripts/looks.mjs from styles/looks/: the parts take those looks in their
- * own files, and the rest move there too.
+ * the classes with the components; add new files here. All but pressable.css, container.css and
+ * prose.css are the classes alone, written by scripts/looks.mjs from styles/looks/: the parts take
+ * those looks in their own files.
  */
 @import './pressable.css';
 @import './container.css';
