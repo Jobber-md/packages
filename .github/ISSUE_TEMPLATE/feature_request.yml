@@ -23,6 +23,7 @@ body:
         - '@jobber-space/i18n-next'
         - '@jobber-space/oxlint-plugin'
         - '@jobber-space/password-strength'
+        - '@jobber-space/access'
         - '@jobber-space/utils'
         - A new package
     validations:

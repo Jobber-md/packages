@@ -339,6 +339,12 @@ importers:
         specifier: 'catalog:'
         version: 7.1.2
 
+  packages/access:
+    devDependencies:
+      typescript:
+        specifier: 'catalog:'
+        version: 7.1.2
+
   packages/api:
     dependencies:
       '@standard-schema/spec':

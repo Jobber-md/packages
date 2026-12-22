@@ -1,0 +1,45 @@
+{
+  "name": "@jobber-space/access",
+  "version": "0.0.0",
+  "description": "Who may do what: a catalogue of permissions, what a person's roles give them, and the checks a server and a page ask, with no dependencies.",
+  "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/access#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/packages/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/packages.git",
+    "directory": "packages/access"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "typescript": "catalog:"
+  }
+}
