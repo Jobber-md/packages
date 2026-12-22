@@ -1,4 +1,3 @@
-import type { Extended } from '#/styles/extension.js';
 import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
@@ -12,8 +11,4 @@ export const calendarVariants = {
 } as const;
 
 /** A day cell's size, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
-export type CalendarSize = VariantOf<
-  'calendar',
-  'size',
-  Extended<(typeof calendarVariants.size)[number], 'calendarSize'>
->;
+export type CalendarSize = VariantOf<'calendar', 'size', (typeof calendarVariants.size)[number]>;

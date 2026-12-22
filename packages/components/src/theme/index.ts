@@ -15,26 +15,12 @@ export { componentTokens } from './component-tokens.js';
 export type { ComponentToken, ComponentTokenName } from './component-tokens.js';
 export { contrast } from './contrast.js';
 export { defineTheme } from './define-theme.js';
-export type {
-  AppTheme,
-  ThemeConfig,
-  ThemeSizes,
-  ThemeTokenContext,
-  ThemeTokenValue,
-} from './define-theme.js';
-export type { ThemeExtensions } from './extensions.js';
+export type { AppTheme, ThemeConfig, ThemeTokenContext, ThemeTokenValue } from './define-theme.js';
 export { defaultSeeds, generateColors } from './generate-colors.js';
-export type {
-  ColorGroup,
-  ColorScheme,
-  GeneratedColors,
-  SchemeColor,
-  ToneColorName,
-} from './generate-colors.js';
+export type { ColorGroup, ColorScheme, GeneratedColors, SchemeColor } from './generate-colors.js';
 export { parseTheme } from './parse-theme.js';
 export type { ParsedTheme, Theme, ThemeColors, ThemeIssue, ThemeSeeds } from './parse-theme.js';
 export { readTokens } from './read-tokens.js';
 export type { ScaleToken } from './scale-tokens.js';
-export type { SizeFamilyName, SizeProperty } from './size-families.js';
 export { themeToCss, themeToStyle } from './theme-to-css.js';
 export type { ThemeOptions, ThemeVariables } from './theme-to-css.js';

@@ -12,7 +12,6 @@ import { isPlain } from '../dist/theme/define-theme.js';
 import { componentTokens, defineTheme } from '../dist/theme/index.js';
 import { resolveTheme } from '../dist/theme/resolve-theme.js';
 import { scaleTokens } from '../dist/theme/scale-tokens.js';
-import { sizeFamilies } from '../dist/theme/size-families.js';
 import { cnConfigModule } from './class-groups.mjs';
 
 const configNames = ['theme.config.ts', 'theme.config.mts', 'theme.config.js', 'theme.config.mjs'];
@@ -27,7 +26,7 @@ const kitNames = new Set([
   ...inputs,
   ...scaleNames,
   ...componentNames,
-  ...resolveTheme({ mode: 'advanced' }).values.keys(),
+  ...resolveTheme({ mode: 'advanced' }).keys(),
 ]);
 
 /*
@@ -49,7 +48,7 @@ function ownPlace(name) {
  * The names `defineTheme` leaves to this command, since checking them takes the kit's whole lists,
  * which an app that imports its config would carry: an unknown one would set nothing, in silence.
  */
-function checkNames({ scales = {}, components = {}, sizes = {}, tokens = {} }) {
+function checkNames({ scales = {}, components = {}, tokens = {} }) {
   const problems = [
     ...Object.keys(scales)
       .filter((name) => !scaleNames.has(name))
@@ -57,19 +56,6 @@ function checkNames({ scales = {}, components = {}, sizes = {}, tokens = {} }) {
     ...Object.keys(components)
       .filter((name) => !componentNames.has(name))
       .map((name) => `components.${name}: not a component's variable`),
-    ...Object.entries(sizes).flatMap(([family, own]) => {
-      const properties = new Set(sizeFamilies[family].properties);
-      const listed = [...properties].join(', ');
-
-      return Object.entries(own).flatMap(([size, values]) =>
-        Object.keys(values)
-          .filter((name) => !properties.has(name) && !componentNames.has(name))
-          .map(
-            (name) =>
-              `sizes.${family}.${size}.${name}: not one of ${listed}, nor a component's variable`,
-          ),
-      );
-    }),
     ...Object.keys(tokens)
       .filter((name) => kitNames.has(name))
       .map((name) => `tokens.${name}: the kit's own name, ${ownPlace(name)}`),
@@ -80,43 +66,13 @@ function checkNames({ scales = {}, components = {}, sizes = {}, tokens = {} }) {
   }
 }
 
-/** The app's tones and sizes as the types its `tone` and `size` props take. */
-function typesModule({ tones = {}, sizes = {} }) {
-  const keys = {
-    tone: Object.keys(tones),
-    ...Object.fromEntries(
-      Object.entries(sizes).map(([family, own]) => [`${family}Size`, Object.keys(own)]),
-    ),
-  };
-  const lines = Object.entries(keys)
-    .filter(([, names]) => names.length > 0)
-    .map(([key, names]) => `    ${key}: ${names.map((name) => `'${name}'`).join(' | ')};`);
-
-  return `/*
- * The app's own tones and sizes, for the types of \`tone\` and \`size\`: written by \`jobber-theme\`
- * from the app's theme.config, never edited. Named in the \`include\` of the app's tsconfig.
- */
-${
-  lines.length === 0
-    ? 'export {};\n'
-    : `import '@jobber-space/components/theme';
-
-declare module '@jobber-space/components/theme' {
-  interface ThemeExtensions {
-${lines.join('\n')}
-  }
-}
-`
-}`;
-}
-
 /** The files' texts, by name, for a theme `defineTheme` returned. */
 export function themeFiles(theme) {
   checkNames(theme);
 
   const names = Object.keys(theme.tokens ?? {});
   const css = appThemeToCss(theme);
-  const { values } = resolveTheme({ mode: 'advanced' }, theme);
+  const values = resolveTheme({ mode: 'advanced' }, theme);
 
   const keys = names.map((name) => {
     if (!queried.test(name)) {
@@ -138,8 +94,7 @@ export function themeFiles(theme) {
     'theme.css': `/*
  * The app's theme over the kit's: written by \`jobber-theme\` from the app's theme.config, never
  * edited. Imported after the kit's stylesheet, in the same layer: it wins by coming later, and a
- * tenant's theme (\`themeToCss\`), outside layers, wins over both. The app's own sizes are outside
- * layers too, above the components' layer, where the kit's are.
+ * tenant's theme (\`themeToCss\`), outside layers, wins over both.
  */
 ${css === '' ? '' : `${css}\n`}`,
     'tailwind.css': `/*
@@ -155,7 +110,6 @@ ${keys.length === 0 ? '' : `\n@theme inline reference {\n${keys.join('\n')}\n}\n
  */`,
       [...themeKeys.map(([key]) => key), ...names],
     ),
-    'theme.d.ts': typesModule(theme),
   };
 }
 

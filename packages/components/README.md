@@ -143,20 +143,9 @@ utilities (`gap-control-md`, `p-surface-lg`).
 A **tone** is what a part means, a component's `tone` prop: `neutral`, `primary`, `success`, `warning`, `danger` or
 `info`. `data-tone` gives an element one set of `--tone-*` colours (`styles/tones.css`), which every component that takes
 a tone reads. The kit's are the theme's roles, so a role set by hand recolours every part in that tone; neutral is each
-component's own base and sets none. An app adds a tone as one colour of its theme, computed to the same contrast as the
-roles, and every component draws it:
-
-```ts
-themeToCss(parseTheme({ mode: 'advanced', tones: { premium: '#7c3aed' } }));
-```
-
-```tsx
-<Button tone="premium">Upgrade</Button>
-<Badge tone="premium">New</Badge>
-```
-
-For the `tone` prop's type, the app declares its names once ("Sizes and tones of an app's own", below). An element of its
-own takes the same colours with `data-tone="premium"` and `var(--tone-subtle)`, `var(--tone-text)`.
+component's own base and sets none. An app's own tone is a rule that sets those colours, and every component draws it
+("Sizes and tones of an app's own", below). An element of its own takes a tone's colours with `data-tone="success"` and
+`var(--tone-subtle)`, `var(--tone-text)`.
 
 A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
 '#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
@@ -175,9 +164,6 @@ export default defineTheme({
   roundness: 3,
   density: 0.875,
 
-  // A tone of its own: <Button tone="premium">.
-  tones: { premium: '#7c3aed' },
-
   // A step of the kit's shared scales, for everything that reads it.
   scales: { 'height-control-md': '2.5rem', 'radius-lg': '0.625rem' },
 
@@ -188,9 +174,6 @@ export default defineTheme({
     'tooltip-bg': { light: '#171717', dark: '#f5f5f5' },
   },
 
-  // A size the kit doesn't have: <Button size="2xl">.
-  sizes: { button: { '2xl': { height: '3.5rem', padding: '1.75rem' } } },
-
   // Tokens of its own: bg-promo, gap-section, var(--color-hero).
   tokens: {
     'color-promo': { light: '#8a5a00', dark: '#ffd27a' },
@@ -200,8 +183,8 @@ export default defineTheme({
 });
 ```
 
-`jobber-theme` writes it into `.theme/` (a line for `.gitignore`): the CSS, its keys for Tailwind, the types of the new
-`tone` and `size`, and the config for `cn`. The app runs it before its bundler and its type check:
+`jobber-theme` writes it into `.theme/` (a line for `.gitignore`): the CSS, its keys for Tailwind and the config
+for `cn`. The app runs it before its bundler and its type check:
 
 ```json
 {
@@ -215,7 +198,7 @@ export default defineTheme({
 }
 ```
 
-It imports the CSS after the kit's, and names `.theme/theme.d.ts` in the `include` of its `tsconfig.json`:
+It imports the CSS after the kit's:
 
 ```css
 @import 'tailwindcss';
@@ -231,15 +214,12 @@ that one write and show the old theme until the next change of CSS. `--config` a
 
 - **A mistake fails the command** with its path, and so the build: a colour that isn't one, a name the kit doesn't have.
   An editor underlines a wrong name before that.
-- **`seeds`, `light`, `dark`, `tones`, `roundness`, `density`** are the parts of a stored theme ("The theme at run
+- **`seeds`, `light`, `dark`, `roundness`, `density`** are the parts of a stored theme ("The theme at run
   time", below). A `--seed-brand` in an app's CSS does nothing: the colours are computed before the CSS.
 - **`scales`** are the radii, the controls' heights, paddings and gaps, the surfaces' paddings, the type, the icons, the
   shadows, the motion and the fixed sizes, by their names in `tokens.css` without `--`. A step set here no longer follows
   its dial, and a duration stays 0 for a reader who asks for less motion. `font-scale` scales the whole type.
 - **`components`** takes a string or a colour per scheme. `var(--…)` reads the theme, a tenant's too.
-- **`sizes`** are by family: `button`, `input`, `badge`, `card`, `chip`, `tabs`, `segmentedControl`, `dialog`, `table`,
-  `dataList`, `avatar`, `calendar`, `iconTile`, `progressRing`, `status`. What one leaves out is the middle size's (a badge's, the small one's). A size may also set a component's
-  variable by its whole name (`'table-head-font-size'`), for what is inside an element of that size.
 - **`tokens`** are the app's own, by their key in Tailwind's theme without `--`: `color-promo` gives `bg-promo`,
   `text-promo` and `border-promo`, `gap-section` gives `gap-section`, `text-display` with `text-display--line-height` a
   size of text. Each is a custom property of the same name too, `var(--color-promo)`; a name in none of Tailwind's
@@ -370,8 +350,8 @@ from the others is a selector: `[data-slot='menu-content'] { --popup-radius: 1re
 
 ### Sizes and tones of an app's own
 
-They are `sizes` and `tones` of the app's `theme.config.ts` (above), which writes the CSS and the types. In an app without
-one, a size the kit doesn't have is a rule on its `data-size`, which sets the variables the family reads:
+Each is a rule in the app's CSS and a name in its `Variants` ("A look of your own"). A size is a rule on its `data-size`,
+which sets the variables the family reads:
 
 ```css
 [data-size='2xl'] {
@@ -389,35 +369,57 @@ names the part: `[data-size='2xl'] [data-slot='chip']` sets `--ui-chip-*`, `[dat
 [data-slot='segmented-control-item']` sets `--ui-segmented-control-item-*`. A tab has its own `data-size`
 (`--ui-tabs-tab-*`), a dialog's is `--ui-dialog-width` alone, a calendar's `--ui-calendar-day-size`, and a table's are on the table (`--ui-table-row-height`).
 What a table gives for every size at once, its head's type say, the same rule may set by its own name
-(`--table-head-font-size`). Write it outside layers, or it loses to the kit's own. Then the types, once in the app:
+(`--table-head-font-size`). Write it outside layers, or it loses to the kit's own.
+
+A tone sets the nine `--tone-*` colours on its `data-tone`. `generateColors` computes them for any colour, to the theme's
+contrast, as the primary role's:
 
 ```ts
-// theme.d.ts
-import '@jobber-space/components/theme';
+const { fill, text, tint, border } = generateColors('#7c3aed');
 
-declare module '@jobber-space/components/theme' {
-  interface ThemeExtensions {
-    tone: 'premium';
-    buttonSize: '2xl';
-    inputSize: '2xl';
+fill['bg-primary']; // --tone-bg: { light: '#7c3aed', dark: '#b6a0ff' }
+```
+
+```css
+[data-tone='premium'] {
+  --tone-bg: light-dark(#7c3aed, #b6a0ff); /* bg-primary */
+  --tone-bg-hover: light-dark(#7235da, #c1afff); /* bg-primary-hover */
+  --tone-bg-pressed: light-dark(#6a31ca, #c9bbff); /* bg-primary-pressed */
+  --tone-on: light-dark(#ffffff, #000000); /* text-on-primary */
+  --tone-text: light-dark(#652ec3, #d3c8ff); /* text-primary */
+  --tone-subtle: light-dark(#f3f1ff, #1f1b2f); /* bg-primary-subtle */
+  --tone-subtle-hover: light-dark(#f8f7ff, #191723); /* bg-primary-subtle-hover */
+  --tone-subtle-pressed: light-dark(#edeaff, #271f3f); /* bg-primary-subtle-pressed */
+  --tone-border: light-dark(#7c3aed, #b6a0ff); /* border-primary */
+}
+```
+
+Then the types. What an app declares for an axis replaces the theme's values, so it names those it keeps:
+
+```ts
+// variants.ts
+import type { ThemeVariants } from '@jobber-space/components/variants';
+
+declare module '@jobber-space/components/variants' {
+  interface Variants {
+    tone: ThemeVariants['tone'] | 'premium';
+    button: { size: ThemeVariants['button']['size'] | '2xl' };
+    input: { size: ThemeVariants['input']['size'] | '2xl' };
   }
 }
 ```
 
-The keys are `tone`, `buttonSize`, `inputSize`, `badgeSize`, `cardSize`, `chipSize`, `tabsSize`,
-`segmentedControlSize`, `dialogSize`, `tableSize`, `dataListSize`, `avatarSize`, `calendarSize`, `iconTileSize`,
-`progressRingSize` and `statusSize`.
+Each field has a key of its own (`input`, `select`, `datePicker` …), though they share `--ui-input-*`.
 
 ### The theme at run time
 
 `@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
 the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds (`brand`, `ok`, `bad`,
-`warn`, `info`, and `neutral`, the hue of the greys), any colour token by hand, light and dark apart, and tones of the
-app's own (`advanced`).
+`warn`, `info`, and `neutral`, the hue of the greys), and any colour token by hand, light and dark apart (`advanced`).
 
 | Export            | What it does                                                                                                             |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `generateColors`  | Every colour of a theme, light and dark, by group, and the app's tones: `colors.fill['bg-primary'].dark`                 |
+| `generateColors`  | Every colour of a theme, light and dark, by group: `colors.fill['bg-primary'].dark`                                      |
 | `colorTokens`     | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
 | `defineTheme`     | An app's own theme, checked: `theme.config.ts`                                                                           |
 | `parseTheme`      | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
