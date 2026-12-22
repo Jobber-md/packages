@@ -7,11 +7,14 @@
  * What a project may set (README, "Component tokens"): its diameter by size
  * (`--progress-ring-size-lg`, `--progress-ring-size`) and the colours of the ring, of the filled
  * part and of the notch (`--progress-ring-track-bg`, `--progress-ring-indicator-bg`,
- * `--progress-ring-mark-bg`). A size of an app's own sets `--ui-progress-ring-size`.
+ * `--progress-ring-mark-bg`). A size of an app's own sets `--ui-progress-ring-size`, and the
+ * line's thickness in the drawing's 64 units, `--ui-progress-ring-line`: the arcs follow it
+ * (required.css).
  */
 @layer components {
   [data-slot='progress-ring'] {
     --ui-progress-ring-size: var(--progress-ring-size-md, var(--progress-ring-size, 5rem));
+    --ui-progress-ring-line: 6;
     position: relative;
     display: inline-flex;
     width: var(--ui-progress-ring-size);
@@ -22,10 +25,12 @@
 
     &[data-size='sm'] {
       --ui-progress-ring-size: var(--progress-ring-size-sm, var(--progress-ring-size, 4rem));
+      --ui-progress-ring-line: 5;
     }
 
     &[data-size='lg'] {
       --ui-progress-ring-size: var(--progress-ring-size-lg, var(--progress-ring-size, 6rem));
+      --ui-progress-ring-line: 4;
     }
   }
 
@@ -65,7 +70,7 @@
   [data-slot='progress-ring-indicator'] {
     color: var(--progress-ring-indicator-bg, var(--text-neutral-muted));
 
-    [data-slot='progress-ring'][data-tone]:not(:where([data-tone='neutral'])) & {
+    [data-slot='progress-ring']:not([data-tone='neutral']) & {
       color: var(--progress-ring-indicator-bg, var(--tone-text));
     }
   }

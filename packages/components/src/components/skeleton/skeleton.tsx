@@ -9,7 +9,7 @@ import type { SkeletonSurface } from './skeleton-variants.js';
  * Its look is CSS (skeleton.css), by `data-surface`.
  */
 export function Skeleton({
-  surface = 'page',
+  surface,
   ...props
 }: ComponentProps<'div'> & {
   /** Where it stands: the page (the default) or the brand's strip. */

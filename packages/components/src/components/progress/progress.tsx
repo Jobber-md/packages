@@ -115,7 +115,7 @@ export function Progress({
   format: givenFormat,
   locale: givenLocale,
   getValueLabel,
-  tone = 'primary',
+  tone,
   render,
   style,
   children,

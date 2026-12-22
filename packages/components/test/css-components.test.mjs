@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Alert, AlertTitle } from '../dist/components/alert/alert.js';
 import { Badge } from '../dist/components/badge/badge.js';
+import { Card } from '../dist/components/card/card.js';
 import { Field, FieldLabel } from '../dist/components/field/field.js';
 import { IconTile } from '../dist/components/icon-tile/icon-tile.js';
 import {
@@ -28,19 +29,18 @@ import { Textarea } from '../dist/components/textarea/textarea.js';
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
 
-test('Badge: subtle, neutral and sm by default, no class of the kit', () => {
-  const html = render(Badge, {}, '3');
-
-  assert.match(
-    html,
-    /^<span data-slot="badge" data-variant="subtle" data-tone="neutral" data-size="sm">3<\/span>$/,
-  );
+test('Badge: given nothing it writes its slot alone, no class of the kit', () => {
+  assert.equal(render(Badge, {}, '3'), '<span data-slot="badge">3</span>');
 });
 
-test('Badge: subtle unless a variant is given, and `appearance` no longer sets it', () => {
-  assert.match(render(Badge, {}, '3'), / data-variant="subtle"/);
+test('Badge and Card: their own variant or none, never the one of the part around', () => {
+  assert.doesNotMatch(render(Badge, { 'data-variant': 'ghost' }, '3'), /data-variant/);
+  assert.doesNotMatch(render(Card, { 'data-variant': 'ghost', 'data-size': 'sm' }), /ghost|sm/);
+});
+
+test('Badge: `appearance` no longer sets its variant', () => {
   assert.match(render(Badge, { variant: 'solid' }, '3'), / data-variant="solid"/);
-  assert.match(render(Badge, { appearance: 'solid' }, '3'), / data-variant="subtle"/);
+  assert.doesNotMatch(render(Badge, { appearance: 'solid' }, '3'), /data-variant/);
 });
 
 test('Badge: a link through `render` keeps its slot and its className as it is', () => {
@@ -56,30 +56,28 @@ test('Badge: a link through `render` keeps its slot and its className as it is',
   assert.match(html, / data-slot="badge"/);
 });
 
-test('Alert: its tone on the root, neutral by default; its parts by slot alone', () => {
-  const html = render(Alert, { className: 'mt-4' }, h(AlertTitle, null, 'Saved'));
+test('Alert: its tone on the root; its parts by slot alone', () => {
+  const html = render(Alert, { tone: 'info', className: 'mt-4' }, h(AlertTitle, null, 'Saved'));
 
   assert.equal(
     html,
-    '<div data-slot="alert" data-tone="neutral" class="mt-4"><p data-slot="alert-title">Saved</p></div>',
+    '<div data-slot="alert" data-tone="info" class="mt-4"><p data-slot="alert-title">Saved</p></div>',
   );
 });
 
-test('IconTile: outline, neutral, md and square by default', () => {
+test('IconTile: each axis it is given, and nothing for one it is not', () => {
+  assert.equal(render(IconTile, {}), '<span data-slot="icon-tile"></span>');
   assert.equal(
-    render(IconTile, {}),
-    '<span data-slot="icon-tile" data-variant="outline" data-tone="neutral" data-size="md" data-radius="md"></span>',
+    render(IconTile, { variant: 'soft', tone: 'info', size: 'lg', radius: 'full' }),
+    '<span data-slot="icon-tile" data-variant="soft" data-tone="info" data-size="lg" data-radius="full"></span>',
   );
 });
 
 test('Status: overflow only when given; the indicator writes its own look', () => {
   const html = render(Status, { tone: 'success' }, h(StatusIndicator), 'Published');
 
-  assert.match(html, /^<span data-slot="status" data-tone="success" data-size="md">/);
-  assert.match(
-    html,
-    /<span data-slot="status-indicator" data-tone="neutral" data-size="md" data-placement="inline" aria-hidden="true"><\/span>Published/,
-  );
+  assert.match(html, /^<span data-slot="status" data-tone="success">/);
+  assert.match(html, /<span data-slot="status-indicator" aria-hidden="true"><\/span>Published/);
   assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
 });
 

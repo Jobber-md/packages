@@ -79,10 +79,9 @@
 
   /*
    * The scroller around the text (a ScrollArea and its viewport, which CodeBlockContent gives
-   * `data-max-height`): the whole text, or 9, 16 or 24 rem of it.
+   * its `data-max-height`): the whole text, or 9, 16 or 24 rem of it.
    */
-  [data-slot='code-block']
-    :is([data-slot='scroll-area'], [data-slot='scroll-area-viewport'])[data-max-height] {
+  [data-slot='code-block'] :is([data-slot='scroll-area'], [data-slot='scroll-area-viewport']) {
     min-height: 0;
 
     &[data-max-height='sm'] {

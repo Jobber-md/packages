@@ -26,7 +26,7 @@ export interface DataListProps extends ComponentProps<'dl'> {
  * Orientation and size are set on the root only; the items, labels and values follow it. Its
  * look is CSS (data-list.css), by the root's `data-*`.
  */
-export function DataList({ orientation = 'vertical', size = 'md', ...props }: DataListProps) {
+export function DataList({ orientation, size, ...props }: DataListProps) {
   return <dl data-slot="data-list" data-orientation={orientation} data-size={size} {...props} />;
 }
 

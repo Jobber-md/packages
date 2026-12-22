@@ -76,5 +76,5 @@ test("CommandTrigger: a slot of its own, not a dialog's trigger, and its variant
 
   assert.match(html, /<button data-variant="outline" data-slot="command-trigger"/);
   assert.match(html, /<span data-slot="command-trigger-placeholder">Search<\/span>/);
-  assert.match(render(Dialog, null, h(CommandTrigger)), /data-variant="raised"/);
+  assert.doesNotMatch(render(Dialog, null, h(CommandTrigger)), /data-variant/);
 });

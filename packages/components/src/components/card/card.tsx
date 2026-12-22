@@ -69,25 +69,20 @@ export type CardProps = CardPartProps<'section'> & {
  * of the sign-in pages with its form; `<CardTitle level={1} size="lg">` is a page's own heading
  * on a card.
  */
-export function Card({
-  variant = 'outline',
-  align = 'start',
-  size = 'md',
-  divided = false,
-  render,
-  ...props
-}: CardProps) {
+export function Card({ variant, align, size, divided = false, render, ...props }: CardProps) {
   return renderElement(
     'section',
     // The card's own attributes last: drawn as another part's element (`<LinkOverlay
     // render={<Card />}>`, a SortableGroup's), the element keeps the card's slot and look.
-    mergeProps(props, {
+    // A variant it isn't given is written as none, or the other part's would stay.
+    {
+      ...props,
       'data-slot': 'card',
       'data-variant': variant,
       'data-size': size,
       'data-align': align,
       ...(divided && { 'data-divided': '' }),
-    }),
+    },
     render,
   );
 }
@@ -103,7 +98,7 @@ export type CardTitleProps = CardPartProps<'h3'> & {
   level?: 1 | 2 | 3 | 4 | undefined;
 };
 
-export function CardTitle({ level = 3, size = 'md', render, ...props }: CardTitleProps) {
+export function CardTitle({ level = 3, size, render, ...props }: CardTitleProps) {
   return renderElement(
     `h${level}`,
     mergeProps({ 'data-slot': 'card-title', 'data-size': size }, props),

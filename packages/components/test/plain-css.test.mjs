@@ -231,7 +231,8 @@ test('base.css gives every look that sets a size its box', () => {
 test('required.css reads no token, weighs nothing and holds no colour', () => {
   const css = code('styles/required.css');
 
-  assert.doesNotMatch(css, /var\(|color|background|border(?!-box)|font|shadow/);
+  // `--ui-*` are a part's own: a ring's arcs, which its TSX writes on them.
+  assert.doesNotMatch(css, /var\((?!--ui-)|color|background|border(?!-box)|font|shadow/);
 
   for (const [, list] of css.matchAll(/([^{};]+)\{/g)) {
     const selector = list.trim();

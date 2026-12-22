@@ -34,7 +34,7 @@ export type CodeBlockProps = ComponentProps<'div'> & {
  * `tone="danger"` for an error's text. No syntax colours: the text is shown as it is. Its look
  * is CSS (code-block.css), by `data-tone` and the content's `data-max-height` and `data-wrap`.
  */
-export function CodeBlock({ tone = 'neutral', ...props }: CodeBlockProps) {
+export function CodeBlock({ tone, ...props }: CodeBlockProps) {
   return <div data-slot="code-block" data-tone={tone} {...props} />;
 }
 
@@ -67,7 +67,7 @@ export type CodeBlockContentProps = ComponentProps<'pre'> & {
  * once focused. Long lines wrap (`wrap`, the default) or scroll sideways (`wrap={false}`).
  */
 export function CodeBlockContent({
-  maxHeight = 'none',
+  maxHeight,
   wrap = true,
   'aria-label': label,
   ...props

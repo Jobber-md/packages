@@ -87,7 +87,7 @@
   [data-slot='data-list-item'] {
     min-width: 0;
 
-    [data-slot='data-list'][data-orientation='vertical'] & {
+    [data-slot='data-list']:is(:not([data-orientation]), [data-orientation='vertical']) & {
       display: flex;
       flex-direction: column;
       row-gap: var(--ui-data-list-item-gap);

@@ -15,9 +15,12 @@
  * In the `theme` layer, as the roles: an app's rules, outside layers, win.
  */
 @layer theme {
-  /* A Button given no tone is primary, also inside an element that has one. */
+  /* These given no tone are primary, also inside an element that has one. */
   [data-tone='primary'],
-  [data-slot='button']:not([data-tone]) {
+  [data-slot='button']:not([data-tone]),
+  [data-slot='meter']:not([data-tone]),
+  [data-slot='progress']:not([data-tone]),
+  [data-slot='progress-ring']:not([data-tone]) {
     --tone-bg: var(--bg-primary);
     --tone-bg-hover: var(--bg-primary-hover);
     --tone-bg-pressed: var(--bg-primary-pressed);

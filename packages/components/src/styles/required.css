@@ -60,6 +60,36 @@
     min-height: 0;
   }
 
+  /*
+   * A ring's arcs, from the shares of the circle its TSX writes: the circle stands a unit within
+   * the drawing's 64, whatever the line's thickness (`--ui-progress-ring-line`, in those units), and
+   * a segmented ring's pieces stand `--ui-progress-ring-gap` apart.
+   */
+  :where([data-slot='progress-ring-svg'] circle) {
+    --ui-progress-ring-length: calc(2px * 3.14159265 * (31 - var(--ui-progress-ring-line, 6) / 2));
+    r: calc(31px - var(--ui-progress-ring-line, 6) * 0.5px);
+    stroke-width: calc(var(--ui-progress-ring-line, 6) * 1px);
+  }
+
+  :where([data-slot='progress-ring-svg'] circle[data-arc]) {
+    stroke-dasharray: max(
+        0px,
+        (var(--ui-progress-ring-to) - var(--ui-progress-ring-from)) *
+          var(--ui-progress-ring-length) - var(--ui-progress-ring-gap) * 1px
+      )
+      var(--ui-progress-ring-length);
+    stroke-dashoffset: calc(
+      var(--ui-progress-ring-from) * var(--ui-progress-ring-length) * -1 -
+        var(--ui-progress-ring-gap) * 0.5px
+    );
+  }
+
+  /* Its notch crosses the line, as long as two of it: a dash of a stroke from the centre out. */
+  :where([data-slot='progress-ring-mark']) {
+    stroke-dasharray: calc(var(--ui-progress-ring-line, 6) * 2px) 100px;
+    stroke-dashoffset: calc(var(--ui-progress-ring-line, 6) * 1.5px - 31px);
+  }
+
   /* The scrollbar lies over the scroller's edge. */
   :where([data-slot='scroll-area']) {
     position: relative;
