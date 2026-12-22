@@ -1,3 +1,5 @@
+import type { alertDialogVariants } from '#/components/alert-dialog/alert-dialog-variants.js';
+import type { audioPlayerVariants } from '#/components/audio-player/audio-player-variants.js';
 import type { autocompleteVariants } from '#/components/autocomplete/autocomplete-variants.js';
 import type { avatarVariants } from '#/components/avatar/avatar-variants.js';
 import type { badgeVariants } from '#/components/badge/badge.js';
@@ -10,10 +12,12 @@ import type { chipVariants } from '#/components/chip/chip-variants.js';
 import type { codeBlockVariants } from '#/components/code-block/code-block-variants.js';
 import type { comboboxVariants } from '#/components/combobox/combobox-variants.js';
 import type { commandTriggerVariants } from '#/components/command-trigger/command-trigger-variants.js';
+import type { copyButtonVariants } from '#/components/copy-button/copy-button-variants.js';
 import type { dataListVariants } from '#/components/data-list/data-list-variants.js';
 import type { dateInputVariants } from '#/components/date-input/date-input-variants.js';
 import type { datePickerVariants } from '#/components/date-picker/date-picker-variants.js';
 import type { diagramVariants } from '#/components/diagram/diagram-variants.js';
+import type { dialogVariants } from '#/components/dialog/dialog-variants.js';
 import type { emptyVariants } from '#/components/empty/empty-variants.js';
 import type { fieldVariants } from '#/components/field/field-variants.js';
 import type { iconTileVariants } from '#/components/icon-tile/icon-tile.js';
@@ -50,6 +54,8 @@ type Values<Axes extends Record<string, readonly string[]>> = {
  */
 export type ThemeVariants = {
   tone: (typeof tones)[number];
+  alertDialog: Values<typeof alertDialogVariants>;
+  audioPlayer: Omit<Values<typeof audioPlayerVariants>, 'size'>;
   autocomplete: Values<typeof autocompleteVariants>;
   avatar: Values<typeof avatarVariants>;
   badge: Omit<Values<typeof badgeVariants>, 'tone'>;
@@ -62,10 +68,12 @@ export type ThemeVariants = {
   codeBlock: Omit<Values<typeof codeBlockVariants>, 'tone'>;
   combobox: Values<typeof comboboxVariants>;
   commandTrigger: Values<typeof commandTriggerVariants>;
+  copyButton: Omit<Values<typeof copyButtonVariants>, 'tone'>;
   dataList: Values<typeof dataListVariants>;
   dateInput: Values<typeof dateInputVariants>;
   datePicker: Values<typeof datePickerVariants>;
   diagram: Omit<Values<typeof diagramVariants>, 'tone' | 'side' | 'position'>;
+  dialog: Values<typeof dialogVariants>;
   empty: Values<typeof emptyVariants>;
   field: Values<typeof fieldVariants>;
   iconTile: Omit<Values<typeof iconTileVariants>, 'tone'>;

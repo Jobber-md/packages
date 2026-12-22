@@ -61,7 +61,7 @@
     &[data-pending] {
       cursor: progress;
 
-      & > [data-slot='spinner'] + svg {
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
         display: none;
       }
     }
@@ -84,7 +84,7 @@
 
   [data-slot='button'] {
     &:where([data-tone='neutral']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+      &:where([data-variant='solid'], [data-slot='button']:not([data-variant])) {
         background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
         color: var(--button-solid-text, var(--text-neutral));
 
@@ -151,7 +151,7 @@
     }
 
     &:where([data-tone]:not([data-tone='neutral']), [data-slot='button']:not([data-tone])) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+      &:where([data-variant='solid'], [data-slot='button']:not([data-variant])) {
         background-color: var(--button-solid-bg, var(--tone-bg));
         color: var(--button-solid-text, var(--tone-on));
 
@@ -267,5 +267,33 @@
     font-size: var(--ui-button-font-size);
     line-height: var(--ui-button-line-height);
     border-radius: var(--button-radius, var(--radius-md));
+  }
+
+  [data-slot='button'] {
+    --ui-button-icon-outset: calc(var(--margin-control-icon) + (var(--ui-button-icon-size) - var(--size-icon-md)) / 2);
+
+    &:has(> svg, > [data-slot$='-icon']) {
+      gap: calc(var(--ui-button-gap) + var(--ui-button-icon-outset));
+    }
+
+    & > :is(svg, [data-slot$='-icon']) {
+      margin-inline: calc(var(--ui-button-icon-outset) * -1);
+    }
+
+    &:has(> :not(svg, [data-slot$='-icon']):where([data-slot]:not([data-slot='status-indicator'][data-placement='corner']), :not(:first-child, :last-child))) {
+      gap: var(--ui-button-gap);
+
+      & > :is(svg, [data-slot$='-icon']) {
+        margin-inline: 0;
+
+        &:first-child {
+          margin-inline-start: calc(var(--ui-button-icon-outset) * -1);
+        }
+
+        &:last-child {
+          margin-inline-end: calc(var(--ui-button-icon-outset) * -1);
+        }
+      }
+    }
   }
 }

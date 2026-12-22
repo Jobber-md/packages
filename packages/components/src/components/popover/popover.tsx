@@ -3,12 +3,10 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { ariaKeyshortcuts, useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
-import { XIcon } from 'lucide-react';
 import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
+import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
@@ -579,25 +577,30 @@ export function PopoverClose({ render, ...props }: Loose<PartProps<'button'>>) {
   return renderElement('button', mergeProps(own, props), render);
 }
 
-export type PopoverCloseButtonProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
+export type PopoverCloseButtonProps = Loose<PartProps<'button'>> & {
   /** What the × is called for a screen reader: "Close" by default. */
   'aria-label'?: string | undefined;
 };
 
 /**
  * The × in the popover's top end corner, which closes it. Write it last in the content: it
- * sits in the corner, and the focus goes to what comes first.
+ * sits in the corner, and the focus goes to what comes first. Its `data-slot` is
+ * `popover-close-button`, and its look is CSS (popover.css), the × too, on an empty
+ * `popover-close-icon`; children replace that (an icon or a word of one's own).
  */
 export function PopoverCloseButton({
   'aria-label': label = 'Close',
+  children,
   ...props
 }: PopoverCloseButtonProps) {
   return (
     <PopoverClose
       data-close-button=""
-      render={<Button variant="ghost" tone="neutral" size="sm" {...props} aria-label={label} />}
+      aria-label={label}
+      {...defined(props)}
+      data-slot="popover-close-button"
     >
-      <XIcon aria-hidden />
+      {children ?? <span data-slot="popover-close-icon" aria-hidden />}
     </PopoverClose>
   );
 }

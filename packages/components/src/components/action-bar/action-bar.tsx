@@ -2,11 +2,8 @@
 
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { XIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
@@ -56,8 +53,8 @@ export function ActionBarLabel(props: ComponentProps<'span'>) {
   return <span data-slot="action-bar-label" aria-live="polite" {...props} />;
 }
 
-export type ActionBarClearProps = Omit<ButtonProps, 'children'> & {
-  /** The × by default. */
+export type ActionBarClearProps = Loose<PartProps<'button'>> & {
+  /** An icon or a word of one's own in place of the ×. */
   children?: ReactNode;
   /** It has no text, so this is all a screen reader gets, and its tooltip. */
   'aria-label': string;
@@ -65,8 +62,9 @@ export type ActionBarClearProps = Omit<ButtonProps, 'children'> & {
 
 /**
  * The × that lets go of every chosen row: the bar's `onOpenChange(false)`, reason
- * `clear-press`, as Escape inside the bar is `escape-key`. An icon Button, ghost and neutral,
- * at the end of the bar's row on a phone (action-bar.css).
+ * `clear-press`, as Escape inside the bar is `escape-key`. Its look is CSS
+ * (action-bar.css) by its slot, `action-bar-clear`, the × too, on an empty
+ * `action-bar-clear-icon`; it stands at the end of the bar's row on a phone.
  */
 export function ActionBarClear({ children, ...props }: ActionBarClearProps) {
   return usePart(
@@ -74,8 +72,9 @@ export function ActionBarClear({ children, ...props }: ActionBarClearProps) {
     'clear',
     {},
     {
-      render: <Button variant="ghost" tone="neutral" title={props['aria-label']} {...props} />,
-      children: children ?? <XIcon aria-hidden />,
+      title: props['aria-label'],
+      ...defined(props),
+      children: children ?? <span data-slot="action-bar-clear-icon" aria-hidden />,
     },
     'button',
   );

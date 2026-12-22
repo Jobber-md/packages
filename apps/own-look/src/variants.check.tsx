@@ -1,6 +1,10 @@
 /* Read by `pnpm typecheck` alone: the app's variants are the only ones. */
+import { AlertDialogAction } from '@jobber-space/components/alert-dialog';
+import { AudioPlayer } from '@jobber-space/components/audio-player';
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
+import { CopyButton } from '@jobber-space/components/copy-button';
+import { DialogContent } from '@jobber-space/components/dialog';
 import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup } from '@jobber-space/components/input-group';
@@ -15,6 +19,10 @@ export const own = (
     <ToggleGroup variant="stamps" />
     <Badge tone="alarm" />
     <ProgressRing size="seal" value={1} />
+    <DialogContent size="folio" />
+    <AlertDialogAction tone="alarm" />
+    <CopyButton variant="word" />
+    <AudioPlayer src="" variant="strip" />
     <Tabs variant="notes" />
     <TextLink underline="dotted" />
     <Field orientation="ledger" />
@@ -35,6 +43,14 @@ export const themes = (
     <Badge tone="danger" />
     {/* @ts-expect-error a size of the kit's theme */}
     <ProgressRing size="lg" value={1} />
+    {/* @ts-expect-error a size of the kit's theme, on a popup */}
+    <DialogContent size="xl" />
+    {/* @ts-expect-error a tone of the kit's theme, on an answer */}
+    <AlertDialogAction tone="danger" />
+    {/* @ts-expect-error a variant of the kit's theme, on a button of its own */}
+    <CopyButton variant="ghost" />
+    {/* @ts-expect-error a variant of the kit's theme */}
+    <AudioPlayer src="" variant="card" />
     {/* @ts-expect-error a variant of the kit's theme */}
     <Tabs variant="line" />
     {/* @ts-expect-error an underline of the kit's theme */}

@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/color-picker';
-import { PipetteIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -115,14 +114,8 @@ export function ColorPickerEyeDropper({
   ...props
 }: Loose<HeadlessEyeDropperProps>) {
   return (
-    <Headless.ColorPickerEyeDropper
-      {...defined(props)}
-      aria-label={label}
-      // An outline icon button's look, which button.css reads.
-      data-variant="outline"
-      data-tone="neutral"
-    >
-      {children ?? <PipetteIcon aria-hidden />}
+    <Headless.ColorPickerEyeDropper {...defined(props)} aria-label={label}>
+      {children ?? <span data-slot="color-picker-eye-dropper-icon" aria-hidden />}
     </Headless.ColorPickerEyeDropper>
   );
 }

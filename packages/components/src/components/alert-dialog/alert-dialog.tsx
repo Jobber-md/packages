@@ -9,6 +9,8 @@ import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
+import type { AlertDialogActionTone, AlertDialogSize } from './alert-dialog-variants.js';
+
 export {
   AlertDialogClose,
   AlertDialogTrigger,
@@ -51,11 +53,11 @@ export function AlertDialogBackdrop(
  * types `state.payload` when the children are a function of the state (a confirm's question).
  */
 export function AlertDialogContent<Payload = unknown>({
-  size = 'md',
+  size,
   ...props
 }: ComponentProps<typeof Headless.AlertDialogContent<Payload>> & {
-  /** sm 24rem, for a short question with its answers side by side; md 32rem (the default). */
-  size?: 'sm' | 'md' | undefined;
+  /** sm 24rem, for a short question with its answers side by side; md 32rem in the theme, as without one. */
+  size?: AlertDialogSize | undefined;
 }) {
   return (
     <>
@@ -91,8 +93,9 @@ export type AlertDialogCancelProps = Omit<
 >;
 
 /**
- * The declining answer, an outline button: "Cancel" unless given its text. It comes before
- * the AlertDialogAction, and closes the dialog with nothing done (a confirm resolves `false`).
+ * The declining answer: "Cancel" unless given its text. It comes before the AlertDialogAction,
+ * and closes the dialog with nothing done (a confirm resolves `false`). An outline button in the
+ * theme, by its slot, `alert-dialog-cancel`.
  */
 export function AlertDialogCancel({
   children = 'Cancel',
@@ -101,8 +104,6 @@ export function AlertDialogCancel({
 }: AlertDialogCancelProps) {
   return (
     <Headless.AlertDialogClose
-      data-variant="outline"
-      data-tone="neutral"
       {...defined(props)}
       // ui-sdk's slot is `alert-dialog-close`, any close's: the element takes ours, which
       // alert-dialog.css draws as an outline button (sdk/with-slot.ts).
@@ -120,8 +121,8 @@ export interface AlertDialogActionProps extends Omit<
   Loose<ComponentProps<typeof Headless.AlertDialogClose>>,
   'value' | 'action' | 'children'
 > {
-  /** Primary by default; `danger` for what deletes, archives or takes something away. */
-  tone?: 'primary' | 'danger' | undefined;
+  /** `danger` for what deletes, archives or takes something away; the theme's primary without one. */
+  tone?: AlertDialogActionTone | undefined;
   /**
    * The work, run inside the dialog. It resolves `true` once done, and the dialog closes;
    * `false` when it failed and has said why (a toast), and the dialog stays open for another
@@ -135,8 +136,8 @@ export interface AlertDialogActionProps extends Omit<
 }
 
 /**
- * The agreeing answer, `value="confirm"`, as a solid button: AlertDialogCancel comes
- * before it, so it takes the focus.
+ * The agreeing answer, `value="confirm"`: AlertDialogCancel comes before it, so that one
+ * takes the focus. A solid button in the theme, by its slot, `alert-dialog-action`.
  *
  * What asks a person to confirm asks an agent too: the button carries `data-agent-confirm`,
  * so ui-sdk's agent bridge refuses to press it ("Needs a person") unless the person allowed
@@ -144,7 +145,7 @@ export interface AlertDialogActionProps extends Omit<
  * `data-agent-confirm="…"` where the name doesn't say it.
  */
 export function AlertDialogAction({
-  tone = 'primary',
+  tone,
   action,
   render,
   children,
@@ -166,11 +167,10 @@ export function AlertDialogAction({
     <Headless.AlertDialogClose
       value="confirm"
       data-agent-confirm=""
-      data-variant="solid"
       data-tone={tone}
       {...(run && { action: run })}
       {...defined(props)}
-      // A solid button in its tone (alert-dialog.css), under a slot of its own (sdk/with-slot.ts).
+      // Its slot is its own, not any close's (sdk/with-slot.ts): alert-dialog.css draws it.
       render={withSlot('alert-dialog-action', 'button', render)}
     >
       {(state) => (

@@ -54,7 +54,7 @@
 
   /*
    * The answers are a medium Button's look (button.css, whose lists hold them) on the dialog's
-   * close parts, under slots of their own; their `data-variant` and `data-tone` pick the colours
-   * as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
+   * close parts, under slots of their own: Cancel an outline neutral one, the action a solid one in
+   * its `data-tone`, primary without one.
    */
 }

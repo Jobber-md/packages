@@ -1,5 +1,19 @@
 /* Written by scripts/looks.mjs from styles/looks/, never by hand: what menu.css shares with others. */
 @layer components {
+  :is([data-slot='menu-item-indicator-icon'], [data-slot='menu-submenu-icon']) {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+}
+
+@layer components {
   :is([data-slot='menu-checkbox-item'], [data-slot='menu-item'], [data-slot='menu-radio-item'], [data-slot='menu-submenu-trigger']) {
     --ui-popup-item-height: var(--popup-item-height, var(--height-control-md));
     --ui-popup-item-padding: var(--popup-item-padding, 0.5rem);

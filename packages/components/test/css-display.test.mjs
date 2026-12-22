@@ -168,10 +168,10 @@ test("Kbd, Separator and Spinner: their slots, ui-sdk's orientation, a className
   assert.match(render(Separator, {}), /data-orientation="horizontal"/);
   assert.match(render(Separator, { orientation: 'vertical' }), /data-orientation="vertical"/);
   assert.doesNotMatch(render(Separator, {}), / class=/);
-  assert.match(render(Spinner, { className: 'size-6' }), /data-slot="spinner"/);
-  assert.match(
+  // An `<svg>`, as whatever sizes a part's icons sizes it too, and empty: the arc is the CSS's.
+  assert.equal(
     render(Spinner, { className: 'size-6' }),
-    /class="lucide lucide-loader-circle[^"]*size-6"/,
+    '<svg data-slot="spinner" width="24" height="24" aria-hidden="true" class="size-6"></svg>',
   );
 });
 

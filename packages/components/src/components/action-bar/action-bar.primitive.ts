@@ -168,8 +168,7 @@ export const actionBar = definePrimitive({
     }),
     // The ×: lets go of the chosen rows.
     clear: slot({
-      // Button's own `data-slot` wins over the part's, so the bar's CSS finds it by this.
-      attrs: () => ({ 'data-action-bar-clear': '' }),
+      attrs: () => ({ type: 'button' }),
       press: ({ api }, event) => {
         api.clear(event);
       },

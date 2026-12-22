@@ -16,14 +16,17 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
 app may leave out (README, "A look of your own"). Button, ToggleGroup, Drawer, the marks and surfaces (Badge, Card,
-Progress …), the fields (Input, Select, DatePicker …), and the navigation and data parts (Tabs, Sidebar, Table, the
-charts …) are there; the others follow, a group at a time. For a part that is:
+Progress …), the fields (Input, Select, DatePicker …), the popups (Dialog, Menu, Tour …), and the navigation and data
+parts (Tabs, Sidebar, Table, the charts …) are there. For each:
 
 - **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
-- **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot.
+- **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot. One
+  that must wait for a promise, as a Button does, is a `ButtonPart` (`button/button-part.tsx`) under its own slot
+  (`alert-close`, `tour-next`); its look is the list of `looks/button.css` that names it.
 - **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme, children in its place.
-  The drawings are in `styles/looks/icon.css`, a rule each whose list names the slots; the size is the component's.
+  The drawings are in `styles/looks/icon.css`, a rule each whose list names the slots; the size is the component's. A
+  drawing one popup or a player alone has is `--ui-icon` in its own file.
 - **An axis that isn't a look is written always** (a port's side, the way a ScrollFade scrolls), and `notLooks` in
   `test/variants.test.mjs` says why it is one.
 - **The CSS says which value is the default:** the value with no rule of its own, or the one whose rule is

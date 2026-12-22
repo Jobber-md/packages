@@ -15,10 +15,14 @@
    * part's own rule still overrides what is shared.
    */
   :is(
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
     [data-slot='alert-dialog-action'],
     [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-mute'],
     [data-slot='audio-player-play'],
     [data-slot='audio-player-skip'],
+    [data-slot='audio-player-speed'],
     [data-slot='button'],
     [data-slot='carousel-next'],
     [data-slot='carousel-play-toggle'],
@@ -29,12 +33,18 @@
     [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
     [data-slot='date-range-picker-cancel'],
+    [data-slot='dialog-close-button'],
+    [data-slot='image-viewer-close'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle'],
-    [data-slot='sidebar-trigger']
+    [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
+    [data-slot='tour-back'],
+    [data-slot='tour-next'],
+    [data-slot='tour-skip']
   ) {
     display: inline-flex;
     flex-shrink: 0;
@@ -89,7 +99,7 @@
     &[data-pending] {
       cursor: progress;
 
-      & > [data-slot='spinner'] + svg {
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
         display: none;
       }
     }
@@ -105,29 +115,48 @@
       height: var(--ui-button-icon-size, var(--size-icon-md));
     }
 
-    &[data-variant='outline'] {
+    &:is(
+      [data-variant='outline'],
+      [data-slot='alert-dialog-cancel'],
+      [data-slot='color-picker-eye-dropper'],
+      [data-slot='tour-back']
+    ) {
       border-style: solid;
       border-width: var(--button-border-width, 1px);
     }
   }
 
-  /*
-   * The colours, for the parts that have a `data-tone`: a carousel's arrows, a password's
-   * toggle and a date picker's buttons have none and write their own.
-   */
+  /* The icon a part draws itself (icon.css) is as large as one put inside it. */
   :is(
-    [data-slot='alert-dialog-action'],
-    [data-slot='alert-dialog-cancel'],
-    [data-slot='audio-player-play'],
-    [data-slot='audio-player-skip'],
-    [data-slot='button'],
-    [data-slot='color-picker-eye-dropper'],
-    [data-slot='copy-button'],
-    [data-slot='image-viewer-next'],
-    [data-slot='image-viewer-previous'],
-    [data-slot='image-viewer-zoomIn'],
-    [data-slot='image-viewer-zoomOut']
+    [data-slot='action-bar-clear-icon'],
+    [data-slot='alert-close-icon'],
+    [data-slot='audio-player-mute-icon'],
+    [data-slot='audio-player-play-icon'],
+    [data-slot='audio-player-skip-icon'],
+    [data-slot='color-picker-eye-dropper-icon'],
+    [data-slot='copy-button-icon'],
+    [data-slot='dialog-close-icon'],
+    [data-slot='image-viewer-close-icon'],
+    [data-slot='image-viewer-next-icon'],
+    [data-slot='image-viewer-previous-icon'],
+    [data-slot='image-viewer-zoomIn-icon'],
+    [data-slot='image-viewer-zoomOut-icon'],
+    [data-slot='popover-close-icon']
   ) {
+    pointer-events: none;
+    width: var(--ui-button-icon-size, var(--size-icon-md));
+    height: var(--ui-button-icon-size, var(--size-icon-md));
+  }
+
+  /*
+   * The colours of a variant in a tone, for the parts that take either from outside. One that is
+   * always the same button (a dialog's ×, Cancel, a player's play) is in a list after this rule, and
+   * a carousel's arrows, a password's toggle and a date picker's buttons write their own.
+   *
+   * Without the attributes a Button is solid and primary, an alert dialog's action solid too, and a
+   * CopyButton ghost and neutral.
+   */
+  :is([data-slot='alert-dialog-action'], [data-slot='button'], [data-slot='copy-button']) {
     /*
      * The colours weigh no more than the list (`:where()`), and a state one attribute more, as
      * a variable's contract did: a part's own rule, later, still sets its colours (a pressed tool,
@@ -137,8 +166,12 @@
      * ghost's hover, and its label is the page's text, not the muted one. A ghost keeps the muted
      * label at rest and takes the text's on hover.
      */
-    &:where([data-tone='neutral']) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+    &:where([data-tone='neutral'], [data-slot='copy-button']:not([data-tone])) {
+      &:where(
+        [data-variant='solid'],
+        [data-slot='alert-dialog-action'],
+        [data-slot='button']:not([data-variant])
+      ) {
         background-color: var(--button-solid-bg, var(--bg-neutral-subtle));
         color: var(--button-solid-text, var(--text-neutral));
 
@@ -196,7 +229,7 @@
         }
       }
 
-      &:where([data-variant='ghost']) {
+      &:where([data-variant='ghost'], [data-slot='copy-button']:not([data-variant])) {
         color: var(--button-ghost-text, var(--text-neutral-muted));
 
         @media (hover: hover) {
@@ -221,8 +254,16 @@
      * tone's fill under its label colour; soft, outline and ghost take the tone's text, and its
      * tint under the pointer.
      */
-    &:where([data-tone]:not([data-tone='neutral']), [data-slot='button']:not([data-tone])) {
-      &:where(:not([data-variant]), [data-variant='solid']) {
+    &:where(
+      [data-tone]:not([data-tone='neutral']),
+      [data-slot='alert-dialog-action']:not([data-tone]),
+      [data-slot='button']:not([data-tone])
+    ) {
+      &:where(
+        [data-variant='solid'],
+        [data-slot='alert-dialog-action'],
+        [data-slot='button']:not([data-variant])
+      ) {
         background-color: var(--button-solid-bg, var(--tone-bg));
         color: var(--button-solid-text, var(--tone-on));
 
@@ -280,7 +321,7 @@
         }
       }
 
-      &:where([data-variant='ghost']) {
+      &:where([data-variant='ghost'], [data-slot='copy-button']:not([data-variant])) {
         color: var(--button-ghost-text, var(--tone-text));
 
         @media (hover: hover) {
@@ -309,18 +350,102 @@
   }
 
   /*
+   * The buttons a part draws for itself, each always the same: no variant and no tone is written on
+   * them, so an app with values of its own finds nothing of the kit's there. Plain ones, a ghost in
+   * neutral.
+   */
+  :is(
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
+    [data-slot='audio-player-mute'],
+    [data-slot='audio-player-skip'],
+    [data-slot='audio-player-speed'],
+    [data-slot='dialog-close-button'],
+    [data-slot='image-viewer-close'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='popover-close-button'],
+    [data-slot='tour-skip']
+  ) {
+    color: var(--button-ghost-text, var(--text-neutral-muted));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
+        color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  /* The second answer: an outline in neutral. */
+  :is(
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='tour-back']
+  ) {
+    background-color: var(--button-outline-bg, var(--surface));
+    border-color: var(--button-outline-border, var(--border-control));
+    color: var(--button-outline-text, var(--text-neutral));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  /* What leads: solid and primary, by their place in styles/tones.css. */
+  :is(
+    [data-slot='audio-player-play'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='tour-next']
+  ) {
+    background-color: var(--button-solid-bg, var(--tone-bg));
+    color: var(--button-solid-text, var(--tone-on));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(
+          --button-solid-bg-hover,
+          var(--button-solid-bg, var(--tone-bg-hover))
+        );
+      }
+    }
+
+    &:active {
+      background-color: var(
+        --button-solid-bg-pressed,
+        var(--button-solid-bg, var(--tone-bg-pressed))
+      );
+    }
+  }
+
+  /*
    * A button's size, in variables its box and its parts read: 32, 36, 40 or 44px tall
-   * (`--height-control-*`), md without a `data-size`. A part that is always small or large is in
-   * that size's list. Each is the project's variable for that size, else its variable for every
+   * (`--height-control-*`), md without a `data-size`. A part that is always small or large, or is
+   * so without the attribute, is in that size's list. Each is the project's variable for that size, else its variable for every
    * size, else the theme's. A size of an app's own is a rule that sets these same variables on
    * `[data-size='…']`; they are set on every button, so one inside another part never takes them
    * from around it.
    */
   :is(
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
     [data-slot='alert-dialog-action'],
     [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-mute'],
     [data-slot='audio-player-play'],
     [data-slot='audio-player-skip'],
+    [data-slot='audio-player-speed'],
     [data-slot='button'],
     [data-slot='button-skeleton'],
     [data-slot='carousel-next'],
@@ -332,11 +457,17 @@
     [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
     [data-slot='date-range-picker-cancel'],
+    [data-slot='dialog-close-button'],
+    [data-slot='image-viewer-close'],
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
-    [data-slot='sidebar-trigger']
+    [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
+    [data-slot='tour-back'],
+    [data-slot='tour-next'],
+    [data-slot='tour-skip']
   ) {
     --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
     --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
@@ -350,12 +481,20 @@
 
     &:is(
       [data-size='sm'],
+      [data-slot='alert-close'],
+      [data-slot='audio-player-speed'],
       [data-slot='carousel-next'],
       [data-slot='carousel-play-toggle'],
       [data-slot='carousel-previous'],
+      [data-slot='copy-button']:not([data-size]),
       [data-slot='date-picker-clear'],
       [data-slot='date-range-picker-apply'],
-      [data-slot='date-range-picker-cancel']
+      [data-slot='date-range-picker-cancel'],
+      [data-slot='dialog-close-button'],
+      [data-slot='popover-close-button'],
+      [data-slot='tour-back'],
+      [data-slot='tour-next'],
+      [data-slot='tour-skip']
     ) {
       --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
       --ui-button-padding: var(
@@ -420,15 +559,94 @@
   :is(
     [data-slot='alert-dialog-action'],
     [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-speed'],
     [data-slot='button'],
     [data-slot='date-picker-clear'],
     [data-slot='date-range-picker-apply'],
     [data-slot='date-range-picker-button'],
-    [data-slot='date-range-picker-cancel']
+    [data-slot='date-range-picker-cancel'],
+    [data-slot='tour-back'],
+    [data-slot='tour-next'],
+    [data-slot='tour-skip']
   ) {
     height: var(--ui-button-height);
     gap: var(--ui-button-gap);
     padding-inline: var(--ui-button-padding);
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
+  }
+
+  /* An icon beside the text, in the text buttons people put one in. */
+  :is(
+    [data-slot='button'],
+    [data-slot='tour-back'],
+    [data-slot='tour-next'],
+    [data-slot='tour-skip']
+  ) {
+    /*
+     * How far an icon beside the text moves out into the padding: as much as leaves the same room
+     * at its side as above and below it. The padding is the text's, whose letters are shorter than
+     * their line; an icon is a full square, and would look pushed in. The theme's length is for its
+     * own icon; one of another size (--button-icon-size) moves by half of the difference more.
+     */
+    --ui-button-icon-outset: calc(
+      var(--margin-control-icon) + (var(--ui-button-icon-size) - var(--size-icon-md)) / 2
+    );
+
+    /*
+     * The icon moves on both sides, and the gap gives the same length back toward the text: CSS
+     * doesn't see text, so it can't tell an icon before it from one after. The size's own gap is
+     * what is left between the two.
+     */
+    &:has(> svg, > [data-slot$='-icon']) {
+      gap: calc(var(--ui-button-gap) + var(--ui-button-icon-outset));
+    }
+
+    & > :is(svg, [data-slot$='-icon']) {
+      margin-inline: calc(var(--ui-button-icon-outset) * -1);
+    }
+
+    /*
+     * Beside a part of the kit (a Badge, a Kbd, an Avatar) or between two elements there are pairs
+     * with no icon in them, whose gap nothing would give back. There the icon's place says its
+     * side: the first moves out at the start, the last at the end, and every gap is the size's
+     * own. A single element with no `data-slot` is the label itself, which may be hidden on a
+     * phone; a StatusIndicator in the corner takes no room.
+     */
+    &:has(
+      > :not(svg, [data-slot$='-icon']):where(
+        [data-slot]:not([data-slot='status-indicator'][data-placement='corner']),
+        :not(:first-child, :last-child)
+      )
+    ) {
+      gap: var(--ui-button-gap);
+
+      & > :is(svg, [data-slot$='-icon']) {
+        margin-inline: 0;
+
+        &:first-child {
+          margin-inline-start: calc(var(--ui-button-icon-outset) * -1);
+        }
+
+        &:last-child {
+          margin-inline-end: calc(var(--ui-button-icon-outset) * -1);
+        }
+      }
+    }
+  }
+
+  /* The square of a button that is only ever an icon. */
+  :is(
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
+    [data-slot='dialog-close-button'],
+    [data-slot='image-viewer-close'],
+    [data-slot='popover-close-button']
+  ) {
+    width: var(--ui-button-height);
+    height: var(--ui-button-height);
+    gap: 0;
     font-size: var(--ui-button-font-size);
     line-height: var(--ui-button-line-height);
     border-radius: var(--button-radius, var(--radius-md));

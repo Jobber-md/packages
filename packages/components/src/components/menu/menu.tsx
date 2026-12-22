@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/menu';
-import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
@@ -211,14 +210,17 @@ export function MenuCheckboxItem({ value, ...props }: MenuCheckboxItemProps) {
   return <Headless.MenuCheckboxItem {...defined(props)} value={value ?? id} />;
 }
 
-/** The check at the end of a radio or checkbox item, while it's checked. */
+/**
+ * The check at the end of a radio or checkbox item, while it's checked: an empty
+ * `menu-item-indicator-icon`, which menu.css draws, or the children given.
+ */
 export function MenuItemIndicator({
   children,
   ...props
 }: Loose<ComponentProps<typeof Headless.MenuItemIndicator>>) {
   return (
     <Headless.MenuItemIndicator {...defined(props)}>
-      {children ?? <CheckIcon aria-hidden />}
+      {children ?? <span data-slot="menu-item-indicator-icon" aria-hidden />}
     </Headless.MenuItemIndicator>
   );
 }
@@ -230,7 +232,8 @@ export const MenuCheckboxItemIndicator = MenuItemIndicator;
 
 /**
  * A submenu's trigger, an item that opens it. Its `data-slot` is ours, `menu-submenu-trigger`:
- * ui-sdk's `menu-trigger` is the menu's own trigger's too, and a menubar's.
+ * ui-sdk's `menu-trigger` is the menu's own trigger's too, and a menubar's. Its chevron is CSS
+ * (menu.css), on an empty `menu-submenu-icon`.
  */
 export function MenuSubmenuTrigger({
   children,
@@ -245,7 +248,7 @@ export function MenuSubmenuTrigger({
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
-          <ChevronRightIcon data-slot="menu-submenu-icon" aria-hidden />
+          <span data-slot="menu-submenu-icon" aria-hidden />
         </>
       )}
     </Headless.MenuSubTrigger>

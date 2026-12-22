@@ -3,18 +3,8 @@
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import * as HeadlessSlider from '@ui-sdk/react/slider';
-import {
-  PauseIcon,
-  PlayIcon,
-  RotateCcwIcon,
-  RotateCwIcon,
-  Volume1Icon,
-  Volume2Icon,
-  VolumeXIcon,
-} from 'lucide-react';
 import { memo, useState } from 'react';
 
-import { Button } from '#/components/button/button.js';
 import {
   Menu,
   MenuContent,
@@ -41,14 +31,6 @@ import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.primiti
 
 const defaultSpeeds = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2] as const;
 
-/*
- * Play: the solid round button; the skips: the plain ones. Their look is button.css's, which
- * reads these, with audio-player.css's sizes.
- */
-const playLook = { 'data-variant': 'solid', 'data-tone': 'primary' } as const;
-
-const skipLook = { 'data-variant': 'ghost', 'data-tone': 'neutral' } as const;
-
 /** What the player says: English by default, each the app's own in another language. */
 export interface AudioPlayerTexts {
   /** The player's name, a screen reader's and an agent's: "Recording". Name it by what it plays: "Call with Ana". */
@@ -73,7 +55,7 @@ export interface AudioPlayerTexts {
 export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts {
   /** `full` (the default): the waveform over the controls; `compact`: play, the waveform and the time in a row. */
   size?: AudioPlayerSize | undefined;
-  /** `card` (the default): a card of its own; `bare`: inside another (a message's bubble). */
+  /** `card`, as without one: a card of its own; `bare`: inside another (a message's bubble). */
   variant?: AudioPlayerVariant | undefined;
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
@@ -113,18 +95,17 @@ function AudioPlayerAudio() {
   return usePart(audioPlayer, 'audio', {}, {}, 'audio');
 }
 
-/* Play and pause, named by what a press does. */
+/* Play and pause, named by what a press does; its icon follows the part's `data-playing`. */
 function AudioPlayerPlay({ playLabel, pauseLabel }: { playLabel: string; pauseLabel: string }) {
   return usePart(
     audioPlayer,
     'play',
     {},
     {
-      ...playLook,
       render: (props, state) => (
         <button {...props} aria-label={state.playing ? pauseLabel : playLabel} />
       ),
-      children: (state) => (state.playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />),
+      children: <span data-slot="audio-player-play-icon" aria-hidden />,
     },
     'button',
   );
@@ -132,16 +113,20 @@ function AudioPlayerPlay({ playLabel, pauseLabel }: { playLabel: string; pauseLa
 
 /* A skip back or forward; a tooltip's trigger renders it, with its own props. */
 function AudioPlayerSkip({ by, ...props }: PartProps<'button'> & { by: number }) {
-  return usePart(audioPlayer, 'skip', { by }, { ...props, ...skipLook }, 'button');
+  return usePart(audioPlayer, 'skip', { by }, props, 'button');
 }
 
 /* A skip with its tooltip, which names it to the eye as its aria-label does to the ear. */
-const skip = (label: string, by: number, Icon: typeof RotateCcwIcon, disabled: boolean) => (
+const skip = (label: string, by: number, disabled: boolean) => (
   <Tooltip>
     <TooltipTrigger
       render={<AudioPlayerSkip by={by} aria-label={label} aria-disabled={disabled || undefined} />}
     >
-      <Icon aria-hidden />
+      <span
+        data-slot="audio-player-skip-icon"
+        data-direction={by < 0 ? 'back' : 'forward'}
+        aria-hidden
+      />
     </TooltipTrigger>
     <TooltipContent>{label}</TooltipContent>
   </Tooltip>
@@ -178,8 +163,8 @@ export function AudioPlayer({
   onSpeedChange,
   skipSeconds = 10,
   waveform,
-  size = 'full',
-  variant = 'card',
+  size,
+  variant,
   locale: given,
   onTimeChange,
   controller,
@@ -218,8 +203,7 @@ export function AudioPlayer({
 
   const body = (view: AudioPlayerView) => {
     const progress = view.duration ? Math.min(1, view.current / view.duration) : 0;
-    const VolumeIcon =
-      view.muted || view.volume === 0 ? VolumeXIcon : view.volume < 0.5 ? Volume1Icon : Volume2Icon;
+    const loudness = view.muted || view.volume === 0 ? 'off' : view.volume < 0.5 ? 'low' : 'high';
 
     return (
       <>
@@ -273,16 +257,16 @@ export function AudioPlayer({
         {size === 'compact' ? null : (
           <div data-slot="audio-player-controls">
             <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
-            {skip(backLabel(skipSeconds), -skipSeconds, RotateCcwIcon, !view.duration)}
-            {skip(forwardLabel(skipSeconds), skipSeconds, RotateCwIcon, !view.duration)}
+            {skip(backLabel(skipSeconds), -skipSeconds, !view.duration)}
+            {skip(forwardLabel(skipSeconds), skipSeconds, !view.duration)}
             <span data-slot="audio-player-time">
               {formatTime(view.current)} / {formatTime(view.duration)}
             </span>
             <span data-slot="audio-player-spacer" />
             <Menu>
               <MenuTrigger
-                // Narrower at its sides, as wide for every speed: audio-player.css, by context.
-                render={<Button variant="ghost" tone="neutral" size="sm" />}
+                // A slot of its own, not any menu trigger's (sdk/with-slot.ts).
+                render={withSlot('audio-player-speed', 'button', undefined)}
                 aria-label={speedLabel(view.speed)}
               >
                 {rateText(view.speed)}
@@ -323,16 +307,11 @@ export function AudioPlayer({
               }}
             >
               <PopoverTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    tone="neutral"
-                    aria-label={view.muted ? unmuteLabel : muteLabel}
-                    onClick={() => api.toggleMute()}
-                  />
-                }
+                data-slot="audio-player-mute"
+                aria-label={view.muted ? unmuteLabel : muteLabel}
+                onClick={() => api.toggleMute()}
               >
-                <VolumeIcon aria-hidden />
+                <span data-slot="audio-player-mute-icon" data-volume={loudness} aria-hidden />
               </PopoverTrigger>
               {/* A narrow column: audio-player.css, by context. */}
               <PopoverContent side="top">

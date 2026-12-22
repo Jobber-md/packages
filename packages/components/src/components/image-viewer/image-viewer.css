@@ -135,8 +135,7 @@
   }
 
   /*
-   * The zoom's buttons in the bar: an icon button's look (button.css, ghost and neutral by the
-   * `data-variant` and `data-tone` on them) and its medium square.
+   * The zoom's buttons in the bar: a plain icon button's look (button.css) and its medium square.
    */
   [data-slot='image-viewer-zoomIn'],
   [data-slot='image-viewer-zoomOut'] {
@@ -276,8 +275,7 @@
 
   /*
    * Previous and next, over the stage's sides, out of the zoom's way: a solid round icon button
-   * (button.css, solid and primary by the `data-variant` and `data-tone` on them) at the large
-   * size. Placed after the look, whose position it replaces; and they fade with the bar, so their
+   * (button.css) at the large size. Placed after the look, whose position it replaces; and they fade with the bar, so their
    * transition is the fade's alone (no colour or press easing).
    */
   [data-slot='image-viewer-previous'],
@@ -326,8 +324,24 @@
     color: var(--image-viewer-caption-text, var(--text-neutral-muted));
   }
 
+  [data-slot='image-viewer-zoomIn-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3Cpath d='M8 11h6'/%3E%3Cpath d='M11 8v6'/%3E%3C/svg%3E");
+  }
+
+  [data-slot='image-viewer-zoomOut-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3Cpath d='M8 11h6'/%3E%3C/svg%3E");
+  }
+
+  [data-slot='image-viewer-previous-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E");
+  }
+
+  [data-slot='image-viewer-next-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  }
+
   /* The arrows point the way the images go: mirrored in a right-to-left page. */
-  :is([data-slot='image-viewer-previous'] > svg, [data-slot='image-viewer-next'] > svg):where(
+  :is([data-slot='image-viewer-previous-icon'], [data-slot='image-viewer-next-icon']):where(
     :dir(rtl)
   ) {
     scale: -1 1;

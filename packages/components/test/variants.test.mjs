@@ -41,20 +41,15 @@ const notLooks = [
 ];
 
 /*
- * The parts still to come (AGENTS.md, "The look leaves the parts"). Each list is exact, so a part
- * that is done leaves it.
+ * What isn't done yet (AGENTS.md, "The look leaves the parts"): nothing now. Each list is exact, so a
+ * part that writes a default, or has none in its CSS, fails here.
  */
 
 /** Axes with a rule for every value and none for a part without the attribute. */
-const noDefaultInCss = ['audioPlayer.size'];
+const noDefaultInCss = [];
 
 /** Files that still write a `variant`, a `tone` or a `size` nobody gave. */
-const defaultsInMarkup = [
-  'alert-dialog/alert-dialog.tsx',
-  'audio-player/audio-player.tsx',
-  'copy-button/copy-button.tsx',
-  'dialog/dialog.tsx',
-];
+const defaultsInMarkup = [];
 
 const kebab = (name) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 

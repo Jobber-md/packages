@@ -1,15 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/toast';
-import {
-  CircleAlertIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  LoaderCircleIcon,
-  TriangleAlertIcon,
-  XIcon,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -228,30 +219,20 @@ export function ToastContent(props: ComponentProps<'div'>) {
   return <div data-slot="toast-content" {...props} />;
 }
 
-// Its colour, and the loader's spin, come from toast.css by `data-type`.
-const icons: Partial<Record<Headless.ToastType, LucideIcon>> = {
-  success: CircleCheckIcon,
-  error: CircleAlertIcon,
-  warning: TriangleAlertIcon,
-  info: InfoIcon,
-  loading: LoaderCircleIcon,
-};
-
 /**
  * The icon of a toast's type (`toast.error(…)`): success, error, warning, info, loading.
- * Nothing for `default`. Decorative: the title says it.
+ * Nothing for `default`. Decorative: the title says it. An empty `toast-icon` with the type on it,
+ * which toast.css draws, colours and turns; children take the drawing's place.
  */
 export function ToastIcon({
   type,
   ...props
-}: ComponentProps<'svg'> & { type: Headless.ToastType | undefined }) {
-  const Icon = type ? icons[type] : undefined;
-
-  if (!Icon) {
+}: ComponentProps<'span'> & { type: Headless.ToastType | undefined }) {
+  if (type === undefined || type === 'default') {
     return null;
   }
 
-  return <Icon data-slot="toast-icon" data-type={type} aria-hidden {...props} />;
+  return <span data-slot="toast-icon" data-type={type} aria-hidden {...props} />;
 }
 
 /** Title and description, next to the icon. */
@@ -277,14 +258,17 @@ export function ToastAction(props: Loose<ComponentProps<typeof Headless.ToastAct
   return <Headless.ToastAction {...defined(props)} />;
 }
 
-/** Dismisses the toast; a cross unless given children. Needs an `aria-label` then. */
+/**
+ * Dismisses the toast. It has no text of its own, so give it an `aria-label`. The × is CSS
+ * (toast.css), on an empty `toast-close-icon`; children replace it.
+ */
 export function ToastClose({
   children,
   ...props
 }: Loose<ComponentProps<typeof Headless.ToastClose>>) {
   return (
     <Headless.ToastClose {...defined(props)}>
-      {children ?? <XIcon aria-hidden />}
+      {children ?? <span data-slot="toast-close-icon" aria-hidden />}
     </Headless.ToastClose>
   );
 }

@@ -231,10 +231,10 @@ test('base.css gives every look that sets a size its box', () => {
 test('required.css reads no token, weighs nothing and holds no colour', () => {
   const css = code('styles/required.css');
 
-  // `--ui-*` are a part's own: a ring's arcs, which its TSX writes on them. The others are what
-  // ui-sdk measures and writes on the element: a popup's room, the chosen segment's box.
+  // `--ui-*` are a part's own, a ring's arcs, which its TSX writes on them; the others are what
+  // ui-sdk measures and writes on the element: a popup's room, the chosen segment's box. A part may have a colour in its name, not in its rules.
   assert.doesNotMatch(
-    css,
+    css.replace(/\[data-slot='[\w-]+'\]/g, ''),
     /var\((?!--ui-|--available-|--segmented-control-indicator-)|color|background|border(?!-box)|font|shadow/,
   );
 

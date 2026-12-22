@@ -4,13 +4,19 @@
  * here, so another look draws another. Children of the part take the slot's place. Their size is
  * each part's own, in its file.
  *
- * One rule a drawing, and `--ui-icon` is it. scripts/looks.mjs lays them out into each component's
+ * One rule a drawing, and `--ui-icon` is it; one that a single component of the popups has, or a player,
+ * is in that component's file. scripts/looks.mjs lays them out into each component's
  * <name>.look.css; an app's own element has no class for them, it draws an icon as it draws any.
  */
 @layer components {
   :is(
     :where([data-slot='select-icon']):empty,
     [data-slot='accordion-icon'],
+    [data-slot='action-bar-clear-icon'],
+    [data-slot='alert-close-icon'],
+    [data-slot='audio-player-mute-icon'],
+    [data-slot='audio-player-play-icon'],
+    [data-slot='audio-player-skip-icon'],
     [data-slot='autocomplete-clear-icon'],
     [data-slot='autocomplete-trigger-icon'],
     [data-slot='breadcrumb-ellipsis-icon'],
@@ -23,14 +29,24 @@
     [data-slot='carousel-previous-icon'],
     [data-slot='checkbox-check'],
     [data-slot='checkbox-dash'],
+    [data-slot='color-picker-eye-dropper-icon'],
     [data-slot='combobox-chip-remove-icon'],
     [data-slot='combobox-clear-icon'],
     [data-slot='combobox-item-indicator-icon'],
     [data-slot='combobox-trigger-icon'],
+    [data-slot='copy-button-icon'],
     [data-slot='date-picker-preset-icon'],
     [data-slot='date-picker-trigger-icon'],
     [data-slot='date-range-picker-button-icon'],
     [data-slot='diagram-zoom-icon'],
+    [data-slot='dialog-close-icon'],
+    [data-slot='image-viewer-close-icon'],
+    [data-slot='image-viewer-next-icon'],
+    [data-slot='image-viewer-previous-icon'],
+    [data-slot='image-viewer-zoomIn-icon'],
+    [data-slot='image-viewer-zoomOut-icon'],
+    [data-slot='menu-item-indicator-icon'],
+    [data-slot='menu-submenu-icon'],
     [data-slot='navigation-menu-chevron'],
     [data-slot='number-input-decrement-icon'],
     [data-slot='number-input-increment-icon'],
@@ -41,12 +57,14 @@
     [data-slot='password-input-toggle-icon'],
     [data-slot='phone-input-chevron-icon'],
     [data-slot='phone-input-globe-icon'],
+    [data-slot='popover-close-icon'],
     [data-slot='select-clear-icon'],
     [data-slot='select-item-indicator-icon'],
     [data-slot='select-search-icon'],
     [data-slot='sidebar-nav-indicator-icon'],
     [data-slot='sidebar-trigger-icon'],
     [data-slot='sortable-handle-icon'],
+    [data-slot='toast-close-icon'],
     [data-slot='tree-indicator-icon']
   ) {
     display: block;
@@ -62,10 +80,16 @@
   }
 
   :is(
+    [data-slot='action-bar-clear-icon'],
+    [data-slot='alert-close-icon'],
     [data-slot='autocomplete-clear-icon'],
     [data-slot='combobox-chip-remove-icon'],
     [data-slot='combobox-clear-icon'],
-    [data-slot='select-clear-icon']
+    [data-slot='dialog-close-icon'],
+    [data-slot='image-viewer-close-icon'],
+    [data-slot='popover-close-icon'],
+    [data-slot='select-clear-icon'],
+    [data-slot='toast-close-icon']
   ) {
     --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E");
   }
