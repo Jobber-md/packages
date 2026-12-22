@@ -12,6 +12,8 @@
  * (the track, the raised segment, and a tab's text where no `--tabs-*` says otherwise) is every
  * segmented part's, `--segmented-control-*` (segmented-control.css).
  */
+@import './tabs.look.css';
+
 @layer components {
   [data-slot='tabs'] {
     display: flex;

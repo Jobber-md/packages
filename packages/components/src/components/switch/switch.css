@@ -9,6 +9,8 @@
  * shadow. How far the knob slides follows from the track and the knob.
  */
 
+@import './switch.look.css';
+
 @layer components {
   [data-slot='switch'] {
     --ui-switch-width: var(--switch-width, 2.25rem);

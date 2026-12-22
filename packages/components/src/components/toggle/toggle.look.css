@@ -1,0 +1,23 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what toggle.css shares with others. */
+@layer components {
+  [data-slot='toggle']:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    [data-slot='toggle']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

@@ -6,6 +6,8 @@
  * project may set (README, "Component tokens"): the field's `--input-*`, the list's `--popup-*` and
  * `--popup-item-*`. Needs tokens.css.
  */
+@import './autocomplete.look.css';
+
 @layer components {
   [data-slot='autocomplete-label'] {
     font-size: var(--text-sm);

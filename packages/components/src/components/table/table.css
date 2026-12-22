@@ -7,6 +7,8 @@
  * and the outer columns' room from its edge (--table-padding); by size, the rows' height, the cells'
  * room over and under and the type; the head's, the rows' and the cells' colours.
  */
+@import './table.look.css';
+
 @layer components {
   /*
    * Scrolls sideways on narrow screens instead of squeezing the columns; the edge with more to

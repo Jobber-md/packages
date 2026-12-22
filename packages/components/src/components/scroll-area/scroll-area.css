@@ -5,6 +5,8 @@
  * (`--scroll-area-scrollbar-size`), its thumb (`--scroll-area-thumb-*`) and the button to the end
  * (`--scroll-area-button-*`).
  */
+@import './scroll-area.look.css';
+
 @layer components {
   [data-slot='scroll-area'] {
     position: relative;

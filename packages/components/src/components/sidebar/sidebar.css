@@ -37,6 +37,8 @@
  * keeps its place and the strip clips the rest. Text doesn't shrink with it: it keeps its own
  * width, the moving edge clips it, and it fades while that happens.
  */
+@import './sidebar.look.css';
+
 @layer components {
   /*
    * The phone's sheet is the drawer's own `drawer-content`, which the strip's rules leave out, so

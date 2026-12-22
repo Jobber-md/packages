@@ -1,0 +1,9 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what navigation-menu.css shares with others. */
+@layer components {
+  :is([data-slot='navigation-menu-link'], [data-slot='navigation-menu-trigger']):focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}

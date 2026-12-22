@@ -9,6 +9,8 @@
  * What a project may set (README, "Component tokens"): its height, width, padding, gap, corners,
  * type, icon's size, fill, text, shadow, and the `outline` look's border (`--command-trigger-*`).
  */
+@import './command-trigger.look.css';
+
 @layer components {
   /*
    * The hover is an ink over the surface, drawn as a background image on its colour: as the colour

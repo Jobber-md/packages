@@ -9,6 +9,8 @@
  * arrow (`--accordion-trigger-*`) and the answer's type, colour and the room under it
  * (`--accordion-content-*`).
  */
+@import './accordion.look.css';
+
 @layer components {
   [data-slot='accordion'] {
     display: flex;

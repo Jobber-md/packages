@@ -13,6 +13,8 @@
  * (`--audio-player-thumb-*`), the line where there is no waveform (`--audio-player-line-size`), the
  * play button (`--audio-player-play-*`) and the times (`--audio-player-time-*`).
  */
+@import './audio-player.look.css';
+
 @layer components {
   [data-slot='audio-player'] {
     container-type: inline-size;

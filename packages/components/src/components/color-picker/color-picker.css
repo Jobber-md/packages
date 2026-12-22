@@ -13,6 +13,8 @@
  * (`--color-picker-swatch-*`) and the presets (`--color-picker-preset-*`). The text inputs are
  * fields (`--input-*`).
  */
+@import './color-picker.look.css';
+
 @layer components {
   /* Each part dims itself when disabled: the inputs and the button do so already. */
   [data-slot='color-picker'] {

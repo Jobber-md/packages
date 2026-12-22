@@ -1,0 +1,14 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what tree.css shares with others. */
+@layer components {
+  @media (pointer: coarse) {
+    [data-slot='tree-label'] > [data-slot='tree-indicator']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

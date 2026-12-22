@@ -12,6 +12,8 @@
  * is `--popup-*`, the presets its rows (`--popup-item-*`), the field `--input-*`, the months
  * `--calendar-*`, the error a Field's (`--field-error-*`).
  */
+@import './date-picker.look.css';
+
 @layer components {
   /* ui-sdk's root is a <div> around the field; it takes no room, as a popover's root. */
   [data-slot='date-picker'] {

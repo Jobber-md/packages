@@ -7,6 +7,8 @@
  * tone's fill and text (`--message-bubble-primary-bg`, `--message-bubble-neutral-text` …), and what
  * stands over and under it (`--message-header-*`, `--message-footer-*`).
  */
+@import './message.look.css';
+
 @layer components {
   /* A message that names its sender starts a new run, a little apart from the one before. */
   [data-slot='message'] {

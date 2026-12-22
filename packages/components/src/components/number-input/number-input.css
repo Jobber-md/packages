@@ -4,6 +4,8 @@
  * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
  */
 
+@import './number-input.look.css';
+
 @layer components {
   [data-slot='number-input'] {
     display: flex;

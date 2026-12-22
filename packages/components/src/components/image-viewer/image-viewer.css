@@ -13,6 +13,8 @@
  * (`--image-viewer-counter-*`, `--image-viewer-caption-*`) and the arrows' corners
  * (`--image-viewer-arrow-radius`).
  */
+@import './image-viewer.look.css';
+
 @layer components {
   /*
    * A thumbnail's button: the picture fills it and is cropped to it; its corners are a variable

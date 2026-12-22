@@ -4,6 +4,8 @@
  * width is the caller's. Its parts read the look from the root's `data-*`. Needs tokens.css.
  */
 
+@import './input-group.look.css';
+
 @layer components {
   [data-slot='input-group'] {
     /*

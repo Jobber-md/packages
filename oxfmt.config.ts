@@ -19,6 +19,10 @@ export default defineConfig(
       '**/src/styles/bridge.css',
       '**/codemod/cn.config.mjs',
       '**/theme/component-tokens.ts',
+      // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.
+      '**/src/components/*/*.look.css',
+      '**/src/styles/shared/focus-ring.css',
+      '**/src/styles/shared/tap-target.css',
     ],
   }),
 );

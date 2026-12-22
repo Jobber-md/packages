@@ -5,6 +5,8 @@
  * look goes by `data-link-overlay`, which LinkOverlay writes whatever the element is. Needs
  * tokens.css.
  */
+@import './link-overlay.look.css';
+
 @layer components {
   [data-link-overlay] {
     position: relative;

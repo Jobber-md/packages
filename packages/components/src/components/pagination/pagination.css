@@ -7,6 +7,8 @@
  * every part and the gap between them (`--pagination-*`), a page's width, type and colours, the
  * current one's too (`--pagination-link-*`), and those of Back and Next (`--pagination-step-*`).
  */
+@import './pagination.look.css';
+
 @layer components {
   [data-slot='pagination'] {
     display: flex;

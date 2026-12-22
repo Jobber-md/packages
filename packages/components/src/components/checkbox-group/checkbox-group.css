@@ -4,6 +4,8 @@
  * What a project may set (README, "Component tokens"): the gap (`--checkbox-group-gap`).
  */
 
+@import './checkbox-group.look.css';
+
 @layer components {
   [data-slot='checkbox-group'] {
     display: flex;

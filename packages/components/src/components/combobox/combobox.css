@@ -7,6 +7,8 @@
  * "Component tokens"): the field's `--input-*`, the list's `--popup-*` and `--popup-item-*`, and a
  * chosen option's chip in the field (`--combobox-chip-*`). Needs tokens.css.
  */
+@import './combobox.look.css';
+
 @layer components {
   [data-slot='combobox-label'] {
     font-size: var(--text-sm);

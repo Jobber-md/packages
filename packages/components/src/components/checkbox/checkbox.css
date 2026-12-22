@@ -7,6 +7,8 @@
  * where only the fill is set.
  */
 
+@import './checkbox.look.css';
+
 @layer components {
   [data-slot='checkbox'] {
     display: flex;
