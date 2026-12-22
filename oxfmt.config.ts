@@ -22,6 +22,9 @@ export default defineConfig(
       // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.
       '**/src/components/*/*.look.css',
       '**/src/styles/shared/focus-ring.css',
+      '**/src/styles/shared/list.css',
+      '**/src/styles/shared/pending.css',
+      '**/src/styles/shared/popup.css',
       '**/src/styles/shared/tap-target.css',
     ],
   }),

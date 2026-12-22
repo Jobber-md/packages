@@ -48,7 +48,7 @@ test('every size of a family goes through one variable each', () => {
     chip: 'components/chip/chip.css',
     'segmented-control-item': 'components/segmented-control/segmented-control.css',
     'tabs-tab': 'components/tabs/tabs.css',
-    dialog: 'styles/shared/popup.css',
+    dialog: 'styles/looks/popup.css',
     table: 'components/table/table.css',
     'table-row': 'components/table/table.css',
     'table-head': 'components/table/table.css',
@@ -221,7 +221,7 @@ test('every list in a popup takes its panel from --popup-* and its rows from --p
     assert.match(css(`components/${list}/${list}.css`), /--popup-padding,/, list);
   }
 
-  const rows = css('styles/shared/list.css').replace(/\s+/g, ' ');
+  const rows = css('styles/looks/list.css').replace(/\s+/g, ' ');
 
   for (const slot of ['select', 'combobox', 'autocomplete', 'menu', 'command']) {
     assert.ok(rows.includes(`[data-slot='${slot}-item']`), slot);

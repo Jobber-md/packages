@@ -9,6 +9,92 @@
 }
 
 @layer components {
+  [data-slot='drawer-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+
+  [data-slot='drawer-header'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    &:has(~ [data-close-button]),
+    [data-close-button] ~ & {
+      padding-inline-end: 2.5rem;
+    }
+  }
+
+  [data-slot='drawer-footer'] {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.5rem;
+
+    @media (width >= 40rem) {
+      flex-direction: row;
+      justify-content: flex-end;
+    }
+  }
+
+  [data-slot='drawer-content'] > [data-close-button],
+  [data-slot='drawer-content'] > [data-slot='drawer-scroller'] > [data-close-button] {
+    position: absolute;
+    top: var(--ui-close-inset);
+    inset-inline-end: var(--ui-close-inset);
+  }
+
+  [data-slot='drawer-title'] {
+    color: var(--text-neutral);
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--text-heading-3--font-weight);
+    letter-spacing: var(--text-heading-3--letter-spacing);
+  }
+
+  [data-slot='drawer-description'] {
+    color: var(--text-neutral-muted);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  [data-drawer-body] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-inline: calc(var(--popup-gutter) * -1);
+    border-block-style: solid;
+    border-block-width: 1px;
+    border-color: transparent;
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+    &[data-overflow-y]:not([data-at-y-end]) {
+      border-bottom-color: var(--border-neutral);
+    }
+
+    &[data-overflow-y]:not([data-at-y-start]) {
+      border-top-color: var(--border-neutral);
+    }
+  }
+
+  [data-drawer-body] > [data-slot='scroll-area-viewport'] {
+    flex: 1;
+    min-height: 0;
+    padding-inline: var(--popup-gutter);
+  }
+}
+
+@layer components {
   @media (pointer: coarse) {
     :is([data-slot='drawer-close-button'], [data-slot='drawer-handle'])::before {
       content: '';

@@ -19,6 +19,8 @@
  * (`--chart-crosshair-*`, `--chart-band-*`) and the ring on it (`--chart-point-*`). The tooltip's
  * surface is every popup's (`--popup-*`).
  */
+@import './chart.look.css';
+
 @layer components {
   [data-slot='chart-root'] {
     display: flex;

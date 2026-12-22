@@ -5,6 +5,8 @@
  * its width at most, its padding (a whole `padding`, both ways), corners, type, colours and shadow.
  * Needs tokens.css.
  */
+@import './tooltip.look.css';
+
 @layer components {
   /*
    * utils/place.ts sets --available-width on the content itself. It grows out of the trigger at

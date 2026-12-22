@@ -5,6 +5,8 @@
  * the highlight follows, at the theme's slow duration; the text fades in. With reduced motion the
  * durations are 0: the step changes at once. Needs tokens.css.
  */
+@import './tour.look.css';
+
 @layer components {
   /*
    * The step, ui-sdk's popover content under a slot of its own. ui-sdk shows it in the top layer,

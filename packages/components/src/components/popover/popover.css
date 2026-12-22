@@ -1,9 +1,11 @@
 /*
- * Popover: a panel against its trigger (`popup-surface`, shared/popup.css), rendered
+ * Popover: a panel against its trigger (`popup-surface`, looks/popup.css), rendered
  * in place in the top layer. What a project may set (README, "Component tokens"): every popup's
  * surface (`--popup-*`), and a popover's own padding, gap and type (`--popover-*`), which a
  * HoverCard's and a Tour's panels take too. Needs tokens.css.
  */
+@import './popover.look.css';
+
 @layer components {
   /* utils/place.ts sets --available-width on the content itself. */
   [data-slot='popover-content'] {

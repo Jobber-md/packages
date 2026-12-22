@@ -1,0 +1,63 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what tour.css shares with others. */
+@layer components {
+  [data-slot='tour-content'] {
+    --ui-popup-r: var(--popup-radius, var(--radius-lg));
+    --ui-popup-border-width: var(--popup-border-width, 1px);
+    --ui-item-r: max(var(--radius-sm), calc(var(--ui-popup-r) - var(--ui-popup-p, 0px) - var(--ui-popup-border-width)));
+    border-style: solid;
+    border-width: var(--ui-popup-border-width);
+    border-color: var(--popup-border, var(--border-neutral));
+    border-radius: var(--ui-popup-r);
+    background-color: var(--popup-bg, var(--surface-overlay));
+    color: var(--popup-text, var(--text-neutral));
+    box-shadow: var(--popup-shadow, var(--elevation-overlay));
+    outline-style: none;
+  }
+
+  [data-slot='tour-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+
+  [data-slot='tour-content'] {
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    &[data-ending-style] {
+      transition-duration: var(--transition-duration-fast);
+    }
+
+    &[data-instant] {
+      transition-property: none;
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 0.98;
+      opacity: 0;
+    }
+  }
+
+  [data-slot='tour-title'] {
+    color: var(--text-neutral);
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: var(--text-heading-3--font-weight);
+    letter-spacing: var(--text-heading-3--letter-spacing);
+  }
+
+  [data-slot='tour-description'] {
+    color: var(--text-neutral-muted);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+}

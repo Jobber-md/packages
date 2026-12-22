@@ -1,0 +1,53 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what tooltip.css shares with others. */
+@layer components {
+  [data-slot='tooltip-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+
+  [data-slot='tooltip-arrow'] {
+    pointer-events: none;
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    rotate: 45deg;
+    background-color: inherit;
+
+    &[data-side='bottom'] {
+      top: -0.3125rem;
+    }
+
+    &[data-side='top'] {
+      bottom: -0.3125rem;
+    }
+
+    &[data-side='left'] {
+      right: -0.3125rem;
+    }
+
+    &[data-side='right'] {
+      left: -0.3125rem;
+    }
+  }
+}
+
+@layer base {
+  :where([data-slot='tooltip-content'][popover]) {
+    inset: auto;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    color: inherit;
+    background: none;
+  }
+}

@@ -100,8 +100,8 @@ a time. For a part that is:
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
   one is a breaking change. A family shares one set: `--button-*` is every part in `styles/looks/button.css`'s lists, `--input-*` every
   field's (`shared/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
-  (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`shared/popup.css`) and
-  `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
+  (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`looks/popup.css`) and
+  `--popup-item-*` every list's rows (`looks/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
   by pointer or by arrow keys. Every component has a set, so a new one comes with its own: the sizes, corners,
   type and colours an app would brand read a variable first (`color: var(--toast-text, var(--text-neutral))`); what holds
@@ -121,7 +121,7 @@ a time. For a part that is:
   part's `rounded="full"`.
 - **Popups render in place,** in the browser's top layer: the content starts with `in-place-popup` (reset of
   inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
-  submit a form around it. What popups and their lists share is classes in `styles/shared/popup.css`
+  submit a form around it. What popups and their lists share is classes in `styles/looks/popup.css`
   (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
@@ -143,7 +143,7 @@ a time. For a part that is:
 - **A control's text** is `control-text` (`shared/control.css`): 16px on a touch screen (`pointer-coarse:`), an
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
-  `pending-dim` (`shared/pending.css`), so a quick action doesn't flicker.
+  `pending-dim` (`looks/pending.css`), so a quick action doesn't flicker.
 - **A pressable part smaller than 44px** is `position: relative` in its CSS, with its slot in the `:is()` list of
   `styles/looks/tap-target.css`, then `pnpm looks` (an app's own element takes `relative tap-target`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
@@ -193,7 +193,7 @@ a time. For a part that is:
   plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per
   variant from the tone (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
-  variant sets. What two components share is written once: the buttons' look, the focus ring and the tap area in
+  variant sets. What two components share is written once: the buttons' look, the popups', their lists', the focus ring and the tap area in
   `styles/looks/`, which `pnpm looks` lays out into each component's `<name>.look.css` (imported first by `<name>.css`,
   never edited by hand; `test/looks.test.mjs`), so a component's file is all of its look; the test
   lists the files that still dress another's part, a list to shorten. The

@@ -59,7 +59,7 @@ import { compileCss } from './tailwind.mjs';
 
 /*
  * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
- * pieces of shared/popup.css and shared/list.css: a className is the app's alone, and an app's own
+ * pieces of looks/popup.css and looks/list.css: a className is the app's alone, and an app's own
  * element takes those pieces as classes.
  */
 
@@ -108,7 +108,7 @@ test('every popup and list piece is a class an app can write', async () => {
   const css = await compiled([]);
 
   for (const name of pieces) {
-    assert.ok(new RegExp(`\\.${name}[\\s,{]`).test(css), `.${name} is missing`);
+    assert.ok(new RegExp(`\\.${name}[\\s,{[]`).test(css), `.${name} is missing`);
   }
 });
 
