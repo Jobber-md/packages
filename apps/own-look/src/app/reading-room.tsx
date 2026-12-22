@@ -34,12 +34,12 @@ const wait = () =>
     setTimeout(resolve, 1500);
   });
 
-/** Every part of the pilot, each state a click away, on invented data. */
+/** The buttons, the choices and the drawer, each state a click away, on invented data. */
 export function ReadingRoom() {
   const [view, setView] = useState('due');
 
   return (
-    <main>
+    <>
       <h1>Reading room</h1>
 
       <ToggleGroup
@@ -93,6 +93,6 @@ export function ReadingRoom() {
           </DrawerContent>
         </Drawer>
       </div>
-    </main>
+    </>
   );
 }

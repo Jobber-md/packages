@@ -44,7 +44,7 @@ export type RowListProps = RowPartProps<'ul'> & {
  * `<Card size="flush">` or a `TableFrame`. The default, `plain`, sits on a card's padding. Its
  * look is CSS (row-list.css), by the root's `data-variant`, which the rows read by selector.
  */
-export function RowList({ variant = 'plain', render, ...props }: RowListProps) {
+export function RowList({ variant, render, ...props }: RowListProps) {
   return renderElement(
     'ul',
     mergeProps({ 'data-slot': 'row-list', 'data-variant': variant }, props),

@@ -48,13 +48,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
  *
  * Its look is CSS (empty.css), by the root's `data-*`, which the parts read by selector.
  */
-export function Empty({
-  size = 'section',
-  layout = 'centered',
-  variant = 'plain',
-  fill = false,
-  ...props
-}: EmptyProps) {
+export function Empty({ size, layout, variant, fill = false, ...props }: EmptyProps) {
   return (
     <div
       data-slot="empty"

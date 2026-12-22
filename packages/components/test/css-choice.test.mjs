@@ -165,17 +165,14 @@ test("AudioPlayer: the seek bar's slider parts take slots of their own, not the 
   assert.doesNotMatch(html, / data-slot="slider(-control|-track|-thumb)?"/);
 });
 
-test('ChipGroup: outline, primary and md by default, on the group; the chips take no class', () => {
+test('ChipGroup: given nothing it writes its slot alone; the chips take no class', () => {
   const html = render(
     ChipGroup,
     { 'aria-label': 'Categories' },
     h(Chip, { value: 'all' }, 'All', h(ChipCount, null, '29')),
   );
 
-  assert.match(
-    tagOf(html, 'chip-group'),
-    / data-variant="outline" data-tone="primary" data-size="md"/,
-  );
+  assert.doesNotMatch(tagOf(html, 'chip-group'), /data-(variant|tone|size)=/);
   assert.doesNotMatch(tagOf(html, 'chip-group'), / class=/);
   assert.doesNotMatch(tagOf(html, 'chip'), / class=/);
   assert.match(html, /<span data-slot="chip-count">29<\/span>/);

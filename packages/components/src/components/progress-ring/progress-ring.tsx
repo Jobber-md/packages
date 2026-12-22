@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 
 import type { Tone } from '#/styles/tone.js';
 
@@ -7,10 +7,8 @@ import type { ProgressRingSize } from './progress-ring-variants.js';
 /** The viewBox is 64 wide; the ring runs at its middle. */
 const CENTRE = 32;
 
-/** The gap between segments, in units of the circle's length. */
+/** The gap between segments, in the drawing's units. */
 const SEGMENT_GAP = 5;
-
-const thickness = { sm: 5, md: 6, lg: 4 } as const;
 
 export interface ProgressRingProps extends ComponentProps<'span'> {
   /** 64, 80 or 96 px across: md by default. */
@@ -28,12 +26,16 @@ export interface ProgressRingProps extends ComponentProps<'span'> {
   preview?: number;
 }
 
-/** The arcs of `from`…`to` (fractions of the whole), as dash patterns on a circle of `length`. */
-function arc(from: number, to: number, length: number, gap: number) {
-  const start = from * length + gap / 2;
-  const span = Math.max(0, (to - from) * length - gap);
-
-  return { strokeDasharray: `${span} ${length}`, strokeDashoffset: -start };
+/**
+ * A piece of the circle, from one share of it to another, less the gap: the dashes that draw it are
+ * the CSS's (required.css), as they follow the line's thickness, which is the look's.
+ */
+function arc(from: number, to: number, gap: number) {
+  return {
+    '--ui-progress-ring-from': from,
+    '--ui-progress-ring-to': to,
+    '--ui-progress-ring-gap': gap,
+  } as CSSProperties;
 }
 
 /**
@@ -45,7 +47,7 @@ function arc(from: number, to: number, length: number, gap: number) {
  * number) sits in the middle. With `aria-label` the ring is a meter of that name for screen
  * readers, its value and range said with it ("Greeting, 3 of 5"); without one it is hidden
  * from them, for when the text beside it says the same. Its look is CSS (progress-ring.css), by
- * `data-size` and `data-tone`.
+ * `data-size` and `data-tone`; the arcs' geometry is required.css's.
  */
 export function ProgressRing({
   value,
@@ -53,16 +55,12 @@ export function ProgressRing({
   segments,
   mark,
   preview,
-  size = 'md',
-  tone = 'primary',
+  size,
+  tone,
   children,
   'aria-label': label,
   ...props
 }: ProgressRingProps) {
-  // A size of an app's own is drawn with the middle one's line.
-  const stroke = size in thickness ? thickness[size as keyof typeof thickness] : thickness.md;
-  const radius = CENTRE - stroke / 2 - 1;
-  const length = 2 * Math.PI * radius;
   const clamp = (v: number) => Math.min(Math.max(v, 0), max) / max;
   const filled = clamp(value);
   const pieces = segments && segments > 1 ? segments : 1;
@@ -83,23 +81,15 @@ export function ProgressRing({
       data-slot={slot}
       cx={CENTRE}
       cy={CENTRE}
-      r={radius}
+      data-arc=""
       stroke="currentColor"
       strokeLinecap={pieces > 1 ? 'butt' : 'round'}
-      {...arc(from!, to!, length, gap)}
+      style={arc(from!, to!, gap)}
     />
   );
 
-  const notch =
-    mark === undefined
-      ? null
-      : (() => {
-          const angle = clamp(mark) * 2 * Math.PI;
-          const at = (r: number) =>
-            `${CENTRE + r * Math.cos(angle)} ${CENTRE + r * Math.sin(angle)}`;
-
-          return `M${at(radius - stroke)}L${at(radius + stroke)}`;
-        })();
+  // From the centre out past the ring: the CSS draws the part of it that crosses the line.
+  const angle = mark === undefined ? null : clamp(mark) * 2 * Math.PI;
 
   return (
     <span data-slot="progress-ring" data-size={size} data-tone={tone} {...props}>
@@ -107,7 +97,6 @@ export function ProgressRing({
         data-slot="progress-ring-svg"
         viewBox="0 0 64 64"
         fill="none"
-        strokeWidth={stroke}
         {...(label
           ? {
               role: 'meter',
@@ -121,13 +110,7 @@ export function ProgressRing({
         {pieces > 1 ? (
           ends.map((piece, index) => circle(`track-${index}`, piece, 'progress-ring-track'))
         ) : (
-          <circle
-            data-slot="progress-ring-track"
-            cx={CENTRE}
-            cy={CENTRE}
-            r={radius}
-            stroke="currentColor"
-          />
+          <circle data-slot="progress-ring-track" cx={CENTRE} cy={CENTRE} stroke="currentColor" />
         )}
         {preview !== undefined && clamp(preview) > filled
           ? parts(filled, clamp(preview)).map((piece, index) =>
@@ -137,10 +120,10 @@ export function ProgressRing({
         {parts(0, filled).map((piece, index) =>
           circle(`value-${index}`, piece, 'progress-ring-indicator'),
         )}
-        {notch ? (
+        {angle !== null ? (
           <path
             data-slot="progress-ring-mark"
-            d={notch}
+            d={`M${CENTRE} ${CENTRE}l${CENTRE * 2 * Math.cos(angle)} ${CENTRE * 2 * Math.sin(angle)}`}
             stroke="currentColor"
             strokeWidth={2}
             strokeLinecap="round"

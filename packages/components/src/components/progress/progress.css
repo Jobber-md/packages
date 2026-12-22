@@ -60,7 +60,7 @@
     transition-timing-function: linear;
     background-color: var(--progress-indicator-bg, var(--bg-neutral));
 
-    [data-slot='progress'][data-tone]:not(:where([data-tone='neutral'])) & {
+    [data-slot='progress']:not([data-tone='neutral']) & {
       background-color: var(--progress-indicator-bg, var(--tone-bg));
     }
 

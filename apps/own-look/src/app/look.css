@@ -217,3 +217,242 @@ main > ul > li {
 [data-slot='drawer-close-icon']::before {
   content: '[close]';
 }
+
+/* Alert: a slip pinned to the page. */
+[data-slot='alert'] {
+  border: 2px solid var(--ink);
+  border-left-width: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+
+  &[data-tone='alarm'] {
+    border-color: var(--alarm);
+    color: var(--alarm);
+  }
+}
+
+[data-slot='alert-title'] {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Badge: a rubber stamp, a little askew. */
+[data-slot='badge'] {
+  display: inline-block;
+  border: 2px solid currentcolor;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  rotate: -3deg;
+
+  &[data-tone='alarm'] {
+    color: var(--alarm);
+  }
+}
+
+/* Card: a sheet with a hard shadow. */
+[data-slot='card'] {
+  display: grid;
+  gap: 1rem;
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px solid var(--ink);
+  padding: 1.25rem;
+  background: var(--card);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+[data-slot='card-title'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+[data-slot='card-content'] {
+  display: grid;
+  gap: 1rem;
+}
+
+[data-slot='card-footer'] {
+  display: flex;
+  gap: 1.5rem;
+}
+
+[data-slot='avatar'],
+[data-slot='icon-tile'] {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--ink);
+}
+
+[data-slot='data-list'] {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+[data-slot='data-list-item'] {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dotted var(--ink);
+}
+
+[data-slot='status-indicator'] {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--ink);
+
+  &[data-tone='alarm'] {
+    background: var(--alarm);
+  }
+}
+
+/* Meter and Progress: a ruled strip, inked as far as it goes. */
+:is([data-slot='meter'], [data-slot='progress']) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  width: 100%;
+}
+
+[data-slot='meter-track'],
+[data-slot='progress-track'] {
+  width: 100%;
+  height: 1rem;
+  border: 2px solid var(--ink);
+}
+
+[data-slot='meter-indicator'],
+[data-slot='progress-indicator'] {
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px);
+}
+
+/* ProgressRing: a thin line, or a heavy one for a `seal`; its arcs follow. */
+[data-slot='progress-ring'] {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 5rem;
+  height: 5rem;
+  --ui-progress-ring-line: 3;
+
+  &[data-size='seal'] {
+    --ui-progress-ring-line: 12;
+  }
+}
+
+[data-slot='progress-ring-svg'] {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+
+[data-slot='progress-ring-track'] {
+  opacity: 0.2;
+}
+
+[data-slot='progress-ring-indicator'] {
+  stroke-linecap: butt;
+}
+
+[data-slot='progress-ring-mark'] {
+  color: var(--alarm);
+}
+
+/* Chip: a tab cut from the same paper. */
+[data-slot='chip-group'] {
+  display: flex;
+  gap: 0.75rem;
+}
+
+[data-slot='chip'] {
+  border: 2px solid var(--ink);
+  padding: 0.25rem 0.75rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &[data-pressed] {
+    background: var(--ink);
+    color: var(--card);
+  }
+}
+
+[data-slot='chip-count'] {
+  font-size: 0.75rem;
+}
+
+[data-slot='row-list'] {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='row'] {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px dashed var(--ink);
+  padding: 0.75rem 0;
+}
+
+[data-slot='row-body'] {
+  flex: 1;
+}
+
+/* Message: letters, the answer on the other side. */
+[data-slot='message'] {
+  border-left: 4px double var(--ink);
+  padding-left: 1rem;
+
+  &[data-align='reply'] {
+    justify-self: end;
+    border-right: 4px double var(--ink);
+    border-left: 0;
+    padding: 0 1rem 0 0;
+  }
+}
+
+[data-slot='message-header'] {
+  font-weight: 700;
+}
+
+[data-slot='code-block'] {
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px dashed var(--ink);
+  padding: 0.75rem;
+}
+
+[data-slot='code-block-content'] {
+  margin: 0;
+  font: inherit;
+}
+
+[data-slot='empty'] {
+  box-sizing: border-box;
+  width: 100%;
+  outline: 2px dashed var(--ink);
+  outline-offset: -0.5rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+[data-slot='text-skeleton'] {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+[data-slot='skeleton'] {
+  height: 1rem;
+  background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 6px);
+}

@@ -23,7 +23,7 @@ export type MeterProps = Loose<ComponentProps<typeof Headless.Meter>> & {
   tone?: Tone | undefined;
 };
 
-export function Meter({ tone = 'primary', locale, children, ...props }: MeterProps) {
+export function Meter({ tone, locale, children, ...props }: MeterProps) {
   return (
     <Headless.Meter data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
       {children ?? (

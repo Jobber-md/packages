@@ -9,6 +9,6 @@ export interface ControlSkeletonProps extends ComponentProps<'div'> {
 }
 
 /** An input, select or combobox while it loads: full width, the control's height per `size`. */
-export function ControlSkeleton({ size = 'md', ...props }: ControlSkeletonProps) {
+export function ControlSkeleton({ size, ...props }: ControlSkeletonProps) {
   return <Skeleton data-slot="control-skeleton" data-size={size} {...props} />;
 }

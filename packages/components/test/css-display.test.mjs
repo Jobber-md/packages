@@ -69,32 +69,29 @@ async function sources(dir) {
     .map((entry) => join(entry.parentPath, entry.name));
 }
 
-test('Skeleton: its slot, the page by default, hidden, and a className as it is', () => {
+test('Skeleton: its slot, hidden, and a className as it is', () => {
   assert.equal(
     render(Skeleton, { className: 'h-32 w-full' }),
-    '<div data-slot="skeleton" data-surface="page" aria-hidden="true" class="h-32 w-full"></div>',
+    '<div data-slot="skeleton" aria-hidden="true" class="h-32 w-full"></div>',
   );
 });
 
-test('TextSkeleton: a line per `lines`, each a bar, sm by default', () => {
+test('TextSkeleton: a line per `lines`, each a bar', () => {
   const html = render(TextSkeleton, { lines: 3, className: 'w-48' });
 
-  assert.match(
-    html,
-    /^<div data-slot="text-skeleton" data-size="sm" aria-hidden="true" class="w-48">/,
-  );
+  assert.match(html, /^<div data-slot="text-skeleton" aria-hidden="true" class="w-48">/);
   assert.equal(html.match(/data-slot="text-skeleton-line"/g)?.length, 3);
   assert.equal(html.match(/data-slot="skeleton"/g)?.length, 3);
   assert.doesNotMatch(html, /class="(?!w-48)/);
 });
 
-test("The skeletons of components: their own slot and size, no class of the kit's", () => {
-  const shown = { 'data-surface': 'page', 'aria-hidden': 'true' };
+test("The skeletons of components: their own slot, the size given, no class of the kit's", () => {
+  const shown = { 'aria-hidden': 'true' };
 
   const cases = [
     {
       html: render(BadgeSkeleton),
-      expected: { 'data-slot': 'badge-skeleton', 'data-size': 'sm' },
+      expected: { 'data-slot': 'badge-skeleton' },
     },
     {
       html: render(ButtonSkeleton, { size: 'lg' }),
@@ -113,12 +110,12 @@ test("The skeletons of components: their own slot and size, no class of the kit'
       expected: { 'data-slot': 'alert-skeleton' },
     },
     {
-      html: render(AvatarSkeleton),
+      html: render(AvatarSkeleton, { size: 'md' }),
       expected: { 'data-slot': 'avatar-skeleton', 'data-size': 'md' },
     },
     {
       html: render(ControlSkeleton),
-      expected: { 'data-slot': 'control-skeleton', 'data-size': 'md' },
+      expected: { 'data-slot': 'control-skeleton' },
     },
   ];
 
@@ -156,9 +153,9 @@ test('skeleton.css draws the block for every slot a skeleton of the kit renders 
   }
 });
 
-test('Avatar and its count: md by default, no class of the kit', () => {
+test('Avatar and its count: the size given, no class of the kit', () => {
   assert.match(render(Avatar, {}), /data-slot="avatar"/);
-  assert.match(render(Avatar, {}), /data-size="md"/);
+  assert.doesNotMatch(render(Avatar, {}), /data-size/);
   assert.doesNotMatch(render(Avatar, {}), / class=/);
   assert.equal(
     render(AvatarGroupCount, { size: 'sm' }, '+3'),
@@ -178,47 +175,42 @@ test("Kbd, Separator and Spinner: their slots, ui-sdk's orientation, a className
   );
 });
 
-test('Card, Empty and CodeBlock: their axes as data-*, defaults too, a className as it is', () => {
+test('Card, Empty and CodeBlock: their axes as data-* when given, a className as it is', () => {
   assertAttributes([
     {
       html: render(Card, { className: 'app' }),
       expected: {
         'data-slot': 'card',
-        'data-variant': 'outline',
-        'data-size': 'md',
-        'data-align': 'start',
         class: 'app',
       },
     },
     {
-      html: render(CardTitle, {}, 'Plan'),
-      expected: { 'data-slot': 'card-title', 'data-size': 'md' },
+      html: render(CardTitle, { size: 'lg' }, 'Plan'),
+      expected: { 'data-slot': 'card-title', 'data-size': 'lg' },
     },
     {
-      html: render(Empty, { className: 'app' }),
+      html: render(Empty, { size: 'page', variant: 'muted', className: 'app' }),
       expected: {
         'data-slot': 'empty',
-        'data-size': 'section',
-        'data-layout': 'centered',
-        'data-variant': 'plain',
+        'data-size': 'page',
+        'data-variant': 'muted',
         class: 'app',
       },
     },
     {
       html: render(CodeBlock, { className: 'app' }),
-      expected: { 'data-slot': 'code-block', 'data-tone': 'neutral', class: 'app' },
+      expected: { 'data-slot': 'code-block', class: 'app' },
     },
   ]);
 });
 
-test('DataList, Table and TextLink: their axes as data-*, defaults too, a className as it is', () => {
+test('DataList, Table and TextLink: their axes as data-*, a className as it is', () => {
   assertAttributes([
     {
-      html: render(DataList, { className: 'app' }),
+      html: render(DataList, { orientation: 'horizontal', className: 'app' }),
       expected: {
         'data-slot': 'data-list',
-        'data-orientation': 'vertical',
-        'data-size': 'md',
+        'data-orientation': 'horizontal',
         class: 'app',
       },
     },
@@ -248,24 +240,25 @@ test('Card writes its own slot over one passed in, so render composition keeps i
   assert.equal(attributesOf(render(Card, { 'data-slot': 'sortable-item' }))['data-slot'], 'card');
 });
 
-test('Progress, Meter and ProgressRing: the primary tone by default, any of the six', () => {
+test('Progress, Meter and ProgressRing: the tone given, any of the six', () => {
   const name = { 'aria-label': 'Done', value: 40 };
 
-  assert.match(render(Progress, name), /data-tone="primary"/);
+  for (const part of [Progress, Meter, ProgressRing]) {
+    assert.doesNotMatch(render(part, name), /data-(tone|size)/);
+  }
+
   assert.match(render(Progress, { ...name, tone: 'danger' }), /data-tone="danger"/);
-  assert.match(render(Meter, name), /data-tone="primary"/);
-  assert.match(
-    render(ProgressRing, name),
-    /data-slot="progress-ring" data-size="md" data-tone="primary"/,
-  );
   assert.doesNotMatch(render(Progress, name), / class=/);
 });
 
-test('Message: its side and its bubble as data-*, defaults too', () => {
-  assert.equal(render(Message, {}, 'Hi'), '<div data-slot="message" data-align="start">Hi</div>');
+test('Message: its side and its bubble as data-* when given', () => {
+  assert.equal(
+    render(Message, { align: 'end' }, 'Hi'),
+    '<div data-slot="message" data-align="end">Hi</div>',
+  );
   assert.equal(
     render(MessageBubble, { className: 'app' }, 'Hi'),
-    '<div data-slot="message-bubble" data-tone="neutral" data-size="md" class="app">Hi</div>',
+    '<div data-slot="message-bubble" class="app">Hi</div>',
   );
   assert.match(
     render(MessageBubble, { current: true }, 'Hi'),

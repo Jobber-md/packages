@@ -24,7 +24,7 @@ export interface AvatarProps extends Loose<PartProps<'span'>> {
  * </Avatar>
  * ```
  */
-export function Avatar({ size = 'md', render, ...props }: AvatarProps) {
+export function Avatar({ size, render, ...props }: AvatarProps) {
   return renderElement('span', { 'data-slot': 'avatar', 'data-size': size, ...props }, render);
 }
 
@@ -44,7 +44,7 @@ export function AvatarGroup(props: ComponentProps<'div'>) {
 
 /** How many more there are, in a circle of the avatars' size: "+3". */
 export function AvatarGroupCount({
-  size = 'md',
+  size,
   ...props
 }: ComponentProps<'span'> & {
   /** The avatars' size: md by default. */

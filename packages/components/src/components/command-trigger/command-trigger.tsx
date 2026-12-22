@@ -30,7 +30,7 @@ import type { CommandTriggerVariant } from './command-trigger-variants.js';
  * (`@jobber-space/components/command-trigger`) loads the menu (`@jobber-space/components/command`) when it is wanted.
  */
 export function CommandTrigger({
-  variant = 'raised',
+  variant,
   render,
   ...props
 }: ComponentProps<typeof HeadlessDialog.DialogTrigger> & {

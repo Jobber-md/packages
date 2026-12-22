@@ -1,5 +1,11 @@
+import { ReaderCard } from './reader-card';
 import { ReadingRoom } from './reading-room';
 
 export default function Page() {
-  return <ReadingRoom />;
+  return (
+    <main>
+      <ReadingRoom />
+      <ReaderCard />
+    </main>
+  );
 }

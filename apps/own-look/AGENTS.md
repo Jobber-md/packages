@@ -9,7 +9,8 @@ an app can look nothing like the kit, which the playground can't: there the them
 - **`src/variants.ts` names the app's variants** (`Variants` of `@jobber-space/components/variants`), which replace the
   theme's; `src/variants.check.tsx` holds that a value of the theme is then an error.
 - **A look that needs a change in the kit's TSX is a fault of the kit:** fix it there, for every app, never around it here.
-- Only parts whose TSX carries no look belong here: Button, ToggleGroup with its Toggle, and Drawer so far.
+- Only parts whose TSX carries no look belong here: Button, ToggleGroup with its Toggle, Drawer,
+  and the marks and surfaces (`src/app/reader-card.tsx`) so far.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

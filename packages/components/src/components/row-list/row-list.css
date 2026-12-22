@@ -18,7 +18,7 @@
     min-width: 0;
     flex-direction: column;
 
-    &[data-variant='plain'] {
+    &:is(:not([data-variant]), [data-variant='plain']) {
       margin-inline: calc(var(--row-padding, 0.5rem) * -1);
     }
 

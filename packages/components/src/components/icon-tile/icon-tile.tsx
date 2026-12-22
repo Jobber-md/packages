@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /** Each axis's values, for the playground's controls. */
 export const iconTileVariants = {
@@ -13,13 +14,25 @@ export const iconTileVariants = {
 } as const;
 
 /** How it looks: inside a border, a tint of its colour, or filled. */
-export type IconTileVariant = (typeof iconTileVariants.variant)[number];
+export type IconTileVariant = VariantOf<
+  'iconTile',
+  'variant',
+  (typeof iconTileVariants.variant)[number]
+>;
 
 /** 24 to 56 px. */
-export type IconTileSize = Extended<(typeof iconTileVariants.size)[number], 'iconTileSize'>;
+export type IconTileSize = VariantOf<
+  'iconTile',
+  'size',
+  Extended<(typeof iconTileVariants.size)[number], 'iconTileSize'>
+>;
 
 /** A square's corners or a circle. */
-export type IconTileRadius = (typeof iconTileVariants.radius)[number];
+export type IconTileRadius = VariantOf<
+  'iconTile',
+  'radius',
+  (typeof iconTileVariants.radius)[number]
+>;
 
 export interface IconTileProps extends ComponentProps<'span'> {
   /** How it looks: outline by default, soft (a tint of its colour) or solid. */
@@ -33,13 +46,7 @@ export interface IconTileProps extends ComponentProps<'span'> {
 }
 
 /** An icon in a tile, in a tone. Its look is CSS (icon-tile.css), by its `data-*`. */
-export function IconTile({
-  variant = 'outline',
-  tone = 'neutral',
-  size = 'md',
-  radius = 'md',
-  ...props
-}: IconTileProps) {
+export function IconTile({ variant, tone, size, radius, ...props }: IconTileProps) {
   return (
     <span
       data-slot="icon-tile"

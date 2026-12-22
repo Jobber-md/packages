@@ -113,7 +113,6 @@ test('CalendarSkeleton: a month at md by default, its size, the className as it 
     attributesOf(render(CalendarSkeleton, { className: 'mx-auto' }), 'calendar-skeleton'),
     {
       'data-slot': 'calendar-skeleton',
-      'data-surface': 'page',
       'aria-hidden': 'true',
       'data-size': 'md',
       class: 'mx-auto',
