@@ -54,15 +54,14 @@ test('children of a function lay out the wait themselves, with no spinner', () =
 });
 
 /*
- * The look is CSS (button.css) keyed on the element's attributes: the variant,
- * tone and size always reach it, defaults too, and a className is the app's alone.
+ * The look is CSS keyed on the element's attributes: the variant, tone and size reach it as they
+ * are given, a className is the app's alone, and what isn't given is the CSS's to say.
  */
-test('the look reaches the element as data-*, with its defaults, and no class of the kit', () => {
+test('a button given no look says none: no data-*, and no class of the kit', () => {
   const html = render({});
 
-  assert.match(html, / data-variant="solid"/);
-  assert.match(html, / data-tone="primary"/);
-  assert.match(html, / data-size="md"/);
+  assert.match(html, / data-slot="button"/);
+  assert.doesNotMatch(html, / data-(variant|tone|size|rounded)=/);
   assert.doesNotMatch(html, / class=/);
 });
 
@@ -75,11 +74,10 @@ test('a className reaches the element as it is, and any tone goes', () => {
   assert.match(html, / data-size="sm"/);
 });
 
-test('an icon Button is a Button: md corners by default, `rounded` on the element', () => {
+test('an icon Button is a Button, `rounded` on the element', () => {
   const html = render({ 'aria-label': 'Close', rounded: 'full' }, createElement('svg'));
 
   assert.match(html, / data-slot="button"/);
   assert.match(html, / aria-label="Close"/);
   assert.match(html, / data-rounded="full"/);
-  assert.match(render({}), / data-rounded="md"/);
 });

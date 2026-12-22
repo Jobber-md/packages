@@ -246,7 +246,7 @@ const parts = [
 
 /* A tone lacking one colour would draw a component without it, with no error. */
 test("every tone but neutral sets each of a tone's colours, and an app's the same ones", () => {
-  const rules = [...css('styles/tones.css').matchAll(/\[data-tone='([\w-]+)'\] \{([^}]*)\}/g)];
+  const rules = [...css('styles/tones.css').matchAll(/\[data-tone='([\w-]+)'\][^{]*\{([^}]*)\}/g)];
   const set = (body) => new Set([...body.matchAll(/--tone-([\w-]+):/g)].map(([, part]) => part));
 
   assert.deepEqual(

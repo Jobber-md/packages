@@ -42,11 +42,11 @@ test('a file in plain CSS holds nothing of Tailwind', () => {
 });
 
 test('every plain file is one styles.css imports', () => {
-  const imports = code('styles/styles.css');
+  const imports = code('styles/styles.css') + code('styles/foundation.css');
   const looks = code('styles/shared/index.css');
 
   for (const file of plain) {
-    if (file === 'styles/styles.css') {
+    if (['styles/styles.css', 'styles/foundation.css'].includes(file)) {
       continue;
     }
 
@@ -55,7 +55,7 @@ test('every plain file is one styles.css imports', () => {
 
     assert.ok(
       imports.includes(`'${path}'`) || looks.includes(`'${look}'`),
-      `styles.css imports ${file}`,
+      `styles.css or foundation.css imports ${file}`,
     );
   }
 });
@@ -69,7 +69,13 @@ test('styles.css leaves the bridge to tailwind.css, and orders the layers first'
 
   assert.deepEqual(imports('styles/tailwind.css'), ['./styles.css', './bridge.css']);
   assert.ok(!imports('styles/styles.css').some((id) => /bridge|tailwind/.test(id)));
-  assert.match(code('styles/styles.css').trim(), /^@layer theme, base, components, utilities;/);
+
+  // styles.css through foundation.css, its first import.
+  assert.equal(imports('styles/styles.css')[0], './foundation.css');
+
+  for (const file of ['styles/foundation.css', 'styles/required.css']) {
+    assert.match(code(file).trim(), /^@layer theme, base, components, utilities;/, file);
+  }
 });
 
 /** The classes of the shared looks. */
@@ -211,4 +217,22 @@ test('base.css gives every look that sets a size its box', () => {
 
   assert.ok(sized.size > 15);
   assert.deepEqual(new Set(boxed), sized);
+});
+
+/*
+ * required.css is all an app with a look of its own takes from the kit, so it can lean on nothing
+ * of the theme's, and whatever that app writes must win over it.
+ */
+test('required.css reads no token, weighs nothing and holds no colour', () => {
+  const css = code('styles/required.css');
+
+  assert.doesNotMatch(css, /var\(|color|background|border(?!-box)|font|shadow/);
+
+  for (const [, list] of css.matchAll(/([^{};]+)\{/g)) {
+    const selector = list.trim();
+
+    if (!selector.startsWith('@')) {
+      assert.match(selector, /^:where\([\s\S]*\)(::before)?$/, selector);
+    }
+  }
 });

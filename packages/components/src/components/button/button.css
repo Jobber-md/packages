@@ -7,7 +7,7 @@
  * `data-variant` is how it looks: filled (`solid`, the default), tinted with its tone (`soft`),
  * the page's colour inside a border (`outline`), bare until hovered (`ghost`) or a link (`link`).
  * `data-tone` is what it means: its colours come from the tone (styles/tones.css), neutral's from
- * the roles.
+ * the roles. A Button with neither is solid and primary.
  *
  * What a project may set (README, "Component tokens"): the size, the type and the corners of every
  * button or of one `data-size`, and the colours of a variant. The order is always the size's own
@@ -209,7 +209,7 @@
      * tone's fill under its label colour; soft, outline and ghost take the tone's text, and its
      * tint under the pointer.
      */
-    &:where([data-tone]:not([data-tone='neutral'])) {
+    &:where([data-tone]:not([data-tone='neutral']), [data-slot='button']:not([data-tone])) {
       &:where(:not([data-variant]), [data-variant='solid']) {
         background-color: var(--button-solid-bg, var(--tone-bg));
         color: var(--button-solid-text, var(--tone-on));

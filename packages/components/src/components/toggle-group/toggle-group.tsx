@@ -15,7 +15,10 @@ export type { ToggleGroupController } from '@ui-sdk/react/toggle';
 export type ToggleGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Headless.ToggleGroup<Value>>
 > & {
-  /** `segmented` (the default): one control of segments; `separate`: a row of toggle buttons. */
+  /**
+   * How it looks alone: `segmented`, one control of segments (the theme's look without one), or
+   * `separate`, a row of toggle buttons. Whether a choice can be taken back is `deselectable`.
+   */
   variant?: ToggleGroupVariant | undefined;
 };
 
@@ -23,12 +26,10 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
  * Toggles that belong together, on ui-sdk; `Value` is inferred from `value`, `defaultValue`
  * or `onValueChange`.
  *
- * `segmented` (the default): one control whose Toggles are its segments, one choice always
- * made, so the pressed one can't be unpressed (`deselectable={false}`): the views of a list.
- * A form's choice in that look is a SegmentedControl, a radio group.
- *
- * `separate`: a row of toggle buttons, any pressed or none, each unpressed by another press;
- * with `multiple` several at once, as a toolbar's bold, italic and underline:
+ * One choice, always made: the pressed one can't be unpressed, as the views of a list, unless the
+ * group is `deselectable`. A form's choice in that look is a SegmentedControl, a radio group. With
+ * `multiple` any number is pressed, none too, each unpressed by another press, as a toolbar's
+ * bold, italic and underline:
  *
  * ```tsx
  * <ToggleGroup variant="separate" multiple aria-label="Text style">
@@ -37,11 +38,12 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
  * </ToggleGroup>
  * ```
  *
- * Its look is CSS (toggle-group.css, by `data-variant`); its toggles read it from there.
+ * `variant` is its look and nothing more, in CSS (toggle-group.css, by `data-variant`): its toggles
+ * read it from there.
  */
 export function ToggleGroup<Value extends string = string>({
-  variant = 'segmented',
-  deselectable = variant === 'separate',
+  variant,
+  deselectable = false,
   ...props
 }: ToggleGroupProps<Value>) {
   return (

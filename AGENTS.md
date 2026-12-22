@@ -5,7 +5,7 @@ rich text editor on Tiptap (`packages/editor`, `@jobber-space/editor`), lint rul
 with, from source), the shared TypeScript, oxfmt and oxlint settings (`packages/config`, `@jobber-space/config`, the kit's own too, from source), texts in several languages (`packages/i18n`, `@jobber-space/i18n`, apart from the rest, and its Next.js side, `packages/i18n-next`, `@jobber-space/i18n-next`), the parts of a letter (`packages/email-components`,
 `@jobber-space/email-components`, apart from the rest too), how hard a password is to guess (`packages/password-strength`,
 `@jobber-space/password-strength`, apart too), small plain helpers (`packages/utils`, `@jobber-space/utils`, apart too), an HTTP API a resource at a time, its
-server and its client (`packages/api`, `@jobber-space/api`, apart too) and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
+server and its client (`packages/api`, `@jobber-space/api`, apart too), the playground (`apps/playground`) and an app with a look of its own (`apps/own-look`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
 
 - **Public.** Everything here is open to anyone: no product's data, no client's name, no internal links or decision

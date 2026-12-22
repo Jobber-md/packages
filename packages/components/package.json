@@ -33,6 +33,10 @@
   "exports": {
     "./styles.css": "./src/styles/styles.css",
     "./tailwind.css": "./src/styles/tailwind.css",
+    "./required.css": "./src/styles/required.css",
+    "./foundation.css": "./src/styles/foundation.css",
+    "./bridge.css": "./src/styles/bridge.css",
+    "./theme/*.css": "./src/components/*/*.css",
     "./async-options": {
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
@@ -64,6 +68,10 @@
     "./theme": {
       "types": "./dist/theme/index.d.ts",
       "default": "./dist/theme/index.js"
+    },
+    "./variants": {
+      "types": "./dist/variants/index.d.ts",
+      "default": "./dist/variants/index.js"
     },
     "./*": {
       "types": "./dist/components/*/index.d.ts",

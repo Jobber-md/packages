@@ -1,0 +1,30 @@
+/*
+ * `@jobber-space/components/foundation.css`: what every file of the kit's theme stands on, the
+ * tokens, the tones and the shared looks, and no component's own look. An app that takes the theme
+ * for some parts imports it, then those parts' files:
+ *
+ *   @import '@jobber-space/components/foundation.css';
+ *   @import '@jobber-space/components/theme/toggle-group.css';
+ *
+ * and writes the rest itself. styles.css is this file and every part's.
+ */
+/*
+ * The layers in Tailwind's order, so the kit's fall in their places when it comes first or there is
+ * no Tailwind: an app's own rules for an element go in `base`, its utilities in `utilities`.
+ */
+@layer theme, base, components, utilities;
+
+/*
+ * The tokens, plain: the shape, the sizes, the type, the motion and the scheme (tokens.css), and
+ * the colours (themes/default.css, generateColors' output for the kit's seeds).
+ */
+@import './tokens.css';
+@import './themes/default.css';
+/* What `data-tone` gives an element: one set of colours, for every component that takes a tone. */
+@import './tones.css';
+/* What the parts start from, instead of the browser's look: on a page with no reset of its own. */
+@import './base.css';
+/* What the parts need to work, whatever they look like. */
+@import './required.css';
+/* The shared looks, one file per family, before the components that take them. */
+@import './shared/index.css';

@@ -3,7 +3,7 @@
  * window's height and a panel's width. The free edge takes the sheet's radius; the side on the
  * screen's edge stays square. What a project may set (README, "Component tokens"): `--drawer-*`,
  * its padding, gap, radius, shadow and colours, how wide it is from a side, and the type of its
- * title and description. Needs tokens.css.
+ * title and description. Needs foundation.css; what makes the sheet scroll is required.css's.
  *
  * ui-sdk places the sheet in a full-screen viewport and moves it itself: it slides in and follows
  * the finger with `translate`, springs back or flies off on release, fades instead of sliding
@@ -35,8 +35,6 @@
    */
   [data-slot='drawer-content'] {
     position: relative;
-    display: flex;
-    flex-direction: column;
     background-color: var(--drawer-bg, var(--surface-overlay));
     color: var(--drawer-text, var(--text-neutral));
     box-shadow: var(--drawer-shadow, var(--elevation-sheet));
@@ -47,11 +45,6 @@
       position: absolute;
       content: '';
       background-color: inherit;
-    }
-
-    &[data-dragging] {
-      -webkit-user-select: none;
-      user-select: none;
     }
 
     &[data-side='bottom'] {
@@ -137,27 +130,75 @@
   }
 
   /*
-   * What DrawerContent puts the children in, a column 16px apart (--drawer-gap). It scrolls first:
-   * a drag down on it moves the sheet once it's at the top. The bottom padding keeps the last row
-   * clear of the phone's home indicator. With a body (`data-drawer-body`: ui-sdk's scroll area
-   * keeps its own `data-slot`) it stops scrolling whole, and the title and actions stay put while
-   * the body takes what is left and scrolls. Only its children and theirs count: a dialog opened
-   * from the drawer renders in place, inside it.
+   * What DrawerContent puts the children in, a column 16px apart (--drawer-gap). The bottom
+   * padding keeps the last row clear of the phone's home indicator.
    */
   [data-slot='drawer-scroller'] {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    flex-direction: column;
     gap: var(--drawer-gap, 1rem);
-    overflow-y: auto;
-    overscroll-behavior: contain;
     padding: var(--ui-drawer-p);
     --ui-drawer-p: var(--drawer-padding, var(--padding-surface-md));
     padding-bottom: max(env(safe-area-inset-bottom), var(--ui-drawer-p));
+  }
 
-    &:has(> [data-drawer-body], > * > [data-drawer-body]) {
-      overflow: hidden;
+  /*
+   * The ×: a small ghost button's square, on the same variables (button.css), so an app with its
+   * own look for Button keeps this one whole. Where it sits is popup.css's.
+   */
+  [data-slot='drawer-close-button'] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    width: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+    height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+    border-radius: var(--button-radius, var(--radius-md));
+    color: var(--button-ghost-text, var(--text-neutral-muted));
+    font-size: var(--button-font-size-sm, var(--button-font-size, var(--text-sm)));
+    line-height: var(
+      --button-line-height-sm,
+      var(--button-line-height, var(--text-sm--line-height))
+    );
+    transition-property: background-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
+        color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
+      }
+    }
+
+    &:active {
+      scale: var(--scale-press);
+      background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+      height: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    }
+  }
+
+  /*
+   * Its × is a mask over the text's colour, so another look draws another. Forced colours paint
+   * every background with the page's: the system's text colour keeps it seen.
+   */
+  [data-slot='drawer-close-icon'] {
+    width: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    height: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-drawer-close-icon) center / contain no-repeat;
+    mask: var(--ui-drawer-close-icon) center / contain no-repeat;
+    --ui-drawer-close-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
     }
   }
 

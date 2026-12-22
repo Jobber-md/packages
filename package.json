@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter './packages/*' build && pnpm --recursive --parallel dev",
+    "dev": "pnpm --filter './packages/*' build && pnpm --recursive --parallel --filter '!own-look' dev",
     "build": "pnpm --filter './packages/*' build",
     "typecheck": "pnpm --recursive typecheck",
     "lint": "oxlint",

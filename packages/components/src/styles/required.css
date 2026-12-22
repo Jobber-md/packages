@@ -1,0 +1,89 @@
+/*
+ * `@jobber-space/components/required.css`: what the parts need to work, with no look in it, for an
+ * app that writes the look itself. The kit's theme takes it too (foundation.css).
+ *
+ * Here goes only what breaks a part when it is missing, whatever it looks like: what scrolls, what
+ * stays in view, how large a tap's target is. A colour, a size, a gap or a corner is the theme's.
+ * No token is read, as an app without the theme has none.
+ *
+ * In the `base` layer with no weight (`:where()`): any rule of the theme or of an app's own wins.
+ */
+@layer theme, base, components, utilities;
+
+@layer base {
+  /* The padding and the border an app gives them count in their size, or they'd outgrow the window. */
+  :where([data-slot='drawer-content'], [data-slot='drawer-scroller']) {
+    box-sizing: border-box;
+  }
+
+  /*
+   * A drawer's sheet is a column no larger than the window. What is taller scrolls in the scroller,
+   * whole, or in the body when there is one (`data-drawer-body`), and then the title and the
+   * actions stay in view. Only the scroller's children and theirs count: a dialog opened from the
+   * drawer renders in place, inside it.
+   */
+  :where([data-slot='drawer-content']) {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    max-height: 100dvh;
+  }
+
+  /* A drag moves the sheet, and would select its text. */
+  :where([data-slot='drawer-content'][data-dragging]) {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  :where([data-slot='drawer-scroller']) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  :where([data-slot='drawer-scroller']:has(> [data-drawer-body], > * > [data-drawer-body])) {
+    overflow: hidden;
+  }
+
+  :where([data-drawer-body]) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :where([data-drawer-body] > [data-slot='scroll-area-viewport']) {
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* The scrollbar lies over the scroller's edge. */
+  :where([data-slot='scroll-area']) {
+    position: relative;
+    overflow: hidden;
+  }
+
+  :where([data-slot='scroll-area-viewport']) {
+    overscroll-behavior: contain;
+  }
+
+  /* On a touch screen a tap lands within 44px around a button, however small it looks. */
+  @media (pointer: coarse) {
+    :where([data-slot='button'], [data-slot='drawer-close-button'], [data-slot='toggle']) {
+      position: relative;
+    }
+
+    :where([data-slot='button'], [data-slot='drawer-close-button'], [data-slot='toggle'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}

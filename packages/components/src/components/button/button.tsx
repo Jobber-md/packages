@@ -22,13 +22,13 @@ export type ButtonState = {
 };
 
 export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'>> & {
-  /** How it looks: solid by default. */
+  /** How it looks: the theme's base look, solid, without one. */
   variant?: ButtonVariant | undefined;
-  /** What it means, and its colours: primary by default. */
+  /** What it means, and its colours: the theme's primary without one. */
   tone?: Tone | undefined;
-  /** 32, 36, 40 or 44 px tall: md by default. */
+  /** 32, 36, 40 or 44 px tall in the theme: md without one. */
   size?: ButtonSize | undefined;
-  /** A text button's corners (`md`, the default) or round: an icon button's circle, a pill. */
+  /** A text button's corners (`md`, as without one) or round: an icon button's circle, a pill. */
   rounded?: ButtonRounded | undefined;
   /**
    * Holds it pending from outside, for work it doesn't start itself: a form's submit button
@@ -54,9 +54,10 @@ const PENDING_ANNOUNCE_DELAY = 1000;
 
 /**
  * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
- * what it means (one of the six, or an app's own), any with any; solid and primary by default.
- * They reach the element as `data-variant`, `data-tone`, `data-size` and `data-rounded`, and its
- * look is CSS (button.css), so a `className` of the app's sits above it, no merging.
+ * what it means (one of the six, or an app's own), any with any. They reach the element as they are
+ * given, as `data-variant`, `data-tone`, `data-size` and `data-rounded`, and one not given writes
+ * nothing: what a button looks like then is the CSS's to say, solid, primary and md in the kit's
+ * theme (button.css). An app with a look of its own names its values itself (`Variants`).
  *
  * An icon button is a Button with an `aria-label` and only an icon inside: a square as tall as
  * a text button of its size, round with `rounded="full"`. A corner StatusIndicator may stand
@@ -89,10 +90,10 @@ const PENDING_ANNOUNCE_DELAY = 1000;
  * `data-slot` passed to it, or by a trigger that renders it, gives way to it.
  */
 export function Button({
-  variant = 'solid',
-  tone = 'primary',
-  size = 'md',
-  rounded = 'md',
+  variant,
+  tone,
+  size,
+  rounded,
   loading = false,
   disabled = false,
   focusableWhenDisabled = false,

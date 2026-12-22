@@ -39,6 +39,45 @@ and the page's elements, a paragraph or a list inside a Card too, keep the brows
 otherwise. The page's font and line height are the app's as well. An app's base rules go in `@layer base`, its utilities
 in `@layer utilities`: `styles.css` declares the order.
 
+### A look of your own
+
+The kit's look is a theme an app may take whole, in part, or not at all. So far this holds for Button, ToggleGroup (with
+its Toggle) and Drawer; the other components still write some of their look in their markup.
+
+| Import           | What it holds                                                              |
+| ---------------- | -------------------------------------------------------------------------- |
+| `styles.css`     | The theme whole                                                            |
+| `foundation.css` | The tokens, the tones and the shared looks, which a part's file stands on  |
+| `theme/<x>.css`  | One component's look (`theme/drawer.css`), after `foundation.css`          |
+| `bridge.css`     | The tokens' names for Tailwind, after `foundation.css`                     |
+| `required.css`   | What the parts need to work, and no look; `foundation.css` brings it along |
+
+An app that writes a part's look itself does it by `data-slot`, and names its variants, which replace the theme's:
+
+```ts
+import type { ThemeVariants } from '@jobber-space/components/variants';
+
+declare module '@jobber-space/components/variants' {
+  interface Variants {
+    button: { variant: 'ink' | 'quiet' };
+    toggleGroup: ThemeVariants['toggleGroup']; // the theme's, as without this line
+  }
+}
+```
+
+```css
+[data-slot='button'] {
+  /* every button, and one with no variant */
+
+  &[data-variant='quiet'] {
+  }
+}
+```
+
+`<Button variant="solid">` is then a type error. A part writes on its element what it is given and nothing else, so the
+look without a variant is the slot's own rule. An axis that isn't declared keeps the theme's values. No type sees whether
+a value has its rule in the CSS.
+
 ## Theme
 
 Every colour of the theme is computed in JavaScript, from a few seeds: `generateColors` takes the company's colour, or a

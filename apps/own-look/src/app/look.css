@@ -1,0 +1,219 @@
+/* ui-sdk's own layer first, so the look wins over it. */
+@layer ui-sdk;
+
+@import '@jobber-space/components/required.css';
+
+/*
+ * A library's card file: paper, ink, a typewriter's face, hard edges, no shadow that blurs. Nothing
+ * of the kit's theme is here, no token either.
+ */
+:root {
+  --paper: #f3ead7;
+  --card: #fffaf0;
+  --ink: #1d2a44;
+  --alarm: #b3261e;
+
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    1rem/1.5 'Courier New',
+    ui-monospace,
+    monospace;
+}
+
+main {
+  display: grid;
+  gap: 2rem;
+  justify-items: start;
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+main > ul {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+main > ul > li {
+  display: grid;
+  grid-template-columns: 4rem 1fr auto;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--ink);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+:focus-visible {
+  outline: 3px dotted var(--ink);
+  outline-offset: 3px;
+}
+
+/* Button: a block with a hard shadow it is pressed into. */
+[data-slot='button'] {
+  --button-ink: var(--ink);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 2px solid var(--button-ink);
+  border-radius: 0;
+  padding: 0.5rem 1rem;
+  background: var(--card);
+  box-shadow: 4px 4px 0 var(--button-ink);
+  color: var(--button-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:active,
+  &[data-pending] {
+    translate: 4px 4px;
+    box-shadow: none;
+  }
+
+  &[data-disabled] {
+    border-style: dashed;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  &[data-tone='alarm'] {
+    --button-ink: var(--alarm);
+  }
+
+  &[data-variant='underlined'] {
+    border: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    text-decoration: underline wavy 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+[data-slot='spinner'] {
+  width: 1em;
+  height: 1em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot='spinner'] {
+    animation: tick 1s steps(8) infinite;
+  }
+}
+
+@keyframes tick {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* ToggleGroup: the dividers of a card file, or stamps for `stamps`. */
+[data-slot='toggle-group'] {
+  display: flex;
+  gap: 0.25rem;
+  align-self: stretch;
+  border-bottom: 2px solid var(--ink);
+
+  [data-slot='toggle'] {
+    margin-bottom: -2px;
+    border: 2px solid var(--ink);
+    border-radius: 0.75rem 0.75rem 0 0;
+    padding: 0.375rem 1.25rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &[data-pressed] {
+      border-bottom-color: var(--paper);
+      font-weight: 700;
+    }
+  }
+
+  &[data-variant='stamps'] {
+    gap: 1rem;
+    border-bottom: 0;
+
+    [data-slot='toggle'] {
+      margin: 0;
+      border: 2px dashed currentcolor;
+      border-radius: 999px;
+
+      &[data-pressed] {
+        border: 3px double var(--alarm);
+        color: var(--alarm);
+        rotate: -4deg;
+      }
+    }
+  }
+}
+
+/* Drawer: the card itself, inset from the edges, its close a word in place of the kit's ×. */
+[data-slot='drawer-backdrop'] {
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, rgb(29 42 68 / 55%) 0 4px, transparent 4px 8px);
+}
+
+[data-slot='drawer-content'] {
+  position: relative;
+  box-sizing: border-box;
+  width: min(26rem, 100%);
+  height: 100%;
+  border-left: 2px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+}
+
+[data-slot='drawer-scroller'] {
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+[data-slot='drawer-title'] {
+  margin: 0;
+  padding-right: 5rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+[data-slot='drawer-description'] {
+  margin: 0.5rem 0 0;
+}
+
+[data-slot='drawer-close-button'] {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--alarm);
+  font: inherit;
+  cursor: pointer;
+}
+
+[data-slot='drawer-close-icon']::before {
+  content: '[close]';
+}
