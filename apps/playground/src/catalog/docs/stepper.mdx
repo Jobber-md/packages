@@ -1,0 +1,22 @@
+## Usage
+
+A stepper splits one long task, a checkout or a setup, into steps taken in order. For parts of a
+page people read in any order, use Tabs.
+
+A step's mark is its number, and a check once it is done. The titles name the steps, so keep them
+to a word or two; on a phone a row of steps leaves the descriptions out.
+
+## Checking a step
+
+`onValueChange` runs before the step changes, with a `reason`, and `details.cancel()` keeps people
+where they are: here Next waits for an email. Going back is never stopped. `keepMounted` keeps what
+was typed in a panel, and the last step has the app's own button in place of Next.
+
+<Example id="sign-up" />
+
+## Waiting for a server
+
+A check that takes time is a Button of the app's: its `onClick` returns the promise, which shows it
+pending, and a controller moves on once the answer is in.
+
+<Example id="server-check" />

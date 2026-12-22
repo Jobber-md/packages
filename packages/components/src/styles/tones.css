@@ -25,6 +25,7 @@
   [data-slot='meter']:not([data-tone]),
   [data-slot='progress']:not([data-tone]),
   [data-slot='progress-ring']:not([data-tone]),
+  [data-slot='stepper-next'],
   [data-slot='text-editor-embed-insert'],
   [data-slot='text-editor-link-apply'],
   [data-slot='tour-next'] {

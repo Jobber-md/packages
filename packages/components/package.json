@@ -95,8 +95,8 @@
   },
   "dependencies": {
     "@jobber-space/utils": "workspace:^",
-    "@ui-sdk/core": "0.1.0-beta.25",
-    "@ui-sdk/react": "0.1.0-beta.25",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "country-flag-icons": "^1.6.20",
     "libphonenumber-js": "^1.13.18"
   },

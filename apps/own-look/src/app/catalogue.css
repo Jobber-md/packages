@@ -179,6 +179,60 @@ html[data-sidebar='closed'] [data-slot='sidebar'] {
   padding-left: 1rem;
 }
 
+/* Stepper: a stamp card, a box to tick for each step and no line between them. */
+[data-slot='stepper'] {
+  width: 100%;
+}
+
+[data-slot='stepper-list'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='stepper-item'] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &[data-current] {
+    font-weight: 700;
+  }
+}
+
+[data-slot='stepper-trigger'] {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+[data-slot='stepper-indicator']::before {
+  content: '[ ]';
+}
+
+[data-slot='stepper-indicator'][data-complete]::before {
+  content: '[x]';
+}
+
+[data-slot='stepper-panel'] {
+  margin-bottom: 1rem;
+}
+
+[data-slot='stepper-previous'],
+[data-slot='stepper-next'] {
+  border: 2px solid var(--ink);
+  margin-right: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
 /* Tabs: dividers standing on the line, or slips of paper for `notes`. */
 [data-slot='tabs'] {
   width: 100%;

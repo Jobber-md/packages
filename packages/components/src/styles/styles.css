@@ -68,6 +68,7 @@
 @import '../components/table/table.css';
 @import '../components/breadcrumb/breadcrumb.css';
 @import '../components/pagination/pagination.css';
+@import '../components/stepper/stepper.css';
 @import '../components/text-link/text-link.css';
 @import '../components/skip-nav/skip-nav.css';
 @import '../components/contents/contents.css';

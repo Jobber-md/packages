@@ -65,6 +65,7 @@
     [data-slot='sidebar-nav-indicator-icon'],
     [data-slot='sidebar-trigger-icon'],
     [data-slot='sortable-handle-icon'],
+    [data-slot='stepper-indicator-icon'],
     [data-slot='text-editor-icon'],
     [data-slot='text-editor-media-icon'],
     [data-slot='text-editor-media-unavailable-icon'],
@@ -114,7 +115,8 @@
   :is(
     [data-slot='combobox-item-indicator-icon'],
     [data-slot='date-picker-preset-icon'],
-    [data-slot='select-item-indicator-icon']
+    [data-slot='select-item-indicator-icon'],
+    [data-slot='stepper-indicator-icon']
   ) {
     --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
