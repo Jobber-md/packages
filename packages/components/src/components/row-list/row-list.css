@@ -18,7 +18,7 @@
     min-width: 0;
     flex-direction: column;
 
-    &[data-variant='plain'] {
+    &:is(:not([data-variant]), [data-variant='plain']) {
       margin-inline: calc(var(--row-padding, 0.5rem) * -1);
     }
 
@@ -139,12 +139,20 @@
     gap: 0.5rem;
   }
 
-  /* A title's line and a shorter one under it. */
+  /* A title's line and a shorter one under it, as tall as the facts' smaller text. */
   [data-slot='row-skeleton-body'] > [data-slot='text-skeleton'] {
     width: 60%;
 
     & + [data-slot='text-skeleton'] {
       width: 40%;
+
+      & > [data-slot='text-skeleton-line'] {
+        height: 1rem;
+
+        & > [data-slot='skeleton'] {
+          height: 0.625rem;
+        }
+      }
     }
   }
 }

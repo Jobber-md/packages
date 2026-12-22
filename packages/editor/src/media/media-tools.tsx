@@ -1,13 +1,13 @@
 'use client';
 
 import type { Editor } from '@tiptap/core';
-import { ClapperboardIcon, ImageIcon, VideoIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ChangeEvent } from 'react';
 
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 import { MediaNode } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
 import { EditorTool } from '../editor/editor-tool.js';
@@ -43,7 +43,7 @@ export function MediaTools({ editor }: MediaToolsProps) {
           label={texts.insertImage}
           render={<ToolbarButton onClick={() => document.getElementById(imageInput)?.click()} />}
         >
-          <ImageIcon aria-hidden />
+          <EditorIcon name="image" />
         </EditorTool>
       ) : null}
       {video ? (
@@ -51,14 +51,14 @@ export function MediaTools({ editor }: MediaToolsProps) {
           label={texts.insertVideo}
           render={<ToolbarButton onClick={() => document.getElementById(videoInput)?.click()} />}
         >
-          <VideoIcon aria-hidden />
+          <EditorIcon name="video" />
         </EditorTool>
       ) : null}
       <EditorTool
         label={texts.insertEmbed}
         render={<ToolbarButton onClick={() => setLinkOpen(true)} />}
       >
-        <ClapperboardIcon aria-hidden />
+        <EditorIcon name="embed" />
       </EditorTool>
       {image ? (
         <input

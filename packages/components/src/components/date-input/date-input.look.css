@@ -1,0 +1,80 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what date-input.css shares with others. */
+@layer components {
+  :is([data-slot='date-input'], [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))) {
+    --ui-input-height: var(--input-height-md, var(--input-height, var(--height-control-md)));
+
+    &[data-size='sm'] {
+      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
+    }
+
+    &[data-size='lg'] {
+      --ui-input-height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
+    }
+
+    &[data-size='xl'] {
+      --ui-input-height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
+    }
+  }
+
+  :is([data-slot='date-input'], [data-slot='date-input-segment'], [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)), [data-slot='time-input-segment']) {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  :is([data-slot='date-input'], [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *))) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
+    border-style: solid;
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--input-border-hover, var(--border-control-hover));
+      }
+    }
+
+    &:focus-within {
+      border-color: var(--focus);
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--focus);
+    }
+
+    &:is([data-invalid], :has([aria-invalid='true'])) {
+      border-color: var(--border-danger);
+
+      &:focus-within {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &:is([data-readonly], :has([data-readonly])) {
+      background-color: var(--surface-muted);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--input-border, var(--border-control));
+        }
+      }
+    }
+  }
+}

@@ -10,6 +10,8 @@
  * `-border-width`), and how many more there are (`--avatar-group-count-*`). A size of an app's own
  * sets `--ui-avatar-size`, `-font-size` and `-line-height`.
  */
+@import './avatar.look.css';
+
 @layer components {
   :is([data-slot='avatar'], [data-slot='avatar-group-count'], [data-slot='avatar-skeleton']) {
     --ui-avatar-size: var(--avatar-size-md, var(--avatar-size, 2.25rem));

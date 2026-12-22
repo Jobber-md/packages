@@ -18,7 +18,7 @@ type TextLinkProps = Loose<PartProps<'a'>> & {
  * on its own. Its look is CSS (text-link.css), by `data-underline`; its attributes are written
  * last, so as another part's element (a trigger's) it keeps its own look.
  */
-export function TextLink({ underline = 'always', render, ...rest }: TextLinkProps) {
+export function TextLink({ underline, render, ...rest }: TextLinkProps) {
   return renderElement(
     'a',
     mergeProps(rest, { 'data-slot': 'text-link', 'data-underline': underline }),

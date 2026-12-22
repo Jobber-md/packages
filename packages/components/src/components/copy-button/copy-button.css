@@ -1,9 +1,11 @@
 /*
  * CopyButton: an icon button's look (button.css, on its list of the kit's buttons) on its
  * own primitive's slot, with an icon Button's squares and corners: ghost, neutral and
- * small by default, set by `data-variant`, `data-tone`, `data-size` and `data-rounded`. Needs
- * tokens.css.
+ * small without `data-variant`, `data-tone` and `data-size`. Its icon is two sheets, and a check
+ * once copied (`data-copied`). Needs tokens.css.
  */
+@import './copy-button.look.css';
+
 @layer components {
   [data-slot='copy-button'] {
     width: var(--ui-button-height);
@@ -12,6 +14,14 @@
 
     &[data-rounded='full'] {
       border-radius: calc(infinity * 1px);
+    }
+  }
+
+  [data-slot='copy-button-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E");
+
+    [data-slot='copy-button'][data-copied] > & {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
     }
   }
 }

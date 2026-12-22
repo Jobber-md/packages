@@ -1,3 +1,5 @@
+import type { VariantOf } from '#/variants/variant-of.js';
+
 /** Each axis's values, for the playground's controls. */
 export const emptyVariants = {
   size: ['section', 'page'],
@@ -5,8 +7,8 @@ export const emptyVariants = {
   variant: ['plain', 'muted'],
 } as const;
 
-export type EmptySize = (typeof emptyVariants.size)[number];
+export type EmptySize = VariantOf<'empty', 'size', (typeof emptyVariants.size)[number]>;
 
-export type EmptyLayout = (typeof emptyVariants.layout)[number];
+export type EmptyLayout = VariantOf<'empty', 'layout', (typeof emptyVariants.layout)[number]>;
 
-export type EmptyVariant = (typeof emptyVariants.variant)[number];
+export type EmptyVariant = VariantOf<'empty', 'variant', (typeof emptyVariants.variant)[number]>;

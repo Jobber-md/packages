@@ -1,10 +1,10 @@
-import { block, changedTokens, changedTones, rules, scopes, shape } from './css-text.js';
+import { block, changedTokens, scopes, shape } from './css-text.js';
 import type { ThemeVariables } from './css-text.js';
 import type { AppTheme } from './define-theme.js';
 import type { ColorScheme } from './generate-colors.js';
 import type { ParsedTheme } from './parse-theme.js';
 import { resolveTheme } from './resolve-theme.js';
-import type { ResolvedTheme } from './resolve-theme.js';
+import type { TokenValues } from './resolve-theme.js';
 
 export type { ThemeVariables } from './css-text.js';
 
@@ -17,7 +17,7 @@ export interface ThemeOptions {
   base?: AppTheme | undefined;
 }
 
-let kitTheme: ResolvedTheme | undefined;
+let kitTheme: TokenValues | undefined;
 
 /** The kit's own colours, as themes/default.css holds them, to leave out what a theme keeps. */
 function kit() {
@@ -26,7 +26,7 @@ function kit() {
   return kitTheme;
 }
 
-const baseThemes = new WeakMap<AppTheme, ResolvedTheme>();
+const baseThemes = new WeakMap<AppTheme, TokenValues>();
 
 /** What the page has before the theme: the app's tokens, or the kit's without one. */
 export function under(base?: AppTheme) {
@@ -44,8 +44,7 @@ export function under(base?: AppTheme) {
 /**
  * A theme as CSS text for a `<style>` in the page's `<head>`: every colour `generateColors`
  * computes from it that differs from the kit's, one `light-dark(light, dark)` each, which the
- * browser resolves by `color-scheme`, with its roundness and density; and a `[data-tone='…']`
- * rule for each tone of the app's own. On `:root` and on the scopes (`[data-color-scheme]`), where
+ * browser resolves by `color-scheme`, with its roundness and density. On `:root` and on the scopes (`[data-color-scheme]`), where
  * the kit declares its colours, and outside layers, so it beats the kit's `@layer theme` whatever
  * the order of the stylesheets. Empty for an empty theme. It takes only what `parseTheme` returned.
  *
@@ -64,10 +63,7 @@ export function themeToCss(theme: ParsedTheme, { base }: ThemeOptions = {}) {
   const resolved = resolveTheme(theme, base);
   const before = under(base);
 
-  return rules([
-    block(scopes, { ...shape(theme), ...changedTokens(resolved, before) }),
-    ...changedTones(resolved, before),
-  ]);
+  return block(scopes, { ...shape(theme), ...changedTokens(resolved, before) });
 }
 
 /**
@@ -75,7 +71,7 @@ export function themeToCss(theme: ParsedTheme, { base }: ThemeOptions = {}) {
  * the theme whatever the page's own is, with its roundness and density. On an element whose
  * `data-color-scheme` is the same scheme, which makes it a scope: `light` keeps it light on a dark
  * page, `dark` makes it dark on a light one. With the app's theme as `base`, the app's own tokens
- * too. An app's own tones need their rules (`themeToCss`): a `style` can't hold them.
+ * too.
  *
  * ```tsx
  * <div data-color-scheme="light" style={themeToStyle(theme, 'light')}>
@@ -93,7 +89,7 @@ export function themeToStyle(
     ...shape(theme),
   };
 
-  for (const [name, value] of resolveTheme(theme, base).values) {
+  for (const [name, value] of resolveTheme(theme, base)) {
     variables[`--${name}`] = typeof value === 'string' ? value : value[colorScheme];
   }
 

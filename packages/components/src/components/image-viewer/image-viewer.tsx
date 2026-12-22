@@ -3,7 +3,6 @@
 import * as Headless from '@ui-sdk/react/dialog';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
-import { ChevronLeftIcon, ChevronRightIcon, XIcon, ZoomInIcon, ZoomOutIcon } from 'lucide-react';
 import {
   createContext,
   use,
@@ -15,7 +14,6 @@ import {
 } from 'react';
 import type { ComponentProps, CSSProperties, ReactNode, RefObject } from 'react';
 
-import { Button } from '#/components/button/button.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
@@ -24,19 +22,6 @@ import { imageViewer } from './image-viewer.primitive.js';
 import type { ImageViewerController, ImageViewerOptions } from './image-viewer.primitive.js';
 
 type Handle = PrimitiveHandle<typeof imageViewer>;
-
-/*
- * The look of the viewer's own buttons, which button.css reads: the bar's
- * plain ones, and previous and next solid over the image.
- */
-interface ButtonLook {
-  'data-variant': 'ghost' | 'solid';
-  'data-tone': 'neutral' | 'primary';
-}
-
-const barLook: ButtonLook = { 'data-variant': 'ghost', 'data-tone': 'neutral' };
-
-const stepLook: ButtonLook = { 'data-variant': 'solid', 'data-tone': 'primary' };
 
 /** An image the viewer shows, at full size. */
 export interface ImageViewerImage {
@@ -371,21 +356,13 @@ function ImageViewerContent({
         <ImageViewerCounter handle={handle} counter={texts.counter} />
         <div data-slot="image-viewer-actions">
           {actions ? <ImageViewerActions handle={handle} actions={actions} /> : null}
-          <ImageViewerButton
-            handle={handle}
-            slot="zoomOut"
-            label={texts.zoomOutLabel}
-            look={barLook}
-          >
-            <ZoomOutIcon aria-hidden />
-          </ImageViewerButton>
-          <ImageViewerButton handle={handle} slot="zoomIn" label={texts.zoomInLabel} look={barLook}>
-            <ZoomInIcon aria-hidden />
-          </ImageViewerButton>
+          <ImageViewerButton handle={handle} slot="zoomOut" label={texts.zoomOutLabel} />
+          <ImageViewerButton handle={handle} slot="zoomIn" label={texts.zoomInLabel} />
           <Headless.DialogClose
-            render={<Button variant="ghost" tone="neutral" aria-label={texts.closeLabel} />}
+            aria-label={texts.closeLabel}
+            render={withSlot('image-viewer-close', 'button', undefined)}
           >
-            <XIcon aria-hidden />
+            <span data-slot="image-viewer-close-icon" aria-hidden />
           </Headless.DialogClose>
         </div>
       </div>
@@ -396,17 +373,8 @@ function ImageViewerContent({
         shownRef={shownRef}
         label={texts.label}
       />
-      <ImageViewerButton
-        handle={handle}
-        slot="previous"
-        label={texts.previousLabel}
-        look={stepLook}
-      >
-        <ChevronLeftIcon aria-hidden />
-      </ImageViewerButton>
-      <ImageViewerButton handle={handle} slot="next" label={texts.nextLabel} look={stepLook}>
-        <ChevronRightIcon aria-hidden />
-      </ImageViewerButton>
+      <ImageViewerButton handle={handle} slot="previous" label={texts.previousLabel} />
+      <ImageViewerButton handle={handle} slot="next" label={texts.nextLabel} />
       <ImageViewerCaption handle={handle} images={images} />
     </>
   );
@@ -448,21 +416,22 @@ function ImageViewerCounter({
   );
 }
 
-/* One of the viewer's buttons: its state (disabled at an end) and its press are the primitive's. */
+/*
+ * One of the viewer's buttons: its state (disabled at an end) and its press are the primitive's,
+ * its look and its icon the CSS's, by their slots.
+ */
 function ImageViewerButton({
   handle,
   slot,
   label,
-  look,
-  children,
 }: {
   handle: Handle;
   slot: 'previous' | 'next' | 'zoomIn' | 'zoomOut';
   label: string;
-  look: ButtonLook;
-  children: ReactNode;
 }) {
-  return usePart(handle, slot, {}, { 'aria-label': label, ...look, children }, 'button');
+  const icon = <span data-slot={`image-viewer-${slot}-icon`} aria-hidden />;
+
+  return usePart(handle, slot, {}, { 'aria-label': label, children: icon }, 'button');
 }
 
 function ImageViewerCaption({

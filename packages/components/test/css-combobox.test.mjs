@@ -24,18 +24,17 @@ import {
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
 
-/* The markup without icons, whose classes are lucide's own. */
-const withoutIcons = (html) => html.replace(/<svg[^>]*>/g, '');
-
-test("ComboboxInput: md by default, its size on the input, no class of the kit's", () => {
+test("ComboboxInput: no size of its own, the one given on the input, no class of the kit's", () => {
   const html = render(Combobox, { items: ['a'] }, h(ComboboxInput, { 'aria-label': 'Fruit' }));
 
-  assert.match(html, /<div data-slot="combobox-input-group"><input data-size="md"/);
+  assert.match(html, /<div data-slot="combobox-input-group"><input /);
+  assert.doesNotMatch(html, / data-size=/);
+  assert.match(html, /<span[^>]*data-slot="combobox-trigger-icon"/);
   assert.match(html, /data-slot="combobox-trigger"/);
-  assert.doesNotMatch(withoutIcons(html), / class=/);
+  assert.doesNotMatch(html, / class=/);
   assert.match(
     render(Combobox, { items: ['a'] }, h(ComboboxInput, { size: 'lg', 'aria-label': 'Fruit' })),
-    /<input data-size="lg"/,
+    /<input [^>]*data-size="lg"/,
   );
 });
 
@@ -52,18 +51,30 @@ test('ComboboxChips: its size on the frame, the input and its buttons its direct
   );
 
   // combobox.css reaches the input and its buttons among chips as `[data-slot='combobox-chips'] > *`.
-  assert.match(html, /^<div data-size="sm" class="w-64" data-slot="combobox-chips"/);
+  assert.match(html, /^<div class="w-64" data-size="sm" data-slot="combobox-chips"/);
   assert.match(
     html,
-    /<\/div><input data-size="md"[^>]*data-slot="combobox-input"[^>]*><button[^>]*data-slot="combobox-trigger"/,
+    /<\/div><input [^>]*data-slot="combobox-input"[^>]*><button[^>]*data-slot="combobox-trigger"/,
   );
-  assert.doesNotMatch(withoutIcons(html).replace(' class="w-64"', ''), / class=/);
+  assert.doesNotMatch(html.replace(' class="w-64"', ''), / class=/);
 });
 
-test('AutocompleteInput: md by default, its size on the input', () => {
+test('AutocompleteInput: no size of its own, the one given on the input', () => {
+  const html = render(
+    Autocomplete,
+    { items: ['a'] },
+    h(AutocompleteInput, { 'aria-label': 'City' }),
+  );
+
+  assert.match(html, /<input [^>]*data-slot="autocomplete-input"/);
+  assert.doesNotMatch(html, / data-size=/);
   assert.match(
-    render(Autocomplete, { items: ['a'] }, h(AutocompleteInput, { 'aria-label': 'City' })),
-    /<input data-size="md"[^>]*data-slot="autocomplete-input"/,
+    render(
+      Autocomplete,
+      { items: ['a'] },
+      h(AutocompleteInput, { size: 'sm', 'aria-label': 'City' }),
+    ),
+    /<input [^>]*data-size="sm"/,
   );
 });
 
@@ -76,5 +87,5 @@ test("CommandTrigger: a slot of its own, not a dialog's trigger, and its variant
 
   assert.match(html, /<button data-variant="outline" data-slot="command-trigger"/);
   assert.match(html, /<span data-slot="command-trigger-placeholder">Search<\/span>/);
-  assert.match(render(Dialog, null, h(CommandTrigger)), /data-variant="raised"/);
+  assert.doesNotMatch(render(Dialog, null, h(CommandTrigger)), /data-variant/);
 });

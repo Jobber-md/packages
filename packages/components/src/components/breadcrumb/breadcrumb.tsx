@@ -1,6 +1,5 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { ChevronRightIcon, EllipsisIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 /**
@@ -33,7 +32,7 @@ export function BreadcrumbPage(props: ComponentProps<'span'>) {
 export function BreadcrumbSeparator({ children, ...props }: ComponentProps<'li'>) {
   return (
     <li data-slot="breadcrumb-separator" role="presentation" aria-hidden="true" {...props}>
-      {children ?? <ChevronRightIcon />}
+      {children ?? <span data-slot="breadcrumb-separator-icon" />}
     </li>
   );
 }
@@ -59,7 +58,7 @@ export function BreadcrumbEllipsis({ render, children, ...props }: PartProps<'sp
     'span',
     mergeProps(render ? {} : { 'aria-hidden': true }, props, {
       'data-slot': 'breadcrumb-ellipsis',
-      children: children ?? <EllipsisIcon aria-hidden />,
+      children: children ?? <span data-slot="breadcrumb-ellipsis-icon" aria-hidden />,
     }),
     render,
   );

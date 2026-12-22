@@ -46,7 +46,12 @@ test('every plain file is one styles.css imports', () => {
   const looks = code('styles/shared/index.css');
 
   for (const file of plain) {
-    if (['styles/styles.css', 'styles/foundation.css'].includes(file)) {
+    // A look's source is read by scripts/looks.mjs alone, and a component's share by its own file.
+    if (
+      ['styles/styles.css', 'styles/foundation.css'].includes(file) ||
+      file.startsWith('styles/looks/') ||
+      file.endsWith('.look.css')
+    ) {
       continue;
     }
 
@@ -226,13 +231,18 @@ test('base.css gives every look that sets a size its box', () => {
 test('required.css reads no token, weighs nothing and holds no colour', () => {
   const css = code('styles/required.css');
 
-  assert.doesNotMatch(css, /var\(|color|background|border(?!-box)|font|shadow/);
+  // `--ui-*` are a part's own, a ring's arcs, which its TSX writes on them; the others are what
+  // ui-sdk measures and writes on the element: a popup's room, the chosen segment's box. A part may have a colour in its name, not in its rules.
+  assert.doesNotMatch(
+    css.replace(/\[data-slot='[\w-]+'\]/g, ''),
+    /var\((?!--ui-|--available-|--segmented-control-indicator-)|color|background|border(?!-box)|font|shadow/,
+  );
 
   for (const [, list] of css.matchAll(/([^{};]+)\{/g)) {
     const selector = list.trim();
 
     if (!selector.startsWith('@')) {
-      assert.match(selector, /^:where\([\s\S]*\)(::before)?$/, selector);
+      assert.match(selector, /^:where\([\s\S]*\)(::before|::after)?$/, selector);
     }
   }
 });

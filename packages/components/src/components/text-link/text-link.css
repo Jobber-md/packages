@@ -7,6 +7,8 @@
  * What a project may set (README, "Component tokens"): its colour, under the pointer too, and
  * weight (`--text-link-text`, `--text-link-text-hover`, `--text-link-font-weight`).
  */
+@import './text-link.look.css';
+
 @layer components {
   [data-slot='text-link'] {
     border-radius: var(--text-link-radius, var(--radius-sm));
@@ -22,7 +24,7 @@
       }
     }
 
-    &[data-underline='always'] {
+    &:is(:not([data-underline]), [data-underline='always']) {
       text-decoration-line: underline;
       text-decoration-thickness: 1px;
 

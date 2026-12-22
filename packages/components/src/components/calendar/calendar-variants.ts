@@ -1,4 +1,4 @@
-import type { Extended } from '#/styles/extension.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
  * Its axes, apart from calendar.tsx: that file is a client module, and a server component (the
@@ -11,4 +11,4 @@ export const calendarVariants = {
 } as const;
 
 /** A day cell's size, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
-export type CalendarSize = Extended<(typeof calendarVariants.size)[number], 'calendarSize'>;
+export type CalendarSize = VariantOf<'calendar', 'size', (typeof calendarVariants.size)[number]>;

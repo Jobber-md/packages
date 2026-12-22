@@ -1,6 +1,6 @@
 /*
- * Menu: a raised panel (`popup-surface`, shared/popup.css) with 8px of room inside and
- * rows of `list-row` (shared/list.css). A radio or checkbox item shows its check at the end of
+ * Menu: a raised panel (`popup-surface`, looks/popup.css) with 8px of room inside and
+ * rows of `list-row` (looks/list.css). A radio or checkbox item shows its check at the end of
  * the row (the language menu); the item keeps room for it, so the label never runs under the
  * check. What a project may set (README, "Component tokens"): `--popup-*`, `--popup-item-*`, and
  * --menu-width, the least a menu is wide. Needs tokens.css.
@@ -10,6 +10,8 @@
  * fades it with reduced motion), so the sheet drops the menu's scale and fade; it spans the
  * screen's width, takes the sheet's corners, shadow and room, and its rows are tap targets.
  */
+@import './menu.look.css';
+
 @layer components {
   /*
    * A menu's and a submenu's popup. ui-sdk sets --available-height and --available-width on the
@@ -139,9 +141,28 @@
     height: var(--size-icon-sm);
   }
 
+  /* The menu's own icons, coloured as any icon of a row. */
+  [data-slot='menu-item-indicator-icon'],
+  [data-slot='menu-submenu-icon'] {
+    color: var(--ui-popup-item-icon);
+
+    [data-highlighted] & {
+      color: var(--popup-item-icon-hover, var(--ui-popup-item-icon));
+    }
+  }
+
+  [data-slot='menu-item-indicator-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
   /* The submenu's arrow, at the row's end, pointing the way the submenu opens. */
   [data-slot='menu-submenu-icon'] {
     margin-inline-start: auto;
+    width: var(--ui-popup-item-icon-size);
+    height: var(--ui-popup-item-icon-size);
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
 
     &:where(:dir(rtl)) {
       rotate: 180deg;

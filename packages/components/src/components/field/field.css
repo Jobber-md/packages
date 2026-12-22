@@ -15,6 +15,8 @@
  * `--input-*`.
  */
 
+@import './field.look.css';
+
 @layer components {
   [data-slot='field'],
   [data-slot='field-skeleton'] {
@@ -24,12 +26,13 @@
   }
 
   [data-slot='field-skeleton'],
-  [data-slot='field'][data-orientation='vertical'],
+  [data-slot='field']:is(:not([data-orientation]), [data-orientation='vertical']),
   [data-slot='field'][data-orientation='responsive'] {
     flex-direction: column;
   }
 
-  [data-slot='field'][data-orientation='horizontal'] {
+  /* A SwitchField of @jobber-space/form is always this row, and writes no orientation. */
+  [data-slot='field']:is([data-orientation='horizontal'], [data-form-part='switch']) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-field-control, 17rem));
     align-items: flex-start;
@@ -138,10 +141,20 @@
 
   /*
    * A label's line and a description's, of the lengths such texts have; each as tall as the
-   * label's and the description's text-sm line (`size="text-sm"`).
+   * label's and the description's text-sm line.
    */
   [data-slot='field-skeleton-content'] > [data-slot='text-skeleton'] {
     width: 6rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    & > [data-slot='text-skeleton-line'] {
+      height: 1lh;
+
+      & > [data-slot='skeleton'] {
+        height: 0.85em;
+      }
+    }
 
     & + [data-slot='text-skeleton'] {
       width: 12rem;

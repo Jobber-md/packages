@@ -9,6 +9,8 @@
  * dimming round it (`--image-cropper-overlay-bg`), the thirds (`--image-cropper-grid-border`) and
  * the handles (`--image-cropper-handle-*`). The zoom is a Slider (`--slider-*`).
  */
+@import './image-cropper.look.css';
+
 @layer components {
   [data-slot='image-cropper'] {
     display: flex;

@@ -15,6 +15,8 @@
  * spread out (`--toast-region-gap`), the title and the description (`--toast-title-*`,
  * `--toast-description-*`), the answers (`--toast-action-*`) and the cross (`--toast-close-*`).
  */
+@import './toast.look.css';
+
 @layer components {
   [data-slot='toast-region'] {
     /* The browser's popover defaults (centred, padded, scrolling) give way to ours. */
@@ -191,30 +193,48 @@
     }
   }
 
-  /* The status icon, aligned with the title's first line, in its type's colour. */
+  /*
+   * The status icon, aligned with the title's first line, in its type's colour: a mask, as the
+   * parts' own icons are (looks/icon.css), while it is empty; children draw one of their own.
+   */
   [data-slot='toast-icon'] {
     margin-top: 0.125rem;
     width: var(--toast-icon-size, var(--size-icon-md));
     height: var(--toast-icon-size, var(--size-icon-md));
     flex-shrink: 0;
 
+    &:empty {
+      background-color: currentcolor;
+      -webkit-mask: var(--ui-icon) center / contain no-repeat;
+      mask: var(--ui-icon) center / contain no-repeat;
+
+      @media (forced-colors: active) {
+        background-color: CanvasText;
+      }
+    }
+
     &[data-type='success'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
       color: var(--text-success);
     }
 
     &[data-type='error'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E");
       color: var(--text-danger);
     }
 
     &[data-type='warning'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
       color: var(--text-warning);
     }
 
     &[data-type='info'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
       color: var(--text-info);
     }
 
     &[data-type='loading'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E");
       animation: spin 1s linear infinite;
       color: var(--text-neutral-muted);
 
@@ -317,5 +337,10 @@
       width: var(--size-icon-sm);
       height: var(--size-icon-sm);
     }
+  }
+
+  [data-slot='toast-close-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
   }
 }

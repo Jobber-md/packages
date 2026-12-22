@@ -4,6 +4,7 @@
  */
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /** Each axis's values, for the playground's controls. */
 export const diagramVariants = {
@@ -16,16 +17,28 @@ export const diagramVariants = {
 } as const;
 
 /** What's behind the nodes: dots, a grid of lines, or nothing. */
-export type DiagramBackground = (typeof diagramVariants.background)[number];
+export type DiagramBackground = VariantOf<
+  'diagram',
+  'background',
+  (typeof diagramVariants.background)[number]
+>;
 
 /** An edge's colour, its tone's: neutral, the default, is a subtle grey. */
 export type DiagramEdgeTone = Tone;
 
 /** An edge's line: whole or dashed. */
-export type DiagramEdgeVariant = (typeof diagramVariants.variant)[number];
+export type DiagramEdgeVariant = VariantOf<
+  'diagram',
+  'variant',
+  (typeof diagramVariants.variant)[number]
+>;
 
 /** An edge's line: 1.5px or 2.5px, whatever the zoom. */
-export type DiagramEdgeWeight = (typeof diagramVariants.weight)[number];
+export type DiagramEdgeWeight = VariantOf<
+  'diagram',
+  'weight',
+  (typeof diagramVariants.weight)[number]
+>;
 
 /** The corner of the canvas the controls or the minimap float in. */
 export type DiagramPosition = (typeof diagramVariants.position)[number];

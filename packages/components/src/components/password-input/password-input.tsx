@@ -1,12 +1,12 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/password-input';
-import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import type { PasswordInputSize } from './password-input-variants.js';
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input';
 export type { PasswordInputController } from '@ui-sdk/react/password-input';
@@ -39,10 +39,10 @@ type HeadlessPasswordInputProps = ComponentProps<typeof Headless.PasswordInput>;
  * Its look is CSS (password-input.css), by `data-size`.
  */
 export function PasswordInput({
-  size = 'md',
+  size,
   children,
   ...props
-}: Loose<HeadlessPasswordInputProps> & { size?: ControlSize | undefined }) {
+}: Loose<HeadlessPasswordInputProps> & { size?: PasswordInputSize | undefined }) {
   return (
     <Headless.PasswordInput {...defined(props)} data-size={size}>
       {children ?? (
@@ -75,15 +75,14 @@ export function PasswordInputControl(props: Loose<HeadlessControlProps>) {
 type HeadlessToggleProps = ComponentProps<typeof Headless.PasswordInputToggle>;
 
 /**
- * Shows and hides the password: an eye, crossed out while it's shown. Named by what it does,
+ * Shows and hides the password: an eye, crossed out while it's shown (password-input.css). Named by what it does,
  * "Show password" unless `aria-label` says otherwise, and the name stays: `aria-pressed`
  * says whether it's shown.
  */
 export function PasswordInputToggle({ children, ...props }: Loose<HeadlessToggleProps>) {
   return (
     <Headless.PasswordInputToggle aria-label="Show password" {...defined(props)}>
-      {children ??
-        ((state) => (state.visible ? <EyeOffIcon aria-hidden /> : <EyeIcon aria-hidden />))}
+      {children ?? <span data-slot="password-input-toggle-icon" aria-hidden />}
     </Headless.PasswordInputToggle>
   );
 }

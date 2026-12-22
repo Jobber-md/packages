@@ -59,7 +59,7 @@ import { compileCss } from './tailwind.mjs';
 
 /*
  * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
- * pieces of shared/popup.css and shared/list.css: a className is the app's alone, and an app's own
+ * pieces of looks/popup.css and looks/list.css: a className is the app's alone, and an app's own
  * element takes those pieces as classes.
  */
 
@@ -108,7 +108,7 @@ test('every popup and list piece is a class an app can write', async () => {
   const css = await compiled([]);
 
   for (const name of pieces) {
-    assert.ok(new RegExp(`\\.${name}[\\s,{]`).test(css), `.${name} is missing`);
+    assert.ok(new RegExp(`\\.${name}[\\s,{[]`).test(css), `.${name} is missing`);
   }
 });
 
@@ -169,6 +169,19 @@ test('the theme draws the popover and the tooltip by their slots', async () => {
   }
 });
 
+/** A popup's ×: a button under its own slot with no look written on it, its icon the CSS's. */
+function assertClose(html, part) {
+  const [button] =
+    html.match(new RegExp(`<button[^>]*data-slot="${part}-close-button"[^>]*>.*?</button>`)) ?? [];
+
+  assert.ok(button, part);
+  assert.match(button, /type="button"/);
+  assert.match(button, /data-close-button=""/);
+  assert.match(button, /aria-label="Close"/);
+  assert.doesNotMatch(button, /data-(variant|tone|size)=| class=/);
+  assert.ok(button.includes(`<span data-slot="${part}-close-icon" aria-hidden="true"></span>`));
+}
+
 test('Popover: its parts carry no class of the kit; a className stays the app’s', () => {
   const html = render(
     Popover,
@@ -195,11 +208,8 @@ test('Popover: its parts carry no class of the kit; a className stays the app’
   assert.match(html, /<div data-slot="popover-header" class="gap-2">/);
   assert.match(html, /<div data-slot="popover-footer"><\/div>/);
   assert.doesNotMatch(html, /class="[^"]*(popup|rounded|p-\(|text-heading)/);
-  // The × is a ghost icon Button, placed by the content's rule for its `data-close-button`.
-  assert.match(
-    html,
-    /data-slot="button"[^>]*data-close-button=""|data-close-button=""[^>]*data-slot="button"/,
-  );
+  // The × is a part of its own, placed by the content's rule for its `data-close-button`.
+  assertClose(html, 'popover');
 });
 
 test('Tooltip: the content and the arrow carry no class of the kit', () => {
@@ -248,11 +258,9 @@ test("Menu: no class of the kit; a submenu's trigger is its own slot, not ui-sdk
   assert.match(html, /<span data-slot="menu-item-reason" id="[^"]+" aria-hidden="true">/);
   assert.match(html, /data-slot="menu-submenu-trigger"/);
   assert.doesNotMatch(html, /data-slot="menu-trigger"/);
-  // Only the app's class and the chevron's own, which lucide writes.
-  assert.deepEqual(html.match(/class="[^"]*"/g), [
-    'class="w-56"',
-    'class="lucide lucide-chevron-right"',
-  ]);
+  assert.match(html, /<span data-slot="menu-submenu-icon" aria-hidden="true"><\/span>/);
+  // Only the app's class.
+  assert.deepEqual(html.match(/class="[^"]*"/g), ['class="w-56"']);
 });
 
 test('Menubar: its slot and orientation, no class', () => {
@@ -262,7 +270,7 @@ test('Menubar: its slot and orientation, no class', () => {
   assert.doesNotMatch(html, /class=/);
 });
 
-test('Dialog: its size on the popup, md by default; the parts carry no class of the kit', () => {
+test('Dialog: its size on the popup when given; the parts carry no class of the kit', () => {
   const html = render(
     Dialog,
     { defaultOpen: true },
@@ -277,7 +285,8 @@ test('Dialog: its size on the popup, md by default; the parts carry no class of 
   );
 
   assert.match(html, /data-slot="dialog-content"/);
-  assert.match(html, /data-size="md"/);
+  assert.doesNotMatch(html, /data-size=/);
+  assertClose(html, 'dialog');
   assert.match(html, /<div data-slot="dialog-scroller">/);
   assert.match(html, /data-dialog-body=""/);
   assert.match(html, /class="mt-8"/);
@@ -344,13 +353,16 @@ test('Toast: its row and icon carry no class of the kit; the icon tells its type
   );
 
   assert.match(html, /<div data-slot="toast-content">/);
-  assert.match(html, /data-slot="toast-icon" data-type="success"/);
+  assert.match(
+    html,
+    /<span data-slot="toast-icon" data-type="success" aria-hidden="true"><\/span>/,
+  );
   assert.match(html, /<div data-slot="toast-body">Saved<\/div>/);
   assert.doesNotMatch(html, /text-success|size-icon-md/);
   assert.equal(render(ToastIcon, { type: 'default' }), '');
 });
 
-test('NavigationMenu: a variant on its trigger and link, default written too; no class of the kit', () => {
+test('NavigationMenu: the variant given on its trigger and link; no class of the kit', () => {
   const html = render(
     NavigationMenu,
     { 'aria-label': 'Main' },
@@ -366,9 +378,9 @@ test('NavigationMenu: a variant on its trigger and link, default written too; no
     ),
   );
 
-  assert.match(
-    html,
-    /data-slot="navigation-menu-trigger"[^>]*data-variant="default"|data-variant="default"[^>]*data-slot="navigation-menu-trigger"/,
+  assert.doesNotMatch(
+    html.match(/<[^>]*data-slot="navigation-menu-trigger"[^>]*>/)[0],
+    /data-variant/,
   );
   assert.match(html, /data-variant="bar"/);
   assert.match(html, /data-slot="navigation-menu-chevron"/);

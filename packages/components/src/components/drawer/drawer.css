@@ -11,6 +11,8 @@
  * `transform` or a transition on the sheet, nor the backdrop's opacity (it follows --drawer-dim).
  * Each side is keyed off `data-side`, which mirrors `<Drawer side>`.
  */
+@import './drawer.look.css';
+
 @layer components {
   /*
    * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on

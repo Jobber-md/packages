@@ -2,7 +2,6 @@
 
 import { useId, useState } from 'react';
 
-import { Button } from '@jobber-space/components/button';
 import {
   Dialog,
   DialogClose,
@@ -87,12 +86,16 @@ export function VideoLinkDialog({ open, onOpenChange, onInsert }: VideoLinkDialo
             {error ? <FieldError match>{texts.embedInvalid}</FieldError> : null}
           </Field>
           <DialogFooter>
-            <DialogClose render={<Button variant="outline" tone="neutral" />}>
-              {texts.cancel}
-            </DialogClose>
-            <Button type="button" onClick={insert}>
+            <DialogClose
+              render={
+                <button type="button" data-slot="text-editor-embed-cancel">
+                  {texts.cancel}
+                </button>
+              }
+            />
+            <button type="button" data-slot="text-editor-embed-insert" onClick={insert}>
               {texts.embedInsert}
-            </Button>
+            </button>
           </DialogFooter>
         </div>
       </DialogContent>

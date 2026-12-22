@@ -6,6 +6,8 @@
  * What a project may set (README, "Component tokens"): the trigger's gap, corners and type
  * (`--collapsible-trigger-*`).
  */
+@import './collapsible.look.css';
+
 @layer components {
   [data-slot='collapsible'] {
     display: flex;

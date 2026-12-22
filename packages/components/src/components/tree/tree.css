@@ -11,6 +11,8 @@
  * the chosen one's too (`--tree-item-*`, `--tree-item-selected-*`), its arrow (`--tree-item-icon`,
  * `--tree-item-icon-size`) and how far each level steps in (`--tree-group-padding`).
  */
+@import './tree.look.css';
+
 @layer components {
   [data-slot='tree'] {
     display: flex;
@@ -121,7 +123,7 @@
         rotate: 180deg;
       }
 
-      & svg:not([class*='size-']) {
+      & :is(svg:not([class*='size-']), [data-slot='tree-indicator-icon']) {
         width: var(--tree-item-icon-size, var(--size-icon-sm));
         height: var(--tree-item-icon-size, var(--size-icon-sm));
       }

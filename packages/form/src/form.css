@@ -8,7 +8,11 @@
  *
  * Its own elements are found by their `data-slot` (`form-…`); a component of the kit it draws with
  * a look of its own, whose slot is the kit's, by `data-form-part`.
+ *
+ * It is an optional theme: an app that draws the fields itself takes required.css in its place.
  */
+@import './required.css';
+
 @layer components {
   /* The switch's column as wide as the switch, so the words take the rest of the row. */
   [data-slot='field'][data-form-part='switch'] {
@@ -19,19 +23,6 @@
   [data-slot='number-input'][data-form-part='number'] {
     width: 100%;
     max-width: 12rem;
-  }
-
-  /* The skeleton is hidden from assistive technology, so the field says it loads itself. */
-  [data-slot='form-loading-text'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 
   /* A checkbox before its label and description, its box on the label's first line. */

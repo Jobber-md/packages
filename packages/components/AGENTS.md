@@ -15,16 +15,30 @@ Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with th
 ## The look leaves the parts
 
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the kit's look is a theme an
-app may leave out (README, "A look of your own"). Button, ToggleGroup and Drawer are there; the others follow, a group at
-a time. For a part that is:
+app may leave out (README, "A look of your own"). The form's fields and the editor are the same. For each part:
 
 - **No default for `variant`, `tone`, `size`** in TSX: the theme's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
-- **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot.
+- **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot. One
+  that must wait for a promise, as a Button does, is a `ButtonPart` (`button/button-part.tsx`) under its own slot
+  (`alert-close`, `tour-next`); its look is the list of `looks/button.css` that names it.
 - **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme, children in its place.
+  The drawings are in `styles/looks/icon.css`, a rule each whose list names the slots; the size is the component's. A
+  drawing one popup or a player alone has is `--ui-icon` in its own file.
+- **An axis that isn't a look is written always** (a port's side, the way a ScrollFade scrolls), and `notLooks` in
+  `test/variants.test.mjs` says why it is one.
+- **The CSS says which value is the default:** the value with no rule of its own, or the one whose rule is
+  `&:is(:not([data-variant]), [data-variant='outline'])`. A part primary by default is also in the list of `styles/tones.css`.
+- **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, and
+  the line's thickness is `--ui-progress-ring-line`.
 - **Its types come from `VariantOf`** (`src/variants`), and its theme values are in `ThemeVariants`.
 - **What it needs to work is in `styles/required.css`,** without a token or a colour; the rest is in its `<name>.css`, which
   stands on `foundation.css` alone, not on another component's file.
+- **`test/variants.test.mjs` holds each value to a rule in the CSS.**
+- **`codemod/copy-look.mjs` copies the look into an app** (README, "A copy of the kit's look"), choosing the components by
+  the build's own imports: a part's CSS that isn't in the folder of its component, or of one it imports, is named in its `drawnBy`.
+- **A default that goes, or a slot renamed, is in `codemod/defaults.mjs`,** since a selector of an app's that named it
+  breaks with no error.
 - `apps/own-look` draws it with no theme at all.
 
 ## A wrapper
@@ -98,10 +112,10 @@ a time. For a part that is:
   `--ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)))`, then
   `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
   from around it, and an app's own size is a rule that sets them (README, "Sizes and tones of an app's own"): renaming
-  one is a breaking change. A family shares one set: `--button-*` is every part in button.css's lists, `--input-*` every
-  field's (`shared/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
-  (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`shared/popup.css`) and
-  `--popup-item-*` every list's rows (`shared/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
+  one is a breaking change. A family shares one set: `--button-*` is every part in `styles/looks/button.css`'s lists, `--input-*` every
+  field's (`looks/control.css`), never a variable per field, `--segmented-control-*` the look of every segmented part
+  (Tabs, ToggleGroup), whose sizes are each component's, `--popup-*` every anchored panel's (`looks/popup.css`) and
+  `--popup-item-*` every list's rows (`looks/list.css`), never a `--menu-item-*`, `--dialog-*` an alert dialog's too. What is chosen is `selected` in every name, whatever the
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
   by pointer or by arrow keys. Every component has a set, so a new one comes with its own: the sizes, corners,
   type and colours an app would brand read a variable first (`color: var(--toast-text, var(--text-neutral))`); what holds
@@ -121,7 +135,7 @@ a time. For a part that is:
   part's `rounded="full"`.
 - **Popups render in place,** in the browser's top layer: the content starts with `in-place-popup` (reset of
   inherited typography); no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
-  submit a form around it. What popups and their lists share is classes in `styles/shared/popup.css`
+  submit a form around it. What popups and their lists share is classes in `styles/looks/popup.css`
   (`popup-surface`, `in-place-popup`, `anchored-out-of-flow`, `anchored-motion`, `modal-motion`, `dialog-frame`,
   `sheet-presentation`, `backdrop`, `popup-arrow`, `popup-arrow-border`, `popup-header`, `popup-footer`, `popup-close`,
   `popup-title`, `popup-description`, `popup-body`, `popup-body-viewport`, `modal-width-*`, `nested-dialog-motion`) and `list.css`
@@ -140,16 +154,16 @@ a time. For a part that is:
   gets it from a rule after the part's, of the same weight (`select.css`: `[data-slot='select-item-indicator'] >
   svg:not([class*='size-'])`). Only `--size-icon-*`
   under 20 px, never a length; tiles and empty states, which are larger, take a length in rem.
-- **A control's text** is `control-text` (`shared/control.css`): 16px on a touch screen (`pointer-coarse:`), an
+- **A control's text** is `control-text` (`looks/control.css`): 16px on a touch screen (`pointer-coarse:`), an
   iPad's too, or Safari on iOS zooms into the field. What a finger needs goes by the pointer too, not by the width
   (`pointer-coarse:min-h-tap` on a list's rows); `max-md:` is for layout. A part whose action can be pending takes
-  `pending-dim` (`shared/pending.css`), so a quick action doesn't flicker.
+  `pending-dim` (`looks/pending.css`), so a quick action doesn't flicker.
 - **A pressable part smaller than 44px** is `position: relative` in its CSS, with its slot in the `:is()` list of
-  `styles/shared/tap-target.css` (an app's own element takes `relative tap-target`):
+  `styles/looks/tap-target.css`, then `pnpm looks` (an app's own element takes `relative tap-target`):
   on a touch screen a `::before` takes taps 44×44 around it, and it looks and hits the same with a mouse. The part's
   own `::before` is then taken. Not on a checkbox or radio that sits in a stack of them.
 - **Tones** are one scale: `neutral`, `primary`, `success`, `warning`, `danger`, `info`, as Badge's, and an app's own
-  (`tones` of its theme). A component that colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress)
+  (a rule for its `data-tone` and a name in `Variants`). A component that colours by meaning (Alert, Status, IconTile, CodeBlock, Meter, Progress)
   takes them all. `styles/tones.css` gives an element with `data-tone` its `--tone-*` colours; a component writes neutral
   as its base, straight from the roles, and every other tone once, from those variables, under
   `[data-tone]:not(:where([data-tone='neutral']))`. Never a tone by its name in a component: an app's would be left out
@@ -170,13 +184,12 @@ a time. For a part that is:
   `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
   from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
   holds; the test holds every threshold for random seeds.
-- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS and types by `jobber-theme`
+- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS by `jobber-theme`
   (`bin/jobber-theme.mjs`; the files are `bin/theme-files.mjs`'s) and the `base` a tenant's is laid over
   (`src/theme/resolve-theme.ts`). `bin/` is plain JS over `dist`, as the codemods are, so pnpm can link the command
   before a build. `defineTheme` checks values, the command names: the kit's whole lists stay out of an app that imports
-  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there), `componentTokens`
-  and `sizeFamilies` (a component that takes an app's sizes, `Extended<…>`, is added there with what its CSS reads by
-  size): `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
+  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there) and `componentTokens`:
+  `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
   the kit and an app. A change to what the command writes changes every app's files: say so in the changeset.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
@@ -190,13 +203,16 @@ a time. For a part that is:
     part stays a server component where it can.
 - **A component in CSS** (`docs/css-proposal.md`, step 3; the moved ones are those with a `<name>.css`): its look is
   `<name>/<name>.css`, nested rules in `@layer components` under its `[data-slot]`, written in
-  plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size` (defaults too) and passes `className` on as
+  plain CSS. The TSX sets only `data-variant`, `data-tone`, `data-size`, as given, and passes `className` on as
   it is: no recipe, no `mergeClass`, and the app's utilities sit in the layer above. Colours are written per
   variant from the tone (Tones, above); a state (hover, pressed) is a rule of its own, not a variable the
-  variant sets. What two components share is a class in `styles/shared/` (`shared/control.css`) or, for the buttons, the first
-  rule of `button/button.css`, and the kit's
-  parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy in each
-  part's rule: the CSS holds the look once. A look that starts from another (`control` from `control-text`) is in the
+  variant sets. What two components share is written once: the buttons' look, the fields', the popups', their lists', the focus ring and the tap area in
+  `styles/looks/`, which `pnpm looks` lays out into each component's `<name>.look.css` (imported first by `<name>.css`,
+  never edited by hand; `test/looks.test.mjs`), so a component's file is all of its look; the test
+  lists the files that still dress another's part, a list to shorten. The editor's
+  share (its buttons, its icons, an article's typography) goes to `packages/editor/src/editor.look.css`. The kit's
+  parts that take it are in that rule's list by their slots (`:is(.control, [data-slot='input'], …)`), not a copy by hand in each
+  part's rule: the source holds the look once. A look that starts from another (`control` from `control-text`) is in the
   other's list too. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; where a
   part must stand to take the look is a `:where()` (a `time-input` outside a picker), and a part told by its place (a

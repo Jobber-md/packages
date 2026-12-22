@@ -14,7 +14,8 @@ pnpm add @jobber-space/form @jobber-space/components
 @import '@jobber-space/form/form.css';
 ```
 
-Without Tailwind, `styles.css` in place of the first two imports.
+Without Tailwind, `styles.css` in place of the first two imports. An app that draws the fields itself imports
+`@jobber-space/form/required.css` in place of `form.css`.
 
 ```tsx
 import { Button } from '@jobber-space/components/button';

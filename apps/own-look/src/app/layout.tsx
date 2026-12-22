@@ -7,7 +7,8 @@ export const metadata: Metadata = { title: 'Reading room' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    // The sidebar writes its saved width on <html> before React comes.
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

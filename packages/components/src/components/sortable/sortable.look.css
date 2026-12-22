@@ -1,0 +1,41 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what sortable.css shares with others. */
+@layer components {
+  [data-slot='sortable-handle']:focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}
+
+@layer components {
+  [data-slot='sortable-handle-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  [data-slot='sortable-handle-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='12' r='1'/%3E%3Ccircle cx='9' cy='5' r='1'/%3E%3Ccircle cx='9' cy='19' r='1'/%3E%3Ccircle cx='15' cy='12' r='1'/%3E%3Ccircle cx='15' cy='5' r='1'/%3E%3Ccircle cx='15' cy='19' r='1'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    [data-slot='sortable-handle']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

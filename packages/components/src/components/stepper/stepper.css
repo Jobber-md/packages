@@ -1,0 +1,207 @@
+/*
+ * Stepper: a task's steps on ui-sdk's parts. A step ahead is an outlined number, the current one
+ * is filled and one that is done has a check on a tint, by ui-sdk's `data-upcoming`, `data-current`
+ * and `data-complete`. In a row the titles stand under the numbers, in a column beside them. Back
+ * and Next are buttons (looks/button.css). Needs tokens.css.
+ *
+ * What a project may set (README, "Component tokens"): the room between the steps, the panel and
+ * the buttons (`--stepper-gap`), a step's mark (`--stepper-indicator-*`), its title and description
+ * and the line between two (`--stepper-separator-*`).
+ */
+@import './stepper.look.css';
+
+@layer components {
+  /* The list and the panel take a line each; the buttons after them share one. */
+  [data-slot='stepper'] {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--stepper-gap, 1.25rem) 0.5rem;
+  }
+
+  [data-slot='stepper-list'] {
+    display: flex;
+    min-width: 0;
+    flex: 1 0 100%;
+    counter-reset: ui-step;
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+    }
+  }
+
+  [data-slot='stepper-panel'] {
+    min-width: 0;
+    flex: 1 0 100%;
+  }
+
+  [data-slot='stepper-item'] {
+    display: grid;
+    min-width: 0;
+    flex: 1 1 0;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    column-gap: 0.5rem;
+    counter-increment: ui-step;
+
+    &[data-orientation='vertical'] {
+      flex: none;
+      column-gap: 0.75rem;
+    }
+  }
+
+  /* As large as its mark. A tap within 44px on a touch screen. */
+  [data-slot='stepper-trigger'] {
+    position: relative;
+    display: inline-flex;
+    grid-area: 1 / 1;
+    border-radius: var(--stepper-indicator-radius, var(--radius-pill));
+    -webkit-user-select: none;
+    user-select: none;
+    transition-property: scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active:not([data-disabled]) {
+      scale: var(--scale-press);
+    }
+
+    /* Out of reach, but still focused by the arrow keys: a person hears what is ahead. */
+    &[data-disabled] {
+      cursor: not-allowed;
+    }
+  }
+
+  [data-slot='stepper-indicator'] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--stepper-indicator-size, 1.75rem);
+    height: var(--stepper-indicator-size, 1.75rem);
+    border-style: solid;
+    border-width: var(--stepper-indicator-border-width, 1px);
+    border-color: var(--stepper-indicator-border, var(--border-control));
+    border-radius: var(--stepper-indicator-radius, var(--radius-pill));
+    background-color: var(--stepper-indicator-bg, var(--surface));
+    color: var(--stepper-indicator-text, var(--text-neutral-muted));
+    font-size: var(--stepper-indicator-font-size, var(--text-sm));
+    line-height: var(--stepper-indicator-line-height, var(--text-sm--line-height));
+    font-weight: var(--stepper-indicator-font-weight, 500);
+    font-variant-numeric: tabular-nums;
+    transition-property: background-color, border-color, color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    & :is(svg:not([class*='size-']), [data-slot='stepper-indicator-icon']) {
+      width: var(--stepper-indicator-icon-size, var(--size-icon-sm));
+      height: var(--stepper-indicator-icon-size, var(--size-icon-sm));
+    }
+
+    &[data-complete] {
+      border-color: var(--stepper-indicator-complete-border, var(--border-primary));
+      background-color: var(--stepper-indicator-complete-bg, var(--bg-primary-subtle));
+      color: var(--stepper-indicator-complete-text, var(--text-primary));
+    }
+
+    &[data-current] {
+      border-color: var(--stepper-indicator-selected-border, transparent);
+      background-color: var(--stepper-indicator-selected-bg, var(--bg-primary));
+      color: var(--stepper-indicator-selected-text, var(--text-on-primary));
+    }
+
+    /* The number until the step is done, then the check. */
+    &[data-complete] > [data-slot='stepper-indicator-number'],
+    &:not([data-complete]) > [data-slot='stepper-indicator-icon'] {
+      display: none;
+    }
+  }
+
+  @media (hover: hover) {
+    [data-slot='stepper-trigger']:hover:not([data-disabled])
+      > [data-slot='stepper-indicator']:not([data-current]) {
+      background-color: var(--stepper-indicator-bg-hover, var(--bg-neutral-subtle-hover));
+    }
+  }
+
+  [data-slot='stepper-indicator-number']::before {
+    content: counter(ui-step);
+  }
+
+  [data-slot='stepper-title'] {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+    padding-inline-end: 0.5rem;
+    overflow-wrap: break-word;
+    color: var(--stepper-title-text, var(--text-neutral-muted));
+    font-size: var(--stepper-title-font-size, var(--text-md));
+    line-height: var(--stepper-title-line-height, var(--text-md--line-height));
+    font-weight: var(--stepper-title-font-weight, 500);
+
+    &:is([data-current], [data-complete]) {
+      color: var(--stepper-title-selected-text, var(--text-neutral));
+    }
+
+    &[data-orientation='vertical'] {
+      grid-area: 1 / 2;
+      align-self: center;
+      margin-top: 0;
+    }
+  }
+
+  [data-slot='stepper-description'] {
+    grid-column: 1 / -1;
+    padding-inline-end: 0.5rem;
+    color: var(--stepper-description-text, var(--text-neutral-muted));
+    font-size: var(--stepper-description-font-size, var(--text-sm));
+    line-height: var(--stepper-description-line-height, var(--text-sm--line-height));
+
+    &[data-orientation='vertical'] {
+      grid-area: 2 / 2;
+    }
+
+    /* A phone's row has room for the titles alone; the step's button is still described by it. */
+    @media (width < 40rem) {
+      &[data-orientation='horizontal'] {
+        display: none;
+      }
+    }
+  }
+
+  [data-slot='stepper-separator'] {
+    grid-area: 1 / 2;
+    align-self: center;
+    height: var(--stepper-separator-size, 1px);
+    margin-inline-end: 0.5rem;
+    background-color: var(--stepper-separator-bg, var(--border-neutral));
+    transition-property: background-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &[data-complete] {
+      background-color: var(--stepper-separator-complete-bg, var(--bg-primary));
+    }
+
+    /* As tall as the description beside it, and never so short that two marks touch. */
+    &[data-orientation='vertical'] {
+      grid-area: 2 / 1;
+      align-self: stretch;
+      justify-self: center;
+      width: var(--stepper-separator-size, 1px);
+      height: auto;
+      min-height: 1.5rem;
+      margin-block: 0.25rem;
+      margin-inline-end: 0;
+    }
+
+    /* Forced colours paint every background with the page's. */
+    @media (forced-colors: active) {
+      background-color: CanvasText;
+    }
+  }
+
+  [data-slot='stepper-item']:last-child > [data-slot='stepper-separator'] {
+    display: none;
+  }
+}

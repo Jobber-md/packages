@@ -5,12 +5,9 @@ import { Preferences, usePreference } from '@ui-sdk/react/preferences';
 import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
-import { ChevronRightIcon, PanelLeftIcon, PanelRightIcon } from 'lucide-react';
 import { createContext, lazy, Suspense, use, useMemo, useState, useSyncExternalStore } from 'react';
 import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
 import { KbdShortcut } from '#/components/kbd/kbd-shortcut.js';
 import {
   createTooltipController,
@@ -239,16 +236,18 @@ export function SidebarProvider({
 
 // ---------------------------------------------------------------- trigger
 
-export interface SidebarTriggerProps extends Omit<ButtonProps, 'aria-label'> {
+export interface SidebarTriggerProps extends Omit<PartProps<'button'>, 'aria-label'> {
   /** What it does ("Toggle the menu"), in the page's language: its name and its tooltip. */
   label: string;
 }
 
 /**
  * Collapses the sidebar (from a tablet up) or opens the drawer (a phone), from the page's
- * header: a ghost icon Button named by `label`, with a tooltip of the label and the provider's key
+ * header: an icon button named by `label`, with a tooltip of the label and the provider's key
  * (⌘B, Ctrl+B), which `aria-keyshortcuts` gives screen readers by the platform. A caller's
- * `onClick` that prevents the default keeps the sidebar as it is.
+ * `onClick` that prevents the default keeps the sidebar as it is. Its slot is `sidebar-trigger`, and
+ * its look is CSS (sidebar.css), the icon too, on an empty `sidebar-trigger-icon`; children replace
+ * that.
  */
 export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTriggerProps) {
   const { handle, shortcut, side, collapsible } = useSidebarContext();
@@ -265,6 +264,8 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
             // A sidebar that doesn't fold has the phone's drawer alone to open: sidebar.css hides
             // the trigger from the tablet up by this.
             data-collapsible={collapsible}
+            // Where the panel its icon draws stands.
+            data-side={side}
             onClick={(event) => {
               onClick?.(event);
 
@@ -274,12 +275,7 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
             }}
             {...props}
           >
-            {children ??
-              (side === 'end' ? (
-                <PanelRightIcon data-slot="sidebar-trigger-icon" />
-              ) : (
-                <PanelLeftIcon data-slot="sidebar-trigger-icon" />
-              ))}
+            {children ?? <span data-slot="sidebar-trigger-icon" aria-hidden />}
           </SidebarTriggerButton>
         }
       />
@@ -293,22 +289,9 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
 /* The trigger's button, the primitive's part: its `aria-expanded` follows the drawer or the labels. */
 function SidebarTriggerButton({
   handle,
-  children,
   ...props
-}: ButtonProps & { handle: SidebarHandle }) {
-  return usePart(
-    handle,
-    'trigger',
-    {},
-    {
-      render: (
-        <Button variant="ghost" tone="neutral" {...props}>
-          {children}
-        </Button>
-      ),
-    },
-    'button',
-  );
+}: PartProps<'button'> & { handle: SidebarHandle }) {
+  return usePart(handle, 'trigger', {}, { type: 'button', ...props }, 'button');
 }
 
 // ---------------------------------------------------------------- sidebar
@@ -317,7 +300,8 @@ export interface SidebarProps extends ComponentProps<'nav'> {
   /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
   /**
-   * `floating` (the default): a framed, raised panel 8px off the page's edges, for a grey page.
+   * `floating` (as without one, in the theme): a framed, raised panel 8px off the page's edges, for
+   * a grey page.
    * `flush`: against the page's edge, set off by a line, for a page of the surface's colour.
    */
   variant?: SidebarVariant | undefined;
@@ -354,12 +338,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
  * (shared/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
  */
-export function Sidebar({
-  children,
-  drawerLabel = 'Navigation',
-  variant = 'floating',
-  ...props
-}: SidebarProps) {
+export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...props }: SidebarProps) {
   const { handle, side, collapsible } = useSidebarContext();
   const { mobile } = useWidth();
   const mobileOpen = useDrawerOpen(handle);
@@ -400,8 +379,8 @@ export function Sidebar({
 
 export interface SidebarInsetProps extends ComponentProps<'main'> {
   /**
-   * `flush` (the default): the page fills the room the sidebar leaves, edge to edge, on the
-   * page's own colour. `inset`: from the tablet up, a framed, raised panel 8px off the
+   * `flush` (as without one, in the theme): the page fills the room the sidebar leaves, edge to
+   * edge, on the page's own colour. `inset`: from the tablet up, a framed, raised panel 8px off the
    * window's edges and the sidebar's, rounded by --sidebar-inset-radius (--radius-lg
    * otherwise); on a phone, where the sidebar is a drawer, it fills the screen.
    */
@@ -431,7 +410,7 @@ export interface SidebarInsetProps extends ComponentProps<'main'> {
  * `data-side` and `data-variant` on it say where the sidebar stands and how the page looks,
  * for what an app's own page reads.
  */
-export function SidebarInset({ variant = 'flush', ...props }: SidebarInsetProps) {
+export function SidebarInset({ variant, ...props }: SidebarInsetProps) {
   const { side } = useSidebarContext();
 
   return <main data-slot="sidebar-inset" data-side={side} data-variant={variant} {...props} />;
@@ -740,7 +719,7 @@ function SubTrigger() {
     sidebarNav,
     'indicator',
     { value: sub },
-    { children: <ChevronRightIcon aria-hidden /> },
+    { children: <span data-slot="sidebar-nav-indicator-icon" aria-hidden /> },
     'span',
   );
 }

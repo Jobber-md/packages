@@ -43,7 +43,7 @@ type LinkOverlayLinkProps = Loose<PartProps<'a'>> & {
   focus?: LinkOverlayFocus | undefined;
 };
 
-export function LinkOverlayLink({ focus = 'card', render, ...rest }: LinkOverlayLinkProps) {
+export function LinkOverlayLink({ focus, render, ...rest }: LinkOverlayLinkProps) {
   return renderElement(
     'a',
     mergeProps({ 'data-slot': 'link-overlay-link' }, rest, { 'data-focus': focus }),

@@ -21,6 +21,7 @@
 @import '../components/badge/badge.css';
 @import '../components/icon-tile/icon-tile.css';
 @import '../components/status/status.css';
+@import '../components/input/input.css';
 @import '../components/input-group/input-group.css';
 @import '../components/textarea/textarea.css';
 @import '../components/number-input/number-input.css';
@@ -67,6 +68,7 @@
 @import '../components/table/table.css';
 @import '../components/breadcrumb/breadcrumb.css';
 @import '../components/pagination/pagination.css';
+@import '../components/stepper/stepper.css';
 @import '../components/text-link/text-link.css';
 @import '../components/skip-nav/skip-nav.css';
 @import '../components/contents/contents.css';

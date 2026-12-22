@@ -2,7 +2,6 @@
 
 import { todayDate } from '@ui-sdk/core/date';
 import * as Headless from '@ui-sdk/react/calendar';
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -43,7 +42,7 @@ export type CalendarProps = Omit<
   Loose<ComponentProps<typeof Headless.Calendar>>,
   'children' | 'locale'
 > & {
-  /** The day cell, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
+  /** The day cell, which every other size follows: sm 28, md 32 (as without one), lg 36 px in the theme. */
   size?: CalendarSize | undefined;
   /**
    * The language of the month and day names and of the first day of the week (`en-GB`,
@@ -83,7 +82,7 @@ export function Calendar({
   labels,
   caption = 'selects',
   marked = [],
-  size = 'md',
+  size,
   className,
   months = 1,
   min,
@@ -158,7 +157,7 @@ export function Calendar({
 export interface CalendarMonthsProps extends ComponentProps<'div'> {
   /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
   months?: number | undefined;
-  /** The day cell, which every other size follows: sm 28, md 32 (the default), lg 36 px. */
+  /** The day cell, which every other size follows: sm 28, md 32 (as without one), lg 36 px in the theme. */
   size?: CalendarSize | undefined;
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
@@ -189,7 +188,7 @@ export interface CalendarMonthsProps extends ComponentProps<'div'> {
  */
 export function CalendarMonths({
   months = 1,
-  size = 'md',
+  size,
   labels: given,
   caption = 'selects',
   marked = [],
@@ -204,10 +203,10 @@ export function CalendarMonths({
       <Headless.CalendarHeading />
       <div data-slot="calendar-nav">
         <Headless.CalendarPrevious aria-label={labels.previous}>
-          <ChevronLeftIcon aria-hidden />
+          <span data-slot="calendar-previous-icon" aria-hidden />
         </Headless.CalendarPrevious>
         <Headless.CalendarNext aria-label={labels.next}>
-          <ChevronRightIcon aria-hidden />
+          <span data-slot="calendar-next-icon" aria-hidden />
         </Headless.CalendarNext>
       </div>
       {repeat(months, (offset) => (
@@ -269,7 +268,7 @@ function dropdown(select: ComponentProps<'select'>, state: SelectState) {
       <select {...select} />
       <span data-slot="calendar-dropdown-label" aria-hidden>
         {state.options.find((option) => option.value === state.value)?.label ?? state.value}
-        <ChevronDownIcon />
+        <span data-slot="calendar-dropdown-icon" />
       </span>
     </span>
   );

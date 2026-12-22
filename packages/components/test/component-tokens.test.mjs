@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { componentTokens, generateColors, parseTheme, themeToCss } from '../dist/theme/index.js';
+import { componentTokens } from '../dist/theme/index.js';
 import { componentTokens as read } from '../scripts/component-tokens.mjs';
 
 const css = (file) =>
@@ -41,14 +41,14 @@ test('a variable of one size has the one of every size behind it', () => {
  */
 test('every size of a family goes through one variable each', () => {
   const families = {
-    button: 'components/button/button.css',
+    button: 'styles/looks/button.css',
     badge: 'components/badge/badge.css',
     card: 'components/card/card.css',
-    input: 'styles/shared/control.css',
+    input: 'styles/looks/control.css',
     chip: 'components/chip/chip.css',
     'segmented-control-item': 'components/segmented-control/segmented-control.css',
     'tabs-tab': 'components/tabs/tabs.css',
-    dialog: 'styles/shared/popup.css',
+    dialog: 'styles/looks/popup.css',
     table: 'components/table/table.css',
     'table-row': 'components/table/table.css',
     'table-head': 'components/table/table.css',
@@ -139,21 +139,23 @@ test('every segmented part takes its track and its raised segment from --segment
 
 /*
  * Every component is set from outside, so a stylesheet that reads no public variable is a component
- * that can't be. These have nothing of their own to set: a place over a card, a fade at an edge.
+ * that can't be. This one has nothing of its own to set: a place over a card.
  */
 test('every component reads variables an app may set', () => {
-  const none = ['link-overlay', 'scroll-fade'];
+  const none = ['link-overlay'];
   const names = new Set(componentTokens.map(({ name }) => name));
   const folder = new URL('../src/components/', import.meta.url);
 
   const without = readdirSync(folder).filter((component) => {
-    const file = new URL(`${component}/${component}.css`, folder);
+    // Its own rules and its share of the looks (scripts/looks.mjs).
+    const code = [`${component}.css`, `${component}.look.css`]
+      .map((name) => new URL(`${component}/${name}`, folder))
+      .filter((file) => existsSync(file))
+      .map((file) => readFileSync(file, 'utf8'))
+      .join('\n');
 
     return (
-      existsSync(file) &&
-      ![...readFileSync(file, 'utf8').matchAll(/var\(\s*--([\w-]+),/g)].some(([, name]) =>
-        names.has(name),
-      )
+      code !== '' && ![...code.matchAll(/var\(\s*--([\w-]+),/g)].some(([, name]) => names.has(name))
     );
   });
 
@@ -221,7 +223,7 @@ test('every list in a popup takes its panel from --popup-* and its rows from --p
     assert.match(css(`components/${list}/${list}.css`), /--popup-padding,/, list);
   }
 
-  const rows = css('styles/shared/list.css').replace(/\s+/g, ' ');
+  const rows = css('styles/looks/list.css').replace(/\s+/g, ' ');
 
   for (const slot of ['select', 'combobox', 'autocomplete', 'menu', 'command']) {
     assert.ok(rows.includes(`[data-slot='${slot}-item']`), slot);
@@ -245,7 +247,7 @@ const parts = [
 ];
 
 /* A tone lacking one colour would draw a component without it, with no error. */
-test("every tone but neutral sets each of a tone's colours, and an app's the same ones", () => {
+test("every tone but neutral sets each of a tone's colours", () => {
   const rules = [...css('styles/tones.css').matchAll(/\[data-tone='([\w-]+)'\][^{]*\{([^}]*)\}/g)];
   const set = (body) => new Set([...body.matchAll(/--tone-([\w-]+):/g)].map(([, part]) => part));
 
@@ -257,11 +259,6 @@ test("every tone but neutral sets each of a tone's colours, and an app's the sam
   for (const [, tone, body] of rules) {
     assert.deepEqual(set(body), new Set(parts), tone);
   }
-
-  const theme = { mode: 'advanced', tones: { premium: '#7c3aed' } };
-
-  assert.deepEqual(set(themeToCss(parseTheme(theme))), new Set(parts));
-  assert.deepEqual(new Set(Object.keys(generateColors(theme).tones.premium)), new Set(parts));
 });
 
 /* Tones are written once: a component naming one of the kit's would leave an app's tone out. */
@@ -280,7 +277,8 @@ test('a component reads a tone from its variables, never by its name', () => {
   ];
 
   for (const name of toned) {
-    const code = css(`components/${name}/${name}.css`);
+    const file = name === 'button' ? 'styles/looks/button.css' : `components/${name}/${name}.css`;
+    const code = css(file);
 
     assert.match(code, /var\(--tone-/, name);
     assert.doesNotMatch(

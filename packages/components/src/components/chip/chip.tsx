@@ -43,9 +43,9 @@ export type ChipGroupProps<Value extends string = string> = Loose<
  * from the chip.
  */
 export function ChipGroup<Value extends string = string>({
-  variant = 'outline',
-  tone = 'primary',
-  size = 'md',
+  variant,
+  tone,
+  size,
   deselectable = false,
   render,
   ...props

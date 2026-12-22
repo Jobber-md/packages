@@ -4,8 +4,6 @@ import type { GeneratedColors, SchemeColor } from './generate-colors.js';
 import { parseTheme } from './parse-theme.js';
 import type { ThemeColors, ThemeIssue, ThemeSeeds } from './parse-theme.js';
 import type { ScaleToken } from './scale-tokens.js';
-import { sizeFamily } from './size-families.js';
-import type { SizeFamilyName, SizeProperty } from './size-families.js';
 import { tokenProblem } from './token-value.js';
 
 /** What a token computed from the theme reads: every colour of it, and its seeds, all six set. */
@@ -24,27 +22,14 @@ export type ThemeTokenValue =
   | ((theme: ThemeTokenContext) => string | SchemeColor);
 
 /**
- * Sizes of an app's own, by family and by name: `{ button: { '2xl': { height: '3.5rem' } } }` is
- * `<Button size="2xl">`. Beside the family's own properties a size may set a component's variable by
- * its whole name (`table-head-font-size`), for what is inside an element of that size.
- */
-export type ThemeSizes = {
-  readonly [Name in SizeFamilyName]?: Readonly<
-    Record<string, Readonly<Partial<Record<SizeProperty<Name> | ComponentTokenName, string>>>>
-  >;
-};
-
-/**
  * An app's theme, what differs from the kit's: the dials (seeds, roundness, density), colour tokens
- * by hand, tones, the shared scales, the components' variables, sizes of its own, and tokens of its
- * own.
+ * by hand, the shared scales, the components' variables, and tokens of its own. A tone or a size of
+ * its own is the app's CSS and its `Variants`.
  */
 export interface ThemeConfig {
   seeds?: ThemeSeeds;
   light?: ThemeColors;
   dark?: ThemeColors;
-  /** Tones of the app's own, a colour each: `{ premium: '#7c3aed' }` is `tone="premium"`. */
-  tones?: Readonly<Record<string, string>>;
   /** 0–4, `--roundness`. */
   roundness?: number;
   /** 0.75–1.25, `--density`. */
@@ -53,8 +38,6 @@ export interface ThemeConfig {
   scales?: Readonly<Partial<Record<ScaleToken, string>>>;
   /** The components' variables: `{ 'button-radius': '999px' }`. A colour may be `{ light, dark }`. */
   components?: Readonly<Partial<Record<ComponentTokenName, string | SchemeColor>>>;
-  /** Sizes the kit doesn't have, by family. */
-  sizes?: ThemeSizes;
   /**
    * Tokens of the app's own, by their keys in Tailwind's theme without `--` (`color-promo` is
    * `bg-promo` and `text-promo`), each a custom property of the same name.
@@ -68,8 +51,6 @@ declare const defined: unique symbol;
 export type AppTheme = Readonly<ThemeConfig> & { readonly [defined]: true };
 
 const tokenName = /^[a-z][\da-z]*(?:--?[\da-z]+)*$/;
-
-const sizeName = /^[\da-z][\da-z-]{0,31}$/;
 
 const colorNames: ReadonlySet<string> = new Set(colorTokens.map((info) => info.name));
 
@@ -116,7 +97,7 @@ function checkTokens(tokens: unknown, issues: ThemeIssue[]) {
   }
 }
 
-/** Values alone, of `components`, `scales` or a size; `jobber-theme` checks the names. */
+/** Values alone, of `components` or `scales`; `jobber-theme` checks the names. */
 function checkValues(
   path: string,
   values: unknown,
@@ -135,29 +116,6 @@ function checkValues(
   }
 }
 
-function checkSizes(sizes: unknown, issues: ThemeIssue[]) {
-  for (const [name, own] of entries('sizes', sizes, issues)) {
-    const family = sizeFamily(name);
-
-    if (family === undefined) {
-      issues.push({ path: `sizes.${name}`, message: 'not a family that takes sizes' });
-      continue;
-    }
-
-    for (const [size, values] of entries(`sizes.${name}`, own, issues)) {
-      const path = `sizes.${name}.${size}`;
-
-      if (family.kit.includes(size)) {
-        issues.push({ path, message: "the kit's own size: set its variables in components" });
-      } else if (sizeName.test(size)) {
-        checkValues(path, values, issues, { colors: false });
-      } else {
-        issues.push({ path, message: "not a size's name: lower case letters, digits and `-`" });
-      }
-    }
-  }
-}
-
 /**
  * An app's theme, checked: the default export of its `theme.config.ts`, which `jobber-theme`
  * writes as CSS before the app starts. A mistake throws, with every problem in one message, since
@@ -167,10 +125,8 @@ function checkSizes(sizes: unknown, issues: ThemeIssue[]) {
  * export default defineTheme({
  *   seeds: { brand: '#3d63dd' },
  *   roundness: 3,
- *   tones: { premium: '#7c3aed' },
  *   scales: { 'height-control-md': '2.5rem' },
  *   components: { 'button-radius': '999px', 'card-shadow': 'none' },
- *   sizes: { button: { '2xl': { height: '3.5rem', padding: '1.75rem' } } },
  *   tokens: {
  *     'color-promo': { light: '#8a5a00', dark: '#ffd27a' },
  *     'color-hero': ({ seeds }) => `oklch(from ${seeds.brand} 0.3 c h)`,
@@ -184,7 +140,7 @@ export function defineTheme(config: ThemeConfig): AppTheme {
   }
 
   const issues: ThemeIssue[] = [];
-  const { tokens, scales, components, sizes, ...rest } = config;
+  const { tokens, scales, components, ...rest } = config;
   // `mode` is a stored theme's: an app's has every part, and no mode to say.
   const { mode: _mode, ...parsed } = parseTheme({ ...rest, mode: 'advanced' }, (issue) =>
     issues.push(issue),
@@ -192,7 +148,6 @@ export function defineTheme(config: ThemeConfig): AppTheme {
 
   checkValues('scales', scales, issues, { colors: false });
   checkValues('components', components, issues, { colors: true });
-  checkSizes(sizes, issues);
   checkTokens(tokens, issues);
 
   if (issues.length > 0) {
@@ -202,7 +157,7 @@ export function defineTheme(config: ThemeConfig): AppTheme {
   }
 
   const own = Object.fromEntries(
-    Object.entries({ scales, components, sizes, tokens }).filter(([, part]) => part !== undefined),
+    Object.entries({ scales, components, tokens }).filter(([, part]) => part !== undefined),
   );
   const theme: ThemeConfig = { ...parsed, ...own };
 

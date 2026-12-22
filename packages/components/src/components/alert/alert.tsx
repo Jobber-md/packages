@@ -32,7 +32,7 @@ export interface AlertProps extends ComponentProps<'div'> {
  * </Alert>
  * ```
  */
-export function Alert({ tone = 'neutral', ...props }: AlertProps) {
+export function Alert({ tone, ...props }: AlertProps) {
   return <div data-slot="alert" data-tone={tone} {...props} />;
 }
 

@@ -3,11 +3,9 @@
 import { getMarkRange } from '@tiptap/core';
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
-import { PencilIcon, UnlinkIcon } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import type { MouseEvent } from 'react';
 
-import { Button } from '@jobber-space/components/button';
 import { Field, FieldError, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import {
@@ -21,6 +19,7 @@ import { TextLink } from '@jobber-space/components/text-link';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 
 import { linkHref, MarkName } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from './editor-context.js';
 
 /*
@@ -184,26 +183,22 @@ function LinkFormFields({ editor, controller, titleId }: LinkFormFieldsProps) {
       ) : null}
       <div data-slot="text-editor-link-actions">
         {existing ? (
-          <Button
+          <button
             type="button"
-            variant="ghost"
-            tone="danger"
-            size="sm"
+            data-slot="text-editor-link-remove"
             onClick={() => {
               controller.close();
               editor.chain().focus().extendMarkRange(MarkName.Link).unsetLink().run();
             }}
           >
             {texts.linkRemove}
-          </Button>
+          </button>
         ) : null}
         <span data-slot="text-editor-link-buttons">
-          <PopoverClose render={<Button variant="outline" tone="neutral" size="sm" />}>
-            {texts.cancel}
-          </PopoverClose>
-          <Button type="button" size="sm" onClick={apply}>
+          <PopoverClose data-slot="text-editor-link-cancel">{texts.cancel}</PopoverClose>
+          <button type="button" data-slot="text-editor-link-apply" onClick={apply}>
             {texts.linkApply}
-          </Button>
+          </button>
         </span>
       </div>
     </div>
@@ -293,7 +288,11 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
             <Tooltip type="label">
               <TooltipTrigger
                 render={
-                  <Button variant="ghost" tone="neutral" size="sm" aria-label={texts.linkEdit} />
+                  <button
+                    type="button"
+                    data-slot="text-editor-link-edit"
+                    aria-label={texts.linkEdit}
+                  />
                 }
                 onMouseDown={keepFocus}
                 onClick={() => {
@@ -301,21 +300,25 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
                   void controller.open(anchor ? { anchor } : {});
                 }}
               >
-                <PencilIcon aria-hidden />
+                <EditorIcon name="edit" />
               </TooltipTrigger>
               <TooltipContent>{texts.linkEdit}</TooltipContent>
             </Tooltip>
             <Tooltip type="label">
               <TooltipTrigger
                 render={
-                  <Button variant="ghost" tone="neutral" size="sm" aria-label={texts.linkRemove} />
+                  <button
+                    type="button"
+                    data-slot="text-editor-link-unlink"
+                    aria-label={texts.linkRemove}
+                  />
                 }
                 onMouseDown={keepFocus}
                 onClick={() =>
                   editor.chain().focus().extendMarkRange(MarkName.Link).unsetLink().run()
                 }
               >
-                <UnlinkIcon aria-hidden />
+                <EditorIcon name="unlink" />
               </TooltipTrigger>
               <TooltipContent>{texts.linkRemove}</TooltipContent>
             </Tooltip>

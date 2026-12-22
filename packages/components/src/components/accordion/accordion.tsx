@@ -2,7 +2,6 @@
 
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { ChevronDownIcon } from 'lucide-react';
 import {
   createContext,
   use,
@@ -546,7 +545,7 @@ export function AccordionTrigger({
       children: (current: AccordionItemState) => (
         <>
           {typeof children === 'function' ? children(current) : children}
-          <ChevronDownIcon data-slot="accordion-icon" aria-hidden />
+          <span data-slot="accordion-icon" aria-hidden />
         </>
       ),
     },

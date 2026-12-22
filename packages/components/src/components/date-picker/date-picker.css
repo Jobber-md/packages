@@ -1,6 +1,6 @@
 /*
  * The date pickers (DatePicker, DateRangePicker, DateTimePicker) share their parts (date-picker.tsx):
- * the field's box, a control group's frame (`control-group`, shared/control.css: the
+ * the field's box, a control group's frame (`control-group`, looks/control.css: the
  * focus outline while a part inside has focus, red while what was typed isn't taken), the text
  * field a date is typed in, the calendar button at its end, the error under the box, and a popup
  * without padding (the calendar has its own). `data-size` on the box is its height, sm 32, md 36
@@ -12,6 +12,8 @@
  * is `--popup-*`, the presets its rows (`--popup-item-*`), the field `--input-*`, the months
  * `--calendar-*`, the error a Field's (`--field-error-*`).
  */
+@import './date-picker.look.css';
+
 @layer components {
   /* ui-sdk's root is a <div> around the field; it takes no room, as a popover's root. */
   [data-slot='date-picker'] {
@@ -60,7 +62,8 @@
   [data-slot='date-picker-trigger'] {
     margin-inline-start: auto;
 
-    & svg {
+    & svg,
+    & > [data-slot='date-picker-trigger-icon'] {
       width: var(--size-icon-md);
       height: var(--size-icon-md);
     }
@@ -178,7 +181,8 @@
       line-height: var(--text-lg--line-height);
     }
 
-    & svg {
+    & svg,
+    & > [data-slot='date-picker-preset-icon'] {
       width: var(--popup-item-icon-size, var(--size-icon-sm));
       height: var(--popup-item-icon-size, var(--size-icon-sm));
       flex-shrink: 0;
@@ -200,8 +204,66 @@
   }
 
   /*
-   * A range's one button, among a report's filters: an outline button (button.css's look, with
-   * Button's sizes), its text as wide as it needs, cut short past the screen's width; the
+   * The pickers' buttons are buttons of the kit (looks/button.css) in colours of their own: a
+   * popup's Clear bare until hovered, a draft's Apply filled, its Cancel and a range's one button
+   * outlined. None takes a variant; the footer's are small.
+   */
+  [data-slot='date-picker-clear'] {
+    color: var(--button-ghost-text, var(--text-neutral-muted));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-ghost-bg-hover, var(--bg-neutral-subtle-hover));
+        color: var(--button-ghost-text-hover, var(--button-ghost-text, var(--text-neutral)));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-ghost-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  [data-slot='date-range-picker-apply'] {
+    background-color: var(--button-solid-bg, var(--bg-primary));
+    color: var(--button-solid-text, var(--text-on-primary));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(
+          --button-solid-bg-hover,
+          var(--button-solid-bg, var(--bg-primary-hover))
+        );
+      }
+    }
+
+    &:active {
+      background-color: var(
+        --button-solid-bg-pressed,
+        var(--button-solid-bg, var(--bg-primary-pressed))
+      );
+    }
+  }
+
+  :is([data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel']) {
+    border-style: solid;
+    border-width: var(--button-border-width, 1px);
+    border-color: var(--button-outline-border, var(--border-control));
+    background-color: var(--button-outline-bg, var(--surface));
+    color: var(--button-outline-text, var(--text-neutral));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  /*
+   * A range's one button, among a report's filters, with Button's sizes: its text as wide as it needs, cut short past the screen's width; the
    * placeholder muted, and the fill of a hovered one while its calendar is open.
    */
   [data-slot='date-range-picker-button'] {
@@ -216,6 +278,12 @@
 
     &[data-placeholder] {
       color: var(--text-neutral-muted);
+    }
+
+    & > [data-slot='date-range-picker-button-icon'] {
+      pointer-events: none;
+      width: var(--ui-button-icon-size);
+      height: var(--ui-button-icon-size);
     }
   }
 
@@ -234,19 +302,5 @@
     & > * {
       width: 100%;
     }
-  }
-
-  /* The format's example and the message, for screen readers: the field shows its own. */
-  [data-slot='date-picker-hint'],
-  [data-slot='date-picker-status'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 }

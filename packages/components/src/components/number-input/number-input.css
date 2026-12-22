@@ -1,8 +1,10 @@
 /*
  * NumberInput: a number between a decrement and an increment button, in a control group's frame
- * (`control-group`, shared/control.css). `data-size` on the group is its height, sm
+ * (`control-group`, looks/control.css). `data-size` on the group is its height, sm
  * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
  */
+
+@import './number-input.look.css';
 
 @layer components {
   [data-slot='number-input'] {
@@ -42,18 +44,19 @@
   [data-slot='number-input-increment'] {
     border-color: var(--input-border, var(--border-control));
 
-    & > svg:not([class*='size-']) {
+    & > svg:not([class*='size-']),
+    & > [data-slot$='-icon'] {
       width: var(--size-icon-md);
       height: var(--size-icon-md);
     }
 
-    & > svg {
+    & > :is(svg, [data-slot$='-icon']) {
       transition-property: scale;
       transition-duration: var(--transition-duration-fast);
       transition-timing-function: var(--ease-out);
     }
 
-    &:active > svg {
+    &:active > :is(svg, [data-slot$='-icon']) {
       scale: 0.85;
     }
   }

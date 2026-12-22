@@ -7,22 +7,17 @@
  * and the outer columns' room from its edge (--table-padding); by size, the rows' height, the cells'
  * room over and under and the type; the head's, the rows' and the cells' colours.
  */
+@import './table.look.css';
+
 @layer components {
   /*
-   * Scrolls sideways on narrow screens instead of squeezing the columns; the edge with more to
+   * Scrolls sideways on narrow screens instead of squeezing the columns (required.css); the edge with more to
    * see fades (not under a sticky first column, where `--scroll-fade-start-size: 0px` around it
    * keeps it sharp). With a height (`maxHeight`, `data-scroll-y`) it scrolls down too, its head
    * staying in view.
    */
   [data-slot='table-container'] {
-    position: relative;
     width: 100%;
-    overflow-x: auto;
-
-    &[data-scroll-y] {
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
   }
 
   [data-slot='table'] {

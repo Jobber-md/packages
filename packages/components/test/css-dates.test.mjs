@@ -58,8 +58,8 @@ async function slotsOf(file) {
 // A month and a value, so the calendar renders its grid on the server rather than its skeleton.
 const month = { defaultMonth: '2026-11', defaultValue: '2026-11-12', today: '2026-11-03' };
 
-test('Calendar: md by default, its size on the root, the className as it is', () => {
-  assert.equal(attributesOf(render(Calendar, month), 'calendar')['data-size'], 'md');
+test('Calendar: the size given on the root, none without one, the className as it is', () => {
+  assert.equal(attributesOf(render(Calendar, month), 'calendar')['data-size'], undefined);
 
   const root = attributesOf(
     render(Calendar, { ...month, size: 'lg', className: 'shadow-sm' }),
@@ -108,14 +108,12 @@ test('Calendar: every slot calendar.css selects is one a calendar renders', asyn
   }
 });
 
-test('CalendarSkeleton: a month at md by default, its size, the className as it is', () => {
+test('CalendarSkeleton: a month, the size given, the className as it is', () => {
   assert.deepEqual(
     attributesOf(render(CalendarSkeleton, { className: 'mx-auto' }), 'calendar-skeleton'),
     {
       'data-slot': 'calendar-skeleton',
-      'data-surface': 'page',
       'aria-hidden': 'true',
-      'data-size': 'md',
       class: 'mx-auto',
     },
   );
@@ -153,14 +151,14 @@ test('Calendar: a skeleton of the same size while only the browser knows the mon
   assert.equal(attributesOf(html, 'calendar-skeleton').class, 'mx-auto');
 });
 
-test('DateInput and TimeInput: md by default, their size on the box, the className as it is', () => {
+test('DateInput and TimeInput: no size of their own, the one given on the box, the className as it is', () => {
   for (const [Input, slot, value] of [
     [DateInput, 'date-input', '2026-11-12'],
     [TimeInput, 'time-input', '09:30'],
   ]) {
     assert.equal(
       attributesOf(render(Input, { defaultValue: value, locale: 'en-GB' }), slot)['data-size'],
-      'md',
+      undefined,
     );
 
     const box = attributesOf(
@@ -199,7 +197,7 @@ test('DateInput: a segment takes the className as it is', () => {
 test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput's look", async () => {
   const outside = `:not(:where([data-slot='date-picker-group'] *))`;
 
-  for (const file of ['components/date-input/date-input.css', 'styles/shared/control.css']) {
+  for (const file of ['components/date-input/date-input.css', 'styles/looks/control.css']) {
     const css = await readFile(`${src}${file}`, 'utf8');
 
     const slots = file.startsWith('styles/')
@@ -218,10 +216,10 @@ test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput
   }
 });
 
-test('DatePicker: its box md by default, its size on the box, no class of the kit', () => {
+test('DatePicker: no size of its own, the one given on the box, no class of the kit', () => {
   const html = render(DatePicker, { defaultValue: '2026-11-12', locale: 'en-GB' });
 
-  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], 'md');
+  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], undefined);
   assert.equal(
     attributesOf(
       render(DatePicker, { defaultValue: '2026-11-12', size: 'lg' }),
@@ -250,21 +248,21 @@ test("DatePicker's parts: the className as it is", () => {
   assert.equal(attributesOf(html, 'date-picker-trigger').class, 'trigger-x');
 });
 
-test("DateRangePicker: DatePicker's box with its dash; its one button an outline button of its own slot", () => {
+test("DateRangePicker: DatePicker's box with its dash; its one button a slot of its own, no variants", () => {
   const fields = render(DateRangePicker, {
     defaultValue: { start: '2026-11-02', end: '2026-11-06' },
     locale: 'en-GB',
   });
 
-  assert.equal(attributesOf(fields, 'date-picker-group')['data-size'], 'md');
+  assert.equal(attributesOf(fields, 'date-picker-group')['data-size'], undefined);
   assert.match(fields, /data-slot="date-range-picker-dash"/);
   assert.deepEqual(classesBut(fields, ['sr-only', 'lucide', /^lucide-/]), []);
 
   const button = render(DateRangePicker, { trigger: 'button', size: 'sm', locale: 'en-GB' });
   const attributes = attributesOf(button, 'date-range-picker-button');
 
-  assert.equal(attributes['data-variant'], 'outline');
-  assert.equal(attributes['data-tone'], 'neutral');
+  assert.equal(attributes['data-variant'], undefined);
+  assert.equal(attributes['data-tone'], undefined);
   assert.equal(attributes['data-size'], 'sm');
   assert.equal(attributes['data-placeholder'], '');
   assert.match(button, /data-slot="date-range-picker-button-text"/);
@@ -275,7 +273,7 @@ test("DateRangePicker: DatePicker's box with its dash; its one button an outline
 test("DateTimePicker: the time keeps ui-sdk's time-input slot, in a Field of a slot of its own", () => {
   const html = render(DateTimePicker, { defaultValue: '2026-11-12T09:30', locale: 'en-GB' });
 
-  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], 'md');
+  assert.equal(attributesOf(html, 'date-picker-group')['data-size'], undefined);
   assert.match(
     html,
     /data-slot="date-time-picker-time-field"[^>]*>(<[^>]*>)*?<div [^>]*data-slot="time-input"/,

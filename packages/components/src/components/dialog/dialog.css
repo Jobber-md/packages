@@ -1,5 +1,5 @@
 /*
- * Dialog: the raised surface (`dialog-frame`, shared/popup.css), the overlay's shadow, a
+ * Dialog: the raised surface (`dialog-frame`, looks/popup.css), the overlay's shadow, a
  * line around it for the dark mode, 24px inside, centred in the top layer over a dimmed page; a
  * bottom sheet where it is presented as one. Needs tokens.css.
  *
@@ -8,6 +8,8 @@
  * room between the header, the body and the actions (--dialog-gap), and the type of the title and
  * the description.
  */
+@import './dialog.look.css';
+
 @layer components {
   /*
    * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on

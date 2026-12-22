@@ -8,6 +8,8 @@
  * (`--radio-tile-*`).
  */
 
+@import './radio.look.css';
+
 @layer components {
   [data-slot='radio'] {
     display: flex;
@@ -62,6 +64,11 @@
       border-color: var(--radio-tile-border, var(--border-neutral));
       background-color: var(--radio-tile-bg, var(--surface));
       color: var(--radio-tile-text, var(--text-neutral-muted));
+
+      /* An empty tile's: one given with something else stays. */
+      & > [data-slot='radio-indicator']:only-child {
+        display: none;
+      }
 
       & svg {
         width: var(--radio-tile-icon-size, var(--size-icon-md));

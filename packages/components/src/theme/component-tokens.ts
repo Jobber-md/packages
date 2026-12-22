@@ -181,10 +181,10 @@ export const componentTokens: readonly ComponentToken[] = [
   { name: 'button-soft-bg-hover', component: 'button-soft', defaults: ['var(--bg-neutral-subtle-hover)', 'var(--tone-subtle-hover)'] },
   { name: 'button-soft-bg-pressed', component: 'button-soft', defaults: ['var(--bg-neutral-subtle-pressed)', 'var(--tone-subtle-pressed)'] },
   { name: 'button-soft-text', component: 'button-soft', defaults: ['var(--text-neutral)', 'var(--tone-text)'] },
-  { name: 'button-solid-bg', component: 'button-solid', defaults: ['var(--bg-neutral-subtle)', 'var(--bg-neutral-subtle-hover)', 'var(--bg-neutral-subtle-pressed)', 'var(--tone-bg)', 'var(--tone-bg-hover)', 'var(--tone-bg-pressed)'] },
-  { name: 'button-solid-bg-hover', component: 'button-solid', defaults: ['var(--bg-neutral-subtle-hover)', 'var(--tone-bg-hover)'] },
-  { name: 'button-solid-bg-pressed', component: 'button-solid', defaults: ['var(--bg-neutral-subtle-pressed)', 'var(--tone-bg-pressed)'] },
-  { name: 'button-solid-text', component: 'button-solid', defaults: ['var(--text-neutral)', 'var(--tone-on)'] },
+  { name: 'button-solid-bg', component: 'button-solid', defaults: ['var(--bg-neutral-subtle)', 'var(--bg-neutral-subtle-hover)', 'var(--bg-neutral-subtle-pressed)', 'var(--tone-bg)', 'var(--tone-bg-hover)', 'var(--tone-bg-pressed)', 'var(--bg-primary)', 'var(--bg-primary-hover)', 'var(--bg-primary-pressed)'] },
+  { name: 'button-solid-bg-hover', component: 'button-solid', defaults: ['var(--bg-neutral-subtle-hover)', 'var(--tone-bg-hover)', 'var(--bg-primary-hover)'] },
+  { name: 'button-solid-bg-pressed', component: 'button-solid', defaults: ['var(--bg-neutral-subtle-pressed)', 'var(--tone-bg-pressed)', 'var(--bg-primary-pressed)'] },
+  { name: 'button-solid-text', component: 'button-solid', defaults: ['var(--text-neutral)', 'var(--tone-on)', 'var(--text-on-primary)'] },
   { name: 'calendar-caption-font-size', component: 'calendar-caption', defaults: ['var(--text-md)'] },
   { name: 'calendar-caption-font-weight', component: 'calendar-caption', defaults: ['500'] },
   { name: 'calendar-caption-line-height', component: 'calendar-caption', defaults: ['var(--text-md--line-height)'] },
@@ -661,13 +661,13 @@ export const componentTokens: readonly ComponentToken[] = [
   { name: 'input-border-hover', component: 'input', defaults: ['var(--border-control-hover)'] },
   { name: 'input-border-width', component: 'input', defaults: ['1px'] },
   { name: 'input-font-size', component: 'input', defaults: ['var(--text-md)'] },
-  { name: 'input-height', component: 'input', defaults: ['var(--height-control-sm)', 'var(--height-control-md)', 'var(--height-control-lg)', 'var(--height-control-xl)'] },
+  { name: 'input-height', component: 'input', defaults: ['var(--height-control-md)', 'var(--height-control-sm)', 'var(--height-control-lg)', 'var(--height-control-xl)'] },
   { name: 'input-height-lg', component: 'input', defaults: ['var(--height-control-lg)'] },
   { name: 'input-height-md', component: 'input', defaults: ['var(--height-control-md)'] },
   { name: 'input-height-sm', component: 'input', defaults: ['var(--height-control-sm)'] },
   { name: 'input-height-xl', component: 'input', defaults: ['var(--height-control-xl)'] },
   { name: 'input-line-height', component: 'input', defaults: ['var(--text-md--line-height)'] },
-  { name: 'input-padding', component: 'input', defaults: ['0.625rem', '0.5rem', '0.75rem'] },
+  { name: 'input-padding', component: 'input', defaults: ['0.75rem', '0.5rem', '0.625rem'] },
   { name: 'input-placeholder', component: 'input', defaults: ['var(--text-neutral-subtle)', 'var(--text-neutral-muted)'] },
   { name: 'input-radius', component: 'input', defaults: ['var(--radius-md)'] },
   { name: 'input-text', component: 'input', defaults: ['var(--text-neutral)'] },
@@ -795,27 +795,27 @@ export const componentTokens: readonly ComponentToken[] = [
   { name: 'popup-border', component: 'popup', defaults: ['var(--border-neutral)'] },
   { name: 'popup-border-width', component: 'popup', defaults: ['1px'] },
   { name: 'popup-height', component: 'popup', defaults: ['25rem', 'var(--available-height)'] },
-  { name: 'popup-item-bg-hover', component: 'popup-item', defaults: ['var(--bg-neutral-subtle-hover)', 'var(--bg-neutral-subtle)'] },
+  { name: 'popup-item-bg-hover', component: 'popup-item', defaults: ['var(--bg-neutral-subtle)', 'var(--bg-neutral-subtle-hover)'] },
   { name: 'popup-item-bg-pressed', component: 'popup-item', defaults: ['var(--bg-neutral-subtle-pressed)'] },
   { name: 'popup-item-font-size', component: 'popup-item', defaults: ['var(--text-md)'] },
-  { name: 'popup-item-gap', component: 'popup-item', defaults: ['var(--gap-control-md)', '1rem', '0.5rem', '0.75rem'] },
-  { name: 'popup-item-height', component: 'popup-item', defaults: ['var(--height-control-lg)', 'var(--height-control-md)'] },
-  { name: 'popup-item-icon', component: 'popup-item', defaults: ['var(--text-neutral-muted)', 'var(--text-neutral-subtle)'] },
-  { name: 'popup-item-icon-hover', component: 'popup-item', defaults: ['var(--text-neutral-muted)', 'var(--text-neutral-subtle)'] },
-  { name: 'popup-item-icon-size', component: 'popup-item', defaults: ['var(--size-icon-sm)', 'var(--size-icon-md)'] },
+  { name: 'popup-item-gap', component: 'popup-item', defaults: ['0.75rem', 'var(--gap-control-md)', '1rem', '0.5rem'] },
+  { name: 'popup-item-height', component: 'popup-item', defaults: ['var(--height-control-md)', 'var(--height-control-lg)'] },
+  { name: 'popup-item-icon', component: 'popup-item', defaults: ['var(--text-neutral-subtle)', 'var(--text-neutral-muted)'] },
+  { name: 'popup-item-icon-hover', component: 'popup-item', defaults: ['var(--text-neutral-subtle)', 'var(--text-neutral-muted)'] },
+  { name: 'popup-item-icon-size', component: 'popup-item', defaults: ['var(--size-icon-md)', 'var(--size-icon-sm)'] },
   { name: 'popup-item-line-height', component: 'popup-item', defaults: ['var(--text-md--line-height)'] },
   { name: 'popup-item-padding', component: 'popup-item', defaults: ['0.5rem', '0.625rem'] },
   { name: 'popup-item-radius', component: 'popup-item', defaults: ['var(--radius-md)'] },
-  { name: 'popup-item-selected-bg', component: 'popup-item-selected', defaults: ['var(--bg-primary-subtle)', 'var(--bg-neutral-subtle)', 'transparent'] },
+  { name: 'popup-item-selected-bg', component: 'popup-item-selected', defaults: ['transparent', 'var(--bg-primary-subtle)', 'var(--bg-neutral-subtle)'] },
   { name: 'popup-item-selected-font-weight', component: 'popup-item-selected', defaults: ['500'] },
   { name: 'popup-item-selected-icon', component: 'popup-item-selected', defaults: ['var(--text-neutral-subtle)'] },
-  { name: 'popup-item-selected-text', component: 'popup-item-selected', defaults: ['var(--text-primary)', 'var(--text-neutral)'] },
+  { name: 'popup-item-selected-text', component: 'popup-item-selected', defaults: ['var(--text-neutral)', 'var(--text-primary)'] },
   { name: 'popup-item-text', component: 'popup-item', defaults: ['var(--text-neutral)'] },
   { name: 'popup-item-text-hover', component: 'popup-item', defaults: ['var(--text-neutral)'] },
   { name: 'popup-label-font-size', component: 'popup-label', defaults: ['var(--text-xs)'] },
   { name: 'popup-label-font-weight', component: 'popup-label', defaults: ['500'] },
   { name: 'popup-label-line-height', component: 'popup-label', defaults: ['var(--text-xs--line-height)'] },
-  { name: 'popup-label-text', component: 'popup-label', defaults: ['var(--text-neutral-muted)', 'var(--text-neutral-subtle)'] },
+  { name: 'popup-label-text', component: 'popup-label', defaults: ['var(--text-neutral-subtle)', 'var(--text-neutral-muted)'] },
   { name: 'popup-padding', component: 'popup', defaults: ['var(--padding-surface-2xs)', 'var(--padding-surface-xs)', 'var(--padding-surface-sm)', '0.5rem'] },
   { name: 'popup-radius', component: 'popup', defaults: ['var(--radius-lg)'] },
   { name: 'popup-separator-border', component: 'popup-separator', defaults: ['var(--border-neutral)'] },
@@ -1027,6 +1027,35 @@ export const componentTokens: readonly ComponentToken[] = [
   { name: 'status-line-height-md', component: 'status', defaults: ['var(--text-sm--line-height)'] },
   { name: 'status-line-height-sm', component: 'status', defaults: ['var(--text-xs--line-height)'] },
   { name: 'status-text', component: 'status', defaults: ['var(--text-neutral)'] },
+  { name: 'stepper-description-font-size', component: 'stepper-description', defaults: ['var(--text-sm)'] },
+  { name: 'stepper-description-line-height', component: 'stepper-description', defaults: ['var(--text-sm--line-height)'] },
+  { name: 'stepper-description-text', component: 'stepper-description', defaults: ['var(--text-neutral-muted)'] },
+  { name: 'stepper-gap', component: 'stepper', defaults: ['1.25rem'] },
+  { name: 'stepper-indicator-bg', component: 'stepper-indicator', defaults: ['var(--surface)'] },
+  { name: 'stepper-indicator-bg-hover', component: 'stepper-indicator', defaults: ['var(--bg-neutral-subtle-hover)'] },
+  { name: 'stepper-indicator-border', component: 'stepper-indicator', defaults: ['var(--border-control)'] },
+  { name: 'stepper-indicator-border-width', component: 'stepper-indicator', defaults: ['1px'] },
+  { name: 'stepper-indicator-complete-bg', component: 'stepper-indicator-complete', defaults: ['var(--bg-primary-subtle)'] },
+  { name: 'stepper-indicator-complete-border', component: 'stepper-indicator-complete', defaults: ['var(--border-primary)'] },
+  { name: 'stepper-indicator-complete-text', component: 'stepper-indicator-complete', defaults: ['var(--text-primary)'] },
+  { name: 'stepper-indicator-font-size', component: 'stepper-indicator', defaults: ['var(--text-sm)'] },
+  { name: 'stepper-indicator-font-weight', component: 'stepper-indicator', defaults: ['500'] },
+  { name: 'stepper-indicator-icon-size', component: 'stepper-indicator', defaults: ['var(--size-icon-sm)'] },
+  { name: 'stepper-indicator-line-height', component: 'stepper-indicator', defaults: ['var(--text-sm--line-height)'] },
+  { name: 'stepper-indicator-radius', component: 'stepper-indicator', defaults: ['var(--radius-pill)'] },
+  { name: 'stepper-indicator-selected-bg', component: 'stepper-indicator-selected', defaults: ['var(--bg-primary)'] },
+  { name: 'stepper-indicator-selected-border', component: 'stepper-indicator-selected', defaults: ['transparent'] },
+  { name: 'stepper-indicator-selected-text', component: 'stepper-indicator-selected', defaults: ['var(--text-on-primary)'] },
+  { name: 'stepper-indicator-size', component: 'stepper-indicator', defaults: ['1.75rem'] },
+  { name: 'stepper-indicator-text', component: 'stepper-indicator', defaults: ['var(--text-neutral-muted)'] },
+  { name: 'stepper-separator-bg', component: 'stepper-separator', defaults: ['var(--border-neutral)'] },
+  { name: 'stepper-separator-complete-bg', component: 'stepper-separator-complete', defaults: ['var(--bg-primary)'] },
+  { name: 'stepper-separator-size', component: 'stepper-separator', defaults: ['1px'] },
+  { name: 'stepper-title-font-size', component: 'stepper-title', defaults: ['var(--text-md)'] },
+  { name: 'stepper-title-font-weight', component: 'stepper-title', defaults: ['500'] },
+  { name: 'stepper-title-line-height', component: 'stepper-title', defaults: ['var(--text-md--line-height)'] },
+  { name: 'stepper-title-selected-text', component: 'stepper-title-selected', defaults: ['var(--text-neutral)'] },
+  { name: 'stepper-title-text', component: 'stepper-title', defaults: ['var(--text-neutral-muted)'] },
   { name: 'switch-bg', component: 'switch', defaults: ['var(--border-control)'] },
   { name: 'switch-height', component: 'switch', defaults: ['1.25rem'] },
   { name: 'switch-padding', component: 'switch', defaults: ['0.125rem'] },
@@ -2238,6 +2267,35 @@ export type ComponentTokenName =
   | 'status-line-height-md'
   | 'status-line-height-sm'
   | 'status-text'
+  | 'stepper-description-font-size'
+  | 'stepper-description-line-height'
+  | 'stepper-description-text'
+  | 'stepper-gap'
+  | 'stepper-indicator-bg'
+  | 'stepper-indicator-bg-hover'
+  | 'stepper-indicator-border'
+  | 'stepper-indicator-border-width'
+  | 'stepper-indicator-complete-bg'
+  | 'stepper-indicator-complete-border'
+  | 'stepper-indicator-complete-text'
+  | 'stepper-indicator-font-size'
+  | 'stepper-indicator-font-weight'
+  | 'stepper-indicator-icon-size'
+  | 'stepper-indicator-line-height'
+  | 'stepper-indicator-radius'
+  | 'stepper-indicator-selected-bg'
+  | 'stepper-indicator-selected-border'
+  | 'stepper-indicator-selected-text'
+  | 'stepper-indicator-size'
+  | 'stepper-indicator-text'
+  | 'stepper-separator-bg'
+  | 'stepper-separator-complete-bg'
+  | 'stepper-separator-size'
+  | 'stepper-title-font-size'
+  | 'stepper-title-font-weight'
+  | 'stepper-title-line-height'
+  | 'stepper-title-selected-text'
+  | 'stepper-title-text'
   | 'switch-bg'
   | 'switch-height'
   | 'switch-padding'

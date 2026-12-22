@@ -11,48 +11,16 @@
  * between a group's columns (`--chart-column-gap`).
  */
 @layer components {
-  [data-slot='chart-columns'] {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-  }
-
   [data-slot='chart-column-group'] {
-    position: absolute;
-    display: flex;
-    justify-content: center;
     gap: var(--chart-column-gap, 1px);
-
-    [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-block: 0;
-      inset-inline-start: var(--ui-chart-band-at);
-      width: var(--ui-chart-band);
-      align-items: flex-end;
-    }
-
-    [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-inline: 0;
-      top: var(--ui-chart-band-at);
-      height: var(--ui-chart-band);
-      flex-direction: column;
-      align-items: flex-start;
-    }
   }
 
   /*
-   * Placed from where it starts (`relative`, shifted from the axis's start to it): the zero line,
-   * or the end of the column under it in a stack, whose columns lie over each other (`absolute`,
-   * the whole band wide). Rounded at its free end, unless stacked. Above nothing, a hairline still
-   * shows it; only 0 (`data-zero`) has none.
+   * Rounded at its free end, unless stacked. Above nothing, a hairline still shows it; only 0
+   * (`data-zero`) has none. Where it stands and how long it is, is required.css's.
    */
   [data-slot='chart-column'] {
-    position: relative;
-    flex: 1;
-
     [data-slot='chart-plot'][data-orientation='vertical'] & {
-      inset-inline: 0;
-      bottom: var(--ui-chart-start);
-      height: var(--ui-chart-length);
       max-width: var(--chart-column-width, 2.5rem);
       min-width: 1px;
 
@@ -72,9 +40,6 @@
     }
 
     [data-slot='chart-plot'][data-orientation='horizontal'] & {
-      inset-block: 0;
-      inset-inline-start: var(--ui-chart-start);
-      width: var(--ui-chart-length);
       max-height: var(--chart-column-width, 2.5rem);
       min-height: 1px;
 
@@ -94,8 +59,6 @@
     }
 
     [data-slot='chart-column-group'][data-stacked] & {
-      position: absolute;
-      margin: auto;
       border-radius: 0 !important;
     }
   }

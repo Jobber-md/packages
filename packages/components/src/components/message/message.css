@@ -7,6 +7,8 @@
  * tone's fill and text (`--message-bubble-primary-bg`, `--message-bubble-neutral-text` …), and what
  * stands over and under it (`--message-header-*`, `--message-footer-*`).
  */
+@import './message.look.css';
+
 @layer components {
   /* A message that names its sender starts a new run, a little apart from the one before. */
   [data-slot='message'] {
@@ -20,7 +22,7 @@
       margin-top: 0.5rem;
     }
 
-    &[data-align='start'] {
+    &:is(:not([data-align]), [data-align='start']) {
       align-items: flex-start;
       align-self: flex-start;
     }
@@ -74,7 +76,7 @@
     }
 
     /* A bubble's frame, which a note of the system doesn't have: its radius and padding. */
-    &:is([data-tone='neutral'], [data-tone='primary']) {
+    &:is(:not([data-tone]), [data-tone='neutral'], [data-tone='primary']) {
       --ui-message-bubble-r: var(--message-bubble-radius, var(--radius-lg));
       --ui-message-bubble-p: var(
         --message-bubble-padding,
@@ -94,7 +96,7 @@
         );
       }
 
-      &[data-size='md'] {
+      &:is(:not([data-size]), [data-size='md']) {
         font-size: var(
           --message-bubble-font-size-md,
           var(--message-bubble-font-size, var(--text-md))
@@ -106,7 +108,7 @@
       }
     }
 
-    &[data-tone='neutral'] {
+    &:is(:not([data-tone]), [data-tone='neutral']) {
       background-color: var(--message-bubble-neutral-bg, var(--bg-neutral-subtle));
       color: var(--message-bubble-neutral-text, var(--text-neutral));
     }

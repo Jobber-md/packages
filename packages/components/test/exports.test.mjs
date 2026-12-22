@@ -33,6 +33,7 @@ const indexFolders = [
  * app: what they export is the kit's own.
  */
 const internalFiles = new Set([
+  'button/button-part.d.ts',
   'chart/chart-colors.d.ts',
   'chart/chart-data.d.ts',
   'chart/chart-number.d.ts',
@@ -61,8 +62,6 @@ const internalNames = new Set([
   // what it exports, and what a page has before a theme.
   'theme/isPlain',
   'theme/scaleTokens',
-  'theme/sizeFamilies',
-  'theme/sizeFamily',
   'theme/under',
   'date-picker/PickerLayoutProps',
   'date-picker/PickerOptions',

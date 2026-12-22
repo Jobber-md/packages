@@ -13,7 +13,7 @@ export interface TextSkeletonProps extends ComponentProps<'div'> {
 }
 
 /** Lines of text while they load, as tall as text of that `size`; set the width with className. */
-export function TextSkeleton({ size = 'sm', lines = 1, ...props }: TextSkeletonProps) {
+export function TextSkeleton({ size, lines = 1, ...props }: TextSkeletonProps) {
   return (
     <div data-slot="text-skeleton" data-size={size} aria-hidden {...props}>
       {repeat(lines, (index) => (

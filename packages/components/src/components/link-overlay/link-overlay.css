@@ -1,37 +1,21 @@
 /*
  * LinkOverlay: a card or a row whose whole area opens one page. The link's ::after covers the
- * root, and the root's own links, buttons and fields sit above it, so they stay pressable. The
- * root is often another part (`render={<Card />}`), whose slot the element keeps, so the root's
- * look goes by `data-link-overlay`, which LinkOverlay writes whatever the element is. Needs
- * tokens.css.
+ * root, and the root's own links, buttons and fields sit above it, so they stay pressable: that is
+ * required.css's, by `data-link-overlay`, which LinkOverlay writes whatever the root's element is
+ * (often another part, `render={<Card />}`, whose slot it keeps). Here is how focus shows. Needs
+ * foundation.css.
  */
+@import './link-overlay.look.css';
+
 @layer components {
-  [data-link-overlay] {
-    position: relative;
-
-    &
-      :is(a[href], button, input, select, textarea, label, [role='button']):not(
-        [data-slot='link-overlay-link']
-      ) {
-      position: relative;
-      z-index: 1;
-    }
-  }
-
   /*
-   * Where keyboard focus shows (`data-focus`). `card` (the default): around the whole card, its
+   * Where keyboard focus shows (`data-focus`). `card` (as without one): around the whole card, its
    * own gap away, rounded as a card is: the card's own radius (`--ui-card-radius`, which a project's
    * --card-radius sets), --radius-lg on a root that isn't a Card. `row`: inside the row's edges
    * (a list's rows touch each other). `text`: on the link's text, underlined on hover, as a
    * table's name is.
    */
-  [data-slot='link-overlay-link']::after {
-    position: absolute;
-    content: '';
-    inset: 0;
-  }
-
-  [data-slot='link-overlay-link'][data-focus='card'] {
+  [data-slot='link-overlay-link']:is(:not([data-focus]), [data-focus='card']) {
     outline-style: none;
 
     &::after {

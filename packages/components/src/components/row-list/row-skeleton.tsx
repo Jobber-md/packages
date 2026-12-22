@@ -20,8 +20,8 @@ export function RowSkeleton({ media, children, ...props }: RowSkeletonProps) {
       {media ? <Skeleton data-slot="row-skeleton-media" data-media={media} /> : null}
       {children ?? (
         <div data-slot="row-skeleton-body">
-          <TextSkeleton size="sm" />
-          <TextSkeleton size="xs" />
+          <TextSkeleton />
+          <TextSkeleton />
         </div>
       )}
     </li>

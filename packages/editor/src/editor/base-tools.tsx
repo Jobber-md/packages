@@ -2,17 +2,6 @@
 
 import type { Editor } from '@tiptap/core';
 import { useEditorState } from '@tiptap/react';
-import {
-  BoldIcon,
-  HighlighterIcon,
-  ItalicIcon,
-  LinkIcon,
-  ListIcon,
-  ListOrderedIcon,
-  Redo2Icon,
-  Undo2Icon,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
 import { PopoverTrigger } from '@jobber-space/components/popover';
 import type { PopoverController } from '@jobber-space/components/popover';
@@ -20,8 +9,8 @@ import { Toggle } from '@jobber-space/components/toggle';
 import { ToolbarButton } from '@jobber-space/components/toolbar';
 
 import { MarkName, NodeName } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from './editor-context.js';
-import type { BaseEditorTexts } from './editor-texts.js';
 import { EditorTool } from './editor-tool.js';
 
 /*
@@ -35,9 +24,9 @@ export type BaseToolName = 'bold' | 'italic' | 'highlight' | 'link' | 'bulletLis
 interface Format {
   /** The node or mark it sets. */
   name: string;
-  text: keyof BaseEditorTexts & BaseToolName;
+  /** Its text's name, and its icon's. */
+  text: Exclude<BaseToolName, 'link'>;
   shortcut: string;
-  icon: LucideIcon;
   toggle: (editor: Editor) => void;
 }
 
@@ -46,35 +35,30 @@ const formats: Record<Exclude<BaseToolName, 'link'>, Format> = {
     name: MarkName.Bold,
     text: 'bold',
     shortcut: 'mod+b',
-    icon: BoldIcon,
     toggle: (editor) => editor.chain().focus().toggleBold().run(),
   },
   italic: {
     name: MarkName.Italic,
     text: 'italic',
     shortcut: 'mod+i',
-    icon: ItalicIcon,
     toggle: (editor) => editor.chain().focus().toggleItalic().run(),
   },
   highlight: {
     name: MarkName.Highlight,
     text: 'highlight',
     shortcut: 'mod+shift+h',
-    icon: HighlighterIcon,
     toggle: (editor) => editor.chain().focus().toggleHighlight().run(),
   },
   bulletList: {
     name: NodeName.BulletList,
     text: 'bulletList',
     shortcut: 'mod+shift+8',
-    icon: ListIcon,
     toggle: (editor) => editor.chain().focus().toggleBulletList().run(),
   },
   orderedList: {
     name: NodeName.OrderedList,
     text: 'orderedList',
     shortcut: 'mod+shift+7',
-    icon: ListOrderedIcon,
     toggle: (editor) => editor.chain().focus().toggleOrderedList().run(),
   },
 };
@@ -91,7 +75,6 @@ function FormatTool({ editor, format }: ToolProps & { format: Format }) {
     editor,
     selector: ({ editor: current }) => current?.isActive(format.name) ?? false,
   });
-  const Icon = format.icon;
 
   return (
     <EditorTool
@@ -108,7 +91,7 @@ function FormatTool({ editor, format }: ToolProps & { format: Format }) {
         />
       }
     >
-      <Icon aria-hidden />
+      <EditorIcon name={format.text} />
     </EditorTool>
   );
 }
@@ -128,7 +111,7 @@ export function BaseTool({ editor, name, link }: BaseToolProps) {
       shortcut="mod+k"
       render={<ToolbarButton render={<PopoverTrigger controller={link} />} />}
     >
-      <LinkIcon aria-hidden />
+      <EditorIcon name="link" />
     </EditorTool>
   ) : (
     <FormatTool editor={editor} format={formats[name]} />
@@ -157,7 +140,7 @@ export function HistoryTools({ editor }: ToolProps) {
           />
         }
       >
-        <Undo2Icon aria-hidden />
+        <EditorIcon name="undo" />
       </EditorTool>
       <EditorTool
         label={texts.redo}
@@ -170,7 +153,7 @@ export function HistoryTools({ editor }: ToolProps) {
           />
         }
       >
-        <Redo2Icon aria-hidden />
+        <EditorIcon name="redo" />
       </EditorTool>
     </div>
   );

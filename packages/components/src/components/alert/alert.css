@@ -5,8 +5,9 @@
  * What a project may set (README, "Component tokens"): its padding (both sides; 8px by 12px by
  * --density otherwise), gap, corners, type, icon's size, fill and text (`--alert-*`), a border,
  * which it has none of until `--alert-border-width` gives it one, and the title's type and colour
- * (`--alert-title-*`).
+ * (`--alert-title-*`). Its × is a small plain icon button (looks/button.css).
  */
+@import './alert.look.css';
 
 @layer components {
   /*

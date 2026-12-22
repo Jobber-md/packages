@@ -1,15 +1,14 @@
 'use client';
 
 import type { ReactNodeViewProps } from '@tiptap/react';
-import { ImageOffIcon, RefreshCwIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
 
-import { Button } from '@jobber-space/components/button';
 import { Input } from '@jobber-space/components/input';
 import { Progress, ProgressIndicator, ProgressTrack } from '@jobber-space/components/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/components/tooltip';
 
+import { EditorIcon } from '../editor-icon.js';
 import { formatNumber, useEditorLocale, useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
 import { useMediaController } from './media-provider.js';
@@ -81,32 +80,30 @@ export function MediaFrame({ selected, label, tools, children }: MediaFrameProps
 }
 
 export interface NodeToolProps {
+  /** What it does: its icon, and what the look tells it by. */
+  action: 'cancel' | 'remove' | 'replace' | 'sizeFull' | 'sizeMedium' | 'sizeSmall';
   label: string;
   pressed?: boolean;
-  danger?: boolean;
   onClick: () => void;
-  children: ReactNode;
 }
 
 /** An icon button named by its tooltip (and, for screen readers, its label). */
-export function NodeTool({ label, pressed, danger, onClick, children }: NodeToolProps) {
+export function NodeTool({ action, label, pressed, onClick }: NodeToolProps) {
   return (
     <Tooltip type="label">
       <TooltipTrigger
         render={
-          <Button
-            variant="ghost"
+          <button
             type="button"
             aria-label={label}
             aria-pressed={pressed}
-            tone={danger ? 'danger' : 'neutral'}
-            size="sm"
-            data-editor-part="media-tool"
+            data-slot="text-editor-media-tool"
+            data-action={action}
             onClick={onClick}
           />
         }
       >
-        {children}
+        <EditorIcon name={action} />
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
@@ -131,9 +128,7 @@ export function UploadProgress({ upload }: UploadProgressProps) {
       <span data-slot="text-editor-media-percent">
         {formatNumber(locale, upload.progress, { style: 'percent' })}
       </span>
-      <NodeTool label={texts.cancelUpload} onClick={upload.cancel}>
-        <XIcon aria-hidden />
-      </NodeTool>
+      <NodeTool action="cancel" label={texts.cancelUpload} onClick={upload.cancel} />
     </div>
   );
 }
@@ -150,12 +145,8 @@ export function FileTools({ props, kind }: FileToolsProps) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
-      <NodeTool label={texts.replace} onClick={() => input.current?.click()}>
-        <RefreshCwIcon aria-hidden />
-      </NodeTool>
-      <NodeTool label={texts.remove} danger onClick={() => props.deleteNode()}>
-        <Trash2Icon aria-hidden />
-      </NodeTool>
+      <NodeTool action="replace" label={texts.replace} onClick={() => input.current?.click()} />
+      <NodeTool action="remove" label={texts.remove} onClick={() => props.deleteNode()} />
       <input
         ref={input}
         type="file"
@@ -205,7 +196,7 @@ export interface UnavailableProps {
 export function Unavailable({ children }: UnavailableProps) {
   return (
     <div data-slot="text-editor-media-unavailable">
-      <ImageOffIcon aria-hidden />
+      <EditorIcon name="unavailable" slot="text-editor-media-unavailable-icon" />
       {children}
     </div>
   );

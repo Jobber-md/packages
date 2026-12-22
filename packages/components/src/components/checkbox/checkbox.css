@@ -7,6 +7,8 @@
  * where only the fill is set.
  */
 
+@import './checkbox.look.css';
+
 @layer components {
   [data-slot='checkbox'] {
     display: flex;
@@ -88,12 +90,11 @@
 
   /*
    * The tick and the dash inside the 16px box; their stroke is heavier than an icon's so they read
-   * at that size. The box's state shows one of them.
+   * at that size (looks/icon.css draws them). The box's state shows one of them.
    */
   [data-slot='checkbox-check'] {
     width: var(--checkbox-icon-size, var(--size-icon-sm));
     height: var(--checkbox-icon-size, var(--size-icon-sm));
-    stroke-width: 3;
 
     :where([data-indeterminate]) & {
       display: none;
@@ -104,7 +105,6 @@
     display: none;
     width: var(--checkbox-icon-size, var(--size-icon-sm));
     height: var(--checkbox-icon-size, var(--size-icon-sm));
-    stroke-width: 3;
 
     :where([data-indeterminate]) & {
       display: block;

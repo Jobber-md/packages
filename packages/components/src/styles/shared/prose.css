@@ -1,23 +1,12 @@
-/*
- * prose-article: the typography of an article written in the editor (Tiptap's
- * HTML): headings, paragraphs, lists, quotes, links, code, images and video
- * (`figure[data-size]`, a caption under them). The editor and the
- * reader (@jobber-space/editor, its TextEditor and TextView, by their slots) share it, so what's
- * written is what's read, and an app's own element takes it as a class. The text only moves from 15
- * to 16px, so the rhythm is in rem rather than em.
- *
- * An article's elements have no `data-slot`, so base.css leaves them: what they start from, instead
- * of the browser's look, is here, in the same layer and with no weight, as there.
- */
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: the look as a class, for an app's own element. */
 @layer base {
-  :where(.prose-article, [data-slot='text-editor-content'], [data-slot='text-view']) {
+  :where(.prose-article) {
     & :where(:not([data-slot])),
     & :where(:not([data-slot]))::before,
     & :where(:not([data-slot]))::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      /* Not the shorthand: the colour is tokens.css's for every element. */
       border-style: solid;
       border-width: 0;
     }
@@ -51,8 +40,7 @@
 }
 
 @layer components {
-  :is(.prose-article, [data-slot='text-editor-content'], [data-slot='text-view']) {
-    /* Reading text: the fluid body size, 15 to 16px with the column. */
+  .prose-article {
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     font-weight: var(--text-body--font-weight);
@@ -120,7 +108,6 @@
       border-radius: var(--radius-sm);
       background-color: var(--bg-neutral-subtle);
       font-family: var(--font-mono);
-      /* em, not a size of the scale: code inside a heading stays smaller than the heading. */
       font-size: 0.875em;
     }
 
@@ -154,8 +141,6 @@
       font-weight: 600;
     }
 
-    /* Cells selected in the editor (prosemirror-tables marks them; Tiptap adds no style):
-       the text selection's tint (tokens.css, ::selection). */
     & .selectedCell {
       background-color: var(--bg-selection);
     }
@@ -172,7 +157,6 @@
       font-weight: 600;
     }
 
-    /* The highlighter (one colour): the text keeps its own colour, the browser's black doesn't. */
     & mark {
       border-radius: var(--radius-sm);
       background-color: var(--bg-highlight);

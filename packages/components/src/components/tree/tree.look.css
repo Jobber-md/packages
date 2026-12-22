@@ -1,0 +1,32 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what tree.css shares with others. */
+@layer components {
+  [data-slot='tree-indicator-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  [data-slot='tree-indicator-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    [data-slot='tree-label'] > [data-slot='tree-indicator']::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}

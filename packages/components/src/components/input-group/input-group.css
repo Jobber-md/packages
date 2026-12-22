@@ -1,8 +1,10 @@
 /*
  * InputGroup: an input with something inside its frame, an icon, a unit or a button
- * (`control-group`, shared/control.css). The design's search is this group; its
+ * (`control-group`, looks/control.css). The design's search is this group; its
  * width is the caller's. Its parts read the look from the root's `data-*`. Needs tokens.css.
  */
+
+@import './input-group.look.css';
 
 @layer components {
   [data-slot='input-group'] {

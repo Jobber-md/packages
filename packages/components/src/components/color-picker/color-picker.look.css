@@ -1,0 +1,225 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what color-picker.css shares with others. */
+@layer components {
+  :is([data-slot='color-picker-channel-input'], [data-slot='color-picker-input']) {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  :is([data-slot='color-picker-channel-input'], [data-slot='color-picker-input']) {
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
+    padding-inline: var(--input-padding, 0.75rem);
+    border-style: solid;
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    color: var(--input-text, var(--text-neutral));
+    outline-style: none;
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &::placeholder {
+      color: var(--input-placeholder, var(--text-neutral-subtle));
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--input-border-hover, var(--border-control-hover));
+      }
+    }
+
+    &:focus-visible {
+      border-color: var(--focus);
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--focus);
+    }
+
+    &[data-invalid] {
+      border-color: var(--border-danger);
+
+      &:focus-visible {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &:is(:disabled, [data-disabled]) {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-readonly] {
+      background-color: var(--surface-muted);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--input-border, var(--border-control));
+        }
+      }
+    }
+  }
+}
+
+@layer components {
+  :is([data-slot='color-picker-area-thumb'], [data-slot='color-picker-eye-dropper'], [data-slot='color-picker-slider-thumb'], [data-slot='color-picker-swatch-item']):focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}
+
+@layer components {
+  [data-slot='color-picker-eye-dropper-icon'] {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot='color-picker-area-thumb'], [data-slot='color-picker-eye-dropper'], [data-slot='color-picker-slider-thumb'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}
+
+@layer components {
+  [data-slot='color-picker-eye-dropper'] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--button-font-weight, 500);
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+
+      &:not([aria-disabled='true']) {
+        pointer-events: none;
+      }
+    }
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &[data-pending] {
+      cursor: progress;
+
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
+        display: none;
+      }
+    }
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--ui-button-icon-size, var(--size-icon-md));
+      height: var(--ui-button-icon-size, var(--size-icon-md));
+    }
+
+    &:is([data-variant='outline'], [data-slot='color-picker-eye-dropper']) {
+      border-style: solid;
+      border-width: var(--button-border-width, 1px);
+    }
+  }
+
+  [data-slot='color-picker-eye-dropper-icon'] {
+    pointer-events: none;
+    width: var(--ui-button-icon-size, var(--size-icon-md));
+    height: var(--ui-button-icon-size, var(--size-icon-md));
+  }
+
+  [data-slot='color-picker-eye-dropper'] {
+    background-color: var(--button-outline-bg, var(--surface));
+    border-color: var(--button-outline-border, var(--border-control));
+    color: var(--button-outline-text, var(--text-neutral));
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--button-outline-bg-hover, var(--bg-neutral-subtle-hover));
+      }
+    }
+
+    &:active {
+      background-color: var(--button-outline-bg-pressed, var(--bg-neutral-subtle-pressed));
+    }
+  }
+
+  [data-slot='color-picker-eye-dropper'] {
+    --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
+    --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
+    --ui-button-gap: var(--button-gap-md, var(--button-gap, var(--gap-control-md)));
+    --ui-button-font-size: var(--button-font-size-md, var(--button-font-size, var(--text-md)));
+    --ui-button-line-height: var(--button-line-height-md, var(--button-line-height, var(--text-md--line-height)));
+    --ui-button-icon-size: var(--button-icon-size-md, var(--button-icon-size, var(--size-icon-md)));
+
+    &[data-size='sm'] {
+      --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+      --ui-button-padding: var(--button-padding-sm, var(--button-padding, var(--padding-control-sm)));
+      --ui-button-gap: var(--button-gap-sm, var(--button-gap, var(--gap-control-sm)));
+      --ui-button-font-size: var(--button-font-size-sm, var(--button-font-size, var(--text-sm)));
+      --ui-button-line-height: var(--button-line-height-sm, var(--button-line-height, var(--text-sm--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='lg'] {
+      --ui-button-height: var(--button-height-lg, var(--button-height, var(--height-control-lg)));
+      --ui-button-padding: var(--button-padding-lg, var(--button-padding, var(--padding-control-lg)));
+      --ui-button-gap: var(--button-gap-lg, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-lg, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-lg, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-lg, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='xl'] {
+      --ui-button-height: var(--button-height-xl, var(--button-height, var(--height-control-xl)));
+      --ui-button-padding: var(--button-padding-xl, var(--button-padding, var(--padding-control-xl)));
+      --ui-button-gap: var(--button-gap-xl, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-xl, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-xl, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-xl, var(--button-icon-size, var(--size-icon-md)));
+    }
+  }
+}

@@ -30,3 +30,21 @@ test('form.css reads tokens that are there', () => {
     [],
   );
 });
+
+/* All an app with a look of its own takes of ours: whatever it writes must win over it. */
+test('required.css reads no token, weighs nothing and holds no colour', () => {
+  const required = read('../src/required.css');
+
+  assert.doesNotMatch(
+    required.replace(/\[data-slot='[\w-]+'\]/g, ''),
+    /var\(|color|background|border(?!-(box|width: 0))|font|shadow/,
+  );
+
+  for (const [, list] of required.matchAll(/([^{};]+)\{/g)) {
+    const selector = list.trim();
+
+    if (!selector.startsWith('@')) {
+      assert.match(selector, /^:where\([\s\S]*\)(::before)?$/, selector);
+    }
+  }
+});

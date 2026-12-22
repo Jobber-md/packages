@@ -59,8 +59,8 @@ test('Checkbox: no class of the kit on its parts; the glyphs take slots of their
 
   assert.doesNotMatch(tagOf(html, 'checkbox'), / class=/);
   assert.doesNotMatch(tagOf(html, 'checkbox-indicator'), / class=/);
-  assert.match(html, /<svg [^>]*data-slot="checkbox-check"/);
-  assert.match(html, /<svg [^>]*data-slot="checkbox-dash"/);
+  assert.match(html, /<span data-slot="checkbox-check"><\/span>/);
+  assert.match(html, /<span data-slot="checkbox-dash"><\/span>/);
 });
 
 test("Checkbox: the app's className as it is", () => {
@@ -77,10 +77,10 @@ test('CheckboxGroup and RadioGroup: their slots, and the className as it is', ()
   assert.match(tagOf(group, 'radio-group'), / class="flex-row"/);
 });
 
-test('Radio: a check by default, a tile by `variant`; no class of the kit', () => {
+test('Radio: a check without a variant, a tile by `variant`; no class of the kit', () => {
   const check = render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }));
 
-  assert.match(tagOf(check, 'radio'), / data-variant="check"/);
+  assert.doesNotMatch(tagOf(check, 'radio'), / data-variant=/);
   assert.doesNotMatch(tagOf(check, 'radio'), / class=/);
   assert.match(check, / data-slot="radio-indicator"/);
 
@@ -124,7 +124,7 @@ test('ToggleGroup: its variant on the root, and none when none is given', () => 
   assert.match(separate, / class="gap-2"/);
 });
 
-test('SegmentedControl: md by default, its size on the root; the parts take no class', () => {
+test('SegmentedControl: no size of its own, the one given on the root; the parts take no class', () => {
   const html = render(
     SegmentedControl,
     { 'aria-label': 'View', defaultValue: 'list' },
@@ -132,7 +132,7 @@ test('SegmentedControl: md by default, its size on the root; the parts take no c
     h(SegmentedControlItem, { value: 'list' }, 'List'),
   );
 
-  assert.match(tagOf(html, 'segmented-control'), / data-size="md"/);
+  assert.doesNotMatch(tagOf(html, 'segmented-control'), / data-size=/);
   assert.doesNotMatch(tagOf(html, 'segmented-control'), / class=/);
   assert.doesNotMatch(tagOf(html, 'segmented-control-item'), / class=/);
 
@@ -165,17 +165,14 @@ test("AudioPlayer: the seek bar's slider parts take slots of their own, not the 
   assert.doesNotMatch(html, / data-slot="slider(-control|-track|-thumb)?"/);
 });
 
-test('ChipGroup: outline, primary and md by default, on the group; the chips take no class', () => {
+test('ChipGroup: given nothing it writes its slot alone; the chips take no class', () => {
   const html = render(
     ChipGroup,
     { 'aria-label': 'Categories' },
     h(Chip, { value: 'all' }, 'All', h(ChipCount, null, '29')),
   );
 
-  assert.match(
-    tagOf(html, 'chip-group'),
-    / data-variant="outline" data-tone="primary" data-size="md"/,
-  );
+  assert.doesNotMatch(tagOf(html, 'chip-group'), /data-(variant|tone|size)=/);
   assert.doesNotMatch(tagOf(html, 'chip-group'), / class=/);
   assert.doesNotMatch(tagOf(html, 'chip'), / class=/);
   assert.match(html, /<span data-slot="chip-count">29<\/span>/);
@@ -233,7 +230,7 @@ test("ChoiceCard: ui-sdk's field parts under slots of their own, still wired to 
   assert.match(tagOf(html, 'radio'), new RegExp(` aria-describedby="${id(description)}"`));
 });
 
-test('Field: vertical by default, its orientation on the root; no part takes a class', () => {
+test('Field: no orientation of its own; no part takes a class', () => {
   const html = render(
     FieldGroup,
     null,
@@ -251,7 +248,7 @@ test('Field: vertical by default, its orientation on the root; no part takes a c
     ),
   );
 
-  assert.match(tagOf(html, 'field'), / data-orientation="vertical"/);
+  assert.doesNotMatch(tagOf(html, 'field'), / data-orientation=/);
   assert.doesNotMatch(html, / class=/);
 
   for (const slot of [
@@ -293,10 +290,10 @@ test('FieldSkeleton, FieldSet and FileDropzone: their slots, and no class of the
   assert.doesNotMatch(render(FieldSkeleton, {}).match(/^<div[^>]*>/)[0], / class=/);
   assert.match(render(FieldSkeleton, {}), /^<div data-slot="field-skeleton"/);
 
-  // The label's and the description's lines in FieldContent's column, at their text-sm, then the control.
+  // The label's and the description's lines in FieldContent's column, their size the CSS's, then the control.
   const field = render(FieldSkeleton, { description: true });
 
-  assert.equal(field.match(/data-slot="text-skeleton" data-size="text-sm"/g).length, 2);
+  assert.equal(field.match(/data-slot="text-skeleton"/g).length, 2);
   assert.ok(field.indexOf('field-skeleton-content') < field.indexOf('control-skeleton'));
 
   const set = render(FieldSet, { className: 'gap-6' }, h(FieldLegend, null, 'Icon'));

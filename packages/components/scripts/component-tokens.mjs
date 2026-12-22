@@ -91,7 +91,12 @@ function* variables(css) {
 
 /** The tokens, in the order of their names: what each sets, and what it is when an app doesn't. */
 export function componentTokens() {
-  const styles = [...files('components', '.css'), ...files('styles/shared', '.css')].map(read);
+  // A shared look is read where it is written, not in the copies scripts/looks.mjs makes of it.
+  const styles = [
+    ...files('styles/looks', '.css'),
+    ...files('components', '.css').filter((file) => !file.endsWith('.look.css')),
+    ...files('styles/shared', '.css'),
+  ].map(read);
   const theme = ['styles/tokens.css', 'styles/themes/default.css', 'styles/tones.css'].map(read);
   const scripts = [...files('components', '.ts'), ...files('components', '.tsx')].map(read);
 

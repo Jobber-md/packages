@@ -8,6 +8,8 @@
  * (`--toolbar-link-text`) and the line between groups (`--toolbar-separator-border`). A Diagram's
  * controls take them too.
  */
+@import './toolbar.look.css';
+
 @layer components {
   /*
    * What stands in a toolbar rounds concentrically with the frame: the frame's radius less its
@@ -44,6 +46,19 @@
       width: fit-content;
       flex-direction: column;
     }
+  }
+
+  /* Keyboard focus on such a trigger, as the toolbar's own parts show it. */
+  [data-toolbar-button]:is(
+      [data-slot='menu-trigger'],
+      [data-slot='popover-trigger'],
+      [data-slot='dialog-trigger'],
+      [data-slot='hover-card-trigger']
+    ):focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
   }
 
   /*

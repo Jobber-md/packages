@@ -1,20 +1,22 @@
 'use client';
 
-import { XIcon } from 'lucide-react';
-import type { MouseEvent } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 
-import { Button } from '#/components/button/button.js';
-import type { ButtonProps } from '#/components/button/button.js';
+import { ButtonPart } from '#/components/button/button-part.js';
+import type { ButtonPartProps } from '#/components/button/button-part.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 
-export type AlertCloseProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
+export type AlertCloseProps = Omit<ButtonPartProps, 'aria-label' | 'children'> & {
   /** What the cross is called, in its tooltip too; "Dismiss" by default. */
-  'aria-label'?: string;
+  'aria-label'?: string | undefined;
+  /** An icon of one's own in place of the cross. */
+  children?: ReactNode;
 };
 
 /**
- * The cross that hides an Alert, last in its AlertActions: a small ghost icon Button with its name in
- * a tooltip. `onClick` hides the alert (and remembers it, if it should stay hidden): the cross
+ * The cross that hides an Alert, last in its AlertActions, with its name in a tooltip. It waits for
+ * a promise as a Button does, under a slot of its own, `alert-close`: its look is CSS (alert.css),
+ * the cross too, on an empty `alert-close-icon`. `onClick` hides the alert (and remembers it, if it should stay hidden): the cross
  * only gives the button. Once the alert is gone, focus goes on to the next tab stop after it,
  * unless `onClick` has put it somewhere already, so the keyboard doesn't fall back to the top
  * of the page.
@@ -30,7 +32,7 @@ export type AlertCloseProps = Omit<ButtonProps, 'aria-label' | 'children'> & {
 export function AlertClose({
   'aria-label': name = 'Dismiss',
   onClick,
-  size,
+  children,
   ...props
 }: AlertCloseProps) {
   function close(event: MouseEvent<HTMLButtonElement>) {
@@ -57,18 +59,9 @@ export function AlertClose({
   return (
     <Tooltip type="label">
       <TooltipTrigger
-        render={
-          <Button
-            variant="ghost"
-            tone="neutral"
-            {...props}
-            size={size ?? 'sm'}
-            aria-label={name}
-            onClick={close}
-          />
-        }
+        render={<ButtonPart {...props} slot="alert-close" aria-label={name} onClick={close} />}
       >
-        <XIcon aria-hidden />
+        {children ?? <span data-slot="alert-close-icon" aria-hidden />}
       </TooltipTrigger>
       <TooltipContent>{name}</TooltipContent>
     </Tooltip>

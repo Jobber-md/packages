@@ -1,7 +1,7 @@
 /*
  * AudioPlayer: the waveform to seek over, and under it play, the skips, the time, the speed and
- * the volume (`data-size='full'`, the default), or play, the waveform and the time in a row
- * (`compact`, a voice message). A card of its own (`data-variant='card'`, the default), or bare
+ * the volume (`data-size='full'`, or none), or play, the waveform and the time in a row
+ * (`compact`, a voice message). A card of its own (`data-variant='card'`, or none), or bare
  * inside another (a message's bubble); the skips hide in a narrow one. Its parts are its own primitive's (audio-player.primitive.ts) and the seek bar's, which
  * are ui-sdk's slider with slots of their own (`audio-player-seek*`, through withSlot), so
  * slider.css doesn't reach them. Needs tokens.css.
@@ -13,6 +13,8 @@
  * (`--audio-player-thumb-*`), the line where there is no waveform (`--audio-player-line-size`), the
  * play button (`--audio-player-play-*`) and the times (`--audio-player-time-*`).
  */
+@import './audio-player.look.css';
+
 @layer components {
   [data-slot='audio-player'] {
     container-type: inline-size;
@@ -27,7 +29,7 @@
       gap: var(--audio-player-gap, 0.5rem);
     }
 
-    &[data-variant='card'] {
+    &:is(:not([data-variant]), [data-variant='card']) {
       --ui-audio-player-p: var(--audio-player-padding, 0.5rem);
       --ui-audio-player-r: var(--audio-player-radius, var(--radius-xl));
       border-style: solid;
@@ -51,7 +53,7 @@
       opacity: var(--opacity-disabled);
     }
 
-    [data-slot='audio-player'][data-size='full'] & {
+    [data-slot='audio-player']:is(:not([data-size]), [data-size='full']) & {
       height: var(--audio-player-wave-height, 3rem);
     }
 
@@ -67,7 +69,7 @@
     inset: 0;
 
     /* Rounded concentrically with the card: its radius less the padding. */
-    [data-slot='audio-player'][data-variant='card'] & {
+    [data-slot='audio-player']:is(:not([data-variant]), [data-variant='card']) & {
       border-radius: max(0px, calc(var(--ui-audio-player-r) - var(--ui-audio-player-p)));
     }
 
@@ -134,27 +136,27 @@
   }
 
   /*
-   * Play: a solid round icon button (the button's look, button.css, solid and primary by the
-   * `data-variant` and `data-tone` on it) at the large size, its icon filled.
+   * Play: a solid round icon button (the button's look, button.css) at the large size, its icon
+   * filled: a triangle, and two bars while it plays (`data-playing`).
    */
   [data-slot='audio-player-play'] {
     width: var(--ui-button-height);
     height: var(--ui-button-height);
     border-radius: var(--audio-player-play-radius, var(--radius-pill));
 
-    & svg {
-      fill: currentcolor;
-    }
-
-    & svg:not([class*='size-']) {
-      width: var(--audio-player-play-icon-size, var(--size-icon-md));
-      height: var(--audio-player-play-icon-size, var(--size-icon-md));
+    &[data-playing] > [data-slot='audio-player-play-icon'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='3' width='5' height='18' rx='1'/%3E%3Crect x='5' y='3' width='5' height='18' rx='1'/%3E%3C/svg%3E");
     }
   }
 
+  [data-slot='audio-player-play-icon'] {
+    width: var(--audio-player-play-icon-size, var(--size-icon-md));
+    height: var(--audio-player-play-icon-size, var(--size-icon-md));
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='black' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'/%3E%3C/svg%3E");
+  }
+
   /*
-   * The skips: plain icon buttons (the button's look, button.css, ghost and neutral by the
-   * `data-variant` and `data-tone` on them), hidden in a narrow player. This rule comes after the
+   * The skips: plain icon buttons (the button's look, button.css), hidden in a narrow player. This rule comes after the
    * look's and hides them.
    */
   [data-slot='audio-player-skip'] {
@@ -168,6 +170,14 @@
     }
   }
 
+  [data-slot='audio-player-skip-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3C/svg%3E");
+
+    &[data-direction='forward'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8'/%3E%3Cpath d='M21 3v5h-5'/%3E%3C/svg%3E");
+    }
+  }
+
   [data-slot='audio-player-time'] {
     flex-shrink: 0;
     font-size: var(--audio-player-time-font-size, var(--text-xs));
@@ -175,7 +185,7 @@
     color: var(--audio-player-time-text, var(--text-neutral-muted));
     font-variant-numeric: tabular-nums;
 
-    [data-slot='audio-player'][data-size='full'] & {
+    [data-slot='audio-player']:is(:not([data-size]), [data-size='full']) & {
       margin-inline-start: 0.25rem;
     }
   }
@@ -185,12 +195,12 @@
   }
 
   /*
-   * The speed: a small ghost Button, narrower at its sides and as wide for every speed, its
-   * label muted under the pointer too, as the player's other controls are. With `[data-slot]`
-   * once more, so it outranks Button's own size, whose padding it changes, and under the pointer a neutral
-   * ghost's label (button.css), which it keeps muted.
+   * The speed and the sound: plain buttons (button.css), the speed a small one, narrow at their
+   * sides and as wide for every speed, muted under the pointer too, as the player's other controls
+   * are.
    */
-  [data-slot='audio-player-controls'] [data-slot='button'][data-slot] {
+  [data-slot='audio-player-speed'],
+  [data-slot='audio-player-mute'] {
     min-width: 3rem;
     padding-inline: 0.5rem;
     font-variant-numeric: tabular-nums;
@@ -199,6 +209,28 @@
       &:hover {
         color: var(--text-neutral-muted);
       }
+    }
+  }
+
+  [data-slot='audio-player-mute'] {
+    height: var(--ui-button-height);
+    gap: 0;
+    padding-inline: 0;
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
+  }
+
+  /* As loud as it is: two waves, one under half, a cross once muted. */
+  [data-slot='audio-player-mute-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z'/%3E%3Cpath d='M16 9a5 5 0 0 1 0 6'/%3E%3Cpath d='M19.364 18.364a9 9 0 0 0 0-12.728'/%3E%3C/svg%3E");
+
+    &[data-volume='low'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z'/%3E%3Cpath d='M16 9a5 5 0 0 1 0 6'/%3E%3C/svg%3E");
+    }
+
+    &[data-volume='off'] {
+      --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z'/%3E%3Cpath d='m16.5 14.5 5-5'/%3E%3Cpath d='m16.5 9.5 5 5'/%3E%3C/svg%3E");
     }
   }
 

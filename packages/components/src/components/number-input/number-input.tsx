@@ -1,13 +1,13 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/number-input';
-import { MinusIcon, PlusIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import type { NumberInputSize } from './number-input-variants.js';
 
 export {
   createNumberInputController,
@@ -19,7 +19,7 @@ type HeadlessNumberInputProps = ComponentProps<typeof Headless.NumberInput>;
 
 export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
   /** The box's height when it draws its own (no children): sm, md, lg, xl. */
-  size?: ControlSize | undefined;
+  size?: NumberInputSize | undefined;
 };
 
 /**
@@ -70,9 +70,9 @@ export function NumberInputScrubArea(props: Loose<HeadlessScrubAreaProps>) {
 type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 
 export function NumberInputGroup({
-  size = 'md',
+  size,
   ...props
-}: Loose<HeadlessGroupProps> & { size?: ControlSize | undefined }) {
+}: Loose<HeadlessGroupProps> & { size?: NumberInputSize | undefined }) {
   return <Headless.NumberInputGroup {...defined(props)} data-size={size} />;
 }
 
@@ -92,7 +92,7 @@ export function NumberInputDecrement({
 }: Loose<HeadlessDecrementProps>) {
   return (
     <Headless.NumberInputDecrement {...defined(props)} aria-label={label}>
-      {children ?? <MinusIcon aria-hidden />}
+      {children ?? <span data-slot="number-input-decrement-icon" aria-hidden />}
     </Headless.NumberInputDecrement>
   );
 }
@@ -107,7 +107,7 @@ export function NumberInputIncrement({
 }: Loose<HeadlessIncrementProps>) {
   return (
     <Headless.NumberInputIncrement {...defined(props)} aria-label={label}>
-      {children ?? <PlusIcon aria-hidden />}
+      {children ?? <span data-slot="number-input-increment-icon" aria-hidden />}
     </Headless.NumberInputIncrement>
   );
 }

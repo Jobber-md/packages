@@ -6,6 +6,8 @@
  * What a project may set (README, "Component tokens"): its padding, corners, type, fill, text and
  * shadow (`--skip-nav-*`).
  */
+@import './skip-nav.look.css';
+
 @layer components {
   [data-slot='skip-nav'] {
     position: absolute;

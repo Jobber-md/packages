@@ -11,6 +11,8 @@
  * computes from its own: concentric with them, and never under half of them, or a padding wider
  * than the radius would leave it square.
  */
+@import './card.look.css';
+
 @layer components {
   /* A card that is a link (`render={<Link />}`) shows the keyboard's ring around it. */
   [data-slot='card'] {
@@ -46,7 +48,7 @@
       overflow: hidden;
     }
 
-    &[data-variant='outline'] {
+    &:is(:not([data-variant]), [data-variant='outline']) {
       --ui-card-radius: var(--card-radius, var(--radius-lg));
       --card-inner-radius: max(
         calc(var(--ui-card-radius) / 2),
@@ -73,7 +75,7 @@
     }
 
     /* On a phone a large card steps down to the middle one, so its content keeps the width. */
-    &[data-variant='outline'][data-size='lg'] {
+    &:is(:not([data-variant]), [data-variant='outline'])[data-size='lg'] {
       @media (width < 48rem) {
         --ui-card-padding: var(--card-padding-md, var(--card-padding, var(--padding-surface-lg)));
         --ui-card-gap: var(--card-gap-md, var(--card-gap, 1rem));

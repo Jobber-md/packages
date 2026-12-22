@@ -2,6 +2,8 @@
  * AlertDialog: the same panel as Dialog (dialog.css), with no scroller: it scrolls itself when
  * taller than the screen. What a project may set is a dialog's: `--dialog-*`. Needs tokens.css.
  */
+@import './alert-dialog.look.css';
+
 @layer components {
   /*
    * The size spelled out: rendered in place, it may be a grid's child that sets `justify-self` on
@@ -52,7 +54,12 @@
 
   /*
    * The answers are a medium Button's look (button.css, whose lists hold them) on the dialog's
-   * close parts, under slots of their own; their `data-variant` and `data-tone` pick the colours
-   * as a Button's do: Cancel an outline neutral one, the action a solid one in its tone.
+   * close parts, under slots of their own: Cancel an outline neutral one, the action a solid one in
+   * its `data-tone`, primary without one.
    */
+
+  /* What throws the changes away takes the danger colours (tones.css), its focus too. */
+  [data-slot='alert-dialog-action'][data-discard]:focus-visible {
+    outline-color: var(--text-danger);
+  }
 }

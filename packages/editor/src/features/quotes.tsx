@@ -1,10 +1,10 @@
 'use client';
 
 import { useEditorState } from '@tiptap/react';
-import { QuoteIcon } from 'lucide-react';
 
 import { Toggle } from '@jobber-space/components/toggle';
 
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import { defineEditorFeature } from '../editor/editor-feature.js';
 import type { EditorFeature, EditorToolsProps } from '../editor/editor-feature.js';
@@ -31,7 +31,7 @@ function QuoteTool({ editor }: EditorToolsProps) {
         />
       }
     >
-      <QuoteIcon aria-hidden />
+      <EditorIcon name="quote" />
     </EditorTool>
   );
 }

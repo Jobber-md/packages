@@ -20,6 +20,8 @@
  * one `data-size`, the corners, the colours of a variant, and those of a pressed chip
  * (`--chip-selected-*`), the same for every variant and tone.
  */
+@import './chip.look.css';
+
 @layer components {
   [data-slot='chip-group'] {
     display: flex;
@@ -119,7 +121,10 @@
      * colour itself the ink would let the page or the strip show through, and as a layer that
      * fades the label above it would seem to jump.
      */
-    &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
+    &:where(
+      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']) *,
+      :not([data-slot='chip-group'] *)
+    ) {
       border-color: var(--chip-outline-border, var(--border-neutral));
       background-color: var(--chip-outline-bg, var(--surface));
       color: var(--chip-outline-text, var(--text-neutral));
@@ -211,7 +216,11 @@
      * apart from the white chips around on the grey page, and reads as the one not pressed.
      */
     &:where(
-      [data-slot='chip-group'][data-variant='outline'][data-tone='primary'] *,
+      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']):is(
+          :not([data-tone]),
+          [data-tone='primary']
+        )
+        *,
       :not([data-slot='chip-group'] *)
     ) {
       &[data-pressed] {
@@ -227,7 +236,9 @@
       }
     }
 
-    &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
+    &:where(
+      [data-slot='chip-group'][data-variant='subtle']:is(:not([data-tone]), [data-tone='primary']) *
+    ) {
       &[data-pressed] {
         border-color: var(--chip-selected-border, transparent);
         background-color: var(--chip-selected-bg, var(--bg-brand-action));
@@ -250,7 +261,10 @@
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
-    &:where([data-slot='chip-group'][data-variant='outline'] *, :not([data-slot='chip-group'] *)) {
+    &:where(
+      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']) *,
+      :not([data-slot='chip-group'] *)
+    ) {
       color: var(--chip-count-text, var(--text-neutral-muted));
     }
 
@@ -265,13 +279,20 @@
       }
 
       &:where(
-        [data-slot='chip-group'][data-variant='outline'][data-tone='primary'] *,
+        [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']):is(
+            :not([data-tone]),
+            [data-tone='primary']
+          )
+          *,
         :not([data-slot='chip-group'] *)
       ) {
         color: var(--chip-selected-text, var(--text-on-primary));
       }
 
-      &:where([data-slot='chip-group'][data-variant='subtle'][data-tone='primary'] *) {
+      &:where(
+        [data-slot='chip-group'][data-variant='subtle']:is(:not([data-tone]), [data-tone='primary'])
+          *
+      ) {
         color: var(--chip-selected-text, var(--text-on-brand-action));
       }
     }

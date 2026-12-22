@@ -1,12 +1,14 @@
 /*
  * Combobox: an input in a text input's frame with its buttons over its end (`overlay-group` and
- * `overlay-*`, shared/control.css), or among the chips of what is chosen (`control-group`),
- * that opens a list in a raised panel (`popup-surface`, shared/popup.css) of `list-row`
- * options (shared/list.css). `data-size` on the input or the chips is the field's height, sm
+ * `overlay-*`, looks/control.css), or among the chips of what is chosen (`control-group`),
+ * that opens a list in a raised panel (`popup-surface`, looks/popup.css) of `list-row`
+ * options (looks/list.css). `data-size` on the input or the chips is the field's height, sm
  * 32, md 36 (the default), lg 40, xl 44 px by --density. What a project may set (README,
  * "Component tokens"): the field's `--input-*`, the list's `--popup-*` and `--popup-item-*`, and a
  * chosen option's chip in the field (`--combobox-chip-*`). Needs tokens.css.
  */
+@import './combobox.look.css';
+
 @layer components {
   [data-slot='combobox-label'] {
     font-size: var(--text-sm);
@@ -193,7 +195,8 @@
       display: block;
     }
 
-    & svg:not([class*='size-']) {
+    & svg:not([class*='size-']),
+    & > [data-slot='combobox-chip-remove-icon'] {
       width: var(--size-icon-xs);
       height: var(--size-icon-xs);
     }
@@ -214,7 +217,8 @@
       justify-content: center;
       align-self: stretch;
 
-      & svg:not([class*='size-']) {
+      & svg:not([class*='size-']),
+      & > [data-slot='combobox-chip-remove-icon'] {
         width: var(--size-icon-sm);
         height: var(--size-icon-sm);
       }
@@ -230,7 +234,8 @@
   }
 
   /* The check is smaller than the row's icons: after list-row's rule, which sizes them. */
-  [data-slot='combobox-item-indicator'] > svg:not([class*='size-']) {
+  [data-slot='combobox-item-indicator'] > svg:not([class*='size-']),
+  [data-slot='combobox-item-indicator-icon'] {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
   }

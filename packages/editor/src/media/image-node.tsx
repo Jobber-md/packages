@@ -2,8 +2,6 @@
 
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import type { ReactNodeViewProps } from '@tiptap/react';
-import { ImageIcon, RectangleHorizontalIcon, SquareIcon } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 
 import { ImageSize, MediaNode } from '../document/index.js';
 import { useEditorTexts } from '../editor/editor-context.js';
@@ -19,6 +17,7 @@ import {
   useFileSource,
   useUpload,
 } from './node-parts.js';
+import type { NodeToolProps } from './node-parts.js';
 
 /** The schema's media nodes, edited through their React views. */
 export const EditableImage = ImageNode.extend({
@@ -27,11 +26,11 @@ export const EditableImage = ImageNode.extend({
   },
 });
 
-const sizeIcons: Record<ImageSize, LucideIcon> = {
-  small: SquareIcon,
-  medium: RectangleHorizontalIcon,
-  full: ImageIcon,
-};
+const sizeActions = {
+  small: 'sizeSmall',
+  medium: 'sizeMedium',
+  full: 'sizeFull',
+} as const satisfies Record<ImageSize, NodeToolProps['action']>;
 
 const sizeTexts = {
   small: 'imageSmall',
@@ -53,19 +52,15 @@ function ImageView(props: ReactNodeViewProps) {
         label={texts.image}
         tools={
           <>
-            {Object.values(ImageSize).map((option) => {
-              const Icon = sizeIcons[option];
-              return (
-                <NodeTool
-                  key={option}
-                  label={texts[sizeTexts[option]]}
-                  pressed={size === option}
-                  onClick={() => props.updateAttributes({ size: option })}
-                >
-                  <Icon aria-hidden />
-                </NodeTool>
-              );
-            })}
+            {Object.values(ImageSize).map((option) => (
+              <NodeTool
+                key={option}
+                action={sizeActions[option]}
+                label={texts[sizeTexts[option]]}
+                pressed={size === option}
+                onClick={() => props.updateAttributes({ size: option })}
+              />
+            ))}
             <span data-slot="text-editor-media-actions">
               <FileTools props={props} kind={MediaNode.Image} />
             </span>

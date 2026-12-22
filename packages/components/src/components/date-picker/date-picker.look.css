@@ -1,0 +1,375 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what date-picker.css shares with others. */
+@layer components {
+  [data-slot='date-picker-group'] {
+    --ui-input-height: var(--input-height-md, var(--input-height, var(--height-control-md)));
+
+    &[data-size='sm'] {
+      --ui-input-height: var(--input-height-sm, var(--input-height, var(--height-control-sm)));
+    }
+
+    &[data-size='lg'] {
+      --ui-input-height: var(--input-height-lg, var(--input-height, var(--height-control-lg)));
+    }
+
+    &[data-size='xl'] {
+      --ui-input-height: var(--input-height-xl, var(--input-height, var(--height-control-xl)));
+    }
+  }
+
+  :is([data-slot='date-picker-group'], [data-slot='date-picker-input']) {
+    font-size: var(--input-font-size, var(--text-md));
+    line-height: var(--input-line-height, var(--text-md--line-height));
+
+    @media (pointer: coarse) {
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  [data-slot='date-picker-group'] {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--ui-input-height, var(--input-height-md, var(--input-height, var(--height-control-md))));
+    border-style: solid;
+    border-width: var(--input-border-width, 1px);
+    border-color: var(--input-border, var(--border-control));
+    border-radius: var(--input-radius, var(--radius-md));
+    background-color: var(--input-bg, var(--surface));
+    transition-property: border-color;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--input-border-hover, var(--border-control-hover));
+      }
+    }
+
+    &:focus-within {
+      border-color: var(--focus);
+      outline-style: solid;
+      outline-width: 1px;
+      outline-color: var(--focus);
+    }
+
+    &:is([data-invalid], :has([aria-invalid='true'])) {
+      border-color: var(--border-danger);
+
+      &:focus-within {
+        outline-color: var(--text-danger);
+      }
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: var(--opacity-disabled);
+    }
+
+    &:is([data-readonly], :has([data-readonly])) {
+      background-color: var(--surface-muted);
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--input-border, var(--border-control));
+        }
+      }
+    }
+  }
+
+  :is([data-slot='date-picker-input'], [data-slot='date-picker-trigger']) {
+    &:first-child {
+      border-start-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-start-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+    }
+
+    &:last-child {
+      border-start-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+      border-end-end-radius: calc(var(--input-radius, var(--radius-md)) - var(--input-border-width, 1px));
+    }
+  }
+
+  [data-slot='date-picker-input'] {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding-inline: var(--input-padding, 0.5rem);
+    background-color: transparent;
+    color: var(--input-text, var(--text-neutral));
+    outline-style: none;
+
+    &::placeholder {
+      color: var(--input-placeholder, var(--text-neutral-subtle));
+    }
+  }
+
+  [data-slot='date-picker-trigger'] {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 100%;
+    color: var(--text-neutral-muted);
+    outline-style: none;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+        color: var(--text-neutral);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    &:focus-visible {
+      background-color: var(--bg-neutral-subtle-hover);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+    }
+  }
+}
+
+@layer components {
+  :is([data-slot='date-picker-clear'], [data-slot='date-picker-preset'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel']):focus-visible {
+    outline-style: solid;
+    outline-width: 2px;
+    outline-offset: 2px;
+    outline-color: var(--focus);
+  }
+}
+
+@layer components {
+  :is([data-slot='date-picker-preset-icon'], [data-slot='date-picker-trigger-icon'], [data-slot='date-range-picker-button-icon']) {
+    display: block;
+    flex-shrink: 0;
+    background-color: currentcolor;
+    -webkit-mask: var(--ui-icon) center / contain no-repeat;
+    mask: var(--ui-icon) center / contain no-repeat;
+
+    @media (forced-colors: active) {
+      background-color: ButtonText;
+    }
+  }
+
+  [data-slot='date-picker-preset-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  :is([data-slot='date-picker-trigger-icon'], [data-slot='date-range-picker-button-icon']) {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect x='3' y='3' width='18' height='18' rx='2'/%3E%3Cpath d='M3 9h18'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  [data-slot='date-picker-content'] {
+    --ui-popup-r: var(--popup-radius, var(--radius-lg));
+    --ui-popup-border-width: var(--popup-border-width, 1px);
+    --ui-item-r: max(var(--radius-sm), calc(var(--ui-popup-r) - var(--ui-popup-p, 0px) - var(--ui-popup-border-width)));
+    border-style: solid;
+    border-width: var(--ui-popup-border-width);
+    border-color: var(--popup-border, var(--border-neutral));
+    border-radius: var(--ui-popup-r);
+    background-color: var(--popup-bg, var(--surface-overlay));
+    color: var(--popup-text, var(--text-neutral));
+    box-shadow: var(--popup-shadow, var(--elevation-overlay));
+    outline-style: none;
+  }
+
+  [data-slot='date-picker-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+
+  [data-slot='date-picker-content'] {
+    &[data-presentation='popover'] {
+      position: fixed;
+    }
+  }
+
+  [data-slot='date-picker-content'] {
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    &[data-ending-style] {
+      transition-duration: var(--transition-duration-fast);
+    }
+
+    &[data-instant] {
+      transition-property: none;
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 0.98;
+      opacity: 0;
+    }
+  }
+
+  [data-slot='date-picker-content'] {
+    --ui-sheet-r: var(--sheet-radius, var(--radius-xl));
+    --ui-sheet-p: var(--sheet-padding, 1rem);
+    --sheet-backdrop: var(--backdrop);
+
+    &[data-presentation='sheet'] {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      max-height: var(--max-height-sheet);
+      padding-inline: var(--ui-sheet-p);
+      padding-top: var(--ui-sheet-p);
+      padding-bottom: max(env(safe-area-inset-bottom), var(--ui-sheet-p));
+      border-width: 0;
+      border-top-left-radius: var(--ui-sheet-r);
+      border-top-right-radius: var(--ui-sheet-r);
+      border-bottom-right-radius: 0;
+      border-bottom-left-radius: 0;
+      box-shadow: var(--sheet-shadow, var(--elevation-sheet));
+
+      &:is([data-starting-style], [data-ending-style]) {
+        scale: 1;
+        opacity: 1;
+      }
+
+      & [data-slot$='-item'] {
+        min-height: max(var(--ui-popup-item-height, 0px), var(--height-tap));
+      }
+    }
+  }
+}
+
+@layer components {
+  @media (pointer: coarse) {
+    :is([data-slot='date-picker-clear'], [data-slot='date-picker-trigger'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel'])::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+}
+
+@layer components {
+  :is([data-slot='date-picker-clear'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel']) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--button-font-weight, 500);
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--transition-duration-fast);
+    transition-timing-function: var(--ease-out);
+
+    &:active {
+      scale: var(--scale-press);
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: var(--opacity-disabled);
+    }
+
+    &[data-disabled] {
+      opacity: var(--opacity-disabled);
+
+      &:not([aria-disabled='true']) {
+        pointer-events: none;
+      }
+    }
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    &[data-pending] {
+      cursor: progress;
+
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
+        display: none;
+      }
+    }
+
+    & svg {
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--ui-button-icon-size, var(--size-icon-md));
+      height: var(--ui-button-icon-size, var(--size-icon-md));
+    }
+
+    &[data-variant='outline'] {
+      border-style: solid;
+      border-width: var(--button-border-width, 1px);
+    }
+  }
+
+  :is([data-slot='date-picker-clear'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel']) {
+    --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
+    --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));
+    --ui-button-gap: var(--button-gap-md, var(--button-gap, var(--gap-control-md)));
+    --ui-button-font-size: var(--button-font-size-md, var(--button-font-size, var(--text-md)));
+    --ui-button-line-height: var(--button-line-height-md, var(--button-line-height, var(--text-md--line-height)));
+    --ui-button-icon-size: var(--button-icon-size-md, var(--button-icon-size, var(--size-icon-md)));
+
+    &:is([data-size='sm'], [data-slot='date-picker-clear'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-cancel']) {
+      --ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)));
+      --ui-button-padding: var(--button-padding-sm, var(--button-padding, var(--padding-control-sm)));
+      --ui-button-gap: var(--button-gap-sm, var(--button-gap, var(--gap-control-sm)));
+      --ui-button-font-size: var(--button-font-size-sm, var(--button-font-size, var(--text-sm)));
+      --ui-button-line-height: var(--button-line-height-sm, var(--button-line-height, var(--text-sm--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-sm, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='lg'] {
+      --ui-button-height: var(--button-height-lg, var(--button-height, var(--height-control-lg)));
+      --ui-button-padding: var(--button-padding-lg, var(--button-padding, var(--padding-control-lg)));
+      --ui-button-gap: var(--button-gap-lg, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-lg, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-lg, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-lg, var(--button-icon-size, var(--size-icon-md)));
+    }
+
+    &[data-size='xl'] {
+      --ui-button-height: var(--button-height-xl, var(--button-height, var(--height-control-xl)));
+      --ui-button-padding: var(--button-padding-xl, var(--button-padding, var(--padding-control-xl)));
+      --ui-button-gap: var(--button-gap-xl, var(--button-gap, var(--gap-control-md)));
+      --ui-button-font-size: var(--button-font-size-xl, var(--button-font-size, var(--text-md)));
+      --ui-button-line-height: var(--button-line-height-xl, var(--button-line-height, var(--text-md--line-height)));
+      --ui-button-icon-size: var(--button-icon-size-xl, var(--button-icon-size, var(--size-icon-md)));
+    }
+  }
+
+  :is([data-slot='date-picker-clear'], [data-slot='date-range-picker-apply'], [data-slot='date-range-picker-button'], [data-slot='date-range-picker-cancel']) {
+    height: var(--ui-button-height);
+    gap: var(--ui-button-gap);
+    padding-inline: var(--ui-button-padding);
+    font-size: var(--ui-button-font-size);
+    line-height: var(--ui-button-line-height);
+    border-radius: var(--button-radius, var(--radius-md));
+  }
+}

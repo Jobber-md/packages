@@ -90,19 +90,20 @@
     "test": "node --test test/*.test.mjs",
     "default-theme": "node scripts/default-theme.mjs",
     "bridge": "node scripts/bridge.mjs",
-    "component-tokens": "node scripts/component-tokens.mjs"
+    "component-tokens": "node scripts/component-tokens.mjs",
+    "looks": "node scripts/looks.mjs"
   },
   "dependencies": {
     "@jobber-space/utils": "workspace:^",
-    "@ui-sdk/core": "0.1.0-beta.25",
-    "@ui-sdk/react": "0.1.0-beta.25",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "country-flag-icons": "^1.6.20",
-    "libphonenumber-js": "^1.13.18",
-    "lucide-react": "catalog:"
+    "libphonenumber-js": "^1.13.18"
   },
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "postcss": "8.5.23",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwindcss": "catalog:",

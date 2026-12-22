@@ -2,9 +2,9 @@
 
 import { NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react';
 import type { ReactNodeViewProps } from '@tiptap/react';
-import { VideoIcon } from 'lucide-react';
 
 import { MediaNode } from '../document/index.js';
+import { EditorIcon } from '../editor-icon.js';
 import { useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
 import { VideoNode } from '../schema/index.js';
@@ -37,7 +37,7 @@ function VideoView(props: ReactNodeViewProps) {
         label={texts.video}
         tools={
           <>
-            <VideoIcon data-slot="text-editor-media-icon" aria-hidden />
+            <EditorIcon name="video" slot="text-editor-media-icon" />
             <span data-slot="text-editor-media-actions">
               <FileTools props={props} kind={MediaNode.Video} />
             </span>

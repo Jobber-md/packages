@@ -63,7 +63,7 @@ export type FieldProps = Loose<HeadlessFieldProps> & {
  * Left out, the field shows the browser's own validation after a submit, which a `Form`
  * (`noValidate`) never has.
  */
-export function Field({ orientation = 'vertical', ...props }: FieldProps) {
+export function Field({ orientation, ...props }: FieldProps) {
   return <Headless.Field {...defined(props)} data-orientation={orientation} />;
 }
 

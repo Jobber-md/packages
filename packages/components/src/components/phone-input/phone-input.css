@@ -1,9 +1,11 @@
 /*
  * PhoneInput: the country's button (its flag and calling code) at the start of a control group's
- * frame (`control-group`, shared/control.css), the number after it, a line between
+ * frame (`control-group`, looks/control.css), the number after it, a line between
  * them. `data-size` is its height, sm 32, md 36 (the default), lg 40, xl 44 px by --density. Its
  * list is Select's (select.css). Needs tokens.css.
  */
+
+@import './phone-input.look.css';
 
 @layer components {
   [data-slot='phone-input'] {
@@ -70,30 +72,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  [data-slot='phone-input-chevron'] {
+  [data-slot='phone-input-chevron-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
     color: var(--text-neutral-subtle);
-
-    &:not([class*='size-']) {
-      width: var(--size-icon-sm);
-      height: var(--size-icon-sm);
-    }
-  }
-
-  /* The country's name, which the trigger reads out: only its flag shows. */
-  [data-slot='phone-input-country-name'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 
   /* No country chosen yet. */
-  [data-slot='phone-input-globe'] {
+  [data-slot='phone-input-globe-icon'] {
     width: var(--size-icon-md);
     height: var(--size-icon-md);
   }

@@ -38,13 +38,14 @@
       "types": "./dist/document/index.d.ts",
       "default": "./dist/document/index.js"
     },
-    "./editor.css": "./dist/editor.css"
+    "./editor.css": "./dist/editor.css",
+    "./required.css": "./dist/required.css"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/editor.css dist/editor.css",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && cp src/*.css dist/",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test test/*.test.mjs",
@@ -72,8 +73,7 @@
     "@tiptap/extensions": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
-    "@tiptap/static-renderer": "^3.35.2",
-    "lucide-react": "catalog:"
+    "@tiptap/static-renderer": "^3.35.2"
   },
   "devDependencies": {
     "@jobber-space/components": "workspace:*",

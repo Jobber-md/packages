@@ -85,6 +85,7 @@ import { sliderStory } from './stories/slider';
 import { sortableStory } from './stories/sortable';
 import { spinnerStory } from './stories/spinner';
 import { statusStory } from './stories/status';
+import { stepperStory } from './stories/stepper';
 import { switchStory } from './stories/switch';
 import { tableStory } from './stories/table';
 import { tabsStory } from './stories/tabs';
@@ -217,6 +218,7 @@ export const stories: readonly StoryEntry[] = [
   breadcrumbStory,
   contentsStory,
   paginationStory,
+  stepperStory,
   navigationMenuStory,
   menubarStory,
   sidebarStory,

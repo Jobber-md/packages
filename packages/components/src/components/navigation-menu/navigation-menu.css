@@ -17,6 +17,8 @@
  * and in an app's top bar, theirs, with the line under the current one (`--navigation-menu-bar-*`,
  * `--navigation-menu-bar-selected-border`, `-border-width`). The popup is `--popup-*`.
  */
+@import './navigation-menu.look.css';
+
 @layer components {
   [data-slot='navigation-menu'] {
     position: relative;

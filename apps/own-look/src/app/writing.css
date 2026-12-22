@@ -1,0 +1,311 @@
+/*
+ * The form's fields and the text editor: a typewriter with its page. The tools are letters, not
+ * icons, and what they are for is told by `data-icon` and `data-action`.
+ */
+.writing {
+  display: grid;
+  gap: 1.5rem;
+  width: min(36rem, calc(100vw - 2.5rem));
+
+  > h2 {
+    margin: 0;
+  }
+
+  form {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  [data-slot='field'] {
+    width: 100%;
+  }
+}
+
+/* The switch: a word at each end of a slot. */
+[data-slot='field'][data-form-part='switch'] {
+  grid-template-columns: 1fr auto;
+}
+
+[data-slot='switch'] {
+  box-sizing: border-box;
+  width: 3.5rem;
+  height: 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 2px;
+  background: none;
+  text-align: start;
+
+  &[data-checked] {
+    background: var(--ink);
+    text-align: end;
+  }
+}
+
+[data-slot='switch-thumb'] {
+  display: inline-block;
+  width: 1.25rem;
+  height: 100%;
+  background: var(--alarm);
+  vertical-align: top;
+}
+
+[data-slot='form-checkbox-row'] {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* The page in the typewriter. */
+[data-slot='text-editor'] {
+  border: 2px solid var(--ink);
+  background: var(--card);
+
+  &[data-invalid] {
+    border: 4px double var(--alarm);
+  }
+
+  > [data-slot='toolbar'] {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    border-bottom: 2px solid var(--ink);
+    padding: 0.5rem 0.75rem;
+    background: var(--paper);
+  }
+}
+
+[data-slot='text-editor-history'] {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}
+
+/* Every button of the editor is a word. */
+:is(
+  [data-editor-part='tool'],
+  [data-slot='text-editor-media-tool'],
+  [data-slot^='text-editor-link-']:is(button),
+  [data-slot^='text-editor-embed-']:is(button)
+) {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+
+  &:is([data-pressed], [aria-pressed='true']) {
+    background: var(--ink);
+    color: var(--card);
+  }
+
+  &:is([data-action='remove'], [data-slot='text-editor-link-remove']) {
+    color: var(--alarm);
+  }
+}
+
+[data-slot='text-editor-link-apply'],
+[data-slot='text-editor-embed-insert'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+[data-slot='text-editor-link-fields'],
+[data-slot='text-editor-embed-fields'] {
+  display: grid;
+  gap: 1rem;
+}
+
+[data-slot='text-editor-link-actions'],
+[data-slot='text-editor-link-buttons'] {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-editor-part='link-bubble'] {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-icon='bold'] {
+  --word: 'b';
+
+  font-weight: 700;
+}
+
+[data-icon='italic'] {
+  --word: 'i';
+
+  font-style: italic;
+}
+
+[data-icon='highlight'] {
+  --word: 'ink';
+}
+
+[data-icon='link'] {
+  --word: 'link';
+}
+
+[data-icon='unlink'] {
+  --word: 'unlink';
+}
+
+[data-icon='edit'] {
+  --word: 'edit';
+}
+
+[data-icon='bulletList'] {
+  --word: '*';
+}
+
+[data-icon='orderedList'] {
+  --word: '1.';
+}
+
+[data-icon='quote'] {
+  --word: '">';
+}
+
+[data-icon='table'] {
+  --word: 'table';
+}
+
+[data-icon='heading2'] {
+  --word: 'H2';
+}
+
+[data-icon='heading3'] {
+  --word: 'H3';
+}
+
+[data-icon='image'] {
+  --word: 'photo';
+}
+
+[data-icon='video'] {
+  --word: 'film';
+}
+
+[data-icon='embed'] {
+  --word: 'tape';
+}
+
+[data-icon='undo'] {
+  --word: '<-';
+}
+
+[data-icon='redo'] {
+  --word: '->';
+}
+
+[data-icon='remove'] {
+  --word: 'tear out';
+}
+
+[data-icon='replace'] {
+  --word: 'swap';
+}
+
+[data-icon='cancel'] {
+  --word: 'stop';
+}
+
+[data-icon='sizeSmall'] {
+  --word: 's';
+}
+
+[data-icon='sizeMedium'] {
+  --word: 'm';
+}
+
+[data-icon='sizeFull'] {
+  --word: 'l';
+}
+
+[data-icon='unavailable'] {
+  --word: 'x';
+}
+
+[data-icon='warning'] {
+  --word: '!';
+}
+
+/* The text, written and read alike. */
+[data-slot='text-editor-content'],
+[data-slot='text-view'] {
+  padding: 1rem;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  mark {
+    background: none;
+    color: inherit;
+    text-decoration: underline double var(--alarm);
+  }
+
+  a {
+    color: var(--alarm);
+  }
+
+  figure {
+    margin: 1rem 0;
+  }
+
+  .selectedCell {
+    background: var(--paper);
+  }
+
+  :is(td, th) {
+    border: 1px dashed var(--ink);
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+[data-slot='text-editor-content'] {
+  min-height: 10rem;
+  outline: 0;
+
+  &[data-size='sm'] {
+    min-height: 5rem;
+  }
+
+  .is-editor-empty:first-child::before {
+    opacity: 0.6;
+  }
+}
+
+[data-slot='text-view'] {
+  border-inline-start: 4px double var(--ink);
+}
+
+[data-slot='text-editor-media'] {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  border: 2px dashed var(--ink);
+  padding: 0.5rem;
+
+  &[data-selected] {
+    border-style: solid;
+  }
+}
+
+[data-slot='text-editor-media-tools'] {
+  display: flex;
+  gap: 0.75rem;
+}
+
+[data-slot='text-editor-media-actions'] {
+  display: flex;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+}

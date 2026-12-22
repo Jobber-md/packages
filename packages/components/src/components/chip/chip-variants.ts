@@ -1,4 +1,4 @@
-import type { Extended } from '#/styles/extension.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /*
  * Chip's axes, apart from chip.tsx: that file is a client module, and a server component (the
@@ -13,10 +13,10 @@ export const chipVariants = {
 } as const;
 
 /** How a chip looks before it's pressed: white with a border, or a light layer of the text's colour. */
-export type ChipVariant = (typeof chipVariants.variant)[number];
+export type ChipVariant = VariantOf<'chip', 'variant', (typeof chipVariants.variant)[number]>;
 
 /** How a pressed chip stands out: the brand's colour, or the inverse surface. */
-export type ChipTone = (typeof chipVariants.tone)[number];
+export type ChipTone = VariantOf<'chip', 'tone', (typeof chipVariants.tone)[number]>;
 
-/** 28 or 32 px tall, or a size the app added (`ThemeExtensions`). */
-export type ChipSize = Extended<(typeof chipVariants.size)[number], 'chipSize'>;
+/** 28 or 32 px tall. */
+export type ChipSize = VariantOf<'chip', 'size', (typeof chipVariants.size)[number]>;

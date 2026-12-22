@@ -1,0 +1,553 @@
+/*
+ * The catalogue's parts in the same card file look: what leads around it, and its data. Where the
+ * marks of a chart stand, what a diagram's canvas does and what scrolls is required.css's.
+ */
+h2 {
+  margin: 0;
+}
+
+/* Every part's icon is a word or a sign of the typewriter's own, in place of the kit's drawings. */
+[data-slot='accordion-icon']::before,
+[data-slot='navigation-menu-chevron']::before,
+[data-slot='tree-indicator-icon']::before,
+[data-slot='sidebar-nav-indicator-icon']::before {
+  content: '[+]';
+}
+
+:is([data-slot='accordion-trigger'], [data-slot='navigation-menu-trigger'])[aria-expanded='true']
+  > span::before,
+[data-slot='tree-item'][aria-expanded='true']
+  > [data-slot='tree-label']
+  [data-slot='tree-indicator-icon']::before,
+[data-slot='sidebar-nav-indicator'][data-open] > [data-slot='sidebar-nav-indicator-icon']::before {
+  content: '[-]';
+}
+
+[data-slot='breadcrumb-separator-icon']::before {
+  content: '/';
+}
+
+[data-slot='pagination-previous-icon']::before,
+[data-slot='calendar-previous-icon']::before,
+[data-slot='carousel-previous-icon']::before {
+  content: '<-';
+}
+
+[data-slot='pagination-next-icon']::before,
+[data-slot='calendar-next-icon']::before,
+[data-slot='carousel-next-icon']::before {
+  content: '->';
+}
+
+[data-slot='pagination-ellipsis-icon']::before {
+  content: '...';
+}
+
+[data-slot='calendar-dropdown-icon']::before {
+  content: ' v';
+}
+
+[data-slot='sortable-handle-icon']::before {
+  content: '::';
+}
+
+[data-slot='sidebar-trigger-icon']::before {
+  content: '[fold]';
+}
+
+[data-zoom='in'] > [data-slot='diagram-zoom-icon']::before {
+  content: '+';
+}
+
+[data-zoom='out'] > [data-slot='diagram-zoom-icon']::before {
+  content: '-';
+}
+
+[data-zoom='fit'] > [data-slot='diagram-zoom-icon']::before {
+  content: 'all';
+}
+
+/* The buttons inside the parts: words, with no frame of Button's. */
+[data-slot='accordion-trigger'],
+[data-slot='navigation-menu-trigger'],
+[data-slot='sidebar-trigger'],
+[data-slot='sidebar-nav-item'],
+[data-slot='sortable-handle'],
+[data-slot='tabs-tab'],
+[data-slot='toolbar-button'],
+[data-slot^='pagination-'],
+[data-slot^='calendar-'],
+[data-slot^='carousel-'] {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+:is(button, [role='button'], a)[data-slot] {
+  cursor: pointer;
+
+  &[data-disabled] {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+[data-slot='navigation-menu-list'],
+[data-slot='breadcrumb-list'],
+[data-slot='pagination-list'] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='navigation-menu-link'],
+[data-slot='breadcrumb-link'],
+[data-slot='text-link'] {
+  color: inherit;
+}
+
+[data-slot='text-link'][data-underline='dotted'] {
+  text-decoration-style: dotted;
+  text-underline-offset: 4px;
+}
+
+:is([aria-current='page'], [data-current]) {
+  font-weight: 700;
+}
+
+[data-slot='navigation-menu-content'] {
+  border: 2px solid var(--ink);
+  padding: 1rem;
+  background: var(--card);
+}
+
+/* Sidebar: the desk's own list beside its page, with a line between them. */
+.desk {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 14rem;
+  border: 2px solid var(--ink);
+  background: var(--card);
+}
+
+[data-slot='sidebar'] {
+  width: 12rem;
+  border-right: 2px solid var(--ink);
+  padding: 1rem;
+}
+
+/* Folded by hand, or by itself on a tablet: the names alone, their lists fly out. */
+html[data-sidebar='closed'] [data-slot='sidebar'] {
+  width: 5rem;
+
+  [data-slot='sidebar-nav-panel'],
+  [data-slot='sidebar-nav-indicator'] {
+    display: none;
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  html[data-sidebar='auto'] [data-slot='sidebar'] {
+    width: 5rem;
+
+    [data-slot='sidebar-nav-panel'],
+    [data-slot='sidebar-nav-indicator'] {
+      display: none;
+    }
+  }
+}
+
+.desk > div {
+  flex: 1;
+  padding: 1rem;
+}
+
+:is([data-slot='sidebar-menu'], [data-slot='sidebar-nav-panel'], [data-slot='tree-group']) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='sidebar-nav-panel'] {
+  padding-left: 1rem;
+}
+
+/* Stepper: a stamp card, a box to tick for each step and no line between them. */
+[data-slot='stepper'] {
+  width: 100%;
+}
+
+[data-slot='stepper-list'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='stepper-item'] {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  &[data-current] {
+    font-weight: 700;
+  }
+}
+
+[data-slot='stepper-trigger'] {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+[data-slot='stepper-indicator']::before {
+  content: '[ ]';
+}
+
+[data-slot='stepper-indicator'][data-complete]::before {
+  content: '[x]';
+}
+
+[data-slot='stepper-panel'] {
+  margin-bottom: 1rem;
+}
+
+[data-slot='stepper-previous'],
+[data-slot='stepper-next'] {
+  border: 2px solid var(--ink);
+  margin-right: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+/* Tabs: dividers standing on the line, or slips of paper for `notes`. */
+[data-slot='tabs'] {
+  width: 100%;
+}
+
+[data-slot='tabs-list'] {
+  display: flex;
+  gap: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+[data-slot='tabs-tab'] {
+  padding: 0.25rem 0;
+
+  &[data-selected] {
+    font-weight: 700;
+    text-decoration: underline 4px;
+    text-underline-offset: 6px;
+  }
+
+  &[data-variant='notes'] {
+    border: 1px solid var(--ink);
+    padding: 0.5rem 1rem;
+
+    &[data-selected] {
+      background: var(--ink);
+      color: var(--card);
+      text-decoration: none;
+      rotate: -2deg;
+    }
+  }
+}
+
+[data-slot='tabs-indicator'] {
+  display: none;
+}
+
+[data-slot='tabs-panel'] {
+  padding-top: 1rem;
+}
+
+[data-slot='tree-group'] {
+  padding-left: 2rem;
+}
+
+[data-slot='table'] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-slot='table-head'],
+[data-slot='table-cell'] {
+  border-bottom: 1px dashed var(--ink);
+  padding: 0.5rem 0;
+  text-align: start;
+
+  &[data-kind='fact'] {
+    text-align: end;
+  }
+}
+
+[data-slot='accordion'] {
+  width: 100%;
+}
+
+[data-slot='accordion-header'] {
+  margin: 0;
+  font-size: 1rem;
+}
+
+[data-slot='accordion-trigger'] {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border-bottom: 1px dashed var(--ink);
+  padding: 0.5rem 0;
+}
+
+/* Checkbox and Radio: a crossed box and an inked ring. */
+[data-slot='checkbox'],
+[data-slot='radio'] {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 0;
+  background: var(--card);
+  color: var(--alarm);
+  font: inherit;
+  vertical-align: middle;
+}
+
+[data-slot='checkbox'][data-checked] [data-slot='checkbox-check']::before {
+  content: 'x';
+}
+
+[data-slot='checkbox'][data-indeterminate] [data-slot='checkbox-dash']::before {
+  content: '-';
+}
+
+[data-slot='radio'] {
+  border-radius: 50%;
+
+  &[data-checked] {
+    border-width: 6px;
+  }
+}
+
+[data-slot='radio-group'] {
+  display: flex;
+  gap: 1rem;
+}
+
+[data-slot='sortable-group'] {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='sortable-handle'] {
+  padding: 0 0.5rem;
+  cursor: grab;
+}
+
+[data-link-overlay] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  border: 2px solid var(--ink);
+  padding: 1rem;
+}
+
+[data-slot='link-overlay-link'] {
+  color: inherit;
+}
+
+/* Calendar: a ruled page, the day chosen inked. */
+[data-slot='calendar'] {
+  position: relative;
+  border: 2px solid var(--ink);
+  padding: 1rem;
+  background: var(--card);
+}
+
+[data-slot='calendar-nav'] {
+  display: flex;
+  justify-content: space-between;
+}
+
+[data-slot='calendar-caption'] {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+}
+
+[data-slot='calendar-day'] {
+  width: 2.25rem;
+  height: 2.25rem;
+
+  &[data-today] {
+    text-decoration: underline 2px;
+  }
+
+  &[data-selected] {
+    background: var(--ink);
+    color: var(--card);
+  }
+}
+
+[data-slot='carousel'] {
+  width: 100%;
+}
+
+[data-slot='carousel-item'] {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 2px solid var(--ink);
+  padding: 2rem;
+}
+
+[data-slot='carousel-indicators'] {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-left: 1rem;
+}
+
+[data-slot='carousel-indicator'] {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--ink);
+
+  &[aria-current],
+  &[data-selected] {
+    background: var(--ink);
+  }
+}
+
+/* The charts: ruled lines, inked columns, a hatched band under the pointer. */
+[data-slot='chart-root'] {
+  margin: 0;
+  width: 100%;
+}
+
+[data-slot='chart-plot'] {
+  height: 12rem;
+  padding: 0.75rem 0 0;
+}
+
+[data-slot='chart-axis-y'] {
+  width: 3rem;
+}
+
+[data-slot='chart-axis-x'] {
+  height: 1.5rem;
+}
+
+[data-slot='chart-grid-line'] {
+  border-top: 1px dotted var(--ink);
+}
+
+[data-slot='chart-column'] {
+  max-width: 1.25rem;
+}
+
+[data-slot='chart-line-path'] {
+  stroke-width: 2px;
+  stroke-dasharray: 6 3;
+}
+
+[data-slot='chart-dot'] {
+  width: 0.5rem;
+  height: 0.5rem;
+}
+
+[data-slot='chart-point'] {
+  border: 0;
+  padding: 0;
+  background: none;
+
+  &:hover,
+  &:focus-visible {
+    background: repeating-linear-gradient(-45deg, var(--ink) 0 1px, transparent 1px 6px);
+  }
+}
+
+[data-slot='chart-legend'] {
+  display: flex;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-slot='chart-legend-swatch'] {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+[data-slot='chart-tooltip-content'] {
+  border: 2px solid var(--ink);
+  padding: 0.5rem;
+  background: var(--card);
+}
+
+/* Diagram: a drawing board. */
+[data-slot='diagram'] {
+  width: 100%;
+  height: 18rem;
+  border: 2px solid var(--ink);
+}
+
+[data-slot='diagram-node'] {
+  border: 2px solid var(--ink);
+  padding: 0.5rem 1rem;
+  background: var(--card);
+}
+
+[data-slot='diagram-port'] {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--ink);
+}
+
+[data-slot='diagram-edge'] {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+[data-slot='diagram-controls'] {
+  display: flex;
+  gap: 1rem;
+  border: 2px solid var(--ink);
+  padding: 0.25rem 0.75rem;
+  background: var(--card);
+}
+
+[data-slot='diagram-minimap'] {
+  width: 7rem;
+  height: 5rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+
+[data-slot='diagram-minimap-node'] {
+  fill: var(--ink);
+}
+
+[data-slot='diagram-minimap-view'] {
+  fill: none;
+  stroke: var(--alarm);
+}

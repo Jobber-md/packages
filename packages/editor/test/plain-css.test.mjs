@@ -21,12 +21,57 @@ test('editor.css holds nothing of Tailwind', () => {
 
 test('editor.css reads tokens that are there', () => {
   const styles = '../../components/src/styles/';
-  const tokens = read(`${styles}tokens.css`) + read(`${styles}themes/default.css`) + css;
-  const names = [...css.matchAll(/var\((--[\w-]+)/g)].map(([, name]) => name);
+  const all = css + read('../src/editor.look.css');
+  const tokens =
+    read(`${styles}tokens.css`) +
+    read(`${styles}themes/default.css`) +
+    read(`${styles}tones.css`) +
+    // A tool that is a toggle sizes its icon as the toggle does.
+    read('../../components/src/components/toggle/toggle.css') +
+    all;
+  // A part's own variable (`--alert-bg`) is set by an app alone, so it is read with a fallback.
+  const parts = read('../../components/src/theme/component-tokens.ts');
+  const names = [...all.matchAll(/var\((--[\w-]+)\s*(,?)/g)];
 
   assert.ok(names.length > 20);
   assert.deepEqual(
-    names.filter((name) => !new RegExp(`${name}\\s*:`).test(tokens)),
+    names
+      .filter(
+        ([, name, fallback]) =>
+          !new RegExp(`${name}\\s*:`).test(tokens) &&
+          !(fallback && parts.includes(`name: '${name.slice(2)}'`)),
+      )
+      .map(([, name]) => name),
+    [],
+  );
+});
+
+/* All an app with a look of its own takes of ours: whatever it writes must win over it. */
+test('required.css reads no token, weighs nothing and holds no colour', () => {
+  const required = read('../src/required.css');
+
+  assert.doesNotMatch(
+    required.replace(/\[data-slot='[\w-]+'\]/g, ''),
+    /var\(|color|background|border(?!-(box|width: 0))|font|shadow/,
+  );
+
+  for (const [, list] of required.matchAll(/([^{};]+)\{/g)) {
+    const selector = list.trim();
+
+    if (!selector.startsWith('@')) {
+      assert.match(selector, /^:where\([\s\S]*\)(::before)?$/, selector);
+    }
+  }
+});
+
+/* An icon is an empty element: one with no drawing would be a gap nobody notices. */
+test('every icon of the editor has its drawing in editor.css', () => {
+  const [, list] = /EditorIconName =([^;]*);/.exec(read('../src/editor-icon.tsx'));
+  const names = [...list.matchAll(/'(\w+)'/g)].map(([, name]) => name);
+
+  assert.ok(names.length > 20);
+  assert.deepEqual(
+    names.filter((name) => !css.includes(`[data-icon='${name}']`)),
     [],
   );
 });

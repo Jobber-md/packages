@@ -16,10 +16,10 @@
  * kit: segmented Tabs (tabs.css) and a segmented ToggleGroup (toggle-group.css, toggle.css) read
  * the same variables, and keep sizes of their own.
  */
+@import './segmented-control.look.css';
+
 @layer components {
   [data-slot='segmented-control'] {
-    position: relative;
-    z-index: 0;
     display: inline-flex;
     width: fit-content;
     max-width: 100%;
@@ -75,7 +75,11 @@
       var(--segmented-control-item-icon-size, var(--size-icon-md))
     );
 
-    &:where([data-slot='segmented-control'][data-size='sm'] *) {
+    /* The switch over a date range's calendar is always small. */
+    &:where(
+      [data-slot='segmented-control'][data-size='sm'] *,
+      [data-slot='date-range-picker-bounds'] *
+    ) {
       --ui-segmented-control-item-height: var(
         --segmented-control-item-height-sm,
         var(--segmented-control-item-height, 1.5rem)
@@ -222,19 +226,11 @@
   }
 
   /*
-   * Placed from ui-sdk's measured box of the checked item, so it fits either orientation and
-   * either direction. It slides on screen, hence ease-in-out; reduced motion: it jumps. Hidden
-   * until measured, and its first placement (data-activation-direction="none") doesn't animate,
+   * Placed over the checked item by required.css. It slides on screen, hence ease-in-out; reduced
+   * motion: it jumps. Hidden until measured, and its first placement (data-activation-direction="none") doesn't animate,
    * so it shows in place instead of sliding in from the corner.
    */
   [data-slot='segmented-control-indicator'] {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: -1;
-    height: var(--segmented-control-indicator-height);
-    width: var(--segmented-control-indicator-width);
-    translate: var(--segmented-control-indicator-left) var(--segmented-control-indicator-top);
     border-radius: var(--segmented-control-item-radius, var(--radius-sm));
     background-color: var(--segmented-control-item-selected-bg, var(--surface));
     box-shadow: var(--segmented-control-item-selected-shadow, var(--elevation-raised));
@@ -248,10 +244,6 @@
 
     &[data-activation-direction='none'] {
       transition-property: none;
-    }
-
-    &:not([style*='--segmented-control-indicator-width']) {
-      display: none;
     }
 
     /* A disabled item fades itself; a disabled control fades its surface as well. */

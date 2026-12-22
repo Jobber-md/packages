@@ -40,7 +40,7 @@ export interface TableProps extends ComponentProps<'table'> {
  * Its look is CSS (table.css), by the table's `data-layout` and `data-size` and the cells'
  * `data-kind`.
  */
-export function Table({ layout = 'table', size = 'md', maxHeight, ...props }: TableProps) {
+export function Table({ layout, size, maxHeight, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
@@ -75,12 +75,12 @@ export interface TableHeadProps extends ComponentProps<'th'> {
 }
 
 /** A column heading; pass `scope="col"` (the default here). `kind="check"` / `"menu"` as its cells. */
-export function TableHead({ kind = 'default', scope = 'col', ...props }: TableHeadProps) {
+export function TableHead({ kind, scope = 'col', ...props }: TableHeadProps) {
   return <th data-slot="table-head" data-kind={kind} scope={scope} {...props} />;
 }
 
 export interface TableCellProps extends ComponentProps<'td'> {
-  /** What it holds: default by default. */
+  /** What it holds, which the theme lays out by: text without one. */
   kind?: TableCellKind | undefined;
 }
 
@@ -89,7 +89,7 @@ export interface TableCellProps extends ComponentProps<'td'> {
  * `meta` (a secondary value: a date, a count), `fact` (the main fact a phone
  * shows under the name, as the status), `check` (the row's checkbox), `menu` (its ⋯).
  */
-export function TableCell({ kind = 'default', ...props }: TableCellProps) {
+export function TableCell({ kind, ...props }: TableCellProps) {
   return <td data-slot="table-cell" data-kind={kind} {...props} />;
 }
 

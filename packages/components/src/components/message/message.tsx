@@ -49,7 +49,7 @@ export type MessageProps = MessagePartProps<'div'> & {
  * A conversation that grows while it is read (a chat, a run) takes `aria-live="polite"` on
  * its list.
  */
-export function Message({ align = 'start', render, ...props }: MessageProps) {
+export function Message({ align, render, ...props }: MessageProps) {
   return renderElement(
     'div',
     mergeProps({ 'data-slot': 'message', 'data-align': align }, props),
@@ -75,13 +75,7 @@ export type MessageBubbleProps = MessagePartProps<'div'> & {
  * What is said. `tone`: `neutral` (the other side), `primary` (one's own), `muted` (a note);
  * `size`: `md`, or `sm` in a narrow panel. A `render` that is a button makes it the line's action.
  */
-export function MessageBubble({
-  tone = 'neutral',
-  size = 'md',
-  current,
-  render,
-  ...props
-}: MessageBubbleProps) {
+export function MessageBubble({ tone, size, current, render, ...props }: MessageBubbleProps) {
   return renderElement(
     'div',
     mergeProps(

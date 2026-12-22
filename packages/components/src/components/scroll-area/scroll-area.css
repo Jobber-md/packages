@@ -5,6 +5,8 @@
  * (`--scroll-area-scrollbar-size`), its thumb (`--scroll-area-thumb-*`) and the button to the end
  * (`--scroll-area-button-*`).
  */
+@import './scroll-area.look.css';
+
 @layer components {
   [data-slot='scroll-area'] {
     position: relative;
@@ -115,5 +117,12 @@
       width: var(--scroll-area-button-icon-size, var(--size-icon-md));
       height: var(--scroll-area-button-icon-size, var(--size-icon-md));
     }
+  }
+
+  [data-slot='scroll-area-scroll-to-end-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
+
+    width: var(--scroll-area-button-icon-size, var(--size-icon-md));
+    height: var(--scroll-area-button-icon-size, var(--size-icon-md));
   }
 }

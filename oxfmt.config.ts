@@ -19,6 +19,18 @@ export default defineConfig(
       '**/src/styles/bridge.css',
       '**/codemod/cn.config.mjs',
       '**/theme/component-tokens.ts',
+      // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.
+      '**/src/components/*/*.look.css',
+      '**/src/editor.look.css',
+      '**/src/styles/shared/control.css',
+      '**/src/styles/shared/focus-ring.css',
+      '**/src/styles/shared/list.css',
+      '**/src/styles/shared/pending.css',
+      '**/src/styles/shared/popup.css',
+      '**/src/styles/shared/scroll-fade.css',
+      '**/src/styles/shared/scrollbar.css',
+      '**/src/styles/shared/sidebar.css',
+      '**/src/styles/shared/tap-target.css',
     ],
   }),
 );

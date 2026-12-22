@@ -15,11 +15,8 @@ type AdvancedTheme = Extract<Theme, { mode: 'advanced' }>;
 /** A token's value: one for both schemes, or a colour for each. */
 export type TokenValue = string | SchemeColor;
 
-/** A theme worked out: every token, and the app's own tones, by their names without dashes. */
-export interface ResolvedTheme {
-  values: ReadonlyMap<string, TokenValue>;
-  tones: ReadonlyMap<string, ReadonlyMap<string, TokenValue>>;
-}
+/** A theme worked out: every token, by its name without dashes. */
+export type TokenValues = ReadonlyMap<string, TokenValue>;
 
 const dependsOn: ReadonlyMap<string, readonly string[]> = new Map(
   colorTokens.map((info) => [info.name, info.dependsOn]),
@@ -65,7 +62,6 @@ function over(theme: Theme, base: AppTheme): AdvancedTheme {
   return {
     mode: 'advanced',
     seeds: { ...base.seeds, ...seeds },
-    tones: { ...base.tones, ...(theme.mode === 'advanced' ? theme.tones : undefined) },
     light: colors('light'),
     dark: colors('dark'),
   };
@@ -87,12 +83,11 @@ function everySeed(theme: Theme): Required<ThemeSeeds> {
  * Every token of a theme by its name without dashes: the colours `generateColors` computes, then
  * the app's own, those that are functions called with the colours.
  */
-export function resolveTheme(theme: Theme, base?: AppTheme): ResolvedTheme {
+export function resolveTheme(theme: Theme, base?: AppTheme): TokenValues {
   const whole = base === undefined ? theme : over(theme, base);
   const colors = generateColors(whole);
-  const { tones, ...groups } = colors;
   const values = new Map<string, TokenValue>(
-    Object.values(groups).flatMap((group) => Object.entries(group)),
+    Object.values(colors).flatMap((group) => Object.entries(group)),
   );
   const context = { colors, seeds: everySeed(whole) };
 
@@ -107,10 +102,5 @@ export function resolveTheme(theme: Theme, base?: AppTheme): ResolvedTheme {
     values.set(name, value);
   }
 
-  return {
-    values,
-    tones: new Map(
-      Object.entries(tones).map(([name, parts]) => [name, new Map(Object.entries(parts))]),
-    ),
-  };
+  return values;
 }

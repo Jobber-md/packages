@@ -9,6 +9,8 @@
  * the title (`--contents-title-*`), and a link's room, type, colours and the line beside it, the
  * current one's too (`--contents-link-*`, `--contents-link-selected-*`).
  */
+@import './contents.look.css';
+
 @layer components {
   [data-slot='contents'] {
     display: flex;

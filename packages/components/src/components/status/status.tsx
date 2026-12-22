@@ -1,8 +1,8 @@
 import type { ComponentProps } from 'react';
 
-import type { Extended } from '#/styles/extension.js';
 import { tones } from '#/styles/tone.js';
 import type { Tone } from '#/styles/tone.js';
+import type { VariantOf } from '#/variants/variant-of.js';
 
 /** Each axis's values, for the playground's controls. */
 export const statusVariants = {
@@ -13,13 +13,21 @@ export const statusVariants = {
 } as const;
 
 /** The word's type, and the dot's size. */
-export type StatusSize = Extended<(typeof statusVariants.size)[number], 'statusSize'>;
+export type StatusSize = VariantOf<'status', 'size', (typeof statusVariants.size)[number]>;
 
 /** A long label: cut with an ellipsis or on the next line. */
-export type StatusOverflow = (typeof statusVariants.overflow)[number];
+export type StatusOverflow = VariantOf<
+  'status',
+  'overflow',
+  (typeof statusVariants.overflow)[number]
+>;
 
 /** A dot in the flow, or in the corner of an icon button. */
-export type StatusPlacement = (typeof statusVariants.placement)[number];
+export type StatusPlacement = VariantOf<
+  'status',
+  'placement',
+  (typeof statusVariants.placement)[number]
+>;
 
 export interface StatusProps extends ComponentProps<'span'> {
   /** The state's meaning, and its dot's colour: neutral by default. */
@@ -47,13 +55,13 @@ export interface StatusProps extends ComponentProps<'span'> {
  *
  * Its look is CSS (status.css), by the root's and the indicator's `data-*`.
  */
-export function Status({ tone = 'neutral', size = 'md', overflow, ...props }: StatusProps) {
+export function Status({ tone, size, overflow, ...props }: StatusProps) {
   return (
     <span
       data-slot="status"
       data-tone={tone}
       data-size={size}
-      {...(overflow !== undefined && { 'data-overflow': overflow })}
+      data-overflow={overflow}
       {...props}
     />
   );
@@ -72,12 +80,7 @@ export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'chil
  * The dot. Decorative: the word next to it, or the button's `aria-label` for a corner dot,
  * says the same.
  */
-export function StatusIndicator({
-  tone = 'neutral',
-  size = 'md',
-  placement = 'inline',
-  ...props
-}: StatusIndicatorProps) {
+export function StatusIndicator({ tone, size, placement, ...props }: StatusIndicatorProps) {
   return (
     <span
       data-slot="status-indicator"

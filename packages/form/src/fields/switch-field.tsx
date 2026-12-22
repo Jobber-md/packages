@@ -39,13 +39,12 @@ function SwitchFieldOf<V extends boolean | undefined>({
   const root = useFieldRoot(status);
 
   return (
-    // form.css: the switch's column as wide as the switch, so the words take the rest of the row.
+    // A row, by its mark alone: how it is laid out is field.css's and form.css's.
     <Field
       {...root}
       name={name}
       invalid={errors.length > 0}
       disabled={disabled}
-      orientation="horizontal"
       data-form-part="switch"
     >
       <FieldContent>

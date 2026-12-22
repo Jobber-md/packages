@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/tree';
-import { ChevronRightIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -83,7 +82,7 @@ export function TreeItemIndicator({
 }: Loose<ComponentProps<typeof Headless.TreeItemIndicator>>) {
   return (
     <Headless.TreeItemIndicator {...defined(props)}>
-      {children ?? <ChevronRightIcon aria-hidden />}
+      {children ?? <span data-slot="tree-indicator-icon" aria-hidden />}
     </Headless.TreeItemIndicator>
   );
 }
