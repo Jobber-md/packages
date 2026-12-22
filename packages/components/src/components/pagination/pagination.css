@@ -64,12 +64,12 @@
       font-weight: var(--pagination-link-selected-font-weight, 500);
     }
 
-    & svg {
+    & :is(svg, [data-slot$='-icon']) {
       width: var(--pagination-icon-size, var(--size-icon-sm));
       height: var(--pagination-icon-size, var(--size-icon-sm));
     }
 
-    &:where(:dir(rtl)) svg {
+    &:where(:dir(rtl)) :is(svg, [data-slot$='-icon']) {
       scale: -1 1;
     }
 
@@ -125,7 +125,7 @@
     justify-content: center;
     color: var(--pagination-ellipsis-text, var(--text-neutral-subtle));
 
-    & svg {
+    & :is(svg, [data-slot='pagination-ellipsis-icon']) {
       width: var(--pagination-icon-size, var(--size-icon-sm));
       height: var(--pagination-icon-size, var(--size-icon-sm));
     }

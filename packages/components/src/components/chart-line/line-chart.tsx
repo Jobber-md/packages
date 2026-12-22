@@ -42,7 +42,7 @@ export function LineChart<Row extends ChartRow>({ dots = false, ...props }: Line
     <ChartFrame
       {...props}
       scale={scale}
-      highlight="line"
+      frame="lines"
       marks={lines.map((line) => (
         <ChartLine
           key={line.key}

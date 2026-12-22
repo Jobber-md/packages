@@ -194,15 +194,14 @@ test("AlertDialog: Cancel and the action are a button's look under slots of thei
   assert.doesNotMatch(html, /class=/);
 });
 
-test('Carousel: below and no effect by default, on the root; the parts take no class', () => {
+test('Carousel: the controls and the effect given, on the root; the parts take no class', () => {
   const html = render(
     Carousel,
     { 'aria-label': 'Featured products' },
     h(CarouselViewport, null, h(CarouselContent)),
   );
 
-  assert.match(html, /data-controls="below"/);
-  assert.match(html, /data-effect="none"/);
+  assert.doesNotMatch(html, /data-(controls|effect)=/);
   assert.doesNotMatch(html, /class=/);
   assert.match(
     render(Carousel, { 'aria-label': 'Photos', controls: 'overlay', effect: 'scale' }),

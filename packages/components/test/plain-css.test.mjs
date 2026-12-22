@@ -238,7 +238,7 @@ test('required.css reads no token, weighs nothing and holds no colour', () => {
     const selector = list.trim();
 
     if (!selector.startsWith('@')) {
-      assert.match(selector, /^:where\([\s\S]*\)(::before)?$/, selector);
+      assert.match(selector, /^:where\([\s\S]*\)(::before|::after)?$/, selector);
     }
   }
 });

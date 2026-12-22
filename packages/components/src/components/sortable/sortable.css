@@ -41,14 +41,10 @@
     align-items: center;
     justify-content: center;
     border-radius: var(--sortable-handle-radius, var(--radius-sm));
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-
     cursor: grab;
     color: var(--sortable-handle-text, var(--text-neutral-subtle));
 
-    & svg:not([class*='size-']) {
+    & :is(svg:not([class*='size-']), [data-slot='sortable-handle-icon']) {
       width: var(--sortable-handle-icon-size, var(--size-icon-md));
       height: var(--sortable-handle-icon-size, var(--size-icon-md));
     }
@@ -68,10 +64,5 @@
       cursor: default;
       opacity: var(--opacity-disabled);
     }
-  }
-
-  /* SortableList's root: the list is the group, and the root around it lays out nothing. */
-  [data-sortable-list] {
-    display: contents;
   }
 }

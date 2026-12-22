@@ -350,7 +350,7 @@ test('Toast: its row and icon carry no class of the kit; the icon tells its type
   assert.equal(render(ToastIcon, { type: 'default' }), '');
 });
 
-test('NavigationMenu: a variant on its trigger and link, default written too; no class of the kit', () => {
+test('NavigationMenu: the variant given on its trigger and link; no class of the kit', () => {
   const html = render(
     NavigationMenu,
     { 'aria-label': 'Main' },
@@ -366,9 +366,9 @@ test('NavigationMenu: a variant on its trigger and link, default written too; no
     ),
   );
 
-  assert.match(
-    html,
-    /data-slot="navigation-menu-trigger"[^>]*data-variant="default"|data-variant="default"[^>]*data-slot="navigation-menu-trigger"/,
+  assert.doesNotMatch(
+    html.match(/<[^>]*data-slot="navigation-menu-trigger"[^>]*>/)[0],
+    /data-variant/,
   );
   assert.match(html, /data-variant="bar"/);
   assert.match(html, /data-slot="navigation-menu-chevron"/);

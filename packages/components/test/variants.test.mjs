@@ -19,14 +19,26 @@ const elsewhere = {
   'card.heading': { attribute: 'size', slot: 'card-title' },
   'dateRangePicker.size': { file: 'date-picker' },
   'dateTimePicker.size': { file: 'date-picker' },
+  'diagram.background': { attribute: 'variant', slot: 'diagram-background' },
   'sidebar.insetVariant': { attribute: 'variant', slot: 'sidebar-inset' },
   'skeleton.controlSize': { attribute: 'size', slot: 'control-skeleton' },
   'skeleton.textSize': { attribute: 'size', slot: 'text-skeleton' },
   'timeInput.size': { file: 'date-input' },
 };
 
-/** Axes no stylesheet draws: a diagram's background is a pattern of its SVG. */
-const drawnInMarkup = ['diagram.background'];
+/** Axes that aren't a look: the part writes them always, and required.css goes by most of them. */
+const notLooks = [
+  // Which side of its node a port stands on: where its wires leave, too.
+  'diagram.side',
+  // The canvas's corner the controls and the minimap stand in.
+  'diagram.position',
+  // The way it scrolls.
+  'scrollFade.orientation',
+  // Which side of the page it stands on: the drawer's on a phone and its flyouts', too.
+  'sidebar.side',
+  // Whether it folds: what its trigger and its shortcut do.
+  'sidebar.collapsible',
+];
 
 /*
  * The parts still to come (AGENTS.md, "The look leaves the parts"). Each list is exact, so a part
@@ -34,45 +46,25 @@ const drawnInMarkup = ['diagram.background'];
  */
 
 /** Axes with a rule for every value and none for a part without the attribute. */
-const noDefaultInCss = [
-  'audioPlayer.size',
-  'carousel.controls',
-  'chart.highlight',
-  'diagram.side',
-  'diagram.position',
-  'field.orientation',
-  'linkOverlay.focus',
-  'scrollFade.orientation',
-  'sidebar.variant',
-  'sidebar.side',
-  'tabs.variant',
-  'textLink.underline',
-];
+const noDefaultInCss = ['audioPlayer.size', 'field.orientation'];
 
 /** Files that still write a `variant`, a `tone` or a `size` nobody gave. */
 const defaultsInMarkup = [
   'alert-dialog/alert-dialog.tsx',
   'audio-player/audio-player.tsx',
   'autocomplete/autocomplete.tsx',
-  'calendar/calendar-skeleton.tsx',
-  'calendar/calendar.tsx',
   'combobox/combobox.tsx',
   'copy-button/copy-button.tsx',
   'date-input/date-input.tsx',
   'date-picker/date-picker.tsx',
   'date-range-picker/date-range-picker.tsx',
-  'diagram/diagram.tsx',
   'dialog/dialog.tsx',
   'input/input.tsx',
   'input-group/input-group.tsx',
-  'navigation-menu/navigation-menu.tsx',
   'number-input/number-input.tsx',
   'password-input/password-input.tsx',
-  'radio/radio.tsx',
   'segmented-control/segmented-control.tsx',
   'select/select.tsx',
-  'sidebar/sidebar.tsx',
-  'table/table.tsx',
   'time-input/time-input.tsx',
 ];
 
@@ -132,7 +124,7 @@ for (const folder of folders) {
   }
 }
 
-const looked = axes.filter(({ name }) => !drawnInMarkup.includes(name));
+const looked = axes.filter(({ name }) => !notLooks.includes(name));
 
 const ruled = ({ attribute, selectors }, value) =>
   selectors.some((selector) => selector.includes(`[data-${attribute}='${value}']`));

@@ -64,6 +64,7 @@
       [data-slot='segmented-control-item'],
       [data-slot='select-clear'],
       [data-slot='select-trigger'],
+      [data-slot='sidebar-trigger'],
       [data-slot='sortable-handle'],
       [data-slot='switch'],
       [data-slot='tabs-tab'],

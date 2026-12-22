@@ -3,7 +3,6 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChartNumber } from './chart-number.js';
 import { ChartPoint, ChartPoints, ChartPointTooltip, ChartPointTrigger } from './chart-points.js';
 import { valueTicks } from './chart-scale.js';
-import type { ChartHighlight } from './chart-variants.js';
 import {
   Chart,
   ChartAxisX,
@@ -100,8 +99,11 @@ interface ChartFrameProps<Row extends ChartRow> extends DataChartProps<Row> {
   marks: ReactNode;
   /** What a point's column holds: its dots on a line chart, the mark of its highest column. */
   renderPoint: (row: Row, index: number) => ReactNode;
-  /** What a hovered point shows across the plot: a line, or its band. */
-  highlight: ChartHighlight;
+  /**
+   * What the marks are, on the plot as `data-frame`, for the CSS: a column's point shows its band,
+   * a line's a line through its values.
+   */
+  frame: 'lines' | 'columns';
   /** The range the marks are drawn on, worked out once by the chart. */
   scale: { max: number; min: number; ticks: readonly number[] };
 }
@@ -199,7 +201,7 @@ export function ChartFrame<Row extends ChartRow>({
   className,
   marks,
   renderPoint,
-  highlight,
+  frame,
   scale,
   orientation = 'vertical',
 }: ChartFrameProps<Row>) {
@@ -250,8 +252,8 @@ export function ChartFrame<Row extends ChartRow>({
         min={scale.min}
         count={count}
         orientation={orientation}
-        // Its default height, chart.css's: a class given in `plotClassName` sits above it.
-        data-frame=""
+        // Its default height too, chart.css's: a class given in `plotClassName` sits above it.
+        data-frame={frame}
         className={plotClassName}
         style={plotStyle}
       >
@@ -278,7 +280,7 @@ export function ChartFrame<Row extends ChartRow>({
                   // The rows are the categories in order: their place is their key.
                   // oxlint-disable-next-line react/no-array-index-key
                   <ChartPoint key={index}>
-                    <ChartPointTrigger index={index} aria-label={category} highlight={highlight}>
+                    <ChartPointTrigger index={index} aria-label={category}>
                       {renderPoint(row, index)}
                     </ChartPointTrigger>
                     <ChartPointTooltip side={horizontal ? 'inline-end' : 'top'}>

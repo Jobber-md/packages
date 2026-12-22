@@ -78,6 +78,7 @@
     [data-slot='select-clear'],
     [data-slot='sidebar-brand'],
     [data-slot='sidebar-nav-item'],
+    [data-slot='sidebar-trigger'],
     [data-slot='skip-nav'],
     [data-slot='sortable-handle'],
     [data-slot='switch'],

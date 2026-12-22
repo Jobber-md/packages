@@ -123,7 +123,7 @@
         rotate: 180deg;
       }
 
-      & svg:not([class*='size-']) {
+      & :is(svg:not([class*='size-']), [data-slot='tree-indicator-icon']) {
         width: var(--tree-item-icon-size, var(--size-icon-sm));
         height: var(--tree-item-icon-size, var(--size-icon-sm));
       }

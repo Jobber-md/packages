@@ -2,6 +2,7 @@
 @layer ui-sdk;
 
 @import '@jobber-space/components/required.css';
+@import './catalogue.css';
 
 /*
  * A library's card file: paper, ink, a typewriter's face, hard edges, no shadow that blurs. Nothing

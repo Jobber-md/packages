@@ -11,6 +11,8 @@ declare module '@jobber-space/components/variants' {
     button: { variant: 'block' | 'underlined' };
     message: { align: 'reply' };
     progressRing: { size: 'seal' };
+    tabs: { variant: 'notes' };
+    textLink: { underline: 'dotted' };
     toggleGroup: { variant: 'tabs' | 'stamps' };
   }
 }

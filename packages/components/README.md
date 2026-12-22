@@ -42,9 +42,11 @@ in `@layer utilities`: `styles.css` declares the order.
 ### A look of your own
 
 The kit's look is a theme an app may take whole, in part, or not at all. So far this holds for Button, ToggleGroup (with
-its Toggle), Drawer, and the marks and surfaces: Alert, Avatar, Badge, Card, Chip, CodeBlock, CommandTrigger, DataList,
-Empty, IconTile, Message, Meter, Progress, ProgressRing, RowList, Skeleton and Status. The other components, and
-AlertClose, which is a Button, still write some of their look in their markup.
+its Toggle), Drawer, the marks and surfaces (Alert, Avatar, Badge, Card, Chip, CodeBlock, CommandTrigger, DataList, Empty,
+IconTile, Message, Meter, Progress, ProgressRing, RowList, Skeleton and Status), and what leads around a page and shows
+its data: Accordion, Breadcrumb, Calendar, Carousel, the charts, Checkbox, Contents, Diagram, LinkOverlay,
+NavigationMenu, Pagination, Radio, ScrollFade, Sidebar, Sortable, Table, Tabs, TextLink and Tree. The other components,
+and AlertClose, which is a Button, still write some of their look in their markup.
 
 | Import           | What it holds                                                              |
 | ---------------- | -------------------------------------------------------------------------- |

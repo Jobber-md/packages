@@ -24,7 +24,7 @@
       }
     }
 
-    &[data-underline='always'] {
+    &:is(:not([data-underline]), [data-underline='always']) {
       text-decoration-line: underline;
       text-decoration-thickness: 1px;
 
