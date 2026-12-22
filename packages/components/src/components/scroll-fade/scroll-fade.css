@@ -1,26 +1,13 @@
 /*
  * ScrollFade: a box that scrolls along one axis (`data-orientation`, horizontal by default), its
- * edges fading where there is more (looks/scroll-fade.css lists it by its axis). No minimum
- * width: in a flex row (a bar of tabs with something at its end) it shrinks and scrolls instead
- * of pushing the row wider. The scrollbar stays thin, a fade already says there is more. Needs
+ * edges fading where there is more (looks/scroll-fade.css lists it by its axis). What scrolls is
+ * required.css's. The scrollbar stays thin, a fade already says there is more. Needs
  * tokens.css.
  */
 @import './scroll-fade.look.css';
 
 @layer components {
   [data-slot='scroll-fade'] {
-    min-width: 0;
     scrollbar-width: thin;
-
-    &[data-orientation='horizontal'] {
-      overflow-x: auto;
-      overscroll-behavior-x: contain;
-    }
-
-    &[data-orientation='vertical'] {
-      min-height: 0;
-      overflow-y: auto;
-      overscroll-behavior-y: contain;
-    }
   }
 }

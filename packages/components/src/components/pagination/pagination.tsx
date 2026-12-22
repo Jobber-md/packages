@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/pagination';
-import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { defined } from '#/sdk/loose.js';
@@ -106,7 +105,7 @@ export type PaginationStepProps = Loose<
 export function PaginationPrevious({ children = 'Previous', ...props }: PaginationStepProps) {
   return (
     <Headless.PaginationPrevious {...defined(props)}>
-      <ChevronLeftIcon aria-hidden />
+      <span data-slot="pagination-previous-icon" aria-hidden />
       <span data-slot="pagination-step-label">{children}</span>
     </Headless.PaginationPrevious>
   );
@@ -117,7 +116,7 @@ export function PaginationNext({ children = 'Next', ...props }: PaginationStepPr
   return (
     <Headless.PaginationNext {...defined(props)}>
       <span data-slot="pagination-step-label">{children}</span>
-      <ChevronRightIcon aria-hidden />
+      <span data-slot="pagination-next-icon" aria-hidden />
     </Headless.PaginationNext>
   );
 }
@@ -129,7 +128,7 @@ export function PaginationEllipsis({
 }: Loose<ComponentProps<typeof Headless.PaginationEllipsis>>) {
   return (
     <Headless.PaginationEllipsis {...defined(props)}>
-      {children ?? <EllipsisIcon aria-hidden />}
+      {children ?? <span data-slot="pagination-ellipsis-icon" aria-hidden />}
     </Headless.PaginationEllipsis>
   );
 }

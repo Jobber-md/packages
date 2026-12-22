@@ -38,7 +38,7 @@
       align-items: stretch;
     }
 
-    &[data-variant='segmented'] {
+    &:is(:not([data-variant]), [data-variant='segmented']) {
       gap: var(--segmented-control-gap, 0.125rem);
       border-radius: var(--segmented-control-radius, var(--radius-md));
       background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));
@@ -197,7 +197,7 @@
       height: var(--ui-tabs-tab-icon-size);
     }
 
-    &[data-variant='segmented'] {
+    &:is(:not([data-variant]), [data-variant='segmented']) {
       --ui-tabs-tab-text: var(
         --tabs-tab-text,
         var(--segmented-control-item-text, var(--text-neutral-muted))
@@ -280,7 +280,7 @@
       transition-property: none;
     }
 
-    &[data-variant='segmented'] {
+    &:is(:not([data-variant]), [data-variant='segmented']) {
       top: 0;
       left: 0;
       height: var(--active-tab-height);

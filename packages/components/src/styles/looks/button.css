@@ -33,7 +33,8 @@
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
     [data-slot='image-viewer-zoomOut'],
-    [data-slot='password-input-toggle']
+    [data-slot='password-input-toggle'],
+    [data-slot='sidebar-trigger']
   ) {
     display: inline-flex;
     flex-shrink: 0;
@@ -334,7 +335,8 @@
     [data-slot='image-viewer-next'],
     [data-slot='image-viewer-previous'],
     [data-slot='image-viewer-zoomIn'],
-    [data-slot='image-viewer-zoomOut']
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='sidebar-trigger']
   ) {
     --ui-button-height: var(--button-height-md, var(--button-height, var(--height-control-md)));
     --ui-button-padding: var(--button-padding-md, var(--button-padding, var(--padding-control-md)));

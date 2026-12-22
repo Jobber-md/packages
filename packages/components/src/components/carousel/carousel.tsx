@@ -1,7 +1,6 @@
 'use client';
 
 import * as Headless from '@ui-sdk/react/carousel';
-import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from 'lucide-react';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
@@ -32,7 +31,7 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
   CarouselName & {
     /**
      * Where Previous, Next, the dots and the play button go: in a row under the slides (`below`,
-     * the default, beside cards with text) or over them (`overlay`, a picture).
+     * as without one, beside cards with text) or over them (`overlay`, a picture).
      */
     controls?: CarouselControls | undefined;
     /** How slides come and go as they scroll: `scale` shrinks and dims those leaving. */
@@ -69,7 +68,7 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
  * the gap `--carousel-gap`. Vertical (`orientation="vertical"`), the viewport needs a height.
  * Each slide is named by its place ("2 of 5") unless it has an `aria-label` of its own.
  */
-export function Carousel({ controls = 'below', effect = 'none', ...props }: CarouselProps) {
+export function Carousel({ controls, effect, ...props }: CarouselProps) {
   return (
     <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
       <Headless.Carousel
@@ -126,7 +125,7 @@ export function CarouselPrevious({
 
   return (
     <Headless.CarouselPrevious {...defined(props)} aria-label={label}>
-      {children ?? <ChevronLeftIcon aria-hidden />}
+      {children ?? <span data-slot="carousel-previous-icon" aria-hidden />}
     </Headless.CarouselPrevious>
   );
 }
@@ -141,7 +140,7 @@ export function CarouselNext({
 
   return (
     <Headless.CarouselNext {...defined(props)} aria-label={label}>
-      {children ?? <ChevronRightIcon aria-hidden />}
+      {children ?? <span data-slot="carousel-next-icon" aria-hidden />}
     </Headless.CarouselNext>
   );
 }
@@ -217,7 +216,7 @@ export function CarouselPlayToggle({
         <button {...partProps} aria-label={state.playing ? pauseLabel : playLabel} />
       )}
     >
-      {(state) => (state.playing ? <PauseIcon aria-hidden /> : <PlayIcon aria-hidden />)}
+      <span data-slot="carousel-play-toggle-icon" aria-hidden />
     </Headless.CarouselPlayToggle>
   );
 }

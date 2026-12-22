@@ -58,8 +58,8 @@ async function slotsOf(file) {
 // A month and a value, so the calendar renders its grid on the server rather than its skeleton.
 const month = { defaultMonth: '2026-11', defaultValue: '2026-11-12', today: '2026-11-03' };
 
-test('Calendar: md by default, its size on the root, the className as it is', () => {
-  assert.equal(attributesOf(render(Calendar, month), 'calendar')['data-size'], 'md');
+test('Calendar: the size given on the root, none without one, the className as it is', () => {
+  assert.equal(attributesOf(render(Calendar, month), 'calendar')['data-size'], undefined);
 
   const root = attributesOf(
     render(Calendar, { ...month, size: 'lg', className: 'shadow-sm' }),
@@ -108,13 +108,12 @@ test('Calendar: every slot calendar.css selects is one a calendar renders', asyn
   }
 });
 
-test('CalendarSkeleton: a month at md by default, its size, the className as it is', () => {
+test('CalendarSkeleton: a month, the size given, the className as it is', () => {
   assert.deepEqual(
     attributesOf(render(CalendarSkeleton, { className: 'mx-auto' }), 'calendar-skeleton'),
     {
       'data-slot': 'calendar-skeleton',
       'aria-hidden': 'true',
-      'data-size': 'md',
       class: 'mx-auto',
     },
   );

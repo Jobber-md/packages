@@ -4,7 +4,8 @@
  * selected, taken by a rectangle or carried (its look is the app's); a port lights up while a
  * wire can land on it; an edge takes a tone, dashes and weight; the controls and the minimap
  * float in a corner (`data-position`). The frame holds the view as --diagram-x, --diagram-y and
- * --diagram-zoom, which the background reads. Needs tokens.css.
+ * --diagram-zoom, which the background reads. Needs foundation.css; where the parts stand, and
+ * what makes them take the pointer, is required.css's.
  *
  * What a project may set (README, "Component tokens"): the grid's step and colour
  * (`--diagram-grid-gap`, `--diagram-grid-border`), a node's corners (`--diagram-node-radius`), a
@@ -14,17 +15,11 @@
  * (`--diagram-wire-border`, `--diagram-lasso-*`) and the minimap (`--diagram-minimap-*`). The
  * controls are a Toolbar (`--toolbar-*`).
  */
+@import './diagram.look.css';
+
 @layer components {
   [data-slot='diagram-surface'] {
-    position: relative;
-    isolation: isolate;
-    height: 100%;
-    width: 100%;
-    touch-action: none;
-    overflow: clip;
     outline-style: none;
-    -webkit-user-select: none;
-    user-select: none;
 
     &[data-panning] {
       cursor: grabbing;
@@ -52,7 +47,7 @@
     background-size: calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1))
       calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1));
 
-    &[data-variant='dots'] {
+    &:is(:not([data-variant]), [data-variant='dots']) {
       --ui-diagram-gap: var(--diagram-grid-gap, 20px);
       background-image: radial-gradient(
         circle,
@@ -100,12 +95,10 @@
   }
 
   /*
-   * A dot on its node's edge (`data-side`), half outside it. `data-connect`: `candidate` while
-   * a wire can land on it, `target` while it would, `source` while a wire leaves it.
+   * A dot, which required.css puts on its node's edge. `data-connect`: `candidate` while a wire can
+   * land on it, `target` while it would, `source` while a wire leaves it.
    */
   [data-slot='diagram-port'] {
-    position: absolute;
-    z-index: 10;
     width: var(--diagram-port-size, 0.625rem);
     height: var(--diagram-port-size, 0.625rem);
     border-radius: calc(infinity * 1px);
@@ -135,45 +128,13 @@
       border-color: var(--diagram-port-selected-border, var(--border-primary));
       background-color: var(--diagram-port-selected-bg, var(--bg-primary));
     }
-
-    &[data-side='left'] {
-      top: 50%;
-      left: 0;
-      translate: -50% -50%;
-    }
-
-    &[data-side='right'] {
-      top: 50%;
-      right: 0;
-      translate: 50% -50%;
-    }
-
-    &[data-side='top'] {
-      top: 0;
-      left: 50%;
-      translate: -50% -50%;
-    }
-
-    &[data-side='bottom'] {
-      bottom: 0;
-      left: 50%;
-      translate: -50% 50%;
-    }
   }
 
   /*
-   * Each edge's own drawing, as large as the canvas, under the nodes; only its line takes the
-   * pointer. Its colour is its tone's text (`data-tone`), the line's and its arrow's: a neutral
-   * edge's is the subtle one, as a status dot's.
+   * An edge's drawing. Its colour is its tone's text (`data-tone`), the line's and its arrow's: a
+   * neutral edge's is the subtle one, as a status dot's.
    */
   [data-slot='diagram-edge-drawing'] {
-    pointer-events: none;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 1px;
-    height: 1px;
-    overflow: visible;
     color: var(--diagram-edge-border, var(--text-neutral-subtle));
 
     &[data-tone]:not(:where([data-tone='neutral'])) {
@@ -183,10 +144,8 @@
 
   /* The line, dashed (`data-variant`) or heavier (`data-weight`) as the edge says. */
   [data-slot='diagram-edge'] {
-    fill: none;
     stroke: currentcolor;
     stroke-width: var(--diagram-edge-width, 1.5);
-    vector-effect: non-scaling-stroke;
 
     &[data-variant='dashed'] {
       stroke-dasharray: 4 4;
@@ -197,14 +156,6 @@
     }
   }
 
-  /* A wider, unseen line over it that takes the pointer, for a label that shows on hover. */
-  [data-slot='diagram-edge-hit'] {
-    pointer-events: stroke;
-    fill: none;
-    stroke: transparent;
-    stroke-width: 16;
-  }
-
   [data-slot='diagram-edge-label'] {
     z-index: 10;
     white-space: nowrap;
@@ -212,16 +163,12 @@
 
   /* The wire being drawn. */
   [data-slot='diagram-wire'] {
-    fill: none;
     stroke: var(--diagram-wire-border, var(--border-primary));
     stroke-width: var(--diagram-edge-width, 1.5);
     stroke-dasharray: 5 4;
   }
 
   [data-slot='diagram-lasso'] {
-    pointer-events: none;
-    position: absolute;
-    z-index: 30;
     border-radius: var(--radius-sm);
     border-style: solid;
     border-width: 1px;
@@ -247,12 +194,7 @@
     border-color: var(--toolbar-border, var(--border-neutral));
     background-color: var(--toolbar-bg, var(--surface));
     padding: var(--toolbar-padding, 0.25rem);
-    z-index: 30;
     box-shadow: var(--toolbar-shadow, var(--elevation-raised));
-  }
-
-  [data-slot='diagram-controls'] {
-    position: absolute;
   }
 
   /*
@@ -288,12 +230,14 @@
     font-variant-numeric: tabular-nums;
   }
 
+  [data-slot='diagram-zoom-icon'] {
+    width: var(--toolbar-item-icon-size, var(--size-icon-md));
+    height: var(--toolbar-item-icon-size, var(--size-icon-md));
+  }
+
   /* A palette item for the canvas. */
   [data-slot='diagram-source'] {
     cursor: grab;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
 
     &[aria-disabled='true'] {
       cursor: not-allowed;
@@ -307,11 +251,8 @@
 
   /* The whole canvas, small; hidden on small screens. */
   [data-slot='diagram-minimap'] {
-    position: absolute;
-    z-index: 30;
     height: var(--diagram-minimap-height, 8rem);
     width: var(--diagram-minimap-width, 12rem);
-    overflow: hidden;
     border-radius: var(--diagram-minimap-radius, var(--radius-lg));
     border-style: solid;
     border-width: var(--diagram-minimap-border-width, 1px);
@@ -345,12 +286,8 @@
     bottom: 0.75rem;
   }
 
-  [data-slot='diagram-minimap-canvas'] {
-    width: 100%;
-    height: 100%;
-  }
-
   [data-slot='diagram-minimap-node'] {
+    rx: 8px;
     fill: var(--diagram-minimap-node-bg, var(--bg-neutral));
     fill-opacity: 0.3;
 
@@ -366,11 +303,9 @@
     fill-opacity: 0.4;
     stroke: var(--diagram-minimap-view-border, var(--border-primary));
     stroke-width: 1.5;
-    vector-effect: non-scaling-stroke;
   }
 
   [data-slot='diagram-drag-preview'] {
-    z-index: 50;
     width: max-content;
     opacity: 0.9;
   }

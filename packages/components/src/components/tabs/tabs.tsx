@@ -53,16 +53,20 @@ function useTabs(part: string) {
   return tabs;
 }
 
-type TabsLook = { 'data-variant': TabsVariant; 'data-size': TabsSize };
+type TabsLook = {
+  'data-variant': TabsVariant | undefined;
+  'data-size': TabsSize | undefined;
+};
 
 /*
  * Each look's attributes, made once: the context's value is the same object for the same look, so
- * the root's re-render doesn't re-render its parts. By name, as a size may be the app's own.
+ * the root's re-render doesn't re-render its parts. By name, as a value may be the app's own; one
+ * not given is no attribute, on the parts as on the root.
  */
 const looks = new Map<string, TabsLook>();
 
-function lookOf(variant: TabsVariant = 'segmented', size: TabsSize = 'md'): TabsLook {
-  const name = `${variant} ${size}`;
+function lookOf(variant?: TabsVariant, size?: TabsSize): TabsLook {
+  const name = `${variant ?? ''} ${size ?? ''}`;
   const look = looks.get(name) ?? { 'data-variant': variant, 'data-size': size };
 
   looks.set(name, look);

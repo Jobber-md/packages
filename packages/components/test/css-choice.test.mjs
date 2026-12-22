@@ -59,8 +59,8 @@ test('Checkbox: no class of the kit on its parts; the glyphs take slots of their
 
   assert.doesNotMatch(tagOf(html, 'checkbox'), / class=/);
   assert.doesNotMatch(tagOf(html, 'checkbox-indicator'), / class=/);
-  assert.match(html, /<svg [^>]*data-slot="checkbox-check"/);
-  assert.match(html, /<svg [^>]*data-slot="checkbox-dash"/);
+  assert.match(html, /<span data-slot="checkbox-check"><\/span>/);
+  assert.match(html, /<span data-slot="checkbox-dash"><\/span>/);
 });
 
 test("Checkbox: the app's className as it is", () => {
@@ -77,10 +77,10 @@ test('CheckboxGroup and RadioGroup: their slots, and the className as it is', ()
   assert.match(tagOf(group, 'radio-group'), / class="flex-row"/);
 });
 
-test('Radio: a check by default, a tile by `variant`; no class of the kit', () => {
+test('Radio: a check without a variant, a tile by `variant`; no class of the kit', () => {
   const check = render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }));
 
-  assert.match(tagOf(check, 'radio'), / data-variant="check"/);
+  assert.doesNotMatch(tagOf(check, 'radio'), / data-variant=/);
   assert.doesNotMatch(tagOf(check, 'radio'), / class=/);
   assert.match(check, / data-slot="radio-indicator"/);
 

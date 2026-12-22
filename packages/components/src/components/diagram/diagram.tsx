@@ -2,7 +2,6 @@
 
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { MaximizeIcon, MinusIcon, PlusIcon } from 'lucide-react';
 import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
@@ -188,7 +187,7 @@ export function Diagram({
 }
 
 export interface DiagramSurfaceProps extends PartProps<'div'> {
-  /** Dots by default, a grid of lines, or nothing behind the nodes. */
+  /** Dots without one in the theme, a grid of lines, or nothing behind the nodes. */
   background?: DiagramBackground | undefined;
 }
 
@@ -197,7 +196,7 @@ export interface DiagramSurfaceProps extends PartProps<'div'> {
  * empty space. Name it (`aria-label`). Put `DiagramContent` inside, and what floats over the
  * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is CSS (diagram.css).
  */
-export function DiagramSurface({ background = 'dots', children, ...props }: DiagramSurfaceProps) {
+export function DiagramSurface({ background, children, ...props }: DiagramSurfaceProps) {
   return usePart(
     diagram,
     'surface',
@@ -216,7 +215,7 @@ export function DiagramSurface({ background = 'dots', children, ...props }: Diag
   );
 }
 
-function DiagramBackground({ background }: { background: DiagramBackground }) {
+function DiagramBackground({ background }: { background: DiagramBackground | undefined }) {
   // Its look, read by diagram.css; apart, as PartProps names no data-* of its own.
   const look = { 'data-variant': background };
 
@@ -418,7 +417,6 @@ export function DiagramMinimap({ position = 'bottom-right', ...props }: DiagramM
                 y={node.y}
                 width={node.width}
                 height={node.height}
-                rx={8}
                 data-slot="diagram-minimap-node"
                 data-selected={node.selected ? '' : undefined}
               />
@@ -464,11 +462,11 @@ export interface DiagramEdgeProps extends Omit<
    * a column of nodes share one line beside it. Halfway, or 20 units out, by default.
    */
   bend?: DiagramBend | undefined;
-  /** Its colour: a subtle grey (`neutral`) by default. */
+  /** Its colour: a subtle grey (`neutral`) without one. */
   tone?: DiagramEdgeTone | undefined;
-  /** Whole (`solid`) by default, or dashed. */
+  /** Whole (`solid`) without one, or dashed. */
   variant?: DiagramEdgeVariant | undefined;
-  /** 1.5px (`regular`) by default, or 2.5px, whatever the zoom. */
+  /** 1.5px (`regular`) without one, or 2.5px, whatever the zoom. */
   weight?: DiagramEdgeWeight | undefined;
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
@@ -487,9 +485,9 @@ export function DiagramEdge({
   to,
   path = 'smoothstep',
   bend,
-  tone = 'neutral',
-  variant = 'solid',
-  weight = 'regular',
+  tone,
+  variant,
+  weight,
   arrow = true,
   children,
   ...props
@@ -628,9 +626,14 @@ function useZoomPart(
   );
 }
 
+/* The CSS draws it by the button's `data-zoom` (looks/icon.css). */
+function ZoomIcon() {
+  return <span data-slot="diagram-zoom-icon" aria-hidden />;
+}
+
 /** Zooms in around the middle of the canvas; named "Zoom in" unless named. */
 export function DiagramZoomIn({ 'aria-label': name = 'Zoom in', ...props }: DiagramZoomPartProps) {
-  return useZoomPart('in', name, props, <PlusIcon aria-hidden />);
+  return useZoomPart('in', name, props, <ZoomIcon />);
 }
 
 /** Zooms out around the middle of the canvas; named "Zoom out" unless named. */
@@ -638,7 +641,7 @@ export function DiagramZoomOut({
   'aria-label': name = 'Zoom out',
   ...props
 }: DiagramZoomPartProps) {
-  return useZoomPart('out', name, props, <MinusIcon aria-hidden />);
+  return useZoomPart('out', name, props, <ZoomIcon />);
 }
 
 /** Shows the zoom, and goes back to 100% when pressed; named "Actual size" unless named. */
@@ -657,5 +660,5 @@ export function DiagramZoomReset({
 
 /** Shows every node, whole; named "Fit view" unless named. */
 export function DiagramFit({ 'aria-label': name = 'Fit view', ...props }: DiagramZoomPartProps) {
-  return useZoomPart('fit', name, props, <MaximizeIcon aria-hidden />);
+  return useZoomPart('fit', name, props, <ZoomIcon />);
 }

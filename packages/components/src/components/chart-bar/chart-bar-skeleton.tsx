@@ -20,8 +20,8 @@ export function ChartBarsSkeleton({ rows, ...props }: ChartBarsSkeletonProps) {
       {repeat(rows, (index) => (
         <div key={index} data-slot="chart-bars-skeleton-item">
           <div data-slot="chart-bars-skeleton-header">
-            <TextSkeleton size="sm" />
-            <TextSkeleton size="sm" />
+            <TextSkeleton />
+            <TextSkeleton />
           </div>
           <Skeleton />
         </div>

@@ -71,8 +71,9 @@ export interface ChartPointTriggerProps extends Omit<
   'aria-label' | 'style' | 'render' | 'children'
 > {
   /**
-   * What hovering or focusing it shows across the plot: a line through its values (`line`,
-   * a line chart), or its band tinted (`band`, a column chart).
+   * What hovering or focusing it shows across the plot: a line through its values (`line`),
+   * or its band tinted (`band`). Without one the theme draws the line, and the band in a
+   * ColumnChart or a BarChart.
    */
   highlight?: ChartHighlight | undefined;
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
@@ -94,7 +95,7 @@ export interface ChartPointTriggerProps extends Omit<
 export function ChartPointTrigger({
   index,
   count,
-  highlight = 'line',
+  highlight,
   children,
   ...props
 }: ChartPointTriggerProps) {

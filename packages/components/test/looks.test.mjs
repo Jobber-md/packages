@@ -97,7 +97,6 @@ const known = {
     'chart-bars-skeleton-header',
     'chart-bars-skeleton-item',
   ],
-  'chart-column.css': ['chart-columns'],
   'chart-line.css': ['chart-dot'],
   'fieldset.css': ['field-legend', 'field-set'],
   'file-dropzone.css': ['file-input-dropzone', 'file-input-trigger'],
@@ -123,7 +122,7 @@ const known = {
     'popover-shortcut',
     'tooltip-shortcut',
   ],
-  'sidebar.css': ['button', 'drawer-content'],
+  'sidebar.css': ['drawer-content'],
   'skeleton.css': [
     'alert-skeleton',
     'avatar-skeleton',

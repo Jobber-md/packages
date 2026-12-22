@@ -14,6 +14,8 @@ declare module '@jobber-space/components/variants' {
     inputGroup: { surface: 'ledger' };
     message: { align: 'reply' };
     progressRing: { size: 'seal' };
+    tabs: { variant: 'notes' };
+    textLink: { underline: 'dotted' };
     toggleGroup: { variant: 'tabs' | 'stamps' };
   }
 }

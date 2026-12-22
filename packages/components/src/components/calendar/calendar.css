@@ -132,7 +132,7 @@
       opacity: var(--opacity-disabled);
     }
 
-    & > svg {
+    & > [data-slot$='-icon'] {
       width: var(--calendar-nav-icon-size, var(--size-icon-md));
       height: var(--calendar-nav-icon-size, var(--size-icon-md));
     }
@@ -158,11 +158,10 @@
   }
 
   /*
-   * The month's or the year's select: the native <select> lies invisible over the label, which
-   * shows the value; the select takes the click and the keyboard and opens the platform's picker.
+   * The month's or the year's select: the native <select> lies invisible over the label
+   * (required.css), which shows the value; the select takes the click and the keyboard and opens the platform's picker.
    */
   [data-slot='calendar-dropdown'] {
-    position: relative;
     border-radius: var(--calendar-nav-radius, var(--radius-md));
     transition-property: background-color;
     transition-duration: var(--transition-duration-fast);
@@ -185,13 +184,8 @@
 
   [data-slot='calendar-month-select'],
   [data-slot='calendar-year-select'] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
     cursor: pointer;
-    appearance: none;
     background-color: var(--surface-overlay);
-    opacity: 0;
   }
 
   [data-slot='calendar-dropdown-label'] {
@@ -209,7 +203,7 @@
     user-select: none;
     color: var(--calendar-caption-text, var(--text-neutral));
 
-    & > svg {
+    & > [data-slot='calendar-dropdown-icon'] {
       width: var(--size-icon-sm);
       height: var(--size-icon-sm);
       color: var(--text-neutral-subtle);
@@ -377,18 +371,5 @@
     :where([data-slot='calendar-day']):not([data-selected])[data-today] & {
       color: var(--calendar-day-today-text, var(--text-primary));
     }
-  }
-
-  /* The months shown, named for screen readers, which it announces as they turn. */
-  [data-slot='calendar-months'] > [data-slot='calendar-heading'] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border-width: 0;
   }
 }

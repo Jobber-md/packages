@@ -31,7 +31,7 @@ export function ColumnFrame<Row extends ChartRow>({
     <ChartFrame
       {...props}
       scale={scale}
-      highlight="band"
+      frame="columns"
       marks={
         <ChartColumns>
           {props.data.map((row, index) => (
