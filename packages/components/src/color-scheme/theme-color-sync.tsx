@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-import { colorScheme } from './theme.preference.js';
+import { colorScheme } from './color-scheme.preference.js';
 
 /**
  * What a CSS custom property's colour is on this page now, as `#rrggbb`. A probe reads it

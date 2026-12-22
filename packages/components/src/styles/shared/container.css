@@ -3,8 +3,8 @@
  * the gutters, so the content itself stays 75rem wide.
  *
  * Tailwind has a `container` of its own, whose steps by breakpoint are a layer above this rule, so
- * the bridge offers these declarations as a utility too (scripts/bridge.mjs takes them from here):
- * there they come after Tailwind's and replace them.
+ * an app on Tailwind declares these as an `@utility container` of its own: there they come after
+ * Tailwind's and replace them.
  */
 @layer components {
   .container {

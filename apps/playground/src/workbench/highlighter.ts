@@ -4,7 +4,7 @@ import { tsx } from '@tanstack/highlight/languages/tsx';
 
 /*
  * The code blocks' colours: TanStack Highlight splits the JSX into tokens, and each token class
- * takes a text role of the theme, so light, dark and the company colour need no CSS of their own.
+ * takes a text role of the theme, so light and dark need no CSS of their own.
  * Only TSX is registered: the import line and every story's code are TSX.
  */
 export const highlighter = createHighlighter({ languages: [tsx] });

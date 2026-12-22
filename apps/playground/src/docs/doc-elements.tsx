@@ -17,8 +17,8 @@ function fenceCode(children: ReactNode): string {
 }
 
 /*
- * How a document's markdown draws: in the theme's type and text roles, so light, dark and the
- * company colour need no CSS of their own, and a fence is the workbench's code block. The
+ * How a document's markdown draws: in the theme's type and text roles, so light and dark
+ * need no CSS of their own, and a fence is the workbench's code block. The
  * headings take their ids from their text (`headingId`), as the contents beside them do; a
  * heading clears the bar over the page when a link of the contents scrolls to it.
  */

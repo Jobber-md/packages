@@ -1,6 +1,6 @@
 # `@jobber-space/components`
 
-Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with their theme (`src/styles/tokens.css`, `themes/default.css`). The apps import
+Our components on ui-sdk (`@ui-sdk/core`, `@ui-sdk/react`) in plain CSS, with an optional theme (`src/styles/tokens.css`, `themes/default.css`). The apps import
 `@jobber-space/components/<component>`, never ui-sdk itself; what an app needs from ui-sdk directly is re-exported here (as
 `@jobber-space/components/shortcuts` is).
 
@@ -48,8 +48,8 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Headless.X` (TS2883 in the declaration build).
   Core helpers (`@ui-sdk/core`, `@ui-sdk/core/date`) by named imports.
 - **Exports:** there is no root entry, only `@jobber-space/components/<component>` (`src/components/<component>/`),
-  `styles.css` (the theme and every component's CSS), `tailwind.css` (the same and the bridge, for an app on Tailwind) and the plumbing that is no component, each a folder of `src/`
-  with an exact entry of its own before `./*`: `theme` (the colour scheme's preference and the theme at run time),
+  `styles.css` (the theme and every component's CSS) and the plumbing that is no component, each a folder of `src/`
+  with an exact entry of its own before `./*`: `color-scheme` (light and dark: the saved choice and the browser bar's colour),
   `locale` (`LocaleProvider`, `useLocale`), `diagram-layout` (`layoutLayered`, `layoutTree`), `date` (`todayDate`, `addDays`, `formatDate`), and ui-sdk's
   `preferences`, `shortcuts`, `async-options` and `primitive`, re-exported. Every component's `index.ts` names what it exports:
   `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
@@ -105,7 +105,7 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   come from context: a part's texts are its props.
 - **What a project may set** is a component token: `var(--<component>-<variant or part>-<property>-<state or size>, …)`,
   always with the theme's value as its fallback, never a fixed value alone. The properties are a closed list
-  (`scripts/component-tokens.mjs`: `height`, `size`, `padding`, `padding-block`, `gap`, `radius`, `bg`, `text`,
+  (`test/component-tokens.mjs`: `height`, `size`, `padding`, `padding-block`, `gap`, `radius`, `bg`, `text`,
   `border` …; `text` is a colour, `font-size` a size). What depends on a size goes by size, then for every size, then the theme:
   `--ui-button-height: var(--button-height-sm, var(--button-height, var(--height-control-sm)))`, then
   `height: var(--ui-button-height)`. Those `--ui-*` are set on every element of the family, so a nested one takes none
@@ -117,9 +117,8 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   attribute, before the property: `--chip-selected-bg-hover` (`pressed` is held down); a row's `hover` is its highlight,
   by pointer or by arrow keys. Every component has a set, so a new one comes with its own: the sizes, corners,
   type and colours an app would brand read a variable first (`color: var(--toast-text, var(--text-neutral))`); what holds
-  the layout together and small secondary text take the theme's. A token added or gone:
-  `pnpm --filter @jobber-space/components component-tokens` writes the list apps read (`componentTokens`), held by
-  `test/component-tokens.test.mjs`, and the README's table names it.
+  the layout together and small secondary text take the theme's. A token added or gone
+  is in the README's table in the same change; `test/component-tokens.test.mjs` reads them from the CSS and holds their names.
   The theme's value is a step of a shared scale: `--gap-control-*` between an icon and the text of a control,
   `--padding-surface-*` inside a surface; a control with no variable of its own reads the step. Never a shared variable
   over a component's, which would give every size one value. A length no step has (Empty's 32 to 64px, Toast's 14)
@@ -167,28 +166,15 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   `[data-tone]:not(:where([data-tone='neutral']))`. Never a tone by its name in a component: an app's would be left out
   (`test/component-tokens.test.mjs`). A meaning of a component's own (a Message's `muted`, a chip group's pressed colour)
   is its rule, from the roles.
-- **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers (`themeToCss`) sets them. Every value is
-  the kit's CSS: `styles/tokens.css` (the shape, sizes, type, motion, the scheme) and `themes/default.css` (the
-  colours). `styles/tokens.ts` names which Tailwind offers as utilities and the selectors of `dark:` and
-  `sidebar-collapsed:`; `styles/bridge.css` and `codemod/cn.config.mjs` are written from it by
-  `pnpm --filter @jobber-space/components bridge` after a build, never by hand (`test/bridge.test.mjs` holds the four
-  the same). A token added or gone is in tokens.css and tokens.ts in the same change; nothing in the bridge holds a
-  value but the few looks that are utilities there too (docs/plain-css-proposal.md, 2.5).
-- **Colours are computed in JS, not in CSS:** `generateColors` (`src/theme/generate-colors.ts`) makes every colour
-  from the seeds, and `styles/themes/default.css` is its output for the kit's own, written by
-  `pnpm --filter @jobber-space/components default-theme` after a build (`test/theme.test.mjs` holds the two the same).
-  No CSS formula computes a colour from another; a colour is changed in the generator, never by hand in the file.
-- **The theme at run time** (`src/theme/`: `generateColors`, `colorTokens`, `parseTheme`, `themeToCss`, `contrast`,
-  `readTokens`): a colour token added to the theme, or gone from it, is added to `colorTokens` and the generator or gone
-  from both in the same change (`test/theme.test.mjs` holds them), with what it is computed from and the thresholds it
-  holds; the test holds every threshold for random seeds.
-- **An app's own theme** is `defineTheme` (`src/theme/define-theme.ts`), written as CSS by `jobber-theme`
-  (`bin/jobber-theme.mjs`; the files are `bin/theme-files.mjs`'s) and the `base` a tenant's is laid over
-  (`src/theme/resolve-theme.ts`). `bin/` is plain JS over `dist`, as the codemods are, so pnpm can link the command
-  before a build. `defineTheme` checks values, the command names: the kit's whole lists stay out of an app that imports
-  its config. What a config may name is `scaleTokens` (a step added to tokens.css is added there) and `componentTokens`:
-  `test/app-theme.test.mjs` holds them and the CSS the same. `bin/class-groups.mjs` gives the `cn` config of both
-  the kit and an app. A change to what the command writes changes every app's files: say so in the changeset.
+- **The theme's tokens** are in `@layer theme`, so an app's CSS outside layers sets them. Every value is
+  the kit's CSS, edited by hand: `styles/tokens.css` (the shape, sizes, type, motion, the scheme) and `themes/default.css`
+  (the colours, each one `light-dark(light, dark)`). No CSS formula computes a colour from another, and a colour drawn on
+  another holds APCA's threshold: `test/default-theme.test.mjs` has the pairs, so a new role joins them there.
+- **The kit has no theme configuration and nothing of Tailwind's:** no command, no colours computed at run time, no
+  `@theme`. An app writes its theme as CSS variables, and its own `@theme` over them; `apps/playground` has both, the
+  example the README points to (`src/app/tokens.css`, `src/app/tailwind-theme.css`), so a token added or gone is in
+  the second in the same change. `tailwindcss` is a devDependency for the tests alone: the kit's CSS keeps its place in the
+  layers beside it, and no shared look takes a name of its own.
 - **Styles** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:
@@ -214,16 +200,16 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   other's list too. Each selector in the list weighs one attribute, as the part's own
   rule does, so the part's file, later, still overrides it; where a
   part must stand to take the look is a `:where()` (a `time-input` outside a picker), and a part told by its place (a
-  dialog's ×) has a rule of its own beside the list. Every stylesheet of the kit but the bridge is plain CSS, the form's and the editor's too (docs/plain-css-proposal.md,
+  dialog's ×) has a rule of its own beside the list. Every stylesheet of the kit is plain CSS, the form's and the editor's too (docs/plain-css-proposal.md,
   `test/plain-css.test.mjs` in each): declarations, never `@apply`, `theme()` or `--spacing()`. A shared look that
   Tailwind's own utilities would win over as a class (`container`, `sidebar-glide`), or that takes a number
-  (`pt-safe-4`), is an `@utility` in the bridge, written by `scripts/bridge.mjs`. A value is a
+  (`pt-safe-4`), is an `@utility` of the app's own (README, "On Tailwind"). A value is a
   token (`var(--radius-md)`) or a length in rem, a hover stands in `@media (hover: hover)`, and an animation's `@keyframes`
   are in `tokens.css`: Tailwind's own are there only while something uses them.
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,
   for `[data-slot]` alone (and the box of the looks that set a size, which an app's own element takes as classes), so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
   slot of its own (an icon in a part that isn't a flex row) writes its `display`, margin and padding in the component. `styles.css` imports
-  every component's file after the tokens, the base and the shared looks, and never the bridge (`tailwind.css` does); the axes' values are `<name>Variants` for the playground, in a module
+  every component's file after the tokens, the base and the shared looks; the axes' values are `<name>Variants` for the playground, in a module
   without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
@@ -245,10 +231,10 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   `<name>Variants`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
-  `<name>.preference.ts` (`sidebar.preference.ts`: `sidebarPreference`; the theme's own, `src/theme/theme.preference.ts`: `colorScheme`). It goes on `<html>`
+  `<name>.preference.ts` (`sidebar.preference.ts`: `sidebarPreference`; light and dark, `src/color-scheme/color-scheme.preference.ts`: `colorScheme`). It goes on `<html>`
   through ui-sdk's `<Preferences>`, rendered where it's needed: a component's own preference by the component, as
-  `SidebarProvider` renders the sidebar's, so a page without the sidebar loads none of it; one every page needs (the
-  theme) in the app's own list, rendered with `Preferences` (`@jobber-space/components/preferences`) at the top of its root layout's
+  `SidebarProvider` renders the sidebar's, so a page without the sidebar loads none of it; one every page needs (light
+  or dark) in the app's own list, rendered with `Preferences` (`@jobber-space/components/preferences`) at the top of its root layout's
   `<body>` (the playground's `PlaygroundPreferences`). Either way from a client module: a preference holds functions, which a server component
   can't pass as props. The list is a module constant: `<Preferences>` applies the attributes again whenever its
   identity changes.

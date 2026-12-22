@@ -1,7 +1,7 @@
 /*
- * `@jobber-space/components/styles.css`: the theme and every component, in plain CSS. An app without
- * Tailwind imports it; one on Tailwind imports tailwind.css, which is this file and the bridge that
- * gives the tokens their utilities.
+ * `@jobber-space/components/styles.css`: the theme and every component, in plain CSS. An app on
+ * Tailwind imports it after `tailwindcss`, and names the tokens for its utilities in an `@theme`
+ * file of its own (the README, "On Tailwind").
  *
  * The components' looks are nested rules in `@layer components`, by their `data-slot`, on the kit's
  * tokens: the app's own utilities, a layer above, win over them, and so does its CSS outside layers.

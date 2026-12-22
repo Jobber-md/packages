@@ -1,22 +1,11 @@
 # @jobber-space/components
 
-React components on [ui-sdk](https://github.com/vercel-labs/ui) with their theme, in plain CSS. Part of
+React components on [ui-sdk](https://github.com/vercel-labs/ui) with an optional theme, in plain CSS. Part of
 [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL.
 
 ```sh
 pnpm add @jobber-space/components
 ```
-
-In an app on Tailwind CSS 4:
-
-```css
-@layer ui-sdk;
-
-@import 'tailwindcss';
-@import '@jobber-space/components/tailwind.css';
-```
-
-In an app without it:
 
 ```css
 @layer ui-sdk;
@@ -30,9 +19,10 @@ import { Button } from '@jobber-space/components/button';
 
 Each component is its own entry, `@jobber-space/components/<component>`. `styles.css` is the theme and every
 component's look, nested rules in `@layer components` by `data-slot`, in plain CSS, so the app's own utilities win over
-them. `tailwind.css` is the same with the bridge, which names the theme's tokens for Tailwind (`bg-surface`,
-`rounded-md`, `dark:`): with `styles.css` alone those utilities build nothing, and no error says so. The kit has no
-classes in its components and needs no `@source`. React 19; Tailwind CSS 4 is an optional peer dependency. MIT.
+them. The kit has no classes in its components and needs no `@source`. React 19. MIT.
+
+An app on Tailwind CSS 4 imports it after `tailwindcss`, and names the theme's tokens for its utilities itself
+("On Tailwind", below).
 
 Without Tailwind there is no reset of the page: the kit gives its own parts what they start from (`styles/base.css`),
 and the page's elements, a paragraph or a list inside a Card too, keep the browser's look until the app's CSS says
@@ -50,7 +40,6 @@ that theme, and each has a `required.css` of its own.
 | `styles.css`     | The theme whole                                                            |
 | `foundation.css` | The tokens, the tones and the shared looks, which a part's file stands on  |
 | `theme/<x>.css`  | One component's look (`theme/drawer.css`), after `foundation.css`          |
-| `bridge.css`     | The tokens' names for Tailwind, after `foundation.css`                     |
 | `required.css`   | What the parts need to work, and no look; `foundation.css` brings it along |
 
 An app that writes a part's look itself does it by `data-slot`, and names its variants, which replace the theme's:
@@ -84,39 +73,43 @@ draws as a mask, and children of the part replace.
 
 ## Theme
 
-Every colour of the theme is computed in JavaScript, from a few seeds: `generateColors` takes the company's colour, or a
-whole theme, and gives every token, light and dark, grouped as `colorTokens` groups them. A coloured role moves from its
-seed only as far as APCA's thresholds need (body text Lc 75, a label on a fill 60, an edge 45), in the seed's own hue;
-`styles.css` holds the kit's own result (`themes/default.css`), so an app with the kit's colours needs no JavaScript for
-them.
+The theme is custom properties: the colours in `themes/default.css`, the shape, the sizes, the type and the motion in
+`tokens.css`. An app changes them in its own CSS, outside layers, so it wins over the kit's `@layer theme` whatever the
+order of the stylesheets:
 
-```ts
-import { generateColors } from '@jobber-space/components/theme';
+```css
+/* theme.css */
+:root {
+  --roundness: 3; /* every corner: 0 none, 2 as designed, 4 the roundest */
+  --density: 0.875; /* the controls' sizes and the surfaces' paddings */
+}
 
-const colors = generateColors('#3d63dd');
-
-colors.fill['bg-primary']; // { light: '#3d63dd', dark: '#…' }
-colors.text['text-primary']; // the brand's text, Lc 75 on every surface
+/* What the kit declares on every scope, the colours and the steps computed from the dials. */
+:root,
+[data-color-scheme] {
+  --bg-primary: light-dark(#0f766e, #2dd4bf);
+  --bg-primary-hover: light-dark(#0d655e, #5eead4);
+  --text-on-primary: light-dark(#ffffff, #000000);
+  --radius-lg: 0.625rem;
+}
 ```
 
-An app with colours of its own names them in its `theme.config.ts` ("An app's own theme", below). Colours known only at
-run time, a tenant's, are written with `themeToCss`, in the root layout, on the server: no provider, no flash.
-The values sit outside layers, so they beat the kit's `@layer theme` whatever the order of the stylesheets.
+- **A colour** is one value for both schemes, `light-dark(light, dark)`, on `:root` and on `[data-color-scheme]`: the kit
+  declares its colours, radii, controls' sizes, type and shadows on both, so one set on `:root` alone is the kit's again
+  inside a dark preview on a light page.
+- **No colour follows another.** A brand is every token of its role: `--bg-primary` with its `-hover` and `-pressed`,
+  `--text-on-primary`, `--text-primary` with the same two, `--border-primary`, `--bg-primary-subtle` with the same two,
+  `--focus`, `--chart-1`, `--bg-selection`. The names are in `themes/default.css`, by group.
+- **The contrast is the app's to hold.** The kit's own keeps APCA's Lc 75 for text on a surface, 60 for a label on a
+  fill, 45 for an edge.
+- **Colours known only at run time,** a company's, are the same rule in a `<style>` in the root layout's `<head>`,
+  written on the server: no provider, no flash. Check each value is a colour before it goes there.
 
-```tsx
-import { parseTheme, themeToCss } from '@jobber-space/components/theme';
-
-// app/layout.tsx
-<head>
-  <style id="theme">{themeToCss(parseTheme(await getTenantTheme()))}</style>
-</head>;
-```
-
-`--roundness` and `--density` stay plain variables an app's CSS may set, on `:root` or on an element with
-`data-color-scheme` (a preview): the radii and the controls' sizes are computed where the page and each scope declare
-them (`tokens.css`), so an element without the attribute keeps its page's. `--roundness` sets every corner, a pill's too
-(`rounded-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. `rounded-full` stays
-round, for what is round by nature (an avatar, a radio, a status dot).
+`--roundness` and `--density` may be set on an element with `data-color-scheme` too (a preview): the radii and the
+controls' sizes are computed where the page and each scope declare them (`tokens.css`), so an element without the
+attribute keeps its page's. `--roundness` sets every corner, a pill's too
+(`--radius-pill`: a switch, a chip, a slider, a round button): at 0 the kit is square throughout. What is round by nature
+(an avatar, a radio, a status dot) stays round.
 
 Lengths come from shared scales, and a component's own variable wins over them. One line changes every part of a step,
 or one component:
@@ -137,8 +130,7 @@ or one component:
 | `--height-control-*`, `--padding-control-*` | `sm`, `md`, `lg`, `xl`, by --density                                | `--button-height`, `--button-padding`, `--input-height` and a control's own size                                                                                                                                                       |
 
 A step or a component's variable may be set on any element, for what is inside it. An element with `data-color-scheme`
-computes the steps that follow `--density` anew, so a step set on the page is set on it too. Tailwind has the scales as
-utilities (`gap-control-md`, `p-surface-lg`).
+computes the steps that follow `--density` anew, so a step set on the page is set on it too.
 
 A **tone** is what a part means, a component's `tone` prop: `neutral`, `primary`, `success`, `warning`, `danger` or
 `info`. `data-tone` gives an element one set of `--tone-*` colours (`styles/tones.css`), which every component that takes
@@ -147,102 +139,95 @@ component's own base and sets none. An app's own tone is a rule that sets those 
 ("Sizes and tones of an app's own", below). An element of its own takes a tone's colours with `data-tone="success"` and
 `var(--tone-subtle)`, `var(--tone-text)`.
 
-A label on a fill is white or black by the fill's own lightness, so a role set by hand (`light: { 'bg-primary':
-'#fde047' }`) keeps a readable label, and what is computed from it (its hover, its label, its edge) follows.
+### On Tailwind
 
-### An app's own theme
+With `styles.css` alone `bg-surface` or `rounded-md` builds nothing, or Tailwind's own value, and no error says so: an app
+names the tokens it uses in an `@theme` file of its own.
 
-Everything an app changes in the look is one file beside its `package.json`:
+```css
+/* globals.css */
+@layer ui-sdk;
 
-```ts
-// theme.config.ts
-import { defineTheme } from '@jobber-space/components/theme';
-
-export default defineTheme({
-  // The dials: every colour, corner and control size is computed from these.
-  seeds: { brand: '#3d63dd' },
-  roundness: 3,
-  density: 0.875,
-
-  // A step of the kit's shared scales, for everything that reads it.
-  scales: { 'height-control-md': '2.5rem', 'radius-lg': '0.625rem' },
-
-  // One component's variables ("Component tokens", below).
-  components: {
-    'button-radius': '999px',
-    'card-shadow': 'none',
-    'tooltip-bg': { light: '#171717', dark: '#f5f5f5' },
-  },
-
-  // Tokens of its own: bg-promo, gap-section, var(--color-hero).
-  tokens: {
-    'color-promo': { light: '#8a5a00', dark: '#ffd27a' },
-    'gap-section': '2.5rem',
-    'color-hero': ({ seeds }) => `oklch(from ${seeds.brand} 0.3 c h)`,
-  },
-});
+@import 'tailwindcss';
+@import '@jobber-space/components/styles.css';
+@import './theme.css';
+@import './tailwind-theme.css';
 ```
 
-`jobber-theme` writes it into `.theme/` (a line for `.gitignore`): the CSS, its keys for Tailwind and the config
-for `cn`. The app runs it before its bundler and its type check:
+```css
+/* tailwind-theme.css */
+@theme inline reference {
+  /* Tailwind's own palette and radii go, so what is left is the theme's. */
+  --color-*: initial;
+  --radius-*: initial;
 
-```json
-{
-  "scripts": {
-    "predev": "jobber-theme",
-    "dev": "next dev",
-    "prebuild": "jobber-theme",
-    "build": "next build",
-    "typecheck": "jobber-theme && tsc --noEmit"
+  --background-color-surface: var(--surface); /* bg-surface */
+  --background-color-primary: var(--bg-primary); /* bg-primary */
+  --text-color-neutral: var(--text-neutral); /* text-neutral */
+  --border-color-neutral: var(--border-neutral); /* border-neutral */
+  --radius-md: var(--radius-md); /* rounded-md */
+  --height-control-md: var(--height-control-md); /* h-control-md */
+  --color-promo: var(--promo); /* the app's own: bg-promo, text-promo */
+}
+
+/* dark: by the scheme of the page or of the nearest scope, not by the system alone. */
+@custom-variant dark {
+  &:where([data-color-scheme='dark'], [data-color-scheme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where([data-color-scheme='system'], [data-color-scheme='system'] *) {
+      @slot;
+    }
   }
 }
 ```
 
-It imports the CSS after the kit's:
+- **Write `@theme inline reference`.** `inline` puts the variable in the utility, `background-color: var(--surface)`, so
+  the browser reads it on the element, under the nearest `[data-color-scheme]`. A plain `@theme` declares
+  `--background-color-surface: var(--surface)` on `:root`, where it is computed once: a dark preview on a light page
+  would stay light. `reference` declares no variable, so a key named as its token (`--radius-md`) is no loop.
+- **A width that a query reads** (`breakpoint-*`, `container-*`) is a plain length: a query can't read a variable.
+- **`container` and `sidebar-glide`** are classes of the kit that Tailwind's own utilities win over, so an app that uses
+  them has them as `@utility` too.
 
-```css
-@import 'tailwindcss';
-@import '@jobber-space/components/tailwind.css';
-@import '../../.theme/tailwind.css';
-```
+The playground's
+[`tailwind-theme.css`](https://github.com/Jobber-md/packages/blob/main/apps/playground/src/app/tailwind-theme.css) is
+such a file whole: every token of the kit, `dark:` with a light scope inside a dark one, `sidebar-collapsed:`, the two
+utilities and the safe-area family (`pt-safe-4`). An app may start from a copy.
 
-An app without Tailwind imports `.theme/theme.css` after `styles.css`. `pre…` scripts run by the script's name: a script
-called `dev:web` needs `predev:web`, or `jobber-theme && next dev` in itself. The command runs once; to follow changes
-while the app runs, start `jobber-theme --watch` beside it, rather than the command again by hand: Turbopack may miss
-that one write and show the old theme until the next change of CSS. `--config` and `--out` take another file and folder, and
-`--check` fails when the files aren't what the config says, for an app that commits them.
+### Light and dark
 
-- **A mistake fails the command** with its path, and so the build: a colour that isn't one, a name the kit doesn't have.
-  An editor underlines a wrong name before that.
-- **`seeds`, `light`, `dark`, `roundness`, `density`** are the parts of a stored theme ("The theme at run
-  time", below). A `--seed-brand` in an app's CSS does nothing: the colours are computed before the CSS.
-- **`scales`** are the radii, the controls' heights, paddings and gaps, the surfaces' paddings, the type, the icons, the
-  shadows, the motion and the fixed sizes, by their names in `tokens.css` without `--`. A step set here no longer follows
-  its dial, and a duration stays 0 for a reader who asks for less motion. `font-scale` scales the whole type.
-- **`components`** takes a string or a colour per scheme. `var(--…)` reads the theme, a tenant's too.
-- **`tokens`** are the app's own, by their key in Tailwind's theme without `--`: `color-promo` gives `bg-promo`,
-  `text-promo` and `border-promo`, `gap-section` gives `gap-section`, `text-display` with `text-display--line-height` a
-  size of text. Each is a custom property of the same name too, `var(--color-promo)`; a name in none of Tailwind's
-  namespaces is that alone. A value is one string, a colour per scheme, or a function of the theme's `colors` and
-  `seeds`. The kit's own names are refused, and the message says where they are set. A `breakpoint-*` or `container-*` is
-  a plain length, since a query can't read a variable; an animation's `@keyframes` stay in the app's CSS. A `var(--…)`
-  in a value is read where the token is declared, on the page, not on the element that uses it: a token made of a
-  variable its element sets stays in the app's CSS, in `@theme inline`.
-- **Node runs the file,** so its imports are ones Node resolves: a package, or a relative path with its extension. A theme
-  read from somewhere first, a file or an API, is awaited in the config, or exported as a promise. It is then fixed when
-  the app is built; one that changes while the app runs is a tenant's.
-
-An app whose tenants have themes gives its own as the `base`, so a tenant's is laid over it and the app's computed
-tokens follow:
+`data-color-scheme` on `<html>` is `light`, `dark` or `system`, and every colour goes by it. The app sets it with
+`colorScheme`, a preference kept in localStorage, before the first paint; nothing in React renders again when it changes.
 
 ```tsx
-import theme from '../../theme.config';
+// preferences.tsx
+'use client';
 
-<style id="theme">{themeToCss(parseTheme(await getTenantTheme()), { base: theme })}</style>;
+import { colorScheme, ThemeColorSync } from '@jobber-space/components/color-scheme';
+import { Preferences } from '@jobber-space/components/preferences';
+
+const preferences = [colorScheme];
+
+// At the top of the root layout's <body>.
+export function AppPreferences({ children }: { children: React.ReactNode }) {
+  return (
+    <Preferences preferences={preferences}>
+      <ThemeColorSync property="--surface-page" />
+      {children}
+    </Preferences>
+  );
+}
 ```
 
-A colour the app set by hand in `light` or `dark` gives way where the tenant changes what it is computed from: the app's
-own `bg-primary` doesn't hide a tenant's brand. The `base` is the theme itself, not a promise of it.
+| Export               | What it does                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------- |
+| `colorScheme`        | The choice: `get()` gives `{ value, system, resolved }`, `set('light' \| 'dark' \| 'system')` saves it    |
+| `ThemeColorSync`     | Keeps the browser's bar in the colour of `property`, a custom property of the app's, as the page shows it |
+| `viewportThemeColor` | Next's `viewport.themeColor` for the first paint, from a pair: `{ light: '#fdf8f1', dark: '#1a1712' }`    |
+| `themeColors`        | The kit's own pair, `themeColors.page`, for an app that keeps the kit's page colour                       |
 
 ### Component tokens
 
@@ -330,8 +315,7 @@ where neither is set the component takes the theme's scale (`--height-control-md
 A family is every part with that look: `--button-*` reaches a dialog's answers and a picker's clear button, `--input-*`
 every field and its skeleton, and `--segmented-control-*` the look of everything segmented: Tabs and a ToggleGroup in
 their segmented look too, whose sizes stay their own (`--tabs-tab-height`, `--toggle-segmented-height`). One popup apart
-from the others is a selector: `[data-slot='menu-content'] { --popup-radius: 1rem }`. `componentTokens`
-(`@jobber-space/components/theme`) lists every name with its default.
+from the others is a selector: `[data-slot='menu-content'] { --popup-radius: 1rem }`.
 
 - `selected` is what is chosen: a checked checkbox, a pressed chip, the open tab. It stands before what it sets, so it has
   states of its own: `--chip-selected-bg-hover`. `-pressed` at the end is a part held down.
@@ -372,14 +356,7 @@ names the part: `[data-size='2xl'] [data-slot='chip']` sets `--ui-chip-*`, `[dat
 What a table gives for every size at once, its head's type say, the same rule may set by its own name
 (`--table-head-font-size`). Write it outside layers, or it loses to the kit's own.
 
-A tone sets the nine `--tone-*` colours on its `data-tone`. `generateColors` computes them for any colour, to the theme's
-contrast, as the primary role's:
-
-```ts
-const { fill, text, tint, border } = generateColors('#7c3aed');
-
-fill['bg-primary']; // --tone-bg: { light: '#7c3aed', dark: '#b6a0ff' }
-```
+A tone sets the nine `--tone-*` colours on its `data-tone`, the same nine the primary role has:
 
 ```css
 [data-tone='premium'] {
@@ -411,28 +388,6 @@ declare module '@jobber-space/components/variants' {
 ```
 
 Each field has a key of its own (`input`, `select`, `datePicker` …), though they share `--ui-input-*`.
-
-### The theme at run time
-
-`@jobber-space/components/theme` gives an app's theme settings what they need, in plain functions and data that run on
-the server too. A theme is only what differs from the kit's: one colour (`simple`), or seeds (`brand`, `ok`, `bad`,
-`warn`, `info`, and `neutral`, the hue of the greys), and any colour token by hand, light and dark apart (`advanced`).
-
-| Export            | What it does                                                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `generateColors`  | Every colour of a theme, light and dark, by group: `colors.fill['bg-primary'].dark`                                      |
-| `colorTokens`     | Every colour token an app may set: group, `input` or `derived`, what it is computed from, label, contrast pairs, level   |
-| `defineTheme`     | An app's own theme, checked: `theme.config.ts`                                                                           |
-| `parseTheme`      | Checks a theme from anywhere: known tokens only, colour values only (no `var()`, `url()`, `;` or `}`); what fails is out |
-| `themeToCss`      | A parsed theme as CSS: every colour that differs from the kit's, roundness and density; outside layers                   |
-| `themeToStyle`    | One scheme's colours and shape, for the `style` of a `data-color-scheme` preview                                         |
-| `componentTokens` | Every custom property an app may set on one component, with what it is otherwise                                         |
-| `contrast`        | The APCA Lc of text on a background, for warnings (75 body text, 60 a label, 45 large text and borders, 30 placeholders) |
-| `readTokens`      | In the browser: the colours the CSS resolved on an element                                                               |
-
-`themeToCss` takes only what `parseTheme` returned, so a user's strings never reach the CSS as they are. The kit
-shows weak pairs and blocks nothing; which tokens an app opens to its users, and whether a weak pair stops a save, are
-the app's calls. The playground's "Theme at run time" page is an example of both modes.
 
 ## Shared looks
 
@@ -478,11 +433,33 @@ itself, built over its own CSS, so merging knows the kit's tokens and the app's 
 
 ```sh
 pnpm add cn
-pnpm exec cn build --css src/app/globals.css --config node_modules/@jobber-space/components/codemod/cn.config.mjs --full --content src --out src/lib/cn-tables.ts
+pnpm exec cn build --css src/app/globals.css --config cn.config.mjs --full --content src --out src/lib/cn-tables.ts
 ```
 
-The config teaches `cn` the theme's size namespaces (`h-control-md`, `size-icon-sm` …), which it doesn't read by
-itself. An app with tokens of its own takes `.theme/cn.config.mjs` instead, which has both.
+`cn` reads the colours, the radii and the type by itself, but not the sizes' namespaces (`--height-*`, `--size-*`,
+`--padding-*`, `--gap-*` …): without their names `h-control-md h-10` keeps both. The config, the app's own, lists them
+under each utility that reads them, for the keys its `@theme` has:
+
+```js
+// cn.config.mjs
+const heights = ['control-sm', 'control-md', 'control-lg'];
+const paddings = ['control-md', 'surface-md', 'surface-lg'];
+
+export default {
+  extend: {
+    classGroups: {
+      h: [{ h: heights }],
+      'min-h': [{ 'min-h': heights }],
+      p: [{ p: paddings }],
+      px: [{ px: paddings }],
+      py: [{ py: paddings }],
+      size: [{ size: ['icon-sm', 'icon-md'] }],
+      // A background image is no colour: `bg-surface-brand bg-brand-glow` keeps both.
+      'bg-image': [{ bg: ['brand-glow'] }],
+    },
+  },
+};
+```
 
 ```ts
 // src/lib/cn.ts
@@ -501,10 +478,83 @@ A class on a kit component wins over the kit's rule by its layer, in every state
 colour under the pointer and pressed too. A colour the component has by its `variant` and `tone` needs no class; one of
 the app's own comes with its states (`bg-lesson hover:bg-lesson-hover active:bg-lesson-pressed`).
 
+## Moving the theme's configuration to CSS
+
+Since 0.0.15 an app's theme is its own CSS. `@jobber-space/components/theme`, the command `jobber-theme`, `tailwind.css`,
+`bridge.css` and `codemod/cn.config.mjs` are gone; `styles.css`, `foundation.css` and `theme/<component>.css` are as they
+were, and draw the same. From 0.0.13 take the steps of the next section too, "Moving to parts with no look".
+
+**Before the update,** while the old version is still installed, keep what it wrote: these files are the app's from now on.
+
+```sh
+pnpm exec jobber-theme
+cp .theme/theme.css src/app/theme.css
+cp node_modules/@jobber-space/components/src/styles/bridge.css src/app/tailwind-theme.css
+cp .theme/cn.config.mjs cn.config.mjs
+```
+
+An app with no `theme.config.ts` copies `bridge.css` alone, and `cn`'s config from
+`node_modules/@jobber-space/components/codemod/cn.config.mjs`.
+
+**Then:**
+
+1. `theme.css` is the whole of `theme.config.ts` as CSS variables: the computed colours, the scales, the components'
+   variables, the app's own tokens; from 0.0.13 its `tones` and `sizes` too, as rules on `data-tone` and `data-size`, whose
+   names go in `Variants` ("Sizes and tones of an app's own"). It keeps its `@layer theme`, so it is imported after
+   `styles.css`. A config becomes:
+
+   ```ts
+   // theme.config.ts, before
+   export default defineTheme({
+     roundness: 3,
+     scales: { 'height-control-md': '2.5rem' },
+     components: { 'button-radius': '999px' },
+     tokens: { 'color-promo': { light: '#8a5a00', dark: '#ffd27a' } },
+   });
+   ```
+
+   ```css
+   /* theme.css, after */
+   :root,
+   [data-color-scheme] {
+     --roundness: 3;
+     --height-control-md: 2.5rem;
+     --button-radius: 999px;
+     --color-promo: light-dark(#8a5a00, #ffd27a);
+   }
+   ```
+
+2. `tailwind-theme.css` is the bridge, now the app's `@theme` ("On Tailwind"). Move the `@theme inline reference` block of
+   `.theme/tailwind.css`, the app's own keys, into it, and take out the keys the app never uses, if it likes.
+3. The imports, in the app's stylesheet:
+
+   ```css
+   @import 'tailwindcss';
+   @import '@jobber-space/components/styles.css'; /* was tailwind.css */
+   @import './theme.css'; /* was .theme/tailwind.css */
+   @import './tailwind-theme.css';
+   ```
+
+   A `bridge.css` after `foundation.css` becomes `tailwind-theme.css` the same way.
+
+4. `cn build --config cn.config.mjs`: the merge tables are built from the app's own config ("Classes in an app").
+5. Delete `theme.config.ts` and `.theme/`, with `jobber-theme` in the scripts, the line in `.gitignore` and
+   `.theme/theme.d.ts` in `tsconfig.json`.
+6. The imports in the code:
+
+| From `@jobber-space/components/theme`                                                                                 | Now                                                                                                         |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `colorScheme`, `ThemeColorSync`, `themeColors`, `viewportThemeColor`                                                  | `@jobber-space/components/color-scheme`, the same                                                           |
+| `defineTheme`, `componentTokens`                                                                                      | Gone: the variables are in "Component tokens"                                                               |
+| `generateColors`, `defaultSeeds`, `parseTheme`, `themeToCss`, `themeToStyle`, `colorTokens`, `contrast`, `readTokens` | Gone. An app that computes colours at run time copies `src/theme` of 0.0.14, the last release with it (MIT) |
+
+A `tailwind.css` or `/theme` import left behind fails the build. A utility whose key is in no `@theme` doesn't: it builds
+nothing, so look at the pages.
+
 ## Moving to parts with no look
 
 Since 0.0.14 a part writes `data-variant`, `data-tone`, `data-size` and the like only when it is given one, and the
-theme's rules say what it looks like without. An app on `styles.css` or `tailwind.css` looks the same; a selector of its
+theme's rules say what it looks like without. An app on the kit's theme looks the same; a selector of its
 own that picked a part by its default finds nothing, with no error. A codemod moves those, then lists what it leaves to a
 person:
 
@@ -538,7 +588,8 @@ node node_modules/@jobber-space/components/codemod/css.mjs src --cn=#/lib/cn
 - `data-appearance` becomes `data-variant` where it is the kit's: in a selector on the slot of Radio or RowList, which
   wrote it, and in their own `className`. Any other is listed and stays, since an app's component may have an
   `appearance` of its own;
-- `theme.css` becomes `tailwind.css`, and an `@source` into the kit goes.
+- `theme.css` becomes `styles.css`, beside which an app on Tailwind has its `@theme` ("On Tailwind"), and an `@source` into
+  the kit goes.
 
 Some of what changes breaks with no type error and no failed build. The codemod lists what it can see of it, as "check"
 lines; a class that reaches a component from a constant or from `tv` it can't see, so look at the pages too, under the

@@ -6,7 +6,7 @@
  * jobber-space/no-arbitrary-color: colours come from the theme's semantic tokens
  * (bg-surface-brand, text-on-primary, shadow-overlay …), never from arbitrary
  * values in class names such as `bg-[#067a76]`, `text-[rgb(…)]` or a colour inside
- * `shadow-[…]`. Add a token in packages/components/src/styles/tokens.css (and tokens.ts) instead.
+ * `shadow-[…]`. Add a token in the app's theme instead.
  *
  * jobber-space/no-arbitrary-scale-value: a length or a percentage the scale already has is written
  * from the scale: `max-w-[67.5rem]` is `max-w-270` (n × --spacing, 0.25rem), `w-[1px]` is

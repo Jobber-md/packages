@@ -9,8 +9,7 @@ const src = new URL('../src/', import.meta.url);
 /*
  * The kit's CSS without Tailwind (docs/plain-css-proposal.md, 2.8): a file in plain CSS holds
  * none of Tailwind's syntax, so it builds the same with Tailwind or without it. Every component's
- * file and every shared look's is one, a new one's too. bridge.css alone is Tailwind's, with
- * tailwind.css and format.css, which import it.
+ * file and every shared look's is one, a new one's too.
  */
 const filesIn = (folder) =>
   readdirSync(new URL(`${folder}/`, src), { recursive: true })
@@ -20,9 +19,7 @@ const filesIn = (folder) =>
 
 const components = filesIn('components');
 
-const bridged = ['styles/bridge.css', 'styles/format.css', 'styles/tailwind.css'];
-
-const styles = filesIn('styles').filter((file) => !bridged.includes(file));
+const styles = filesIn('styles');
 
 const shared = styles.filter((file) => file.startsWith('styles/shared/'));
 
@@ -65,22 +62,48 @@ test('every plain file is one styles.css imports', () => {
   }
 });
 
-/*
- * An app without Tailwind gets nothing of its syntax, and one with it gets the bridge: without the
- * bridge `bg-surface` would build nothing, with no error.
- */
-test('styles.css leaves the bridge to tailwind.css, and orders the layers first', () => {
-  const imports = (file) => [...code(file).matchAll(/@import '([^']+)';/g)].map(([, id]) => id);
+test('foundation.css comes first in styles.css, and the layers are ordered before anything', () => {
+  const [, first] = /@import '([^']+)';/.exec(code('styles/styles.css'));
 
-  assert.deepEqual(imports('styles/tailwind.css'), ['./styles.css', './bridge.css']);
-  assert.ok(!imports('styles/styles.css').some((id) => /bridge|tailwind/.test(id)));
+  assert.equal(first, './foundation.css');
 
-  // styles.css through foundation.css, its first import.
-  assert.equal(imports('styles/styles.css')[0], './foundation.css');
-
-  for (const file of ['styles/foundation.css', 'styles/required.css']) {
+  for (const file of ['styles/styles.css', 'styles/foundation.css', 'styles/required.css']) {
     assert.match(code(file).trim(), /^@layer theme, base, components, utilities;/, file);
   }
+});
+
+/*
+ * A token with a wrong name is no error in CSS, only a look that drops silently. The names an app's
+ * `@theme` gives Tailwind (`--background-color-surface`) are no variables of the page either.
+ */
+test('every variable read without a fallback is one the kit or ui-sdk writes', () => {
+  const css = plain.map(code).join('\n');
+  const scripts = readdirSync(new URL('components/', src), { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file))
+    .map((file) => code(`components/${file.replaceAll('\\', '/')}`))
+    .join('\n');
+
+  // What ui-sdk measures and writes on an element at run time (`--anchor-width`), by its code.
+  const sdk = new URL('../node_modules/@ui-sdk/core/dist/', import.meta.url);
+  const measured = readdirSync(sdk, { recursive: true })
+    .filter((file) => file.endsWith('.js'))
+    .map((file) => readFileSync(new URL(file.replaceAll('\\', '/'), sdk), 'utf8'))
+    .join('\n');
+
+  const written = new Set([
+    ...[...css.matchAll(/(--[a-z][\w-]*)\s*:/g)].map(([, name]) => name),
+    ...[...`${scripts}\n${measured}`.matchAll(/--[a-z][\w-]*/g)].map(([name]) => name),
+  ]);
+  const read = [...css.matchAll(/var\(\s*(--[a-z][\w-]*)\s*\)/g)].map(([, name]) => name);
+
+  // An indicator's box, whose names ui-sdk puts together from the part's.
+  const composed = /^--(active-tab|segmented-control-indicator)-(width|height|left|top)$/;
+
+  assert.ok(read.length > 1000);
+  assert.deepEqual(
+    [...new Set(read)].filter((name) => !written.has(name) && !composed.test(name)),
+    [],
+  );
 });
 
 /** The classes of the shared looks. */
@@ -94,7 +117,7 @@ const classes = [
 
 /*
  * A look is a class a layer below Tailwind's utilities, so one of Tailwind's own by the same name
- * would win over it. Two are known: `container`, which the bridge offers as a utility too, and
+ * would win over it. Two are known: `container`, which an app declares as a utility too, and
  * `scrollbar-none`, whose one declaration in Tailwind is the look's own.
  */
 test("no shared look has a name of Tailwind's own, but the two that allow for it", async () => {

@@ -1,9 +1,8 @@
 /*
  * The editor's styles, in `@layer components` as the components' own: plain CSS on the components'
- * tokens, imported after their theme. An app on Tailwind:
+ * tokens, imported after their theme:
  *
- *   @import 'tailwindcss';
- *   @import '@jobber-space/components/tailwind.css';
+ *   @import '@jobber-space/components/styles.css';
  *   @import '@jobber-space/editor/editor.css';
  *
  * Its own elements are found by their `data-slot` (`text-editor-…`); a component of the kit it

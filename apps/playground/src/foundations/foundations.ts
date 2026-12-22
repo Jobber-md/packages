@@ -1,23 +1,18 @@
 /*
- * What isn't one component, a page each under `app/<slug>/page.tsx`: the theme's type, colour
- * roles and company colour, the theme at run time, and the components' own variables. Every component has its own page instead (src/catalog/).
+ * What isn't one component, a page each under `app/<slug>/page.tsx`: the theme's type,
+ * colour roles, roundness and density, and the components' own variables. Every component has its
+ * own page instead (src/catalog/).
  */
 export const foundations = [
   {
     slug: 'theme',
     title: 'Theme and colours',
-    about: 'Type, colour roles, company colour and roundness',
-  },
-  {
-    slug: 'theme-editor',
-    title: 'Theme at run time',
-    about: 'One colour or tokens by hand, light and dark, with contrast warnings',
+    about: 'Type, colour roles, roundness and density',
   },
   {
     slug: 'component-tokens',
     title: 'Component tokens',
-    about:
-      'One component changed from outside, a tone and sizes of an app’s own, and every variable',
+    about: 'One component changed from outside, a tone and sizes of an app’s own',
   },
 ] as const;
 

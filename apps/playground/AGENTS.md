@@ -10,10 +10,11 @@ component with its props as controls, and a page for the theme. It has no build,
   half the machine's memory, so V8 seldom collects, and the server and its Cache Components validation worker grow with
   every page they render: 4–5 GB after a full `pnpm visual capture`, against 1.5–2.3 GB with the cap. Your own `NODE_OPTIONS`
   are kept, and a `--max-old-space-size` of yours wins.
-- **Its own theme** is `theme.config.ts`, as an app's: `dev` and `typecheck` run `jobber-theme` first, which writes
-  `.theme/`, the CSS for `globals.css`. Without it (`next dev` alone, on a fresh
-  checkout) the import fails. It only adds tokens to the kit, never seeds, scales or a component's
-  variables: the kit is seen here as it is. A sample that shows those sets them on itself.
+- **Its own theme** is CSS, as an app's: `src/app/tokens.css`, custom properties over the kit's, and
+  `src/app/tailwind-theme.css`, the `@theme` that names the kit's tokens and its own for Tailwind. The second is the
+  example the components' README gives apps, so it has every token of the kit; `pnpm test` holds its keys to them. It only
+  adds to the kit, never a colour, a scale or a component's variables: the kit is seen here as it is. A sample that shows
+  those sets them on itself.
   Its own tone and sizes are rules in `src/app/variants.css`, their names in `src/variants.ts`.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
@@ -38,21 +39,18 @@ component with its props as controls, and a page for the theme. It has no build,
   `code`). `boolean()` and `text()` are for props that aren't variants.
 - **The code is coloured** by `@tanstack/highlight` (`src/workbench/highlighter.ts`): only TSX is registered, its
   `tokenize()` gives the tokens and each token class takes one of the theme's text roles (`text-primary`,
-  `text-info`…), so light, dark and the company colour need no CSS of their own.
+  `text-info`…), so light and dark need no CSS of their own.
 - **The address mirrors the values** (`?variant=outline&tone=danger`, only what differs from the first values), so a
   link, a reload or an agent opens the same state. The values live in state; a change replaces the history entry.
 - **State and hooks go in a demo:** `src/catalog/demos/<slug>-demo.tsx`, `'use client'`. `catalog.ts` is read by the
   server page (`generateStaticParams`), so a story file that imports `useState` or another hook breaks the compile;
   a story renders its demo with the controls' values. Kit components and plain `onClick` closures are fine in a story.
 - Every kit component has a page, and `chart`'s parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
-  The kit's plumbing has none: the entries beside `src/components/` (`preferences`, `primitive`, `theme`, `shortcuts`,
+  The kit's plumbing has none: the entries beside `src/components/` (`preferences`, `primitive`, `color-scheme`, `shortcuts`,
   `async-options`, `locale`, `date`, `diagram-layout`, whose layouts the diagram demos use).
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
-- The bar's palette (`src/components/site-colors.tsx`) changes the whole playground's seeds, kept in localStorage
-  (`src/lib/site-colors.ts`), so a component is seen in another company's colours. A capture opens a clean browser, so
-  it always has the kit's.
 - **A new `@jobber-space/components` component gets a story** in the same change.
 
 ## Docs
@@ -84,8 +82,8 @@ goes into the PR's description.
 
 ## Foundations
 
-- What isn't one component: the type, the colour roles, the company colour and roundness (`/theme`), the theme at run
-  time (`/theme-editor`), the components' own variables (`/component-tokens`).
+- What isn't one component: the type, the colour roles, roundness and density (`/theme`), the components' own variables
+  (`/component-tokens`).
   `src/foundations/foundations.ts` lists them (slug, title, one line), `src/app/<slug>/page.tsx` renders one inside
   `FoundationPage`; the index and the list show them after the components.
 

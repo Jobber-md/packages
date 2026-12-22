@@ -11,11 +11,12 @@ pnpm add @jobber-space/editor @jobber-space/components
 
 ```css
 @import 'tailwindcss';
-@import '@jobber-space/components/tailwind.css';
+@import '@jobber-space/components/styles.css';
 @import '@jobber-space/editor/editor.css';
 ```
 
-Without Tailwind, `styles.css` in place of the first two imports. `editor.css` is the look of the editor and of the text
+Without Tailwind, the last two imports alone; with it, the tokens' utilities are the app's own `@theme` (the components'
+README, "On Tailwind"). `editor.css` is the look of the editor and of the text
 in its reader, and it stands on `foundation.css` too.
 
 An app that draws the editor itself imports `@jobber-space/editor/required.css` in its place, beside the components', and

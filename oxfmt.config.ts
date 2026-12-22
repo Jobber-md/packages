@@ -3,9 +3,9 @@ import { defineConfig } from 'oxfmt';
 import { formatConfig } from './packages/config/src/oxfmt.ts';
 
 /*
- * Shared formatting, @jobber-space/config's from its source. Every package and the playground
- * have their own oxfmt.config.ts that spreads this one (oxfmt has no `extends`) and adds its own
- * options, e.g. Tailwind class sorting against its stylesheet.
+ * Shared formatting, @jobber-space/config's from its source. What needs options of its own has
+ * an oxfmt.config.ts that spreads this one (oxfmt has no `extends`): the playground, for Tailwind
+ * class sorting against its stylesheet.
  */
 export default defineConfig(
   formatConfig({
@@ -15,10 +15,6 @@ export default defineConfig(
       '**/cn-tables.ts',
       // Written by changesets.
       '**/CHANGELOG.md',
-      // Written by packages/components/scripts/bridge.mjs from the manifest; a test holds them.
-      '**/src/styles/bridge.css',
-      '**/codemod/cn.config.mjs',
-      '**/theme/component-tokens.ts',
       // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.
       '**/src/components/*/*.look.css',
       '**/src/editor.look.css',

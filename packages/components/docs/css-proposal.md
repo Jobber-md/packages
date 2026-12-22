@@ -2,6 +2,10 @@
 
 Status: a proposal, open for review. Nothing in the kit has changed yet.
 
+Since then the theme's configuration and the bridge left the kit (0.0.15): `tokens.ts`, `bridge.css`, `tailwind.css`, the
+colours' generator and `@jobber-space/components/theme`, where this text speaks of them, are gone. An app's theme is its own
+CSS (README, "Theme", "On Tailwind").
+
 The goal:
 
 1. Every app that uses the kit is on Tailwind 4, and **Tailwind stays**: it is the language of the theme and of the

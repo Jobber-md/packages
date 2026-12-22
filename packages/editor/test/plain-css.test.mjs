@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
+import { componentTokens } from '../../components/test/component-tokens.mjs';
+
 /*
  * editor.css is plain CSS on the components' tokens, as theirs is: none of Tailwind's syntax, so it
  * builds the same with Tailwind or without it. A token with a wrong name is no error in CSS, only a
@@ -30,7 +32,7 @@ test('editor.css reads tokens that are there', () => {
     read('../../components/src/components/toggle/toggle.css') +
     all;
   // A part's own variable (`--alert-bg`) is set by an app alone, so it is read with a fallback.
-  const parts = read('../../components/src/theme/component-tokens.ts');
+  const parts = new Set(componentTokens().map(({ name }) => name));
   const names = [...all.matchAll(/var\((--[\w-]+)\s*(,?)/g)];
 
   assert.ok(names.length > 20);
@@ -38,8 +40,7 @@ test('editor.css reads tokens that are there', () => {
     names
       .filter(
         ([, name, fallback]) =>
-          !new RegExp(`${name}\\s*:`).test(tokens) &&
-          !(fallback && parts.includes(`name: '${name.slice(2)}'`)),
+          !new RegExp(`${name}\\s*:`).test(tokens) && !(fallback && parts.has(name.slice(2))),
       )
       .map(([, name]) => name),
     [],

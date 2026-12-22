@@ -1,12 +1,12 @@
 /*
- * What moves with the sidebar as it folds into the icon strip (`sidebar-collapsed:`, tokens.ts),
+ * What moves with the sidebar as it folds into the icon strip (`data-sidebar` on <html>),
  * for the sidebar's own parts and for what an app puts in it (its brand, tabs of its own).
  *
  * `sidebar-glide`: the sidebar's clock, the one its width moves on: quick off the mark, no stop
  * at the end. Name what moves beside it, in a rule of the app's own (`transition-property:
  * translate`). With Tailwind that is `transition-[translate] sidebar-glide`, and `transition-*`
- * sets a clock too, a layer above this rule, so the bridge offers the look as a utility as well
- * (scripts/bridge.mjs). The kit's parts that move with the width (the sidebar, its brand) write the
+ * sets a clock too, a layer above this rule, so an app on Tailwind declares the look as an
+ * `@utility` of its own (the README, "On Tailwind"). The kit's parts that move with the width (the sidebar, its brand) write the
  * clock in components/sidebar/sidebar.css, beside what each of them moves: with reduced motion a
  * list here couldn't take that back from a part's own rule, which comes later.
  *
