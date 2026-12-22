@@ -9,6 +9,33 @@
 }
 
 @layer components {
+  :is([data-slot='toast-action'], [data-slot='toast-cancel']) {
+    transition: filter 0s linear 0.3s;
+
+    &[data-pending] {
+      filter: opacity(0.6);
+      transition-delay: 0.15s;
+      cursor: progress;
+    }
+  }
+}
+
+@layer components {
+  [data-slot='toast-region'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+}
+
+@layer components {
   @media (pointer: coarse) {
     [data-slot='toast-close']::before {
       content: '';

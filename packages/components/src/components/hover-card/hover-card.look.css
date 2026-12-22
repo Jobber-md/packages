@@ -1,0 +1,106 @@
+/* Written by scripts/looks.mjs from styles/looks/, never by hand: what hover-card.css shares with others. */
+@layer components {
+  [data-slot='hover-card-content'] {
+    --ui-popup-r: var(--popup-radius, var(--radius-lg));
+    --ui-popup-border-width: var(--popup-border-width, 1px);
+    --ui-item-r: max(var(--radius-sm), calc(var(--ui-popup-r) - var(--ui-popup-p, 0px) - var(--ui-popup-border-width)));
+    border-style: solid;
+    border-width: var(--ui-popup-border-width);
+    border-color: var(--popup-border, var(--border-neutral));
+    border-radius: var(--ui-popup-r);
+    background-color: var(--popup-bg, var(--surface-overlay));
+    color: var(--popup-text, var(--text-neutral));
+    box-shadow: var(--popup-shadow, var(--elevation-overlay));
+    outline-style: none;
+  }
+
+  [data-slot='hover-card-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+
+  [data-slot='hover-card-content'] {
+    transform-origin: var(--transform-origin);
+    transition-property: opacity, scale;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-out);
+
+    &[data-ending-style] {
+      transition-duration: var(--transition-duration-fast);
+    }
+
+    &[data-instant] {
+      transition-property: none;
+    }
+
+    &:is([data-starting-style], [data-ending-style]) {
+      scale: 0.98;
+      opacity: 0;
+    }
+  }
+
+  [data-slot='hover-card-arrow'] {
+    pointer-events: none;
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    rotate: 45deg;
+    background-color: inherit;
+
+    &[data-side='bottom'] {
+      top: -0.3125rem;
+    }
+
+    &[data-side='top'] {
+      bottom: -0.3125rem;
+    }
+
+    &[data-side='left'] {
+      right: -0.3125rem;
+    }
+
+    &[data-side='right'] {
+      left: -0.3125rem;
+    }
+  }
+
+  [data-slot='hover-card-arrow'] {
+    border-color: inherit;
+
+    &[data-side='bottom'] {
+      border-top-style: solid;
+      border-top-width: var(--ui-popup-border-width, 1px);
+      border-left-style: solid;
+      border-left-width: var(--ui-popup-border-width, 1px);
+    }
+
+    &[data-side='top'] {
+      border-right-style: solid;
+      border-right-width: var(--ui-popup-border-width, 1px);
+      border-bottom-style: solid;
+      border-bottom-width: var(--ui-popup-border-width, 1px);
+    }
+
+    &[data-side='left'] {
+      border-top-style: solid;
+      border-top-width: var(--ui-popup-border-width, 1px);
+      border-right-style: solid;
+      border-right-width: var(--ui-popup-border-width, 1px);
+    }
+
+    &[data-side='right'] {
+      border-bottom-style: solid;
+      border-bottom-width: var(--ui-popup-border-width, 1px);
+      border-left-style: solid;
+      border-left-width: var(--ui-popup-border-width, 1px);
+    }
+  }
+}

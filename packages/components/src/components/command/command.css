@@ -1,11 +1,13 @@
 /*
  * Command: a menu of actions and pages behind a search field, in a dialog near the top of the
- * screen (dialog.css draws the dialog). Its rows are `list-row` (shared/list.css). What a
+ * screen (dialog.css draws the dialog). Its rows are `list-row` (looks/list.css). What a
  * project may set (README, "Component tokens"): the dialog's `--dialog-*`, the rows'
  * `--popup-item-*` and the room around them (--popup-padding), and its own --command-width, how
  * wide it grows, --command-height, how tall its list does, and --command-input-height. Needs
  * tokens.css.
  */
+@import './command.look.css';
+
 @layer components {
   /*
    * The dialog that holds the menu: near the top rather than centred, and clipped to its corners.

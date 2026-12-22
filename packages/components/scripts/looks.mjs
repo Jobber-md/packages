@@ -20,7 +20,7 @@ import postcss from 'postcss';
 const src = new URL('../src/', import.meta.url);
 
 /** The looks, in the order their rules must come: a button's colours after the ring they change. */
-const looks = ['focus-ring', 'tap-target', 'button'];
+const looks = ['focus-ring', 'list', 'pending', 'popup', 'tap-target', 'button'];
 
 /** The components that have CSS of their own, the longest name first: `date-picker` before `date`. */
 const components = readdirSync(new URL('components/', src))
@@ -37,6 +37,9 @@ export function ownerOf(slot, names = components) {
 
   return names === components && lodger ? lodgers[lodger] : names.find(starts);
 }
+
+/** Parts told by a mark, since ui-sdk's part under them keeps its own slot: whose each is. */
+const marks = { 'data-dialog-body': 'dialog-body', 'data-drawer-body': 'drawer-body' };
 
 /** Where the bracket at `open` closes. */
 export function closing(text, open) {
@@ -70,7 +73,7 @@ export function members(list) {
   return [...found, list.slice(start)].map((one) => one.trim()).filter(Boolean);
 }
 
-/** The part a selector starts at: the first slot it names, a condition (`:not`, `:has`) aside. */
+/** The part a selector starts at: the first slot or mark it names, a condition (`:not`, `:has`) aside. */
 export function slotOf(selector) {
   let own = selector;
 
@@ -78,7 +81,10 @@ export function slotOf(selector) {
     own = own.slice(0, at) + own.slice(closing(own, own.indexOf('(', at)) + 1);
   }
 
-  return /\[data-slot='([\w-]+)'\]/.exec(own)?.[1];
+  const [, slot, mark] =
+    /\[(?:data-slot='([\w-]+)'|(data-(?:dialog|drawer)-body))\]/.exec(own) ?? [];
+
+  return slot ?? marks[mark];
 }
 
 /** Whose that part is; nothing where the selector names none. */
@@ -193,7 +199,9 @@ function print(container, indent = '') {
       }
 
       const head =
-        node.type === 'rule' ? node.selectors.join(`,\n${indent}`) : `@${node.name} ${node.params}`;
+        node.type === 'rule'
+          ? node.selectors.map((one) => one.replace(/\s+/g, ' ')).join(`,\n${indent}`)
+          : `@${node.name} ${node.params}`;
 
       return `${at > 0 ? '\n' : ''}${indent}${head} {\n${print(node, `${indent}  `)}\n${indent}}`;
     })

@@ -1,0 +1,37 @@
+/*
+ * `pending-dim`: a part whose action returned a promise that hasn't settled (ui-sdk's
+ * `data-pending`) dims, as ui-sdk's own styles have it. Both changes are delays of a transition
+ * on `filter` with no duration: it dims only 150ms after the wait began, so a quick action never
+ * flickers, and lifts 300ms after it ended, so a wait that showed is seen. The cursor says it's
+ * busy at once. A part with transitions of its own lists `filter` among them with these delays
+ * (toast.css).
+ *
+ * The class of an app's own element, the toast's buttons and every `list-row` (list.css);
+ * scripts/looks.mjs lays it out, as popup.css's.
+ */
+@layer components {
+  :is(
+    .pending-dim,
+    .list-row,
+    [data-slot='autocomplete-item'],
+    [data-slot='combobox-create'],
+    [data-slot='combobox-item'],
+    [data-slot='command-item'],
+    [data-slot='menu-checkbox-item'],
+    [data-slot='menu-item'],
+    [data-slot='menu-radio-item'],
+    [data-slot='menu-submenu-trigger'],
+    [data-slot='select-item'],
+    [data-slot='select-select-all'],
+    [data-slot='toast-action'],
+    [data-slot='toast-cancel']
+  ) {
+    transition: filter 0s linear 0.3s;
+
+    &[data-pending] {
+      filter: opacity(0.6);
+      transition-delay: 0.15s;
+      cursor: progress;
+    }
+  }
+}

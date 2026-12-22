@@ -149,16 +149,7 @@ test("a component's file dresses no other's part by itself, but for the ones kno
  * What foundation.css brings is on every page of an app that takes one component's file, so it
  * dresses no part. These looks aren't shared out yet: a list to empty too.
  */
-const unshared = [
-  'control.css',
-  'list.css',
-  'pending.css',
-  'popup.css',
-  'prose.css',
-  'scroll-fade.css',
-  'scrollbar.css',
-  'sidebar.css',
-];
+const unshared = ['control.css', 'prose.css', 'scroll-fade.css', 'scrollbar.css', 'sidebar.css'];
 
 test('foundation.css dresses no part, but for the looks not shared out yet', () => {
   const dressing = readdirSync(new URL('styles/shared/', src)).filter((file) =>

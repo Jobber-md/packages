@@ -9,6 +9,21 @@
 }
 
 @layer components {
+  [data-slot='image-viewer-content'] {
+    cursor: auto;
+    text-align: start;
+    text-transform: none;
+    white-space: normal;
+    font-family: var(--font-sans);
+    font-size: var(--text-md);
+    font-style: normal;
+    font-weight: 400;
+    line-height: var(--text-md--line-height);
+    letter-spacing: 0;
+  }
+}
+
+@layer components {
   @media (pointer: coarse) {
     :is([data-slot='image-viewer-next'], [data-slot='image-viewer-previous'], [data-slot='image-viewer-zoomIn'], [data-slot='image-viewer-zoomOut'])::before {
       content: '';
