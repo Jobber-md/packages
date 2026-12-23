@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { checkServer, partAttrs, partPresent, partState } from '@ui-sdk/core/testing';
+import { createElement as h } from 'react';
+import { renderToString } from 'react-dom/server';
 
+import { ImageViewer, ImageViewerTrigger } from '../dist/components/image-viewer/image-viewer.js';
 import { imageViewer } from '../dist/components/image-viewer/image-viewer.primitive.js';
 
 const images = [
@@ -150,4 +153,27 @@ test('it renders on the server without the browser', () => {
 
   assert.match(html, /role="group"/);
   assert.match(html, /aria-live="polite"/);
+});
+
+/*
+ * ui-sdk names the first trigger alone, and takes another for the first when React pauses while it
+ * hydrates them. With an id of its own on each, there is nothing to differ from the server's page.
+ */
+test('every thumbnail has an id of its own, or the one it is given', () => {
+  const html = renderToString(
+    h(
+      ImageViewer,
+      { images },
+      h(ImageViewerTrigger, { index: 0 }),
+      h(ImageViewerTrigger, { index: 1 }),
+      h(ImageViewerTrigger, { index: 2, id: 'bridge' }),
+    ),
+  );
+
+  const ids = (html.match(/<button[^>]*>/g) ?? []).map((tag) => tag.match(/ id="([^"]+)"/)?.[1]);
+
+  assert.equal(ids.length, 3);
+  assert.equal(new Set(ids).size, 3);
+  assert.ok(ids.every((id) => id && !id.endsWith('-trigger')));
+  assert.equal(ids[2], 'bridge');
 });

@@ -216,8 +216,9 @@ export type ImageViewerTriggerProps = Loose<
  * cropped to it, and whose `alt` names it. Give it its size (`className="aspect-square"`,
  * `size-24`); the image grows out of its box.
  */
-export function ImageViewerTrigger({ index, render, ...props }: ImageViewerTriggerProps) {
+export function ImageViewerTrigger({ index, id, render, ...props }: ImageViewerTriggerProps) {
   const group = use(ImageViewerGroup);
+  const ownId = useId();
 
   if (group === null) {
     throw new Error('ImageViewerTrigger goes inside a ImageViewer.');
@@ -226,6 +227,9 @@ export function ImageViewerTrigger({ index, render, ...props }: ImageViewerTrigg
   return (
     <Headless.DialogTrigger
       {...defined(props)}
+      // Without one, ui-sdk gives an id to the first trigger alone, and when React pauses while it
+      // hydrates the thumbnails another counts as the first: the page wouldn't match the server's.
+      id={id ?? ownId}
       payload={index}
       data-image-viewer={group}
       data-image-viewer-index={index}
