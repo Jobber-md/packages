@@ -1,5 +1,12 @@
 # @jobber-space/oxlint-plugin
 
+## 0.0.9
+
+### Patch Changes
+
+- c9fe69b: `client-language-name` names `useLanguageName()` of `@jobber-space/i18n-next/client`, which took the place of
+  `languageName()` in `@jobber-space/i18n-next` 0.1.0.
+
 ## 0.0.8
 
 ### Patch Changes
