@@ -25,12 +25,12 @@ export interface AvatarProps extends Loose<PartProps<'span'>> {
  * ```
  */
 export function Avatar({ size, render, ...props }: AvatarProps) {
-  return renderElement('span', { 'data-slot': 'avatar', 'data-size': size, ...props }, render);
+  return renderElement('span', { 'data-size': size, ...props, 'data-slot': 'avatar' }, render);
 }
 
 /** What shows under the image: initials, an icon, until the image loads or for good without one. */
 export function AvatarFallback({ render, ...props }: Loose<PartProps<'span'>>) {
-  return renderElement('span', { 'data-slot': 'avatar-fallback', ...props }, render);
+  return renderElement('span', { ...props, 'data-slot': 'avatar-fallback' }, render);
 }
 
 /**
@@ -39,7 +39,7 @@ export function AvatarFallback({ render, ...props }: Loose<PartProps<'span'>>) {
  * those not shown; the names belong next to it or in each avatar's preview.
  */
 export function AvatarGroup(props: ComponentProps<'div'>) {
-  return <div data-slot="avatar-group" {...props} />;
+  return <div {...props} data-slot="avatar-group" />;
 }
 
 /** How many more there are, in a circle of the avatars' size: "+3". */
@@ -50,5 +50,5 @@ export function AvatarGroupCount({
   /** The avatars' size: md by default. */
   size?: AvatarSize | undefined;
 }) {
-  return <span data-slot="avatar-group-count" data-size={size} {...props} />;
+  return <span data-size={size} {...props} data-slot="avatar-group-count" />;
 }

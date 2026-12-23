@@ -44,12 +44,12 @@ export interface IconTileProps extends ComponentProps<'span'> {
 export function IconTile({ variant, tone, size, radius, ...props }: IconTileProps) {
   return (
     <span
-      data-slot="icon-tile"
       data-variant={variant}
       data-tone={tone}
       data-size={size}
       data-radius={radius}
       {...props}
+      data-slot="icon-tile"
     />
   );
 }

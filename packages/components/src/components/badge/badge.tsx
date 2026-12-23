@@ -39,7 +39,7 @@ export function Badge({ variant, tone, size, render, ...props }: BadgeProps) {
     // The badge's own last, also when it is given none: drawn as another part's element, it
     // doesn't take that part's variant.
     {
-      ...mergeProps({ 'data-slot': 'badge' }, props),
+      ...mergeProps(props, { 'data-slot': 'badge' }),
       'data-variant': variant,
       'data-tone': tone,
       'data-size': size,

@@ -88,7 +88,7 @@ export function Card({ variant, align, size, divided = false, render, ...props }
 }
 
 export function CardHeader({ render, ...props }: CardPartProps<'header'>) {
-  return renderElement('header', mergeProps({ 'data-slot': 'card-header' }, props), render);
+  return renderElement('header', mergeProps(props, { 'data-slot': 'card-header' }), render);
 }
 
 export type CardTitleProps = CardPartProps<'h3'> & {
@@ -101,29 +101,29 @@ export type CardTitleProps = CardPartProps<'h3'> & {
 export function CardTitle({ level = 3, size, render, ...props }: CardTitleProps) {
   return renderElement(
     `h${level}`,
-    mergeProps({ 'data-slot': 'card-title', 'data-size': size }, props),
+    mergeProps({ 'data-size': size }, props, { 'data-slot': 'card-title' }),
     render,
   );
 }
 
 /** The end of the header, beside the title and its description: a link to all, a button, a menu. */
 export function CardAction({ render, ...props }: CardPartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'card-action' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'card-action' }), render);
 }
 
 /** The number of items beside a group's title, inside its CardTitle. */
 export function CardCount({ render, ...props }: CardPartProps<'span'>) {
-  return renderElement('span', mergeProps({ 'data-slot': 'card-count' }, props), render);
+  return renderElement('span', mergeProps(props, { 'data-slot': 'card-count' }), render);
 }
 
 export function CardDescription({ render, ...props }: CardPartProps<'p'>) {
-  return renderElement('p', mergeProps({ 'data-slot': 'card-description' }, props), render);
+  return renderElement('p', mergeProps(props, { 'data-slot': 'card-description' }), render);
 }
 
 export function CardContent({ render, ...props }: CardPartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'card-content' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'card-content' }), render);
 }
 
 export function CardFooter({ render, ...props }: CardPartProps<'footer'>) {
-  return renderElement('footer', mergeProps({ 'data-slot': 'card-footer' }, props), render);
+  return renderElement('footer', mergeProps(props, { 'data-slot': 'card-footer' }), render);
 }

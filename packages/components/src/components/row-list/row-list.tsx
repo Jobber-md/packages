@@ -47,36 +47,36 @@ export type RowListProps = RowPartProps<'ul'> & {
 export function RowList({ variant, render, ...props }: RowListProps) {
   return renderElement(
     'ul',
-    mergeProps({ 'data-slot': 'row-list', 'data-variant': variant }, props),
+    mergeProps({ 'data-variant': variant }, props, { 'data-slot': 'row-list' }),
     render,
   );
 }
 
 export function Row({ render, ...props }: RowPartProps<'li'>) {
-  return renderElement('li', mergeProps({ 'data-slot': 'row' }, props), render);
+  return renderElement('li', mergeProps(props, { 'data-slot': 'row' }), render);
 }
 
 /** What the row is about, at its start: an IconTile, an Avatar. */
 export function RowMedia({ render, ...props }: RowPartProps<'span'>) {
-  return renderElement('span', mergeProps({ 'data-slot': 'row-media' }, props), render);
+  return renderElement('span', mergeProps(props, { 'data-slot': 'row-media' }), render);
 }
 
 /** The title and the facts under it; takes the row's free width. */
 export function RowBody({ render, ...props }: RowPartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'row-body' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'row-body' }), render);
 }
 
 /** The row's name, up to two lines; a heading through `render={<h3 />}`. */
 export function RowTitle({ render, ...props }: RowPartProps<'span'>) {
-  return renderElement('span', mergeProps({ 'data-slot': 'row-title' }, props), render);
+  return renderElement('span', mergeProps(props, { 'data-slot': 'row-title' }), render);
 }
 
 /** A line of small facts under the title: a date, a status, a count. */
 export function RowMeta({ render, ...props }: RowPartProps<'span'>) {
-  return renderElement('span', mergeProps({ 'data-slot': 'row-meta' }, props), render);
+  return renderElement('span', mergeProps(props, { 'data-slot': 'row-meta' }), render);
 }
 
 /** The row's end: a badge, a figure, a menu, an arrow. */
 export function RowEnd({ render, ...props }: RowPartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'row-end' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'row-end' }), render);
 }

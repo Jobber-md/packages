@@ -79,8 +79,9 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours. A part of ours on another component's
   ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): Chip and
   ChipGroup are `chip` and `chip-group`, not a toggle's. One value per element: in `render` composition the inner
-  part's slot wins. A look the DOM can tell needs no slot: an icon button is a `Button` with an `aria-label` and only
-  an icon inside, square by `button.css`.
+  part's slot wins, so a part that may be drawn by another (a trigger's `render={<Badge />}`) writes its slot over the
+  props it is given, not under them (`test/with-slot.test.mjs` has the list). A look the DOM can tell needs no slot:
+  an icon button is a `Button` with an `aria-label` and only an icon inside, square by `button.css`.
 - **A default layout:** a part whose children are nearly always the same draws them when given none (a Switch its
   thumb, a SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
   them all, for a layout of one's own. What only the default uses is a prop of the part (`placeholder`, `groups`,

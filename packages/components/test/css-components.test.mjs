@@ -69,15 +69,15 @@ test('IconTile: each axis it is given, and nothing for one it is not', () => {
   assert.equal(render(IconTile, {}), '<span data-slot="icon-tile"></span>');
   assert.equal(
     render(IconTile, { variant: 'soft', tone: 'info', size: 'lg', radius: 'full' }),
-    '<span data-slot="icon-tile" data-variant="soft" data-tone="info" data-size="lg" data-radius="full"></span>',
+    '<span data-variant="soft" data-tone="info" data-size="lg" data-radius="full" data-slot="icon-tile"></span>',
   );
 });
 
 test('Status: overflow only when given; the indicator writes its own look', () => {
   const html = render(Status, { tone: 'success' }, h(StatusIndicator), 'Published');
 
-  assert.match(html, /^<span data-slot="status" data-tone="success">/);
-  assert.match(html, /<span data-slot="status-indicator" aria-hidden="true"><\/span>Published/);
+  assert.match(html, /^<span data-tone="success" data-slot="status">/);
+  assert.match(html, /<span aria-hidden="true" data-slot="status-indicator"><\/span>Published/);
   assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
 });
 

@@ -149,8 +149,10 @@ export const sortable = definePrimitive({
     }),
     item: slot<SortablePartProps>({
       props: { value: 'string' },
-      // `data-moving` while it's picked up, `data-dragging` while a pointer drags it.
+      // `data-moving` while it's picked up, `data-dragging` while a pointer drags it. The mark says
+      // it's an item when the part it's drawn as (a Card, a Row) keeps its own slot.
       attrs: (state, { api, key }) => ({
+        'data-sortable-item': '',
         'data-moving': api.transfer.moving(state, key) ? '' : undefined,
         'data-dragging': api.transfer.dragging(state, key) ? '' : undefined,
       }),

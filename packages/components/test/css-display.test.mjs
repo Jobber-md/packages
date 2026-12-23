@@ -159,7 +159,7 @@ test('Avatar and its count: the size given, no class of the kit', () => {
   assert.doesNotMatch(render(Avatar, {}), / class=/);
   assert.equal(
     render(AvatarGroupCount, { size: 'sm' }, '+3'),
-    '<span data-slot="avatar-group-count" data-size="sm">+3</span>',
+    '<span data-size="sm" data-slot="avatar-group-count">+3</span>',
   );
 });
 
@@ -253,11 +253,11 @@ test('Progress, Meter and ProgressRing: the tone given, any of the six', () => {
 test('Message: its side and its bubble as data-* when given', () => {
   assert.equal(
     render(Message, { align: 'end' }, 'Hi'),
-    '<div data-slot="message" data-align="end">Hi</div>',
+    '<div data-align="end" data-slot="message">Hi</div>',
   );
   assert.equal(
     render(MessageBubble, { className: 'app' }, 'Hi'),
-    '<div data-slot="message-bubble" class="app">Hi</div>',
+    '<div class="app" data-slot="message-bubble">Hi</div>',
   );
   assert.match(
     render(MessageBubble, { current: true }, 'Hi'),

@@ -52,14 +52,14 @@ export type MessageProps = MessagePartProps<'div'> & {
 export function Message({ align, render, ...props }: MessageProps) {
   return renderElement(
     'div',
-    mergeProps({ 'data-slot': 'message', 'data-align': align }, props),
+    mergeProps({ 'data-align': align }, props, { 'data-slot': 'message' }),
     render,
   );
 }
 
 /** Who says it, over the first message of their run. */
 export function MessageHeader({ render, ...props }: MessagePartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'message-header' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'message-header' }), render);
 }
 
 export type MessageBubbleProps = MessagePartProps<'div'> & {
@@ -80,13 +80,13 @@ export function MessageBubble({ tone, size, current, render, ...props }: Message
     'div',
     mergeProps(
       {
-        'data-slot': 'message-bubble',
         'data-tone': tone,
         'data-size': size,
         'data-current': current ? '' : undefined,
         'aria-current': current ? 'true' : undefined,
       },
       props,
+      { 'data-slot': 'message-bubble' },
     ),
     render,
   );
@@ -94,5 +94,5 @@ export function MessageBubble({ tone, size, current, render, ...props }: Message
 
 /** Under the bubble: when it was said, whether it was read. */
 export function MessageFooter({ render, ...props }: MessagePartProps<'div'>) {
-  return renderElement('div', mergeProps({ 'data-slot': 'message-footer' }, props), render);
+  return renderElement('div', mergeProps(props, { 'data-slot': 'message-footer' }), render);
 }
