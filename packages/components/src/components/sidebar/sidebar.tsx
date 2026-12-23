@@ -445,7 +445,9 @@ export interface SidebarBrandProps extends Omit<PartProps<'div'>, 'children'> {
 export function SidebarBrand({ mark, children, render, ...props }: SidebarBrandProps) {
   return renderElement(
     'div',
-    mergeProps({ 'data-slot': 'sidebar-brand' }, props, {
+    // Its slot last: as the `render` of a menu's trigger it keeps its own slot and look.
+    mergeProps(props, {
+      'data-slot': 'sidebar-brand',
       children: (
         <>
           <span data-slot="sidebar-brand-mark">{mark}</span>

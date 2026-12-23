@@ -5,6 +5,8 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { Chip, ChipGroup } from '../dist/components/chip/chip.js';
+import { Menu, MenuTrigger } from '../dist/components/menu/menu.js';
+import { SidebarBrand } from '../dist/components/sidebar/sidebar.js';
 import { Toolbar, ToolbarButton } from '../dist/components/toolbar/toolbar.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../dist/components/tooltip/tooltip.js';
 
@@ -63,4 +65,18 @@ test("a ChipGroup and its chips are `chip-group` and `chip`, not a toggle group'
     slots(html).filter((slot) => slot.startsWith('chip') || slot.startsWith('toggle')),
     ['chip-group', 'chip', 'chip'],
   );
+});
+
+test('a SidebarBrand inside a MenuTrigger: the inner part wins', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Menu,
+      null,
+      h(MenuTrigger, { render: h(SidebarBrand, { mark: 'A', render: h('button') }, 'Acme') }),
+    ),
+  );
+
+  assert.match(html, /<button [^>]*data-slot="sidebar-brand"/);
+  assert.match(html, /<button [^>]*aria-haspopup="menu"/);
+  assert.ok(!slots(html).includes('menu-trigger'));
 });
