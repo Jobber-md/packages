@@ -1,0 +1,443 @@
+import assert from 'node:assert/strict';
+import { after, afterEach, before, describe, test } from 'node:test';
+
+import { JobAborted, JobPostponed, JobUnrecoverable, newJobs } from '@jobber-space/jobs';
+import type { JobRun } from '@jobber-space/jobs';
+
+import { newDatabase, queryOn, skip, sleep, until } from './database.ts';
+import type { Database } from './database.ts';
+
+/* The queue on a real PostgreSQL. Each test has job names of its own, as the file shares a table. */
+
+/** Rejects with the signal's reason once it aborts, as `fetch` does. */
+const untilAborted = (signal: AbortSignal): Promise<never> =>
+  new Promise((_resolve, reject) => {
+    signal.addEventListener('abort', () => {
+      reject(signal.reason as Error);
+    });
+  });
+
+describe('jobs', { skip }, () => {
+  let db: Database;
+
+  const stateOf = async (name: string) =>
+    (await db.rows(`name = '${name}'`)).map((r) => r['state']);
+
+  before(async () => {
+    db = await newDatabase();
+  });
+
+  afterEach(() => db.stop());
+  after(() => db.drop());
+
+  test('a job runs once, with its data as it was', async () => {
+    const jobs = db.jobs();
+    const seen: { data: unknown; run: JobRun }[] = [];
+    const data = { text: `"quotes" 'and' $1 \\ ș 🙂`, list: [1, null, { deep: true }], none: null };
+
+    jobs.handle('echo', async (given, run) => {
+      seen.push({ data: given, run });
+    });
+    await jobs.start();
+    assert.equal(await jobs.add('echo', data), true);
+    await until(async () => (await stateOf('echo'))[0] === 'done', 'the job done');
+
+    assert.equal(seen.length, 1);
+    assert.deepEqual(seen[0]!.data, data);
+    assert.equal(seen[0]!.run.attempt, 1);
+    assert.equal(seen[0]!.run.lastAttempt, false);
+    assert.ok(Math.abs(seen[0]!.run.createdAt.getTime() - Date.now()) < 60_000);
+    assert.ok(jobs.polledAt());
+  });
+
+  test('a job added in a transaction is there only if the transaction is', async () => {
+    const jobs = db.jobs();
+    const client = await db.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+      await jobs.add('tx', {}, { query: queryOn(client) });
+      assert.equal((await db.rows(`name = 'tx'`)).length, 0);
+      await client.query('ROLLBACK');
+      assert.equal((await db.rows(`name = 'tx'`)).length, 0);
+
+      await client.query('BEGIN');
+      await jobs.add('tx', {}, { query: queryOn(client) });
+      await client.query('COMMIT');
+      assert.equal((await db.rows(`name = 'tx'`)).length, 1);
+    } finally {
+      client.release();
+    }
+  });
+
+  test('one key, one live job; a new one once it is done', async () => {
+    const jobs = db.jobs();
+
+    assert.equal(await jobs.add('keyed', {}, { key: 'a' }), true);
+    assert.equal(await jobs.add('keyed', {}, { key: 'a' }), false);
+    assert.equal(await jobs.add('keyed', {}, { key: 'b' }), true);
+    assert.equal(await jobs.add('keyed', {}), true);
+    assert.equal(await jobs.add('keyed', {}), true);
+    await assert.rejects(jobs.add('keyed', {}, { key: '' }), TypeError);
+
+    jobs.handle('keyed', async () => {}, { concurrency: 5 });
+    await jobs.start();
+    await until(async () => (await stateOf('keyed')).every((s) => s === 'done'), 'all done');
+    assert.equal(await jobs.add('keyed', {}, { key: 'a' }), true);
+  });
+
+  test('a job waits for its delay, or its instant', async () => {
+    const jobs = db.jobs();
+    const at = new Map<unknown, number>();
+    const start = Date.now();
+
+    jobs.handle('later', async (data) => void at.set(data, Date.now() - start), { concurrency: 3 });
+    await jobs.start();
+    await jobs.add('later', 'delay', { delayMs: 300 });
+    await jobs.add('later', 'date', { runAt: new Date(start + 400) });
+    await jobs.add('later', 'instant', { runAt: { epochMilliseconds: start + 400 } });
+    await until(() => at.size === 3, 'the three jobs');
+
+    // The database's clock, in a container, may be a little off this one.
+    assert.ok(
+      [...at.values()].every((ms) => ms >= 250),
+      JSON.stringify([...at]),
+    );
+  });
+
+  test('a failed run is repeated after its pause, then fails for good', async () => {
+    const jobs = db.jobs();
+    const attempts: [number, boolean][] = [];
+    const failed: unknown[] = [];
+
+    jobs.handle(
+      'fails',
+      async (_data, { attempt, lastAttempt }) => {
+        attempts.push([attempt, lastAttempt]);
+        throw new Error(`no ${String(attempt)}\0`);
+      },
+      { attempts: 3, backoffMs: 20, onFailed: (data, error) => void failed.push([data, error]) },
+    );
+    await jobs.start();
+    await jobs.add('fails', { n: 1 });
+    await until(() => failed.length > 0, 'the last failure');
+
+    assert.deepEqual(attempts, [
+      [1, false],
+      [2, false],
+      [3, true],
+    ]);
+    assert.deepEqual(failed, [[{ n: 1 }, 'no 3\0']]);
+
+    const [found] = (await jobs.failed()).filter(({ name }) => name === 'fails');
+    assert.equal(found?.error, 'no 3');
+    assert.equal(found.attempts, 3);
+    assert.ok(found.finishedAt instanceof Date);
+  });
+
+  test('JobUnrecoverable fails at once', async () => {
+    const jobs = db.jobs();
+
+    jobs.handle('hopeless', async () => {
+      throw new JobUnrecoverable('no such row');
+    });
+    await jobs.start();
+    await jobs.add('hopeless', {});
+    await until(async () => (await stateOf('hopeless'))[0] === 'failed', 'failed');
+    assert.equal((await db.rows(`name = 'hopeless'`))[0]!['attempts'], 1);
+  });
+
+  test('JobPostponed spends no run', async () => {
+    const jobs = db.jobs();
+    const attempts: number[] = [];
+
+    jobs.handle(
+      'postponed',
+      async (_data, { attempt }) => {
+        attempts.push(attempt);
+
+        if (attempts.length < 4) {
+          throw new JobPostponed(new Date(Date.now() + 20));
+        }
+      },
+      { attempts: 1 },
+    );
+    await jobs.start();
+    await jobs.add('postponed', {});
+    await until(async () => (await stateOf('postponed'))[0] === 'done', 'done');
+    assert.deepEqual(attempts, [1, 1, 1, 1]);
+  });
+
+  test('a run past its timeout is told to stop, and counts as failed', async () => {
+    const jobs = db.jobs();
+    const reasons: unknown[] = [];
+
+    jobs.handle(
+      'slow',
+      async (_data, { signal }) => {
+        await untilAborted(signal).catch((reason: unknown) => reasons.push(reason));
+        throw new Error('aborted');
+      },
+      { attempts: 1, timeoutMs: 50 },
+    );
+    await jobs.start();
+    await jobs.add('slow', {});
+    await until(async () => (await stateOf('slow'))[0] === 'failed', 'failed');
+
+    assert.ok(reasons[0] instanceof JobAborted);
+    assert.equal(reasons[0].reason, 'timeout');
+    assert.match(String((await db.rows(`name = 'slow'`))[0]!['error']), /timeout/);
+  });
+
+  test('concurrency holds in a process, globalConcurrency in all of them', async () => {
+    let live = 0;
+    let most = 0;
+    let done = 0;
+
+    const handler = async () => {
+      live++;
+      most = Math.max(most, live);
+      await sleep(15);
+      live--;
+      done++;
+    };
+
+    const workers = [1, 2, 3].map(() => {
+      const jobs = db.jobs();
+      jobs.handle('global', handler, { concurrency: 4, globalConcurrency: 2 });
+
+      return jobs;
+    });
+
+    await Promise.all(Array.from({ length: 30 }, (_, n) => workers[0]!.add('global', n)));
+    await Promise.all(workers.map((jobs) => jobs.start()));
+    await until(() => done === 30, 'the thirty jobs');
+    assert.equal(most, 2);
+  });
+
+  test('many processes, no job twice', async () => {
+    const seen: unknown[] = [];
+
+    const workers = [1, 2, 3, 4].map(() => {
+      const jobs = db.jobs();
+      jobs.handle('shared', async (data) => void seen.push(data), { concurrency: 10 });
+
+      return jobs;
+    });
+
+    await Promise.all(Array.from({ length: 300 }, (_, n) => workers[0]!.add('shared', n)));
+    await Promise.all(workers.map((jobs) => jobs.start()));
+    await until(async () => (await stateOf('shared')).every((s) => s === 'done'), 'all done');
+    assert.equal(seen.length, 300);
+    assert.equal(new Set(seen).size, 300);
+  });
+
+  test('a run longer than its lease keeps its job', async () => {
+    const workers = [1, 2].map(() => db.jobs({ leaseMs: 150 }));
+    let started = 0;
+
+    for (const jobs of workers) {
+      jobs.handle('long', async () => {
+        started++;
+        await sleep(700);
+      });
+    }
+
+    await Promise.all(workers.map((jobs) => jobs.start()));
+    await workers[0]!.add('long', {});
+    await until(async () => (await stateOf('long'))[0] === 'done', 'done');
+    assert.equal(started, 1);
+  });
+
+  test('a job whose process died is taken back, as a failed run', async () => {
+    const jobs = db.jobs({ leaseMs: 100 });
+    const attempts: number[] = [];
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, state, attempts, claims, locked_until)
+       VALUES ('lost', '{}', 'running', 1, 1, now() - interval '1 second'),
+              ('spent', '{}', 'running', 2, 2, now() - interval '1 second'),
+              ('elsewhere', '{}', 'running', 9, 9, now() - interval '1 second')`,
+    );
+
+    const failed: unknown[] = [];
+
+    jobs.handle('lost', async (_data, { attempt }) => void attempts.push(attempt), {
+      backoffMs: 1,
+    });
+    jobs.handle('spent', async () => {}, {
+      attempts: 2,
+      onFailed: (_data, error) => void failed.push(error),
+    });
+    await jobs.start();
+    await until(() => attempts.length > 0 && failed.length > 0, 'both taken back');
+
+    assert.deepEqual(attempts, [2]);
+    assert.deepEqual(await stateOf('spent'), ['failed']);
+    // Nobody here knows its rules: it waits for a process that does.
+    assert.deepEqual(await stateOf('elsewhere'), ['waiting']);
+  });
+
+  test('a run that lost its job changes nothing of it', async () => {
+    const jobs = db.jobs();
+    let release = (): void => {};
+
+    jobs.handle(
+      'stolen',
+      () =>
+        new Promise((resolve) => {
+          release = resolve;
+        }),
+    );
+    await jobs.start();
+    await jobs.add('stolen', {});
+    await until(async () => (await stateOf('stolen'))[0] === 'running', 'running');
+
+    // Taken back and claimed by another, with the same number of attempts.
+    await db.pool.query(`UPDATE jobs.job SET claims = claims + 1 WHERE name = 'stolen'`);
+    release();
+    await sleep(100);
+    assert.deepEqual(await stateOf('stolen'), ['running']);
+  });
+
+  test('a stop tells the runs, and their jobs go back unspent', async () => {
+    const jobs = db.jobs();
+    let reason: unknown;
+
+    jobs.handle('stopped', async (_data, { signal }) => {
+      await untilAborted(signal).catch((error: unknown) => {
+        reason = error;
+        throw error;
+      });
+    });
+    await jobs.start();
+    await jobs.add('stopped', {});
+    await until(async () => (await stateOf('stopped'))[0] === 'running', 'running');
+    await Promise.all([jobs.stop(), jobs.stop()]);
+
+    assert.ok(reason instanceof JobAborted);
+    assert.equal(reason.reason, 'stopping');
+
+    const [row] = await db.rows(`name = 'stopped'`);
+    assert.equal(row!['state'], 'waiting');
+    assert.equal(row!['attempts'], 0);
+  });
+
+  test('a run that does not stop is handed back for later, and the stop does not wait', async () => {
+    const jobs = db.jobs({ stopGraceMs: 100 });
+
+    jobs.handle('deaf', () => sleep(1500));
+    await jobs.start();
+    await jobs.add('deaf', {});
+    await until(async () => (await stateOf('deaf'))[0] === 'running', 'running');
+
+    const start = Date.now();
+    await jobs.stop();
+    assert.ok(Date.now() - start < 1000);
+
+    const [row] = await db.rows(`name = 'deaf'`);
+    assert.equal(row!['state'], 'waiting');
+    assert.ok((row!['run_at'] as Date).getTime() > Date.now() + 5000);
+    await sleep(1500);
+    assert.deepEqual(await stateOf('deaf'), ['waiting']);
+  });
+
+  test('a name no process handles waits; for days, it fails', async () => {
+    const jobs = db.jobs();
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, run_at) VALUES ('unknown', '{}', now()),
+         ('removed', '{}', now() - interval '4 days'), ('kept', '{}', now() - interval '4 days')`,
+    );
+    jobs.handle('kept', () => sleep(1));
+    await jobs.start();
+    await until(async () => (await stateOf('kept'))[0] === 'done', 'its own done');
+    assert.deepEqual(await stateOf('unknown'), ['waiting']);
+    assert.deepEqual(await stateOf('removed'), ['failed']);
+  });
+
+  test('finished jobs are deleted once their time is over', async () => {
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, state, finished_at) VALUES
+         ('old', '1', 'done', now() - interval '8 days'), ('old', '2', 'done', now() - interval '6 days'),
+         ('old', '3', 'failed', now() - interval '27 days'), ('old', '4', 'failed', now() - interval '29 days')`,
+    );
+
+    const jobs = db.jobs();
+    await jobs.start();
+    await until(async () => (await db.rows(`name = 'old'`)).length === 2, 'two deleted');
+    assert.deepEqual(
+      (await db.rows(`name = 'old'`)).map((r) => r['data']),
+      [2, 3],
+    );
+  });
+
+  test('stats, and a failed job run again', async () => {
+    const jobs = db.jobs();
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, key, state, attempts, run_at, finished_at) VALUES
+         ('told', '{}', 'k', 'failed', 5, now(), now()),
+         ('told', '{}', NULL, 'waiting', 0, now() - interval '10 seconds', NULL),
+         ('told', '{}', NULL, 'waiting', 0, now() + interval '1 hour', NULL)`,
+    );
+
+    const stats = (await jobs.stats()).find(({ name }) => name === 'told');
+    assert.ok(stats && stats.oldestDueMs >= 10_000 && stats.oldestDueMs < 20_000);
+    assert.deepEqual(
+      { ...stats, oldestDueMs: 0 },
+      { name: 'told', due: 1, later: 1, running: 0, failedLastDay: 1, oldestDueMs: 0 },
+    );
+
+    const [failed] = (await jobs.failed({ limit: 1000 })).filter(({ name }) => name === 'told');
+    assert.equal(failed?.key, 'k');
+
+    await jobs.add('told', {}, { key: 'k', delayMs: 60_000 });
+    assert.equal(await jobs.retry(failed.id), false);
+    await db.pool.query(
+      `DELETE FROM jobs.job WHERE name = 'told' AND key = 'k' AND state = 'waiting'`,
+    );
+    assert.equal(await jobs.retry(failed.id), true);
+    assert.equal(await jobs.retry(failed.id), false);
+    assert.equal((await db.rows(`id = ${failed.id}`))[0]!['attempts'], 0);
+  });
+
+  test('polling goes on after the database was away, and says so once', async () => {
+    const lines: string[] = [];
+    let down = true;
+    let ran = false;
+
+    const jobs = db.jobs({
+      query: (text, values) => {
+        // The start's own check of the schema passes.
+        if (down && !text.includes('jobs.migration')) {
+          return Promise.reject(new Error('connection refused'));
+        }
+
+        return db.query(text, values);
+      },
+      log: (_level, message) => void lines.push(message),
+    });
+
+    jobs.handle('away', async () => {
+      ran = true;
+    });
+    await jobs.start();
+    await sleep(150);
+    down = false;
+    await jobs.add('away', {});
+    await until(() => ran, 'the job after the outage');
+    assert.equal(lines.filter((line) => line === 'Polling failed').length, 1);
+    assert.equal(lines.filter((line) => line === 'Polling again').length, 1);
+  });
+
+  test('options that make no sense are refused', () => {
+    const jobs = newJobs({ query: db.query });
+
+    jobs.handle('once', async () => {});
+    assert.throws(() => jobs.handle('once', async () => {}), /handler already/);
+    assert.throws(() => jobs.handle('zero', async () => {}, { concurrency: 0 }), RangeError);
+    assert.throws(() => jobs.handle('long', async () => {}, { timeoutMs: 2 ** 31 }), RangeError);
+    assert.throws(() => newJobs({ query: db.query, keepDoneMs: 1000 }), RangeError);
+  });
+});

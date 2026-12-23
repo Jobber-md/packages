@@ -1,0 +1,5 @@
+{
+  // So an editor and type-aware lint read this folder as `typecheck` does (tsconfig.test.json).
+  "extends": "../tsconfig.test.json",
+  "include": ["."]
+}
