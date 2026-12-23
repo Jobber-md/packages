@@ -22,6 +22,6 @@ imported here, and no other package imports this one. Node alone; lint keeps the
   checked with it, on 14 as well as on a current one:
 
   ```sh
-  docker run -d --rm --name jobs-test -e POSTGRES_PASSWORD=test -p 127.0.0.1:55499:5432 postgres:17-alpine
+  docker run -d --rm --name jobs-test -e POSTGRES_PASSWORD=test -p 127.0.0.1:55499:5432 postgres:19-alpine
   JOBS_TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:55499/postgres pnpm test
   ```
