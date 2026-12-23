@@ -195,12 +195,10 @@
   }
 
   /*
-   * The speed and the sound: plain buttons (button.css), the speed a small one, narrow at their
-   * sides and as wide for every speed, muted under the pointer too, as the player's other controls
-   * are.
+   * The speed: a small plain button (button.css), narrow at its sides and as wide for every speed,
+   * muted under the pointer too.
    */
-  [data-slot='audio-player-speed'],
-  [data-slot='audio-player-mute'] {
+  [data-slot='audio-player-speed'] {
     min-width: 3rem;
     padding-inline: 0.5rem;
     font-variant-numeric: tabular-nums;
@@ -212,7 +210,9 @@
     }
   }
 
+  /* The sound: a plain icon button (button.css), square as the skips are. */
   [data-slot='audio-player-mute'] {
+    width: var(--ui-button-height);
     height: var(--ui-button-height);
     gap: 0;
     padding-inline: 0;
