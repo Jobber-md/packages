@@ -58,11 +58,11 @@ export interface StatusProps extends ComponentProps<'span'> {
 export function Status({ tone, size, overflow, ...props }: StatusProps) {
   return (
     <span
-      data-slot="status"
       data-tone={tone}
       data-size={size}
       data-overflow={overflow}
       {...props}
+      data-slot="status"
     />
   );
 }
@@ -83,12 +83,12 @@ export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'chil
 export function StatusIndicator({ tone, size, placement, ...props }: StatusIndicatorProps) {
   return (
     <span
-      data-slot="status-indicator"
       data-tone={tone}
       data-size={size}
       data-placement={placement}
       aria-hidden
       {...props}
+      data-slot="status-indicator"
     />
   );
 }

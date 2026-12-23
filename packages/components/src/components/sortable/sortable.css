@@ -2,7 +2,9 @@
  * Sortable: items put in order, on our own primitive (sortable.primitive.ts), whose parts write
  * `sortable-item` and `sortable-handle`. An item shows its state, which a row's own look can
  * build on: picked up with the keys, an outline; dragged, a faint place-holder where it will
- * land, while its copy (`data-drag-preview`) follows the pointer, raised. Needs tokens.css.
+ * land, while its copy (`data-drag-preview`) follows the pointer, raised. The states go by
+ * `data-sortable-item`, not by the slot: rendered as another part (`render={<Row />}`), the
+ * element keeps that part's slot and look. Needs tokens.css.
  *
  * What a project may set (README, "Component tokens"): an item's corners, and its shadow while it
  * is carried (`--sortable-item-*`), and the handle's icon, colour and corners
@@ -13,7 +15,9 @@
 @layer components {
   [data-slot='sortable-item'] {
     border-radius: var(--sortable-item-radius, var(--radius-md));
+  }
 
+  [data-sortable-item] {
     &[data-moving]:not([data-dragging]) {
       outline-width: 2px;
       outline-offset: 1px;

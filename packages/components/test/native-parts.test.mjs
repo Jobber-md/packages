@@ -77,7 +77,7 @@ test('an avatar puts the image in the server markup, over its fallback', () => {
     ),
   );
 
-  assert.match(html, /data-slot="avatar" data-size="lg"/);
+  assert.match(html, /data-size="lg" data-slot="avatar"/);
   const image = /<img [^>]*>/.exec(html)?.[0] ?? '';
 
   assert.match(image, /data-slot="avatar-image"/);

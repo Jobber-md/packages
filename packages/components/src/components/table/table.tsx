@@ -66,7 +66,7 @@ export function TableFooter(props: ComponentProps<'tfoot'>) {
 
 /** `data-state="selected"` highlights it. */
 export function TableRow(props: ComponentProps<'tr'>) {
-  return <tr data-slot="table-row" {...props} />;
+  return <tr {...props} data-slot="table-row" />;
 }
 
 export interface TableHeadProps extends ComponentProps<'th'> {

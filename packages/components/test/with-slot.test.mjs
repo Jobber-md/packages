@@ -4,9 +4,19 @@ import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import * as avatar from '../dist/components/avatar/avatar.js';
+import { Badge } from '../dist/components/badge/badge.js';
+import * as card from '../dist/components/card/card.js';
 import { Chip, ChipGroup } from '../dist/components/chip/chip.js';
+import { IconTile } from '../dist/components/icon-tile/icon-tile.js';
 import { Menu, MenuTrigger } from '../dist/components/menu/menu.js';
+import * as message from '../dist/components/message/message.js';
+import { ProgressRing } from '../dist/components/progress-ring/progress-ring.js';
+import * as rowList from '../dist/components/row-list/row-list.js';
 import { SidebarBrand } from '../dist/components/sidebar/sidebar.js';
+import { Sortable, SortableItem } from '../dist/components/sortable/sortable.js';
+import { Status, StatusIndicator } from '../dist/components/status/status.js';
+import { TableRow } from '../dist/components/table/table.js';
 import { Toolbar, ToolbarButton } from '../dist/components/toolbar/toolbar.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '../dist/components/tooltip/tooltip.js';
 
@@ -79,4 +89,60 @@ test('a SidebarBrand inside a MenuTrigger: the inner part wins', () => {
   assert.match(html, /<button [^>]*data-slot="sidebar-brand"/);
   assert.match(html, /<button [^>]*aria-haspopup="menu"/);
   assert.ok(!slots(html).includes('menu-trigger'));
+});
+
+/** The parts another part may draw, by the slot each keeps. */
+const drawn = {
+  avatar: avatar.Avatar,
+  'avatar-fallback': avatar.AvatarFallback,
+  'avatar-group': avatar.AvatarGroup,
+  'avatar-group-count': avatar.AvatarGroupCount,
+  badge: Badge,
+  card: card.Card,
+  'card-action': card.CardAction,
+  'card-content': card.CardContent,
+  'card-count': card.CardCount,
+  'card-description': card.CardDescription,
+  'card-footer': card.CardFooter,
+  'card-header': card.CardHeader,
+  'card-title': card.CardTitle,
+  'icon-tile': IconTile,
+  message: message.Message,
+  'message-bubble': message.MessageBubble,
+  'message-footer': message.MessageFooter,
+  'message-header': message.MessageHeader,
+  'progress-ring': ProgressRing,
+  row: rowList.Row,
+  'row-body': rowList.RowBody,
+  'row-end': rowList.RowEnd,
+  'row-list': rowList.RowList,
+  'row-media': rowList.RowMedia,
+  'row-meta': rowList.RowMeta,
+  'row-title': rowList.RowTitle,
+  status: Status,
+  'status-indicator': StatusIndicator,
+  'table-row': TableRow,
+};
+
+test("a part drawn by a trigger keeps its slot and takes the trigger's behaviour", () => {
+  for (const [slot, Part] of Object.entries(drawn)) {
+    const html = renderToStaticMarkup(
+      h(Menu, null, h(MenuTrigger, { render: h(Part, { value: 40 }) })),
+    );
+
+    assert.match(html, new RegExp(`^<[a-z0-9]+ (?=[^>]*data-slot="${slot}")[^>]*aria-haspopup`));
+    assert.ok(!slots(html).includes('menu-trigger'), slot);
+  }
+});
+
+test('a Row drawn by a SortableItem keeps its slot, and the mark its states go by', () => {
+  const html = renderToStaticMarkup(
+    h(
+      Sortable,
+      { value: { list: ['a'] } },
+      h(SortableItem, { value: 'a', render: h(rowList.Row) }, 'A'),
+    ),
+  );
+
+  assert.match(html, /<li (?=[^>]*data-slot="row")[^>]*data-sortable-item=""/);
 });
