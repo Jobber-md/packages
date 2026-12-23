@@ -14,7 +14,7 @@ const next = {
   'jobber-space/one-translator': 'error',
   // generateMetadata: a blank line before `return {`, the object over several lines.
   'jobber-space/metadata-shape': 'error',
-  // A client component names a language through languageName(), the same in every browser.
+  // A client component names a language through useLanguageName(), the same in every browser.
   'jobber-space/client-language-name': 'error',
 } as const;
 

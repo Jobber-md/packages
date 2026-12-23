@@ -1,6 +1,6 @@
 // A Turbopack loader (turbopack.rules in each app's next.config.ts): brings a module the
 // texts it names, and only while the code naming them is used. In each module of a package that
-// depends on the engine, or on a package that stands for it (`forPackages`):
+// depends on the engine:
 //   'test.builder.title'      a UI key written as a string anywhere in an expression (a t()
 //                             call, a label map's value, m('errors.…')) becomes
 //                             /*#__PURE__*/__message('test.builder.title', […]), its texts
@@ -90,23 +90,19 @@ function packageOf(file) {
 }
 
 /**
- * What the module's package imports the engine as: the first of `names` it depends on, so the
- * import resolves; none for the engine, a package standing for it, and one without either (a
- * library), which only happens to write something key-shaped. An installed package counts only
- * when it owns texts.
+ * Whether the module's package takes texts: one that depends on the engine, so the import of its
+ * registry resolves. Not the engine itself, nor a library that only happens to write something
+ * key-shaped. An installed package counts only when it owns texts.
  */
-function engineFor(file, names) {
+function takesTexts(file) {
   const owner = packageOf(file);
 
-  if (
-    !owner ||
-    names.includes(owner.name) ||
-    (file.includes(`${path.sep}node_modules${path.sep}`) && !owner.ownsTexts)
-  ) {
-    return undefined;
-  }
-
-  return names.find((name) => name in owner.dependencies);
+  return (
+    owner !== null &&
+    owner.name !== ENGINE &&
+    ENGINE in owner.dependencies &&
+    (owner.ownsTexts || !file.includes(`${path.sep}node_modules${path.sep}`))
+  );
 }
 
 // Quick look before parsing: a quoted string or a template that starts like a key.
@@ -158,17 +154,12 @@ function textsOf(owner, key, depend) {
   return json;
 }
 
-function load(source, standing) {
-  if (!keyShaped.test(source)) {
+module.exports = function messagesLoader(source) {
+  if (!keyShaped.test(source) || !takesTexts(this.resourcePath)) {
     return source;
   }
 
   const options = typeof this.getOptions === 'function' ? this.getOptions() : {};
-  const engine = engineFor(this.resourcePath, [...standing, ...(options.packages ?? []), ENGINE]);
-
-  if (!engine) {
-    return source;
-  }
 
   if (!Array.isArray(options.sources)) {
     throw new Error(
@@ -248,19 +239,10 @@ function load(source, standing) {
   const directives = ast.program.directives ?? [];
   const at = directives.length > 0 ? directives.at(-1).end : 0;
   const lines = [
-    `import { message as __message, messages as __messages } from '${engine}/registry';`,
+    `import { message as __message, messages as __messages } from '${ENGINE}/registry';`,
     ...[...imports].map(([specifier, name]) => `import ${name} from '${specifier}';`),
   ];
 
   // Inserting at `at` keeps every earlier offset: the edits above are all after it.
   return `${output.slice(0, at)}\n${lines.join('\n')}\n${output.slice(at)}`;
-}
-
-/** The loader where a package of the project's stands for the engine, re-exporting it with its registry. */
-const forPackages = (standing) =>
-  function messagesLoader(source) {
-    return load.call(this, source, standing);
-  };
-
-module.exports = forPackages([]);
-module.exports.forPackages = forPackages;
+};

@@ -139,7 +139,7 @@ test('a package without texts of its own has none to check', () => {
   const root = workspace();
 
   write(root, {
-    'packages/shell/package.json': { name: '@example/shell', i18n: { catalog: '.i18n' } },
+    'packages/shell/package.json': { name: '@example/shell', i18n: { app: true } },
   });
 
   assert.throws(

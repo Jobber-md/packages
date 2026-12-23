@@ -7,14 +7,13 @@
 export const localeCookieName = 'NEXT_LOCALE';
 
 /**
- * How long the locale's cookie keeps a person's language when the app's `defineLocales` says
+ * How long the locale's cookie keeps a person's language when the app's `withI18n` says
  * nothing: a year, so a language picked once is still theirs after the browser closes.
  */
 export const defaultLocaleCookieMaxAge = 60 * 60 * 24 * 365;
 
 /**
- * The request header the proxy puts the locale in, for the request's own render: an app may
- * pass it on to its API as `Accept-Language`, and its request config reads it in a Server
- * Action (`actionLocale`).
+ * The request header the proxy puts the locale in, for the request's own render: `getLocale()` of
+ * ./server reads it in a Server Action, and an app may pass it on to its API as `Accept-Language`.
  */
 export const localeHeader = 'x-locale';

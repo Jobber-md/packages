@@ -1,28 +1,28 @@
 // The compiler of texts, `i18n-messages` (./compile-messages.mjs) and `withI18n` of
 // @jobber-space/i18n-next, which runs it as an app's next.config.ts loads: checks the texts of an
 // owner and writes the types of their keys.
-// The settings are one object of a package.json, `"i18n"` (settingsOf): `messages`, `catalog`,
-// `locales` and `generateLocales`.
+// The settings are one object of a package.json, `"i18n"` (settingsOf): `locales`, `messages` and
+// `app`.
 // An owner is a package that names its folder of texts, `"messages": "messages"`; the engine holds
 // none. For the owner it writes:
 //   src/generated/values.ts       its UI texts, messages/<locale>/<namespace>.json: keys added to
 //                                 the engine's MessageValues (`declare module`)
 //   src/generated/mail-values.ts  its letters, messages/mail/<locale>.json: MailMessageValues
-// for an app (`"catalog": ".i18n"`), whose texts are joined with those of every owner it
-// depends on, through every level (of the workspace, and of the installed packages), and whose
-// types cover all of them:
+//   src/generated/locales.ts      `locales`, `Locale`, `defaultLocale`, `isLocale`
+//   src/generated/mail-translator.ts  the letters' `createMailTranslator`, over their catalog
+// An app's texts are joined with those of every owner it depends on, through every level (of the
+// workspace, and of the installed packages), and its types cover all of them. A Node app
+// (`"app": true`) gets its translator as code, which its own `tsc` builds with the rest:
+//   src/generated/translator.ts   `createTranslator`, `catalogs`, `Messages`
+// and a Next app (a package with a next.config) its catalog, which `withI18n` gives the bundler:
 //   .i18n/catalogs/<locale>.json  each locale's whole catalog, for the app's server translator
 //   .i18n/keys/, .i18n/groups/, .i18n/keys.json   the browser's texts, for the loader
 // and with `pseudoLocale` (`next dev`, by `withI18n`), the same for one more locale after the
-// project's, made of the default one's texts (./pseudo-locale.mjs);
-// and for a package that names the project's locales, or asks for them (`"generateLocales": true`):
-//   src/generated/locales.ts      `locales`, `Locale`, `defaultLocale`, `isLocale`
+// project's, made of the default one's texts (./pseudo-locale.mjs). It takes its locales from
+// @jobber-space/i18n-next/locales, so it gets no src/generated/locales.ts.
 //
 // The locales are the project's: `"locales": ["de", "fr"]`, the default one first, in the
-// package.json of the owner itself, of a package it depends on, or of the workspace's root. A
-// package others depend on for them re-exports the engine's names, `MessageValues` among them:
-// the keys of an owner that doesn't depend on the engine itself are added through it. So does
-// @jobber-space/i18n-next, for an owner that depends on it alone.
+// package.json of the owner itself, of a package it depends on, or of the workspace's root.
 //
 // A namespace comes from one owner only.
 //
@@ -67,16 +67,13 @@ import { pseudoLocaleOf, pseudoText } from './pseudo-locale.mjs';
 // to a page is one `unusedMessages` sees used.
 const { literalsOf } = createRequire(import.meta.url)('./literals.cjs');
 
-/** The engine's own name: what the types add their keys to where no package stands for it. */
+/** The engine's own name: the module the types add their keys to. */
 const engineName = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ).name;
 
-/**
- * The package of a Next app's side, which re-exports the engine: the keys of an owner that depends
- * on it and not on the engine are added through it, as the engine's own name doesn't resolve there.
- */
-const nextName = `${engineName}-next`;
+/** The folder of a Next app's catalog. */
+const CATALOG = '.i18n';
 
 /*
  * The workspace (useWorkspace): the folder a call runs for (the owner's, or any of the
@@ -91,16 +88,15 @@ let owners;
 
 /*
  * The owner being compiled (useOwner): its folder, its messages, the folders its catalog is made
- * of (its own, and for an app the owners it depends on), and where an app's catalog goes.
+ * of (its own, and for an app the owners it depends on), and where a Next app's catalog goes.
  */
 let root;
 let messagesDirectory;
 let sources;
 let catalogDirectory;
-/** The project's locales (`locales` of its settings), the default one, and the module its keys are added to. */
+/** The project's locales (`locales` of its settings) and the default one. */
 let locales;
 let defaultLocale;
-let augmented;
 /** The pseudo-locale's code where this call writes one (`pseudoLocale`), else null. */
 let pseudoLocale = null;
 
@@ -204,19 +200,19 @@ function installedPackage(name, from) {
 /** The settings a package.json may have, and what a right value of each is. */
 const settings = {
   messages: { valid: isFolder, expected: 'a folder: "messages"' },
-  catalog: { valid: isFolder, expected: 'a folder: ".i18n"' },
   locales: {
     valid: isLocaleList,
     expected: 'a list of locales, the default one first: ["de", "fr"]',
   },
-  generateLocales: { valid: (value) => value === true, expected: 'true, or left out' },
+  app: { valid: (value) => value === true, expected: 'true, or left out' },
 };
 
-/** The settings' names before they were one object, and what stands for each now. */
+/** The settings that are gone, and what stands for each now. */
 const formerSettings = {
-  i18nMessages: '"i18n": { "messages": … }',
-  i18nCatalog: '"i18n": { "catalog": … }',
-  i18nLocales: '"i18n": { "locales": […] }, or { "generateLocales": true } instead of true',
+  catalog:
+    'gone: a Next app is known by its next.config, and a Node app says "app": true and takes createTranslator from src/generated/translator.ts',
+  generateLocales:
+    'gone: src/generated/locales.ts is always written (a Next app has @jobber-space/i18n-next/locales), take it out',
 };
 
 function isFolder(value) {
@@ -243,19 +239,19 @@ const settingsOf = ({ manifest }) => (isObject(manifest.i18n) ? manifest.i18n : 
 function settingsProblems({ manifest }) {
   const name = manifest.name ?? "the workspace's root";
 
-  const former = Object.entries(formerSettings)
-    .filter(([key]) => manifest[key] !== undefined)
-    .map(([key, now]) => `${name}: "${key}" is now ${now} in package.json`);
-
   if (manifest.i18n === undefined) {
-    return former;
+    return [];
   }
 
   if (!isObject(manifest.i18n)) {
-    return [...former, `${name}: "i18n" in package.json is an object of settings`];
+    return [`${name}: "i18n" in package.json is an object of settings`];
   }
 
-  const wrong = Object.entries(manifest.i18n).flatMap(([key, value]) => {
+  return Object.entries(manifest.i18n).flatMap(([key, value]) => {
+    if (Object.hasOwn(formerSettings, key)) {
+      return [`${name}: "${key}" of "i18n" in package.json is ${formerSettings[key]}`];
+    }
+
     if (!Object.hasOwn(settings, key)) {
       return [
         `${name}: "i18n" in package.json has no setting "${key}", only ${Object.keys(settings).join(', ')}`,
@@ -266,8 +262,6 @@ function settingsProblems({ manifest }) {
       ? []
       : [`${name}: "${key}" of "i18n" in package.json is ${settings[key].expected}`];
   });
-
-  return [...former, ...wrong];
 }
 
 /**
@@ -284,6 +278,15 @@ const isOfWorkspace = ({ directory, manifest }) =>
 
 /** Whether a package has texts of its own. */
 const hasTexts = (candidate) => typeof settingsOf(candidate).messages === 'string';
+
+/** Whether a package is a Next app, which its next.config says. */
+const isNextApp = ({ directory }) =>
+  ['ts', 'mts', 'js', 'mjs'].some((extension) =>
+    existsSync(path.join(directory, `next.config.${extension}`)),
+  );
+
+/** Whether an owner is an app, whose catalog joins its dependencies' texts. */
+const isApp = (owner) => settingsOf(owner).app === true || isNextApp(owner);
 
 /** An owner's folder of texts as a source of namespaces. */
 function sourceOf(owner) {
@@ -374,16 +377,7 @@ function localesOf(owner, dependencies) {
     );
   }
 
-  // The keys are added where the owner can name the module: the engine, a package of the project
-  // that stands for it, or @jobber-space/i18n-next, which re-exports it for the packages of an app
-  // that depend on it alone. A package that names the locales itself takes another's place for
-  // none of its keys, as it may be what stands for the engine.
-  const [standing] = namesLocales(owner) || dependsOnEngine(owner) ? [] : shared;
-  const module =
-    standing?.manifest.name ??
-    (!dependsOnEngine(owner) && dependsOn(owner, nextName) ? nextName : engineName);
-
-  return { named, module };
+  return named;
 }
 
 /**
@@ -396,37 +390,31 @@ function useWorkspace(directory) {
   packages = workspacePackages();
   // The workspace's root, where a project's packages may share one list of locales.
   rootPackage = packageAt(workspaceRoot);
-  // The owners of texts: the packages that name a folder of them (`messages`), and the apps that
-  // only join others' (`catalog` alone), and those that name the locales or ask for them as code
-  // (`locales`, `generateLocales`).
-  owners = [...packages.values()].filter(
-    (candidate) => Object.keys(settingsOf(candidate)).length > 0,
-  );
+  // Whoever says anything under "i18n": the packages that name a folder of texts (`messages`), the
+  // apps that only join others' (`app`), and those that ask for the locales alone (`"i18n": {}`).
+  owners = [...packages.values()].filter((candidate) => candidate.manifest.i18n !== undefined);
 }
 
 /**
- * Compiles `owner` from here on. A package's types are its own keys; an app (`"catalog":
- * ".i18n"`) joins its texts with those of the owners it depends on, writes the types of all of
- * them (the same keys twice merge into one) and its catalog for the server and the loader.
+ * Compiles `owner` from here on. A package's types are its own keys; an app joins
+ * its texts with those of the owners it depends on and writes the types of all of them (the same
+ * keys twice merge into one), with its translator, or a Next app's catalog.
  */
 function useOwner(owner) {
   const { directory } = owner;
-  const { messages, catalog } = settingsOf(owner);
+  const { messages } = settingsOf(owner);
 
   root = directory;
   messagesDirectory = messages ? path.join(directory, messages) : null;
-  catalogDirectory = catalog ? path.join(directory, catalog) : null;
+  catalogDirectory = isNextApp(owner) ? path.join(directory, CATALOG) : null;
 
   const own = hasTexts(owner) ? [owner] : [];
   const dependencies = dependenciesOf(owner);
 
-  sources = (catalogDirectory ? [...own, ...dependencies.filter(hasTexts)] : own).map(sourceOf);
+  sources = (isApp(owner) ? [...own, ...dependencies.filter(hasTexts)] : own).map(sourceOf);
 
-  const { named, module } = localesOf(owner, dependencies);
-
-  locales = named;
-  defaultLocale = named[0];
-  augmented = module;
+  locales = localesOf(owner, dependencies);
+  defaultLocale = locales[0];
 }
 
 /**
@@ -1121,10 +1109,10 @@ function compileCatalog(catalog) {
     '',
     // Only where a rich text needs it: an unused import fails the type check.
     ...(lines.some((line) => line.includes('Tag'))
-      ? [`import type { Tag } from '${augmented}';`]
+      ? [`import type { Tag } from '${engineName}';`]
       : ['export {};']),
     '',
-    `declare module '${augmented}' {`,
+    `declare module '${engineName}' {`,
     `  /** ${doc} */`,
     `  interface ${name} {`,
     ...lines.map((line) => `  ${line}`),
@@ -1265,13 +1253,9 @@ function writeCatalogs(catalogLocales) {
   for (const locale of catalogLocales) {
     // The pseudo-locale's is the default one's, each text written as it writes them.
     const pseudo = locale === pseudoLocale;
-    const catalog = Object.fromEntries(
-      Object.entries(namespaceFiles(pseudo ? defaultLocale : locale)).map(([namespace, file]) => {
-        const texts = JSON.parse(readFileSync(file, 'utf8'));
-
-        return [namespace, pseudo ? mapTexts(texts, pseudoText) : texts];
-      }),
-    );
+    const catalog = pseudo
+      ? mapTexts(joinedCatalog(defaultLocale), pseudoText)
+      : joinedCatalog(locale);
 
     writeIfChanged(
       path.join(catalogDirectory, 'catalogs', `${locale}.json`),
@@ -1287,6 +1271,16 @@ function writeCatalogs(catalogLocales) {
   }
 }
 
+/** A locale's whole UI catalog, the namespaces' files joined under their names. */
+function joinedCatalog(locale) {
+  return Object.fromEntries(
+    Object.entries(namespaceFiles(locale)).map(([namespace, file]) => [
+      namespace,
+      JSON.parse(readFileSync(file, 'utf8')),
+    ]),
+  );
+}
+
 /** A JSON tree of texts with each text mapped by `map`. */
 function mapTexts(node, map) {
   return Object.fromEntries(
@@ -1297,7 +1291,68 @@ function mapTexts(node, map) {
   );
 }
 
-/** The project's locales as code, in a package that names them or asks for them. */
+/** The locales as a type, written out: a generated file imports no other, whose extension is the project's to choose. */
+const localeUnion = () => locales.map((locale) => `'${locale}'`).join(' | ');
+
+/**
+ * The catalogs of every locale as code, `Record<…, Messages>` by the default one's shape: the
+ * package's own `tsc` builds it, so no JSON is imported, copied or exported.
+ */
+function catalogSource(byLocale) {
+  // A locale's code isn't always a name JavaScript takes (`pt-BR`): a binding by its place.
+  return [
+    ...byLocale.map(
+      (catalog, index) => `const catalog${index} = ${JSON.stringify(catalog, null, 2)};\n`,
+    ),
+    "/** The catalog's shape, the default locale's. */",
+    'export type Messages = typeof catalog0;',
+    '',
+    "/** Every locale's whole catalog. */",
+    `export const catalogs: Record<${localeUnion()}, Messages> = {`,
+    ...locales.map((locale, index) => `  '${locale}': catalog${index},`),
+    '};',
+  ];
+}
+
+/** A Node app's translator as code, over its whole catalog. */
+function writeTranslator() {
+  writeIfChanged(
+    path.join(root, 'src/generated/translator.ts'),
+    [
+      "// Generated by i18n-messages: the app's translator, over its texts and its dependencies'; do not edit.",
+      `import { translatorFor } from '${engineName}/translator';`,
+      '',
+      ...catalogSource(locales.map(joinedCatalog)),
+      '',
+      "/** Translates in a locale: `createTranslator('…')('errors.not-found')`. */",
+      'export const createTranslator = translatorFor(catalogs);',
+      '',
+    ].join('\n'),
+  );
+}
+
+/** The letters' translator as code, in the package that owns them. */
+function writeMailTranslator() {
+  writeIfChanged(
+    path.join(root, 'src/generated/mail-translator.ts'),
+    [
+      "// Generated by i18n-messages: the letters' translator, over messages/mail/; do not edit.",
+      `import { mailTranslatorFor } from '${engineName}/mail-translator';`,
+      '',
+      ...catalogSource(
+        locales.map((locale) =>
+          JSON.parse(readFileSync(path.join(mailDirectory(), `${locale}.json`), 'utf8')),
+        ),
+      ),
+      '',
+      "/** Translates a letter in its reader's locale: `createMailTranslator('…', { timeZone })`. */",
+      'export const createMailTranslator = mailTranslatorFor(catalogs);',
+      '',
+    ].join('\n'),
+  );
+}
+
+/** The project's locales as code. */
 function writeLocales() {
   const list = locales.map((locale) => `'${locale}'`).join(', ');
 
@@ -1322,14 +1377,16 @@ function writeLocales() {
 
 /** Compiles the owner `useOwner` set: its types, and an app's catalog. */
 function run(owner) {
-  const { locales: named, generateLocales } = settingsOf(owner);
-
-  if (named || generateLocales) {
+  if (catalogDirectory) {
+    // A Next app's are @jobber-space/i18n-next/locales: a file of an earlier version would go stale.
+    rmSync(path.join(root, 'src/generated/locales.ts'), { force: true });
+  } else {
     writeLocales();
+  }
 
-    if (sources.length === 0) {
-      return locales.join(', ');
-    }
+  // `"i18n": {}`: a package that asks for the locales alone.
+  if (sources.length === 0 && !isApp(owner)) {
+    return locales.join(', ');
   }
 
   const present = catalogs.filter((catalog) => catalog.present());
@@ -1359,6 +1416,15 @@ function run(owner) {
       return `${count} ${catalog.name}${pseudoLocale ? `, and ${pseudoLocale}` : ''}`;
     }
 
+    if (catalog.name === 'MessageValues' && isApp(owner)) {
+      writeTranslator();
+    }
+
+    // A Next app sends no letters of its own: their translator would go to its pages.
+    if (catalog.name === 'MailMessageValues' && !catalogDirectory) {
+      writeMailTranslator();
+    }
+
     return `${count} ${catalog.name}`;
   });
 
@@ -1379,15 +1445,12 @@ function chosenOwners(workspace) {
 
   if (!owner) {
     throw new Error(
-      `compile-messages: ${fromRoot(directory)} owns no texts and joins none ("messages", "catalog" of "i18n" in its package.json)`,
+      `compile-messages: ${fromRoot(directory)} has no "i18n" in its package.json ("messages" for a folder of texts, "app": true for a Node app)`,
     );
   }
 
   return [owner];
 }
-
-/** Whether an owner is an app, whose catalog joins its dependencies' texts. */
-const isApp = (owner) => settingsOf(owner).catalog !== undefined;
 
 /** Fails on a wrong setting anywhere in the workspace: unread, it would take its texts away quietly. */
 function checkSettings() {
@@ -1417,7 +1480,7 @@ function runAll(list, { pseudo = false } = {}) {
     try {
       useOwner(owner);
       // An app's catalog alone has the browser's texts and the server's catalogs it is for.
-      pseudoLocale = pseudo && isApp(owner) ? pseudoLocaleOf(defaultLocale) : null;
+      pseudoLocale = pseudo && isNextApp(owner) ? pseudoLocaleOf(defaultLocale) : null;
       lines.push(`${owner.manifest.name}: ${run(owner)}`);
     } catch (error) {
       const problems =
@@ -1530,26 +1593,28 @@ export function watchMessages(
 }
 
 /**
- * What an app's bundler needs of its texts: the folder of its catalog (`catalog` of its
- * settings, absolute; none for a package that isn't an app), the installed packages whose
- * texts it shows, which the bundler compiles as its own, and the code of its pseudo-locale.
+ * What a Next app's bundler needs of its texts: the project's locales, the folder of its catalog
+ * (absolute; none for a package that isn't a Next app), the installed packages whose texts it shows,
+ * which the bundler compiles as its own, and the code of its pseudo-locale.
  */
 export function describeOwner(directory = process.cwd()) {
   useWorkspace(directory);
   checkSettings();
 
   const [owner] = chosenOwners(false);
-  const { catalog } = settingsOf(owner);
+  const catalog = isNextApp(owner) ? path.join(owner.directory, CATALOG) : undefined;
   const dependencies = dependenciesOf(owner);
+  const named = localesOf(owner, dependencies);
 
   return {
     name: owner.manifest.name,
-    catalog: catalog ? path.join(owner.directory, catalog) : undefined,
+    locales: named,
+    catalog,
     transpilePackages: dependencies
       .filter((dependency) => hasTexts(dependency) && !isOfWorkspace(dependency))
       .map((dependency) => dependency.manifest.name),
     // An app's alone, as it is written only into an app's catalog.
-    pseudoLocale: catalog ? pseudoLocaleOf(localesOf(owner, dependencies).named[0]) : undefined,
+    pseudoLocale: catalog ? pseudoLocaleOf(named[0]) : undefined,
   };
 }
 

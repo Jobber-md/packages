@@ -50,11 +50,11 @@ export default defineConfig({
 });
 ```
 
-| Rule                                | What it holds                                                                                                     |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `jobber-space/one-translator`       | One `useTranslations()` or `getTranslations()` per function, with the whole keys                                  |
-| `jobber-space/metadata-shape`       | `generateMetadata` returns its object over several lines, after a blank line (fixable)                            |
-| `jobber-space/client-language-name` | A client component names a language through `languageName()`, never `format.displayName(…, { type: 'language' })` |
+| Rule                                | What it holds                                                                                                        |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `jobber-space/one-translator`       | One `useTranslations()` or `getTranslations()` per function, with the whole keys                                     |
+| `jobber-space/metadata-shape`       | `generateMetadata` returns its object over several lines, after a blank line (fixable)                               |
+| `jobber-space/client-language-name` | A client component names a language through `useLanguageName()`, never `format.displayName(…, { type: 'language' })` |
 
 It has a version of its own. The rules know the parts and tokens of `@jobber-space/components`, so a change of those
 comes with a changeset here too when a rule names them. oxlint's JS plugins are still experimental. MIT.

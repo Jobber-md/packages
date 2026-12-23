@@ -5,9 +5,9 @@ import type { ReactNode } from 'react';
 
 /*
  * The request's zone for client components (a zone read per request, say by its host): the
- * root layout's LocaleProvider passes it as a promise and doesn't wait for it, as the static
+ * root layout's I18nProvider passes it as a promise and doesn't wait for it, as the static
  * shell can't know it, so `useFormatter()` suspends until it arrives. On a navigation inside
- * the app it has long arrived. Without one, null: the fallback zone stands. A part of a page
+ * the app it has long arrived. Without one, null: the app's zone stands. A part of a page
  * with a zone of its own (a segment's, `/company/[company]`) wraps its subtree in a
  * TimeZoneProvider of its own, with the zone or its promise: the nearest one wins.
  */

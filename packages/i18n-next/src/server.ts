@@ -3,13 +3,17 @@
 import 'server-only';
 
 import { headers } from 'next/headers';
-import { cache } from 'react';
+import { notFound } from 'next/navigation';
+import { cache, createElement } from 'react';
+import type { ReactNode } from 'react';
 
+// The app's config, by the module withI18n writes for it (./app-config.ts).
+import config from '@jobber-space/i18n-next/app-config';
 // The app's catalog, every locale's (./catalogs.ts): withI18n aliases this name to its
 // .i18n/catalogs/index.mjs.
 import catalogs from '@jobber-space/i18n-next/catalogs';
-// The app's own src/i18n/request.ts: its next.config.ts aliases this name to it (./request-config.ts).
-import config from '@jobber-space/i18n-next/request-config';
+// The app's reader of the request's zone, its src/i18n/request.ts, if it has one (./request.ts).
+import { getRequestTimeZone } from '@jobber-space/i18n-next/request';
 // The root param of the app's pages, by the module withI18n writes for it (./root-locale.ts).
 import rootLocale from '@jobber-space/i18n-next/root-locale';
 import { createFormatter } from '@jobber-space/i18n/formatter';
@@ -17,20 +21,22 @@ import type { Formatter } from '@jobber-space/i18n/formatter';
 import { translatorFor } from '@jobber-space/i18n/translator';
 import type { CreateTranslator, Translator } from '@jobber-space/i18n/translator';
 
+import { LocaleProvider } from './locale-context.js';
 import { localeHeader } from './locale-names.js';
-import { defaultLocale, isLocale } from './locales-of-app.js';
-import type { Locale } from './locales-of-app.js';
+import { defaultLocale, isLocale, locales } from './locales.js';
+import type { Locale } from './locales.js';
 
 /*
  * The locale, the formats and `now` of server components and server-side helpers
- * (`createFormatter` for a locale and time zone of one's own), from the app's request config
- * Every module takes them from here, so they can change in this package alone.
+ * (`createFormatter` for a locale and time zone of one's own), and what the
+ * root layout of app/[locale] needs.
  */
 export { createFormatter } from '@jobber-space/i18n/formatter';
 
 /**
  * The request's locale, the root param of app/[locale]; a `'use cache'` function may read it
- * too. A Server Action can't read the root param: the app's `actionLocale` gives it there.
+ * too. A Server Action can't read the root param: there it is the one the app's proxy put on the
+ * request (`x-locale`).
  */
 export const getLocale = cache(async (): Promise<Locale> => {
   const locale = await requestLocale();
@@ -38,12 +44,12 @@ export const getLocale = cache(async (): Promise<Locale> => {
   return isLocale(locale) ? locale : defaultLocale;
 });
 
-/** The root param, else (a Server Action) what the app's `actionLocale` finds. */
+/** The root param, else (a Server Action) the locale the app's proxy put on the request. */
 async function requestLocale(): Promise<string> {
   try {
-    return await (config.locale ?? rootLocale)();
+    return await rootLocale();
   } catch (error) {
-    const passed = await (config.actionLocale ?? headerLocale)();
+    const passed = (await headers()).get(localeHeader);
 
     if (passed) {
       return passed;
@@ -53,9 +59,34 @@ async function requestLocale(): Promise<string> {
   }
 }
 
-/** The locale the app's proxy put on the request (./routing.ts): a Server Action's. */
-async function headerLocale(): Promise<string | null> {
-  return (await headers()).get(localeHeader);
+/**
+ * The locale for the root layout of app/[locale]: a segment that is none of the app's languages
+ * (`/robots`, an address the proxy skips) is a 404, where `getLocale()` would read as the default.
+ */
+export async function requireLocale(): Promise<Locale> {
+  const locale = await rootLocale();
+
+  return isLocale(locale) ? locale : notFound();
+}
+
+/** The root layout's `generateStaticParams`: `export { generateStaticParams } from` this module. */
+export function generateStaticParams(): Record<string, Locale>[] {
+  return locales.map((locale) => ({ [config.localeParam]: locale }));
+}
+
+/**
+ * The root layout's provider: the page's locale and zones for the client components below it
+ * (`./client`) and for navigation. The request's zone goes as a promise nothing waits for, so the
+ * static shell stays static and only `useFormatter()` suspends on it.
+ */
+export async function I18nProvider({ children }: { children: ReactNode }): Promise<ReactNode> {
+  const requestTimeZone = getRequestTimeZone?.();
+
+  return createElement(LocaleProvider, {
+    locale: await getLocale(),
+    ...(requestTimeZone && { requestTimeZone }),
+    children,
+  });
 }
 
 /**
@@ -65,18 +96,13 @@ async function headerLocale(): Promise<string | null> {
  */
 export const getNow = cache(async (): Promise<Date> => new Date());
 
-/** The fallback zone: the static shells' and `useConfigFormatter()`'s. */
-export const getFallbackTimeZone = cache(async (): Promise<string> => config.timeZone.fallback);
-
 /**
- * The zone the request's dates are in: the app's `perRequest` reader's, else the fallback. A
+ * The zone the request's dates are in: the app's `getRequestTimeZone()`, else its `timeZone`. A
  * reader may read the request (its host), so call it where the page already depends on it.
  */
-export const getTimeZone = cache(async (): Promise<string> => {
-  const { perRequest, fallback } = config.timeZone;
-
-  return perRequest ? perRequest() : fallback;
-});
+export const getTimeZone = cache(async (): Promise<string> =>
+  getRequestTimeZone ? getRequestTimeZone() : config.timeZone,
+);
 
 /**
  * The request's formatter: its dates and times are the request zone's wall time (`dateTime`,
@@ -93,22 +119,17 @@ export const getFormatter = cache(async (): Promise<Formatter> => {
  * The translator of server components, generateMetadata and server-side helpers, in the
  * app and in packages it renders: `const t = await getTranslations()`, then
  * `t('nav.pages.home')` with the whole key. The locale is the root param of app/[locale], which
- * a 'use cache' function may read too; a Server Action passes the locale it has. The server has
- * the app's whole catalog (its request config's `translator`), so a key built as the code runs
+ * a 'use cache' function may read too. The server has the app's whole catalog, so a key built as the code runs
  * needs nothing more. A date goes into a text formatted by `getFormatter()`, so the static
  * shells that translate never read the request's zone.
  */
 export async function getTranslations(locale?: Locale): Promise<Translator> {
   const value = locale ?? (await getLocale());
 
-  return createTranslator()(isLocale(value) ? value : defaultLocale);
+  createTranslator ??= translatorFor(catalogs as Record<Locale, object>);
+
+  return createTranslator(isLocale(value) ? value : defaultLocale);
 }
 
-let appTranslator: CreateTranslator<Locale> | undefined;
-
-/** The app's translator, else one over its catalog, made once a translation asks for it. */
-function createTranslator(): CreateTranslator<Locale> {
-  appTranslator ??= config.translator ?? translatorFor(catalogs as Record<Locale, object>);
-
-  return appTranslator;
-}
+/** The translator over the app's catalog, made once a translation asks for it. */
+let createTranslator: CreateTranslator<Locale> | undefined;

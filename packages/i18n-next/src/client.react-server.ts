@@ -1,13 +1,15 @@
 import { use } from 'react';
 
+import { languageName } from '@jobber-space/i18n';
+// The app's config, by the module withI18n writes for it (./app-config.ts).
+import config from '@jobber-space/i18n-next/app-config';
 import { createFormatter } from '@jobber-space/i18n/formatter';
 import type { Formatter } from '@jobber-space/i18n/formatter';
 
 import { clientTranslator } from './client-translator.js';
 import type { ClientTranslator } from './client-translator.js';
-import { defaultLocale, isLocale } from './locales-of-app.js';
-import type { Locale } from './locales-of-app.js';
-import { getFallbackTimeZone, getFormatter, getLocale, getNow } from './server.js';
+import type { Locale } from './locales.js';
+import { getFormatter, getLocale, getNow } from './server.js';
 
 /*
  * `@jobber-space/i18n-next/client` in the server's graph (the package's `react-server` export condition):
@@ -23,9 +25,7 @@ export { LocaleProvider } from './locale-context.js';
 export { TimeZoneProvider } from './time-zone-context.js';
 
 export function useLocale(): Locale {
-  const locale = use(getLocale());
-
-  return isLocale(locale) ? locale : defaultLocale;
+  return use(getLocale());
 }
 
 /** The request's instant: a server component has no interval to move it on. */
@@ -38,9 +38,16 @@ export function useFormatter(): Formatter {
 }
 
 export function useConfigFormatter(): Formatter {
-  return createFormatter({ locale: useLocale(), timeZone: use(getFallbackTimeZone()) });
+  return createFormatter({ locale: useLocale(), timeZone: config.timeZone });
 }
 
 export function useTranslations(): ClientTranslator {
   return clientTranslator(useLocale());
+}
+
+export function useLanguageName(): (code: string) => string {
+  const locale = useLocale();
+  const format = useConfigFormatter();
+
+  return (code) => languageName(format, code, locale);
 }

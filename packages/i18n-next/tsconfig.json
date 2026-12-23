@@ -9,11 +9,11 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "types": ["node"],
-    // The app's own files, which its next.config.ts aliases these names to; here, the
+    // The app's own modules, which withI18n aliases these names to; here, the
     // package's stand-ins.
     "paths": {
-      "@jobber-space/i18n-next/request-config": ["./src/request-config.ts"],
-      "@jobber-space/i18n-next/locales-config": ["./src/locales-config.ts"],
+      "@jobber-space/i18n-next/app-config": ["./src/app-config.ts"],
+      "@jobber-space/i18n-next/request": ["./src/request.ts"],
       "@jobber-space/i18n-next/catalogs": ["./src/catalogs.ts"],
       "@jobber-space/i18n-next/root-locale": ["./src/root-locale.ts"]
     }
