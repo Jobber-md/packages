@@ -18,6 +18,7 @@ Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), ano
 | [`@jobber-space/password-strength`](packages/password-strength) | How hard a password is to guess: a short list and rules, no dependencies                                                               |
 | [`@jobber-space/utils`](packages/utils)                         | Small plain helpers, one topic per entry: calendar days in any time zone (`/dates`), lengths of time (`/durations`), lists (`/arrays`) |
 | [`@jobber-space/api`](packages/api)                             | An HTTP API a resource at a time: errors by code with their texts, a server with the app's context, a typed client                     |
+| [`@jobber-space/jobs`](packages/jobs)                           | Background jobs and schedules on PostgreSQL, in a schema with its own migrations; any driver                                           |
 
 The versions are `0.0.x` while ui-sdk is in beta: `^0.0.1` takes no other version, so every update is an explicit one.
 `components`, `form` and `editor` are released together, under one version: the last two take exactly the first's. Every

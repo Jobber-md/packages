@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  // The tests, written against the built package by its own name, as an app sees it: `typecheck`
+  // checks them after the build, and Node runs them with their types stripped.
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["test"]
+}

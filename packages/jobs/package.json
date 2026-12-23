@@ -1,0 +1,45 @@
+{
+  "name": "@jobber-space/jobs",
+  "version": "0.0.0",
+  "description": "Background jobs and schedules on PostgreSQL: a job written in the app's own transaction, retries, one live run at a time, cron in any time zone, in a schema with migrations of its own. Any driver, no dependencies.",
+  "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/jobs#readme",
+  "bugs": {
+    "url": "https://github.com/Jobber-md/packages/issues"
+  },
+  "license": "MIT",
+  "author": "Jobber Space SRL",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jobber-md/packages.git",
+    "directory": "packages/jobs"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "test": "node --test test/*.test.ts",
+    "lint": "oxlint",
+    "format": "oxfmt"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/pg": "8.20.4",
+    "pg": "8.23.1",
+    "typescript": "catalog:"
+  }
+}
