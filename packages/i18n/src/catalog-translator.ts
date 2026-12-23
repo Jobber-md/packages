@@ -8,7 +8,8 @@ import type { KeyArgs } from './m.js';
 /*
  * A translator over one catalog, for code outside React: the UI's (./translator.ts) and the
  * letters' (./mail-translator.ts). Each locale's catalog is flattened once, each message
- * compiled with icu-minify the first time it is used.
+ * compiled with icu-minify the first time it is used, and each locale's translator (in a zone) made
+ * once, so a caller keeps none of its own.
  */
 
 /*
@@ -53,11 +54,19 @@ function flatten(node: object, prefix: string, into: Map<string, string>): Map<s
 export function catalogTranslator<Values, Locale extends string>(catalogs: Record<Locale, object>) {
   const flatCatalogs = new Map<Locale, Map<string, string>>();
   const compiledMessages = new Map<string, CompiledMessage>();
+  const translators = new Map<string, CatalogTranslator<Values>>();
 
   return function createTranslator(
     locale: Locale,
     options: { timeZone?: string } = {},
   ): CatalogTranslator<Values> {
+    const made = `${locale} ${options.timeZone ?? ''}`;
+    const known = translators.get(made);
+
+    if (known) {
+      return known;
+    }
+
     let catalog = flatCatalogs.get(locale);
 
     if (!catalog) {
@@ -109,6 +118,10 @@ export function catalogTranslator<Values, Locale extends string>(catalogs: Recor
     };
 
     // The call takes any string at run time; its signature narrows it to the catalog's keys.
-    return Object.assign(call, methods) as unknown as CatalogTranslator<Values>;
+    const translator = Object.assign(call, methods) as unknown as CatalogTranslator<Values>;
+
+    translators.set(made, translator);
+
+    return translator;
   };
 }

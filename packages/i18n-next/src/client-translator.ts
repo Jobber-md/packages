@@ -5,8 +5,8 @@ import type { MessageKey } from '@jobber-space/i18n';
 import { pageTexts } from '@jobber-space/i18n/page-translator';
 import type { PageTranslator } from '@jobber-space/i18n/page-translator';
 
-import { locales } from './locales-of-app.js';
-import type { Locale } from './locales-of-app.js';
+import { locales } from './locales.js';
+import type { Locale } from './locales.js';
 
 /*
  * The translator of client components (and of shared ones a server component renders):

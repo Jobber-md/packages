@@ -13,11 +13,8 @@
     "url": "git+https://github.com/Jobber-md/packages.git",
     "directory": "packages/i18n-next"
   },
-  "bin": {
-    "i18n-messages": "./bin/i18n-messages.mjs"
-  },
   "files": [
-    "bin",
+    "codemod",
     "dist",
     "NOTICE.md",
     "src",
@@ -26,10 +23,6 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
     "./client": {
       "types": "./dist/client.d.ts",
       "react-server": "./dist/client.react-server.js",
@@ -39,41 +32,13 @@
       "types": "./dist/server.d.ts",
       "default": "./dist/server.js"
     },
-    "./request": {
-      "types": "./dist/request.d.ts",
-      "default": "./dist/request.js"
-    },
-    "./request-config": {
-      "types": "./dist/request-config.d.ts",
-      "default": "./dist/request-config.js"
-    },
-    "./catalogs": {
-      "types": "./dist/catalogs.d.ts",
-      "default": "./dist/catalogs.js"
-    },
-    "./root-locale": {
-      "types": "./dist/root-locale.d.ts",
-      "default": "./dist/root-locale.js"
-    },
-    "./pseudo-locale": {
-      "types": "./dist/pseudo-locale.d.ts",
-      "default": "./dist/pseudo-locale.js"
-    },
     "./locales": {
       "types": "./dist/locales.d.ts",
       "default": "./dist/locales.js"
     },
-    "./locales-config": {
-      "types": "./dist/locales-config.d.ts",
-      "default": "./dist/locales-config.js"
-    },
     "./navigation": {
       "types": "./dist/navigation.d.ts",
       "default": "./dist/navigation.js"
-    },
-    "./language-name": {
-      "types": "./dist/language-name.d.ts",
-      "default": "./dist/language-name.js"
     },
     "./routing": {
       "types": "./dist/routing.d.ts",
@@ -83,9 +48,21 @@
       "types": "./dist/plugin.d.ts",
       "default": "./dist/plugin.js"
     },
-    "./registry": {
-      "types": "./dist/registry.d.ts",
-      "default": "./dist/registry.js"
+    "./app-config": {
+      "types": "./dist/app-config.d.ts",
+      "default": "./dist/app-config.js"
+    },
+    "./request": {
+      "types": "./dist/request.d.ts",
+      "default": "./dist/request.js"
+    },
+    "./catalogs": {
+      "types": "./dist/catalogs.d.ts",
+      "default": "./dist/catalogs.js"
+    },
+    "./root-locale": {
+      "types": "./dist/root-locale.d.ts",
+      "default": "./dist/root-locale.js"
     }
   },
   "publishConfig": {
@@ -95,7 +72,7 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.ts",
+    "test": "node --test test/*.test.ts test/*.test.mjs",
     "lint": "oxlint",
     "format": "oxfmt"
   },

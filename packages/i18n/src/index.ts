@@ -8,7 +8,7 @@ export type {
   RelativeTimeFormatOptions,
 } from './formatter.js';
 
-export { capitalize, languageNameIn } from './language-name.js';
+export { capitalize, languageName } from './language-name.js';
 export type { LanguageNameFormatter } from './language-name.js';
 
 export { hasLocale, preferredLocale } from './locales.js';

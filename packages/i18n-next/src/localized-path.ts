@@ -1,14 +1,20 @@
 import { defaultLocaleCookieMaxAge, localeCookieName } from './locale-names.js';
-import type { Locale, LocalePrefix } from './locales.js';
+import type { Locale, LocalePrefix, Register } from './locales.js';
 
 /*
  * The addresses of the app's links, redirects and router calls: a page's template from the
  * app's routes (Next's AppRoutes) with its params and query, in a locale, its prefix always
  * there, the default locale's too: the app's proxy.ts (./routing.ts) serves a prefixed address
  * and redirects any other. ./navigation.ts and ./navigation-client.ts wrap next/link, the
- * router and redirect with it, and the app's src/i18n/navigation.ts binds
- * the types to its pages; nothing here imports Next or React.
+ * router and redirect with it, and the app's src/generated/i18n.ts gives
+ * the types its pages (`Register`); nothing here imports Next or React.
  */
+
+/** The app's routes, Next's `AppRoutes`, as `withI18n` registers them; any string without. */
+type AppRoutes = Register extends { routes: infer Routes extends string } ? Routes : string;
+
+/** The root param of the app's locale, as `withI18n` registers it. */
+type AppParam = Register extends { localeParam: infer Param extends string } ? Param : 'locale';
 
 type ParamValue = string | number | boolean;
 
@@ -61,15 +67,15 @@ type WithoutLocale<Route extends string, Param extends string> = Route extends `
  * optional catch-all, `[[...slug]]`, stays. A route already without its locale is taken as it is.
  */
 export type Pathname<
-  Routes extends string,
-  Param extends string = 'locale',
+  Routes extends string = AppRoutes,
+  Param extends string = AppParam,
 > = Routes extends `${string}/[...${string}` ? never : WithoutLocale<Routes, Param>;
 
 /** The app's pages without params: an href that is the page's pathname alone. */
-export type StaticPathname<Routes extends string, Param extends string = 'locale'> = Exclude<
-  Pathname<Routes, Param>,
-  `${string}[${string}`
->;
+export type StaticPathname<
+  Routes extends string = AppRoutes,
+  Param extends string = AppParam,
+> = Exclude<Pathname<Routes, Param>, `${string}[${string}`>;
 
 declare const localPathBrand: unique symbol;
 
@@ -81,17 +87,23 @@ export type LocalPath = string & { readonly [localPathBrand]: true };
 
 /**
  * Where a redirect or router call can go: a page without params, one with params and query, or a
- * checked local path. `Routes` is Next's `AppRoutes`, or the pages already without their locale;
- * `Param`, the root param of the locale, `locale` by default.
+ * checked local path. The pages are the app's (`Register`), or those of `Routes`, whose locale is the
+ * root param `Param`.
  */
-export type Href<Routes extends string, Param extends string = 'locale'> =
-  | HrefOf<Pathname<Routes, Param>, { query?: QueryParams }>
-  | LocalPath;
+export type Href<
+  Routes extends string = AppRoutes,
+  Param extends string = AppParam,
+> = string extends Routes
+  ? AnyHref
+  : HrefOf<Pathname<Routes, Param>, { query?: QueryParams }> | LocalPath;
 
 /** Where a link can go: an Href, and a fragment (`#item-analysis`). */
-export type LinkHref<Routes extends string, Param extends string = 'locale'> =
-  | HrefOf<Pathname<Routes, Param>, { query?: QueryParams; hash?: string }>
-  | LocalPath;
+export type LinkHref<
+  Routes extends string = AppRoutes,
+  Param extends string = AppParam,
+> = string extends Routes
+  ? AnyHref
+  : HrefOf<Pathname<Routes, Param>, { query?: QueryParams; hash?: string }> | LocalPath;
 
 /** Any href at run time: a string, or a template with its params and query. */
 export type AnyHref =
@@ -170,7 +182,7 @@ function search(query: QueryParams): string {
 }
 
 /**
- * How the app's addresses write their locale (`defineLocales`): with `as-needed`, the default
+ * How the app's addresses write their locale (`withI18n`): with `as-needed`, the default
  * locale's address has no prefix. Without it, every locale's has one.
  */
 export interface LocalePrefixing {
@@ -189,6 +201,17 @@ function withPrefix(path: string, locale: Locale, prefixing: LocalePrefixing | u
 
   // The root is the prefix alone: `/ro`, `/ru?x=1`, not `/ru/`.
   return `/${locale}${/^\/(\?.*)?$/.test(path) ? path.slice(1) : path}`;
+}
+
+/** A page's address without its locale's prefix: `/ru/tests` is `/tests`, `/ru` is `/`. */
+export function pathWithoutLocale(pathname: string, locale: Locale): string {
+  const prefix = `/${locale}`;
+
+  if (pathname === prefix) {
+    return '/';
+  }
+
+  return pathname.startsWith(`${prefix}/`) ? pathname.slice(prefix.length) : pathname;
 }
 
 /**

@@ -33,11 +33,13 @@ export function watchMessages(options?: CompileOptions, report?: WatchReport): (
 export interface OwnerTexts {
   /** The owner's package name. */
   name: string;
-  /** The absolute folder of its catalog (`catalog` of its settings); none for a package that isn't an app. */
+  /** The project's locales, the default one first. */
+  locales: string[];
+  /** The absolute folder of its catalog, `.i18n`; none for a package that isn't a Next app. */
   catalog: string | undefined;
   /** The installed packages whose texts it shows: the bundler compiles them as its own. */
   transpilePackages: string[];
-  /** An app's pseudo-locale, `en-XA` (`pseudoLocale` of CompileOptions); none for a package that isn't an app. */
+  /** An app's pseudo-locale, `en-XA` (`pseudoLocale` of CompileOptions); none for a package that isn't a Next app. */
   pseudoLocale: string | undefined;
 }
 

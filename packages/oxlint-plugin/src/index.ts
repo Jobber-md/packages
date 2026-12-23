@@ -84,7 +84,7 @@
  * breaks the line and adds the blank one; the formatter does the rest.
  *
  * jobber-space/client-language-name: a client component names a language through
- * `languageName()` of @jobber-space/i18n-next/language-name (or the app's hook over it), never
+ * `useLanguageName()` of @jobber-space/i18n-next/client (or the app's hook over it), never
  * `format.displayName(code, { type: 'language' })`: Safari writes «Румынский», Node and Chrome
  * «румынский», so a name rendered on the server doesn't hydrate in Safari.
  */
@@ -973,7 +973,7 @@ const clientLanguageName = {
     type: 'problem',
     docs: {
       description:
-        "A client component names a language through @jobber-space/i18n-next's languageName().",
+        "A client component names a language through @jobber-space/i18n-next's useLanguageName().",
     },
   },
   create(context: Context) {
@@ -996,7 +996,7 @@ const clientLanguageName = {
           context.report({
             node,
             message:
-              "A language's name in a client component goes through languageName() of @jobber-space/i18n-next/language-name (or the app's hook over it): Safari writes «Румынский», Node and Chrome «румынский», so a name from format.displayName doesn't hydrate in Safari.",
+              "A language's name in a client component goes through useLanguageName() of @jobber-space/i18n-next/client (or the app's hook over it): Safari writes «Румынский», Node and Chrome «румынский», so a name from format.displayName doesn't hydrate in Safari.",
           });
         }
       },

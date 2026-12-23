@@ -1,6 +1,6 @@
 /*
  * withI18n (src/plugin.ts) on an app made in a temporary folder: two languages, a namespace of
- * texts, the app's two files. What Next gets back, and what the compiler wrote as it did.
+ * texts, the app's zone. What Next gets back, and what the compiler wrote as it did.
  *
  * Run: pnpm --filter @jobber-space/i18n-next test (part of `pnpm check`).
  */
@@ -26,6 +26,7 @@ import { withI18n } from '../dist/plugin.js';
 
 const BUILD = 'phase-production-build';
 const context = { defaultConfig: {} };
+const timeZone = 'Europe/Bucharest';
 const folders: string[] = [];
 
 after(() => {
@@ -34,14 +35,13 @@ after(() => {
   }
 });
 
-/** An app with `settings` of "i18n", texts in en and ro, and its src/i18n/ files unless `bare`. */
+/** An app with `settings` of "i18n", texts in en and ro, and its src/i18n/request.ts unless `bare`. */
 function makeApp(
   settings: Record<string, unknown> = {
     locales: ['en', 'ro'],
     messages: 'messages',
-    catalog: '.i18n',
   },
-  { bare = false } = {},
+  { bare = false, next = true } = {},
 ): string {
   // Its real path, as the compiler gives it (macOS's tmpdir is a link).
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'i18n-next-plugin-')));
@@ -60,10 +60,13 @@ function makeApp(
     writeFileSync(path.join(root, 'messages', locale, 'home.json'), JSON.stringify({ title }));
   }
 
+  if (next) {
+    writeFileSync(path.join(root, 'next.config.ts'), 'export default {};\n');
+  }
+
   if (!bare) {
     mkdirSync(path.join(root, 'src/i18n'), { recursive: true });
-    writeFileSync(path.join(root, 'src/i18n/locales.ts'), 'export default {};\n');
-    writeFileSync(path.join(root, 'src/i18n/request.ts'), 'export default {};\n');
+    writeFileSync(path.join(root, 'src/i18n/request.ts'), 'export {};\n');
   }
 
   return root;
@@ -73,22 +76,19 @@ const RULE = '*.{js,jsx,mjs,ts,tsx}';
 
 test('a build compiles the texts and gives the aliases, the loader and the rest of the config', async () => {
   const root = makeApp();
-  const config = await withI18n({ reactCompiler: true }, { root })(BUILD, context);
+  const config = await withI18n({ reactCompiler: true }, { root, timeZone })(BUILD, context);
 
   assert.equal(config.reactCompiler, true);
   assert.deepEqual(config.turbopack?.resolveAlias, {
-    '@jobber-space/i18n-next/locales-config': './src/i18n/locales.ts',
-    '@jobber-space/i18n-next/request-config': './src/i18n/request.ts',
+    '@jobber-space/i18n-next/app-config': './.i18n/config.mjs',
     '@jobber-space/i18n-next/catalogs': './.i18n/catalogs/index.mjs',
+    '@jobber-space/i18n-next/request': './src/i18n/request.ts',
   });
   assert.deepEqual(config.turbopack?.rules?.[RULE], {
     loaders: [
       {
         loader: '@jobber-space/i18n/loader',
-        options: {
-          sources: [{ directory: path.join(root, '.i18n') }],
-          packages: ['@jobber-space/i18n-next'],
-        },
+        options: { sources: [{ directory: path.join(root, '.i18n') }] },
       },
     ],
   });
@@ -109,7 +109,7 @@ test("a config that is a function of the phase is called with Next's arguments",
 
       return { poweredByHeader: false };
     },
-    { root },
+    { root, timeZone },
   )(BUILD, context);
 
   assert.deepEqual(calls, [[BUILD, context]]);
@@ -120,7 +120,7 @@ test("the app's own loaders keep their place, the i18n loader runs first (last i
   const root = makeApp();
   const config = await withI18n(
     { turbopack: { rules: { [RULE]: ['some-loader'], '*.css': ['css-loader'] } } },
-    { root },
+    { root, timeZone },
   )(BUILD, context);
   const rule = config.turbopack?.rules?.[RULE];
 
@@ -136,44 +136,79 @@ test('an i18n loader the app names itself, or a rule with conditions, is an erro
   await assert.rejects(
     withI18n(
       { turbopack: { rules: { [RULE]: { loaders: ['@jobber-space/i18n/loader'] } } } },
-      { root },
+      { root, timeZone },
     )(BUILD, context),
     /has @jobber-space\/i18n\/loader already/,
   );
   await assert.rejects(
     withI18n(
       { turbopack: { rules: { [RULE]: { loaders: ['x'], condition: 'browser' } } } },
-      { root },
+      { root, timeZone },
     )(BUILD, context),
     /has conditions or a type/,
   );
 });
 
-test('a missing file of the app is an error naming it, unless the app gives the alias itself', async () => {
+/** The default export of a module withI18n wrote. */
+const written = async (root: string, file: string) =>
+  ((await import(path.join(root, file))) as { default: Record<string, unknown> }).default;
+
+test("the app's config is its options over the defaults, and the languages of its package.json", async () => {
   const root = makeApp(undefined, { bare: true });
+  const config = await withI18n({}, { root, timeZone })(BUILD, context);
 
-  await assert.rejects(withI18n({}, { root })(BUILD, context), /no src\/i18n\/locales\.ts/);
-
-  const aliased = {
-    turbopack: {
-      resolveAlias: {
-        '@jobber-space/i18n-next/locales-config': './locales.ts',
-        '@jobber-space/i18n-next/request-config': './request.ts',
-      },
-    },
-  };
-  const config = await withI18n(aliased, { root })(BUILD, context);
-
-  assert.deepEqual(config.turbopack?.resolveAlias, {
-    ...aliased.turbopack.resolveAlias,
-    '@jobber-space/i18n-next/catalogs': './.i18n/catalogs/index.mjs',
+  // No src/i18n/request.ts: the package's stand-in, no zone of the request.
+  assert.equal(config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/request'], undefined);
+  assert.deepEqual(await written(root, '.i18n/config.mjs'), {
+    locales: ['en', 'ro'],
+    defaultLocale: 'en',
+    localePrefix: 'always',
+    localeCookieMaxAge: 31_536_000,
+    localeParam: 'locale',
+    timeZone,
   });
+
+  const other = makeApp();
+
+  await withI18n(
+    {},
+    { root: other, timeZone, localePrefix: 'as-needed', localeCookieMaxAge: 'session' },
+  )(BUILD, context);
+
+  const { localePrefix, localeCookieMaxAge } = await written(other, '.i18n/config.mjs');
+
+  assert.deepEqual([localePrefix, localeCookieMaxAge], ['as-needed', 'session']);
+});
+
+test("the app's types are its languages and Next's routes, by its own build folder", async () => {
+  const root = makeApp();
+
+  await withI18n({ distDir: 'build/next' }, { root, timeZone })(BUILD, context);
+
+  const types = readFileSync(path.join(root, 'src/generated/i18n.ts'), 'utf8');
+
+  assert.match(types, /from '\.\.\/\.\.\/build\/next\/types\/routes'/);
+  assert.match(types, /locale: 'en' \| 'ro';/);
+  assert.match(types, /localeParam: 'locale';/);
+});
+
+test('a zone that is missing or that Intl does not know is an error', async () => {
+  const root = makeApp();
+
+  await assert.rejects(
+    withI18n({}, { root } as unknown as Parameters<typeof withI18n>[1])(BUILD, context),
+    /takes the app's zone/,
+  );
+  await assert.rejects(
+    withI18n({}, { root, timeZone: 'Europe/Nowhere' })(BUILD, context),
+    /not "Europe\/Nowhere"/,
+  );
 });
 
 test("the catalog the server translates with by default is every locale's, under its code", async () => {
   const root = makeApp();
 
-  await withI18n({}, { root })(BUILD, context);
+  await withI18n({}, { root, timeZone })(BUILD, context);
 
   // As Turbopack and Node load it: JSON imported with its type.
   const { default: catalogs } = (await import(path.join(root, '.i18n/catalogs/index.mjs'))) as {
@@ -186,25 +221,12 @@ test("the catalog the server translates with by default is every locale's, under
   });
 });
 
-test("the app's packages that stand for the engine come after this one", async () => {
-  const root = makeApp();
-  const config = await withI18n(
-    {},
-    { root, packages: ['@example/i18n', '@jobber-space/i18n-next'] },
-  )(BUILD, context);
-  const rule = config.turbopack?.rules?.[RULE] as {
-    loaders: { options: { packages: string[] } }[];
-  };
-
-  assert.deepEqual(rule.loaders[0]?.options.packages, ['@jobber-space/i18n-next', '@example/i18n']);
-});
-
 test("the server's default locale reads the root param the app's pages are under", async () => {
   const root = makeApp();
 
   mkdirSync(path.join(root, 'src/app/[locale]'), { recursive: true });
 
-  const config = await withI18n({}, { root })(BUILD, context);
+  const config = await withI18n({}, { root, timeZone })(BUILD, context);
 
   assert.equal(
     config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'],
@@ -221,7 +243,7 @@ test('a root param of another name, in a route group, is `localeParam`', async (
 
   mkdirSync(path.join(root, 'app/(site)/[lang]'), { recursive: true });
 
-  const config = await withI18n({}, { root, localeParam: 'lang' })(BUILD, context);
+  const config = await withI18n({}, { root, timeZone, localeParam: 'lang' })(BUILD, context);
 
   assert.equal(
     config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'],
@@ -236,10 +258,10 @@ test('a root param of another name, in a route group, is `localeParam`', async (
 test('without the folder, nothing imports a root param the app lacks', async () => {
   const root = makeApp();
 
-  // Pages under [lang], `localeParam` not given: the app gives its own `locale`.
+  // Pages under [lang], `localeParam` not given.
   mkdirSync(path.join(root, 'app/[lang]'), { recursive: true });
 
-  const config = await withI18n({}, { root })(BUILD, context);
+  const config = await withI18n({}, { root, timeZone })(BUILD, context);
 
   assert.equal(config.turbopack?.resolveAlias?.['@jobber-space/i18n-next/root-locale'], undefined);
   assert.equal(existsSync(path.join(root, '.i18n/root-locale.mjs')), false);
@@ -249,15 +271,15 @@ test('a `localeParam` that is no name is an error', async () => {
   const root = makeApp();
 
   await assert.rejects(
-    withI18n({}, { root, localeParam: "x } from 'y'; //" })(BUILD, context),
+    withI18n({}, { root, timeZone, localeParam: "x } from 'y'; //" })(BUILD, context),
     /is the name of a root param/,
   );
 });
 
-test('a package without a catalog is no app', async () => {
-  const root = makeApp({ locales: ['en', 'ro'], messages: 'messages' });
+test('a package without a next.config is no Next app', async () => {
+  const root = makeApp(undefined, { next: false });
 
-  await assert.rejects(withI18n({}, { root })(BUILD, context), /has no "catalog"/);
+  await assert.rejects(withI18n({}, { root, timeZone })(BUILD, context), /no next\.config in/);
 });
 
 test('a problem in the texts fails the build, as `i18n-messages` did', async () => {
@@ -265,7 +287,7 @@ test('a problem in the texts fails the build, as `i18n-messages` did', async () 
 
   writeFileSync(path.join(root, 'messages/ro/home.json'), JSON.stringify({ title: 'Salut' }));
 
-  await assert.rejects(withI18n({}, { root })(BUILD, context), /ICU arguments differ/);
+  await assert.rejects(withI18n({}, { root, timeZone })(BUILD, context), /ICU arguments differ/);
   assert.equal(existsSync(path.join(root, '.i18n/keys.json')), false);
 });
 
@@ -318,7 +340,7 @@ function inDevelopment(root: string, options: Record<string, unknown>) {
     import { readdirSync } from 'node:fs';
     import { withI18n } from ${JSON.stringify(plugin)};
 
-    const config = await withI18n({}, ${JSON.stringify({ root, ...options })})('phase-development-server', { defaultConfig: {} });
+    const config = await withI18n({}, ${JSON.stringify({ root, timeZone, ...options })})('phase-development-server', { defaultConfig: {} });
 
     console.log(JSON.stringify({
       aliases: config.turbopack.resolveAlias,
@@ -344,22 +366,17 @@ test('`pseudoLocale`: in `next dev`, the catalog in en-XA and the module the pag
   const development = inDevelopment(root, { pseudoLocale: true });
 
   assert.deepEqual(development.catalogs, ['en-XA.json', 'en.json', 'index.mjs', 'ro.json']);
-  assert.equal(
-    development.aliases['@jobber-space/i18n-next/pseudo-locale'],
-    './.i18n/pseudo-locale.mjs',
-  );
-  assert.match(
-    readFileSync(path.join(root, '.i18n/pseudo-locale.mjs'), 'utf8'),
-    /^export default "en-XA";$/m,
-  );
+  assert.match(readFileSync(path.join(root, '.i18n/config.mjs'), 'utf8'), /"en-XA"/);
+  // The types stay the app's languages.
+  assert.doesNotMatch(readFileSync(path.join(root, 'src/generated/i18n.ts'), 'utf8'), /en-XA/);
   assert.deepEqual(JSON.parse(readFileSync(path.join(root, '.i18n/catalogs/en-XA.json'), 'utf8')), {
     home: { title: '[Ĥééļļöö {name}]' },
   });
 
-  // Never in a build: its catalog is gone, and the pages read the package's stand-in.
-  const build = await withI18n({}, { root, pseudoLocale: true })(BUILD, context);
+  // Never in a build: its catalog is gone, and the pages don't know it.
+  await withI18n({}, { root, timeZone, pseudoLocale: true })(BUILD, context);
 
-  assert.equal(build.turbopack?.resolveAlias?.['@jobber-space/i18n-next/pseudo-locale'], undefined);
+  assert.doesNotMatch(readFileSync(path.join(root, '.i18n/config.mjs'), 'utf8'), /en-XA/);
   assert.equal(existsSync(path.join(root, '.i18n/catalogs/en-XA.json')), false);
 });
 
@@ -367,5 +384,4 @@ test('without `pseudoLocale`, `next dev` has none', () => {
   const development = inDevelopment(makeApp(), {});
 
   assert.deepEqual(development.catalogs, ['en.json', 'index.mjs', 'ro.json']);
-  assert.equal(development.aliases['@jobber-space/i18n-next/pseudo-locale'], undefined);
 });

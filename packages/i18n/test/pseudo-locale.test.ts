@@ -58,9 +58,11 @@ function app(locales: ('en' | 'ru')[]): string {
     JSON.stringify({
       name: '@example/app',
       dependencies: { '@jobber-space/i18n': '*' },
-      i18n: { locales, messages: 'messages', catalog: '.i18n' },
+      i18n: { locales, messages: 'messages' },
     }),
   );
+
+  writeFileSync(path.join(root, 'next.config.ts'), 'export default {};\n');
 
   for (const locale of locales) {
     mkdirSync(path.join(root, 'messages', locale), { recursive: true });

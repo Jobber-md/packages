@@ -12,26 +12,19 @@ pnpm add @jobber-space/i18n
 
 ## Texts
 
-A package names its folder of texts in its package.json, and the languages, the default one first. An app names where its
-catalog goes too:
+A package names its folder of texts in its package.json, and the languages, the default one first:
 
 ```json
-{
-  "i18n": {
-    "locales": ["de", "fr"],
-    "messages": "messages",
-    "catalog": ".i18n"
-  }
-}
+{ "i18n": { "locales": ["de", "fr"], "messages": "messages" } }
 ```
 
-| Setting           | What                                                                       |
-| ----------------- | -------------------------------------------------------------------------- |
-| `locales`         | the languages, the default one first                                       |
-| `messages`        | the package's folder of texts                                              |
-| `catalog`         | an app's: the folder its catalog goes to                                   |
-| `generateLocales` | `true` for `src/generated/locales.ts` in a package that names no `locales` |
+| Setting    | What                                                                                                      |
+| ---------- | --------------------------------------------------------------------------------------------------------- |
+| `locales`  | the languages, the default one first; in a workspace, in the root's package.json, for all of its packages |
+| `messages` | the package's folder of texts                                                                             |
+| `app`      | `true` for a Node app: it gets a translator over its own texts and its dependencies'                      |
 
+A Next app needs no `app`: its next.config says it is one. `"i18n": {}` is a package that wants the languages alone.
 A setting by another name, or with a value that doesn't fit, fails `i18n-messages`.
 
 `messages/<locale>/<namespace>.json` holds the texts of the interface, a file per namespace, and
@@ -44,14 +37,14 @@ A setting by another name, or with a value that doesn't fit, fails `i18n-message
 `i18n-messages` (before the build and the type check; `--root <folder>` for another folder, `--workspace --watch` for
 every package of a workspace) checks them and writes:
 
-| File                           | What                                                             |
-| ------------------------------ | ---------------------------------------------------------------- |
-| `src/generated/values.ts`      | the keys and their values, added to the engine's `MessageValues` |
-| `src/generated/mail-values.ts` | the same for letters, `MailMessageValues`                        |
-| `src/generated/locales.ts`     | `locales`, `Locale`, `defaultLocale`, `isLocale`                 |
-| `.i18n/catalogs/<locale>.json` | an app's whole catalog, for its server translator                |
-| `.i18n/catalogs/index.mjs`     | every locale's catalog under its code, `{ de, fr }`              |
-| `.i18n/keys/`, `.i18n/groups/` | the browser's texts, for the loader                              |
+| File                               | What                                                                              |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `src/generated/values.ts`          | the keys and their values, added to the engine's `MessageValues`                  |
+| `src/generated/mail-values.ts`     | the same for letters, `MailMessageValues`                                         |
+| `src/generated/locales.ts`         | `locales`, `Locale`, `defaultLocale`, `isLocale`                                  |
+| `src/generated/translator.ts`      | a Node app's `createTranslator(locale)`, `catalogs` and `Messages`                |
+| `src/generated/mail-translator.ts` | the letters' `createMailTranslator(locale)`                                       |
+| `.i18n/`                           | a Next app's instead of the last three: its catalog, and the texts for the loader |
 
 None of them goes into git. The check fails, naming the file and the key, on a text one language lacks, an empty one, a
 message that doesn't parse, arguments that differ between languages, a plural case a language doesn't have, and one
@@ -84,37 +77,27 @@ A Next app on [`@jobber-space/i18n-next`](../i18n-next) runs none of it: its `wi
 An app's catalog joins the texts of every package it depends on that names `messages`, through every level, in the
 workspace and in `node_modules`. A namespace comes from one package only, in every language of the project.
 
-**Several packages, one list of languages.** A workspace names `locales` in its root's package.json, and each
-package depends on the engine (one version of it: pnpm's `catalog:`). A package that needs the list in its code asks for
-it with `"generateLocales": true`: `i18n-messages` writes its `src/generated/locales.ts`.
-
-A package may stand for the engine instead: it names the languages and re-exports the engine's names
-(`export { m, codeKey, … } from '@jobber-space/i18n'`, its types with `export type`, and `./registry`, for the loader).
-The keys of its dependents that don't depend on the engine themselves are added through it, so `MessageValues` and
-`MailMessageValues` are among the names, or TypeScript doesn't merge them. Where both
-name the languages, the lists have to be the same. [`@jobber-space/i18n-next`](../i18n-next) re-exports it the same
-way: the keys of a package that depends on it and not on the engine are added through it.
+Every package that owns texts depends on the engine, one version of it (pnpm's `catalog:`).
 
 ## Translating
 
 ```ts
-import { translatorFor } from '@jobber-space/i18n/translator';
+// A Node app's, written by i18n-messages; a Next app has getTranslations() and useTranslations().
+import { createTranslator } from './generated/translator.ts';
 
-// .i18n/catalogs/<locale>.json, or all of them: .i18n/catalogs/index.mjs.
-const createTranslator = translatorFor({ de, fr });
 createTranslator('fr')('home.title', { name: 'Ana' });
 ```
 
-| Entry              | What                                                                                                                                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `.`                | `m()` (a text as a value, which zod takes as a message), `codeKey`, `enumKey`, `messageKey`, `issueValues`, `hasLocale`, `preferredLocale` (an `Accept-Language` header), `languageNameIn`, `capitalize` |
-| `/translator`      | `translatorFor`, the server's translator over an app's catalogs                                                                                                                                          |
-| `/mail-translator` | `mailTranslatorFor`, the letters'                                                                                                                                                                        |
-| `/page-translator` | `pageTexts(locales)`, the browser's, over the texts the page's code names                                                                                                                                |
-| `/node`            | `withLocale`, `currentLocale`, `fromCurrentLocale`: a locale per request on a Node server                                                                                                                |
-| `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                  |
-| `/loader`          | the Turbopack loader                                                                                                                                                                                     |
-| `/compiler`        | `compileMessages`, `watchMessages`, `unusedMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                              |
+| Entry              | What                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `.`                | `m()` (a text as a value, which zod takes as a message), `codeKey`, `enumKey`, `messageKey`, `issueValues`, `hasLocale`, `preferredLocale` (an `Accept-Language` header), `languageName`, `capitalize` |
+| `/translator`      | `translatorFor`, the server's translator over an app's catalogs                                                                                                                                        |
+| `/mail-translator` | `mailTranslatorFor`, the letters'                                                                                                                                                                      |
+| `/page-translator` | `pageTexts(locales)`, the browser's, over the texts the page's code names                                                                                                                              |
+| `/node`            | `withLocale`, `currentLocale`, `fromCurrentLocale`: a locale per request on a Node server                                                                                                              |
+| `/formatter`       | `createFormatter({ locale, timeZone })`                                                                                                                                                                |
+| `/loader`          | the Turbopack loader                                                                                                                                                                                   |
+| `/compiler`        | `compileMessages`, `watchMessages`, `unusedMessages`, `describeOwner`: what `i18n-messages` runs, for a script or a bundler's config (Node)                                                            |
 
 A key that doesn't exist, a value the text doesn't name and one it names and doesn't get fail the type check.
 
@@ -143,13 +126,12 @@ import { createServer } from 'node:http';
 
 import { m, preferredLocale, setMessageResolver } from '@jobber-space/i18n';
 import { fromCurrentLocale, withLocale } from '@jobber-space/i18n/node';
-import { translatorFor } from '@jobber-space/i18n/translator';
 
-import catalogs from '../.i18n/catalogs/index.mjs';
 import { defaultLocale, locales } from './generated/locales.ts';
+import { createTranslator } from './generated/translator.ts';
 
 // Once, as the server starts.
-setMessageResolver(fromCurrentLocale(translatorFor(catalogs)));
+setMessageResolver(fromCurrentLocale(createTranslator));
 
 createServer((request, response) => {
   const locale = preferredLocale(locales, request.headers['accept-language']) ?? defaultLocale;
@@ -197,9 +179,9 @@ export const signUp = z.object({ email: z.email({ error: m('errors.email-taken')
 Every app that depends on it, in the workspace or from `node_modules`, joins its texts into its own catalog
 (`i18n-messages`, or `withI18n` in a Next app), and the app's resolver writes its messages:
 
-- **In the browser** of a Next app, `LocaleProvider` of `@jobber-space/i18n-next/client` sets the resolver, and the
+- **In the browser** of a Next app, `I18nProvider` of `@jobber-space/i18n-next/server` sets the resolver, and the
   loader brings the page the package's texts its code names.
-- **On a Node server,** the app sets `fromCurrentLocale(translatorFor(catalogs))` and wraps each request in
+- **On a Node server,** the app sets `fromCurrentLocale(createTranslator)` and wraps each request in
   `withLocale`, as above.
 
 Where neither runs, a Next app's Server Action for one, the message stays its key and values, and the translator of
@@ -207,24 +189,24 @@ that code writes it: `(await getTranslations()).text(issue.message)`.
 
 ## The browser's texts
 
-`withI18n` of `@jobber-space/i18n-next` adds the loader; without it, an app's `next.config.ts` names it:
-
-```ts
-// next.config.ts
-turbopack: {
-  rules: {
-    '*.{js,jsx,ts,tsx}': {
-      loaders: [{ loader: '@jobber-space/i18n/loader', options: { sources: [{ directory: '<the app>/.i18n' }] } }],
-    },
-  },
-},
-```
-
-In the modules of the packages that depend on the engine (or on a package standing for it: `options.packages`, or
-`forPackages([...])` of that package's own loader), a key written as a string brings its texts, and a group
-(`'orders.statuses'`, or a template's beginning, `` `orders.statuses.${status}` ``) all of its own. A page carries the
-texts its code names, in every language, and no others. An installed package counts only when it owns texts; it goes in
-Next's `transpilePackages` too.
+`withI18n` of `@jobber-space/i18n-next` adds the loader to a Next app. In the modules of the packages that depend on the
+engine, a key written as a string brings its texts, and a group (`'orders.statuses'`, or a template's beginning,
+`` `orders.statuses.${status}` ``) all of its own. A page carries the texts its code names, in every language, and no
+others.
 
 There is one copy of the engine in a page and in a process: the page's texts and how a message is written
 (`setMessageResolver`) are its module's state. A published package that owns texts takes it as a peer dependency.
+
+## From 0.0.x
+
+`@jobber-space/i18n-next`'s README has the move of a Next app, "From 0.0.x", and its codemod moves the settings of every
+package. In a package on the engine alone:
+
+| Before                                             | Now                                                                                          |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `"catalog": ".i18n"`                               | `"app": true` in a Node app, nothing in a Next one                                           |
+| `"generateLocales": true`                          | nothing: `src/generated/locales.ts` is written for every package but a Next app              |
+| `translatorFor(…)` over `.i18n/catalogs/*.json`    | `createTranslator` of `src/generated/translator.ts`, with `catalogs` and `Messages`          |
+| `mailTranslatorFor(…)` over `messages/mail/*.json` | `createMailTranslator` of `src/generated/mail-translator.ts`                                 |
+| `languageNameIn(format, code, locale, small)`      | `languageName(format, code, locale)`, which knows the languages that write their names small |
+| a package that stands for the engine               | gone, and the loader's `packages` with it: a package with texts depends on the engine        |

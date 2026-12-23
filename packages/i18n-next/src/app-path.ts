@@ -1,11 +1,16 @@
-import { defaultLocale, localePrefix } from './locales-of-app.js';
-import type { Locale } from './locales-of-app.js';
-import { localizedPath as localizedPathIn } from './localized-path.js';
+// The app's config, by the module withI18n writes for it (./app-config.ts).
+import config from '@jobber-space/i18n-next/app-config';
+
+import type { Locale } from './locales.js';
+import {
+  localeCookie as localeCookieFor,
+  localizedPath as localizedPathIn,
+} from './localized-path.js';
 import type { AnyHref } from './localized-path.js';
 
 /*
  * The app's addresses as its links, redirects and router write them: ./localized-path.ts's, with
- * the app's `localePrefix` (`defineLocales`), apart so that the pure module stays testable
+ * the app's settings (`withI18n`), apart so that the pure module stays testable
  * without the app's languages.
  */
 
@@ -14,5 +19,13 @@ import type { AnyHref } from './localized-path.js';
  * default locale with `localePrefix: 'as-needed'`.
  */
 export function localizedPath(args: { href: AnyHref; locale: Locale }): string {
-  return localizedPathIn(args, { localePrefix, defaultLocale });
+  return localizedPathIn(args, config);
+}
+
+/**
+ * The NEXT_LOCALE cookie of a language picked in the browser, for `document.cookie`, kept as long as
+ * the app says. `useLocaleSwitch()` and the router's `locale` write it themselves.
+ */
+export function localeCookie(locale: Locale): string {
+  return localeCookieFor(locale, config.localeCookieMaxAge);
 }

@@ -52,3 +52,9 @@ true satisfies Same<Pathname<'/' | '/orders'>, '/' | '/orders'>;
 
 // @ts-expect-error A string that `localPath()` didn't check.
 '/somewhere' satisfies Href<AppRoutes>;
+
+// With no app's types (`Register` is empty here), any href goes.
+'/somewhere' satisfies Href;
+
+// @ts-expect-error A path is a string or an object.
+42 satisfies LinkHref;
