@@ -26,8 +26,16 @@ interface DateTimePickerState {
   value: string | null;
   /** The time typed while there is no day yet, which the day gets once chosen. */
   typedTime: string | null;
-  /** Whether the time has a part left empty after the focus left it. */
-  timeIncomplete: boolean;
+  /**
+   * The value there was when the focus left the time with a part empty; `undefined` when it left none.
+   * The refusal is that value's: a new one, a day chosen after it, brings a whole time.
+   */
+  incompleteOver: string | null | undefined;
+  /**
+   * The key of ui-sdk's time input, a new one after each Clear: it holds a half-typed time itself,
+   * which no value it is given takes away.
+   */
+  inputKey: number;
 }
 
 /** `'2026-11-01T09:30'` → `'2026-11-01'`. */
@@ -51,7 +59,7 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
     disabled: () => context.options().disabled ?? false,
     readOnly: () => context.options().readOnly ?? false,
     locale: () => context.options().locale,
-    /** ui-sdk's date picker chose a day: it keeps the time already set; Clear empties both. */
+    /** ui-sdk's date picker chose a day: it keeps the time already set. */
     dayChanged(day: unknown, details: ChangeDetails<DatePickerValueChangeReason>) {
       const next =
         typeof day === 'string'
@@ -64,7 +72,7 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
     timeChanged(next: string, details: ChangeDetails<TimeInputValueChangeReason>) {
       const { value } = store.get();
 
-      store.set({ typedTime: next, timeIncomplete: false });
+      store.set({ typedTime: next, incompleteOver: undefined });
 
       if (value) {
         change('value', `${dayOf(value)}T${next}`, {
@@ -74,13 +82,25 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
       }
     },
     /**
+     * Clear was pressed: the time goes with the day. Without a day the value stays `null`, so
+     * `dayChanged` hears nothing of it.
+     */
+    cleared() {
+      store.set({
+        typedTime: null,
+        incompleteOver: undefined,
+        inputKey: store.get().inputKey + 1,
+      });
+    },
+    /**
      * The focus left the time with `empty` of its `parts` empty: refused with one of the two,
      * or both while there is a day to keep a time for.
      */
     left(empty: number, parts: number) {
-      store.set({
-        timeIncomplete: empty > 0 && (empty < parts || store.get().value !== null),
-      });
+      const { value } = store.get();
+      const incomplete = empty > 0 && (empty < parts || value !== null);
+
+      store.set({ incompleteOver: incomplete ? value : undefined });
     },
   };
 }
@@ -106,7 +126,8 @@ export const dateTimePicker = definePrimitive({
   state: (options: DateTimePickerOptions): DateTimePickerState => ({
     value: options.value ?? options.defaultValue ?? null,
     typedTime: null,
-    timeIncomplete: false,
+    incompleteOver: undefined,
+    inputKey: 0,
   }),
   sync: (options: DateTimePickerOptions) =>
     options.value === undefined ? {} : { value: options.value },
@@ -116,7 +137,7 @@ export const dateTimePicker = definePrimitive({
       state: (state) => ({
         value: state.value,
         day: state.value ? dayOf(state.value) : null,
-        timeIncomplete: state.timeIncomplete,
+        timeIncomplete: state.incompleteOver === state.value,
       }),
     }),
     // A React part sets the time through ui-sdk's time input, which reports it in React.
@@ -128,6 +149,7 @@ export const dateTimePicker = definePrimitive({
         disabled: boolean;
         readOnly: boolean;
         locale: string | undefined;
+        inputKey: number;
       }
     >({
       state: (state, { api }) => ({
@@ -136,17 +158,21 @@ export const dateTimePicker = definePrimitive({
         disabled: api.disabled(),
         readOnly: api.readOnly(),
         locale: api.locale(),
+        inputKey: state.inputKey,
       }),
       on: {
-        blur: (event, { api }) => {
+        // Not `blur`, which doesn't bubble from the parts and which ui-sdk gives React no handler for.
+        focusout: (event, { api }) => {
           const root = (event.target as HTMLElement).closest("[data-slot='time-input']");
-          const next = event.relatedTarget;
 
-          if (!root || (next instanceof Node && root.contains(next))) {
+          if (!root || root.contains(event.relatedTarget as Node | null)) {
             return;
           }
 
-          const parts = [...root.querySelectorAll('input')];
+          // Without ui-sdk's hidden input, which holds the whole time and is no part of it.
+          const parts = [...root.querySelectorAll('input')].filter(
+            (input) => input.type !== 'hidden',
+          );
 
           api.left(parts.filter((part) => part.value === '').length, parts.length);
         },

@@ -73,6 +73,8 @@ export interface DatePickerFieldOptions {
   /** ui-sdk's value as the picker starts, which the server renders the calendar button's name by. */
   initialValue?: DatePickerFieldValue | undefined;
   onErrorChange?: ((message: string | null) => void) | undefined;
+  /** Clear was pressed, whether or not there was a day to clear: a DateTimePicker empties its time. */
+  onClear?: (() => void) | undefined;
   /** ui-sdk's date picker's controller, which Clear closes the popup through. */
   picker?: { setOpen: (open: boolean) => boolean } | undefined;
 }
@@ -213,6 +215,7 @@ function createApi(
      */
     cleared() {
       store.set({ refused: NO_REFUSALS });
+      context.options().onClear?.();
       context.options().picker?.setOpen(false);
     },
   };
@@ -244,6 +247,7 @@ export const datePickerField = definePrimitive({
     chooseText: 'value',
     initialValue: 'value',
     onErrorChange: 'callback',
+    onClear: 'callback',
     picker: 'value',
   },
   state: initialState,

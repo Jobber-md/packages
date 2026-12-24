@@ -103,8 +103,8 @@ export interface DateTimePickerProps
  * The value is wall time to the minute, `'2026-11-01T09:30'`, or `null`: the caller reads
  * it in whichever zone it means (the apps: the company's). The day is typed and refused as
  * DatePicker's; a time with a part left empty is refused when the focus leaves it. A time
- * set before the day waits for it, and a day keeps the time already set. The calendar's
- * options (`min`, `max`, `unavailable`) go on the root.
+ * set before the day waits for it, a day keeps the time already set, and Clear empties both.
+ * The calendar's options (`min`, `max`, `unavailable`) go on the root.
  */
 export function DateTimePicker({
   value,
@@ -164,6 +164,7 @@ export function DateTimePicker({
           value={state.day}
           defaultValue={undefined}
           onValueChange={(day, details) => handle.api.dayChanged(day, details)}
+          onClear={() => handle.api.cleared()}
           locale={locale}
           error={state.timeIncomplete ? 'time-incomplete' : null}
         >
@@ -207,6 +208,7 @@ export function DateTimePickerTime({
     {
       render: (attrs, state) => (
         <Headless.TimeInput
+          key={state.inputKey}
           {...mergeProps(attrs, props)}
           aria-label={label}
           {...defined({ locale: state.locale })}
