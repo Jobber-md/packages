@@ -102,9 +102,9 @@ export interface DateTimePickerProps
  *
  * The value is wall time to the minute, `'2026-11-01T09:30'`, or `null`: the caller reads
  * it in whichever zone it means (the apps: the company's). The day is typed and refused as
- * DatePicker's; a time with a part left empty is refused when the focus leaves it. A time
- * set before the day waits for it, a day keeps the time already set, and Clear empties both.
- * The calendar's options (`min`, `max`, `unavailable`) go on the root.
+ * DatePicker's; a time with a part left empty is refused when the focus leaves it, and the
+ * value keeps the time it had. A time set before the day waits for it, a day keeps the time
+ * already set, and Clear empties both. The calendar's options (`min`, `max`, `unavailable`) go on the root.
  */
 export function DateTimePicker({
   value,
@@ -215,12 +215,7 @@ export function DateTimePickerTime({
           disabled={state.disabled}
           readOnly={state.readOnly}
           value={state.time}
-          onValueChange={(next, details) => {
-            // `null` while a segment is emptied: the time stays until it is whole again.
-            if (next) {
-              state.setTime(next, details);
-            }
-          }}
+          onValueChange={(next, details) => state.setTime(next, details)}
         >
           {({ segments }) =>
             segments.map((segment) => (

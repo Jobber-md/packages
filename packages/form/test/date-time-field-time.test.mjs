@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 
-import { createElement } from 'react';
+import { Children, createElement, isValidElement } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import * as datePicker from '@jobber-space/components/date-picker';
@@ -101,6 +101,27 @@ mock.module('@jobber-space/components/date-time-picker', {
   },
 });
 
+/* The key the field gives its picker: a new one is a new picker, with nothing typed in it. */
+let pickerKey;
+
+const formField = await import('../dist/form-field.js');
+
+mock.module(new URL('../dist/form-field.js', import.meta.url).href, {
+  namedExports: {
+    ...formField,
+    FormField: ({ children, ...props }) =>
+      createElement(formField.FormField, props, (binding) => {
+        const drawn = children(binding);
+
+        pickerKey = Children.toArray(drawn.props.children)
+          .filter(isValidElement)
+          .find((child) => 'onErrorChange' in child.props)?.key;
+
+        return drawn;
+      }),
+  },
+});
+
 const { DateTimeField } = await import('../dist/fields/date-time-field.js');
 const { useForm } = await import('../dist/use-form.js');
 
@@ -146,8 +167,9 @@ function makeForm(due) {
   function Host() {
     const form = useForm(schema, {
       defaults: { due },
-      onSubmit: async (values) => {
+      onSubmit: async (values, actions) => {
         sent.push(values.due);
+        actions.saved(values);
       },
     });
 
@@ -208,4 +230,47 @@ test("Clear in a DateTimeField's calendar sends no moment", async () => {
   const { sent } = await run('2026-11-20T09:45', pressClear);
 
   assert.deepEqual(sent, [null]);
+});
+
+/* The picker's key before `next` runs on the form and after. */
+async function keysAround(due, next) {
+  const { form } = makeForm(due);
+  const field = createElement(DateTimeField, {
+    field: form.field('due'),
+    label: 'Due',
+    locale: 'en-US',
+  });
+
+  act = () => {};
+  seen = [];
+
+  renderToString(field);
+
+  const before = pickerKey;
+
+  await next(form);
+  renderToString(field);
+
+  return [before, pickerKey];
+}
+
+test("a form's reset that leaves the moment as it was empties a time typed with no day", async () => {
+  const [before, after] = await keysAround(null, (form) => form.reset());
+
+  assert.notEqual(after, before);
+});
+
+test("a form's reset to another moment keeps the picker, which hears of it by its value", async () => {
+  const [before, after] = await keysAround(null, (form) => {
+    form.setValue('due', '2026-11-20T09:45');
+    form.reset();
+  });
+
+  assert.equal(after, before);
+});
+
+test('a save keeps the picker, with the focus that may be in it', async () => {
+  const [before, after] = await keysAround('2026-11-20T09:45', (form) => form.submitForm());
+
+  assert.equal(after, before);
 });

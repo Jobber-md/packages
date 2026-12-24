@@ -27,13 +27,18 @@ interface DateTimePickerState {
   /** The time typed while there is no day yet, which the day gets once chosen. */
   typedTime: string | null;
   /**
-   * The value there was when the focus left the time with a part empty; `undefined` when it left none.
-   * The refusal is that value's: a new one, a day chosen after it, brings a whole time.
+   * A part of the value's time was emptied: the value keeps the time, and the time's input is
+   * given none, since over a whole time it shows no empty part.
    */
-  incompleteOver: string | null | undefined;
+  emptied: boolean;
   /**
-   * The key of ui-sdk's time input, a new one after each Clear: it holds a half-typed time itself,
-   * which no value it is given takes away.
+   * How many of the time's parts were empty when the focus left it. It is refused for them only
+   * while the box shows no whole time: a day chosen after it brings one.
+   */
+  leftEmpty: 'none' | 'some' | 'all';
+  /**
+   * The key of ui-sdk's time input, a new one after each Clear and each `null` the app sets: it
+   * holds a half-typed time itself, which no value it is given takes away.
    */
   inputKey: number;
 }
@@ -52,55 +57,106 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
   const { store } = context;
   const change = createChange(context);
 
-  const time = (state = store.get()) => (state.value ? timeOf(state.value) : state.typedTime);
+  /** The time a day gets: the value's, else the one typed before any day. */
+  const kept = (state: DateTimePickerState) =>
+    state.value ? timeOf(state.value) : state.typedTime;
+
+  /** The time the box shows: none while a part of it is empty. */
+  const time = (state = store.get()) => (state.emptied ? null : kept(state));
+
+  const empty = () => {
+    store.set({
+      typedTime: null,
+      emptied: false,
+      leftEmpty: 'none',
+      inputKey: store.get().inputKey + 1,
+    });
+  };
+
+  // The value the app gave last, and the one the picker asked it for: a new one it didn't ask
+  // for is the app's own (a form's reset), and what was typed over the old one goes.
+  let given = context.options().value;
+  let asked: string | null | undefined;
+
+  const ask = (next: string | null, { reason, event }: ChangeDetails<DateTimeChangeReason>) => {
+    asked = next;
+    change('value', next, { reason, event });
+  };
+
+  context.onOptions(({ value }) => {
+    if (value === undefined || value === given) {
+      return;
+    }
+
+    given = value;
+
+    if (value === asked) {
+      return;
+    }
+
+    asked = undefined;
+
+    if (value === null) {
+      empty();
+    } else {
+      store.set({ typedTime: null, emptied: false });
+    }
+  });
 
   return {
     time,
+    /** The time was left with a part empty: with one of them, or with all while there is a day. */
+    incomplete: (state: DateTimePickerState) =>
+      time(state) === null &&
+      (state.leftEmpty === 'some' || (state.leftEmpty === 'all' && state.value !== null)),
     disabled: () => context.options().disabled ?? false,
     readOnly: () => context.options().readOnly ?? false,
     locale: () => context.options().locale,
     /** ui-sdk's date picker chose a day: it keeps the time already set. */
     dayChanged(day: unknown, details: ChangeDetails<DatePickerValueChangeReason>) {
-      const next =
-        typeof day === 'string'
-          ? `${day}T${time() ?? context.options().defaultTime ?? '00:00'}`
-          : null;
+      const state = store.get();
 
-      change('value', next, { reason: details.reason, event: details.event });
+      if (typeof day === 'string') {
+        store.set({ emptied: false });
+        ask(`${day}T${kept(state) ?? context.options().defaultTime ?? '00:00'}`, details);
+
+        return;
+      }
+
+      // A time with a part empty waits for no day: the next one gets no time the box didn't show.
+      if (state.emptied) {
+        store.set({ emptied: false, typedTime: null });
+      }
+
+      ask(null, details);
     },
-    /** The time typed or stepped: kept for a day yet to come, and set on the day there is. */
-    timeChanged(next: string, details: ChangeDetails<TimeInputValueChangeReason>) {
+    /**
+     * The time typed or stepped: kept for a day yet to come, and set on the day there is.
+     * `null` once a part of it is emptied: the value keeps its time until there is a whole one.
+     */
+    timeChanged(next: string | null, details: ChangeDetails<TimeInputValueChangeReason>) {
       const { value } = store.get();
 
-      store.set({ typedTime: next, incompleteOver: undefined });
+      if (next === null) {
+        store.set({ leftEmpty: 'none', ...(value ? { emptied: true } : { typedTime: null }) });
+
+        return;
+      }
+
+      store.set({ typedTime: next, emptied: false, leftEmpty: 'none' });
 
       if (value) {
-        change('value', `${dayOf(value)}T${next}`, {
-          reason: details.reason,
-          event: details.event,
-        });
+        ask(`${dayOf(value)}T${next}`, details);
       }
     },
     /**
      * Clear was pressed: the time goes with the day. Without a day the value stays `null`, so
      * `dayChanged` hears nothing of it.
      */
-    cleared() {
-      store.set({
-        typedTime: null,
-        incompleteOver: undefined,
-        inputKey: store.get().inputKey + 1,
-      });
-    },
-    /**
-     * The focus left the time with `empty` of its `parts` empty: refused with one of the two,
-     * or both while there is a day to keep a time for.
-     */
+    cleared: empty,
+    /** The focus left the time with `empty` of its `parts` empty. */
     left(empty: number, parts: number) {
-      const { value } = store.get();
-      const incomplete = empty > 0 && (empty < parts || value !== null);
-
-      store.set({ incompleteOver: incomplete ? value : undefined });
+      store.set({ leftEmpty: empty === 0 ? 'none' : empty < parts ? 'some' : 'all' });
     },
   };
 }
@@ -126,7 +182,8 @@ export const dateTimePicker = definePrimitive({
   state: (options: DateTimePickerOptions): DateTimePickerState => ({
     value: options.value ?? options.defaultValue ?? null,
     typedTime: null,
-    incompleteOver: undefined,
+    emptied: false,
+    leftEmpty: 'none',
     inputKey: 0,
   }),
   sync: (options: DateTimePickerOptions) =>
@@ -134,10 +191,10 @@ export const dateTimePicker = definePrimitive({
   api: createApi,
   slots: (slot) => ({
     root: slot<object, { value: string | null; day: string | null; timeIncomplete: boolean }>({
-      state: (state) => ({
+      state: (state, { api }) => ({
         value: state.value,
         day: state.value ? dayOf(state.value) : null,
-        timeIncomplete: state.incompleteOver === state.value,
+        timeIncomplete: api.incomplete(state),
       }),
     }),
     // A React part sets the time through ui-sdk's time input, which reports it in React.
@@ -145,7 +202,7 @@ export const dateTimePicker = definePrimitive({
       object,
       {
         time: string | null;
-        setTime: (next: string, details: ChangeDetails<TimeInputValueChangeReason>) => void;
+        setTime: (next: string | null, details: ChangeDetails<TimeInputValueChangeReason>) => void;
         disabled: boolean;
         readOnly: boolean;
         locale: string | undefined;
