@@ -66,11 +66,14 @@ describe('the schema', { skip }, () => {
 
   test('every column is asked for at the start', async () => {
     const { rows } = await db.pool.query<{ name: string }>(
-      `SELECT column_name AS name FROM information_schema.columns
-       WHERE table_schema = 'jobs' AND table_name = 'job'`,
+      `SELECT table_name || '.' || column_name AS name FROM information_schema.columns
+       WHERE table_schema = 'jobs'`,
+    );
+    const asked = Object.entries(COLUMNS).flatMap(([table, columns]) =>
+      columns.map((name) => `${table}.${name}`),
     );
 
-    assert.deepEqual(rows.map(({ name }) => name).toSorted(), [...COLUMNS].toSorted());
+    assert.deepEqual(rows.map(({ name }) => name).toSorted(), asked.toSorted());
   });
 
   test("a role with README's grants adds, takes and retries jobs, and changes no schema", async () => {
@@ -94,9 +97,15 @@ describe('the schema', { skip }, () => {
         await jobs.start();
         await jobs.stop();
 
-        const taken = await client.query(`SELECT id FROM jobs.claim_within('granted', 1, 60, 1)`);
+        const taken = await client.query(
+          `SELECT id FROM jobs.claim_limited('granted', 1, 60, 1, 1, 60)`,
+        );
         assert.equal(taken.rowCount, 1);
         assert.equal(await jobs.retry('0'), false);
+        await jobs.pause('granted');
+        await jobs.schedule('granted', 'k', { pattern: '0 0 * * *' });
+        assert.equal(await jobs.unschedule('granted', 'k'), true);
+        assert.deepEqual(await jobs.history(), []);
 
         await assert.rejects(client.query('DROP TABLE jobs.job'), /must be owner/);
       } finally {

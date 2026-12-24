@@ -1,16 +1,17 @@
 import type { Cron } from './cron.js';
-import { cronFiresAt } from './cron.js';
+import { cronFiresAt, nextFire, parseCron } from './cron.js';
 import { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
 import type { HandleOptions, JobHandler, JobLog } from './options.js';
 import type { Query } from './query.js';
 import * as store from './store.js';
-import type { ClaimedJob, Retry } from './store.js';
+import type { ClaimedJob, DueSchedule, Limits, Retry } from './store.js';
 
 /*
  * The worker of one process. It asks the table once a poll what is due (no connection of its own
  * for LISTEN, no NOTIFY lock on every commit) and is woken at once for a job this process added.
  * It claims with FOR UPDATE SKIP LOCKED, so any number of processes share the table. A schedule's
- * run is a row unique by name and second, so no process leads.
+ * run is a row unique by name and second, and one the app made is moved on by the statement that adds
+ * its job, so no process leads.
  *
  * A claim is renewed while its handler runs: another process takes the job only once this one let
  * go of it, by finishing, dying or running past the timeout.
@@ -24,6 +25,9 @@ const STRANDED_MS = 3 * 24 * 60 * 60_000;
 /** A schedule's run missed while no process was up runs once at start, within a day. */
 const CATCH_UP_SECONDS = 24 * 60 * 60;
 
+/** The app's schedules moved on in one poll; the rest wait for the next. */
+const SCHEDULES_A_POLL = 1000;
+
 /** What a stop couldn't wait for runs again only once its process is surely gone. */
 const HAND_BACK_MS = 15_000;
 
@@ -33,7 +37,8 @@ const SETTLE_MS = 5000;
 export interface Registration extends Pick<HandleOptions, 'onFailed'> {
   readonly handler: JobHandler;
   readonly concurrency: number;
-  readonly globalConcurrency: number | undefined;
+  /** Undefined: none, and its jobs are taken with no lock. */
+  readonly limits: Limits | undefined;
   readonly timeoutMs: number;
   readonly retry: Retry;
 }
@@ -48,6 +53,7 @@ export interface WorkerDeps {
   readonly stopGraceMs: number;
   readonly keepDoneMs: number;
   readonly keepFailedMs: number;
+  readonly keepHistoryMs: number;
 }
 
 export interface Worker {
@@ -154,6 +160,7 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
 
     await writeTicks(Math.floor(now / 1000));
+    await fireSchedules();
 
     for (const name of await store.findDueNames(query)) {
       const registration = handlers.get(name);
@@ -175,9 +182,9 @@ export function newWorker(deps: WorkerDeps): Worker {
     const lease = Math.min(leaseMs, registration.timeoutMs + SETTLE_MS);
 
     const jobs =
-      registration.globalConcurrency === undefined
+      registration.limits === undefined
         ? await store.claimJobs(query, name, free, lease)
-        : await store.claimJobsWithin(query, name, free, lease, registration.globalConcurrency);
+        : await store.claimLimitedJobs(query, name, free, lease, registration.limits);
 
     for (const job of jobs) {
       if (stopping) {
@@ -186,6 +193,32 @@ export function newWorker(deps: WorkerDeps): Worker {
       } else {
         begin(name, job, registration);
       }
+    }
+  }
+
+  async function fireSchedules(): Promise<void> {
+    for (const due of await store.findDueSchedules(query, SCHEDULES_A_POLL)) {
+      const next = nextOf(due);
+
+      // One it can't read, of a newer version or a zone this Node doesn't know, stops no other.
+      await (next === undefined
+        ? store.putOffSchedule(query, due)
+        : store.fireSchedule(query, due, next));
+    }
+  }
+
+  /** The time after this one, whatever was missed: that is one job, not one for each time. */
+  function nextOf(due: DueSchedule): number | undefined {
+    try {
+      return nextFire(parseCron(due.pattern, due.timeZone), due.now);
+    } catch (error) {
+      log('error', 'Schedule not read, put off by an hour', {
+        job: due.name,
+        key: due.key,
+        error: messageOf(error),
+      });
+
+      return undefined;
     }
   }
 
@@ -219,6 +252,9 @@ export function newWorker(deps: WorkerDeps): Worker {
   /* oxlint-enable no-await-in-loop */
 
   async function cleanUp(): Promise<void> {
+    // First: it counts the jobs that are deleted next.
+    await store.recordHistory(query);
+    await store.deleteHistory(query, deps.keepHistoryMs);
     await store.deleteFinishedJobs(query, deps.keepDoneMs, deps.keepFailedMs);
 
     const stranded = await store.failStrandedJobs(query, STRANDED_MS, [...handlers.keys()]);

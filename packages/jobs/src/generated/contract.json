@@ -4,8 +4,20 @@
   "target": "postgres",
   "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
+    "history": {
+      "model": "History",
+      "namespace": "jobs"
+    },
     "job": {
       "model": "Job",
+      "namespace": "jobs"
+    },
+    "queue": {
+      "model": "Queue",
+      "namespace": "jobs"
+    },
+    "schedule": {
+      "model": "Schedule",
       "namespace": "jobs"
     }
   },
@@ -13,6 +25,67 @@
     "namespaces": {
       "jobs": {
         "models": {
+          "History": {
+            "fields": {
+              "done": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "failed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "hour": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "runMs": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "done": {
+                  "column": "done"
+                },
+                "failed": {
+                  "column": "failed"
+                },
+                "hour": {
+                  "column": "hour"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "runMs": {
+                  "column": "run_ms"
+                }
+              },
+              "namespaceId": "jobs",
+              "table": "history"
+            }
+          },
           "Job": {
             "fields": {
               "attempts": {
@@ -99,6 +172,13 @@
                   "kind": "scalar"
                 }
               },
+              "startedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "state": {
                 "nullable": false,
                 "type": {
@@ -146,12 +226,157 @@
                 "slot": {
                   "column": "slot"
                 },
+                "startedAt": {
+                  "column": "started_at"
+                },
                 "state": {
                   "column": "state"
                 }
               },
               "namespaceId": "jobs",
               "table": "job"
+            }
+          },
+          "Queue": {
+            "fields": {
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "paused": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "switchedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "windowAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "windowRuns": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "name": {
+                  "column": "name"
+                },
+                "paused": {
+                  "column": "paused"
+                },
+                "switchedAt": {
+                  "column": "switched_at"
+                },
+                "windowAt": {
+                  "column": "window_at"
+                },
+                "windowRuns": {
+                  "column": "window_runs"
+                }
+              },
+              "namespaceId": "jobs",
+              "table": "queue"
+            }
+          },
+          "Schedule": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "data": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "key": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nextAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "pattern": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "timeZone": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "data": {
+                  "column": "data"
+                },
+                "key": {
+                  "column": "key"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "nextAt": {
+                  "column": "next_at"
+                },
+                "pattern": {
+                  "column": "pattern"
+                },
+                "timeZone": {
+                  "column": "time_zone"
+                }
+              },
+              "namespaceId": "jobs",
+              "table": "schedule"
             }
           }
         }
@@ -163,6 +388,48 @@
       "jobs": {
         "entries": {
           "table": {
+            "history": {
+              "columns": {
+                "done": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "failed": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "hour": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "run_ms": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": ["hour"],
+                  "name": "history_hour_4913b1c9",
+                  "prefix": "history_hour",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": ["name", "hour"]
+              },
+              "uniques": []
+            },
             "job": {
               "checks": [
                 {
@@ -252,6 +519,11 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
+                "started_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
                 "state": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -302,6 +574,105 @@
                   "name": "job_slot"
                 }
               ]
+            },
+            "queue": {
+              "columns": {
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "paused": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "switched_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "window_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "window_runs": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": ["name"]
+              },
+              "uniques": []
+            },
+            "schedule": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "data": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "nullable": false
+                },
+                "key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "next_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                },
+                "pattern": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "time_zone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": ["next_at"],
+                  "name": "schedule_next_ebf7115d",
+                  "prefix": "schedule_next",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": ["name", "key"]
+              },
+              "uniques": []
             }
           }
         },
@@ -316,7 +687,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "f69a9377591c7b769a1dad32faf6a00dc35817b68a6954302fdd4611cb16a259"
+    "storageHash": "3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

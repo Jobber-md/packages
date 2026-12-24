@@ -1,24 +1,31 @@
 import type { Cron } from './cron.js';
-import { parseCron } from './cron.js';
+import { nextFire, parseCron } from './cron.js';
 import type {
   AddOptions,
   HandleOptions,
   JobHandler,
   JobLog,
   JobRun,
+  Instant,
   JobsOptions,
+  RepeatOptions,
   ScheduleOptions,
 } from './options.js';
 import { millisecondsAt, positive } from './options.js';
 import { assertMigrated } from './schema.js';
-import type { FailedJob, JobStats, JobStatus } from './store.js';
+import type { FailedJob, JobHour, JobSchedule, JobStats, JobStatus, Limits } from './store.js';
 import {
   appendToWaiting,
+  deleteSchedule,
   findFailedJobs,
+  findHistory,
   findLatestJob,
+  findSchedules,
   findStats,
   insertJob,
+  putSchedule,
   reviveJob,
+  setPaused,
 } from './store.js';
 import type { Registration } from './worker.js';
 import { newWorker } from './worker.js';
@@ -65,6 +72,24 @@ export interface Jobs {
    */
   latest(name: string, key: string): Promise<JobStatus | null>;
   /**
+   * A schedule the app makes as it runs, a user's say: adds a job of `name` with this key and data
+   * on the pattern, until `unschedule`. The same name and key again changes it. Its jobs are the
+   * handler's of `name`; none is added while the one before it waits or runs, and those missed while
+   * no process was up are one job at start. Throws on a pattern it can't read, or that never comes.
+   */
+  schedule(name: string, key: string, options: RepeatOptions): Promise<void>;
+  /** No more jobs of it; one that waits stays. Whether there was such a schedule. */
+  unschedule(name: string, key: string, options?: Pick<AddOptions, 'query'>): Promise<boolean>;
+  /** Those `schedule` made for `name`, by key. */
+  schedules(name: string): Promise<JobSchedule[]>;
+  /**
+   * No process takes a job of `name` until `resume`; those under way go on, and jobs are added as
+   * ever. It holds through restarts. Whether it was going till now.
+   */
+  pause(name: string): Promise<boolean>;
+  /** Whether it was paused. */
+  resume(name: string): Promise<boolean>;
+  /**
    * Starts taking jobs, once every handler is registered; a process that only adds never calls it.
    * Throws where the schema isn't migrated to what this version needs.
    */
@@ -78,6 +103,11 @@ export interface Jobs {
   polledAt(): Date | null;
   /** How many jobs of each name wait, run and failed. */
   stats(): Promise<JobStats[]>;
+  /**
+   * How the jobs ended, by name and hour of UTC, the present one too: for a graph. From the hour of
+   * `since`, a day ago unless it says so. An hour in which none ended isn't there.
+   */
+  history(options?: { readonly name?: string; readonly since?: Instant }): Promise<JobHour[]>;
   /** The jobs that failed for good, the latest first; 100 unless `limit` says so. */
   failed(options?: { readonly limit?: number }): Promise<FailedJob[]>;
   /** Runs a failed job again, with all its runs. False: it isn't failed, or one of its key is live. */
@@ -99,6 +129,7 @@ export function newJobs(options: JobsOptions): Jobs {
     leaseMs: positive('leaseMs', options.leaseMs ?? 60_000),
     stopGraceMs: positive('stopGraceMs', options.stopGraceMs ?? 25_000),
     keepDoneMs: atLeastADay('keepDoneMs', options.keepDoneMs ?? 7 * DAY_MS),
+    keepHistoryMs: atLeastADay('keepHistoryMs', options.keepHistoryMs ?? 90 * DAY_MS),
     keepFailedMs: atLeastADay('keepFailedMs', options.keepFailedMs ?? 28 * DAY_MS),
   });
 
@@ -110,10 +141,7 @@ export function newJobs(options: JobsOptions): Jobs {
     handlers.set(name, {
       handler,
       concurrency: positive('concurrency', given.concurrency ?? 1),
-      globalConcurrency:
-        given.globalConcurrency === undefined
-          ? undefined
-          : positive('globalConcurrency', given.globalConcurrency),
+      limits: limitsOf(given),
       timeoutMs: positive('timeoutMs', given.timeoutMs ?? 15 * 60_000),
       retry: {
         attempts: positive('attempts', given.attempts ?? 5),
@@ -157,6 +185,43 @@ export function newJobs(options: JobsOptions): Jobs {
 
     latest: (name, key) => findLatestJob(query, name, key),
 
+    async schedule(name, key, { pattern, timeZone = 'UTC', data, query: transaction = query }) {
+      if (key === '') {
+        throw new TypeError(`The key of the schedule ${name} is empty`);
+      }
+
+      const next = nextFire(parseCron(pattern, timeZone), Math.floor(Date.now() / 1000));
+
+      if (next === undefined) {
+        throw new RangeError(`Cron "${pattern}": it never comes`);
+      }
+
+      await putSchedule(transaction, {
+        name,
+        key,
+        pattern,
+        timeZone,
+        data: JSON.stringify(data ?? null),
+        next,
+      });
+    },
+
+    unschedule: (name, key, { query: transaction = query } = {}) =>
+      deleteSchedule(transaction, name, key),
+
+    schedules: (name) => findSchedules(query, name),
+
+    pause: (name) => setPaused(query, name, true),
+    resume: async (name) => {
+      const resumed = await setPaused(query, name, false);
+
+      if (resumed) {
+        worker.wake();
+      }
+
+      return resumed;
+    },
+
     async start() {
       await assertMigrated(query);
 
@@ -172,6 +237,8 @@ export function newJobs(options: JobsOptions): Jobs {
     stop: () => worker.stop(),
     polledAt: () => worker.polledAt(),
     stats: () => findStats(query),
+    history: ({ name = '', since } = {}) =>
+      findHistory(query, since ? millisecondsAt(since) : Date.now() - DAY_MS, name),
     failed: ({ limit = 100 } = {}) => findFailedJobs(query, positive('limit', limit)),
     retry: async (id) => {
       const revived = await reviveJob(query, id);
@@ -182,6 +249,18 @@ export function newJobs(options: JobsOptions): Jobs {
 
       return revived;
     },
+  };
+}
+
+function limitsOf({ globalConcurrency, rateLimit }: HandleOptions): Limits | undefined {
+  if (globalConcurrency === undefined && rateLimit === undefined) {
+    return undefined;
+  }
+
+  return {
+    running: globalConcurrency === undefined ? 0 : positive('globalConcurrency', globalConcurrency),
+    started: rateLimit ? positive('rateLimit.runs', rateLimit.runs) : 0,
+    perMs: rateLimit ? positive('rateLimit.perMs', rateLimit.perMs) : 0,
   };
 }
 

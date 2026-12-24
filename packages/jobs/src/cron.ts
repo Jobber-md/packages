@@ -27,7 +27,7 @@ export interface Cron {
   readonly offsetAt: (at: number) => number;
 }
 
-/** Throws on a pattern or a zone it can't read: a schedule is fixed in code, so its start fails. */
+/** Throws on a pattern or a zone it can't read: one in code fails at start. */
 export function parseCron(pattern: string, timeZone: string): Cron {
   const given = pattern.trim().split(/\s+/);
   const parts = given.length === 5 ? ['0', ...given] : given;
@@ -125,6 +125,45 @@ export function cronFiresAt(cron: Cron, at: number): boolean {
   return shift > 0 && cron.offsetAt(at - shift) === before && cronMatches(cron, wall - shift);
 }
 
+const DAY = 24 * 60 * 60;
+
+/** 29 February is eight years off at most, over a century that has none. */
+const SEARCHED_DAYS = 8 * 366;
+
+/** The first second after `after` that the schedule runs at; undefined for one that never does. */
+export function nextFire(cron: Cron, after: number): number | undefined {
+  const first = after + 1;
+  const firstDay = Math.floor(first / DAY);
+
+  for (let day = firstDay; day < firstDay + SEARCHED_DAYS; day++) {
+    // Any zone's clock shows this day of UTC, the one before or the one after: mostly none is due.
+    if (![day - 1, day, day + 1].some((shown) => dayMatches(cron, new Date(shown * DAY * 1000)))) {
+      continue;
+    }
+
+    for (let quarter = day * DAY; quarter < (day + 1) * DAY; quarter += QUARTER) {
+      if (!hourMayMatch(cron, quarter)) {
+        continue;
+      }
+
+      for (let at = Math.max(first, quarter); at < quarter + QUARTER; at++) {
+        if (cronFiresAt(cron, at)) {
+          return at;
+        }
+      }
+    }
+  }
+
+  return undefined;
+}
+
+/** Whether a second of this quarter can be one of the pattern's, by either clock `cronFiresAt` reads. */
+function hourMayMatch(cron: Cron, quarter: number): boolean {
+  return [cron.offsetAt(quarter), cron.offsetAt(quarter - SHIFT_WINDOW)].some((offset) =>
+    cron.hour.has(modulo(Math.floor((quarter + offset) / 3600), 24)),
+  );
+}
+
 /** Whether a wall time, as seconds since the epoch of a clock at UTC, is one of the pattern's. */
 function cronMatches(cron: Cron, wall: number): boolean {
   // The cheap ones first: this runs for every second of a day at start.
@@ -134,7 +173,11 @@ function cronMatches(cron: Cron, wall: number): boolean {
 
   const date = new Date(wall * 1000);
 
-  if (!cron.hour.has(date.getUTCHours()) || !cron.month.has(date.getUTCMonth() + 1)) {
+  return cron.hour.has(date.getUTCHours()) && dayMatches(cron, date);
+}
+
+function dayMatches(cron: Cron, date: Date): boolean {
+  if (!cron.month.has(date.getUTCMonth() + 1)) {
     return false;
   }
 

@@ -1,6 +1,6 @@
 // use prisma-8
 
-// The queue's table, in a schema of its own. A change here comes with its migration (AGENTS.md).
+// The queue's tables, in a schema of its own. A change here comes with its migration (AGENTS.md).
 
 // The oldest PostgreSQL Prisma 8 has a list for.
 capabilities {
@@ -23,6 +23,8 @@ namespace jobs {
     // Every time it was taken, never lowered: a run writes only while it is the last to have it.
     claims      Int                  @default(0)
     lockedUntil TimestamptzTemporal? @map("locked_until")
+    // Its last run's start.
+    startedAt   TimestamptzTemporal? @map("started_at")
     error       String?
     createdAt   TimestamptzTemporal  @default(now()) @map("created_at")
     finishedAt  TimestamptzTemporal? @map("finished_at")
@@ -34,5 +36,48 @@ namespace jobs {
     @@index([finishedAt], name: "job_finished", where: sql`finished_at IS NOT NULL`)
     @@check(expression: sql`state IN ('waiting', 'running', 'done', 'failed')`, name: "job_state")
     @@map("job")
+  }
+
+  // What every process must know of a name's jobs; no row until there is something to know.
+  model Queue {
+    name       String               @id
+    paused     Boolean              @default(false)
+    // When it was last paused or resumed.
+    switchedAt TimestamptzTemporal? @map("switched_at")
+    // The rate limit's window: when it began, and the runs started in it.
+    windowAt   TimestamptzTemporal? @map("window_at")
+    windowRuns Int                  @default(0) @map("window_runs")
+
+    @@map("queue")
+  }
+
+  // The schedules an app makes as it runs. Those of `every` are in its code alone.
+  model Schedule {
+    name      String
+    // Its jobs' key too, so one waits or runs at a time.
+    key       String
+    pattern   String
+    timeZone  String              @map("time_zone")
+    data      Jsonb
+    nextAt    TimestamptzTemporal @map("next_at")
+    createdAt TimestamptzTemporal @default(now()) @map("created_at")
+
+    @@id([name, key])
+    @@index([nextAt], name: "schedule_next")
+    @@map("schedule")
+  }
+
+  // How the jobs of a name ended, by the hour: it stays once they are deleted.
+  model History {
+    name   String
+    hour   TimestamptzTemporal
+    done   Int
+    failed Int
+    // The last runs of those done, together.
+    runMs  BigInt              @map("run_ms")
+
+    @@id([name, hour])
+    @@index([hour], name: "history_hour")
+    @@map("history")
   }
 }

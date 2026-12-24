@@ -24,6 +24,8 @@ export interface JobsOptions {
   readonly keepDoneMs?: number;
   /** How long a job that failed for good is kept. Defaults to 28 days. */
   readonly keepFailedMs?: number;
+  /** How long `history` goes back. Defaults to 90 days. */
+  readonly keepHistoryMs?: number;
 }
 
 /** What a handler knows of its run. */
@@ -41,11 +43,22 @@ export interface JobRun {
 /** `data` is as JSON gives it back, and may be from a version of the app before this one: check it. */
 export type JobHandler = (data: unknown, run: JobRun) => Promise<void>;
 
+/** No more than `runs` started in a window, which begins with its first run and lasts `perMs`. */
+export interface RateLimit {
+  readonly runs: number;
+  readonly perMs: number;
+}
+
 export interface HandleOptions {
   /** Runs at once in this process. Defaults to 1. */
   readonly concurrency?: number;
   /** Runs at once in every process together. None: no limit. */
   readonly globalConcurrency?: number;
+  /**
+   * Runs started in every process together, a window after another: `{ runs: 60, perMs: 60_000 }`.
+   * Repeats count too. None: no limit.
+   */
+  readonly rateLimit?: RateLimit;
   /** Runs before the job fails for good. Defaults to 5. */
   readonly attempts?: number;
   /** The pause before the second run, doubling after each, to a day at most. Defaults to a minute. */
@@ -62,6 +75,18 @@ export interface ScheduleOptions extends Pick<
 > {
   /** An IANA zone the pattern is read in. Defaults to UTC. */
   readonly timeZone?: string;
+}
+
+/** What `jobs.schedule` adds, and when. */
+export interface RepeatOptions {
+  /** As in `every`: `0 9 * * 1`, or six fields with the second first. */
+  readonly pattern: string;
+  /** An IANA zone the pattern is read in. Defaults to UTC. */
+  readonly timeZone?: string;
+  /** What each of its jobs is given. */
+  readonly data?: unknown;
+  /** The transaction to write it in, where `query` doesn't find the open one itself. */
+  readonly query?: Query;
 }
 
 /** An instant: a `Date`, or a `Temporal.Instant`. */

@@ -47,7 +47,7 @@ pnpm prisma contract emit # writes migrations/jobs: commit it
 pnpm prisma db migrate    # the queue's migrations, then the app's
 ```
 
-The table is `jobs.job`, in a schema of its own, so it meets no table of the app's; the app's contract has nothing to add.
+The tables are in a schema of their own, `jobs`, so they meet none of the app's; the app's contract has nothing to add.
 
 **Where the app connects as a role** other than the one that migrates, that role needs its rights, in a migration of the
 app's: the queue's are applied before it. Prisma takes a migration only with a change of the contract or a data step, so
@@ -63,7 +63,7 @@ rawSql({
   execute: [
     { description: 'the schema', sql: 'GRANT USAGE ON SCHEMA jobs TO app' },
     {
-      description: 'the table',
+      description: 'the tables',
       sql: 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA jobs TO app',
     },
     { description: 'its ids', sql: 'GRANT USAGE ON ALL SEQUENCES IN SCHEMA jobs TO app' },
@@ -150,10 +150,15 @@ A job added in a transaction starts at the next poll after the commit, within a 
 | ------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `concurrency`       | 1          | Runs at once in this process.                                                                                           |
 | `globalConcurrency` | none       | Runs at once in every process together.                                                                                 |
+| `rateLimit`         | none       | Runs started in every process together, a window after another: `{ runs: 60, perMs: 60_000 }`.                          |
 | `attempts`          | 5          | Runs before the job fails for good.                                                                                     |
 | `backoffMs`         | 60 000     | The pause before the second run, doubling after each, ±20 %, to a day at most.                                          |
 | `timeoutMs`         | 15 minutes | How long a run may take.                                                                                                |
 | `onFailed`          | none       | Called with the data and the error once the job failed for good. Best effort: not called if the process dies just then. |
+
+**The rate limit** counts every start, a repeat too. A window begins with its first run and lasts `perMs`; what is over the
+limit waits for the next one. The end of one window and the beginning of the next may meet, so for a provider that counts
+by a sliding minute, ask for less than it allows.
 
 What a handler throws is a failed run. Two errors say something else:
 
@@ -201,12 +206,35 @@ if (!added) {
 - **When the clock changes,** a schedule at set hours runs once a day still: in the hour that comes twice, the first time;
   in the hour that is skipped, an hour later by the clock. One of every hour runs each real hour.
 
+`every` is for the schedules an app has in its code. For those made as it runs, by a user's say:
+
+```ts
+jobs.handle('digest', async (data) => sendDigest(Digest.parse(data)));
+
+await jobs.schedule('digest', userId, { pattern: '0 9 * * 1', timeZone, data: { userId } });
+await jobs.schedules('digest'); // [{ key, pattern, timeZone, data, nextAt }]
+await jobs.unschedule('digest', userId);
+```
+
+- **A name and a key are one schedule:** the same again changes it, and its next time stays unless the pattern or the zone
+  is another. In a transaction as `add` is, with `query` among its options too.
+- **Its jobs are those of the handler of that name,** with the schedule's key, so one waits or runs at a time and
+  `jobs.latest` tells how the last one went. They are repeated on failure as the handler says.
+- **Those missed** while no process was up are one job at start.
+
+## Pausing
+
+`jobs.pause(name)`: no process takes a job of the name until `jobs.resume(name)`, through restarts and releases too. Those
+under way go on, and jobs are added as ever. For a provider that is down, or a job found to do harm.
+
 ## Watching it
 
-- `jobs.stats()`: by name, how many are due, wait for later, run, and failed in the last day, and how long the oldest due one
-  has waited.
+- `jobs.stats()`: by name, how many are due, wait for later, run, and failed in the last day, how long the oldest due one
+  has waited, and whether the name is paused.
+- `jobs.history({ name, since })`: how many were done and failed in each hour of UTC, and how long the done ones ran
+  together, for a graph. A day back unless `since` says so, and 90 days at most (`keepHistoryMs`).
 - `jobs.latest(name, key)`: where the job with that key stands, for a page that shows it: its `state` (`waiting`, `running`,
-  `done`, `failed`), `attempts`, the last run's `error`, and when it was added and finished. The live one, or else the last
+  `done`, `failed`), `attempts`, the last run's `error`, and when it was added, last started and finished. The live one, or else the last
   added; null once that is deleted.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.
 - `jobs.polledAt()`: when this process last asked the table, for a health check.
@@ -218,7 +246,8 @@ days with no process that has its handler fails, so a name removed from the code
 ## Taking a new version
 
 Its release may bring a migration. `prisma contract emit` writes it to `migrations/jobs`, and `prisma db migrate` applies
-it; without the first, the second says there is nothing to do. `start` throws where the schema lacks what the code needs.
+it; without the first, the second says there is nothing to do. A table that is new needs its grant, where the app has a role
+of its own. `start` throws where the schema lacks what the code needs.
 
 A migration of `jobs` only adds what the version before it can ignore, so the old processes work while the new ones start.
 The schema is the package's: reading its tables is fine, writing to them or adding to them isn't, as a later migration
