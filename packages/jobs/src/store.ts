@@ -367,15 +367,11 @@ export async function findFailedJobs(query: Query, limit: number): Promise<Faile
 
 /** A failed job to run now with all its runs again. False: not failed, or one with its key waits or runs. */
 export async function reviveJob(query: Query, id: string): Promise<boolean> {
-  const revived = await rowsOf(
+  const [revived] = await rowsOf<boolean>(
     query,
-    `UPDATE jobs.job j SET state = 'waiting', run_at = now(), attempts = 0, finished_at = NULL
-     WHERE id = $1::text::bigint AND state = 'failed' AND NOT EXISTS (
-       SELECT FROM jobs.job o
-       WHERE o.name = j.name AND o.key = j.key AND o.state IN ('waiting', 'running'))
-     RETURNING id::text AS row`,
+    `SELECT to_json(jobs.retry_failed($1::text::bigint))::text AS row`,
     [id],
   );
 
-  return revived.length > 0;
+  return revived === true;
 }

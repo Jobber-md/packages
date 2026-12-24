@@ -72,6 +72,8 @@ export function newWorker(deps: WorkerDeps): Worker {
 
   const runs = new Set<Run>();
   const running = new Map<string, number>();
+  /** The `onFailed` of lost jobs, which have no run to wait for them. */
+  const telling = new Set<Promise<void>>();
 
   let loop: Promise<void> | null = null;
   let stopping: Promise<void> | null = null;
@@ -204,7 +206,12 @@ export function newWorker(deps: WorkerDeps): Worker {
         });
 
         if (job.state === 'failed') {
-          await tellFailed(name, registration, job.data, 'Lost too often');
+          // Not waited for: the app's code may take long, and the poll is every job's.
+          const told = tellFailed(name, registration, job.data, 'Lost too often').finally(() => {
+            telling.delete(told);
+          });
+
+          telling.add(told);
         }
       }
     }
@@ -383,7 +390,9 @@ export function newWorker(deps: WorkerDeps): Worker {
     // The runs once the loop is over: it may still be taking one.
     const finished = await within(
       deps.stopGraceMs,
-      Promise.resolve(loop).then(() => Promise.all([...runs].map((run) => run.done))),
+      Promise.resolve(loop).then(() =>
+        Promise.all([...telling, ...[...runs].map((run) => run.done)]),
+      ),
     );
 
     if (finished) {

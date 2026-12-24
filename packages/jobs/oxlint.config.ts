@@ -2,8 +2,12 @@ import { defineConfig } from 'oxlint';
 
 import { kitBase as base } from '../../oxlint.config.ts';
 
+const OUTSIDE = ['@jobber-space/*', 'react', 'react/*', 'react-dom', 'react-dom/*', 'pg', 'pg/*'];
+
 export default defineConfig({
   ...base,
+  // Written by the prisma CLI, all but the functions' SQL.
+  ignorePatterns: [...(base.ignorePatterns ?? []), 'migrations/**', 'src/generated/**'],
   overrides: [
     {
       files: ['src/**'],
@@ -14,20 +18,20 @@ export default defineConfig({
           {
             patterns: [
               {
-                group: [
-                  '@jobber-space/*',
-                  'react',
-                  'react/*',
-                  'react-dom',
-                  'react-dom/*',
-                  'pg',
-                  'pg/*',
-                ],
-                message: 'Node alone: no driver, no React, nothing of the kit.',
+                group: [...OUTSIDE, 'prisma', 'prisma/*', '@prisma/*'],
+                message:
+                  'Node alone: no driver, no React, nothing of the kit; Prisma in control.ts.',
               },
             ],
           },
         ],
+      },
+    },
+    {
+      // The extension, which only an app's prisma.config.ts imports.
+      files: ['src/control.ts'],
+      rules: {
+        'no-restricted-imports': ['error', { patterns: [{ group: OUTSIDE }] }],
       },
     },
   ],

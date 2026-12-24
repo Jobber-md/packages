@@ -1,8 +1,6 @@
 export { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
 export { newJobs } from './jobs.js';
 export type { Jobs } from './jobs.js';
-export { migrateJobs } from './migrate.js';
-export type { MigrateOptions } from './migrate.js';
 export type {
   AddOptions,
   HandleOptions,

@@ -1,0 +1,38 @@
+// use prisma-8
+
+// The queue's table, in a schema of its own. A change here comes with its migration (AGENTS.md).
+
+// The oldest PostgreSQL Prisma 8 has a list for.
+capabilities {
+  +postgres15
+  +postgresDriver
+}
+
+namespace jobs {
+  model Job {
+    id          BigInt               @id @default(autoincrement())
+    name        String
+    data        Jsonb
+    key         String?
+    // The second a schedule's run is for: one row for it, whichever process writes it first.
+    slot        TimestamptzTemporal?
+    state       String               @default("waiting")
+    runAt       TimestamptzTemporal  @default(now()) @map("run_at")
+    // The runs that count, this one included.
+    attempts    Int                  @default(0)
+    // Every time it was taken, never lowered: a run writes only while it is the last to have it.
+    claims      Int                  @default(0)
+    lockedUntil TimestamptzTemporal? @map("locked_until")
+    error       String?
+    createdAt   TimestamptzTemporal  @default(now()) @map("created_at")
+    finishedAt  TimestamptzTemporal? @map("finished_at")
+
+    @@unique([name, slot], map: "job_slot")
+    @@index([name, key], name: "job_key_unfinished", unique: true, where: sql`state IN ('waiting', 'running')`)
+    @@index([name, runAt], name: "job_due", where: sql`state = 'waiting'`)
+    @@index([name, lockedUntil], name: "job_running", where: sql`state = 'running'`)
+    @@index([finishedAt], name: "job_finished", where: sql`finished_at IS NOT NULL`)
+    @@check(expression: sql`state IN ('waiting', 'running', 'done', 'failed')`, name: "job_state")
+    @@map("job")
+  }
+}

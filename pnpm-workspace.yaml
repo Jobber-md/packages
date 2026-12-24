@@ -20,8 +20,16 @@ disallowWorkspaceCycles: true
 engineStrict: true
 failIfNoMatch: true
 strictPeerDependencies: true
+overrides:
+  # It stops at TypeScript 7.0. The prisma CLI, with which `jobs` plans its migrations, brings it for
+  # a part not used here.
+  'rolldown-plugin-dts@0.27>typescript:peer': ^5.0.0 || ^6.0.0 || ^7.0.0
 lockfile:
   includeResolutionSettings: true
+
+# Install scripts are opt-in.
+allowBuilds:
+  esbuild: false
 
 # What the packages publish depends on a range, `^1.2.3`, so an app dedupes it with its own copy
 # and takes a fix without a release of the kit; its lockfile still decides what it installs. A
@@ -54,4 +62,8 @@ permissions:
   '@ui-sdk/core':
     skills: true
   '@tanstack/highlight':
+    skills: false
+  '@prisma/orm-postgres':
+    skills: false
+  prisma:
     skills: false

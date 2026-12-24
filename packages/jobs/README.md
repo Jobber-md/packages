@@ -1,37 +1,73 @@
 # @jobber-space/jobs
 
 Background jobs and schedules on the app's own PostgreSQL. A job is a row, so one added in a transaction is there only if
-the transaction is; any number of processes share the table, and a job whose process died is taken back. No Redis, no
-driver, no dependencies. Part of [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL;
-the other packages of the kit don't need it.
+the transaction is; any number of processes share the table, and a job whose process died is taken back. No Redis. The
+table comes as a [Prisma 8](https://www.prisma.io) extension: the app's own `prisma db migrate` makes it and keeps it up to
+date. Part of [Jobber Space packages](https://github.com/Jobber-md/packages), by Jobber Space SRL; the other packages of
+the kit don't need it.
 
 ```sh
 pnpm add @jobber-space/jobs
 ```
 
-Node 24 or later, PostgreSQL 14 or later.
+Node 24 or later, PostgreSQL 15 or later, Prisma 8 (`@prisma/orm-postgres`, a peer dependency).
 
 ## Starting
 
-The package has a schema of its own, `jobs`, and the migrations that make it. Run them where the app applies its own,
-before the code that needs them starts; a second call has nothing to do:
+Name the extension in the app's `prisma.config.ts`:
 
 ```ts
-import pg from 'pg';
+import { defineConfig as ormConfig } from '@prisma/orm-postgres/config';
+import { definePrismaConfig } from 'prisma/config';
 
-import { migrateJobs, newJobs } from '@jobber-space/jobs';
-import type { Query } from '@jobber-space/jobs';
+import jobs from '@jobber-space/jobs/control';
 
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-const query: Query = async (text, values) => (await pool.query(text, [...values])).rows;
+export default definePrismaConfig({
+  orm: ormConfig({
+    contract: './src/prisma/contract.ts',
+    extensions: [jobs],
+  }),
+});
+```
 
-await migrateJobs({ query });
+Then bring its migrations into the app, and apply them:
+
+```sh
+pnpm prisma contract emit # writes migrations/jobs: commit it
+pnpm prisma db migrate    # the queue's migrations, then the app's
+```
+
+The table is `jobs.job`, in a schema of its own, so it meets no table of the app's; the app's contract has nothing to add.
+
+**Where the app connects as a role** other than the one that migrates, that role needs its rights, in a migration of the
+app's: the queue's are applied before it. Prisma takes a migration only with a change of the contract or a data step, so
+put them in one that has either.
+
+```ts
+rawSql({
+  id: 'grant.jobs',
+  label: 'Let the app use the queue',
+  operationClass: 'additive',
+  target: { id: 'postgres' },
+  precheck: [],
+  execute: [
+    { description: 'the schema', sql: 'GRANT USAGE ON SCHEMA jobs TO app' },
+    {
+      description: 'the table',
+      sql: 'GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA jobs TO app',
+    },
+    { description: 'its ids', sql: 'GRANT USAGE ON ALL SEQUENCES IN SCHEMA jobs TO app' },
+  ],
+  postcheck: [],
+}),
 ```
 
 Then the queue: its handlers first, `start` once they are all registered, `stop` before the database closes.
 
 ```ts
-const jobs = newJobs({ query });
+import { newJobs } from '@jobber-space/jobs';
+
+const jobs = newJobs({ query }); // `query`: below
 
 jobs.handle('report', async (data, { signal }) => {
   const { reportId } = Report.parse(data);
@@ -47,7 +83,7 @@ await jobs.add('report', { reportId: '42' }, { key: '42' });
 
 process.once('SIGTERM', async () => {
   await jobs.stop();
-  await pool.end();
+  await db.close();
 });
 ```
 
@@ -57,19 +93,11 @@ A process that only adds jobs never calls `start`.
 
 `query` runs one statement and gives its rows. It is the only thing the package asks of the app, and it asks little: the
 text has `$1`, `$2` … each once and in order, the values are strings and numbers, and every row has one text column, `row`.
-
-**In a transaction.** Where `query` runs on the open transaction by itself (an `AsyncLocalStorage`), `jobs.add` is part of
-it with nothing more to say. Where the app passes its transaction along, give it to the call:
+On Prisma 8, whose raw SQL is a template:
 
 ```ts
-await jobs.add('report', { reportId }, { query: queryOn(transaction) });
-```
+import type { Query } from '@jobber-space/jobs';
 
-A job added in a transaction starts at the next poll after the commit, within a second.
-
-**On an ORM.** Anything that takes SQL and its values will do. On Prisma 8, whose raw SQL is a template:
-
-```ts
 const query: Query = (text, values) => {
   const db = currentDb(); // the open transaction, or the client
   const parts = text.split(/\$\d+/);
@@ -83,8 +111,14 @@ const query: Query = (text, values) => {
 };
 ```
 
-**Another role.** Where the app connects as a role other than the one that migrates, name it: `migrateJobs({ query,
-grantTo: ['app'] })`. It gets the rows of the schema, and no right to change it.
+**In a transaction.** Where `query` runs on the open transaction by itself (an `AsyncLocalStorage`), `jobs.add` is part of
+it with nothing more to say. Where the app passes its transaction along, give it to the call:
+
+```ts
+await jobs.add('report', { reportId }, { query: queryOn(transaction) });
+```
+
+A job added in a transaction starts at the next poll after the commit, within a second.
 
 ## What a run is promised
 
@@ -152,8 +186,11 @@ What a handler throws is a failed run. Two errors say something else:
 Jobs that are done are deleted after 7 days and failed ones after 28 (`keepDoneMs`, `keepFailedMs`). A job that waited three
 days with no process that has its handler fails, so a name removed from the code doesn't stay for ever.
 
-## Deploying a new version
+## Taking a new version
+
+Its release may bring a migration. `prisma contract emit` writes it to `migrations/jobs`, and `prisma db migrate` applies
+it; without the first, the second says there is nothing to do. `start` throws where the schema lacks what the code needs.
 
 A migration of `jobs` only adds what the version before it can ignore, so the old processes work while the new ones start.
-`start` throws where the schema is older than the code. The schema is the package's: reading its tables is fine, writing to
-them or adding to them isn't, as a later migration knows nothing of it.
+The schema is the package's: reading its tables is fine, writing to them or adding to them isn't, as a later migration
+knows nothing of it.

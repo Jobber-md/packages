@@ -13,6 +13,9 @@ export default defineConfig(
     workspace: ['@jobber-space/**'],
     ignorePatterns: [
       '**/cn-tables.ts',
+      // Written by the prisma CLI.
+      'packages/jobs/migrations/**',
+      'packages/jobs/src/generated/**',
       // Written by changesets.
       '**/CHANGELOG.md',
       // Written by packages/components/scripts/looks.mjs from styles/looks/; a test holds them.

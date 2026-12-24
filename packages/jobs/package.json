@@ -1,7 +1,7 @@
 {
   "name": "@jobber-space/jobs",
   "version": "0.0.0",
-  "description": "Background jobs and schedules on PostgreSQL: a job written in the app's own transaction, retries, one live run at a time, cron in any time zone, in a schema with migrations of its own. Any driver, no dependencies.",
+  "description": "Background jobs and schedules on PostgreSQL: a job written in the app's own transaction, retries, one live run at a time, cron in any time zone. Its table comes as a Prisma 8 extension, migrated with the app's own.",
   "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/jobs#readme",
   "bugs": {
     "url": "https://github.com/Jobber-md/packages/issues"
@@ -15,6 +15,7 @@
   },
   "files": [
     "dist",
+    "migrations",
     "src"
   ],
   "type": "module",
@@ -23,6 +24,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./control": {
+      "types": "./dist/control.d.ts",
+      "default": "./dist/control.js"
     }
   },
   "publishConfig": {
@@ -32,14 +37,21 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json",
+    "contract:emit": "prisma contract emit",
+    "migration:plan": "prisma migration plan",
     "test": "node --test test/*.test.ts",
     "lint": "oxlint",
     "format": "oxfmt"
   },
   "devDependencies": {
+    "@prisma/orm-postgres": "8.0.1",
     "@types/node": "catalog:",
     "@types/pg": "8.20.4",
     "pg": "8.23.1",
+    "prisma": "8.0.1",
     "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "@prisma/orm-postgres": "^8.0.1"
   }
 }
