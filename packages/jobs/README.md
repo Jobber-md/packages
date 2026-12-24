@@ -153,9 +153,13 @@ A job added in a transaction starts at the next poll after the commit, within a 
 | `globalConcurrency` | none       | Runs at once in every process together.                                                                                 |
 | `rateLimit`         | none       | Runs started in every process together, a window after another: `{ runs: 60, perMs: 60_000 }`.                          |
 | `attempts`          | 5          | Runs before the job fails for good.                                                                                     |
-| `backoffMs`         | 60 000     | The pause before the second run, doubling after each, ±20 %, to a day at most.                                          |
+| `backoffMs`         | 60 000     | The pause before the next run: a number, a list or a function (below).                                                  |
 | `timeoutMs`         | 15 minutes | How long a run may take.                                                                                                |
 | `onFailed`          | none       | Called with the data and the error once the job failed for good. Best effort: not called if the process dies just then. |
+
+**The pause between runs,** `backoffMs`: a number doubles after each failed run, ±20 %, to a day at most. A list is a pause
+after each, the last for all the rest: `[1000, 60_000, 3_600_000]`. A function is given the failed run (1, the first) and
+what it threw, so a provider's own `Retry-After` can be kept. The list and the function are taken as they are, with no ±20 %.
 
 **The rate limit** counts every start, a repeat too. A window begins with its first run and lasts `perMs`; what is over the
 limit waits for the next one. The end of one window and the beginning of the next may meet, so for a provider that counts
@@ -195,26 +199,86 @@ jobs.handle('import', async (data, run) => {
 | `delayMs`, `runAt`                   | Not before so long from now, or an instant: a `Date` or a `Temporal.Instant`.                           |
 | `priority`                           | Of the due jobs of a name the higher goes first, then the longest due. A whole number, 0 without it.    |
 | `attempts`, `backoffMs`, `timeoutMs` | This job's own, in place of its handler's.                                                              |
+| `ifTaken`, `onceMs`                  | What comes of a key that is taken, and one job in so long (below).                                      |
 | `query`                              | The transaction to write it in (above).                                                                 |
 
 Priority is among the jobs of one name: each name has its own places (`concurrency`). While jobs of a higher one keep
 coming faster than they are done, those of a lower one wait. A few levels do, not a number of its own for each job: every
 level is one more look into the index.
 
-**Joining a job that waits.** `jobs.append(name, key, field, value)` adds `value` to the list `field` in the data of the
-job with that key, if it still waits: many changes make one job, and it knows of each. It tells whether one was waiting; a
-job that runs has its data already. In a transaction as `add` is, with `query` among its options too.
+**When the key is taken.** `ifTaken` says what comes of a second job with a key that waits or runs:
+
+| `ifTaken`        | One waits                                             | One runs                            |
+| ---------------- | ----------------------------------------------------- | ----------------------------------- |
+| `skip`, as it is | Nothing is added.                                     | Nothing is added.                   |
+| `replace`        | It becomes this one: its data, its time, its options. | This one is next in line behind it. |
+| `follow`         | Nothing is added: it is still to come.                | This one is next in line behind it. |
+
+One job at most is next in line, and it is the one that a third meets: with `replace` it becomes the third. It begins once
+the run is over for good, its repeats too, and no sooner than its own time. So a change that comes while a job runs has a
+run after it:
 
 ```ts
-const id = await jobs.add('announce', { postId, by: [userId] }, { key: postId, delayMs: 600_000 });
-
-if (id === null) {
-  await jobs.append('announce', postId, 'by', userId);
-}
+await jobs.add('reindex', { postId }, { key: postId, ifTaken: 'follow' });
 ```
 
-Between the two, or before the first, the job may have begun: then both say no, and the run under way doesn't know of this
-change. Where that matters, add a job without the key when `append` tells false.
+`replace` with a delay is a debounce: ten changes in a minute are one job, a minute after the last one.
+
+```ts
+await jobs.add('save', { draftId, text }, { key: draftId, ifTaken: 'replace', delayMs: 60_000 });
+```
+
+**Once in so long.** `onceMs` adds nothing if a job with the key was added in the last so long, though it is done: one
+letter a day, however often it is asked for. One that was cancelled doesn't count.
+
+**Joining a job that waits.** `jobs.append(name, key, field, value)` adds `value` to the list `field` in the data of the
+job with that key, if it still waits: many changes make one job, and it knows of each. It tells whether one was waiting; a
+job that runs has its data already. In one transaction with an `add` that follows, no change is lost: the job that `add`
+met can't begin before the transaction is over.
+
+```ts
+await inTransaction(async (query) => {
+  const id = await jobs.add(
+    'announce',
+    { postId, by: [userId] },
+    { key: postId, ifTaken: 'follow', delayMs: 600_000, query },
+  );
+
+  if (id === null) {
+    await jobs.append('announce', postId, 'by', userId, { query });
+  }
+});
+```
+
+**Many at once.** `jobs.addMany(name, [{ data, key, … }], { query })` adds them in one statement, each with its own options
+but for `ifTaken`, and gives their ids in the same order, null for one whose key is taken.
+
+**Changing one that waits.** `jobs.change(id, { data, runAt, priority, … })`, or with `{ name, key }` for the id: what isn't
+given stays. False once it runs or is over. `{ delayMs: 0 }` runs it now.
+
+## Types and schemas
+
+Say once what the jobs of each name are given, in zod, valibot or any library with the
+[Standard Schema](https://standardschema.dev) side:
+
+```ts
+const jobs = newJobs({
+  query,
+  schemas: {
+    report: z.object({ reportId: z.string() }),
+    reindex: z.object({ postId: z.string() }),
+  },
+});
+
+jobs.handle('report', async ({ reportId }, { signal }) => writeReport(reportId, signal));
+
+await jobs.add('report', { reportId: '42' }); // another name, or other data, doesn't compile
+```
+
+`add`, `addMany` and `schedule` throw a `TypeError` on data that doesn't fit, and so does `change` by a key. The handler is
+given what the schema makes of the data, its defaults and transforms. The table holds JSON, so a schema for a date takes
+text. A job whose data doesn't fit as it runs, from another version of the app, is a failed run, repeated as any: in a
+release the old processes may meet the new data first.
 
 ## Cancelling
 
@@ -224,6 +288,7 @@ change. Where that matters, add a job without the key when `append` tells false.
 - **One that runs** is told by its signal, in whichever process it is, within a second or two. Once its handler throws, the
   job is cancelled: no run more, no `onFailed`. A handler that does its work all the same has done it, and its job is `done`.
   Until then the job is `running` and holds its key and its place.
+- **One that is next in line** behind it goes too when cancelled by the key; by the id, only the job of that id.
 
 A cancelled job is no failure: it isn't in `stats`, `history` or `failed`. `jobs.retry(id)` runs it after all. In a
 transaction as `add` is, with `query` among its options too.
@@ -257,6 +322,28 @@ await jobs.unschedule('digest', userId);
   `jobs.latest` tells how the last one went. They are repeated on failure as the handler says.
 - **Those missed** while no process was up are one job at start.
 
+## Around a run
+
+`newJobs` takes two hooks for what every handler has in common:
+
+```ts
+const jobs = newJobs({
+  query,
+  around: ({ name, run }, next) => tracer.startActiveSpan(name, () => next()),
+  onEvent: (event) => {
+    if (event.type === 'done') {
+      runTime.record(event.runMs, { job: event.name });
+    }
+  },
+});
+```
+
+- **`around`** calls `next`, the rest of the run, and returns what it gave: that is the job's result. What it throws fails
+  the run; without `next` the handler isn't run, and the job is done.
+- **`onEvent`** is told of the runs of its own process: `started`, `done` with `runMs`, `retrying` with `error` and
+  `pauseMs`, `failed`, `cancelled`, `returned` (postponed, or the process stops). A run lost with its process is told by
+  the one that takes it back. For metrics: a process that dies tells nothing more, and `jobs.history` counts from the table.
+
 ## Pausing
 
 `jobs.pause(name)`: no process takes a job of the name until `jobs.resume(name)`, through restarts and releases too. Those
@@ -270,7 +357,9 @@ under way go on, and jobs are added as ever. For a provider that is down, or a j
   together, for a graph. A day back unless `since` says so, and 90 days at most (`keepHistoryMs`).
 - `jobs.get(id)`: where a job stands, for a page that shows it: its `state` (`waiting`, `running`, `done`, `failed`,
   `cancelled`), `attempts`, `progress`, `result`, the last run's `error`, and when it was added, last started and finished.
-  Null once it is deleted.
+  Null once it is deleted. Its `data` is there too, and in `list` and `latest`: give a page the fields it shows, not the whole.
+- `jobs.list({ name, key, state, before, limit })`: the same of many, the last added first, 100 unless `limit` says so. The
+  next page is `before` the id of the last one.
 - `jobs.latest(name, key)`: the same of the job with that key: the live one, or else the last added.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.
 - `jobs.polledAt()`: when this process last asked the table, for a health check.

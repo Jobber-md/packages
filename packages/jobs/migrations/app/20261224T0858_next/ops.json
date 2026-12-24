@@ -1,0 +1,222 @@
+[
+  {
+    "id": "column.jobs.job.backoff_steps",
+    "label": "Add column \"backoff_steps\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "backoff_steps",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"backoff_steps\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "backoff_steps"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"backoff_steps\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"backoff_steps\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"backoff_steps\" json"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"backoff_steps\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "backoff_steps"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"backoff_steps\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"backoff_steps\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "backoff_steps", "json"]
+      }
+    ]
+  },
+  {
+    "id": "column.jobs.job.next_at",
+    "label": "Add column \"next_at\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "next_at",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"next_at\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "next_at"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"next_at\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"next_at\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"next_at\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"next_at\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "next_at"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"next_at\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"next_at\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "next_at", "timestamp with time zone"]
+      }
+    ]
+  },
+  {
+    "id": "column.jobs.job.next_key",
+    "label": "Add column \"next_key\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "next_key",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"next_key\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "next_key"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"next_key\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"next_key\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"next_key\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"next_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "next_key"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"next_key\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"next_key\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "next_key", "text"]
+      }
+    ]
+  },
+  {
+    "id": "index.job.job_next_2f3a858a",
+    "label": "Create index \"job_next_2f3a858a\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "index",
+        "name": "job_next_2f3a858a",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"job_next_2f3a858a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"jobs\".\"job_next_2f3a858a\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"job_next_2f3a858a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"job_next_2f3a858a\"",
+        "sql": "CREATE UNIQUE INDEX \"job_next_2f3a858a\" ON \"jobs\".\"job\" (\"name\", \"next_key\") WHERE (next_key IS NOT NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"job_next_2f3a858a\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"jobs\".\"job_next_2f3a858a\"",
+          "i",
+          "I",
+          "\"jobs\".\"job\"",
+          "btree",
+          "[\"name\",\"next_key\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "function.jobs.put",
+    "label": "Create function \"jobs\".\"put\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function put",
+        "sql": "\nCREATE FUNCTION jobs.put(job_name text, job_key text, job json, replace boolean)\nRETURNS bigint LANGUAGE plpgsql VOLATILE AS $put$\nDECLARE\n  v record;\n  due timestamptz;\n  found_id bigint;\nBEGIN\n  SELECT * INTO v FROM json_to_record(job) AS r(data jsonb, at float8, delay float8, priority int,\n    attempts int, backoff int, steps json, timeout int);\n  due := coalesce(to_timestamp(v.at / 1000), now() + make_interval(secs => coalesce(v.delay, 0) / 1000));\n\n  FOR turn IN 1..20 LOOP\n    SELECT j.id INTO found_id FROM jobs.job j\n    WHERE j.name = job_name AND j.next_key = job_key FOR UPDATE;\n\n    IF NOT FOUND THEN\n      SELECT j.id INTO found_id FROM jobs.job j\n      WHERE j.name = job_name AND j.key = job_key AND j.state = 'waiting' FOR UPDATE;\n    END IF;\n\n    IF FOUND THEN\n      IF NOT replace THEN\n        RETURN NULL;\n      END IF;\n\n      UPDATE jobs.job j SET data = coalesce(v.data, 'null'), priority = coalesce(v.priority, 0),\n        run_at = CASE WHEN j.next_key IS NULL THEN due ELSE j.run_at END,\n        next_at = CASE WHEN j.next_key IS NOT NULL THEN due END,\n        max_attempts = v.attempts, backoff_ms = v.backoff, backoff_steps = v.steps,\n        timeout_ms = v.timeout, attempts = 0, progress = NULL, error = NULL\n      WHERE j.id = found_id;\n\n      RETURN found_id;\n    END IF;\n\n    INSERT INTO jobs.job AS j (name, key, data, run_at, priority, max_attempts, backoff_ms,\n      backoff_steps, timeout_ms)\n    VALUES (job_name, job_key, coalesce(v.data, 'null'), due, coalesce(v.priority, 0), v.attempts,\n      v.backoff, v.steps, v.timeout)\n    ON CONFLICT DO NOTHING RETURNING j.id INTO found_id;\n\n    IF FOUND THEN\n      RETURN found_id;\n    END IF;\n\n    INSERT INTO jobs.job AS j (name, next_key, next_at, data, run_at, priority, max_attempts,\n      backoff_ms, backoff_steps, timeout_ms)\n    SELECT job_name, job_key, due, coalesce(v.data, 'null'), 'infinity', coalesce(v.priority, 0),\n      v.attempts, v.backoff, v.steps, v.timeout\n    WHERE EXISTS (SELECT FROM jobs.job r\n      WHERE r.name = job_name AND r.key = job_key AND r.state = 'running')\n    ON CONFLICT DO NOTHING RETURNING j.id INTO found_id;\n\n    IF FOUND THEN\n      RETURN found_id;\n    END IF;\n  END LOOP;\n\n  RAISE EXCEPTION 'The job % with the key % keeps changing', job_name, job_key\n    USING ERRCODE = 'serialization_failure';\nEND\n$put$"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "function.jobs.promote",
+    "label": "Create function \"jobs\".\"promote\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function promote",
+        "sql": "\nCREATE FUNCTION jobs.promote() RETURNS int LANGUAGE plpgsql VOLATILE\nSET lock_timeout = '100ms' AS $promote$\nDECLARE\n  next_id bigint;\n  promoted int := 0;\nBEGIN\n  FOR next_id IN\n    SELECT n.id FROM jobs.job n\n    WHERE n.next_key IS NOT NULL AND NOT EXISTS (SELECT FROM jobs.job j\n      WHERE j.name = n.name AND j.key = n.next_key AND j.state IN ('waiting', 'running'))\n    FOR UPDATE OF n SKIP LOCKED\n  LOOP\n    BEGIN\n      UPDATE jobs.job SET key = next_key, run_at = next_at, next_key = NULL, next_at = NULL\n      WHERE id = next_id;\n      promoted := promoted + 1;\n    EXCEPTION WHEN unique_violation OR lock_not_available THEN\n      NULL;\n    END;\n  END LOOP;\n\n  RETURN promoted;\nEND\n$promote$"
+      }
+    ],
+    "postcheck": []
+  }
+]

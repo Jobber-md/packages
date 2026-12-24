@@ -1,10 +1,18 @@
+import { pauseAfter } from './backoff.js';
 import type { Cron } from './cron.js';
 import { cronFiresAt, nextFire, parseCron } from './cron.js';
 import { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
-import type { HandleOptions, JobHandler, JobLog } from './options.js';
+import type {
+  HandleOptions,
+  JobEvent,
+  JobHandler,
+  JobLog,
+  JobRun,
+  JobsOptions,
+} from './options.js';
 import type { Query } from './query.js';
 import * as store from './store.js';
-import type { ClaimedJob, DueSchedule, JobState, Limits, Retry } from './store.js';
+import type { ClaimedJob, DueSchedule, JobState, Limits, LostRun, Retry } from './store.js';
 
 /*
  * The worker of one process. It asks the table once a poll what is due (no connection of its own
@@ -28,6 +36,12 @@ const CATCH_UP_SECONDS = 24 * 60 * 60;
 /** The app's schedules moved on in one poll; the rest wait for the next. */
 const SCHEDULES_A_POLL = 1000;
 
+/** The lost runs of a name taken back in one look; the rest wait for the next. */
+const LOST_A_LOOK = 1000;
+
+/** The pause where the app's own `backoffMs` threw. */
+export const BACKOFF_MS = 60_000;
+
 /** What a stop couldn't wait for runs again only once its process is surely gone. */
 const HAND_BACK_MS = 15_000;
 
@@ -43,7 +57,7 @@ export interface Registration extends Pick<HandleOptions, 'onFailed'> {
   readonly retry: Retry;
 }
 
-export interface WorkerDeps {
+export interface WorkerDeps extends Pick<JobsOptions, 'around' | 'onEvent'> {
   readonly query: Query;
   readonly log: JobLog;
   readonly handlers: ReadonlyMap<string, Registration>;
@@ -77,8 +91,15 @@ interface Run {
   handling: boolean;
 }
 
+/** Each kind of event without what `tell` says of them all. */
+type EventOf = JobEvent extends infer Event
+  ? Event extends JobEvent
+    ? Omit<Event, 'name' | 'id' | 'attempt'>
+    : never
+  : never;
+
 export function newWorker(deps: WorkerDeps): Worker {
-  const { query, log, handlers, schedules, pollMs, leaseMs } = deps;
+  const { query, log, handlers, schedules, pollMs, leaseMs, around, onEvent } = deps;
 
   const runs = new Set<Run>();
   const running = new Map<string, number>();
@@ -163,6 +184,7 @@ export function newWorker(deps: WorkerDeps): Worker {
     if (now - watchedAt >= pollMs / 2) {
       watchedAt = now;
       await watchRuns();
+      await store.promoteJobs(query);
     }
 
     if (now - lostCheckedAt >= leaseMs / 4) {
@@ -292,25 +314,97 @@ export function newWorker(deps: WorkerDeps): Worker {
         continue;
       }
 
-      for (const job of await store.takeBackLostJobs(query, name, registration.retry)) {
-        log('warn', 'Job lost: its process died, or it ran past its timeout', {
-          job: name,
-          id: job.id,
-          state: job.state,
-        });
-
-        if (job.state === 'failed') {
-          // Not waited for: the app's code may take long, and the poll is every job's.
-          const told = tellFailed(name, registration, job.data, 'Lost too often').finally(() => {
-            telling.delete(told);
-          });
-
-          telling.add(told);
-        }
-      }
+      await takeBack(name, registration, await store.findLostRuns(query, name, LOST_A_LOOK));
     }
   }
   /* oxlint-enable no-await-in-loop */
+
+  /** As failed runs. */
+  async function takeBack(
+    name: string,
+    registration: Registration,
+    lost: readonly LostRun[],
+  ): Promise<void> {
+    const error = new Error('Lost: its process died, or it ran past its timeout');
+
+    const failed = lost.map((job) => {
+      const { attempts, backoff } = retryOf(job, registration);
+      const final = job.attempts >= attempts;
+
+      return { job, final, pauseMs: final ? 0 : pauseOf(name, job, backoff, error) };
+    });
+
+    const states = await store.takeBackRuns(
+      query,
+      failed.map(({ job: { id, claims }, final, pauseMs }) => ({ id, claims, final, pauseMs })),
+      error.message,
+    );
+
+    for (const { job, pauseMs } of failed) {
+      const state = states.get(job.id);
+
+      if (state === undefined) {
+        // Another process was first.
+        continue;
+      }
+
+      log('warn', 'Job lost: its process died, or it ran past its timeout', {
+        job: name,
+        id: job.id,
+        state,
+      });
+      tellEnd(name, job, state, error, pauseMs);
+
+      if (state === 'failed') {
+        // Not waited for: the app's code may take long, and the poll is every job's.
+        const told = tellFailed(name, registration, job.data, 'Lost too often').finally(() => {
+          telling.delete(told);
+        });
+
+        telling.add(told);
+      }
+    }
+  }
+
+  /** The app's own function may throw: its job is still to run again. */
+  function pauseOf(name: string, job: LostRun, backoff: Retry['backoff'], error: unknown): number {
+    try {
+      return pauseAfter(backoff, job.attempts, error);
+    } catch (failure) {
+      log('error', 'backoffMs failed: a pause of its own taken', {
+        job: name,
+        id: job.id,
+        error: messageOf(failure),
+      });
+
+      return pauseAfter(BACKOFF_MS, job.attempts, error);
+    }
+  }
+
+  function tell(name: string, job: LostRun, event: EventOf): void {
+    try {
+      onEvent?.({ name, id: job.id, attempt: job.attempts, ...event });
+    } catch (error) {
+      log('error', 'onEvent failed', { job: name, error: messageOf(error) });
+    }
+  }
+
+  /** Of a run that failed, by where its job stands since. */
+  function tellEnd(
+    name: string,
+    job: LostRun,
+    state: JobState | null,
+    error: unknown,
+    pauseMs: number,
+  ): void {
+    if (state === 'waiting') {
+      tell(name, job, { type: 'retrying', error, pauseMs });
+    } else if (state === 'failed') {
+      tell(name, job, { type: 'failed', error });
+    } else if (state === 'cancelled') {
+      tell(name, job, { type: 'cancelled' });
+    }
+  }
 
   async function cleanUp(): Promise<void> {
     // First: it counts the jobs that are deleted next.
@@ -349,10 +443,7 @@ export function newWorker(deps: WorkerDeps): Worker {
     const registration: Registration = {
       ...handled,
       timeoutMs: job.timeoutMs ?? handled.timeoutMs,
-      retry: {
-        attempts: job.maxAttempts ?? handled.retry.attempts,
-        backoffMs: job.backoffMs ?? handled.retry.backoffMs,
-      },
+      retry: retryOf(job, handled),
     };
 
     const { timeoutMs } = registration;
@@ -421,24 +512,31 @@ export function newWorker(deps: WorkerDeps): Worker {
   async function execute(run: Run, registration: Registration): Promise<void> {
     const { name, job } = run;
     const { signal } = run.abort;
+    const began = performance.now();
     let { progress } = job;
     let result: unknown;
 
+    const given: JobRun = {
+      id: job.id,
+      attempt: job.attempts,
+      lastAttempt: job.attempts >= registration.retry.attempts,
+      createdAt: new Date(job.createdAt),
+      signal,
+      get progress() {
+        return progress;
+      },
+      report: async (reported) => {
+        await store.reportProgress(query, job, jsonOf(reported));
+        progress = reported;
+      },
+    };
+
+    const handle = (): Promise<unknown> => registration.handler(job.data, given);
+
+    tell(name, job, { type: 'started' });
+
     try {
-      result = await registration.handler(job.data, {
-        id: job.id,
-        attempt: job.attempts,
-        lastAttempt: job.attempts >= registration.retry.attempts,
-        createdAt: new Date(job.createdAt),
-        signal,
-        get progress() {
-          return progress;
-        },
-        report: async (reported) => {
-          await store.reportProgress(query, job, jsonOf(reported));
-          progress = reported;
-        },
-      });
+      result = await (around ? around({ name, data: job.data, run: given }, handle) : handle());
     } catch (error) {
       run.handling = false;
       await settle(name, job, registration, signal, error);
@@ -446,7 +544,12 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
 
     run.handling = false;
-    await store.completeJob(query, job, resultOf(name, job, result));
+
+    const runMs = Math.round(performance.now() - began);
+
+    if ((await store.completeJob(query, job, resultOf(name, job, result))) === 'done') {
+      tell(name, job, { type: 'done', runMs });
+    }
   }
 
   /** The work is done: a result that no JSON holds is left out, not a reason to do it again. */
@@ -475,12 +578,12 @@ export function newWorker(deps: WorkerDeps): Worker {
     const reason: unknown = signal.reason;
 
     if (error instanceof JobPostponed) {
-      tellCancelled(name, job, await store.returnJob(query, job, { at: error.until.getTime() }));
+      tellReturned(name, job, await store.returnJob(query, job, { at: error.until.getTime() }));
       return;
     }
 
     if (!final && reason instanceof JobAborted && reason.reason === 'stopping') {
-      tellCancelled(name, job, await store.returnJob(query, job, { delayMs: 0 }));
+      tellReturned(name, job, await store.returnJob(query, job, { delayMs: 0 }));
       return;
     }
 
@@ -488,12 +591,16 @@ export function newWorker(deps: WorkerDeps): Worker {
     const message = !final && reason instanceof JobAborted ? reason.message : messageOf(error);
     const fields = { job: name, id: job.id, attempt: job.attempts, error: message };
 
-    const state =
-      !final && job.attempts < registration.retry.attempts
-        ? await store.retryJobLater(query, job, message, registration.retry)
-        : await store.failJob(query, job, message);
+    const { attempts, backoff } = registration.retry;
+    const again = !final && job.attempts < attempts;
+    const pauseMs = again ? pauseOf(name, job, backoff, error) : 0;
 
-    tellCancelled(name, job, state);
+    const state = again
+      ? await store.retryJobLater(query, job, message, pauseMs)
+      : await store.failJob(query, job, message);
+
+    tellEnd(name, job, state, error, pauseMs);
+    logCancelled(name, job, state);
 
     if (state === 'waiting') {
       log('warn', 'Job failed, will run again', fields);
@@ -503,7 +610,15 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
   }
 
-  function tellCancelled(name: string, job: ClaimedJob, state: JobState | null): void {
+  function tellReturned(name: string, job: ClaimedJob, state: JobState | null): void {
+    logCancelled(name, job, state);
+
+    if (state !== null) {
+      tell(name, job, { type: state === 'cancelled' ? 'cancelled' : 'returned' });
+    }
+  }
+
+  function logCancelled(name: string, job: ClaimedJob, state: JobState | null): void {
     if (state === 'cancelled') {
       log('info', 'Job cancelled', { job: name, id: job.id, attempt: job.attempts });
     }
@@ -572,6 +687,12 @@ export function newWorker(deps: WorkerDeps): Worker {
     polledAt: () => polledAt,
   };
 }
+
+/** What a job was added with goes before what its handler has. */
+const retryOf = (job: LostRun, { retry }: Registration): Retry => ({
+  attempts: job.maxAttempts ?? retry.attempts,
+  backoff: job.backoff ?? retry.backoff,
+});
 
 /** What isn't there at all, `undefined` or a function, is JSON's null. */
 export const jsonOf = (value: unknown): string =>

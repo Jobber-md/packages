@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'67c72e88aacbba6dd0fc21eab4d4bef97720f0805a91de00f39206c824c5f8db'>;
+  StorageHashBase<'c26eb4b4ef6bf5902bfdf1ccaa7cf73bae8f568804485ead775d6febd8bf3167'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -334,6 +334,7 @@ export namespace Models {
   export type jobs_Job = {
     attempts: FieldOutputTypes['jobs']['Job']['attempts'];
     backoffMs: FieldOutputTypes['jobs']['Job']['backoffMs'];
+    backoffSteps: FieldOutputTypes['jobs']['Job']['backoffSteps'];
     cancelledAt: FieldOutputTypes['jobs']['Job']['cancelledAt'];
     claims: FieldOutputTypes['jobs']['Job']['claims'];
     createdAt: FieldOutputTypes['jobs']['Job']['createdAt'];
@@ -345,6 +346,8 @@ export namespace Models {
     lockedUntil: FieldOutputTypes['jobs']['Job']['lockedUntil'];
     maxAttempts: FieldOutputTypes['jobs']['Job']['maxAttempts'];
     name: FieldOutputTypes['jobs']['Job']['name'];
+    nextAt: FieldOutputTypes['jobs']['Job']['nextAt'];
+    nextKey: FieldOutputTypes['jobs']['Job']['nextKey'];
     priority: FieldOutputTypes['jobs']['Job']['priority'];
     progress: FieldOutputTypes['jobs']['Job']['progress'];
     result: FieldOutputTypes['jobs']['Job']['result'];
@@ -465,6 +468,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly backoff_steps: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly cancelled_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
@@ -538,6 +547,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly next_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly next_key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly priority: {
@@ -629,6 +650,13 @@ type ContractBase = Omit<
                   readonly prefix: 'job_key_unfinished';
                   readonly columns: readonly ['name', 'key'];
                   readonly where: "state IN ('waiting', 'running')";
+                  readonly unique: true;
+                },
+                {
+                  readonly name: 'job_next_2f3a858a';
+                  readonly prefix: 'job_next';
+                  readonly columns: readonly ['name', 'next_key'];
+                  readonly where: 'next_key IS NOT NULL';
                   readonly unique: true;
                 },
                 {
@@ -819,6 +847,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly backoffSteps: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
               readonly cancelledAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -875,6 +907,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly nextAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly nextKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly priority: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -924,6 +967,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly attempts: { readonly column: 'attempts' };
                 readonly backoffMs: { readonly column: 'backoff_ms' };
+                readonly backoffSteps: { readonly column: 'backoff_steps' };
                 readonly cancelledAt: { readonly column: 'cancelled_at' };
                 readonly claims: { readonly column: 'claims' };
                 readonly createdAt: { readonly column: 'created_at' };
@@ -935,6 +979,8 @@ type ContractBase = Omit<
                 readonly lockedUntil: { readonly column: 'locked_until' };
                 readonly maxAttempts: { readonly column: 'max_attempts' };
                 readonly name: { readonly column: 'name' };
+                readonly nextAt: { readonly column: 'next_at' };
+                readonly nextKey: { readonly column: 'next_key' };
                 readonly priority: { readonly column: 'priority' };
                 readonly progress: { readonly column: 'progress' };
                 readonly result: { readonly column: 'result' };

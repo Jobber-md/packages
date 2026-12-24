@@ -3,16 +3,21 @@ import { nextFire, parseCron } from './cron.js';
 import type {
   AddOptions,
   HandleOptions,
+  ChangeOptions,
   JobHandler,
   JobLog,
   JobRun,
   Instant,
   JobsOptions,
+  ListOptions,
+  NewJobOptions,
   RepeatOptions,
   ScheduleOptions,
 } from './options.js';
-import { millisecondsAt, positive, wholeNumber } from './options.js';
+import { backoffOf, finite, millisecondsAt, positive, wholeNumber } from './options.js';
 import { assertMigrated } from './schema.js';
+import type { JobInput, JobName, JobOutput, JobSchemas } from './schemas.js';
+import { parseData } from './schemas.js';
 import type {
   FailedJob,
   JobHour,
@@ -21,33 +26,42 @@ import type {
   JobStatus,
   JobTarget,
   Limits,
+  NewJob,
 } from './store.js';
 import {
   appendToWaiting,
   cancelJob,
+  changeWaiting,
   deleteSchedule,
   findFailedJobs,
   findHistory,
   findJob,
+  findJobs,
   findLatestJob,
   findSchedules,
   findStats,
-  insertJob,
+  insertJobs,
+  putJob,
   putSchedule,
   reviveJob,
   setPaused,
 } from './store.js';
 import type { Registration } from './worker.js';
-import { jsonOf, newWorker } from './worker.js';
+import { BACKOFF_MS, jsonOf, newWorker } from './worker.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 
-export interface Jobs {
+/** `Schemas`: what `schemas` says of each name; without it any name is taken, and `data` is unknown. */
+export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
   /**
    * What runs the jobs of `name`; one handler a name, registered before `start`. A job is run at
    * least once: a process may die between doing it and saying so, so a handler is safe to repeat.
    */
-  handle(name: string, handler: JobHandler, options?: HandleOptions): void;
+  handle<Name extends JobName<Schemas>>(
+    name: Name,
+    handler: JobHandler<JobOutput<Schemas, Name>>,
+    options?: HandleOptions,
+  ): void;
   /**
    * Runs `run` on a cron pattern: `0 3 * * *`, or six fields with the second first. Once for its
    * time in every process together, and not while the run before it still goes. A run that failed
@@ -61,9 +75,28 @@ export interface Jobs {
   ): void;
   /**
    * A job of `name` to run now, or later. Written by `query`, so inside the app's transaction it
-   * is there only if the transaction is. Its id; null when it wasn't added, as one of its key is live.
+   * is there only if the transaction is. Its id; null when nothing was added, as one of its key is
+   * live. With `ifTaken: 'replace'`, the id of the job it took the place of.
    */
-  add(name: string, data: unknown, options?: AddOptions): Promise<string | null>;
+  add<Name extends JobName<Schemas>>(
+    name: Name,
+    data: JobInput<Schemas, Name>,
+    options?: AddOptions,
+  ): Promise<string | null>;
+  /**
+   * Many jobs of `name` in one statement, all or none if it fails. Their ids in the same order, null
+   * for each that `add` would have refused.
+   */
+  addMany<Name extends JobName<Schemas>>(
+    name: Name,
+    jobs: readonly (NewJobOptions & { readonly data: JobInput<Schemas, Name> })[],
+    options?: Pick<AddOptions, 'query'>,
+  ): Promise<(string | null)[]>;
+  /**
+   * Another time, data, priority or options for a job that waits, by its id or by its name and key;
+   * what isn't given stays. Whether it still waited: one that runs or is over isn't changed.
+   */
+  change(target: JobTarget, to: ChangeOptions): Promise<boolean>;
   /**
    * Adds `value` to the list `field` in the data of the job of `name` with that key, if it still
    * waits: what `add` refused joins the job that is there. The list is made where there is none.
@@ -79,12 +112,14 @@ export interface Jobs {
   /**
    * Calls a job off, by its id or by its name and key. One that waits never runs. One that runs is
    * told by its signal, within a second or so, and is cancelled once its handler throws, with no
-   * run more and no `onFailed`; it is done if the handler does its work all the same. Whether it
-   * waited or ran.
+   * run more and no `onFailed`; it is done if the handler does its work all the same. By its key,
+   * the one next in line behind it too. Whether any waited or ran.
    */
   cancel(target: JobTarget, options?: Pick<AddOptions, 'query'>): Promise<boolean>;
   /** Where a job stands. Null when there was none, or it is deleted, its time over. */
   get(id: string): Promise<JobStatus | null>;
+  /** The jobs of a name, a key or a state, the last added first, a page at a time. */
+  list(options?: ListOptions): Promise<JobStatus[]>;
   /**
    * Where the job of `name` with that key stands: the live one, or else the last one added. Null
    * when there was none, or it is deleted, its time over.
@@ -96,7 +131,14 @@ export interface Jobs {
    * handler's of `name`; none is added while the one before it waits or runs, and those missed while
    * no process was up are one job at start. Throws on a pattern it can't read, or that never comes.
    */
-  schedule(name: string, key: string, options: RepeatOptions): Promise<void>;
+  schedule<Name extends JobName<Schemas>>(
+    name: Name,
+    key: string,
+    options: Omit<RepeatOptions, 'data'> &
+      (undefined extends JobInput<Schemas, Name>
+        ? { readonly data?: JobInput<Schemas, Name> }
+        : { readonly data: JobInput<Schemas, Name> }),
+  ): Promise<void>;
   /** No more jobs of it; one that waits stays. Whether there was such a schedule. */
   unschedule(name: string, key: string, options?: Pick<AddOptions, 'query'>): Promise<boolean>;
   /** Those `schedule` made for `name`, by key. */
@@ -137,10 +179,16 @@ export interface Jobs {
 }
 
 /** The queue of one process, on the schema that the app's migrations made (`/control`). */
-export function newJobs(options: JobsOptions): Jobs {
-  const { query, log = consoleLog } = options;
+export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
+  options: JobsOptions<Schemas>,
+): Jobs<Schemas> {
+  const { query, log = consoleLog, around, onEvent } = options;
+  const schemas = new Map(Object.entries(options.schemas ?? {}));
   const handlers = new Map<string, Registration>();
   const schedules = new Map<string, Cron>();
+
+  const keepDoneMs = atLeastADay('keepDoneMs', options.keepDoneMs ?? 7 * DAY_MS);
+  const keepFailedMs = atLeastADay('keepFailedMs', options.keepFailedMs ?? 28 * DAY_MS);
 
   const worker = newWorker({
     query,
@@ -150,30 +198,68 @@ export function newJobs(options: JobsOptions): Jobs {
     pollMs: positive('pollMs', options.pollMs ?? 1000),
     leaseMs: positive('leaseMs', options.leaseMs ?? 60_000),
     stopGraceMs: positive('stopGraceMs', options.stopGraceMs ?? 25_000),
-    keepDoneMs: atLeastADay('keepDoneMs', options.keepDoneMs ?? 7 * DAY_MS),
+    keepDoneMs,
     keepHistoryMs: atLeastADay('keepHistoryMs', options.keepHistoryMs ?? 90 * DAY_MS),
-    keepFailedMs: atLeastADay('keepFailedMs', options.keepFailedMs ?? 28 * DAY_MS),
+    keepFailedMs,
+    ...(around && { around }),
+    ...(onEvent && { onEvent }),
   });
+
+  /** As it was given, not as the schema made it: the handler's side parses it again. */
+  async function assertData(name: string, data: unknown): Promise<void> {
+    const schema = schemas.get(name);
+
+    if (schema) {
+      await parseData(schema, name, data);
+    }
+  }
+
+  function newJob(name: string, data: unknown, given: NewJobOptions): NewJob {
+    const { key, onceMs } = given;
+
+    if (key === '') {
+      throw new TypeError(`The key of the job ${name} is empty`);
+    }
+
+    if (onceMs !== undefined && key === undefined) {
+      throw new TypeError(`The job ${name}: onceMs goes by a key`);
+    }
+
+    if (onceMs !== undefined && onceMs > Math.min(keepDoneMs, keepFailedMs)) {
+      throw new RangeError('onceMs: no longer than keepDoneMs and keepFailedMs');
+    }
+
+    return {
+      ...optionsOf(given),
+      key,
+      data,
+      once: onceMs === undefined ? undefined : positive('onceMs', onceMs),
+    };
+  }
 
   function handle(name: string, handler: JobHandler, given: HandleOptions = {}): void {
     if (handlers.has(name)) {
       throw new Error(`The job ${name} has a handler already`);
     }
 
+    const schema = schemas.get(name);
+
     handlers.set(name, {
-      handler,
+      handler: schema
+        ? async (data, run) => handler(await parseData(schema, name, data), run)
+        : handler,
       concurrency: positive('concurrency', given.concurrency ?? 1),
       limits: limitsOf(given),
       timeoutMs: positive('timeoutMs', given.timeoutMs ?? 15 * 60_000),
       retry: {
         attempts: positive('attempts', given.attempts ?? 5),
-        backoffMs: positive('backoffMs', given.backoffMs ?? 60_000),
+        backoff: backoffOf(given.backoffMs ?? BACKOFF_MS),
       },
       ...(given.onFailed && { onFailed: given.onFailed }),
     });
   }
 
-  return {
+  const jobs: Jobs = {
     handle,
 
     every(name, pattern, run, { timeZone = 'UTC', ...given } = {}) {
@@ -184,30 +270,58 @@ export function newJobs(options: JobsOptions): Jobs {
     },
 
     async add(name, data, given = {}) {
-      const { key, delayMs = 0, runAt, priority = 0, query: transaction = query } = given;
-      const own = (option: 'attempts' | 'backoffMs' | 'timeoutMs'): number | undefined =>
-        given[option] === undefined ? undefined : positive(option, given[option]);
+      const { key, ifTaken = 'skip', query: transaction = query } = given;
+      const job = newJob(name, data, given);
 
-      if (key === '') {
-        throw new TypeError(`The key of the job ${name} is empty`);
+      if (ifTaken !== 'skip' && (key === undefined || job.once !== undefined)) {
+        throw new TypeError(`The job ${name}: ifTaken goes by a key, and not with onceMs`);
       }
 
-      const id = await insertJob(transaction, {
-        name,
-        data: jsonOf(data),
-        key,
-        runAt: runAt ? { at: millisecondsAt(runAt) } : { delayMs },
-        priority: wholeNumber('priority', priority),
-        maxAttempts: own('attempts'),
-        backoffMs: own('backoffMs'),
-        timeoutMs: own('timeoutMs'),
-      });
+      await assertData(name, data);
+
+      const [id = null] =
+        ifTaken === 'skip' || key === undefined
+          ? await insertJobs(transaction, name, [job])
+          : [await putJob(transaction, name, { ...job, key }, ifTaken === 'replace')];
 
       if (id !== null) {
         worker.wake();
       }
 
       return id;
+    },
+
+    async addMany(name, given, { query: transaction = query } = {}) {
+      const added = given.map((one) => newJob(name, one.data, one));
+
+      if (added.length === 0) {
+        return [];
+      }
+
+      await Promise.all(added.map(({ data }) => assertData(name, data)));
+
+      const ids = await insertJobs(transaction, name, added);
+
+      worker.wake();
+
+      return ids;
+    },
+
+    async change(target, { query: transaction = query, data, ...given }) {
+      if (typeof target !== 'string' && data !== undefined) {
+        await assertData(target.name, data);
+      }
+
+      const changed = await changeWaiting(transaction, target, {
+        ...optionsOf(given),
+        data: data === undefined ? undefined : [data],
+      });
+
+      if (changed) {
+        worker.wake();
+      }
+
+      return changed;
     },
 
     append: (name, key, field, value, { query: transaction = query } = {}) =>
@@ -224,6 +338,14 @@ export function newJobs(options: JobsOptions): Jobs {
     },
 
     get: (id) => findJob(query, id),
+    list: ({ name, key, state, before, limit = 100 } = {}) =>
+      findJobs(query, {
+        name,
+        key,
+        states: typeof state === 'string' ? [state] : state,
+        before,
+        limit: positive('limit', limit),
+      }),
     latest: (name, key) => findLatestJob(query, name, key),
 
     async schedule(name, key, { pattern, timeZone = 'UTC', data, query: transaction = query }) {
@@ -236,6 +358,8 @@ export function newJobs(options: JobsOptions): Jobs {
       if (next === undefined) {
         throw new RangeError(`Cron "${pattern}": it never comes`);
       }
+
+      await assertData(name, data);
 
       await putSchedule(transaction, {
         name,
@@ -290,6 +414,33 @@ export function newJobs(options: JobsOptions): Jobs {
 
       return revived;
     },
+  };
+
+  // The names and their data are the schemas' to hold: by types where the app calls, as it runs above.
+  return jobs as unknown as Jobs<Schemas>;
+}
+
+/** What `add`, `addMany` and `change` have in common; an option left out stays undefined. */
+function optionsOf({
+  runAt,
+  delayMs,
+  priority,
+  attempts,
+  backoffMs,
+  timeoutMs,
+}: Omit<NewJobOptions, 'key' | 'onceMs'>): Omit<NewJob, 'key' | 'data' | 'once'> {
+  if (backoffMs !== undefined) {
+    backoffOf(backoffMs);
+  }
+
+  return {
+    at: runAt && finite('runAt', millisecondsAt(runAt)),
+    delay: runAt || delayMs === undefined ? undefined : finite('delayMs', delayMs),
+    priority: priority === undefined ? undefined : wholeNumber('priority', priority),
+    attempts: attempts === undefined ? undefined : positive('attempts', attempts),
+    backoff: typeof backoffMs === 'number' ? backoffMs : undefined,
+    steps: typeof backoffMs === 'number' ? undefined : backoffMs,
+    timeout: timeoutMs === undefined ? undefined : positive('timeoutMs', timeoutMs),
   };
 }
 

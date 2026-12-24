@@ -1,19 +1,26 @@
+export type { Backoff } from './backoff.js';
 export { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
 export { newJobs } from './jobs.js';
 export type { Jobs } from './jobs.js';
 export type {
   AddOptions,
+  ChangeOptions,
   HandleOptions,
   Instant,
+  JobCall,
+  JobEvent,
   JobHandler,
   JobLog,
   JobRun,
   JobsOptions,
+  ListOptions,
+  NewJobOptions,
   RateLimit,
   RepeatOptions,
   ScheduleOptions,
 } from './options.js';
 export type { Query } from './query.js';
+export type { JobInput, JobName, JobOutput, JobSchemas } from './schemas.js';
 export type {
   FailedJob,
   JobHour,
