@@ -47,13 +47,17 @@
     "lint": "oxlint",
     "format": "oxfmt"
   },
+  "dependencies": {
+    "@standard-schema/spec": "catalog:"
+  },
   "devDependencies": {
     "@prisma/orm-postgres": "8.0.1",
     "@types/node": "catalog:",
     "@types/pg": "8.20.4",
     "pg": "8.23.1",
     "prisma": "8.0.1",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "zod": "catalog:"
   },
   "peerDependencies": {
     "@prisma/orm-postgres": "^8.0.1"

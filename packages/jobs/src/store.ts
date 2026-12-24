@@ -1,3 +1,4 @@
+import type { Backoff } from './backoff.js';
 import type { Query } from './query.js';
 import { rowsOf } from './query.js';
 
@@ -15,16 +16,16 @@ export interface ClaimedJob {
   readonly progress: unknown;
   /** What it was added with in place of its handler's own. */
   readonly maxAttempts: number | null;
-  readonly backoffMs: number | null;
+  readonly backoff: number | readonly number[] | null;
   readonly timeoutMs: number | null;
   /** Milliseconds since the epoch. */
   readonly createdAt: number;
 }
 
-/** A job's runs: `attempts` at most, `backoffMs × 2^(run − 1)` between them. */
+/** A job's runs: `attempts` at most, with a pause between them. */
 export interface Retry {
   readonly attempts: number;
-  readonly backoffMs: number;
+  readonly backoff: Backoff;
 }
 
 /** How long a claim lasts unless it is renewed: `leaseMs`, and not past the run's own end. */
@@ -46,11 +47,11 @@ export interface Limits {
 
 export type JobState = 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
 
-export interface LostJob {
-  readonly id: string;
-  readonly state: JobState;
-  readonly data: unknown;
-}
+/** A run whose claim ran out. */
+export type LostRun = Pick<
+  ClaimedJob,
+  'id' | 'claims' | 'attempts' | 'data' | 'maxAttempts' | 'backoff'
+>;
 
 /** How many jobs of a name there are, by where they stand. */
 export interface JobStats {
@@ -89,6 +90,10 @@ export interface JobStatus {
    * ends, though it was told to stop by `cancel`.
    */
   readonly state: JobState;
+  /** As it was added, or changed since. */
+  readonly data: unknown;
+  /** When it may start; null unless it waits, and while it is next in line behind one that runs. */
+  readonly runAt: Date | null;
   /** The runs that count, the one under way included. */
   readonly attempts: number;
   /** What its handler last reported; null before that. */
@@ -140,19 +145,13 @@ export interface JobHour {
 /** When a job may start: so long from now, or at an instant. */
 export type RunAt = { readonly delayMs: number } | { readonly at: number };
 
-/** ±20 %, so jobs that failed together (the database, a provider) don't come back together. */
-const JITTER = 0.2;
-
-/** Doubling stops here: a day. */
-const LONGEST_PAUSE_MS = 24 * 60 * 60_000;
-
 const ERROR_LENGTH = 2000;
 
 const MS = (column: string): string => `(extract(epoch FROM ${column}) * 1000)::float8`;
 
 const CLAIMED = `json_build_object('id', r.id::text, 'claims', r.claims, 'attempts', r.attempts,
-  'data', r.data, 'progress', r.progress, 'maxAttempts', r.max_attempts, 'backoffMs', r.backoff_ms,
-  'timeoutMs', r.timeout_ms, 'createdAt', ${MS('r.created_at')})::text AS row`;
+  'data', r.data, 'progress', r.progress, 'maxAttempts', r.max_attempts,
+  'backoff', coalesce(r.backoff_steps, to_json(r.backoff_ms)), 'timeoutMs', r.timeout_ms, 'createdAt', ${MS('r.created_at')})::text AS row`;
 
 /** The order jobs are taken in, and begin in. */
 const FIRST = (job: string): string => `${job}.priority DESC, ${job}.run_at, ${job}.id`;
@@ -163,57 +162,99 @@ const LET_GO = (state: string, finishedAt: string): string =>
    finished_at = CASE WHEN cancelled_at IS NULL THEN ${finishedAt} ELSE now() END,
    locked_until = NULL`;
 
-const pauseMs = (retry: Retry, attempts: number): number =>
-  Math.min(LONGEST_PAUSE_MS, retry.backoffMs * 2 ** (attempts - 1)) *
-  (1 - JITTER + Math.random() * 2 * JITTER);
-
 const dateOrNull = (ms: number | null): Date | null => (ms === null ? null : new Date(ms));
 
 /** Postgres's text holds no NUL. */
 const errorText = (error: string): string => error.replaceAll('\0', '').slice(0, ERROR_LENGTH);
 
-/** An option left out is an empty text, as a value is never null (query.ts). */
-const orNothing = (value: number | undefined): string => (value === undefined ? '' : String(value));
+/** A job as its statement reads it: an option left out is not in the JSON. Times are milliseconds. */
+export interface NewJob {
+  readonly key: string | undefined;
+  readonly data: unknown;
+  readonly at: number | undefined;
+  readonly delay: number | undefined;
+  readonly priority: number | undefined;
+  readonly attempts: number | undefined;
+  readonly backoff: number | undefined;
+  readonly steps: readonly number[] | undefined;
+  readonly timeout: number | undefined;
+  /** None if one with the key was added in so long. */
+  readonly once: number | undefined;
+}
 
-/** Its id; null where it wasn't written, as a job of the name with that key waits or runs. */
-export async function insertJob(
+/**
+ * Their ids, in the order of `jobs`; null for one that wasn't written, as a job of the name with its
+ * key waits, runs, or was added too short a time ago. The ids are taken first: an insert can't tell
+ * which of its rows it left out.
+ */
+export async function insertJobs(
   query: Query,
-  job: {
-    name: string;
-    data: string;
-    key: string | undefined;
-    runAt: RunAt;
-    priority: number;
-    maxAttempts: number | undefined;
-    backoffMs: number | undefined;
-    timeoutMs: number | undefined;
-  },
-): Promise<string | null> {
-  const [when, value] =
-    'at' in job.runAt
-      ? ['to_timestamp($4::float8 / 1000)', job.runAt.at]
-      : ['now() + make_interval(secs => $4::float8 / 1000)', job.runAt.delayMs];
-
-  const [id] = await rowsOf<string>(
+  name: string,
+  jobs: readonly NewJob[],
+): Promise<(string | null)[]> {
+  const added = await rowsOf<{ n: number; id: string }>(
     query,
-    `INSERT INTO jobs.job (name, data, key, run_at, priority, max_attempts, backoff_ms, timeout_ms)
-     VALUES ($1::text, $2::text::jsonb, nullif($3::text, ''), ${when}, $5::int4,
-       nullif($6::text, '')::int4, nullif($7::text, '')::int4, nullif($8::text, '')::int4)
-     ON CONFLICT DO NOTHING RETURNING to_json(id::text)::text AS row`,
-    [
-      job.name,
-      job.data,
-      job.key ?? '',
-      value,
-      job.priority,
-      orNothing(job.maxAttempts),
-      orNothing(job.backoffMs),
-      orNothing(job.timeoutMs),
-    ],
+    `WITH v AS MATERIALIZED (
+       SELECT nextval('jobs.job_id_seq') AS id, r.* FROM (
+         SELECT * FROM json_to_recordset($1::text::json) AS i(n int, key text, data jsonb, at float8,
+           delay float8, priority int, attempts int, backoff int, steps json, timeout int, once float8)
+         ORDER BY n
+       ) r
+     ), added AS (
+       INSERT INTO jobs.job AS j (id, name, key, data, run_at, priority, max_attempts, backoff_ms,
+         backoff_steps, timeout_ms)
+       SELECT v.id, t.name, v.key, coalesce(v.data, 'null'),
+         coalesce(to_timestamp(v.at / 1000), now() + make_interval(secs => coalesce(v.delay, 0) / 1000)),
+         coalesce(v.priority, 0), v.attempts, v.backoff, v.steps, v.timeout
+       FROM v, (SELECT $2::text AS name) t
+       WHERE NOT EXISTS (SELECT FROM jobs.job o WHERE o.name = t.name AND o.next_key = v.key)
+         AND NOT EXISTS (SELECT FROM jobs.job o WHERE o.name = t.name AND o.key = v.key
+           AND o.created_at > now() - make_interval(secs => v.once / 1000) AND o.state <> 'cancelled')
+       ORDER BY v.n
+       ON CONFLICT DO NOTHING RETURNING j.id
+     )
+     SELECT json_build_object('n', v.n, 'id', v.id::text)::text AS row FROM v JOIN added USING (id)`,
+    [JSON.stringify(jobs.map((job, n) => ({ ...job, n }))), name],
+  );
+
+  const ids = new Map(added.map(({ n, id }) => [n, id]));
+
+  return jobs.map((_job, n) => ids.get(n) ?? null);
+}
+
+/**
+ * Adds a job whose key may be taken: next in line behind one that runs, and in place of one that
+ * waits where `replace` says so. Its id; null where one that waits was left as it is.
+ */
+export async function putJob(
+  query: Query,
+  name: string,
+  { key, ...job }: NewJob & { readonly key: string },
+  replace: boolean,
+): Promise<string | null> {
+  const [id] = await rowsOf<string | null>(
+    query,
+    `SELECT coalesce(to_json(jobs.put($1::text, $2::text, $3::text::json, $4::text::boolean)::text),
+       'null')::text AS row`,
+    [name, key, JSON.stringify(job), String(replace)],
   );
 
   return id ?? null;
 }
+
+/** Those next in line whose key is free wait for their time from now on, as any job. */
+export async function promoteJobs(query: Query): Promise<void> {
+  await query(
+    `SELECT to_json(jobs.promote())::text AS row
+     WHERE EXISTS (SELECT FROM jobs.job WHERE next_key IS NOT NULL)`,
+    [],
+  );
+}
+
+/** The waiting job of `v.name` with the key `v.key`; of two, the one next in line, which runs last. */
+const LAST_WAITING = `(SELECT w.id FROM jobs.job w
+  WHERE w.name = v.name AND (w.key = v.key OR w.next_key = v.key) AND w.state = 'waiting'
+  ORDER BY w.next_key IS NULL LIMIT 1)`;
 
 /**
  * Adds `value`, as JSON, to the list `field` in the data of the waiting job with that key. A claim
@@ -227,8 +268,8 @@ export async function appendToWaiting(
     query,
     `UPDATE jobs.job j SET data = jsonb_set(j.data, ARRAY[v.field],
        coalesce(nullif(j.data -> v.field, 'null'), '[]') || jsonb_build_array(v.value))
-     FROM (SELECT $1::text AS field, $2::text::jsonb AS value) v
-     WHERE j.name = $3::text AND j.key = $4::text AND j.state = 'waiting'
+     FROM (SELECT $1::text AS field, $2::text::jsonb AS value, $3::text AS name, $4::text AS key) v
+     WHERE j.id = ${LAST_WAITING} AND j.state = 'waiting'
      RETURNING j.id::text AS row`,
     [job.field, job.value, job.name, job.key],
   );
@@ -236,68 +277,170 @@ export async function appendToWaiting(
   return changed.length > 0;
 }
 
-const STATUS = `json_build_object('id', id::text, 'name', name, 'key', key, 'priority', priority,
-  'state', state, 'attempts', attempts, 'progress', progress, 'result', result, 'error', error,
+/** What a waiting job is to be instead; what is left out stays. */
+export type JobChange = Omit<NewJob, 'key' | 'once' | 'data'> & {
+  /** In a list of one, as null may be meant. */
+  readonly data: readonly [unknown] | undefined;
+};
+
+/** Whether the job still waited: one that runs, or is over, is left as it is. */
+export async function changeWaiting(
+  query: Query,
+  target: JobTarget,
+  to: JobChange,
+): Promise<boolean> {
+  const [name, key, id] =
+    typeof target === 'string' ? ['', '', target] : [target.name, target.key, ''];
+
+  const changed = await rowsOf(
+    query,
+    `UPDATE jobs.job j SET
+       data = CASE WHEN v.data IS NULL THEN j.data ELSE v.data -> 0 END,
+       run_at = CASE WHEN j.next_key IS NULL THEN coalesce(v.due, j.run_at) ELSE j.run_at END,
+       next_at = CASE WHEN j.next_key IS NOT NULL THEN coalesce(v.due, j.next_at) END,
+       priority = coalesce(v.priority, j.priority),
+       max_attempts = coalesce(v.attempts, j.max_attempts),
+       backoff_ms = CASE WHEN v.steps IS NULL THEN coalesce(v.backoff, j.backoff_ms) END,
+       backoff_steps = CASE WHEN v.backoff IS NULL THEN coalesce(v.steps, j.backoff_steps) END,
+       timeout_ms = coalesce(v.timeout, j.timeout_ms)
+     FROM (
+       SELECT $1::text AS name, $2::text AS key, nullif($3::text, '')::bigint AS id,
+         coalesce(to_timestamp(i.at / 1000), now() + make_interval(secs => i.delay / 1000)) AS due, i.*
+       FROM json_to_record($4::text::json) AS i(data jsonb, at float8, delay float8, priority int,
+         attempts int, backoff int, steps json, timeout int)
+     ) v
+     WHERE j.id = coalesce(v.id, ${LAST_WAITING}) AND j.state = 'waiting'
+     RETURNING j.id::text AS row`,
+    [name, key, id, JSON.stringify(to)],
+  );
+
+  return changed.length > 0;
+}
+
+const STATUS = `json_build_object('id', id::text, 'name', name, 'key', coalesce(key, next_key),
+  'priority', priority, 'state', state, 'data', data,
+  'runAt', CASE WHEN state = 'waiting' AND next_key IS NULL THEN ${MS('run_at')} END,
+  'attempts', attempts, 'progress', progress, 'result', result, 'error', error,
   'createdAt', ${MS('created_at')}, 'startedAt', ${MS('started_at')},
   'finishedAt', ${MS('finished_at')})::text AS row`;
 
-async function findStatus(
+/** `rest`: which of the jobs, and in what order. */
+async function findStatuses(
   query: Query,
-  text: string,
-  values: readonly string[],
-): Promise<JobStatus | null> {
-  const [row] = await rowsOf<
-    Omit<JobStatus, 'createdAt' | 'startedAt' | 'finishedAt'> & {
+  rest: string,
+  values: readonly (string | number)[],
+): Promise<JobStatus[]> {
+  const rows = await rowsOf<
+    Omit<JobStatus, 'runAt' | 'createdAt' | 'startedAt' | 'finishedAt'> & {
+      runAt: number | null;
       createdAt: number;
       startedAt: number | null;
       finishedAt: number | null;
     }
-  >(query, text, values);
+  >(query, `SELECT ${STATUS} FROM jobs.job ${rest}`, values);
 
-  return row
-    ? {
-        ...row,
-        createdAt: new Date(row.createdAt),
-        startedAt: dateOrNull(row.startedAt),
-        finishedAt: dateOrNull(row.finishedAt),
-      }
-    : null;
+  return rows.map((row) => ({
+    ...row,
+    runAt: dateOrNull(row.runAt),
+    createdAt: new Date(row.createdAt),
+    startedAt: dateOrNull(row.startedAt),
+    finishedAt: dateOrNull(row.finishedAt),
+  }));
 }
 
-export const findJob = (query: Query, id: string): Promise<JobStatus | null> =>
-  findStatus(query, `SELECT ${STATUS} FROM jobs.job WHERE id = $1::text::bigint`, [id]);
+export async function findJob(query: Query, id: string): Promise<JobStatus | null> {
+  const [found] = await findStatuses(query, 'WHERE id = $1::text::bigint', [id]);
+
+  return found ?? null;
+}
 
 /**
  * The live job of the name with that key, or else the last one added: an older one that failed may
  * be the live one, run again.
  */
-export const findLatestJob = (query: Query, name: string, key: string): Promise<JobStatus | null> =>
-  findStatus(
+export async function findLatestJob(
+  query: Query,
+  name: string,
+  key: string,
+): Promise<JobStatus | null> {
+  const [found] = await findStatuses(
     query,
-    `SELECT ${STATUS} FROM jobs.job WHERE name = $1::text AND key = $2::text
+    `WHERE name = $1::text AND key = $2::text
      ORDER BY state IN ('waiting', 'running') DESC, id DESC LIMIT 1`,
     [name, key],
   );
+
+  return found ?? null;
+}
+
+/** The last added first. Only what is asked goes into the statement, so its indexes are found. */
+export function findJobs(
+  query: Query,
+  asked: {
+    readonly name: string | undefined;
+    readonly key: string | undefined;
+    readonly states: readonly JobState[] | undefined;
+    readonly before: string | undefined;
+    readonly limit: number;
+  },
+): Promise<JobStatus[]> {
+  const values: (string | number)[] = [];
+  const where: string[] = [];
+
+  const and = (condition: (placeholder: string) => string, value: string | undefined): void => {
+    if (value !== undefined) {
+      values.push(value);
+      where.push(condition(`$${String(values.length)}::text`));
+    }
+  };
+
+  and((name) => `name = ${name}`, asked.name);
+  and(
+    (key) => `id IN (SELECT o.id FROM jobs.job o, (SELECT ${key} AS key) v
+    WHERE o.key = v.key OR o.next_key = v.key)`,
+    asked.key,
+  );
+  and(
+    (states) => `state IN (SELECT jsonb_array_elements_text(${states}::jsonb))`,
+    asked.states && JSON.stringify(asked.states),
+  );
+  and((before) => `id < ${before}::bigint`, asked.before);
+  values.push(asked.limit);
+
+  return findStatuses(
+    query,
+    `${where.length > 0 ? `WHERE ${where.join(' AND ')}` : ''}
+     ORDER BY id DESC LIMIT $${String(values.length)}::int4`,
+    values,
+  );
+}
 
 /** Which job: by its id, or the live one of a name and a key. */
 export type JobTarget = string | { readonly name: string; readonly key: string };
 
 /**
  * A waiting job is over at once; one that runs is marked, and over when its run lets go of it, so its
- * key and its place in the limits are held till then. Whether it waited or ran.
+ * key and its place in the limits are held till then. By a key, the one next in line too. Whether
+ * any waited or ran.
  */
 export async function cancelJob(query: Query, target: JobTarget): Promise<boolean> {
   const [which, values] =
     typeof target === 'string'
-      ? ['id = $1::text::bigint', [target]]
-      : ['name = $1::text AND key = $2::text', [target.name, target.key]];
+      ? ['SELECT $1::text::bigint AS id', [target]]
+      : [
+          `SELECT c.id FROM jobs.job c, (SELECT $1::text AS name, $2::text AS key) v
+           WHERE c.name = v.name AND (c.key = v.key OR c.next_key = v.key)
+             AND c.state IN ('waiting', 'running')`,
+          [target.name, target.key],
+        ];
 
   const cancelled = await rowsOf(
     query,
     `UPDATE jobs.job SET cancelled_at = coalesce(cancelled_at, now()),
        state = CASE state WHEN 'waiting' THEN 'cancelled' ELSE state END,
-       finished_at = CASE state WHEN 'waiting' THEN now() END
-     WHERE ${which} AND state IN ('waiting', 'running') RETURNING id::text AS row`,
+       finished_at = CASE state WHEN 'waiting' THEN now() END,
+       key = coalesce(key, next_key), next_key = NULL, next_at = NULL
+     WHERE id IN (${which}) AND state IN ('waiting', 'running') RETURNING id::text AS row`,
     values,
   );
 
@@ -428,7 +571,10 @@ export function findDueNames(query: Query, names: readonly string[]): Promise<st
   );
 }
 
-/** Up to `limit` due jobs of `name`, in their order, past those another process is taking. */
+/**
+ * Up to `limit` due jobs of `name`, in their order, past those another process is taking. The pause
+ * is asked by the name itself, not by each job's: joined, all that is due would be read and sorted.
+ */
 export function claimJobs(
   query: Query,
   name: string,
@@ -440,19 +586,19 @@ export function claimJobs(
     `WITH due AS MATERIALIZED (
        SELECT j.id FROM jobs.job j
        WHERE j.name = $1::text AND j.state = 'waiting' AND j.run_at <= now()
-         AND NOT EXISTS (SELECT FROM jobs.queue q WHERE q.name = j.name AND q.paused)
+         AND NOT EXISTS (SELECT FROM jobs.queue q WHERE q.name = $2::text AND q.paused)
        ORDER BY ${FIRST('j')}
-       LIMIT $2::int4
+       LIMIT $3::int4
        FOR UPDATE SKIP LOCKED
      ), r AS (
        UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,
          started_at = now(), locked_until = now() + make_interval(secs =>
-           least($3::float8, coalesce(j.timeout_ms, $4::float8) + $5::float8) / 1000)
+           least($4::float8, coalesce(j.timeout_ms, $5::float8) + $6::float8) / 1000)
        FROM due WHERE j.id = due.id
        RETURNING j.*
      )
      SELECT ${CLAIMED} FROM r ORDER BY ${FIRST('r')}`,
-    [name, limit, leaseMs, timeoutMs, settleMs],
+    [name, name, limit, leaseMs, timeoutMs, settleMs],
   );
 }
 
@@ -524,16 +670,16 @@ export function failJob(query: Query, job: Claim, error: string): Promise<JobSta
 /** Failed, and runs again after its pause, unless it was cancelled. */
 export function retryJobLater(
   query: Query,
-  job: ClaimedJob,
+  job: Claim,
   error: string,
-  retry: Retry,
+  pauseMs: number,
 ): Promise<JobState | null> {
   return change(
     query,
     job,
     `${LET_GO(`'waiting'`, 'NULL')}, error = $1::text,
      run_at = now() + make_interval(secs => $2::float8 / 1000)`,
-    [errorText(error), pauseMs(retry, job.attempts)],
+    [errorText(error), pauseMs],
   );
 }
 
@@ -583,29 +729,43 @@ export function findLostNames(query: Query): Promise<string[]> {
   );
 }
 
-/** The lost runs of `name`, as failed ones: again after their pause, failed for good, or cancelled. */
-export function takeBackLostJobs(query: Query, name: string, retry: Retry): Promise<LostJob[]> {
-  return rowsOf<LostJob>(
+/** The lost runs of `name`, up to `limit`. */
+export function findLostRuns(query: Query, name: string, limit: number): Promise<LostRun[]> {
+  return rowsOf<LostRun>(
     query,
-    `WITH r AS (
-       UPDATE jobs.job j SET
-         ${LET_GO(
-           `CASE WHEN j.attempts >= coalesce(j.max_attempts, v.attempts) THEN 'failed' ELSE 'waiting' END`,
-           `CASE WHEN j.attempts >= coalesce(j.max_attempts, v.attempts) THEN now() END`,
-         )},
-         run_at = now() + make_interval(secs =>
-           least(v.longest, coalesce(j.backoff_ms, v.backoff)
-             * power(2::float8, least(j.attempts - 1, 60))) / 1000
-           * (v.shortest + random() * v.spread)),
-         error = 'Lost: its process died, or it ran past its timeout'
-       FROM (SELECT $1::int4 AS attempts, $2::float8 AS longest, $3::float8 AS backoff,
-         $4::float8 AS shortest, $5::float8 AS spread) v
-       WHERE j.name = $6::text AND j.state = 'running' AND j.locked_until < now()
-       RETURNING j.id, j.state, j.data
-     )
-     SELECT json_build_object('id', id::text, 'state', state, 'data', data)::text AS row FROM r`,
-    [retry.attempts, LONGEST_PAUSE_MS, retry.backoffMs, 1 - JITTER, 2 * JITTER, name],
+    `SELECT ${CLAIMED} FROM jobs.job r
+     WHERE r.name = $1::text AND r.state = 'running' AND r.locked_until < now()
+     ORDER BY r.locked_until LIMIT $2::int4`,
+    [name, limit],
   );
+}
+
+/**
+ * Takes lost runs back, as failed ones: again after their pause, failed for good where `final`, or
+ * cancelled. Where each stands then, by its id; one that isn't there was taken back by another process.
+ */
+export async function takeBackRuns(
+  query: Query,
+  runs: readonly {
+    readonly id: string;
+    readonly claims: number;
+    readonly final: boolean;
+    readonly pauseMs: number;
+  }[],
+  error: string,
+): Promise<ReadonlyMap<string, JobState>> {
+  const taken = await rowsOf<{ id: string; state: JobState }>(
+    query,
+    `UPDATE jobs.job j SET
+       ${LET_GO(`CASE WHEN v.final THEN 'failed' ELSE 'waiting' END`, `CASE WHEN v.final THEN now() END`)},
+       run_at = now() + make_interval(secs => v."pauseMs" / 1000), error = $1::text
+     FROM json_to_recordset($2::text::json) AS v(id bigint, claims int, final boolean, "pauseMs" float8)
+     WHERE j.id = v.id AND j.claims = v.claims AND j.state = 'running' AND j.locked_until < now()
+     RETURNING json_build_object('id', j.id::text, 'state', j.state)::text AS row`,
+    [errorText(error), JSON.stringify(runs)],
+  );
+
+  return new Map(taken.map(({ id, state }) => [id, state]));
 }
 
 /** The lost runs of a name this process has no handler of: to wait for a process that has one. */

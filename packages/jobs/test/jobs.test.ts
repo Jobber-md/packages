@@ -144,7 +144,7 @@ describe('jobs', { skip }, () => {
 
     assert.equal(await jobs.retry(byId), true);
     await until(() => seen.length === 2, 'the first, wanted after all');
-    assert.equal((await jobs.get(byId))?.state, 'done');
+    await until(async () => (await jobs.get(byId))?.state === 'done', 'done');
     assert.deepEqual(failed, []);
   });
 
@@ -785,15 +785,18 @@ describe('jobs', { skip }, () => {
     await jobs.add('asked', {}, { key: 'other', delayMs: 60_000 });
 
     const added = await latest();
+    assert.ok(added?.runAt && added.runAt.getTime() > Date.now() + 30_000);
     assert.ok(added && Math.abs(added.createdAt.getTime() - Date.now()) < 60_000);
     assert.deepEqual(
-      { ...added, id: '', createdAt: 0 },
+      { ...added, id: '', createdAt: 0, runAt: 0 },
       {
         id: '',
         name: 'asked',
         key: 'k',
         priority: 0,
         state: 'waiting',
+        data: {},
+        runAt: 0,
         attempts: 0,
         progress: null,
         result: null,

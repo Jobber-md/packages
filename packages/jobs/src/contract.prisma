@@ -24,6 +24,12 @@ namespace jobs {
     maxAttempts Int?                 @map("max_attempts")
     backoffMs   Int?                 @map("backoff_ms")
     timeoutMs   Int?                 @map("timeout_ms")
+    // A pause for each run, in place of `backoff_ms`: a list of milliseconds, the last for all the rest.
+    backoffSteps Json?               @map("backoff_steps")
+    // Next in line: it waits for the live job with this key to be over, then takes the key and `next_at`.
+    // Till then it has no `key` and its `run_at` is infinity, so no process takes it.
+    nextKey     String?              @map("next_key")
+    nextAt      TimestamptzTemporal? @map("next_at")
     // The runs that count, this one included.
     attempts    Int                  @default(0)
     // Every time it was taken, never lowered: a run writes only while it is the last to have it.
@@ -44,6 +50,7 @@ namespace jobs {
     @@index([name, key], name: "job_key_unfinished", unique: true, where: sql`state IN ('waiting', 'running')`)
     // What was the job of a key, once it is over too.
     @@index([name, key, id], name: "job_key", where: sql`key IS NOT NULL`)
+    @@index([name, nextKey], name: "job_next", unique: true, where: sql`next_key IS NOT NULL`)
     // In the order they are taken. A jump over each priority finds what is due, whatever waits for later.
     @@index(expression: sql`name, priority DESC, run_at, id`, name: "job_due", where: sql`state = 'waiting'`)
     @@index([name, lockedUntil], name: "job_running", where: sql`state = 'running'`)

@@ -1,4 +1,8 @@
+import type { Backoff } from './backoff.js';
+import { pauseAfter } from './backoff.js';
 import type { Query } from './query.js';
+import type { JobSchemas } from './schemas.js';
+import type { JobState } from './store.js';
 
 /** Where the queue says what went wrong, and that it started. */
 export type JobLog = (
@@ -7,8 +11,47 @@ export type JobLog = (
   fields: Readonly<Record<string, unknown>>,
 ) => void;
 
-export interface JobsOptions {
+/** What became of a run, told by the process it was in. */
+export type JobEvent = {
+  readonly name: string;
+  readonly id: string;
+  /** Which run: 1, the first. */
+  readonly attempt: number;
+} & (
+  | { readonly type: 'started' }
+  | { readonly type: 'done'; readonly runMs: number }
+  /** Failed, and runs again after `pauseMs`. */
+  | { readonly type: 'retrying'; readonly error: unknown; readonly pauseMs: number }
+  /** Failed for good. */
+  | { readonly type: 'failed'; readonly error: unknown }
+  /** Told to stop by `cancel`, and stopped. */
+  | { readonly type: 'cancelled' }
+  /** Goes back to wait and spends no attempt: postponed, or the process stops. */
+  | { readonly type: 'returned' }
+);
+
+/** A run as `around` is given it: `data` is as the table has it. */
+export interface JobCall {
+  readonly name: string;
+  readonly data: unknown;
+  readonly run: JobRun;
+}
+
+export interface JobsOptions<Schemas extends JobSchemas = JobSchemas> {
   readonly query: Query;
+  /**
+   * What the jobs of each name are given: a schema of zod, valibot or any library with the Standard
+   * Schema side, by the name. `add` takes what it takes and refuses the rest, and the handler is given
+   * what it makes of the data. With it, a name that isn't here is a type error, but in `every`.
+   */
+  readonly schemas?: Schemas;
+  /**
+   * Runs around each run of every handler: a trace, a context, a transaction. It calls `next`, the
+   * rest of the run, and returns what that gave; what it throws fails the run.
+   */
+  readonly around?: (job: JobCall, next: () => Promise<unknown>) => Promise<unknown>;
+  /** Told of each run as it begins and ends, for metrics. What it throws is only logged. */
+  readonly onEvent?: (event: JobEvent) => void;
   /** Defaults to the console, warnings and errors alone. */
   readonly log?: JobLog;
   /** How often a process asks what is due; a job it added itself starts at once. Defaults to 1 s. */
@@ -55,7 +98,7 @@ export interface JobRun {
  * `data` is as JSON gives it back, and may be from a version of the app before this one: check it.
  * What it returns is the job's `result`, kept as JSON as long as the job is.
  */
-export type JobHandler = (data: unknown, run: JobRun) => Promise<unknown>;
+export type JobHandler<Data = unknown> = (data: Data, run: JobRun) => Promise<unknown>;
 
 /** No more than `runs` started in a window, which begins with its first run and lasts `perMs`. */
 export interface RateLimit {
@@ -75,8 +118,12 @@ export interface HandleOptions {
   readonly rateLimit?: RateLimit;
   /** Runs before the job fails for good. Defaults to 5. */
   readonly attempts?: number;
-  /** The pause before the second run, doubling after each, to a day at most. Defaults to a minute. */
-  readonly backoffMs?: number;
+  /**
+   * The pause before the next run. A number doubles after each, ±20 %, to a day at most; a list is one
+   * after each failed run, the last for all the rest; or a function of the failed run (1, the first)
+   * and what it threw. Defaults to a minute.
+   */
+  readonly backoffMs?: Backoff;
   /** How long a run may take: past it, its signal aborts and it counts as failed. Defaults to 15 minutes. */
   readonly timeoutMs?: number;
   /** Once a job has failed for good. Best effort: not called if the process dies just then. */
@@ -107,9 +154,23 @@ export interface RepeatOptions {
 export type Instant = Date | { readonly epochMilliseconds: number };
 
 /** What a job is added with in place of its handler's own. */
-export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'backoffMs' | 'timeoutMs'> {
-  /** Adds nothing while a job of the name with this key waits or runs. */
+export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'timeoutMs'> {
+  /** One live job of the name with this key at a time: `ifTaken` says what comes of a second one. */
   readonly key?: string;
+  /**
+   * What to do while a job with the key waits or runs. `skip`, the default: nothing is added.
+   * `replace`: one that waits becomes this one, with its data, time and options. `follow`: one that
+   * waits is left as it is, as it is still to come. With both, behind one that runs this one waits
+   * for it to be over, so a change that came too late for the run has one of its own.
+   */
+  readonly ifTaken?: 'skip' | 'replace' | 'follow';
+  /**
+   * Adds nothing if one with the key was added in the last so long, whatever became of it, unless it
+   * was cancelled. No longer than jobs are kept, and not with `ifTaken`.
+   */
+  readonly onceMs?: number;
+  /** As its handler's `backoffMs`, but for the function, which no table holds. */
+  readonly backoffMs?: number | readonly number[];
   /**
    * Of the due jobs of a name, the higher first, and of one priority the longest due. A whole
    * number, below zero too. Defaults to 0.
@@ -123,16 +184,63 @@ export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'backoffMs'
   readonly query?: Query;
 }
 
+/** One of `addMany`. */
+export interface NewJobOptions extends Omit<AddOptions, 'ifTaken' | 'query'> {}
+
+/** What a waiting job is to be instead. */
+export interface ChangeOptions extends Omit<AddOptions, 'key' | 'ifTaken' | 'onceMs'> {
+  readonly data?: unknown;
+}
+
+export interface ListOptions {
+  readonly name?: string;
+  readonly key?: string;
+  /** One, or some of them. */
+  readonly state?: JobState | readonly JobState[];
+  /** Those added before the job with this id: the last one of a page, for the next page. */
+  readonly before?: string;
+  /** Defaults to 100. */
+  readonly limit?: number;
+}
+
 export const millisecondsAt = (instant: Instant): number =>
   instant instanceof Date ? instant.getTime() : instant.epochMilliseconds;
 
 /** A timer takes no longer one. */
 const LONGEST_MS = 2 ** 31 - 1;
 
+/** JSON would make null of the rest, which is no time at all. */
+export function finite(name: string, value: number): number {
+  if (!Number.isFinite(value)) {
+    throw new RangeError(`${name}: a time, not ${String(value)}`);
+  }
+
+  return value;
+}
+
 /** A priority, as the table's column holds it. */
 export function wholeNumber(name: string, value: number): number {
   if (!Number.isInteger(value) || Math.abs(value) > LONGEST_MS) {
     throw new RangeError(`${name}: a whole number, not ${String(value)}`);
+  }
+
+  return value;
+}
+
+/** Throws on a pause that is none; a function is asked as the runs fail. */
+export function backoffOf(value: Backoff): Backoff {
+  if (typeof value === 'number') {
+    return positive('backoffMs', value);
+  }
+
+  if (typeof value !== 'function') {
+    if (value.length === 0) {
+      throw new RangeError('backoffMs: an empty list');
+    }
+
+    for (const attempt of value.keys()) {
+      pauseAfter(value, attempt + 1, undefined);
+    }
   }
 
   return value;
