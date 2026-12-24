@@ -1,5 +1,11 @@
 # @jobber-space/components
 
+## 0.0.19
+
+### Patch Changes
+
+- 6617a33: Dependencies updated: `libphonenumber-js` ^1.13.19 (components), Tiptap ^3.35.3 (editor), `@babel/parser` ^8.1.9 (i18n).
+
 ## 0.0.18
 
 ### Patch Changes
