@@ -9,7 +9,9 @@ export type {
   JobLog,
   JobRun,
   JobsOptions,
+  RateLimit,
+  RepeatOptions,
   ScheduleOptions,
 } from './options.js';
 export type { Query } from './query.js';
-export type { FailedJob, JobStats, JobStatus } from './store.js';
+export type { FailedJob, JobHour, JobSchedule, JobStats, JobStatus } from './store.js';

@@ -7,41 +7,49 @@ import { rowsOf } from './query.js';
  * role the app connects as. A schema newer than the code is fine, as a migration only adds.
  */
 
-/** The columns of `jobs.job`: a test holds them to the contract. */
-export const COLUMNS = [
-  'id',
-  'name',
-  'data',
-  'key',
-  'slot',
-  'state',
-  'run_at',
-  'attempts',
-  'claims',
-  'locked_until',
-  'error',
-  'created_at',
-  'finished_at',
-] as const;
+/** The columns of each table: a test holds them to the contract. */
+export const COLUMNS = {
+  job: [
+    'id',
+    'name',
+    'data',
+    'key',
+    'slot',
+    'state',
+    'run_at',
+    'attempts',
+    'claims',
+    'locked_until',
+    'started_at',
+    'error',
+    'created_at',
+    'finished_at',
+  ],
+  queue: ['name', 'paused', 'switched_at', 'window_at', 'window_runs'],
+  schedule: ['name', 'key', 'pattern', 'time_zone', 'data', 'next_at', 'created_at'],
+  history: ['name', 'hour', 'done', 'failed', 'run_ms'],
+} as const;
 
 /** By name alone: a function that changes gets a new one. */
-const FUNCTIONS = ['claim_within', 'retry_failed'] as const;
+const FUNCTIONS = ['claim_limited', 'retry_failed'] as const;
 
 /** Throws where the schema isn't there, or is older than this code. */
 export async function assertMigrated(query: Query): Promise<void> {
   const [found] = await rowsOf<{ columns: string[]; functions: string[] }>(
     query,
     `SELECT json_build_object(
-       'columns', (SELECT coalesce(json_agg(a.attname), '[]') FROM pg_attribute a
+       'columns', (SELECT coalesce(json_agg(c.relname || '.' || a.attname), '[]') FROM pg_attribute a
          JOIN pg_class c ON c.oid = a.attrelid JOIN pg_namespace n ON n.oid = c.relnamespace
-         WHERE n.nspname = 'jobs' AND c.relname = 'job' AND a.attnum > 0 AND NOT a.attisdropped),
+         WHERE n.nspname = 'jobs' AND c.relkind = 'r' AND a.attnum > 0 AND NOT a.attisdropped),
        'functions', (SELECT coalesce(json_agg(p.proname), '[]') FROM pg_proc p
          JOIN pg_namespace n ON n.oid = p.pronamespace WHERE n.nspname = 'jobs')
      )::text AS row`,
   );
 
   const missing = [
-    ...COLUMNS.filter((name) => !found?.columns.includes(name)).map((name) => `job.${name}`),
+    ...Object.entries(COLUMNS)
+      .flatMap(([table, columns]) => columns.map((name) => `${table}.${name}`))
+      .filter((name) => !found?.columns.includes(name)),
     ...FUNCTIONS.filter((name) => !found?.functions.includes(name)).map((name) => `${name}()`),
   ];
 

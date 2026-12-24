@@ -386,7 +386,15 @@ describe('jobs', { skip }, () => {
     assert.ok(stats && stats.oldestDueMs >= 10_000 && stats.oldestDueMs < 20_000);
     assert.deepEqual(
       { ...stats, oldestDueMs: 0 },
-      { name: 'told', due: 1, later: 1, running: 0, failedLastDay: 1, oldestDueMs: 0 },
+      {
+        name: 'told',
+        due: 1,
+        later: 1,
+        running: 0,
+        paused: false,
+        failedLastDay: 1,
+        oldestDueMs: 0,
+      },
     );
 
     const [failed] = (await jobs.failed({ limit: 1000 })).filter(({ name }) => name === 'told');
@@ -492,7 +500,15 @@ describe('jobs', { skip }, () => {
     assert.ok(added && Math.abs(added.createdAt.getTime() - Date.now()) < 60_000);
     assert.deepEqual(
       { ...added, id: '', createdAt: 0 },
-      { id: '', state: 'waiting', attempts: 0, error: null, createdAt: 0, finishedAt: null },
+      {
+        id: '',
+        state: 'waiting',
+        attempts: 0,
+        error: null,
+        createdAt: 0,
+        startedAt: null,
+        finishedAt: null,
+      },
     );
 
     await db.pool.query(`UPDATE jobs.job SET run_at = now() WHERE name = 'asked' AND key = 'k'`);
@@ -506,7 +522,7 @@ describe('jobs', { skip }, () => {
     const done = await latest();
     assert.equal(done?.id, added.id);
     assert.equal(done.error, null);
-    assert.ok(done.finishedAt instanceof Date);
+    assert.ok(done.startedAt && done.finishedAt && done.startedAt <= done.finishedAt);
 
     // A job added later and done, and the older one, which failed, run again.
     await db.pool.query(
@@ -514,6 +530,99 @@ describe('jobs', { skip }, () => {
          ('asked', '{}', 'again', 'waiting', NULL), ('asked', '{}', 'again', 'done', now())`,
     );
     assert.equal((await jobs.latest('asked', 'again'))?.state, 'waiting');
+  });
+
+  test('a paused name runs nothing in any process, until it is resumed', async () => {
+    const jobs = db.jobs();
+    const seen: unknown[] = [];
+
+    for (const queue of [jobs, db.jobs()]) {
+      queue.handle('held', async (data) => void seen.push(data));
+      queue.handle('held-limited', async (data) => void seen.push(data), { globalConcurrency: 1 });
+      queue.handle('free', async (data) => void seen.push(data));
+    }
+
+    assert.equal(await jobs.resume('held'), false);
+    assert.equal(await jobs.pause('held'), true);
+    assert.equal(await jobs.pause('held'), false);
+    await jobs.pause('held-limited');
+
+    const stats = (await jobs.stats()).find(({ name }) => name === 'held');
+    assert.deepEqual(stats && [stats.paused, stats.due, stats.later, stats.running], [
+      true,
+      0,
+      0,
+      0,
+    ]);
+
+    await jobs.add('held', 'held');
+    await jobs.add('held-limited', 'limited');
+    await jobs.start();
+    await jobs.add('free', 'free');
+    await until(() => seen.length === 1, 'the free one');
+    await sleep(100);
+    assert.deepEqual(seen, ['free']);
+    // The claim that counts looks too: the pause may come after the poll asked what is due.
+    const { rowCount } = await db.pool.query(
+      `SELECT FROM jobs.claim_limited('held-limited', 1, 60, 1, 0, 0)`,
+    );
+    assert.equal(rowCount, 0);
+
+    assert.equal(await jobs.resume('held'), true);
+    await jobs.resume('held-limited');
+    await until(() => seen.length === 3, 'the held ones');
+  });
+
+  test('a job that waited out a pause is not stranded', async () => {
+    const jobs = db.jobs();
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, run_at) SELECT name, '{}', now() - interval '4 days'
+       FROM unnest(ARRAY['paused-long', 'resumed-now', 'resumed-long-ago']) name`,
+    );
+    await jobs.pause('paused-long');
+    await jobs.pause('resumed-now');
+    await jobs.resume('resumed-now');
+    await jobs.pause('resumed-long-ago');
+    await jobs.resume('resumed-long-ago');
+    await db.pool.query(
+      `UPDATE jobs.queue SET switched_at = now() - interval '4 days' WHERE name = 'resumed-long-ago'`,
+    );
+    await jobs.start();
+    await until(async () => (await stateOf('resumed-long-ago'))[0] === 'failed', 'it is stranded');
+
+    assert.deepEqual(await stateOf('paused-long'), ['waiting']);
+    assert.deepEqual(await stateOf('resumed-now'), ['waiting']);
+  });
+
+  test('rateLimit holds in all processes together, window after window', async () => {
+    const at: number[] = [];
+
+    for (let i = 0; i < 7; i++) {
+      // oxlint-disable-next-line no-await-in-loop
+      await db.jobs().add('rated', {});
+    }
+
+    await Promise.all(
+      Array.from({ length: 3 }, () => {
+        const jobs = db.jobs();
+
+        jobs.handle('rated', async () => void at.push(Date.now()), {
+          concurrency: 5,
+          rateLimit: { runs: 3, perMs: 700 },
+        });
+
+        return jobs.start();
+      }),
+    );
+    await until(() => at.length === 3, 'the first window');
+    await sleep(200);
+    assert.equal(at.length, 3);
+    await until(() => at.length === 7, 'the rest');
+
+    // Three, three, one; the clocks' slack aside, a window apart.
+    assert.ok(at[3]! - at[0]! >= 600, `second window after ${String(at[3]! - at[0]!)} ms`);
+    assert.ok(at[6]! - at[3]! >= 600, `third window after ${String(at[6]! - at[3]!)} ms`);
   });
 
   test('a retry beside a job of its key not yet committed is refused, not thrown', async () => {
@@ -615,6 +724,20 @@ describe('jobs', { skip }, () => {
     await until(() => ran, 'the job after the outage');
     assert.equal(lines.filter((line) => line === 'Polling failed').length, 1);
     assert.equal(lines.filter((line) => line === 'Polling again').length, 1);
+  });
+
+  test('limits that make no sense are refused', () => {
+    const jobs = newJobs({ query: db.query });
+
+    for (const options of [
+      { rateLimit: { runs: 0, perMs: 1000 } },
+      { rateLimit: { runs: 1, perMs: 0 } },
+      { globalConcurrency: 0 },
+    ]) {
+      assert.throws(() => {
+        jobs.handle('refused', async () => {}, options);
+      }, RangeError);
+    }
   });
 
   test('options that make no sense are refused', () => {

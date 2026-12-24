@@ -5,17 +5,20 @@ imported here, and no other package imports this one. Node alone; lint keeps the
 Prisma out of all but `control.ts` and `runtime.ts`.
 
 - **A file a part.** `jobs.ts` (`newJobs`, what an app calls), `worker.ts` (the poll, a run's life, the stop), `store.ts`
-  (every statement on `jobs.job`), `schema.ts` (what the code needs of it, checked at `start`), `contract.prisma` (the
-  table), `control.ts` (the Prisma extension, for an app's `prisma.config.ts`), `runtime.ts` (the same for its
+  (every statement on the tables), `schema.ts` (what the code needs of it, checked at `start`), `contract.prisma` (the
+  tables), `control.ts` (the Prisma extension, for an app's `prisma.config.ts`), `runtime.ts` (the same for its
   client), `cron.ts`, `options.ts`, `errors.ts`, `query.ts`.
 - **The app gives `query`, and nothing else.** Any driver or ORM must be able to carry a statement: `$n` each once and in
   order, values that are strings and numbers (never null, an array or a date), rows of one text column `row` with JSON. The
   tests check the placeholders of every statement they run. What needs several statements in one transaction is a
-  function in the schema (`claim_within`, `retry_failed`), as `query` promises none.
+  function in the schema (`claim_limited`, `retry_failed`), as `query` promises none.
 - **The database's clock.** What is due, lost or old is decided by `now()` in SQL, never by a process's own time.
 - **A run writes by `claims`,** which every claim raises and nothing lowers. `attempts` is no such mark: a stop and a
   postponement give one back.
-- **A change of the table is a new migration.** Edit `src/contract.prisma`, then `pnpm contract:emit` and
+- **A table for what a process can't know alone.** `job` is the queue; `queue` holds a name's pause and rate window,
+  `schedule` what the app scheduled as it ran, `history` the counts of the hours that are over. What the code says
+  (handlers, `every`) is in no table.
+- **A change of a table is a new migration.** Edit `src/contract.prisma`, then `pnpm contract:emit` and
   `pnpm migration:plan --name <what> --from <hash>`, the `to` of the last `migration.json`: without `--from` it is planned
   from an empty database. A function goes in by hand, as in the first `migration.ts`; run that file with `node` after an
   edit. Then `COLUMNS` in `schema.ts`. Nothing in `migrations/` and `src/generated/` is edited otherwise.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 // Internal, so read from the build: an app gives a pattern to `every` alone.
-import { cronFiresAt, parseCron } from '../dist/cron.js';
+import { cronFiresAt, nextFire, parseCron } from '../dist/cron.js';
 
 /** When a pattern fires from one instant up to another, in UTC. */
 function fires(pattern: string, timeZone: string, from: string, to: string): string[] {
@@ -96,4 +96,56 @@ test('what cannot be read is refused', () => {
   }
 
   assert.throws(() => parseCron('* * * * *', 'Mars/Base'), RangeError);
+});
+
+test('the next time is the first that fires, over a change of the clock too', () => {
+  const zones = [
+    'UTC',
+    'Europe/Berlin',
+    'America/New_York',
+    'Australia/Lord_Howe',
+    'Asia/Kathmandu',
+  ];
+  const patterns = [
+    '30 2 * * *',
+    '15 1 * * *',
+    '*/20 * * * *',
+    '5 0 0 1 * *',
+    '0 9 * * 1',
+    '7,9 3 2 * * 0',
+  ];
+
+  for (const timeZone of zones) {
+    for (const pattern of patterns) {
+      const cron = parseCron(pattern, timeZone);
+
+      for (const day of [
+        '2026-03-08',
+        '2026-03-29',
+        '2026-04-04',
+        '2026-10-03',
+        '2026-10-25',
+        '2026-11-01',
+      ]) {
+        const after = Date.parse(`${day}T00:00:07Z`) / 1000;
+        const next = nextFire(cron, after)!;
+        let first = after + 1;
+
+        while (first < next && !cronFiresAt(cron, first)) {
+          first++;
+        }
+
+        assert.equal(next, first, `${pattern} ${timeZone} ${day}`);
+        assert.ok(cronFiresAt(cron, next));
+      }
+    }
+  }
+});
+
+test('a day that is years away is found, one that never comes is not', () => {
+  const next = (pattern: string, after: string) =>
+    nextFire(parseCron(pattern, 'UTC'), Date.parse(after) / 1000);
+
+  assert.equal(next('0 0 29 2 *', '2096-03-01T00:00Z'), Date.parse('2104-02-29T00:00Z') / 1000);
+  assert.equal(next('0 0 30 2 *', '2026-01-01T00:00Z'), undefined);
 });

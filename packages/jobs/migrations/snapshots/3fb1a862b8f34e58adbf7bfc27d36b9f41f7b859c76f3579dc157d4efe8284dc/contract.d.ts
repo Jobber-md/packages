@@ -14,7 +14,7 @@
   TypeMaps as TypeMapsType,
 } from '@prisma/orm-postgres/contract-types';
 export type StorageHash =
-  StorageHashBase<'f69a9377591c7b769a1dad32faf6a00dc35817b68a6954302fdd4611cb16a259'>;
+  StorageHashBase<'3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -316,6 +316,14 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
   'input'
 >;
 export namespace Models {
+  export type jobs_History = {
+    done: FieldOutputTypes['jobs']['History']['done'];
+    failed: FieldOutputTypes['jobs']['History']['failed'];
+    hour: FieldOutputTypes['jobs']['History']['hour'];
+    name: FieldOutputTypes['jobs']['History']['name'];
+    runMs: FieldOutputTypes['jobs']['History']['runMs'];
+    readonly [RelationKeys]?: never;
+  };
   export type jobs_Job = {
     attempts: FieldOutputTypes['jobs']['Job']['attempts'];
     claims: FieldOutputTypes['jobs']['Job']['claims'];
@@ -329,11 +337,37 @@ export namespace Models {
     name: FieldOutputTypes['jobs']['Job']['name'];
     runAt: FieldOutputTypes['jobs']['Job']['runAt'];
     slot: FieldOutputTypes['jobs']['Job']['slot'];
+    startedAt: FieldOutputTypes['jobs']['Job']['startedAt'];
     state: FieldOutputTypes['jobs']['Job']['state'];
     readonly [RelationKeys]?: never;
   };
+  export type jobs_Queue = {
+    name: FieldOutputTypes['jobs']['Queue']['name'];
+    paused: FieldOutputTypes['jobs']['Queue']['paused'];
+    switchedAt: FieldOutputTypes['jobs']['Queue']['switchedAt'];
+    windowAt: FieldOutputTypes['jobs']['Queue']['windowAt'];
+    windowRuns: FieldOutputTypes['jobs']['Queue']['windowRuns'];
+    readonly [RelationKeys]?: never;
+  };
+  export type jobs_Schedule = {
+    createdAt: FieldOutputTypes['jobs']['Schedule']['createdAt'];
+    data: FieldOutputTypes['jobs']['Schedule']['data'];
+    key: FieldOutputTypes['jobs']['Schedule']['key'];
+    name: FieldOutputTypes['jobs']['Schedule']['name'];
+    nextAt: FieldOutputTypes['jobs']['Schedule']['nextAt'];
+    pattern: FieldOutputTypes['jobs']['Schedule']['pattern'];
+    timeZone: FieldOutputTypes['jobs']['Schedule']['timeZone'];
+    readonly [RelationKeys]?: never;
+  };
 }
-export declare const models: { jobs: { Job: Models.jobs_Job } };
+export declare const models: {
+  jobs: {
+    History: Models.jobs_History;
+    Job: Models.jobs_Job;
+    Queue: Models.jobs_Queue;
+    Schedule: Models.jobs_Schedule;
+  };
+};
 export type TypeMaps = TypeMapsType<
   CodecTypes,
   QueryOperationTypes,
@@ -351,6 +385,51 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly history: {
+              columns: {
+                readonly done: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly failed: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly hour: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly run_ms: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['name', 'hour'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'history_hour_4913b1c9';
+                  readonly prefix: 'history_hour';
+                  readonly columns: readonly ['hour'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly job: {
               columns: {
                 readonly attempts: {
@@ -439,6 +518,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly started_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly state: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -486,6 +571,110 @@ type ContractBase = Omit<
               ];
               foreignKeys: readonly [];
             };
+            readonly queue: {
+              columns: {
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly paused: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly switched_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly window_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly window_runs: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['name'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly schedule: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly data: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly next_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly pattern: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly time_zone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['name', 'key'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'schedule_next_ebf7115d';
+                  readonly prefix: 'schedule_next';
+                  readonly columns: readonly ['next_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
           };
         };
       };
@@ -502,12 +691,54 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly history: { readonly namespace: 'jobs' & NamespaceId; readonly model: 'History' };
     readonly job: { readonly namespace: 'jobs' & NamespaceId; readonly model: 'Job' };
+    readonly queue: { readonly namespace: 'jobs' & NamespaceId; readonly model: 'Queue' };
+    readonly schedule: { readonly namespace: 'jobs' & NamespaceId; readonly model: 'Schedule' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly jobs: {
         readonly models: {
+          readonly History: {
+            readonly fields: {
+              readonly done: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly failed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly hour: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly runMs: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'history';
+              readonly namespaceId: 'jobs';
+              readonly fields: {
+                readonly done: { readonly column: 'done' };
+                readonly failed: { readonly column: 'failed' };
+                readonly hour: { readonly column: 'hour' };
+                readonly name: { readonly column: 'name' };
+                readonly runMs: { readonly column: 'run_ms' };
+              };
+            };
+          };
           readonly Job: {
             readonly fields: {
               readonly attempts: {
@@ -573,6 +804,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly startedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly state: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -595,7 +833,102 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly runAt: { readonly column: 'run_at' };
                 readonly slot: { readonly column: 'slot' };
+                readonly startedAt: { readonly column: 'started_at' };
                 readonly state: { readonly column: 'state' };
+              };
+            };
+          };
+          readonly Queue: {
+            readonly fields: {
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly paused: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly switchedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly windowAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly windowRuns: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'queue';
+              readonly namespaceId: 'jobs';
+              readonly fields: {
+                readonly name: { readonly column: 'name' };
+                readonly paused: { readonly column: 'paused' };
+                readonly switchedAt: { readonly column: 'switched_at' };
+                readonly windowAt: { readonly column: 'window_at' };
+                readonly windowRuns: { readonly column: 'window_runs' };
+              };
+            };
+          };
+          readonly Schedule: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly data: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly key: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nextAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
+              readonly pattern: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly timeZone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'schedule';
+              readonly namespaceId: 'jobs';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly data: { readonly column: 'data' };
+                readonly key: { readonly column: 'key' };
+                readonly name: { readonly column: 'name' };
+                readonly nextAt: { readonly column: 'next_at' };
+                readonly pattern: { readonly column: 'pattern' };
+                readonly timeZone: { readonly column: 'time_zone' };
               };
             };
           };

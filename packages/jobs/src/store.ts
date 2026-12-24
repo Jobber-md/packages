@@ -2,7 +2,7 @@ import type { Query } from './query.js';
 import { rowsOf } from './query.js';
 
 /*
- * The queue's statements on `jobs.job`. Every time is the database's clock, so processes whose
+ * The queue's statements on its tables. Every time is the database's clock, so processes whose
  * own clocks differ agree on what is due and what is lost. A run writes to its job by `claims`,
  * so one that was taken back and runs elsewhere is no longer its to change.
  */
@@ -22,6 +22,14 @@ export interface Retry {
   readonly backoffMs: number;
 }
 
+/** What a name's jobs may do in every process together; 0: no limit. */
+export interface Limits {
+  readonly running: number;
+  /** Runs started in each window of `perMs`. */
+  readonly started: number;
+  readonly perMs: number;
+}
+
 export interface LostJob {
   readonly id: string;
   readonly state: 'waiting' | 'failed';
@@ -36,6 +44,8 @@ export interface JobStats {
   /** Waiting for their time: a delay, a retry. */
   readonly later: number;
   readonly running: number;
+  /** None is taken until `resume`. */
+  readonly paused: boolean;
   readonly failedLastDay: number;
   /** How long the one due longest has waited; 0 with none. */
   readonly oldestDueMs: number;
@@ -62,8 +72,43 @@ export interface JobStatus {
   /** Why its last run failed; null once it is done, or before any did. */
   readonly error: string | null;
   readonly createdAt: Date;
+  /** When its last run began; null before the first. */
+  readonly startedAt: Date | null;
   /** Null while it waits or runs. */
   readonly finishedAt: Date | null;
+}
+
+/** A schedule that `jobs.schedule` made. */
+export interface JobSchedule {
+  readonly name: string;
+  readonly key: string;
+  readonly pattern: string;
+  readonly timeZone: string;
+  readonly data: unknown;
+  /** When its next job is added. */
+  readonly nextAt: Date;
+}
+
+/** A schedule whose time has come, with the database's time, both in seconds since the epoch. */
+export interface DueSchedule {
+  readonly name: string;
+  readonly key: string;
+  readonly pattern: string;
+  readonly timeZone: string;
+  readonly at: number;
+  readonly now: number;
+}
+
+/** How the jobs of a name ended in an hour. */
+export interface JobHour {
+  readonly name: string;
+  /** Its start. */
+  readonly hour: Date;
+  readonly done: number;
+  /** For good. One run again since may be missing. */
+  readonly failed: number;
+  /** The last runs of those done, together: over `done`, the average. */
+  readonly runMs: number;
 }
 
 /** When a job may start: so long from now, or at an instant. */
@@ -85,6 +130,8 @@ const CLAIMED = `json_build_object('id', r.id::text, 'claims', r.claims, 'attemp
 const pauseMs = (retry: Retry, attempts: number): number =>
   Math.min(LONGEST_PAUSE_MS, retry.backoffMs * 2 ** (attempts - 1)) *
   (1 - JITTER + Math.random() * 2 * JITTER);
+
+const dateOrNull = (ms: number | null): Date | null => (ms === null ? null : new Date(ms));
 
 /** Postgres's text holds no NUL. */
 const errorText = (error: string): string => error.replaceAll('\0', '').slice(0, ERROR_LENGTH);
@@ -141,11 +188,16 @@ export async function findLatestJob(
   key: string,
 ): Promise<JobStatus | null> {
   const [row] = await rowsOf<
-    Omit<JobStatus, 'createdAt' | 'finishedAt'> & { createdAt: number; finishedAt: number | null }
+    Omit<JobStatus, 'createdAt' | 'startedAt' | 'finishedAt'> & {
+      createdAt: number;
+      startedAt: number | null;
+      finishedAt: number | null;
+    }
   >(
     query,
     `SELECT json_build_object('id', id::text, 'state', state, 'attempts', attempts, 'error', error,
-       'createdAt', ${MS('created_at')}, 'finishedAt', ${MS('finished_at')})::text AS row
+       'createdAt', ${MS('created_at')}, 'startedAt', ${MS('started_at')},
+       'finishedAt', ${MS('finished_at')})::text AS row
      FROM jobs.job WHERE name = $1::text AND key = $2::text
      ORDER BY state IN ('waiting', 'running') DESC, id DESC LIMIT 1`,
     [name, key],
@@ -155,7 +207,8 @@ export async function findLatestJob(
     ? {
         ...row,
         createdAt: new Date(row.createdAt),
-        finishedAt: row.finishedAt === null ? null : new Date(row.finishedAt),
+        startedAt: dateOrNull(row.startedAt),
+        finishedAt: dateOrNull(row.finishedAt),
       }
     : null;
 }
@@ -176,12 +229,107 @@ export async function insertTick(query: Query, name: string, second: number): Pr
   return written.length > 0;
 }
 
-/** Names with a job that may start now. */
+/** Made, or changed: its next time stays unless its pattern or zone is another. */
+export async function putSchedule(
+  query: Query,
+  schedule: {
+    name: string;
+    key: string;
+    pattern: string;
+    timeZone: string;
+    data: string;
+    next: number;
+  },
+): Promise<void> {
+  await query(
+    `INSERT INTO jobs.schedule AS s (name, key, pattern, time_zone, data, next_at)
+     VALUES ($1::text, $2::text, $3::text, $4::text, $5::text::jsonb, to_timestamp($6::float8))
+     ON CONFLICT (name, key) DO UPDATE SET pattern = excluded.pattern,
+       time_zone = excluded.time_zone, data = excluded.data,
+       next_at = CASE WHEN (s.pattern, s.time_zone) = (excluded.pattern, excluded.time_zone)
+         THEN s.next_at ELSE excluded.next_at END`,
+    [
+      schedule.name,
+      schedule.key,
+      schedule.pattern,
+      schedule.timeZone,
+      schedule.data,
+      schedule.next,
+    ],
+  );
+}
+
+export async function deleteSchedule(query: Query, name: string, key: string): Promise<boolean> {
+  const deleted = await rowsOf(
+    query,
+    `DELETE FROM jobs.schedule WHERE name = $1::text AND key = $2::text
+     RETURNING to_json(key)::text AS row`,
+    [name, key],
+  );
+
+  return deleted.length > 0;
+}
+
+export async function findSchedules(query: Query, name: string): Promise<JobSchedule[]> {
+  const rows = await rowsOf<Omit<JobSchedule, 'nextAt'> & { nextAt: number }>(
+    query,
+    `SELECT json_build_object('name', name, 'key', key, 'pattern', pattern, 'timeZone', time_zone,
+       'data', data, 'nextAt', ${MS('next_at')})::text AS row
+     FROM jobs.schedule WHERE name = $1::text ORDER BY key`,
+    [name],
+  );
+
+  return rows.map((row) => ({ ...row, nextAt: new Date(row.nextAt) }));
+}
+
+/** The longest due first, up to `limit`. */
+export function findDueSchedules(query: Query, limit: number): Promise<DueSchedule[]> {
+  return rowsOf<DueSchedule>(
+    query,
+    `SELECT json_build_object('name', name, 'key', key, 'pattern', pattern, 'timeZone', time_zone,
+       'at', extract(epoch FROM next_at)::float8,
+       'now', floor(extract(epoch FROM now()))::float8)::text AS row
+     FROM jobs.schedule WHERE next_at <= now() ORDER BY next_at LIMIT $1::int4`,
+    [limit],
+  );
+}
+
+/**
+ * Moves a due schedule on to `next` and adds its job, in one statement: whichever process comes
+ * first, and none if the schedule was changed or deleted meanwhile. No job while the one before it
+ * waits or runs, as its key is the same.
+ */
+export async function fireSchedule(query: Query, due: DueSchedule, next: number): Promise<void> {
+  await query(
+    `WITH moved AS (
+       UPDATE jobs.schedule SET next_at = to_timestamp($1::float8)
+       WHERE name = $2::text AND key = $3::text AND pattern = $4::text AND time_zone = $5::text
+         AND next_at = to_timestamp($6::float8)
+       RETURNING name, key, data
+     )
+     INSERT INTO jobs.job (name, key, data) SELECT name, key, data FROM moved
+     ON CONFLICT DO NOTHING`,
+    [next, due.name, due.key, due.pattern, due.timeZone, due.at],
+  );
+}
+
+/** A schedule this process can't read, put off by an hour, so it holds up no other. */
+export async function putOffSchedule(query: Query, due: DueSchedule): Promise<void> {
+  await query(
+    `UPDATE jobs.schedule SET next_at = now() + interval '1 hour'
+     WHERE name = $1::text AND key = $2::text AND next_at = to_timestamp($3::float8)`,
+    [due.name, due.key, due.at],
+  );
+}
+
+/** Names with a job that may start now, but for those paused. */
 export function findDueNames(query: Query): Promise<string[]> {
   return rowsOf<string>(
     query,
-    `SELECT to_json(name)::text AS row FROM jobs.job
-     WHERE state = 'waiting' AND run_at <= now() GROUP BY name`,
+    `SELECT to_json(j.name)::text AS row FROM jobs.job j
+     WHERE j.state = 'waiting' AND j.run_at <= now()
+       AND NOT EXISTS (SELECT FROM jobs.queue q WHERE q.name = j.name AND q.paused)
+     GROUP BY j.name`,
   );
 }
 
@@ -195,14 +343,15 @@ export function claimJobs(
   return rowsOf<ClaimedJob>(
     query,
     `WITH due AS MATERIALIZED (
-       SELECT id FROM jobs.job
-       WHERE name = $1::text AND state = 'waiting' AND run_at <= now()
-       ORDER BY run_at, id
+       SELECT j.id FROM jobs.job j
+       WHERE j.name = $1::text AND j.state = 'waiting' AND j.run_at <= now()
+         AND NOT EXISTS (SELECT FROM jobs.queue q WHERE q.name = j.name AND q.paused)
+       ORDER BY j.run_at, j.id
        LIMIT $2::int4
        FOR UPDATE SKIP LOCKED
      ), r AS (
        UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,
-         locked_until = now() + make_interval(secs => $3::float8 / 1000)
+         started_at = now(), locked_until = now() + make_interval(secs => $3::float8 / 1000)
        FROM due WHERE j.id = due.id
        RETURNING j.*
      )
@@ -211,19 +360,20 @@ export function claimJobs(
   );
 }
 
-/** As `claimJobs`, with no more than `most` of the name running in every process together. */
-export function claimJobsWithin(
+/** As `claimJobs`, within what the name may do in every process together. */
+export function claimLimitedJobs(
   query: Query,
   name: string,
   limit: number,
   leaseMs: number,
-  most: number,
+  limits: Limits,
 ): Promise<ClaimedJob[]> {
   return rowsOf<ClaimedJob>(
     query,
     `SELECT ${CLAIMED}
-     FROM jobs.claim_within($1::text, $2::int4, $3::float8 / 1000, $4::int4) r`,
-    [name, limit, leaseMs, most],
+     FROM jobs.claim_limited($1::text, $2::int4, $3::float8 / 1000, $4::int4, $5::int4,
+       $6::float8 / 1000) r`,
+    [name, limit, leaseMs, limits.running, limits.started, limits.perMs],
   );
 }
 
@@ -358,6 +508,60 @@ export async function releaseLostJobs(query: Query, name: string): Promise<numbe
   return released.length;
 }
 
+/** Where `jobs.history` ends: the hours from here on are counted from the jobs themselves. */
+const HISTORY_END = `coalesce((SELECT max(hour) + interval '1 hour' FROM jobs.history), '-infinity')`;
+
+/** The hour of UTC: `date_trunc` without a zone goes by the session's. */
+const HOUR = `date_trunc('hour', finished_at, 'UTC')`;
+
+const COUNTS = `count(*) FILTER (WHERE state = 'done') AS done,
+  count(*) FILTER (WHERE state = 'failed') AS failed,
+  coalesce(round(sum(extract(epoch FROM finished_at - started_at) * 1000)
+    FILTER (WHERE state = 'done')), 0) AS run_ms`;
+
+/**
+ * Writes down the hours that are over, before their jobs are deleted. Five minutes past the hour:
+ * a job's end is the time its statement began, and is seen a little later.
+ */
+export async function recordHistory(query: Query): Promise<void> {
+  await query(
+    `INSERT INTO jobs.history (name, hour, done, failed, run_ms)
+     SELECT name, ${HOUR}, ${COUNTS} FROM jobs.job
+     WHERE finished_at IS NOT NULL AND finished_at >= ${HISTORY_END}
+       AND finished_at < date_trunc('hour', now() - interval '5 minutes', 'UTC')
+     GROUP BY 1, 2 ON CONFLICT DO NOTHING`,
+    [],
+  );
+}
+
+export async function deleteHistory(query: Query, keepMs: number): Promise<void> {
+  await query(
+    `DELETE FROM jobs.history WHERE hour < now() - make_interval(secs => $1::float8 / 1000)`,
+    [keepMs],
+  );
+}
+
+/** From the hour of `since`, milliseconds since the epoch; of every name where `name` is empty. */
+export async function findHistory(query: Query, since: number, name: string): Promise<JobHour[]> {
+  const rows = await rowsOf<Omit<JobHour, 'hour'> & { hour: number }>(
+    query,
+    `SELECT json_build_object('name', h.name, 'hour', ${MS('h.hour')}, 'done', h.done,
+       'failed', h.failed, 'runMs', h.run_ms)::text AS row
+     FROM (
+       SELECT name, hour, done, failed, run_ms FROM jobs.history
+       UNION ALL
+       SELECT name, ${HOUR}, ${COUNTS} FROM jobs.job
+       WHERE finished_at IS NOT NULL AND finished_at >= ${HISTORY_END} GROUP BY 1, 2
+     ) h
+     WHERE h.hour >= date_trunc('hour', to_timestamp($1::float8 / 1000), 'UTC')
+       AND h.name = coalesce(nullif($2::text, ''), h.name)
+     ORDER BY h.hour, h.name`,
+    [since, name],
+  );
+
+  return rows.map((row) => ({ ...row, hour: new Date(row.hour) }));
+}
+
 /** Deletes jobs done, and jobs failed, longer ago than each is kept. */
 export async function deleteFinishedJobs(
   query: Query,
@@ -373,7 +577,8 @@ export async function deleteFinishedJobs(
 
 /**
  * Jobs due for longer than `afterMs` that no process took: their code was removed. Failed, so they
- * are seen and cleaned up. Never those of a name this process runs. How many.
+ * are seen and cleaned up. Never those of a name this process runs, nor of one that is paused or
+ * was in that time: they waited for no process. How many.
  */
 export async function failStrandedJobs(
   query: Query,
@@ -382,15 +587,35 @@ export async function failStrandedJobs(
 ): Promise<number> {
   const failed = await rowsOf(
     query,
-    `UPDATE jobs.job SET state = 'failed', finished_at = now(),
+    `WITH v AS (SELECT now() - make_interval(secs => $1::float8 / 1000) AS since)
+     UPDATE jobs.job j SET state = 'failed', finished_at = now(),
        error = 'No handler: no process took it'
-     WHERE state = 'waiting' AND run_at < now() - make_interval(secs => $1::float8 / 1000)
-       AND name NOT IN (SELECT jsonb_array_elements_text($2::text::jsonb))
-     RETURNING id::text AS row`,
+     FROM v
+     WHERE j.state = 'waiting' AND j.run_at < v.since
+       AND j.name NOT IN (SELECT jsonb_array_elements_text($2::text::jsonb))
+       AND NOT EXISTS (SELECT FROM jobs.queue q
+         WHERE q.name = j.name AND (q.paused OR q.switched_at > v.since))
+     RETURNING j.id::text AS row`,
     [afterMs, JSON.stringify(handled)],
   );
 
   return failed.length;
+}
+
+/** Whether it changed: false where the name was so already. */
+export async function setPaused(query: Query, name: string, paused: boolean): Promise<boolean> {
+  const changed = await rowsOf(
+    query,
+    `INSERT INTO jobs.queue AS q (name, paused, switched_at)
+     SELECT $1::text, v.paused, now() FROM (SELECT $2::text::boolean AS paused) v
+     WHERE v.paused OR EXISTS (SELECT FROM jobs.queue e WHERE e.name = $3::text AND e.paused)
+     ON CONFLICT (name) DO UPDATE SET paused = excluded.paused, switched_at = excluded.switched_at
+       WHERE q.paused <> excluded.paused
+     RETURNING to_json(q.name)::text AS row`,
+    [name, String(paused), name],
+  );
+
+  return changed.length > 0;
 }
 
 export function findStats(query: Query): Promise<JobStats[]> {
@@ -401,11 +626,17 @@ export function findStats(query: Query): Promise<JobStats[]> {
        'due', count(*) FILTER (WHERE state = 'waiting' AND run_at <= now()),
        'later', count(*) FILTER (WHERE state = 'waiting' AND run_at > now()),
        'running', count(*) FILTER (WHERE state = 'running'),
+       'paused', bool_or(state IS NULL),
        'failedLastDay', count(*) FILTER (WHERE state = 'failed' AND finished_at > now() - interval '1 day'),
        'oldestDueMs', coalesce(greatest(0, ${MS('now()')}
          - ${MS(`min(run_at) FILTER (WHERE state = 'waiting' AND run_at <= now())`)}), 0)
      )::text AS row
-     FROM jobs.job GROUP BY name ORDER BY name`,
+     FROM (
+       SELECT name, state, run_at, finished_at FROM jobs.job
+       UNION ALL
+       -- A paused name is told of with no job too.
+       SELECT name, NULL, NULL, NULL FROM jobs.queue WHERE paused
+     ) j GROUP BY name ORDER BY name`,
   );
 }
 
