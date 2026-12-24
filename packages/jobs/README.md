@@ -172,6 +172,22 @@ What a handler throws is a failed run. Two errors say something else:
 | `delayMs`, `runAt` | Not before so long from now, or an instant: a `Date` or a `Temporal.Instant`.                           |
 | `query`            | The transaction to write it in (above).                                                                 |
 
+**Joining a job that waits.** `jobs.append(name, key, field, value)` adds `value` to the list `field` in the data of the
+job with that key, if it still waits: many changes make one job, and it knows of each. It tells whether one was waiting; a
+job that runs has its data already. In a transaction as `add` is, with `query` among its options too.
+
+```ts
+const added = await jobs.add(
+  'announce',
+  { postId, by: [userId] },
+  { key: postId, delayMs: 600_000 },
+);
+
+if (!added) {
+  await jobs.append('announce', postId, 'by', userId);
+}
+```
+
 ## Schedules
 
 `jobs.every(name, pattern, run, options)`: `minute hour day month weekday`, or six fields with the second first; numbers,
@@ -189,6 +205,9 @@ What a handler throws is a failed run. Two errors say something else:
 
 - `jobs.stats()`: by name, how many are due, wait for later, run, and failed in the last day, and how long the oldest due one
   has waited.
+- `jobs.latest(name, key)`: where the job with that key stands, for a page that shows it: its `state` (`waiting`, `running`,
+  `done`, `failed`), `attempts`, the last run's `error`, and when it was added and finished. The live one, or else the last
+  added; null once that is deleted.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.
 - `jobs.polledAt()`: when this process last asked the table, for a health check.
 - `log`: `(level, message, fields) => void`. Without it, warnings and errors go to the console.

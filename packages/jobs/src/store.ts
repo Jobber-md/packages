@@ -52,6 +52,20 @@ export interface FailedJob {
   readonly finishedAt: Date;
 }
 
+/** Where a job stands. */
+export interface JobStatus {
+  readonly id: string;
+  /** `waiting` between its runs too: `error` says that the last one failed. */
+  readonly state: 'waiting' | 'running' | 'done' | 'failed';
+  /** The runs that count, the one under way included. */
+  readonly attempts: number;
+  /** Why its last run failed; null once it is done, or before any did. */
+  readonly error: string | null;
+  readonly createdAt: Date;
+  /** Null while it waits or runs. */
+  readonly finishedAt: Date | null;
+}
+
 /** When a job may start: so long from now, or at an instant. */
 export type RunAt = { readonly delayMs: number } | { readonly at: number };
 
@@ -94,6 +108,56 @@ export async function insertJob(
   );
 
   return written.length > 0;
+}
+
+/**
+ * Adds `value`, as JSON, to the list `field` in the data of the waiting job with that key. A claim
+ * passes over a row being changed, so the run that comes has the value. Whether one was waiting.
+ */
+export async function appendToWaiting(
+  query: Query,
+  job: { name: string; key: string; field: string; value: string },
+): Promise<boolean> {
+  const changed = await rowsOf(
+    query,
+    `UPDATE jobs.job j SET data = jsonb_set(j.data, ARRAY[v.field],
+       coalesce(nullif(j.data -> v.field, 'null'), '[]') || jsonb_build_array(v.value))
+     FROM (SELECT $1::text AS field, $2::text::jsonb AS value) v
+     WHERE j.name = $3::text AND j.key = $4::text AND j.state = 'waiting'
+     RETURNING j.id::text AS row`,
+    [job.field, job.value, job.name, job.key],
+  );
+
+  return changed.length > 0;
+}
+
+/**
+ * The live job of the name with that key, or else the last one added: an older one that failed may
+ * be the live one, run again.
+ */
+export async function findLatestJob(
+  query: Query,
+  name: string,
+  key: string,
+): Promise<JobStatus | null> {
+  const [row] = await rowsOf<
+    Omit<JobStatus, 'createdAt' | 'finishedAt'> & { createdAt: number; finishedAt: number | null }
+  >(
+    query,
+    `SELECT json_build_object('id', id::text, 'state', state, 'attempts', attempts, 'error', error,
+       'createdAt', ${MS('created_at')}, 'finishedAt', ${MS('finished_at')})::text AS row
+     FROM jobs.job WHERE name = $1::text AND key = $2::text
+     ORDER BY state IN ('waiting', 'running') DESC, id DESC LIMIT 1`,
+    [name, key],
+  );
+
+  return row
+    ? {
+        ...row,
+        createdAt: new Date(row.createdAt),
+        finishedAt: row.finishedAt === null ? null : new Date(row.finishedAt),
+      }
+    : null;
 }
 
 /**
