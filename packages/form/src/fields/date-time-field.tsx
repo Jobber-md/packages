@@ -18,7 +18,7 @@ import { DateTimePicker, DateTimePickerTime } from '@jobber-space/components/dat
 import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
 import { FormField } from '../form-field.js';
-import { useControlIssue } from '../use-form.js';
+import { useControlIssue, useControlResets } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
 interface DateTimeFieldProps {
@@ -79,6 +79,7 @@ export const DateTimeField = memo(function DateTimeField({
   chooseText,
 }: DateTimeFieldProps) {
   const refuse = useControlIssue(field);
+  const resets = useControlResets(field);
   const labelId = useId();
   const triggerId = useId();
 
@@ -88,6 +89,8 @@ export const DateTimeField = memo(function DateTimeField({
         <>
           <FieldLabel id={labelId}>{label}</FieldLabel>
           <DateTimePicker
+            // A time typed before any day is no value, so a reset empties it with a new picker.
+            key={resets}
             value={value}
             onValueChange={(next) => onValueChange(next)}
             required={required}

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { partState } from '@ui-sdk/core/renderer';
 import { usePart } from '@ui-sdk/react/primitive';
-import { createElement } from 'react';
+import { Children, cloneElement, createElement, isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
@@ -21,12 +21,16 @@ import { DateTimePicker, DateTimePickerTime } from '../dist/components/date-time
  * React would. What comes after that part shows the picker as it is then.
  */
 
+// ui-sdk asks whether a part's element is one, to write its text itself: here none is.
+globalThis.HTMLInputElement ??= class {};
+
 /* What React hands a handler: its own event over the browser's, both with the same target. */
-function reactEvent(type, { target, relatedTarget = null } = {}) {
-  const nativeEvent = new Event(type, { cancelable: type === 'click' });
+function reactEvent(type, { target, relatedTarget = null, key } = {}) {
+  const nativeEvent = new Event(type, { cancelable: type !== 'focusout' });
 
   Object.defineProperty(nativeEvent, 'target', { value: target });
   Object.defineProperty(nativeEvent, 'relatedTarget', { value: relatedTarget });
+  Object.defineProperty(nativeEvent, 'key', { value: key });
 
   return {
     type,
@@ -34,6 +38,7 @@ function reactEvent(type, { target, relatedTarget = null } = {}) {
     target,
     currentTarget: target,
     relatedTarget,
+    key,
     preventDefault: () => nativeEvent.preventDefault(),
     isDefaultPrevented: () => nativeEvent.defaultPrevented,
   };
@@ -65,6 +70,7 @@ function segments(values, hidden) {
 function run(props, act) {
   const values = [];
   const seen = [];
+  const parts = [];
   let time;
   let clear;
 
@@ -105,6 +111,13 @@ function run(props, act) {
   const Act = () => {
     act({
       setTime: (next) => seen[0].setTime(next, { reason: 'input-change' }),
+      // ui-sdk takes a key only in a part that has its element, which React would hand its ref.
+      backspace(index) {
+        const element = new EventTarget();
+
+        parts[index].ref(element);
+        parts[index].onKeyDown(reactEvent('keydown', { target: element, key: 'Backspace' }));
+      },
       leave: (inputs, relatedTarget) =>
         time.onBlur?.(reactEvent('focusout', { target: inputs[0], relatedTarget })),
       clear: () => clear.onClick(reactEvent('click')),
@@ -113,10 +126,37 @@ function run(props, act) {
     return null;
   };
 
+  // The hour, the minutes and AM/PM, wherever ui-sdk puts them, with the props of their inputs.
+  const withParts = (children) =>
+    Children.map(children, (child) => {
+      if (!isValidElement(child)) {
+        return child;
+      }
+
+      // The `:` between them is no part.
+      if (child.props.segment?.type === 'literal') {
+        return child;
+      }
+
+      if (!child.props.segment) {
+        return child.props.children
+          ? cloneElement(child, undefined, withParts(child.props.children))
+          : child;
+      }
+
+      return cloneElement(child, {
+        render: (given) => {
+          parts.push(given);
+
+          return createElement('input', given);
+        },
+      });
+    });
+
   const renderTime = ({ children, ...given }) => {
     time = given;
 
-    return createElement('div', null, children);
+    return createElement('div', null, withParts(children));
   };
 
   const renderClear = (given) => {
@@ -180,7 +220,13 @@ test('an empty time is refused only with a day to keep it for', () => {
     { defaultValue: null, refused: false },
     { defaultValue: '2026-11-20T09:45', refused: true },
   ]) {
-    const { after } = run({ defaultValue }, ({ leave }) => leave(segments(['', '', ''], '')));
+    const { after } = run({ defaultValue }, ({ backspace, leave }) => {
+      if (defaultValue) {
+        backspace(0);
+      }
+
+      leave(segments(['', '', ''], ''));
+    });
 
     assert.equal(after.timeIncomplete, refused);
   }
@@ -243,4 +289,158 @@ test('a time typed before the day waits for it, and a new day keeps the time', (
 
   picker.api.dayChanged('2026-11-21', typed);
   assert.equal(picker.get().value, '2026-11-21T09:45');
+});
+
+test('Backspace in a part over a day empties it, and the time is refused once it is left', () => {
+  for (const part of [0, 1, 2]) {
+    const shown = ['09', '45', 'AM'].with(part, '');
+
+    for (const left of [false, true]) {
+      const { after, values } = run(
+        { defaultValue: '2026-11-20T09:45' },
+        ({ backspace, leave }) => {
+          backspace(part);
+
+          if (left) {
+            leave(segments(shown, ''));
+          }
+        },
+      );
+
+      // The value stays, while ui-sdk's time input gets none: over a whole one it shows no empty part.
+      assert.deepEqual(values, []);
+      assert.equal(after.value, '2026-11-20T09:45');
+      assert.equal(after.time, null);
+      assert.equal(after.timeIncomplete, left);
+    }
+  }
+});
+
+test('a part emptied with no day yet leaves no time waiting for one', () => {
+  const picker = dateTimePicker({ defaultTime: '08:00' });
+  const typed = { reason: 'input-change' };
+
+  picker.api.timeChanged('09:45', typed);
+  picker.api.timeChanged(null, typed);
+  assert.equal(picker.api.time(), null);
+
+  picker.api.dayChanged('2026-11-20', typed);
+  assert.equal(picker.get().value, '2026-11-20T08:00');
+});
+
+/* A picker over a day with its time's AM/PM emptied and left, and what it shows. */
+function emptied(options) {
+  const picker = dateTimePicker({ defaultValue: '2026-11-20T09:45', ...options });
+
+  picker.api.timeChanged(null, { reason: 'input-change' });
+  picker.api.left(1, 3);
+
+  return {
+    picker,
+    refused: () => partState(picker.part('root', {}), {}, picker.get()).timeIncomplete,
+  };
+}
+
+test('a time made whole again is taken, also the same one', () => {
+  const values = [];
+  const { picker, refused } = emptied({ onValueChange: (value) => values.push(value) });
+
+  assert.equal(refused(), true);
+
+  picker.api.timeChanged('09:45', { reason: 'input-change' });
+  assert.equal(picker.api.time(), '09:45');
+  assert.equal(refused(), false);
+  assert.deepEqual(values, []);
+
+  picker.api.timeChanged(null, { reason: 'input-change' });
+  picker.api.timeChanged('21:45', { reason: 'input-change' });
+  assert.deepEqual(values, ['2026-11-20T21:45']);
+});
+
+test('a time refused before is not refused again while a part of it is emptied', () => {
+  const { picker, refused } = emptied();
+
+  picker.api.dayChanged('2026-11-21', { reason: 'item-press' });
+  picker.api.timeChanged(null, { reason: 'input-change' });
+  assert.equal(refused(), false);
+
+  picker.api.left(1, 3);
+  assert.equal(refused(), true);
+});
+
+test('a new day over a time with a part empty keeps the time that was set', () => {
+  const { picker, refused } = emptied();
+
+  picker.api.dayChanged('2026-11-21', { reason: 'item-press' });
+
+  assert.equal(picker.get().value, '2026-11-21T09:45');
+  assert.equal(picker.api.time(), '09:45');
+  assert.equal(refused(), false);
+});
+
+test('a day erased beside a time with a part empty leaves that time refused', () => {
+  const { picker, refused } = emptied();
+
+  picker.api.dayChanged(null, { reason: 'input-commit' });
+
+  assert.equal(picker.get().value, null);
+  assert.equal(picker.api.time(), null);
+  assert.equal(refused(), true);
+});
+
+test('Clear empties a time with a part empty and drops its refusal', () => {
+  const { picker, refused } = emptied();
+
+  picker.api.dayChanged(null, { reason: 'clear-press' });
+  picker.api.cleared();
+
+  assert.equal(picker.api.time(), null);
+  assert.equal(refused(), false);
+});
+
+/* A picker whose app holds the value: `give` is the app's own change, without the picker's asking. */
+function controlled(value) {
+  const options = (next) => ({ value: next, onValueChange: give });
+  const picker = dateTimePicker(options(value));
+
+  function give(next) {
+    picker.setOptions(options(next));
+  }
+
+  return { picker, give };
+}
+
+test('a value the app empties takes the typed time with it', () => {
+  const { picker, give } = controlled('2026-11-20T09:30');
+
+  picker.api.timeChanged('09:45', { reason: 'input-change' });
+  assert.equal(picker.get().value, '2026-11-20T09:45');
+
+  const { inputKey } = picker.get();
+
+  give(null);
+  assert.equal(picker.api.time(), null);
+  // What ui-sdk's time input holds itself, a time with a part empty, goes too.
+  assert.notEqual(picker.get().inputKey, inputKey);
+});
+
+test('a value the app sets shows its time over one with a part empty', () => {
+  const { picker, give } = controlled('2026-11-20T09:45');
+
+  picker.api.timeChanged(null, { reason: 'input-change' });
+  assert.equal(picker.api.time(), null);
+
+  give('2026-12-01T08:00');
+  assert.equal(picker.api.time(), '08:00');
+});
+
+test('a typed time still waits when the person erases the day', () => {
+  const { picker } = controlled(null);
+
+  picker.api.timeChanged('09:45', { reason: 'input-change' });
+  picker.api.dayChanged('2026-11-20', { reason: 'input-commit' });
+  picker.api.dayChanged(null, { reason: 'input-commit' });
+
+  assert.equal(picker.get().value, null);
+  assert.equal(picker.api.time(), '09:45');
 });

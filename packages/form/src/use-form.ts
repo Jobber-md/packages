@@ -137,6 +137,8 @@ interface FormState {
   touched: Record<string, true>;
   /** The paths the person has changed since the form started or was reset. */
   edited: Record<string, true>;
+  /** How many resets left the value of a path as it was: see `useControlResets`. */
+  resets: Record<string, number>;
   pending: boolean;
 }
 
@@ -470,6 +472,16 @@ export function useControlRefused<Value>(field: FieldRef<Value>): boolean {
   return useFormState(field.core, (state) => state.controls[field.path] !== undefined);
 }
 
+/**
+ * A number that a reset changes when it leaves the field's value as it was: a control hears
+ * nothing of such a reset, and keeps what it holds beside the value (a time typed before any
+ * day). As the control's `key` it makes a new one, with nothing typed in it. A save is no
+ * reset, so the focus stays in a control it finds there.
+ */
+export function useControlResets<Value>(field: FieldRef<Value>): number {
+  return useFormState(field.core, (state) => state.resets[field.path] ?? 0);
+}
+
 /** What useForm takes besides the schema. */
 export interface FormOptions<Schema extends StandardSchemaV1, Result extends SubmitResult> {
   defaults: Input<Schema>;
@@ -542,6 +554,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     controls: {},
     touched: {},
     edited: {},
+    resets: {},
     pending: false,
   };
 
@@ -629,23 +642,37 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     },
   };
 
+  /** `next` as the starting point, unchecked, with nothing of what was done over the last one. */
+  const startFrom = (next: Values, resets = state.resets) =>
+    set({
+      values: next,
+      initial: next,
+      attempted: false,
+      issues: check(next, false),
+      refusals: {},
+      controls: {},
+      touched: {},
+      edited: {},
+      resets,
+    });
+
   const actions: FormActions<Values> = {
     setValue: (path, next) => core.setValue(path, next),
     /**
      * `next` as the new starting point (what was just saved), unchecked again; without it,
      * back to the starting point: the defaults, or the last `next`.
      */
-    reset: (next = state.initial as Values) =>
-      set({
-        values: next,
-        initial: next,
-        attempted: false,
-        issues: check(next, false),
-        refusals: {},
-        controls: {},
-        touched: {},
-        edited: {},
-      }),
+    reset(next = state.initial as Values) {
+      const resets = { ...state.resets };
+
+      for (const path of [...refs.keys(), ...(subRefs.get(core)?.keys() ?? [])]) {
+        if (shallowEqual(read(state.values, path), read(next, path))) {
+          resets[path] = (resets[path] ?? 0) + 1;
+        }
+      }
+
+      startFrom(next, resets);
+    },
     saved: (next) => {
       const now = state.values as Record<string, unknown>;
       // A control's refusal is newer than the submit too: nothing is sent while one stands.
@@ -660,7 +687,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       );
 
       if (kept.size === 0) {
-        actions.reset(next);
+        startFrom(next);
 
         return;
       }
