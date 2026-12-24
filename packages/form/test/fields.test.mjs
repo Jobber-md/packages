@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import { CheckboxField } from '../dist/fields/checkbox-field.js';
+import { DateField } from '../dist/fields/date-field.js';
+import { DateTimeField } from '../dist/fields/date-time-field.js';
 import { NumberField } from '../dist/fields/number-field.js';
 import { TextField } from '../dist/fields/text-field.js';
 import { useForm } from '../dist/use-form.js';
@@ -45,3 +47,35 @@ test('a number field shows an unset path as empty, and a checkbox as unticked', 
   assert.match(number, /<input[^>]*value=""/);
   assert.doesNotMatch(box, /aria-checked="true"/);
 });
+
+for (const { name, Field, value } of [
+  { name: 'date', Field: DateField, value: '2026-11-01' },
+  { name: 'date and time', Field: DateTimeField, value: '2026-11-01T09:30' },
+]) {
+  test(`a ${name} field says the format to type in the app's words`, () => {
+    const show = (props) =>
+      render({ due: value }, (form) =>
+        createElement(Field, { field: form.field('due'), label: 'Due', locale: 'de', ...props }),
+      );
+
+    assert.match(show({}), /For example \d/);
+
+    const html = show({ exampleText: (example) => `Zum Beispiel ${example}` });
+
+    assert.match(html, /Zum Beispiel \d/);
+    assert.doesNotMatch(html, /For example/);
+  });
+
+  test(`a ${name} field's calendar button is named by itself and by the field's label`, () => {
+    const html = render({ due: value }, (form) =>
+      createElement(Field, { field: form.field('due'), label: 'Due', locale: 'en-GB' }),
+    );
+    const label = /<label[^>]*>/.exec(html)[0];
+    const labelId = / id="([^"]+)"/.exec(label)[1];
+    const button = html.match(/<button[^>]*>/g).find((tag) => tag.includes('aria-label="Choose'));
+    const buttonId = / id="([^"]+)"/.exec(button)[1];
+
+    assert.match(button, /aria-label="Choose date, /);
+    assert.ok(button.includes(`aria-labelledby="${buttonId} ${labelId}"`));
+  });
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useId } from 'react';
 import type { ReactNode } from 'react';
 
 import { CalendarMonths } from '@jobber-space/components/calendar';
@@ -46,6 +46,8 @@ interface DateTimeFieldProps {
   clearLabel?: string;
   /** Why a typed day is refused: the picker's English by default. */
   errorText?: DateErrorText;
+  /** The format to type as a screen reader hears it: "For example 31.12.2026" by default. */
+  exampleText?: (example: string) => string;
 }
 
 /**
@@ -68,14 +70,17 @@ export const DateTimeField = memo(function DateTimeField({
   calendarLabels,
   clearLabel = 'Clear',
   errorText,
+  exampleText,
 }: DateTimeFieldProps) {
   const { name, value, errors, onValueChange, ...status } = useField(field);
   const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
+  const labelId = useId();
+  const triggerId = useId();
 
   return (
     <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
-      <FieldLabel>{label}</FieldLabel>
+      <FieldLabel id={labelId}>{label}</FieldLabel>
       <DateTimePicker
         value={value}
         onValueChange={(next) => onValueChange(next)}
@@ -85,15 +90,17 @@ export const DateTimeField = memo(function DateTimeField({
         max={max}
         disabled={disabled}
         errorText={errorText}
+        exampleText={exampleText}
         onErrorChange={(message) => refuse(message === null ? undefined : { message })}
         {...(defaultTime !== undefined && { defaultTime })}
       >
         <DatePickerGroup>
           <DatePickerInput />
           <DateTimePickerTime aria-label={timeLabel} />
-          <DatePickerTrigger />
+          {/* Its own name, then the field's: a form's several calendar buttons sound apart. */}
+          <DatePickerTrigger id={triggerId} aria-labelledby={`${triggerId} ${labelId}`} />
         </DatePickerGroup>
-        <DatePickerContent>
+        <DatePickerContent aria-labelledby={labelId}>
           <CalendarMonths labels={calendarLabels} />
           {required ? null : (
             <DatePickerFooter>
