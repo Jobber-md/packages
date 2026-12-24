@@ -10,7 +10,7 @@ the kit don't need it.
 pnpm add @jobber-space/jobs
 ```
 
-Node 24 or later, PostgreSQL 15 or later, Prisma 8 (`@prisma/orm-postgres`, a peer dependency).
+Node 24 or later, PostgreSQL 18 or later, Prisma 8 (`@prisma/orm-postgres`, a peer dependency).
 
 ## Starting
 

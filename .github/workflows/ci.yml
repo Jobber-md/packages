@@ -18,14 +18,19 @@ jobs:
   check:
     name: Format, lint, build, types (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
-    # The oldest Node the kit supports (.nvmrc) and the current one.
+    # The oldest Node the kit supports (.nvmrc) and the current one, each with a PostgreSQL that
+    # @jobber-space/jobs supports: the oldest and the current one.
     strategy:
       matrix:
-        node: [24, 26]
+        include:
+          - node: 24
+            postgres: 18
+          - node: 26
+            postgres: 19
     # The tests of @jobber-space/jobs run on it.
     services:
       postgres:
-        image: postgres:19-alpine
+        image: postgres:${{ matrix.postgres }}-alpine
         env:
           POSTGRES_PASSWORD: test
         ports:
