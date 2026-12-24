@@ -8,6 +8,7 @@ import { CheckboxField } from '../dist/fields/checkbox-field.js';
 import { DateField } from '../dist/fields/date-field.js';
 import { DateTimeField } from '../dist/fields/date-time-field.js';
 import { NumberField } from '../dist/fields/number-field.js';
+import { PasswordField } from '../dist/fields/password-field.js';
 import { TextField } from '../dist/fields/text-field.js';
 import { useForm } from '../dist/use-form.js';
 
@@ -46,6 +47,20 @@ test('a number field shows an unset path as empty, and a checkbox as unticked', 
 
   assert.match(number, /<input[^>]*value=""/);
   assert.doesNotMatch(box, /aria-checked="true"/);
+});
+
+test("a password field names its show button in the app's words", () => {
+  const show = (props) =>
+    render({ password: '' }, (form) =>
+      createElement(PasswordField, { field: form.field('password'), label: 'Passwort', ...props }),
+    );
+
+  assert.match(show({}), /<button[^>]*aria-label="Show password"/);
+
+  const html = show({ showLabel: 'Passwort anzeigen' });
+
+  assert.match(html, /<button[^>]*aria-label="Passwort anzeigen"/);
+  assert.doesNotMatch(html, /Show password/);
 });
 
 for (const { name, Field, value } of [

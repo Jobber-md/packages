@@ -26,13 +26,16 @@ interface PasswordFieldProps {
   required?: boolean;
   /** The warning under the input while Caps Lock is on; "Caps Lock is on." by default. */
   capsLockText?: ReactNode;
+  /** The show / hide button's name, the same in both states: "Show password" by default. */
+  showLabel?: string;
 }
 
 /**
  * A password input of a form, with a show / hide button, its hint and errors. While Caps Lock
  * is on a warning shows under it (`capsLockText`): a password typed in capitals fails without
- * saying why. The show / hide button is "Show password" to a screen reader.
- * `<PasswordField field={form.field('password')} label={…} capsLockText={…} />`
+ * saying why. The show / hide button is named by
+ * `showLabel` to a screen reader.
+ * `<PasswordField field={form.field('password')} label={…} capsLockText={…} showLabel={…} />`
  */
 export const PasswordField = memo(function PasswordField({
   field,
@@ -42,6 +45,7 @@ export const PasswordField = memo(function PasswordField({
   placeholder,
   required,
   capsLockText,
+  showLabel,
 }: PasswordFieldProps) {
   return (
     <FormField field={field}>
@@ -55,7 +59,7 @@ export const PasswordField = memo(function PasswordField({
             onValueChange={(next) => onValueChange(next)}
           >
             <PasswordInputControl placeholder={placeholder} />
-            <PasswordInputToggle />
+            <PasswordInputToggle aria-label={showLabel} />
           </PasswordInput>
           <PasswordInputCapsLock>{capsLockText}</PasswordInputCapsLock>
           {description ? <FieldDescription>{description}</FieldDescription> : null}
