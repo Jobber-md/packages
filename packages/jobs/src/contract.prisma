@@ -2,9 +2,9 @@
 
 // The queue's tables, in a schema of its own. A change here comes with its migration (AGENTS.md).
 
-// The oldest PostgreSQL Prisma 8 has a list for.
+// The oldest PostgreSQL the package supports; CI runs the tests on it too.
 capabilities {
-  +postgres15
+  +postgres18
   +postgresDriver
 }
 

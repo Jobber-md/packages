@@ -29,7 +29,7 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **Every exported name is public API.** A change comes with a test and a changeset.
 - **The tests run on a real PostgreSQL** (`prisma.test.ts` by the prisma CLI, the rest by the migrations' own SQL),
   each file in a database of its own that it drops. Without `JOBS_TEST_DATABASE_URL` they are skipped, and in CI they
-  fail; a change to `store.ts`, `worker.ts` or the migrations is checked with it, on 15 as well as on a current one:
+  fail; a change to `store.ts`, `worker.ts` or the migrations is checked with it, on 18 as well as on a current one:
 
   ```sh
   docker run -d --rm --name jobs-test -e POSTGRES_PASSWORD=test -p 127.0.0.1:55499:5432 postgres:19-alpine
