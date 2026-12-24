@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
   Select,
   SelectContent,
@@ -14,9 +14,8 @@ import {
 } from '@jobber-space/components/select';
 import { ControlSkeleton } from '@jobber-space/components/skeleton';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
-import type { FieldRef } from '../use-form.js';
+import { FormField } from '../form-field.js';
+import type { FieldBinding, FieldRef } from '../use-form.js';
 
 /** What an option of a select can be: an id, a number (a weekday), a yes or no. */
 export type SelectFieldValue = string | number | boolean;
@@ -120,11 +119,8 @@ function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
     loadingText = 'Loading…',
   } = props;
 
-  // One binding for both modes: the props' union already ties the value to its mode.
-  const { name, value, errors, onValueChange, ...status } = useField(
-    props.field as unknown as FieldRef<SelectPath>,
-  );
-  const root = useFieldRoot(status);
+  // One field for both modes: the props' union already ties the value to its mode.
+  const field = props.field as unknown as FieldRef<SelectPath>;
 
   const trigger = (
     <SelectTrigger>
@@ -133,35 +129,37 @@ function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
     </SelectTrigger>
   );
 
-  let control: ReactNode;
+  const controlOf = ({ value, onValueChange }: FieldBinding<SelectPath>) => {
+    if (options === undefined) {
+      // The skeleton is hidden from assistive technology, so the field says it loads itself.
+      return (
+        <>
+          <ControlSkeleton />
+          <span data-slot="form-loading-text">{loadingText}</span>
+        </>
+      );
+    }
 
-  if (options === undefined) {
-    // The skeleton is hidden from assistive technology, so the field says it loads itself.
-    control = (
-      <>
-        <ControlSkeleton />
-        <span data-slot="form-loading-text">{loadingText}</span>
-      </>
-    );
-  } else if (props.multiple) {
-    control = (
-      <Select<SelectFieldValue, true>
-        multiple
-        items={options}
-        value={Array.isArray(value) ? value : []}
-        onValueChange={(next) => onValueChange([...next])}
-        placeholder={placeholder}
-        disabled={disabled}
-      >
-        {trigger}
-        {renderItems(options)}
-      </Select>
-    );
-  } else {
+    if (props.multiple) {
+      return (
+        <Select<SelectFieldValue, true>
+          multiple
+          items={options}
+          value={Array.isArray(value) ? value : []}
+          onValueChange={(next) => onValueChange([...next])}
+          placeholder={placeholder}
+          disabled={disabled}
+        >
+          {trigger}
+          {renderItems(options)}
+        </Select>
+      );
+    }
+
     const items: readonly Item[] =
       emptyLabel === undefined ? options : [{ value: null, label: emptyLabel }, ...options];
 
-    control = (
+    return (
       <Select<SelectFieldValue | null>
         items={items}
         value={Array.isArray(value) ? null : ((value as SelectFieldValue | null) ?? null)}
@@ -173,21 +171,19 @@ function SelectFieldOf<V extends SelectPath>(props: SelectFieldProps<V>) {
         {renderItems(items)}
       </Select>
     );
-  }
+  };
 
   return (
-    <Field
-      {...root}
-      name={name}
-      invalid={errors.length > 0}
-      disabled={disabled}
-      aria-busy={options === undefined || undefined}
-    >
-      <FieldLabel>{label}</FieldLabel>
-      {control}
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field} disabled={disabled} aria-busy={options === undefined || undefined}>
+      {(binding) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          {controlOf(binding)}
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={binding.errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

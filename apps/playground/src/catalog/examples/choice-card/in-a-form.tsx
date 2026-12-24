@@ -9,12 +9,13 @@ import {
   ChoiceCardDescription,
   ChoiceCardTitle,
 } from '@jobber-space/components/choice-card';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -67,15 +68,12 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The cards are a radio group to the form: its value is bound here. */}
-      <form.Field name="order">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('order')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldSet>
               <FieldLegend>How the steps open</FieldLegend>
-              <RadioGroup
-                value={field.value || null}
-                onValueChange={(next) => field.onValueChange(next ?? '')}
-              >
+              <RadioGroup value={value || null} onValueChange={(next) => onValueChange(next ?? '')}>
                 {orders.map((order) => (
                   <ChoiceCard key={order.value}>
                     <Radio value={order.value} />
@@ -90,10 +88,10 @@ export default function InAForm() {
                 ))}
               </RadioGroup>
             </FieldSet>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save course
       </Button>

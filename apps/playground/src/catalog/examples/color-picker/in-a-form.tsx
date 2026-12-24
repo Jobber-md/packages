@@ -12,11 +12,12 @@ import {
   ColorPickerSwatches,
   ColorPickerSwatchItem,
 } from '@jobber-space/components/color-picker';
-import { Field, FieldLabel } from '@jobber-space/components/field';
+import { FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { Popover, PopoverContent, PopoverTrigger } from '@jobber-space/components/popover';
 import { toast } from '@jobber-space/components/toast';
 import { TextField } from '@jobber-space/form/fields/text-field';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -58,18 +59,18 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       <TextField field={form.field('name')} label="Label" required />
-      <form.Field name="color">
-        {(field) => (
-          <Field name={field.name}>
+      <FormField field={form.field('color')}>
+        {({ value, onValueChange }) => (
+          <>
             <FieldLabel>Color</FieldLabel>
-            <ColorPicker value={field.value} onValueChange={(next) => field.onValueChange(next)}>
+            <ColorPicker value={value} onValueChange={(next) => onValueChange(next)}>
               {/* A form row keeps the swatch; the picker opens beside it. */}
               <Popover>
                 <PopoverTrigger
                   render={<Button variant="outline" tone="neutral" className="self-start px-2" />}
                 >
                   <ColorPickerSwatch className="size-5 rounded-sm" />
-                  {field.value}
+                  {value}
                 </PopoverTrigger>
                 <PopoverContent align="start" className="flex w-72 flex-col gap-3">
                   <ColorPickerArea>
@@ -87,9 +88,9 @@ export default function InAForm() {
                 </PopoverContent>
               </Popover>
             </ColorPicker>
-          </Field>
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Create label
       </Button>

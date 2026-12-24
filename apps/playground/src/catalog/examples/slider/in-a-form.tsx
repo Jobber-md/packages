@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import {
   Slider,
@@ -12,6 +12,7 @@ import {
   SliderValue,
 } from '@jobber-space/components/slider';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -49,12 +50,12 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The form has no field of its own for a slider: its number is bound here. */}
-      <form.Field name="passMark">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('passMark')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <Slider
-              value={field.value}
-              onValueChange={field.onValueChange}
+              value={value}
+              onValueChange={onValueChange}
               step={5}
               format={(mark) => `${mark}%`}
             >
@@ -63,15 +64,15 @@ export default function InAForm() {
               <SliderControl>
                 <SliderTrack>
                   <SliderIndicator />
-                  <SliderThumb onBlur={field.onBlur} />
+                  <SliderThumb />
                 </SliderTrack>
               </SliderControl>
             </Slider>
             <FieldDescription>The share of right answers a learner needs.</FieldDescription>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save test
       </Button>

@@ -1,10 +1,11 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { TimeInput } from '@jobber-space/components/time-input';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -49,24 +50,24 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       <div className="grid grid-cols-2 gap-3">
-        <form.Field name="opens">
-          {(field) => (
-            <Field name={field.name} invalid={field.errors.length > 0}>
+        <FormField field={form.field('opens')}>
+          {({ value, errors, onValueChange }) => (
+            <>
               <FieldLabel>Opens</FieldLabel>
-              <TimeInput value={field.value} onValueChange={(next) => field.onValueChange(next)} />
-              <FieldErrors errors={field.errors} />
-            </Field>
+              <TimeInput value={value} onValueChange={(next) => onValueChange(next)} />
+              <FieldErrors errors={errors} />
+            </>
           )}
-        </form.Field>
-        <form.Field name="closes">
-          {(field) => (
-            <Field name={field.name} invalid={field.errors.length > 0}>
+        </FormField>
+        <FormField field={form.field('closes')}>
+          {({ value, errors, onValueChange }) => (
+            <>
               <FieldLabel>Closes</FieldLabel>
-              <TimeInput value={field.value} onValueChange={(next) => field.onValueChange(next)} />
-              <FieldErrors errors={field.errors} />
-            </Field>
+              <TimeInput value={value} onValueChange={(next) => onValueChange(next)} />
+              <FieldErrors errors={errors} />
+            </>
           )}
-        </form.Field>
+        </FormField>
       </div>
       <Button {...form.submit} className="self-start">
         Save hours

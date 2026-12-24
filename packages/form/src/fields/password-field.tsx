@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
   PasswordInput,
   PasswordInputCapsLock,
@@ -11,8 +11,7 @@ import {
   PasswordInputToggle,
 } from '@jobber-space/components/password-input';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
 import type { FieldRef } from '../use-form.js';
 
 interface PasswordFieldProps {
@@ -44,24 +43,25 @@ export const PasswordField = memo(function PasswordField({
   required,
   capsLockText,
 }: PasswordFieldProps) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
-
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <PasswordInput
-        value={value}
-        autoComplete={autoComplete}
-        required={required}
-        onValueChange={(next) => onValueChange(next)}
-      >
-        <PasswordInputControl placeholder={placeholder} />
-        <PasswordInputToggle />
-      </PasswordInput>
-      <PasswordInputCapsLock>{capsLockText}</PasswordInputCapsLock>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <PasswordInput
+            value={value}
+            autoComplete={autoComplete}
+            required={required}
+            onValueChange={(next) => onValueChange(next)}
+          >
+            <PasswordInputControl placeholder={placeholder} />
+            <PasswordInputToggle />
+          </PasswordInput>
+          <PasswordInputCapsLock>{capsLockText}</PasswordInputCapsLock>
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 });

@@ -3,12 +3,11 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import type { InputProps } from '@jobber-space/components/input';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
 /** What a text field's path holds: a text, or `null` / `undefined` for none. */
@@ -38,22 +37,24 @@ interface TextFieldProps<V extends TextValue> extends Pick<
  */
 function TextFieldOf<V extends TextValue>(allProps: TextFieldProps<V>) {
   const { field, label, description, empty, ...props } = allProps;
-  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
-  const root = useFieldRoot(status);
   // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
   const none = ('empty' in allProps ? empty : '') as V;
 
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <Input
-        value={value ?? ''}
-        onValueChange={(next) => onValueChange(next === '' ? none : (next as V))}
-        {...props}
-      />
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField<V> field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <Input
+            value={value ?? ''}
+            onValueChange={(next) => onValueChange(next === '' ? none : (next as V))}
+            {...props}
+          />
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

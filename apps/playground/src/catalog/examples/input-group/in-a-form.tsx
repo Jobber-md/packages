@@ -1,10 +1,11 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@jobber-space/components/input-group';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm, useFormStore } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -47,24 +48,19 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The form has no field of its own for a group: the Field around it is written here. */}
-      <form.Field name="address">
-        {(address) => (
-          <Field name={address.name} invalid={address.errors.length > 0}>
+      <FormField field={form.field('address')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>Workspace address</FieldLabel>
             <InputGroup>
               <InputGroupAddon>example.com/</InputGroupAddon>
-              <InputGroupInput
-                value={address.value}
-                onValueChange={address.onValueChange}
-                onBlur={address.onBlur}
-                autoComplete="off"
-              />
+              <InputGroupInput value={value} onValueChange={onValueChange} autoComplete="off" />
             </InputGroup>
             <FieldDescription>Where the team signs in.</FieldDescription>
-            <FieldErrors errors={address.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} disabled={pending} className="self-start">
         Save
       </Button>

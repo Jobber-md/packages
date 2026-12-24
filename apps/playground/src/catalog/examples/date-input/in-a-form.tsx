@@ -2,9 +2,10 @@
 
 import { Button } from '@jobber-space/components/button';
 import { DateInput } from '@jobber-space/components/date-input';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -41,15 +42,15 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-80">
-      <form.Field name="startsOn">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('startsOn')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>First day of work</FieldLabel>
-            <DateInput value={field.value} onValueChange={(next) => field.onValueChange(next)} />
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <DateInput value={value} onValueChange={(next) => onValueChange(next)} />
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save contract
       </Button>

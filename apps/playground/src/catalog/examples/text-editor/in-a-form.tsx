@@ -3,11 +3,12 @@
 import dynamic from 'next/dynamic';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { Skeleton } from '@jobber-space/components/skeleton';
 import { toast } from '@jobber-space/components/toast';
 import type { JSONContent } from '@jobber-space/editor';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 /*
@@ -60,22 +61,22 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-full max-w-xl">
-      <form.Field name="answer">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('answer')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>How do I return an order?</FieldLabel>
             {/* The editor reads its value once and owns it after: the form follows its changes. */}
             <TextEditor
-              defaultValue={field.value}
-              onChange={(doc) => field.onValueChange(doc)}
+              defaultValue={value}
+              onChange={(doc) => onValueChange(doc)}
               placeholder="Write the answer customers will read…"
               features={{ tables: false, media: false }}
               size="sm"
             />
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Publish answer
       </Button>

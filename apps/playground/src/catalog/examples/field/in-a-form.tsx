@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { TimeInput } from '@jobber-space/components/time-input';
 import { toast } from '@jobber-space/components/toast';
-import { useFieldRoot } from '@jobber-space/form/field-root';
-import { useField, useForm, useFormStore } from '@jobber-space/form/use-form';
+import { FormField } from '@jobber-space/form/form-field';
+import { useForm, useFormStore } from '@jobber-space/form/use-form';
 import type { FieldRef } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -41,19 +41,20 @@ const schema = {
 };
 
 /*
- * A field the form package doesn't ship, written once: the Field takes the form's errors and
- * where the field stands, and its blur once the focus has left all of the time's parts.
+ * A field the form package doesn't ship, written once: FormField binds the Field to the form, its
+ * errors, where it stands and its blur once the focus has left all of the time's parts.
  */
 function TimeField({ field, label }: { field: FieldRef<string | null>; label: string }) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
-
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <TimeInput value={value} onValueChange={(next) => onValueChange(next)} />
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <TimeInput value={value} onValueChange={(next) => onValueChange(next)} />
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

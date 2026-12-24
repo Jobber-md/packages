@@ -15,10 +15,10 @@ import {
 } from '@jobber-space/components/date-picker';
 import type { DateErrorText } from '@jobber-space/components/date-picker';
 import { DateTimePicker, DateTimePickerTime } from '@jobber-space/components/date-time-picker';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
-import { useFieldRoot } from '../field-root.js';
-import { useControlIssue, useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
+import { useControlIssue } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
 interface DateTimeFieldProps {
@@ -72,45 +72,47 @@ export const DateTimeField = memo(function DateTimeField({
   errorText,
   exampleText,
 }: DateTimeFieldProps) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
   const labelId = useId();
   const triggerId = useId();
 
   return (
-    <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
-      <FieldLabel id={labelId}>{label}</FieldLabel>
-      <DateTimePicker
-        value={value}
-        onValueChange={(next) => onValueChange(next)}
-        required={required}
-        locale={locale}
-        min={min}
-        max={max}
-        disabled={disabled}
-        errorText={errorText}
-        exampleText={exampleText}
-        onErrorChange={(message) => refuse(message === null ? undefined : { message })}
-        {...(defaultTime !== undefined && { defaultTime })}
-      >
-        <DatePickerGroup>
-          <DatePickerInput />
-          <DateTimePickerTime aria-label={timeLabel} />
-          {/* Its own name, then the field's: a form's several calendar buttons sound apart. */}
-          <DatePickerTrigger id={triggerId} aria-labelledby={`${triggerId} ${labelId}`} />
-        </DatePickerGroup>
-        <DatePickerContent aria-labelledby={labelId}>
-          <CalendarMonths labels={calendarLabels} />
-          {required ? null : (
-            <DatePickerFooter>
-              <DatePickerClear>{clearLabel}</DatePickerClear>
-            </DatePickerFooter>
-          )}
-        </DatePickerContent>
-      </DateTimePicker>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field} disabled={disabled}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel id={labelId}>{label}</FieldLabel>
+          <DateTimePicker
+            value={value}
+            onValueChange={(next) => onValueChange(next)}
+            required={required}
+            locale={locale}
+            min={min}
+            max={max}
+            disabled={disabled}
+            errorText={errorText}
+            exampleText={exampleText}
+            onErrorChange={(message) => refuse(message === null ? undefined : { message })}
+            {...(defaultTime !== undefined && { defaultTime })}
+          >
+            <DatePickerGroup>
+              <DatePickerInput />
+              <DateTimePickerTime aria-label={timeLabel} />
+              {/* Its own name, then the field's: a form's several calendar buttons sound apart. */}
+              <DatePickerTrigger id={triggerId} aria-labelledby={`${triggerId} ${labelId}`} />
+            </DatePickerGroup>
+            <DatePickerContent aria-labelledby={labelId}>
+              <CalendarMonths labels={calendarLabels} />
+              {required ? null : (
+                <DatePickerFooter>
+                  <DatePickerClear>{clearLabel}</DatePickerClear>
+                </DatePickerFooter>
+              )}
+            </DatePickerContent>
+          </DateTimePicker>
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 });

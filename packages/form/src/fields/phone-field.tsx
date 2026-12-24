@@ -3,12 +3,12 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { PhoneInput } from '@jobber-space/components/phone-input';
 import type { PhoneInputProps } from '@jobber-space/components/phone-input';
 
-import { useFieldRoot } from '../field-root.js';
-import { useControlIssue, useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
+import { useControlIssue } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
 interface PhoneFieldProps extends Pick<
@@ -49,21 +49,23 @@ export const PhoneField = memo(function PhoneField({
   invalidText = 'Enter a phone number of this country.',
   ...props
 }: PhoneFieldProps) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
 
   return (
-    <Field {...root} name={name} invalid={errors.length > 0} disabled={props.disabled}>
-      <FieldLabel>{label}</FieldLabel>
-      <PhoneInput
-        value={value}
-        onValueChange={(next) => onValueChange(next)}
-        onInvalidChange={(invalid) => refuse(invalid ? { message: invalidText } : undefined)}
-        {...props}
-      />
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field} disabled={props.disabled}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <PhoneInput
+            value={value}
+            onValueChange={(next) => onValueChange(next)}
+            onInvalidChange={(invalid) => refuse(invalid ? { message: invalidText } : undefined)}
+            {...props}
+          />
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 });

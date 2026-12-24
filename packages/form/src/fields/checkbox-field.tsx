@@ -4,10 +4,9 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
 interface CheckboxFieldProps<V extends boolean | undefined> {
@@ -31,26 +30,27 @@ function CheckboxFieldOf<V extends boolean | undefined>({
   description,
   disabled,
 }: CheckboxFieldProps<V>) {
-  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
-  const root = useFieldRoot(status);
-
   return (
-    <Field {...root} name={name} invalid={errors.length > 0} disabled={disabled}>
-      <div data-slot="form-checkbox-row">
-        <Checkbox
-          checked={value ?? false}
-          onCheckedChange={(checked) => onValueChange((checked === true) as V)}
-          data-form-part="checkbox"
-        >
-          <CheckboxIndicator />
-        </Checkbox>
-        <div data-slot="form-checkbox-text">
-          <FieldLabel data-form-part="checkbox-label">{label}</FieldLabel>
-          {description ? <FieldDescription>{description}</FieldDescription> : null}
-        </div>
-      </div>
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField<V> field={field} disabled={disabled}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <div data-slot="form-checkbox-row">
+            <Checkbox
+              checked={value ?? false}
+              onCheckedChange={(checked) => onValueChange((checked === true) as V)}
+              data-form-part="checkbox"
+            >
+              <CheckboxIndicator />
+            </Checkbox>
+            <div data-slot="form-checkbox-text">
+              <FieldLabel data-form-part="checkbox-label">{label}</FieldLabel>
+              {description ? <FieldDescription>{description}</FieldDescription> : null}
+            </div>
+          </div>
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

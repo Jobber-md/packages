@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
   NumberInput,
   NumberInputDecrement,
@@ -12,8 +12,8 @@ import {
   NumberInputControl,
 } from '@jobber-space/components/number-input';
 
-import { useFieldRoot } from '../field-root.js';
-import { useControlIssue, useControlRefused, useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
+import { useControlIssue, useControlRefused } from '../use-form.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
 /** What a number field's path holds: a number, or `null` / `undefined` for none. */
@@ -63,8 +63,6 @@ type NumberFieldProps<V extends NumberValue> = NumberFieldBase<V> & NumberEmpty<
  */
 function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
   const { field, label, description, min, max, placeholder, step = 1, required } = props;
-  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
-  const root = useFieldRoot(status);
   // Read from the props, not defaulted: `empty={undefined}` is a choice, not a missing prop.
   const empty = 'empty' in props ? props.empty : null;
   const refuse = useControlIssue(field);
@@ -73,38 +71,42 @@ function NumberFieldOf<V extends NumberValue>(props: NumberFieldProps<V>) {
   const erased = useControlRefused(field);
 
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <NumberInput
-        required={required}
-        value={erased ? null : (value ?? null)}
-        onValueChange={(next) => {
-          if (empty === 'keep') {
-            refuse(
-              next === null ? { message: props.requiredText ?? 'Enter a number.' } : undefined,
-            );
-          }
+    <FormField<V> field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <NumberInput
+            required={required}
+            value={erased ? null : (value ?? null)}
+            onValueChange={(next) => {
+              if (empty === 'keep') {
+                refuse(
+                  next === null ? { message: props.requiredText ?? 'Enter a number.' } : undefined,
+                );
+              }
 
-          if (next !== null) {
-            onValueChange(next as V);
-          } else if (empty !== 'keep') {
-            onValueChange(empty as V);
-          }
-        }}
-        min={min}
-        max={max}
-        step={step}
-        data-form-part="number"
-      >
-        <NumberInputGroup>
-          <NumberInputDecrement />
-          <NumberInputControl placeholder={placeholder} />
-          <NumberInputIncrement />
-        </NumberInputGroup>
-      </NumberInput>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+              if (next !== null) {
+                onValueChange(next as V);
+              } else if (empty !== 'keep') {
+                onValueChange(empty as V);
+              }
+            }}
+            min={min}
+            max={max}
+            step={step}
+            data-form-part="number"
+          >
+            <NumberInputGroup>
+              <NumberInputDecrement />
+              <NumberInputControl placeholder={placeholder} />
+              <NumberInputIncrement />
+            </NumberInputGroup>
+          </NumberInput>
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

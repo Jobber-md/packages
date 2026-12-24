@@ -3,7 +3,7 @@
 import { UploadIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import {
   FileDropzone,
   FileDropzoneAction,
@@ -13,6 +13,7 @@ import {
 } from '@jobber-space/components/file-dropzone';
 import { Form } from '@jobber-space/components/form';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -49,14 +50,14 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-80">
-      <form.Field name="invoice">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('invoice')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>Invoice</FieldLabel>
             <FileDropzone
               accept="application/pdf"
               // A new choice replaces the file: the form holds one.
-              onFiles={(files) => field.onValueChange(files[0] ?? field.value)}
+              onFiles={(files) => onValueChange(files[0] ?? value)}
             >
               <FileDropzoneIcon>
                 <UploadIcon />
@@ -64,13 +65,13 @@ export default function InAForm() {
               <FileDropzoneTitle>
                 Drop the PDF here or <FileDropzoneAction>choose</FileDropzoneAction>
               </FileDropzoneTitle>
-              <FileDropzoneHint>{field.value?.name ?? 'No file yet'}</FileDropzoneHint>
+              <FileDropzoneHint>{value?.name ?? 'No file yet'}</FileDropzoneHint>
             </FileDropzone>
             <FieldDescription>The one your supplier sent, as it is.</FieldDescription>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Send invoice
       </Button>
