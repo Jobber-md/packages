@@ -14,7 +14,7 @@
   TypeMaps as TypeMapsType,
 } from '@prisma/orm-postgres/contract-types';
 export type StorageHash =
-  StorageHashBase<'3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc'>;
+  StorageHashBase<'67c72e88aacbba6dd0fc21eab4d4bef97720f0805a91de00f39206c824c5f8db'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -326,6 +326,8 @@ export namespace Models {
   };
   export type jobs_Job = {
     attempts: FieldOutputTypes['jobs']['Job']['attempts'];
+    backoffMs: FieldOutputTypes['jobs']['Job']['backoffMs'];
+    cancelledAt: FieldOutputTypes['jobs']['Job']['cancelledAt'];
     claims: FieldOutputTypes['jobs']['Job']['claims'];
     createdAt: FieldOutputTypes['jobs']['Job']['createdAt'];
     data: FieldOutputTypes['jobs']['Job']['data'];
@@ -334,11 +336,16 @@ export namespace Models {
     id: FieldOutputTypes['jobs']['Job']['id'];
     key: FieldOutputTypes['jobs']['Job']['key'];
     lockedUntil: FieldOutputTypes['jobs']['Job']['lockedUntil'];
+    maxAttempts: FieldOutputTypes['jobs']['Job']['maxAttempts'];
     name: FieldOutputTypes['jobs']['Job']['name'];
+    priority: FieldOutputTypes['jobs']['Job']['priority'];
+    progress: FieldOutputTypes['jobs']['Job']['progress'];
+    result: FieldOutputTypes['jobs']['Job']['result'];
     runAt: FieldOutputTypes['jobs']['Job']['runAt'];
     slot: FieldOutputTypes['jobs']['Job']['slot'];
     startedAt: FieldOutputTypes['jobs']['Job']['startedAt'];
     state: FieldOutputTypes['jobs']['Job']['state'];
+    timeoutMs: FieldOutputTypes['jobs']['Job']['timeoutMs'];
     readonly [RelationKeys]?: never;
   };
   export type jobs_Queue = {
@@ -442,6 +449,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly backoff_ms: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelled_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly claims: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -499,10 +518,38 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly max_attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly priority: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly progress: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly result: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly run_at: {
@@ -534,6 +581,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly timeout_ms: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
@@ -541,9 +594,9 @@ type ContractBase = Omit<
               ];
               indexes: readonly [
                 {
-                  readonly name: 'job_due_fd4e8d63';
+                  readonly name: 'job_due_8dbb400c';
                   readonly prefix: 'job_due';
-                  readonly columns: readonly ['name', 'run_at'];
+                  readonly expression: 'name, priority DESC, run_at, id';
                   readonly where: "state = 'waiting'";
                   readonly unique: false;
                 },
@@ -552,6 +605,13 @@ type ContractBase = Omit<
                   readonly prefix: 'job_finished';
                   readonly columns: readonly ['finished_at'];
                   readonly where: 'finished_at IS NOT NULL';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'job_key_80586a29';
+                  readonly prefix: 'job_key';
+                  readonly columns: readonly ['name', 'key', 'id'];
+                  readonly where: 'key IS NOT NULL';
                   readonly unique: false;
                 },
                 {
@@ -745,6 +805,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly backoffMs: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly claims: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -786,9 +857,25 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
               };
+              readonly maxAttempts: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly priority: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly progress: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
+              };
+              readonly result: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
               readonly runAt: {
                 readonly nullable: false;
@@ -815,6 +902,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly timeoutMs: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
             };
             readonly relations: Record<string, never>;
             readonly storage: {
@@ -822,6 +913,8 @@ type ContractBase = Omit<
               readonly namespaceId: 'jobs';
               readonly fields: {
                 readonly attempts: { readonly column: 'attempts' };
+                readonly backoffMs: { readonly column: 'backoff_ms' };
+                readonly cancelledAt: { readonly column: 'cancelled_at' };
                 readonly claims: { readonly column: 'claims' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly data: { readonly column: 'data' };
@@ -830,11 +923,16 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly key: { readonly column: 'key' };
                 readonly lockedUntil: { readonly column: 'locked_until' };
+                readonly maxAttempts: { readonly column: 'max_attempts' };
                 readonly name: { readonly column: 'name' };
+                readonly priority: { readonly column: 'priority' };
+                readonly progress: { readonly column: 'progress' };
+                readonly result: { readonly column: 'result' };
                 readonly runAt: { readonly column: 'run_at' };
                 readonly slot: { readonly column: 'slot' };
                 readonly startedAt: { readonly column: 'started_at' };
                 readonly state: { readonly column: 'state' };
+                readonly timeoutMs: { readonly column: 'timeout_ms' };
               };
             };
           };

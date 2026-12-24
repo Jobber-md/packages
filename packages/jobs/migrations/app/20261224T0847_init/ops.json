@@ -103,7 +103,7 @@
     "execute": [
       {
         "description": "create table \"job\"",
-        "sql": "CREATE TABLE \"jobs\".\"job\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"claims\" int4 DEFAULT 0 NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"data\" jsonb NOT NULL,\n  \"error\" text,\n  \"finished_at\" timestamptz,\n  \"id\" BIGSERIAL NOT NULL,\n  \"key\" text,\n  \"locked_until\" timestamptz,\n  \"name\" text NOT NULL,\n  \"run_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"slot\" timestamptz,\n  \"started_at\" timestamptz,\n  \"state\" text DEFAULT 'waiting' NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"job_state_9865ded3\" CHECK (state IN ('waiting', 'running', 'done', 'failed'))\n)",
+        "sql": "CREATE TABLE \"jobs\".\"job\" (\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"backoff_ms\" int4,\n  \"cancelled_at\" timestamptz,\n  \"claims\" int4 DEFAULT 0 NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"data\" jsonb NOT NULL,\n  \"error\" text,\n  \"finished_at\" timestamptz,\n  \"id\" BIGSERIAL NOT NULL,\n  \"key\" text,\n  \"locked_until\" timestamptz,\n  \"max_attempts\" int4,\n  \"name\" text NOT NULL,\n  \"priority\" int4 DEFAULT 0 NOT NULL,\n  \"progress\" json,\n  \"result\" json,\n  \"run_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"slot\" timestamptz,\n  \"started_at\" timestamptz,\n  \"state\" text DEFAULT 'waiting' NOT NULL,\n  \"timeout_ms\" int4,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"job_state_1b25d283\" CHECK (state IN ('waiting', 'running', 'done', 'failed', 'cancelled'))\n)",
         "params": []
       }
     ],
@@ -291,49 +291,41 @@
     ]
   },
   {
-    "id": "index.job.job_due_fd4e8d63",
-    "label": "Create index \"job_due_fd4e8d63\" on \"job\"",
+    "id": "index.job.job_due_8dbb400c",
+    "label": "Create index \"job_due_8dbb400c\" on \"job\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres",
       "details": {
         "schema": "jobs",
         "objectType": "index",
-        "name": "job_due_fd4e8d63",
+        "name": "job_due_8dbb400c",
         "table": "job"
       }
     },
     "precheck": [
       {
-        "description": "ensure index \"job_due_fd4e8d63\" does not exist",
+        "description": "ensure index \"job_due_8dbb400c\" does not exist",
         "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
-        "params": ["\"jobs\".\"job_due_fd4e8d63\""],
+        "params": ["\"jobs\".\"job_due_8dbb400c\""],
         "expectation": {
           "expects": "absent",
-          "object": "index \"job_due_fd4e8d63\""
+          "object": "index \"job_due_8dbb400c\""
         }
       }
     ],
     "execute": [
       {
-        "description": "create index \"job_due_fd4e8d63\"",
-        "sql": "CREATE INDEX \"job_due_fd4e8d63\" ON \"jobs\".\"job\" (\"name\", \"run_at\") WHERE (state = 'waiting')",
+        "description": "create index \"job_due_8dbb400c\"",
+        "sql": "CREATE INDEX \"job_due_8dbb400c\" ON \"jobs\".\"job\" (name, priority DESC, run_at, id) WHERE (state = 'waiting')",
         "params": []
       }
     ],
     "postcheck": [
       {
-        "description": "verify index \"job_due_fd4e8d63\" exists on \"job\" with the planned definition",
-        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
-        "params": [
-          "\"jobs\".\"job_due_fd4e8d63\"",
-          "i",
-          "I",
-          "\"jobs\".\"job\"",
-          "btree",
-          "[\"name\",\"run_at\"]",
-          "[0,0]"
-        ]
+        "description": "verify index \"job_due_8dbb400c\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": ["\"jobs\".\"job_due_8dbb400c\"", "i", "I", "\"jobs\".\"job\"", "btree"]
       }
     ]
   },
@@ -380,6 +372,53 @@
           "btree",
           "[\"finished_at\"]",
           "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.job.job_key_80586a29",
+    "label": "Create index \"job_key_80586a29\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "index",
+        "name": "job_key_80586a29",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"job_key_80586a29\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"jobs\".\"job_key_80586a29\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"job_key_80586a29\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"job_key_80586a29\"",
+        "sql": "CREATE INDEX \"job_key_80586a29\" ON \"jobs\".\"job\" (\"name\", \"key\", \"id\") WHERE (key IS NOT NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"job_key_80586a29\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"jobs\".\"job_key_80586a29\"",
+          "i",
+          "I",
+          "\"jobs\".\"job\"",
+          "btree",
+          "[\"name\",\"key\",\"id\"]",
+          "[0,0,0]"
         ]
       }
     ]
@@ -536,14 +575,14 @@
     "execute": [
       {
         "description": "create the function claim_limited",
-        "sql": "\nCREATE FUNCTION jobs.claim_limited(job_name text, wanted int, lease float8, most_running int,\n  most_started int, per float8)\nRETURNS SETOF jobs.job LANGUAGE plpgsql VOLATILE AS $claim$\nDECLARE\n  room int := wanted;\n  started int := 0;\n  began timestamptz;\n  taken int;\nBEGIN\n  PERFORM pg_advisory_xact_lock(hashtextextended('jobs:' || job_name, 0));\n\n  IF EXISTS (SELECT FROM jobs.queue q WHERE q.name = job_name AND q.paused) THEN\n    RETURN;\n  END IF;\n\n  IF most_running > 0 THEN\n    SELECT least(room, most_running - count(*)) INTO room\n    FROM jobs.job j WHERE j.name = job_name AND j.state = 'running';\n  END IF;\n\n  IF most_started > 0 THEN\n    SELECT q.window_at, q.window_runs INTO began, started FROM jobs.queue q\n    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per);\n\n    IF NOT FOUND THEN\n      began := clock_timestamp();\n      started := 0;\n    END IF;\n\n    room := least(room, most_started - started);\n  END IF;\n\n  IF room <= 0 THEN\n    RETURN;\n  END IF;\n\n  RETURN QUERY\n    WITH due AS MATERIALIZED (\n      SELECT j.id FROM jobs.job j\n      WHERE j.name = job_name AND j.state = 'waiting' AND j.run_at <= now()\n      ORDER BY j.run_at, j.id\n      LIMIT room\n      FOR UPDATE SKIP LOCKED\n    )\n    UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,\n      started_at = now(), locked_until = now() + make_interval(secs => lease)\n    FROM due WHERE j.id = due.id\n    RETURNING j.*;\n\n  GET DIAGNOSTICS taken = ROW_COUNT;\n\n  IF most_started > 0 AND taken > 0 THEN\n    INSERT INTO jobs.queue AS q (name, window_at, window_runs)\n    VALUES (job_name, began, started + taken)\n    ON CONFLICT (name) DO UPDATE\n      SET window_at = excluded.window_at, window_runs = excluded.window_runs;\n  END IF;\nEND\n$claim$"
+        "sql": "\nCREATE FUNCTION jobs.claim_limited(job_name text, wanted int, lease float8, timeout float8,\n  settle float8, most_running int, most_started int, per float8)\nRETURNS SETOF jobs.job LANGUAGE plpgsql VOLATILE AS $claim$\nDECLARE\n  room int := wanted;\n  started int := 0;\n  began timestamptz;\n  taken int;\nBEGIN\n  PERFORM pg_advisory_xact_lock(hashtextextended('jobs:' || job_name, 0));\n\n  IF EXISTS (SELECT FROM jobs.queue q WHERE q.name = job_name AND q.paused) THEN\n    RETURN;\n  END IF;\n\n  IF most_running > 0 THEN\n    SELECT least(room, most_running - count(*)) INTO room\n    FROM jobs.job j WHERE j.name = job_name AND j.state = 'running';\n  END IF;\n\n  IF most_started > 0 THEN\n    SELECT q.window_at, q.window_runs INTO began, started FROM jobs.queue q\n    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per / 1000);\n\n    IF NOT FOUND THEN\n      began := clock_timestamp();\n      started := 0;\n    END IF;\n\n    room := least(room, most_started - started);\n  END IF;\n\n  IF room <= 0 THEN\n    RETURN;\n  END IF;\n\n  RETURN QUERY\n    WITH due AS MATERIALIZED (\n      SELECT j.id FROM jobs.job j\n      WHERE j.name = job_name AND j.state = 'waiting' AND j.run_at <= now()\n      ORDER BY j.priority DESC, j.run_at, j.id\n      LIMIT room\n      FOR UPDATE SKIP LOCKED\n    )\n    UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,\n      started_at = now(), locked_until = now() + make_interval(secs =>\n        least(lease, coalesce(j.timeout_ms, timeout) + settle) / 1000)\n    FROM due WHERE j.id = due.id\n    RETURNING j.*;\n\n  GET DIAGNOSTICS taken = ROW_COUNT;\n\n  IF most_started > 0 AND taken > 0 THEN\n    INSERT INTO jobs.queue AS q (name, window_at, window_runs)\n    VALUES (job_name, began, started + taken)\n    ON CONFLICT (name) DO UPDATE\n      SET window_at = excluded.window_at, window_runs = excluded.window_runs;\n  END IF;\nEND\n$claim$"
       }
     ],
     "postcheck": []
   },
   {
-    "id": "function.jobs.retry_failed",
-    "label": "Create function \"jobs\".\"retry_failed\"",
+    "id": "function.jobs.revive",
+    "label": "Create function \"jobs\".\"revive\"",
     "operationClass": "additive",
     "target": {
       "id": "postgres"
@@ -551,8 +590,8 @@
     "precheck": [],
     "execute": [
       {
-        "description": "create the function retry_failed",
-        "sql": "\nCREATE FUNCTION jobs.retry_failed(job_id bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $retry$\nBEGIN\n  UPDATE jobs.job SET state = 'waiting', run_at = now(), attempts = 0, finished_at = NULL\n  WHERE id = job_id AND state = 'failed';\n\n  RETURN FOUND;\nEXCEPTION WHEN unique_violation THEN\n  RETURN false;\nEND\n$retry$"
+        "description": "create the function revive",
+        "sql": "\nCREATE FUNCTION jobs.revive(job_id bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $revive$\nBEGIN\n  UPDATE jobs.job SET state = 'waiting', run_at = now(), attempts = 0, finished_at = NULL,\n    cancelled_at = NULL\n  WHERE id = job_id AND state IN ('failed', 'cancelled');\n\n  RETURN FOUND;\nEXCEPTION WHEN unique_violation THEN\n  RETURN false;\nEND\n$revive$"
       }
     ],
     "postcheck": []

@@ -95,6 +95,20 @@
                   "kind": "scalar"
                 }
               },
+              "backoffMs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "claims": {
                 "nullable": false,
                 "type": {
@@ -151,10 +165,38 @@
                   "kind": "scalar"
                 }
               },
+              "maxAttempts": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "priority": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "progress": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "result": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -185,6 +227,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "timeoutMs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {},
@@ -192,6 +241,12 @@
               "fields": {
                 "attempts": {
                   "column": "attempts"
+                },
+                "backoffMs": {
+                  "column": "backoff_ms"
+                },
+                "cancelledAt": {
+                  "column": "cancelled_at"
                 },
                 "claims": {
                   "column": "claims"
@@ -217,8 +272,20 @@
                 "lockedUntil": {
                   "column": "locked_until"
                 },
+                "maxAttempts": {
+                  "column": "max_attempts"
+                },
                 "name": {
                   "column": "name"
+                },
+                "priority": {
+                  "column": "priority"
+                },
+                "progress": {
+                  "column": "progress"
+                },
+                "result": {
+                  "column": "result"
                 },
                 "runAt": {
                   "column": "run_at"
@@ -231,6 +298,9 @@
                 },
                 "state": {
                   "column": "state"
+                },
+                "timeoutMs": {
+                  "column": "timeout_ms"
                 }
               },
               "namespaceId": "jobs",
@@ -433,8 +503,8 @@
             "job": {
               "checks": [
                 {
-                  "expression": "state IN ('waiting', 'running', 'done', 'failed')",
-                  "name": "job_state_9865ded3",
+                  "expression": "state IN ('waiting', 'running', 'done', 'failed', 'cancelled')",
+                  "name": "job_state_1b25d283",
                   "prefix": "job_state"
                 }
               ],
@@ -447,6 +517,16 @@
                     "value": 0
                   },
                   "nullable": false
+                },
+                "backoff_ms": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "cancelled_at": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
                 },
                 "claims": {
                   "codecId": "pg/int4@1",
@@ -500,10 +580,34 @@
                   "dataType": "pg/timestamptz",
                   "nullable": true
                 },
+                "max_attempts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "priority": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "progress": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
+                },
+                "result": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
                 },
                 "run_at": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -532,13 +636,18 @@
                     "value": "waiting"
                   },
                   "nullable": false
+                },
+                "timeout_ms": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 }
               },
               "foreignKeys": [],
               "indexes": [
                 {
-                  "columns": ["name", "run_at"],
-                  "name": "job_due_fd4e8d63",
+                  "expression": "name, priority DESC, run_at, id",
+                  "name": "job_due_8dbb400c",
                   "prefix": "job_due",
                   "unique": false,
                   "where": "state = 'waiting'"
@@ -549,6 +658,13 @@
                   "prefix": "job_finished",
                   "unique": false,
                   "where": "finished_at IS NOT NULL"
+                },
+                {
+                  "columns": ["name", "key", "id"],
+                  "name": "job_key_80586a29",
+                  "prefix": "job_key",
+                  "unique": false,
+                  "where": "key IS NOT NULL"
                 },
                 {
                   "columns": ["name", "key"],
@@ -687,7 +803,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc"
+    "storageHash": "67c72e88aacbba6dd0fc21eab4d4bef97720f0805a91de00f39206c824c5f8db"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

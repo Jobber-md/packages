@@ -14,10 +14,16 @@ namespace jobs {
     name        String
     data        Jsonb
     key         String?
+    // The higher first.
+    priority    Int                  @default(0)
     // The second a schedule's run is for: one row for it, whichever process writes it first.
     slot        TimestamptzTemporal?
     state       String               @default("waiting")
     runAt       TimestamptzTemporal  @default(now()) @map("run_at")
+    // What this job was added with in place of its handler's own; null: the handler's.
+    maxAttempts Int?                 @map("max_attempts")
+    backoffMs   Int?                 @map("backoff_ms")
+    timeoutMs   Int?                 @map("timeout_ms")
     // The runs that count, this one included.
     attempts    Int                  @default(0)
     // Every time it was taken, never lowered: a run writes only while it is the last to have it.
@@ -25,16 +31,24 @@ namespace jobs {
     lockedUntil TimestamptzTemporal? @map("locked_until")
     // Its last run's start.
     startedAt   TimestamptzTemporal? @map("started_at")
+    // When it was told to stop while it ran: it is cancelled once the run lets go of it.
+    cancelledAt TimestamptzTemporal? @map("cancelled_at")
+    // Json, not Jsonb, for both: they are only given back, and it holds any text a handler has.
+    progress    Json?
+    result      Json?
     error       String?
     createdAt   TimestamptzTemporal  @default(now()) @map("created_at")
     finishedAt  TimestamptzTemporal? @map("finished_at")
 
     @@unique([name, slot], map: "job_slot")
     @@index([name, key], name: "job_key_unfinished", unique: true, where: sql`state IN ('waiting', 'running')`)
-    @@index([name, runAt], name: "job_due", where: sql`state = 'waiting'`)
+    // What was the job of a key, once it is over too.
+    @@index([name, key, id], name: "job_key", where: sql`key IS NOT NULL`)
+    // In the order they are taken. A jump over each priority finds what is due, whatever waits for later.
+    @@index(expression: sql`name, priority DESC, run_at, id`, name: "job_due", where: sql`state = 'waiting'`)
     @@index([name, lockedUntil], name: "job_running", where: sql`state = 'running'`)
     @@index([finishedAt], name: "job_finished", where: sql`finished_at IS NOT NULL`)
-    @@check(expression: sql`state IN ('waiting', 'running', 'done', 'failed')`, name: "job_state")
+    @@check(expression: sql`state IN ('waiting', 'running', 'done', 'failed', 'cancelled')`, name: "job_state")
     @@map("job")
   }
 

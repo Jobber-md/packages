@@ -93,12 +93,12 @@ describe('the schema', { skip }, () => {
         await client.query(`SET ROLE ${role}`);
 
         const jobs = db.jobs({ query: queryOn(client) });
-        assert.equal(await jobs.add('granted', {}), true);
+        assert.match((await jobs.add('granted', {}))!, /^\d+$/);
         await jobs.start();
         await jobs.stop();
 
         const taken = await client.query(
-          `SELECT id FROM jobs.claim_limited('granted', 1, 60, 1, 1, 60)`,
+          `SELECT id FROM jobs.claim_limited('granted', 1, 60000, 60000, 5000, 1, 1, 60)`,
         );
         assert.equal(taken.rowCount, 1);
         assert.equal(await jobs.retry('0'), false);

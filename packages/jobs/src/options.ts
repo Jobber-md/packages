@@ -20,7 +20,7 @@ export interface JobsOptions {
   readonly leaseMs?: number;
   /** How long `stop` waits for the runs under way, told to stop at its start. Defaults to 25 s. */
   readonly stopGraceMs?: number;
-  /** How long a job that is done is kept. Defaults to 7 days; more than a day, a schedule's own memory. */
+  /** How long a job that is done or cancelled is kept. Defaults to 7 days; more than a day, a schedule's own memory. */
   readonly keepDoneMs?: number;
   /** How long a job that failed for good is kept. Defaults to 28 days. */
   readonly keepFailedMs?: number;
@@ -36,12 +36,26 @@ export interface JobRun {
   /** No run follows if this one fails. */
   readonly lastAttempt: boolean;
   readonly createdAt: Date;
-  /** Aborts past the run's timeout and when the process stops: its `reason` is a `JobAborted`. */
+  /**
+   * Aborts past the run's timeout, when the process stops, when the job is cancelled and when it was
+   * taken back: its `reason` is a `JobAborted`.
+   */
   readonly signal: AbortSignal;
+  /** What `report` last wrote, by a run before this one too: to go on from there. Null: nothing. */
+  readonly progress: unknown;
+  /**
+   * Writes how far the job is, anything JSON holds, for `jobs.get` and `jobs.latest` to tell. A
+   * statement each time: not for every row of thousands. Changes nothing once the job isn't this
+   * run's.
+   */
+  readonly report: (progress: unknown) => Promise<void>;
 }
 
-/** `data` is as JSON gives it back, and may be from a version of the app before this one: check it. */
-export type JobHandler = (data: unknown, run: JobRun) => Promise<void>;
+/**
+ * `data` is as JSON gives it back, and may be from a version of the app before this one: check it.
+ * What it returns is the job's `result`, kept as JSON as long as the job is.
+ */
+export type JobHandler = (data: unknown, run: JobRun) => Promise<unknown>;
 
 /** No more than `runs` started in a window, which begins with its first run and lasts `perMs`. */
 export interface RateLimit {
@@ -92,9 +106,15 @@ export interface RepeatOptions {
 /** An instant: a `Date`, or a `Temporal.Instant`. */
 export type Instant = Date | { readonly epochMilliseconds: number };
 
-export interface AddOptions {
+/** What a job is added with in place of its handler's own. */
+export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'backoffMs' | 'timeoutMs'> {
   /** Adds nothing while a job of the name with this key waits or runs. */
   readonly key?: string;
+  /**
+   * Of the due jobs of a name, the higher first, and of one priority the longest due. A whole
+   * number, below zero too. Defaults to 0.
+   */
+  readonly priority?: number;
   /** Not before so long from now. */
   readonly delayMs?: number;
   /** Not before this instant; instead of `delayMs`. */
@@ -108,6 +128,15 @@ export const millisecondsAt = (instant: Instant): number =>
 
 /** A timer takes no longer one. */
 const LONGEST_MS = 2 ** 31 - 1;
+
+/** A priority, as the table's column holds it. */
+export function wholeNumber(name: string, value: number): number {
+  if (!Number.isInteger(value) || Math.abs(value) > LONGEST_MS) {
+    throw new RangeError(`${name}: a whole number, not ${String(value)}`);
+  }
+
+  return value;
+}
 
 /** Throws on a number no option may be: 0 runs, a fraction of one, a timeout no timer can hold. */
 export function positive(name: string, value: number): number {

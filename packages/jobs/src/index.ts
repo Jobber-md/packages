@@ -14,4 +14,12 @@ export type {
   ScheduleOptions,
 } from './options.js';
 export type { Query } from './query.js';
-export type { FailedJob, JobHour, JobSchedule, JobStats, JobStatus } from './store.js';
+export type {
+  FailedJob,
+  JobHour,
+  JobSchedule,
+  JobState,
+  JobStats,
+  JobStatus,
+  JobTarget,
+} from './store.js';

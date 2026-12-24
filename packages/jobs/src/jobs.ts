@@ -11,14 +11,24 @@ import type {
   RepeatOptions,
   ScheduleOptions,
 } from './options.js';
-import { millisecondsAt, positive } from './options.js';
+import { millisecondsAt, positive, wholeNumber } from './options.js';
 import { assertMigrated } from './schema.js';
-import type { FailedJob, JobHour, JobSchedule, JobStats, JobStatus, Limits } from './store.js';
+import type {
+  FailedJob,
+  JobHour,
+  JobSchedule,
+  JobStats,
+  JobStatus,
+  JobTarget,
+  Limits,
+} from './store.js';
 import {
   appendToWaiting,
+  cancelJob,
   deleteSchedule,
   findFailedJobs,
   findHistory,
+  findJob,
   findLatestJob,
   findSchedules,
   findStats,
@@ -28,7 +38,7 @@ import {
   setPaused,
 } from './store.js';
 import type { Registration } from './worker.js';
-import { newWorker } from './worker.js';
+import { jsonOf, newWorker } from './worker.js';
 
 const DAY_MS = 24 * 60 * 60_000;
 
@@ -46,14 +56,14 @@ export interface Jobs {
   every(
     name: string,
     pattern: string,
-    run: (run: JobRun) => Promise<void>,
+    run: (run: JobRun) => Promise<unknown>,
     options?: ScheduleOptions,
   ): void;
   /**
    * A job of `name` to run now, or later. Written by `query`, so inside the app's transaction it
-   * is there only if the transaction is. Whether it was added: not when one of its key is live.
+   * is there only if the transaction is. Its id; null when it wasn't added, as one of its key is live.
    */
-  add(name: string, data: unknown, options?: AddOptions): Promise<boolean>;
+  add(name: string, data: unknown, options?: AddOptions): Promise<string | null>;
   /**
    * Adds `value` to the list `field` in the data of the job of `name` with that key, if it still
    * waits: what `add` refused joins the job that is there. The list is made where there is none.
@@ -66,6 +76,15 @@ export interface Jobs {
     value: unknown,
     options?: Pick<AddOptions, 'query'>,
   ): Promise<boolean>;
+  /**
+   * Calls a job off, by its id or by its name and key. One that waits never runs. One that runs is
+   * told by its signal, within a second or so, and is cancelled once its handler throws, with no
+   * run more and no `onFailed`; it is done if the handler does its work all the same. Whether it
+   * waited or ran.
+   */
+  cancel(target: JobTarget, options?: Pick<AddOptions, 'query'>): Promise<boolean>;
+  /** Where a job stands. Null when there was none, or it is deleted, its time over. */
+  get(id: string): Promise<JobStatus | null>;
   /**
    * Where the job of `name` with that key stands: the live one, or else the last one added. Null
    * when there was none, or it is deleted, its time over.
@@ -110,7 +129,10 @@ export interface Jobs {
   history(options?: { readonly name?: string; readonly since?: Instant }): Promise<JobHour[]>;
   /** The jobs that failed for good, the latest first; 100 unless `limit` says so. */
   failed(options?: { readonly limit?: number }): Promise<FailedJob[]>;
-  /** Runs a failed job again, with all its runs. False: it isn't failed, or one of its key is live. */
+  /**
+   * Runs a failed or cancelled job again, with all its runs. False: it is neither, or one of its key
+   * is live.
+   */
   retry(id: string): Promise<boolean>;
 }
 
@@ -161,28 +183,47 @@ export function newJobs(options: JobsOptions): Jobs {
       schedules.set(name, cron);
     },
 
-    async add(name, data, { key, delayMs = 0, runAt, query: transaction = query } = {}) {
+    async add(name, data, given = {}) {
+      const { key, delayMs = 0, runAt, priority = 0, query: transaction = query } = given;
+      const own = (option: 'attempts' | 'backoffMs' | 'timeoutMs'): number | undefined =>
+        given[option] === undefined ? undefined : positive(option, given[option]);
+
       if (key === '') {
         throw new TypeError(`The key of the job ${name} is empty`);
       }
 
-      const added = await insertJob(transaction, {
+      const id = await insertJob(transaction, {
         name,
-        data: JSON.stringify(data ?? null),
+        data: jsonOf(data),
         key,
         runAt: runAt ? { at: millisecondsAt(runAt) } : { delayMs },
+        priority: wholeNumber('priority', priority),
+        maxAttempts: own('attempts'),
+        backoffMs: own('backoffMs'),
+        timeoutMs: own('timeoutMs'),
       });
 
-      if (added) {
+      if (id !== null) {
         worker.wake();
       }
 
-      return added;
+      return id;
     },
 
     append: (name, key, field, value, { query: transaction = query } = {}) =>
-      appendToWaiting(transaction, { name, key, field, value: JSON.stringify(value ?? null) }),
+      appendToWaiting(transaction, { name, key, field, value: jsonOf(value) }),
 
+    async cancel(target, { query: transaction = query } = {}) {
+      const cancelled = await cancelJob(transaction, target);
+
+      if (cancelled) {
+        worker.watch();
+      }
+
+      return cancelled;
+    },
+
+    get: (id) => findJob(query, id),
     latest: (name, key) => findLatestJob(query, name, key),
 
     async schedule(name, key, { pattern, timeZone = 'UTC', data, query: transaction = query }) {
@@ -201,7 +242,7 @@ export function newJobs(options: JobsOptions): Jobs {
         key,
         pattern,
         timeZone,
-        data: JSON.stringify(data ?? null),
+        data: jsonOf(data),
         next,
       });
     },

@@ -11,10 +11,12 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **The app gives `query`, and nothing else.** Any driver or ORM must be able to carry a statement: `$n` each once and in
   order, values that are strings and numbers (never null, an array or a date), rows of one text column `row` with JSON. The
   tests check the placeholders of every statement they run. What needs several statements in one transaction is a
-  function in the schema (`claim_limited`, `retry_failed`), as `query` promises none.
+  function in the schema (`claim_limited`, `revive`), as `query` promises none.
 - **The database's clock.** What is due, lost or old is decided by `now()` in SQL, never by a process's own time.
 - **A run writes by `claims`,** which every claim raises and nothing lowers. `attempts` is no such mark: a stop and a
   postponement give one back.
+- **A run lets go of its job by `LET_GO`** (`store.ts`) whenever it isn't done: a job told to stop while it ran is cancelled
+  then, whether its run failed, was postponed, stopped or lost.
 - **A table for what a process can't know alone.** `job` is the queue; `queue` holds a name's pause and rate window,
   `schedule` what the app scheduled as it ran, `history` the counts of the hours that are over. What the code says
   (handlers, `every`) is in no table.
