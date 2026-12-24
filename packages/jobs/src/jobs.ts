@@ -11,8 +11,15 @@ import type {
 } from './options.js';
 import { millisecondsAt, positive } from './options.js';
 import { assertMigrated } from './schema.js';
-import type { FailedJob, JobStats } from './store.js';
-import { findFailedJobs, findStats, insertJob, reviveJob } from './store.js';
+import type { FailedJob, JobStats, JobStatus } from './store.js';
+import {
+  appendToWaiting,
+  findFailedJobs,
+  findLatestJob,
+  findStats,
+  insertJob,
+  reviveJob,
+} from './store.js';
 import type { Registration } from './worker.js';
 import { newWorker } from './worker.js';
 
@@ -40,6 +47,23 @@ export interface Jobs {
    * is there only if the transaction is. Whether it was added: not when one of its key is live.
    */
   add(name: string, data: unknown, options?: AddOptions): Promise<boolean>;
+  /**
+   * Adds `value` to the list `field` in the data of the job of `name` with that key, if it still
+   * waits: what `add` refused joins the job that is there. The list is made where there is none.
+   * Whether a job was waiting: one that runs has its data already.
+   */
+  append(
+    name: string,
+    key: string,
+    field: string,
+    value: unknown,
+    options?: Pick<AddOptions, 'query'>,
+  ): Promise<boolean>;
+  /**
+   * Where the job of `name` with that key stands: the live one, or else the last one added. Null
+   * when there was none, or it is deleted, its time over.
+   */
+  latest(name: string, key: string): Promise<JobStatus | null>;
   /**
    * Starts taking jobs, once every handler is registered; a process that only adds never calls it.
    * Throws where the schema isn't migrated to what this version needs.
@@ -127,6 +151,11 @@ export function newJobs(options: JobsOptions): Jobs {
 
       return added;
     },
+
+    append: (name, key, field, value, { query: transaction = query } = {}) =>
+      appendToWaiting(transaction, { name, key, field, value: JSON.stringify(value ?? null) }),
+
+    latest: (name, key) => findLatestJob(query, name, key),
 
     async start() {
       await assertMigrated(query);

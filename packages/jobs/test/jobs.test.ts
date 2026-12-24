@@ -402,6 +402,120 @@ describe('jobs', { skip }, () => {
     assert.equal((await db.rows(`id = ${failed.id}`))[0]!['attempts'], 0);
   });
 
+  test('what joins a waiting job is in its data; one that runs is left as it is', async () => {
+    const jobs = db.jobs();
+    const seen: unknown[] = [];
+    const go = Promise.withResolvers<void>();
+
+    assert.equal(await jobs.append('joined', 'k', 'by', 'ana'), false);
+    await jobs.add('joined', { id: 1, none: null }, { key: 'k', delayMs: 60_000 });
+    await jobs.add('joined', { id: 2 }, { key: 'other', delayMs: 60_000 });
+
+    assert.equal(await jobs.append('joined', 'k', 'by', 'ana'), true);
+    assert.equal(await jobs.append('joined', 'k', 'by', { name: `o'neil "x"` }), true);
+    assert.equal(await jobs.append('joined', 'k', 'by', [1, 2]), true);
+    assert.equal(await jobs.append('joined', 'k', 'none', undefined), true);
+
+    const client = await db.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+      await jobs.append('joined', 'k', 'by', 'undone', { query: queryOn(client) });
+      await client.query('ROLLBACK');
+    } finally {
+      client.release();
+    }
+
+    jobs.handle('joined', async (data) => {
+      seen.push(data);
+      await go.promise;
+    });
+    await db.pool.query(`UPDATE jobs.job SET run_at = now() WHERE name = 'joined' AND key = 'k'`);
+    await jobs.start();
+    await until(() => seen.length === 1, 'the job runs');
+
+    assert.equal(await jobs.append('joined', 'k', 'by', 'late'), false);
+    go.resolve();
+    assert.deepEqual(seen, [{ id: 1, none: [null], by: ['ana', { name: `o'neil "x"` }, [1, 2]] }]);
+    assert.deepEqual((await db.rows(`name = 'joined' AND key = 'other'`))[0]!['data'], { id: 2 });
+  });
+
+  test('a claim does not take a job that is being added to', async () => {
+    const jobs = db.jobs();
+    const seen: unknown[] = [];
+    const client = await db.pool.connect();
+
+    jobs.handle('joining', async (data) => void seen.push(data));
+    await db.jobs().add('joining', {}, { key: 'k' });
+
+    try {
+      await client.query('BEGIN');
+      await jobs.append('joining', 'k', 'by', 'ana', { query: queryOn(client) });
+      await jobs.start();
+      await sleep(100);
+      assert.deepEqual(seen, []);
+      await client.query('COMMIT');
+    } finally {
+      client.release();
+    }
+
+    await until(() => seen.length === 1, 'the job runs');
+    assert.deepEqual(seen, [{ by: ['ana'] }]);
+  });
+
+  test('latest tells where the job of a key stands, the live one first', async () => {
+    const jobs = db.jobs();
+    const go = Promise.withResolvers<void>();
+    const latest = () => jobs.latest('asked', 'k');
+    const state = async () => (await latest())?.state;
+
+    assert.equal(await latest(), null);
+
+    let runs = 0;
+    jobs.handle(
+      'asked',
+      async () => {
+        runs++;
+
+        if (runs === 1) {
+          throw new Error('not yet');
+        }
+
+        await go.promise;
+      },
+      { backoffMs: 300 },
+    );
+    await jobs.add('asked', {}, { key: 'k', delayMs: 60_000 });
+    await jobs.add('asked', {}, { key: 'other', delayMs: 60_000 });
+
+    const added = await latest();
+    assert.ok(added && Math.abs(added.createdAt.getTime() - Date.now()) < 60_000);
+    assert.deepEqual(
+      { ...added, id: '', createdAt: 0 },
+      { id: '', state: 'waiting', attempts: 0, error: null, createdAt: 0, finishedAt: null },
+    );
+
+    await db.pool.query(`UPDATE jobs.job SET run_at = now() WHERE name = 'asked' AND key = 'k'`);
+    await jobs.start();
+    await until(async () => (await latest())?.error === 'not yet', 'the first run failed');
+    assert.equal(await state(), 'waiting');
+    await until(async () => (await state()) === 'running', 'the second run');
+    go.resolve();
+    await until(async () => (await state()) === 'done', 'the job done');
+
+    const done = await latest();
+    assert.equal(done?.id, added.id);
+    assert.equal(done.error, null);
+    assert.ok(done.finishedAt instanceof Date);
+
+    // A job added later and done, and the older one, which failed, run again.
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, key, state, finished_at) VALUES
+         ('asked', '{}', 'again', 'waiting', NULL), ('asked', '{}', 'again', 'done', now())`,
+    );
+    assert.equal((await jobs.latest('asked', 'again'))?.state, 'waiting');
+  });
+
   test('a retry beside a job of its key not yet committed is refused, not thrown', async () => {
     const jobs = db.jobs();
 

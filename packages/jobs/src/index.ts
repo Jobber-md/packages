@@ -12,4 +12,4 @@ export type {
   ScheduleOptions,
 } from './options.js';
 export type { Query } from './query.js';
-export type { FailedJob, JobStats } from './store.js';
+export type { FailedJob, JobStats, JobStatus } from './store.js';
