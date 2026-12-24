@@ -100,10 +100,16 @@ export interface FieldBinding<Value> {
   onBlur: () => void;
 }
 
-/** What onSubmit may do to its own form: drop a password once it has done its job. */
+/** What onSubmit may do to its own form: take what was saved, drop a password once it has done its job. */
 export interface FormActions<Values> {
   setValue: <P extends Path<Values>>(path: P, next: PathValue<Values, P>) => void;
   reset: (next?: Values) => void;
+  /**
+   * `values` went through: they are the new starting point, and what the person changed while
+   * the submit was on its way stays in its field, still to save. Told by the form's own keys:
+   * a nested object changed in one place stays whole. Outside a submit, `reset(values)`.
+   */
+  saved: (values: Values) => void;
 }
 
 /**
@@ -510,6 +516,9 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
   validate?: 'change' | 'blur' | 'submit';
 }
 
+/** The form's own key a path starts with: `texts` of `texts.ro.title`. */
+const rootOf = (path: string) => path.split('.', 1)[0] ?? path;
+
 /** The form: made once, outside any render, and the same object for the form's life. */
 function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult>(
   schema: Schema,
@@ -545,6 +554,8 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   const element: { current: HTMLFormElement | null } = { current: null };
   /** The newest options (onSubmit, onSuccess…), whatever render the submit happens after. */
   let handlers = options;
+  /** The values the submit on its way took, to tell what was changed since. */
+  let sent: Record<string, unknown> | undefined;
 
   const set = (next: Partial<FormState>) => {
     state = { ...state, ...next };
@@ -635,6 +646,43 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         touched: {},
         edited: {},
       }),
+    saved: (next) => {
+      const now = state.values as Record<string, unknown>;
+      // A control's refusal is newer than the submit too: nothing is sent while one stands.
+      const refused = Object.keys(state.controls).map(rootOf);
+      const kept = new Set(
+        sent
+          ? Object.keys(now).filter(
+              (key) =>
+                refused.includes(key) || JSON.stringify(now[key]) !== JSON.stringify(sent?.[key]),
+            )
+          : [],
+      );
+
+      if (kept.size === 0) {
+        actions.reset(next);
+
+        return;
+      }
+
+      const ofKept = <Value>(byPath: Record<string, Value>) =>
+        Object.fromEntries(Object.entries(byPath).filter(([path]) => kept.has(rootOf(path))));
+      const values = {
+        ...(next as Record<string, unknown>),
+        ...Object.fromEntries([...kept].map((key) => [key, now[key]])),
+      };
+
+      set({
+        values,
+        initial: next,
+        attempted: false,
+        issues: check(values, false),
+        refusals: {},
+        controls: ofKept(state.controls),
+        touched: ofKept(state.touched),
+        edited: ofKept(state.edited),
+      });
+    },
   };
 
   /**
@@ -720,6 +768,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     }
 
     set({ pending: true });
+    sent = state.values as Record<string, unknown>;
 
     try {
       const outcome = await send(result.value);
@@ -767,6 +816,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 
       return false;
     } finally {
+      sent = undefined;
       set({ pending: false });
     }
   }

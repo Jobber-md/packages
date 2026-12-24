@@ -75,6 +75,21 @@ const form = useForm(ProfileSchema, {
 });
 ```
 
+A form that stays on the page after it is saved takes the values as its new starting point with `saved`. What the person
+typed while the request was on its way stays, and the form is `changed`; `reset(values)` there would erase it.
+
+```tsx
+onSubmit: async (values, form) => {
+  const result = await api.saveProfile(values);
+
+  if (result.ok) {
+    form.saved(values);
+  }
+
+  return result;
+},
+```
+
 `onFieldChange` runs when the person changes a field, by the path the field writes, and never on `setValue` or
 `reset`: a choice that clears another doesn't clear it when the form goes back to its defaults, and a listener that sets
 a value doesn't set itself off.
