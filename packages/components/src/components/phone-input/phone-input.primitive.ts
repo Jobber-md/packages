@@ -240,7 +240,10 @@ export interface PhoneInputOptions {
   defaultCountry?: string | undefined;
   /** The countries offered, and a pasted number may switch to; every one by default. */
   countries?: readonly string[] | undefined;
-  /** When the input is left holding a number its country has none like, and again once it's typed in again. */
+  /**
+   * When the input is left holding a number its country has none like, and again once it's typed
+   * in again or gets another number from outside.
+   */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
   controller?: PhoneInputController | undefined;
 }
@@ -295,7 +298,8 @@ function createApi(context: PrimitiveContext<PhoneInputOptions, PhoneInputState,
     change('value', e164, details);
   };
 
-  // A value from outside is read afresh; a default country that came late takes a blank input.
+  // A value from outside is read afresh, and the refusal of the number before it goes; a default
+  // country that came late takes a blank input.
   context.onDestroy(
     store.subscribe(() => {
       const state = store.get();
@@ -305,6 +309,7 @@ function createApi(context: PrimitiveContext<PhoneInputOptions, PhoneInputState,
         const entry = readValue(state.value, countries(), state.country ?? fallback());
 
         store.set({ text: entry.text, country: entry.country });
+        report(false);
       }
     }),
   );

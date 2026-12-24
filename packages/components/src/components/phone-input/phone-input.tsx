@@ -72,7 +72,8 @@ export type PhoneInputProps = Omit<
   locale?: string | undefined;
   /**
    * When the input is left holding a number its country has none like, and again once it's
-   * typed in again: the form may say so. The input is `aria-invalid` meanwhile.
+   * typed in again or gets another `value`: the form may say so. The input is `aria-invalid`
+   * meanwhile.
    */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
   /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */

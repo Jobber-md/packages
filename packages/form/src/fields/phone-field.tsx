@@ -8,7 +8,7 @@ import { PhoneInput } from '@jobber-space/components/phone-input';
 import type { PhoneInputProps } from '@jobber-space/components/phone-input';
 
 import { FormField } from '../form-field.js';
-import { useControlIssue } from '../use-form.js';
+import { useControlIssue, useControlResets } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
 interface PhoneFieldProps extends Pick<
@@ -50,6 +50,7 @@ export const PhoneField = memo(function PhoneField({
   ...props
 }: PhoneFieldProps) {
   const refuse = useControlIssue(field);
+  const resets = useControlResets(field);
 
   return (
     <FormField field={field} disabled={props.disabled}>
@@ -57,6 +58,8 @@ export const PhoneField = memo(function PhoneField({
         <>
           <FieldLabel>{label}</FieldLabel>
           <PhoneInput
+            // A calling code typed half (`+99`) is no value, so a reset empties it with a new input.
+            key={resets}
             value={value}
             onValueChange={(next) => onValueChange(next)}
             onInvalidChange={(invalid) => refuse(invalid ? { message: invalidText } : undefined)}
