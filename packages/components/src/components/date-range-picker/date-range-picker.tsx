@@ -268,6 +268,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
     openEnd,
     presets,
     openRangeText,
+    chooseText: props.chooseText,
     locale: language,
     picker: controller,
   });
@@ -406,13 +407,13 @@ export type DateRangePickerButtonProps = Loose<
 };
 
 /**
- * One button that opens the calendar, for a report's filter bar, with a calendar's icon and the
- * range as text in the page's locale (`16 – 20 Nov 2026`, from the LocaleProvider or `locale`),
- * an open one as `openRangeText` says it
- * ("From 16 Nov 2026"), the name of the root's preset it equals, or `placeholder`. It shows
- * the value, never the draft; ui-sdk names it for a screen reader ("Choose dates, …"), and
- * the caller's `aria-label` wins. The popup opens under it; focus goes into the calendar and
- * comes back to it on closing. Children replace its icon and text.
+ * One button that opens the calendar, for a report's filter bar, with a calendar's icon and
+ * the range as text in the page's locale (`16 – 20 Nov 2026`, from the LocaleProvider or
+ * `locale`), an open one as `openRangeText` says it ("From 16 Nov 2026"), the name of the
+ * root's preset it equals, or `placeholder`. It shows the value, never the draft; its name for
+ * a screen reader is "Choose dates, …" with that text, or the root's `chooseText`, and the
+ * caller's `aria-label` wins. The popup opens under it; focus goes into the calendar and comes
+ * back to it on closing. Children replace its icon and text.
  */
 export function DateRangePickerButton({
   size,

@@ -48,6 +48,11 @@ interface DateTimeFieldProps {
   errorText?: DateErrorText;
   /** The format to type as a screen reader hears it: "For example 31.12.2026" by default. */
   exampleText?: (example: string) => string;
+  /**
+   * The calendar button's name for a screen reader, from the chosen day (`null` for none):
+   * "Choose date, Friday, 30 October 2026" by default. The field's label is read after it.
+   */
+  chooseText?: (date: string | null) => string;
 }
 
 /**
@@ -71,6 +76,7 @@ export const DateTimeField = memo(function DateTimeField({
   clearLabel = 'Clear',
   errorText,
   exampleText,
+  chooseText,
 }: DateTimeFieldProps) {
   const refuse = useControlIssue(field);
   const labelId = useId();
@@ -91,6 +97,7 @@ export const DateTimeField = memo(function DateTimeField({
             disabled={disabled}
             errorText={errorText}
             exampleText={exampleText}
+            chooseText={chooseText}
             onErrorChange={(message) => refuse(message === null ? undefined : { message })}
             {...(defaultTime !== undefined && { defaultTime })}
           >

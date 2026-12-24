@@ -23,6 +23,9 @@ export type OpenRangeText = (bound: 'from' | 'until', date: string) => string;
 const englishOpenRangeText: OpenRangeText = (bound, date) =>
   bound === 'from' ? `From ${date}` : `Until ${date}`;
 
+const englishChooseText = (dates: string | null) =>
+  dates === null ? 'Choose dates' : `Choose dates, ${dates}`;
+
 export interface DateRangePickerOptions {
   /** The range; `undefined` while the picker keeps its own. */
   value?: DateRangeEnds | null | undefined;
@@ -35,6 +38,8 @@ export interface DateRangePickerOptions {
   /** Named periods, which the button names a range by. */
   presets?: readonly { label: string; value: DateRangeEnds }[] | undefined;
   openRangeText?: OpenRangeText | undefined;
+  /** The button's name for a screen reader, from the text it shows. */
+  chooseText?: ((dates: string | null) => string) | undefined;
   /** The `Intl` locale the range is written in. */
   locale?: string | undefined;
   /** ui-sdk's date picker's controller: Apply, Cancel and a preset close the popup through it. */
@@ -127,6 +132,7 @@ function createApi(
         text(value, (start, end) => formatShortRange(start, end, options().locale ?? 'en'))
       );
     },
+    chooseName: (dates: string | null) => (options().chooseText ?? englishChooseText)(dates),
     /** ui-sdk's date picker changed its value: the draft, the value kept here, or the app's alone. */
     changed(next: unknown, details: ChangeDetails<DatePickerValueChangeReason>) {
       const ends = fromHeadlessValue(next, bound());
@@ -213,6 +219,7 @@ export const dateRangePicker = definePrimitive({
     openEnd: 'boolean',
     presets: 'list',
     openRangeText: 'value',
+    chooseText: 'value',
     locale: 'string',
     picker: 'value',
   },
@@ -244,7 +251,7 @@ export const dateRangePicker = definePrimitive({
           'data-placeholder': text === null ? '' : undefined,
           // Its name holds the text it shows (a preset's name, "From 16 Nov 2026"), which
           // ui-sdk's own name for the trigger, the dates in full, wouldn't.
-          'aria-label': text === null ? 'Choose dates' : `Choose dates, ${text}`,
+          'aria-label': api.chooseName(text),
         };
       },
       state: (state, { api }) => ({ text: api.buttonText(state) }),

@@ -217,15 +217,24 @@ export function DatePickerInput({ end, render, onBlur, ...props }: DatePickerInp
 export type DatePickerTriggerProps = Loose<ComponentProps<typeof Headless.DatePickerTrigger>>;
 
 /**
- * The calendar button at the box's end, which ui-sdk names by the value ("Choose date, 30
- * Oct 2026"; "Choose dates, …" for a range); the caller's `aria-label` wins over it.
- * Children replace the icon.
+ * The calendar button at the box's end, which ui-sdk names by the value ("Choose date,
+ * Friday, 30 October 2026"; "Choose dates, …" for a range) in English, or the root's
+ * `chooseText` in the app's words; the caller's `aria-label` wins over both. Children replace
+ * the icon.
  */
 export function DatePickerTrigger({ children, ...props }: DatePickerTriggerProps) {
-  return (
-    <Headless.DatePickerTrigger {...defined(props)}>
-      {children ?? <span data-slot="date-picker-trigger-icon" aria-hidden />}
-    </Headless.DatePickerTrigger>
+  return usePart(
+    datePickerField,
+    'trigger',
+    {},
+    {
+      render: (
+        <Headless.DatePickerTrigger {...defined(props)}>
+          {children ?? <span data-slot="date-picker-trigger-icon" aria-hidden />}
+        </Headless.DatePickerTrigger>
+      ),
+    },
+    'button',
   );
 }
 
@@ -248,10 +257,11 @@ export type DatePickerContentProps = Loose<ComponentProps<typeof Headless.DatePi
 /**
  * The popup: under the field's box (or a range's button), aligned to its start edge, 8px off
  * it and clear of the viewport's edges; placement props (`align`, `side`) and `className` go
- * to it. ui-sdk names it ("Choose date") unless given an `aria-label`. Focus goes to the
- * calendar's day with the tab stop (the chosen one, else today), so the arrow keys move
- * through the month straight away. Without children it holds the calendar's months (as many
- * as the root's `months`); children replace them, with `CalendarMonths` among them.
+ * to it. ui-sdk names it ("Choose date"), or the root's `chooseText`, unless given an
+ * `aria-label`. Focus goes to the calendar's day with the tab stop (the chosen one, else
+ * today), so the arrow keys move through the month straight away. Without children it holds
+ * the calendar's months (as many as the root's `months`); children replace them, with
+ * `CalendarMonths` among them.
  */
 export function DatePickerContent({
   sideOffset = 8,
@@ -359,6 +369,14 @@ export type PickerOptions = Loose<
    * (`31.12.2026`): "For example 31.12.2026" by default.
    */
   exampleText?: ((example: string) => string) | undefined;
+  /**
+   * The calendar button's name for a screen reader, from the chosen dates in the picker's locale
+   * (`null` while none is), and the popup's, which is asked for with `null`: "Choose date,
+   * Friday, 30 October 2026" and "Choose date" by default, "Choose dates" for a range. A
+   * range's button that shows its text (`trigger="button"`) gives that text in place of the
+   * dates.
+   */
+  chooseText?: ((dates: string | null) => string) | undefined;
 };
 
 /** What a picker given no children draws with: its box's height, its calendar's names, a Clear. */
@@ -418,6 +436,7 @@ export function PickerRoot({
   onErrorChange,
   errorText,
   exampleText,
+  chooseText,
   onOpenChange,
   controller: given,
   months = 1,
@@ -467,6 +486,8 @@ export function PickerRoot({
     error,
     errorText,
     exampleText,
+    chooseText,
+    initialValue: value ?? defaultValue,
     onErrorChange,
     picker: controller,
   });
