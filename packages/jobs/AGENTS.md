@@ -2,12 +2,12 @@
 
 Background jobs and schedules on PostgreSQL (`README.md`). It stands apart from the rest of the kit: nothing of it is
 imported here, and no other package imports this one. Node alone; lint keeps the drivers and the kit out of `src/`, and
-Prisma out of all but `control.ts`.
+Prisma out of all but `control.ts` and `runtime.ts`.
 
 - **A file a part.** `jobs.ts` (`newJobs`, what an app calls), `worker.ts` (the poll, a run's life, the stop), `store.ts`
   (every statement on `jobs.job`), `schema.ts` (what the code needs of it, checked at `start`), `contract.prisma` (the
-  table), `control.ts` (the Prisma extension, for an app's `prisma.config.ts`), `cron.ts`, `options.ts`, `errors.ts`,
-  `query.ts`.
+  table), `control.ts` (the Prisma extension, for an app's `prisma.config.ts`), `runtime.ts` (the same for its
+  client), `cron.ts`, `options.ts`, `errors.ts`, `query.ts`.
 - **The app gives `query`, and nothing else.** Any driver or ORM must be able to carry a statement: `$n` each once and in
   order, values that are strings and numbers (never null, an array or a date), rows of one text column `row` with JSON. The
   tests check the placeholders of every statement they run. What needs several statements in one transaction is a

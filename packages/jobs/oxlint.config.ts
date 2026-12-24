@@ -20,7 +20,7 @@ export default defineConfig({
               {
                 group: [...OUTSIDE, 'prisma', 'prisma/*', '@prisma/*'],
                 message:
-                  'Node alone: no driver, no React, nothing of the kit; Prisma in control.ts.',
+                  'Node alone: no driver, no React, nothing of the kit; Prisma in control.ts and runtime.ts.',
               },
             ],
           },
@@ -28,8 +28,8 @@ export default defineConfig({
       },
     },
     {
-      // The extension, which only an app's prisma.config.ts imports.
-      files: ['src/control.ts'],
+      // The extension, for an app's prisma.config.ts and for its client.
+      files: ['src/control.ts', 'src/runtime.ts'],
       rules: {
         'no-restricted-imports': ['error', { patterns: [{ group: OUTSIDE }] }],
       },

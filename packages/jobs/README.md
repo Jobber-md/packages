@@ -30,6 +30,16 @@ export default definePrismaConfig({
 });
 ```
 
+And in the app's client, which refuses a contract with an extension it doesn't know:
+
+```ts
+import postgres from '@prisma/orm-postgres/runtime';
+
+import jobs from '@jobber-space/jobs/runtime';
+
+const client = postgres({ contract, url: process.env.DATABASE_URL, extensions: [jobs] });
+```
+
 Then bring its migrations into the app, and apply them:
 
 ```sh
@@ -83,7 +93,7 @@ await jobs.add('report', { reportId: '42' }, { key: '42' });
 
 process.once('SIGTERM', async () => {
   await jobs.stop();
-  await db.close();
+  await client.close();
 });
 ```
 
@@ -98,7 +108,7 @@ On Prisma 8, whose raw SQL is a template:
 ```ts
 import type { Query } from '@jobber-space/jobs';
 
-const query: Query = (text, values) => {
+const query: Query = async (text, values) => {
   const db = currentDb(); // the open transaction, or the client
   const parts = text.split(/\$\d+/);
 
