@@ -1,5 +1,12 @@
 # @jobber-space/form
 
+## 0.0.21
+
+### Patch Changes
+
+- 16978f4: `PasswordField` takes `showLabel`, the show / hide button's name for a screen reader in the app's language: `showLabel="Passwort anzeigen"`. "Show password" stays the default.
+- @jobber-space/components@0.0.21
+
 ## 0.0.20
 
 ### Patch Changes
