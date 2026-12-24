@@ -1,5 +1,25 @@
 # @jobber-space/form
 
+## 0.0.19
+
+### Patch Changes
+
+- d6bf134: `DateField` and `DateTimeField` take `exampleText`, the format to type as a screen reader hears it, as the date pickers
+  do. Their calendar button and its popup are named by the field's label too ("Choose date, 1 Nov 2026 Starts on"), so a
+  form's several date fields sound apart.
+- 1eaf014: `FormField` (`@jobber-space/form/form-field`): a `Field` bound to a path of the form, for a field of an app's own. It
+  sets the name, `invalid`, `data-touched` and `data-dirty`, reports the blur once focus has left the whole field, and
+  gives its child the value, the errors and `onValueChange`: `<FormField field={form.field('contact')}>{({ value, errors,
+  onValueChange }) => …}</FormField>`. A `Field` wired by hand with `useField` works as before; one that passes on neither
+  `useFieldRoot` nor `onBlur` never marks its field touched, which `FormField` does. The package's fields are made of it
+  and look and behave as they did.
+- a2b10c2: The README says how an app writes a field of its own ("A field of your own"): the binding, leaving the field, and
+  `useControlIssue` and `useControlRefused`, for a control that can refuse what is typed.
+- 2d65fb9: `onSubmit` gets `form.saved(values)`: the values are the form's new starting point, as with `reset(values)`, and what the
+  person typed while the request was on its way stays in its field, still to save.
+- Updated dependencies [6617a33]
+  - @jobber-space/components@0.0.19
+
 ## 0.0.18
 
 ### Patch Changes

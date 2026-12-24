@@ -1,5 +1,12 @@
 # @jobber-space/i18n-next
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [6617a33]
+  - @jobber-space/i18n@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/jobs",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Background jobs and schedules on PostgreSQL: a job written in the app's own transaction, retries, one live run at a time, cron in any time zone. Its table comes as a Prisma 8 extension, migrated with the app's own.",
   "homepage": "https://github.com/Jobber-md/packages/tree/main/packages/jobs#readme",
   "bugs": {
