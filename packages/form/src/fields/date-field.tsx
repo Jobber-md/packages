@@ -18,7 +18,7 @@ import type { DateErrorText } from '@jobber-space/components/date-picker';
 import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
 import { FormField } from '../form-field.js';
-import { useControlIssue } from '../use-form.js';
+import { useControlIssue, useControlResets } from '../use-form.js';
 import type { FieldRef } from '../use-form.js';
 
 interface DateFieldProps {
@@ -71,6 +71,7 @@ export const DateField = memo(function DateField({
   chooseText,
 }: DateFieldProps) {
   const refuse = useControlIssue(field);
+  const resets = useControlResets(field);
   const labelId = useId();
   const triggerId = useId();
 
@@ -80,6 +81,8 @@ export const DateField = memo(function DateField({
         <>
           <FieldLabel id={labelId}>{label}</FieldLabel>
           <DatePicker
+            // A day typed half is no value, so a reset empties it with a new picker.
+            key={resets}
             value={value}
             onValueChange={(next) => onValueChange(next)}
             required={required}
