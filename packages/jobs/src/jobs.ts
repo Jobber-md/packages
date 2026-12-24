@@ -1,6 +1,5 @@
 import type { Cron } from './cron.js';
 import { parseCron } from './cron.js';
-import { assertMigrated } from './migrate.js';
 import type {
   AddOptions,
   HandleOptions,
@@ -11,6 +10,7 @@ import type {
   ScheduleOptions,
 } from './options.js';
 import { millisecondsAt, positive } from './options.js';
+import { assertMigrated } from './schema.js';
 import type { FailedJob, JobStats } from './store.js';
 import { findFailedJobs, findStats, insertJob, reviveJob } from './store.js';
 import type { Registration } from './worker.js';
@@ -42,7 +42,7 @@ export interface Jobs {
   add(name: string, data: unknown, options?: AddOptions): Promise<boolean>;
   /**
    * Starts taking jobs, once every handler is registered; a process that only adds never calls it.
-   * Throws where `migrateJobs` has not brought the schema to this version.
+   * Throws where the schema isn't migrated to what this version needs.
    */
   start(): Promise<void>;
   /**
@@ -60,7 +60,7 @@ export interface Jobs {
   retry(id: string): Promise<boolean>;
 }
 
-/** The queue of one process, on the schema that `migrateJobs` made. */
+/** The queue of one process, on the schema that the app's migrations made (`/control`). */
 export function newJobs(options: JobsOptions): Jobs {
   const { query, log = consoleLog } = options;
   const handlers = new Map<string, Registration>();

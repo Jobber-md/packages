@@ -3,8 +3,9 @@ import { randomBytes } from 'node:crypto';
 import { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 
-import { migrateJobs, newJobs } from '@jobber-space/jobs';
+import { newJobs } from '@jobber-space/jobs';
 import type { Jobs, JobsOptions, Query } from '@jobber-space/jobs';
+import extension from '@jobber-space/jobs/control';
 
 /*
  * A database of its own for each test file, on the server of `JOBS_TEST_DATABASE_URL`. Without the
@@ -37,7 +38,22 @@ export const queryOn =
     return (await client.query<{ row: string }>(text, [...values])).rows;
   };
 
+/**
+ * The extension's migrations as SQL, one after another: what `prisma db migrate` runs, without the
+ * seconds the CLI takes for each file. `prisma.test.ts` goes by the CLI.
+ */
+async function migrate(pool: Pool): Promise<void> {
+  const operations = extension.contractSpace!.migrations.flatMap(
+    ({ ops }) => ops,
+  ) as unknown as readonly {
+    readonly execute: readonly { readonly sql: string }[];
+  }[];
+
+  await pool.query(operations.flatMap(({ execute }) => execute.map(({ sql }) => sql)).join(';\n'));
+}
+
 export interface Database {
+  readonly url: string;
   readonly pool: Pool;
   readonly query: Query;
   /** A queue of quick polls, for `stop` to stop. */
@@ -63,10 +79,11 @@ export async function newDatabase({ migrated = true } = {}): Promise<Database> {
   let started: Jobs[] = [];
 
   if (migrated) {
-    await migrateJobs({ query });
+    await migrate(pool);
   }
 
   return {
+    url: url.href,
     pool,
     query,
     jobs(options) {

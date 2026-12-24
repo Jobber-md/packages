@@ -402,6 +402,78 @@ describe('jobs', { skip }, () => {
     assert.equal((await db.rows(`id = ${failed.id}`))[0]!['attempts'], 0);
   });
 
+  test('a retry beside a job of its key not yet committed is refused, not thrown', async () => {
+    const jobs = db.jobs();
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, key, state, finished_at) VALUES ('beside', '{}', 'k', 'failed', now())`,
+    );
+
+    const [failed] = await db.rows(`name = 'beside'`);
+    const client = await db.pool.connect();
+
+    try {
+      await client.query('BEGIN');
+      await jobs.add('beside', {}, { key: 'k', query: queryOn(client) });
+
+      const retried = jobs.retry(String(failed!['id']));
+
+      // It waits on the index for the other transaction, which it can't see.
+      await until(async () => {
+        const { rows } = await db.pool.query(
+          `SELECT FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+        );
+
+        return rows.length === 1;
+      }, 'the retry waits');
+      await client.query('COMMIT');
+
+      assert.equal(await retried, false);
+    } finally {
+      client.release();
+    }
+  });
+
+  test('a slow onFailed of a lost job holds up no other job, and a stop waits for it', async () => {
+    const jobs = db.jobs();
+    let tell = (): void => {};
+    let told = false;
+    let ran = false;
+    let stopped = false;
+
+    await db.pool.query(
+      `INSERT INTO jobs.job (name, data, state, attempts, claims, locked_until)
+       VALUES ('slow-tell', '{}', 'running', 1, 1, now() - interval '1 minute')`,
+    );
+
+    jobs.handle('slow-tell', async () => {}, {
+      attempts: 1,
+      onFailed: () =>
+        new Promise((resolve) => {
+          told = true;
+          tell = resolve;
+        }),
+    });
+    jobs.handle('beside-it', async () => {
+      ran = true;
+    });
+
+    await jobs.start();
+    await until(() => told, 'onFailed called');
+    await jobs.add('beside-it', {});
+    await until(() => ran, 'the other job ran');
+
+    const stop = jobs.stop().then(() => {
+      stopped = true;
+    });
+
+    await sleep(100);
+    assert.equal(stopped, false);
+
+    tell();
+    await stop;
+  });
+
   test('polling goes on after the database was away, and says so once', async () => {
     const lines: string[] = [];
     let down = true;
@@ -410,7 +482,7 @@ describe('jobs', { skip }, () => {
     const jobs = db.jobs({
       query: (text, values) => {
         // The start's own check of the schema passes.
-        if (down && !text.includes('jobs.migration')) {
+        if (down && !text.includes('pg_attribute')) {
           return Promise.reject(new Error('connection refused'));
         }
 

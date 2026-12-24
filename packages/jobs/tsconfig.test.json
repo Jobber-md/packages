@@ -5,6 +5,9 @@
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,
+    // A config's type has no name here to declare it by.
+    "declaration": false,
+    "declarationMap": false,
     "allowImportingTsExtensions": true
   },
   "include": ["test"]
