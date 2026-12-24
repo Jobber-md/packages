@@ -1,4 +1,6 @@
 import { pauseAfter } from './backoff.js';
+import type { BatchHandler, BatchMember } from './batch.js';
+import { newBatch } from './batch.js';
 import type { Cron } from './cron.js';
 import { cronFiresAt, nextFire, parseCron } from './cron.js';
 import { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
@@ -36,6 +38,9 @@ const CATCH_UP_SECONDS = 24 * 60 * 60;
 /** The app's schedules moved on in one poll; the rest wait for the next. */
 const SCHEDULES_A_POLL = 1000;
 
+/** The jobs released from those they came after in one look; the rest wait for the next. */
+const RELEASED_A_LOOK = 1000;
+
 /** The lost runs of a name taken back in one look; the rest wait for the next. */
 const LOST_A_LOOK = 1000;
 
@@ -50,6 +55,8 @@ const SETTLE_MS = 5000;
 
 export interface Registration extends Pick<HandleOptions, 'onFailed'> {
   readonly handler: JobHandler;
+  /** Its jobs run together; `handler` then only reads the data of each. */
+  readonly batch?: { readonly size: number; readonly handler: BatchHandler };
   readonly concurrency: number;
   /** Undefined: none, and its jobs are taken with no lock. */
   readonly limits: Limits | undefined;
@@ -89,6 +96,8 @@ interface Run {
   readonly done: Promise<void>;
   /** Until its handler is over: from then on its job is let go by this process itself. */
   handling: boolean;
+  /** Written down as done in a transaction of the app's, which may be undone yet. */
+  completed: boolean;
 }
 
 /** Each kind of event without what `tell` says of them all. */
@@ -102,6 +111,7 @@ export function newWorker(deps: WorkerDeps): Worker {
   const { query, log, handlers, schedules, pollMs, leaseMs, around, onEvent } = deps;
 
   const runs = new Set<Run>();
+  /** Of a name with batches, how many batches. */
   const running = new Map<string, number>();
   /** The `onFailed` of lost jobs, which have no run to wait for them. */
   const telling = new Set<Promise<void>>();
@@ -185,6 +195,7 @@ export function newWorker(deps: WorkerDeps): Worker {
       watchedAt = now;
       await watchRuns();
       await store.promoteJobs(query);
+      await releaseJobs();
     }
 
     if (now - lostCheckedAt >= leaseMs / 4) {
@@ -237,6 +248,20 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
   }
 
+  /** Those that came after jobs that are over. */
+  async function releaseJobs(): Promise<void> {
+    for (const { name, error, ...job } of await store.releaseJobs(query, RELEASED_A_LOOK)) {
+      const registration = handlers.get(name);
+
+      log('error', 'Job failed for good', { job: name, id: job.id, error });
+      tell(name, job, { type: 'failed', error: new Error(error) });
+
+      if (registration) {
+        tellFailedLater(name, registration, job.data, error);
+      }
+    }
+  }
+
   /** Its job is no longer its own. One whose handler is over let go of it itself. */
   function lose(run: Run): void {
     if (!run.handling) {
@@ -256,7 +281,9 @@ export function newWorker(deps: WorkerDeps): Worker {
   }
 
   async function claim(name: string, registration: Registration): Promise<void> {
-    const free = registration.concurrency - (running.get(name) ?? 0);
+    const { batch } = registration;
+    const size = batch?.size ?? 1;
+    const free = (registration.concurrency - (running.get(name) ?? 0)) * size;
 
     if (free <= 0) {
       return;
@@ -269,13 +296,38 @@ export function newWorker(deps: WorkerDeps): Worker {
         ? await store.claimJobs(query, name, free, lease)
         : await store.claimLimitedJobs(query, name, free, lease, registration.limits);
 
-    for (const job of jobs) {
+    for (let first = 0; first < jobs.length; first += size) {
+      const together = jobs.slice(first, first + size);
+
       if (stopping) {
-        // Taken as the stop began: it was told to no one.
-        await store.returnJob(query, job, { delayMs: 0 });
+        // Taken as the stop began: they were told to no one.
+        await Promise.all(together.map((job) => store.returnJob(query, job, { delayMs: 0 })));
       } else {
-        begin(name, job, registration);
+        beginTogether(name, together, registration);
       }
+    }
+  }
+
+  /** The runs of a batch, or the one run where there is none: one place of the name's `concurrency`. */
+  function beginTogether(
+    name: string,
+    jobs: readonly ClaimedJob[],
+    registration: Registration,
+  ): void {
+    const { batch } = registration;
+    const members = batch ? newBatch(jobs.length, batch.handler) : [];
+    let going = jobs.length;
+
+    running.set(name, (running.get(name) ?? 0) + 1);
+
+    for (const [place, job] of jobs.entries()) {
+      begin(name, job, registration, members[place], () => {
+        going--;
+
+        if (going === 0) {
+          running.set(name, (running.get(name) ?? 1) - 1);
+        }
+      });
     }
   }
 
@@ -356,14 +408,23 @@ export function newWorker(deps: WorkerDeps): Worker {
       tellEnd(name, job, state, error, pauseMs);
 
       if (state === 'failed') {
-        // Not waited for: the app's code may take long, and the poll is every job's.
-        const told = tellFailed(name, registration, job.data, 'Lost too often').finally(() => {
-          telling.delete(told);
-        });
-
-        telling.add(told);
+        tellFailedLater(name, registration, job.data, 'Lost too often');
       }
     }
+  }
+
+  /** Not waited for by the poll: the app's code may take long, and the poll is every job's. */
+  function tellFailedLater(
+    name: string,
+    registration: Registration,
+    data: unknown,
+    error: string,
+  ): void {
+    const told = tellFailed(name, registration, data, error).finally(() => {
+      telling.delete(told);
+    });
+
+    telling.add(told);
   }
 
   /** The app's own function may throw: its job is still to run again. */
@@ -381,7 +442,7 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
   }
 
-  function tell(name: string, job: LostRun, event: EventOf): void {
+  function tell(name: string, job: Pick<LostRun, 'id' | 'attempts'>, event: EventOf): void {
     try {
       onEvent?.({ name, id: job.id, attempt: job.attempts, ...event });
     } catch (error) {
@@ -438,19 +499,26 @@ export function newWorker(deps: WorkerDeps): Worker {
     ticksUntil = second;
   }
 
-  function begin(name: string, job: ClaimedJob, handled: Registration): void {
+  function begin(
+    name: string,
+    job: ClaimedJob,
+    handled: Registration,
+    member: BatchMember | undefined,
+    ended: () => void,
+  ): void {
     // What the job was added with goes before its handler's own.
     const registration: Registration = {
       ...handled,
       timeoutMs: job.timeoutMs ?? handled.timeoutMs,
       retry: retryOf(job, handled),
+      ...(member && {
+        handler: async (data, run) => member.handler(await handled.handler(data, run), run),
+      }),
     };
 
     const { timeoutMs } = registration;
     const abort = new AbortController();
     const fields = { job: name, id: job.id, attempt: job.attempts };
-
-    running.set(name, (running.get(name) ?? 0) + 1);
 
     const timeout = setTimeout(() => {
       log('warn', 'Job past its timeout: told to stop', { ...fields, timeoutMs });
@@ -461,7 +529,7 @@ export function newWorker(deps: WorkerDeps): Worker {
 
     // A step later, when `run` is there.
     const done = Promise.resolve()
-      .then(() => execute(run, registration))
+      .then(() => execute(run, registration, member))
       .catch((error: unknown) => {
         // How it ended isn't written: its claim runs out, and it is taken back as lost.
         log('error', 'Job ended, not recorded', { ...fields, error: messageOf(error) });
@@ -469,12 +537,12 @@ export function newWorker(deps: WorkerDeps): Worker {
       .finally(() => {
         clearTimeout(timeout);
         clearInterval(renewal);
-        running.set(name, (running.get(name) ?? 1) - 1);
         runs.delete(run);
+        ended();
         wake();
       });
 
-    const run: Run = { name, job, abort, renewal, done, handling: true };
+    const run: Run = { name, job, abort, renewal, done, handling: true, completed: false };
 
     runs.add(run);
   }
@@ -509,12 +577,22 @@ export function newWorker(deps: WorkerDeps): Worker {
     return renewal;
   }
 
-  async function execute(run: Run, registration: Registration): Promise<void> {
+  async function execute(
+    run: Run,
+    registration: Registration,
+    member: BatchMember | undefined,
+  ): Promise<void> {
     const { name, job } = run;
     const { signal } = run.abort;
     const began = performance.now();
     let { progress } = job;
     let result: unknown;
+
+    const tellCompleted = (): void => {
+      if (run.completed) {
+        tell(name, job, { type: 'done', runMs: Math.round(performance.now() - began) });
+      }
+    };
 
     const given: JobRun = {
       id: job.id,
@@ -529,6 +607,17 @@ export function newWorker(deps: WorkerDeps): Worker {
         await store.reportProgress(query, job, jsonOf(reported));
         progress = reported;
       },
+      complete: async ({ result: made, query: transaction = query } = {}) => {
+        if ((await store.completeJob(transaction, job, jsonOf(made))) === null) {
+          throw new JobAborted('lost');
+        }
+
+        // The transaction may hold the job's row or have let go of it: no news of it is a loss.
+        run.handling = false;
+        run.completed = true;
+      },
+      after: () =>
+        job.after.length > 0 ? store.findJobsOf(query, job.after) : Promise.resolve([]),
     };
 
     const handle = (): Promise<unknown> => registration.handler(job.data, given);
@@ -539,17 +628,25 @@ export function newWorker(deps: WorkerDeps): Worker {
       result = await (around ? around({ name, data: job.data, run: given }, handle) : handle());
     } catch (error) {
       run.handling = false;
-      await settle(name, job, registration, signal, error);
+      member?.leave();
+
+      if ((await settle(run, registration, error)) === null) {
+        tellCompleted();
+      }
+
       return;
     }
 
     run.handling = false;
+    // Where `around` never called the rest of the run.
+    member?.leave();
 
-    const runMs = Math.round(performance.now() - began);
-
+    // Of one that `complete` wrote down, it changes nothing: only where that was undone.
     if ((await store.completeJob(query, job, resultOf(name, job, result))) === 'done') {
-      tell(name, job, { type: 'done', runMs });
+      run.completed = true;
     }
+
+    tellCompleted();
   }
 
   /** The work is done: a result that no JSON holds is left out, not a reason to do it again. */
@@ -567,24 +664,27 @@ export function newWorker(deps: WorkerDeps): Worker {
     }
   }
 
+  /** Where the job stands then; null: it is the run's no more, or done by `complete`. */
   async function settle(
-    name: string,
-    job: ClaimedJob,
+    run: Run,
     registration: Registration,
-    signal: AbortSignal,
     error: unknown,
-  ): Promise<void> {
+  ): Promise<JobState | null> {
+    const { name, job } = run;
+    const { signal } = run.abort;
     const final = error instanceof JobUnrecoverable;
     const reason: unknown = signal.reason;
 
     if (error instanceof JobPostponed) {
-      tellReturned(name, job, await store.returnJob(query, job, { at: error.until.getTime() }));
-      return;
+      return tellReturned(
+        name,
+        job,
+        await store.returnJob(query, job, { at: error.until.getTime() }),
+      );
     }
 
     if (!final && reason instanceof JobAborted && reason.reason === 'stopping') {
-      tellReturned(name, job, await store.returnJob(query, job, { delayMs: 0 }));
-      return;
+      return tellReturned(name, job, await store.returnJob(query, job, { delayMs: 0 }));
     }
 
     // What a handler throws once aborted is often only "aborted": the timeout says why.
@@ -608,14 +708,18 @@ export function newWorker(deps: WorkerDeps): Worker {
       log('error', 'Job failed for good', fields);
       await tellFailed(name, registration, job.data, message);
     }
+
+    return state;
   }
 
-  function tellReturned(name: string, job: ClaimedJob, state: JobState | null): void {
+  function tellReturned(name: string, job: ClaimedJob, state: JobState | null): JobState | null {
     logCancelled(name, job, state);
 
     if (state !== null) {
       tell(name, job, { type: state === 'cancelled' ? 'cancelled' : 'returned' });
     }
+
+    return state;
   }
 
   function logCancelled(name: string, job: ClaimedJob, state: JobState | null): void {

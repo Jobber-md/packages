@@ -1,10 +1,13 @@
 export type { Backoff } from './backoff.js';
+export type { BatchHandler, BatchJob } from './batch.js';
 export { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
 export { newJobs } from './jobs.js';
 export type { Jobs } from './jobs.js';
 export type {
   AddOptions,
+  BatchOptions,
   ChangeOptions,
+  CompleteOptions,
   HandleOptions,
   Instant,
   JobCall,

@@ -793,6 +793,8 @@ describe('jobs', { skip }, () => {
         id: '',
         name: 'asked',
         key: 'k',
+        group: null,
+        after: [],
         priority: 0,
         state: 'waiting',
         data: {},

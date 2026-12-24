@@ -133,7 +133,8 @@ A job added in a transaction starts at the next poll after the commit, within a 
 ## What a run is promised
 
 - **At least once.** A process may die between doing a job and writing that it did, so a handler is safe to repeat: it
-  looks first whether the work is done.
+  looks first whether the work is done, or ends the job in the transaction of the work ("In one transaction with the
+  work").
 - **One live run.** A run keeps its job by renewing its claim (`leaseMs`, a minute). Another process takes the job only
   once this one finished, died, or ran past `timeoutMs`.
 - **The signal says when to stop.** `run.signal` aborts past the timeout, when the process stops, when the job is cancelled,
@@ -151,6 +152,7 @@ A job added in a transaction starts at the next poll after the commit, within a 
 | ------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `concurrency`       | 1          | Runs at once in this process.                                                                                           |
 | `globalConcurrency` | none       | Runs at once in every process together.                                                                                 |
+| `groupConcurrency`  | none       | Runs at once of each `group` in every process together; the groups take turns (below).                                  |
 | `rateLimit`         | none       | Runs started in every process together, a window after another: `{ runs: 60, perMs: 60_000 }`.                          |
 | `attempts`          | 5          | Runs before the job fails for good.                                                                                     |
 | `backoffMs`         | 60 000     | The pause before the next run: a number, a list or a function (below).                                                  |
@@ -189,6 +191,66 @@ jobs.handle('import', async (data, run) => {
 });
 ```
 
+## In one transaction with the work
+
+`run.complete({ result, query })` writes the job down as done in the app's own transaction. The work and the end of its job
+are committed together or not at all, so what a job does to this database is done once, though its process dies.
+
+```ts
+jobs.handle('charge', async (data, run) => {
+  await inTransaction(async (query) => {
+    await addToLedger(data, query);
+    await run.complete({ result: { charged: true }, query });
+  });
+});
+```
+
+It is the last thing in the transaction: the job's row is held till the commit, and a cancel waits for it. It throws where
+the job isn't this run's any more, so the work is undone with it. Past the commit the job is done, whatever the handler
+does or throws then. For work outside this database (a letter, a provider) nothing changes: at least once.
+
+## Many jobs in one run
+
+`jobs.handleMany(name, handler, { size, … })` gives the handler the jobs that are due together, up to `size`, for one insert
+or one call to a provider in place of many:
+
+```ts
+jobs.handleMany(
+  'index',
+  async (batch) => {
+    const refused = await search.put(batch.map(({ data }) => data));
+
+    for (const { place, reason } of refused) {
+      batch[place].fail(new Error(reason));
+    }
+  },
+  { size: 100 },
+);
+```
+
+- **Each is a job of its own still:** its signal, its repeats, its `onFailed`. `fail(error)` fails one alone, and takes a
+  `JobPostponed` or a `JobUnrecoverable` too; what the handler throws fails them all. A list that it returns is their
+  results, in the same order.
+- **What is due goes,** with no wait for a full batch. Jobs added with one `runAt`, the next full minute say, come together.
+- **`concurrency` is of batches**; `globalConcurrency`, `groupConcurrency` and `rateLimit` are of jobs.
+- A job whose data doesn't fit its schema fails alone, and the rest go without it.
+
+## Groups
+
+`group` says whose a job is, a tenant's id, and `groupConcurrency` how many of each may run at once in every process
+together:
+
+```ts
+jobs.handle('import', runImport, { concurrency: 10, groupConcurrency: 2 });
+
+await jobs.add('import', { fileId }, { group: tenantId });
+```
+
+A tenant with a thousand files takes two places, and one with a single file doesn't wait for the thousand. Of one priority
+the groups take turns; a higher priority goes first, whosever it is. For the turns alone, make `groupConcurrency` as large as
+`concurrency`. Jobs of no group are one more in the turns, with no such limit. A handler without the option doesn't look at
+groups. A claim looks at each group that has a job waiting: thousands of them are a few milliseconds each time.
+
 ## Adding
 
 `jobs.add(name, data, options)` gives the job's id, or null when it wasn't added, as one with its key waits or runs.
@@ -200,6 +262,8 @@ jobs.handle('import', async (data, run) => {
 | `priority`                           | Of the due jobs of a name the higher goes first, then the longest due. A whole number, 0 without it.    |
 | `attempts`, `backoffMs`, `timeoutMs` | This job's own, in place of its handler's.                                                              |
 | `ifTaken`, `onceMs`                  | What comes of a key that is taken, and one job in so long (below).                                      |
+| `group`                              | Whose it is, for a handler with `groupConcurrency` (above).                                             |
+| `after`, `ifAfterFails`              | The jobs it comes after (below).                                                                        |
 | `query`                              | The transaction to write it in (above).                                                                 |
 
 Priority is among the jobs of one name: each name has its own places (`concurrency`). While jobs of a higher one keep
@@ -255,6 +319,39 @@ but for `ifTaken`, and gives their ids in the same order, null for one whose key
 
 **Changing one that waits.** `jobs.change(id, { data, runAt, priority, … })`, or with `{ name, key }` for the id: what isn't
 given stays. False once it runs or is over. `{ delayMs: 0 }` runs it now.
+
+## One after others
+
+`after` takes the ids of jobs, and the job waits until all of them are over. `run.after()` gives them with their results:
+
+```ts
+await inTransaction(async (query) => {
+  const pages = await jobs.addMany(
+    'page',
+    files.map((file) => ({ data: { file } })),
+    { query },
+  );
+
+  await jobs.add('book', { bookId }, { after: pages.filter((id) => id !== null), query });
+});
+
+jobs.handle('book', async (data, run) => {
+  const pages = await run.after();
+
+  await bind(
+    data,
+    pages.map(({ result }) => result),
+  );
+});
+```
+
+- **In one transaction,** so that they are there together or not at all. The id of a job in another open transaction, as of
+  one deleted by now, is taken for a job that is over.
+- **When one of them fails** for good or is cancelled, this one has failed too, at once, and so have those after it;
+  `jobs.retry` runs each by hand, and doesn't wait again. With `ifAfterFails: 'run'` it runs once all are over, and sees in
+  their `state` how each ended.
+- **Its own time holds too:** a `delayMs` counts from when it was added. It has its key from the start, and may be changed or
+  cancelled while it waits. It begins within a second or so after the last of them.
 
 ## Types and schemas
 
@@ -358,7 +455,7 @@ under way go on, and jobs are added as ever. For a provider that is down, or a j
 - `jobs.get(id)`: where a job stands, for a page that shows it: its `state` (`waiting`, `running`, `done`, `failed`,
   `cancelled`), `attempts`, `progress`, `result`, the last run's `error`, and when it was added, last started and finished.
   Null once it is deleted. Its `data` is there too, and in `list` and `latest`: give a page the fields it shows, not the whole.
-- `jobs.list({ name, key, state, before, limit })`: the same of many, the last added first, 100 unless `limit` says so. The
+- `jobs.list({ name, key, group, state, before, limit })`: the same of many, the last added first, 100 unless `limit` says so. The
   next page is `before` the id of the last one.
 - `jobs.latest(name, key)`: the same of the job with that key: the live one, or else the last added.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.

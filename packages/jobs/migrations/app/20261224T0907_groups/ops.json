@@ -1,0 +1,309 @@
+[
+  {
+    "id": "column.jobs.job.after_any",
+    "label": "Add column \"after_any\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "after_any",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"after_any\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "after_any"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"after_any\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"after_any\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"after_any\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"after_any\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "after_any"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"after_any\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"after_any\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "after_any", "boolean"]
+      },
+      {
+        "description": "verify column \"after_any\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["jobs", "job", "after_any", "NO"]
+      }
+    ]
+  },
+  {
+    "id": "column.jobs.job.after_ids",
+    "label": "Add column \"after_ids\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "after_ids",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"after_ids\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "after_ids"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"after_ids\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"after_ids\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"after_ids\" int8[]"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"after_ids\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "after_ids"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"after_ids\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"after_ids\" has type \"bigint[]\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "after_ids", "bigint[]"]
+      }
+    ]
+  },
+  {
+    "id": "column.jobs.job.group_key",
+    "label": "Add column \"group_key\" to \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "group_key",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"group_key\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "group_key"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"group_key\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"group_key\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD COLUMN \"group_key\" text DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"group_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "job", "group_key"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"group_key\" on \"job\""
+        }
+      },
+      {
+        "description": "verify column \"group_key\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "job", "group_key", "text"]
+      },
+      {
+        "description": "verify column \"group_key\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": ["jobs", "job", "group_key", "NO"]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.job.job_after_ids_elem_not_null_97aa91dc",
+    "label": "Add check constraint \"job_after_ids_elem_not_null_97aa91dc\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "checkConstraint",
+        "name": "job_after_ids_elem_not_null_97aa91dc",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"job_after_ids_elem_not_null_97aa91dc\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["job_after_ids_elem_not_null_97aa91dc", "jobs", "\"jobs\".\"job\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"job_after_ids_elem_not_null_97aa91dc\" on \"job\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"job_after_ids_elem_not_null_97aa91dc\"",
+        "sql": "ALTER TABLE \"jobs\".\"job\" ADD CONSTRAINT \"job_after_ids_elem_not_null_97aa91dc\" CHECK (array_position(\"after_ids\", NULL) IS NULL)"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"job_after_ids_elem_not_null_97aa91dc\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": ["job_after_ids_elem_not_null_97aa91dc", "jobs", "\"jobs\".\"job\"", "c"]
+      }
+    ]
+  },
+  {
+    "id": "index.job.job_after_153e3361",
+    "label": "Create index \"job_after_153e3361\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "index",
+        "name": "job_after_153e3361",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"job_after_153e3361\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"jobs\".\"job_after_153e3361\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"job_after_153e3361\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"job_after_153e3361\"",
+        "sql": "CREATE INDEX \"job_after_153e3361\" ON \"jobs\".\"job\" (\"id\") WHERE (after_ids IS NOT NULL AND next_at IS NOT NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"job_after_153e3361\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"jobs\".\"job_after_153e3361\"",
+          "i",
+          "I",
+          "\"jobs\".\"job\"",
+          "btree",
+          "[\"id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.job.job_group_7ae42024",
+    "label": "Create index \"job_group_7ae42024\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "index",
+        "name": "job_group_7ae42024",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"job_group_7ae42024\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"jobs\".\"job_group_7ae42024\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"job_group_7ae42024\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"job_group_7ae42024\"",
+        "sql": "CREATE INDEX \"job_group_7ae42024\" ON \"jobs\".\"job\" (name, group_key, priority DESC, run_at, id) WHERE (state = 'waiting')",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"job_group_7ae42024\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": ["\"jobs\".\"job_group_7ae42024\"", "i", "I", "\"jobs\".\"job\"", "btree"]
+      }
+    ]
+  },
+  {
+    "id": "function.jobs.put_job",
+    "label": "Create function \"jobs\".\"put_job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function put_job",
+        "sql": "\nCREATE FUNCTION jobs.put_job(job_name text, job_key text, job json, replace boolean)\nRETURNS bigint LANGUAGE plpgsql VOLATILE AS $put$\nDECLARE\n  v record;\n  due timestamptz;\n  found_id bigint;\nBEGIN\n  SELECT * INTO v FROM json_to_record(job) AS r(data jsonb, at float8, delay float8, priority int,\n    attempts int, backoff int, steps json, timeout int, \"group\" text);\n  due := coalesce(to_timestamp(v.at / 1000), now() + make_interval(secs => coalesce(v.delay, 0) / 1000));\n\n  FOR turn IN 1..20 LOOP\n    SELECT j.id INTO found_id FROM jobs.job j\n    WHERE j.name = job_name AND j.next_key = job_key FOR UPDATE;\n\n    IF NOT FOUND THEN\n      SELECT j.id INTO found_id FROM jobs.job j\n      WHERE j.name = job_name AND j.key = job_key AND j.state = 'waiting' FOR UPDATE;\n    END IF;\n\n    IF FOUND THEN\n      IF NOT replace THEN\n        RETURN NULL;\n      END IF;\n\n      UPDATE jobs.job j SET data = coalesce(v.data, 'null'), priority = coalesce(v.priority, 0),\n        run_at = CASE WHEN j.next_key IS NULL THEN due ELSE j.run_at END,\n        next_at = CASE WHEN j.next_key IS NOT NULL THEN due END,\n        max_attempts = v.attempts, backoff_ms = v.backoff, backoff_steps = v.steps,\n        timeout_ms = v.timeout, group_key = coalesce(v.\"group\", ''), after_ids = NULL,\n        after_any = false, attempts = 0, progress = NULL, error = NULL\n      WHERE j.id = found_id;\n\n      RETURN found_id;\n    END IF;\n\n    INSERT INTO jobs.job AS j (name, key, data, run_at, priority, max_attempts, backoff_ms,\n      backoff_steps, timeout_ms, group_key)\n    VALUES (job_name, job_key, coalesce(v.data, 'null'), due, coalesce(v.priority, 0), v.attempts,\n      v.backoff, v.steps, v.timeout, coalesce(v.\"group\", ''))\n    ON CONFLICT DO NOTHING RETURNING j.id INTO found_id;\n\n    IF FOUND THEN\n      RETURN found_id;\n    END IF;\n\n    INSERT INTO jobs.job AS j (name, next_key, next_at, data, run_at, priority, max_attempts,\n      backoff_ms, backoff_steps, timeout_ms, group_key)\n    SELECT job_name, job_key, due, coalesce(v.data, 'null'), 'infinity', coalesce(v.priority, 0),\n      v.attempts, v.backoff, v.steps, v.timeout, coalesce(v.\"group\", '')\n    WHERE EXISTS (SELECT FROM jobs.job r\n      WHERE r.name = job_name AND r.key = job_key AND r.state = 'running')\n    ON CONFLICT DO NOTHING RETURNING j.id INTO found_id;\n\n    IF FOUND THEN\n      RETURN found_id;\n    END IF;\n  END LOOP;\n\n  RAISE EXCEPTION 'The job % with the key % keeps changing', job_name, job_key\n    USING ERRCODE = 'serialization_failure';\nEND\n$put$"
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "function.jobs.claim_grouped",
+    "label": "Create function \"jobs\".\"claim_grouped\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function claim_grouped",
+        "sql": "\nCREATE FUNCTION jobs.claim_grouped(job_name text, wanted int, lease float8, timeout float8,\n  settle float8, most_running int, most_started int, per float8, most_in_group int)\nRETURNS SETOF jobs.job LANGUAGE plpgsql VOLATILE AS $claim$\nDECLARE\n  room int := wanted;\n  started int := 0;\n  began timestamptz;\n  taken int;\nBEGIN\n  PERFORM pg_advisory_xact_lock(hashtextextended('jobs:' || job_name, 0));\n\n  IF EXISTS (SELECT FROM jobs.queue q WHERE q.name = job_name AND q.paused) THEN\n    RETURN;\n  END IF;\n\n  IF most_running > 0 THEN\n    SELECT least(room, most_running - count(*)) INTO room\n    FROM jobs.job j WHERE j.name = job_name AND j.state = 'running';\n  END IF;\n\n  IF most_started > 0 THEN\n    SELECT q.window_at, q.window_runs INTO began, started FROM jobs.queue q\n    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per / 1000);\n\n    IF NOT FOUND THEN\n      began := clock_timestamp();\n      started := 0;\n    END IF;\n\n    room := least(room, most_started - started);\n  END IF;\n\n  IF room <= 0 THEN\n    RETURN;\n  END IF;\n\n  RETURN QUERY\n    WITH RECURSIVE g AS (\n      (SELECT j.group_key FROM jobs.job j WHERE j.name = job_name AND j.state = 'waiting'\n       ORDER BY j.group_key LIMIT 1)\n      UNION ALL\n      SELECT n.group_key FROM g, LATERAL (\n        SELECT j.group_key FROM jobs.job j\n        WHERE j.name = job_name AND j.state = 'waiting' AND j.group_key > g.group_key\n        ORDER BY j.group_key LIMIT 1\n      ) n\n    ), busy AS (\n      SELECT j.group_key, count(*)::int AS runs FROM jobs.job j\n      WHERE j.name = job_name AND j.state = 'running' GROUP BY j.group_key\n    ), first AS MATERIALIZED (\n      SELECT f.id FROM g LEFT JOIN busy b ON b.group_key = g.group_key, LATERAL (\n        SELECT w.*, coalesce(b.runs, 0) + row_number() OVER (\n          ORDER BY w.priority DESC, w.run_at, w.id) AS turn\n        FROM (\n          SELECT j.id, j.priority, j.run_at FROM jobs.job j\n          WHERE j.name = job_name AND j.group_key = g.group_key AND j.state = 'waiting'\n            AND j.run_at <= now()\n          ORDER BY j.priority DESC, j.run_at, j.id\n          LIMIT CASE g.group_key WHEN '' THEN room\n            ELSE greatest(0, least(room, most_in_group - coalesce(b.runs, 0))) END\n        ) w\n      ) f\n      ORDER BY f.priority DESC, f.turn, f.run_at, f.id LIMIT room\n    ), due AS MATERIALIZED (\n      SELECT j.id FROM jobs.job j\n      WHERE j.id IN (SELECT f.id FROM first f) AND j.state = 'waiting' AND j.run_at <= now()\n      FOR UPDATE SKIP LOCKED\n    )\n    UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,\n      started_at = now(), locked_until = now() + make_interval(secs =>\n        least(lease, coalesce(j.timeout_ms, timeout) + settle) / 1000)\n    FROM due WHERE j.id = due.id\n    RETURNING j.*;\n\n  GET DIAGNOSTICS taken = ROW_COUNT;\n\n  IF most_started > 0 AND taken > 0 THEN\n    INSERT INTO jobs.queue AS q (name, window_at, window_runs)\n    VALUES (job_name, began, started + taken)\n    ON CONFLICT (name) DO UPDATE\n      SET window_at = excluded.window_at, window_runs = excluded.window_runs;\n  END IF;\nEND\n$claim$"
+      }
+    ],
+    "postcheck": []
+  }
+]

@@ -14,6 +14,8 @@ namespace jobs {
     name        String
     data        Jsonb
     key         String?
+    // Whose it is, a tenant's id, where its name takes turns by group; empty: nobody's.
+    groupKey    String               @default("") @map("group_key")
     // The higher first.
     priority    Int                  @default(0)
     // The second a schedule's run is for: one row for it, whichever process writes it first.
@@ -30,6 +32,10 @@ namespace jobs {
     // Till then it has no `key` and its `run_at` is infinity, so no process takes it.
     nextKey     String?              @map("next_key")
     nextAt      TimestamptzTemporal? @map("next_at")
+    // The jobs this one comes after. While it waits for them, `run_at` is infinity too, and `next_at` its time.
+    afterIds    BigInt[]?            @map("after_ids")
+    // It runs though one of them failed or was cancelled.
+    afterAny    Boolean              @default(false) @map("after_any")
     // The runs that count, this one included.
     attempts    Int                  @default(0)
     // Every time it was taken, never lowered: a run writes only while it is the last to have it.
@@ -53,6 +59,9 @@ namespace jobs {
     @@index([name, nextKey], name: "job_next", unique: true, where: sql`next_key IS NOT NULL`)
     // In the order they are taken. A jump over each priority finds what is due, whatever waits for later.
     @@index(expression: sql`name, priority DESC, run_at, id`, name: "job_due", where: sql`state = 'waiting'`)
+    // The same within each group: a claim by groups looks at the first jobs of each.
+    @@index(expression: sql`name, group_key, priority DESC, run_at, id`, name: "job_group", where: sql`state = 'waiting'`)
+    @@index([id], name: "job_after", where: sql`after_ids IS NOT NULL AND next_at IS NOT NULL`)
     @@index([name, lockedUntil], name: "job_running", where: sql`state = 'running'`)
     @@index([finishedAt], name: "job_finished", where: sql`finished_at IS NOT NULL`)
     @@check(expression: sql`state IN ('waiting', 'running', 'done', 'failed', 'cancelled')`, name: "job_state")

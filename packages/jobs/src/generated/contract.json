@@ -88,6 +88,23 @@
           },
           "Job": {
             "fields": {
+              "afterAny": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "afterIds": {
+                "many": {
+                  "elementNullable": false
+                },
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int8@1",
+                  "kind": "scalar"
+                }
+              },
               "attempts": {
                 "nullable": false,
                 "type": {
@@ -148,6 +165,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "groupKey": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -260,6 +284,12 @@
             "relations": {},
             "storage": {
               "fields": {
+                "afterAny": {
+                  "column": "after_any"
+                },
+                "afterIds": {
+                  "column": "after_ids"
+                },
                 "attempts": {
                   "column": "attempts"
                 },
@@ -286,6 +316,9 @@
                 },
                 "finishedAt": {
                   "column": "finished_at"
+                },
+                "groupKey": {
+                  "column": "group_key"
                 },
                 "id": {
                   "column": "id"
@@ -533,12 +566,34 @@
             "job": {
               "checks": [
                 {
+                  "expression": "array_position(\"after_ids\", NULL) IS NULL",
+                  "name": "job_after_ids_elem_not_null_97aa91dc",
+                  "prefix": "job_after_ids_elem_not_null"
+                },
+                {
                   "expression": "state IN ('waiting', 'running', 'done', 'failed', 'cancelled')",
                   "name": "job_state_1b25d283",
                   "prefix": "job_state"
                 }
               ],
               "columns": {
+                "after_any": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "after_ids": {
+                  "codecId": "pg/int8@1",
+                  "dataType": "pg/int8",
+                  "many": {
+                    "elementNullable": false
+                  },
+                  "nullable": true
+                },
                 "attempts": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -595,6 +650,15 @@
                   "codecId": "pg/timestamptz-temporal@1",
                   "dataType": "pg/timestamptz",
                   "nullable": true
+                },
+                "group_key": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "pg/int8@1",
@@ -691,6 +755,13 @@
               "foreignKeys": [],
               "indexes": [
                 {
+                  "columns": ["id"],
+                  "name": "job_after_153e3361",
+                  "prefix": "job_after",
+                  "unique": false,
+                  "where": "after_ids IS NOT NULL AND next_at IS NOT NULL"
+                },
+                {
                   "expression": "name, priority DESC, run_at, id",
                   "name": "job_due_8dbb400c",
                   "prefix": "job_due",
@@ -703,6 +774,13 @@
                   "prefix": "job_finished",
                   "unique": false,
                   "where": "finished_at IS NOT NULL"
+                },
+                {
+                  "expression": "name, group_key, priority DESC, run_at, id",
+                  "name": "job_group_7ae42024",
+                  "prefix": "job_group",
+                  "unique": false,
+                  "where": "state = 'waiting'"
                 },
                 {
                   "columns": ["name", "key", "id"],
@@ -855,7 +933,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c26eb4b4ef6bf5902bfdf1ccaa7cf73bae8f568804485ead775d6febd8bf3167"
+    "storageHash": "97771a495af748c59de511647ad70144419a14ff18e030464ce523d163d1466d"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",
