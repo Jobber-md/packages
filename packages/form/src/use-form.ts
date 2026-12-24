@@ -474,9 +474,9 @@ export function useControlRefused<Value>(field: FieldRef<Value>): boolean {
 
 /**
  * A number that a reset changes when it leaves the field's value as it was: a control hears
- * nothing of such a reset, and keeps what it holds beside the value (a time typed before any
- * day). As the control's `key` it makes a new one, with nothing typed in it. A save is no
- * reset, so the focus stays in a control it finds there.
+ * nothing of such a reset, and keeps what it holds beside the value (a day typed half, a time
+ * typed before any day). As the control's `key` it makes a new one, with nothing typed in it.
+ * A save is no reset, so the focus stays in a control it finds there.
  */
 export function useControlResets<Value>(field: FieldRef<Value>): number {
   return useFormState(field.core, (state) => state.resets[field.path] ?? 0);

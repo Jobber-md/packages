@@ -262,9 +262,9 @@ function PortField({ field, label }: { field: FieldRef<number>; label: ReactNode
 }
 ```
 
-A control may also hold what is no value and no refusal: a time typed before its day. A `reset` that leaves the value as
-it was doesn't reach it, so `useControlResets(field)` gives a number such a reset changes: as the control's `key`, it
-makes a new one with nothing typed in it.
+A control may also keep what is no value: the text it refused, or a time typed before its day. A `reset` that leaves the
+value as it was doesn't reach it, so `useControlResets(field)` gives a number such a reset changes: as the control's
+`key`, it makes a new one with nothing typed in it.
 
 A control that says why it refuses hands its own text over, as the date pickers do:
 `onErrorChange={(message) => refuse(message === null ? undefined : { message })}`.
