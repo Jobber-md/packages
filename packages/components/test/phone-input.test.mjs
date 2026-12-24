@@ -117,6 +117,27 @@ test('a controlled value is read afresh when it changes from outside', () => {
   }
 });
 
+test('a value from outside drops the refusal of the number typed before it', () => {
+  const reports = [];
+  const options = {
+    defaultCountry: 'MD',
+    onInvalidChange: (invalid) => reports.push(invalid),
+  };
+  const instance = phoneInput({ ...options, value: '+373691' });
+
+  try {
+    instance.api.left();
+    assert.equal(partAttrs(instance.part('input', {}))['aria-invalid'], 'true');
+
+    instance.setOptions({ ...options, value: '+37369123456' });
+
+    assert.equal(partAttrs(instance.part('input', {}))['aria-invalid'], undefined);
+    assert.deepEqual(reports, [true, false]);
+  } finally {
+    instance.destroy();
+  }
+});
+
 test('the countries are limited to the ones given', () => {
   const { instance } = create({ countries: ['MD', 'RO'], defaultCountry: 'MD' });
 
