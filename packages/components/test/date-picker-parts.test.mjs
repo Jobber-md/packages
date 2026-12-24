@@ -6,6 +6,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import {
   DatePicker,
+  DatePickerClear,
+  DatePickerContent,
   DatePickerGroup,
   DatePickerInput,
 } from '../dist/components/date-picker/index.js';
@@ -68,15 +70,25 @@ const enter = (input, value) => {
   return { refused: event.isDefaultPrevented() };
 };
 
-/* A picker's fields with the errors it reported, `ends` saying which of them are a range's end. */
-function fields(Picker, ends) {
+/*
+ * A picker's fields and its popup's Clear, with the errors it reported, `ends` saying which of the
+ * fields are a range's end.
+ */
+function fields(Picker, ends, props) {
   const inputs = [];
   const errors = [];
+  let clear;
 
-  const render = (props) => {
-    inputs.push(props);
+  const render = (given) => {
+    inputs.push(given);
 
-    return createElement('input', props);
+    return createElement('input', given);
+  };
+
+  const renderClear = (given) => {
+    clear = given;
+
+    return createElement('button', given);
   };
 
   renderToStaticMarkup(
@@ -84,17 +96,24 @@ function fields(Picker, ends) {
       Picker,
       {
         locale: 'en-US',
+        defaultOpen: true,
         onErrorChange: (message) => errors.push(message),
+        ...props,
       },
       createElement(
         DatePickerGroup,
         null,
         ends.map((end) => createElement(DatePickerInput, { key: String(end), end, render })),
       ),
+      createElement(
+        DatePickerContent,
+        null,
+        createElement(DatePickerClear, { render: renderClear }),
+      ),
     ),
   );
 
-  return { inputs, errors };
+  return { inputs, errors, clear };
 }
 
 test('half a date is refused when its field is left, so ui-sdk does not commit it', () => {
@@ -121,6 +140,34 @@ test('Enter checks the field it is pressed in, not the other end of the range', 
   assert.deepEqual(enter(start, '11/16/2026'), { refused: false });
   assert.deepEqual(errors, [incomplete, null]);
 });
+
+for (const { name, Picker, ends, props } of [
+  { name: 'DatePicker', Picker: DatePicker, ends: [false] },
+  { name: 'DateTimePicker', Picker: DateTimePicker, ends: [false] },
+  { name: "DateRangePicker's two ends", Picker: DateRangePicker, ends: [false, true] },
+  // The app keeps the day whatever is pressed: the field shows it again, with nothing refused.
+  {
+    name: 'DatePicker over a day it keeps',
+    Picker: DatePicker,
+    ends: [false],
+    props: { value: '2026-11-20' },
+  },
+]) {
+  test(`Clear drops the reason a typed date was refused: ${name}`, () => {
+    const { inputs, errors, clear } = fields(Picker, ends, { min: '2026-01-01', ...props });
+
+    for (const input of inputs) {
+      assert.deepEqual(leave(input, '05/05/2020'), { refused: true });
+    }
+
+    assert.deepEqual(errors, ['Choose 01/01/2026 or later.']);
+
+    // The value is the same before and after, so only the press says that the text is gone.
+    clear.onClick(reactEvent('click', { cancelable: true }));
+
+    assert.deepEqual(errors, ['Choose 01/01/2026 or later.', null]);
+  });
+}
 
 test('a preset picks its own period while the calendar picks one end', () => {
   const buttons = [];

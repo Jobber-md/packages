@@ -207,7 +207,14 @@ function createApi(
           : { value: key, refused: NO_REFUSALS, headlessInvalid: invalid },
       );
     },
-    close: () => context.options().picker?.setOpen(false),
+    /**
+     * Clear was pressed: what the check refused goes with its text, which was never the value, so
+     * no new value drops it. ui-sdk empties the fields; the popup Clear was pressed in closes.
+     */
+    cleared() {
+      store.set({ refused: NO_REFUSALS });
+      context.options().picker?.setOpen(false);
+    },
   };
 }
 
@@ -348,11 +355,11 @@ export const datePickerField = definePrimitive({
       attrs: (_state, { api }) => ({ 'aria-label': api.popupName() }),
       state: (state) => ({ months: state.months }),
     }),
-    // ui-sdk's Clear only moves the focus to the field; the popup it was pressed in closes.
+    // Over ui-sdk's Clear, which empties the fields and moves the focus to the first.
     clear: slot({
       on: {
         click: (_event, { api }) => {
-          api.close();
+          api.cleared();
         },
       },
     }),
