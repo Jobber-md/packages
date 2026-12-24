@@ -73,7 +73,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
-    "@babel/parser": "^8.1.6",
+    "@babel/parser": "^8.1.9",
     "@formatjs/icu-messageformat-parser": "^3.5.23",
     "icu-minify": "^4.16.0"
   },
