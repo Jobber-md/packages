@@ -5,8 +5,8 @@ import { contractSpaceFromJson } from '@prisma/orm-postgres/migration-tools/spac
 
 /*
  * The package as a Prisma 8 extension: the table's contract and its migrations, which the prisma
- * CLI applies with the app's own. Only an app's prisma.config.ts imports this; the queue itself
- * needs no Prisma to run. The files are read, not imported: they lie outside `src`, and a new
+ * CLI applies with the app's own. Only an app's prisma.config.ts imports this; its client has
+ * runtime.ts. The files are read, not imported: they lie outside `src`, and a new
  * migration is found with nothing to add here.
  */
 
