@@ -408,6 +408,8 @@ interface PickerRootProps extends PickerOptions {
   locale?: string | undefined;
   /** A refusal of a part beside the dates, shown when they have none: a DateTimePicker's time. */
   error?: DateFieldError | null;
+  /** Clear was pressed, whether or not there was a day to clear: a DateTimePicker empties its time. */
+  onClear?: (() => void) | undefined;
   children?: ReactNode;
 }
 
@@ -433,6 +435,7 @@ export function PickerRoot({
   defaultMonth,
   locale,
   error = null,
+  onClear,
   onErrorChange,
   errorText,
   exampleText,
@@ -489,6 +492,7 @@ export function PickerRoot({
     chooseText,
     initialValue: value ?? defaultValue,
     onErrorChange,
+    onClear,
     picker: controller,
   });
 
