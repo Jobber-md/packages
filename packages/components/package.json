@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/components",
-  "version": "0.0.19",
+  "version": "0.0.20",
   "description": "React components on ui-sdk with an optional theme, in plain CSS.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {

@@ -1,5 +1,13 @@
 # @jobber-space/editor
 
+## 0.0.20
+
+### Patch Changes
+
+- 0a5e944: In a `Field`, only the editor's text is the field's control: a toolbar's button and a picture's caption no longer take its `id`, description and name, and pressing the label focuses the text rather than a caption.
+- Updated dependencies [ed8286e]
+  - @jobber-space/components@0.0.20
+
 ## 0.0.19
 
 ### Patch Changes
