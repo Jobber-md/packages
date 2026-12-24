@@ -18,6 +18,7 @@ import { EditorSettingsContext } from './editor-context.js';
 import { editorExtensions, editorPart } from './editor-feature.js';
 import type { BaseEditorTexts } from './editor-texts.js';
 import { LinkBubble, LinkForm, selectionAnchor } from './link-popover.js';
+import { OwnField } from './own-field.js';
 import type { PasteLoss } from './pasted-content.js';
 import { Toolbar } from './toolbar.js';
 
@@ -213,13 +214,15 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
       );
     },
     <>
-      <Toolbar
-        editor={editor}
-        props={props}
-        features={features}
-        items={setup.toolbar}
-        link={linkForm}
-      />
+      <OwnField>
+        <Toolbar
+          editor={editor}
+          props={props}
+          features={features}
+          items={setup.toolbar}
+          link={linkForm}
+        />
+      </OwnField>
       <EditorContent editor={editor} />
     </>,
   );

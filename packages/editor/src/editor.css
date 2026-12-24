@@ -44,7 +44,7 @@
     }
 
     /* The kit's toolbar, over the text and stuck to the page's top while it scrolls. */
-    & > [data-slot='toolbar'] {
+    & > :where([data-slot='text-editor-own-field']) > [data-slot='toolbar'] {
       position: sticky;
       top: 0;
       z-index: 10;
@@ -306,6 +306,11 @@
     line-height: var(--text-xs--line-height);
     color: var(--text-neutral-muted);
     font-variant-numeric: tabular-nums;
+  }
+
+  /* Around the toolbar and a caption's input: a boundary for the Field outside, with no box. */
+  [data-slot='text-editor-own-field'] {
+    display: contents;
   }
 
   /* An image's alternative text or a caption: a field shorter than the page's. */

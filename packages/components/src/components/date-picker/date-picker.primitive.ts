@@ -49,6 +49,9 @@ const englishErrorText: DateErrorText = (error, { example, min, max }) => {
 
 const englishExampleText = (example: string) => `For example ${example}`;
 
+/** ui-sdk's value: a day, a range's two ends, or none. */
+type DatePickerFieldValue = string | readonly [string, string] | null;
+
 export interface DatePickerFieldOptions {
   /** The `Intl` locale the dates are typed and read in (`en-GB`, `de`). */
   locale?: string | undefined;
@@ -66,6 +69,9 @@ export interface DatePickerFieldOptions {
   error?: DateFieldError | null | undefined;
   errorText?: DateErrorText | undefined;
   exampleText?: ((example: string) => string) | undefined;
+  chooseText?: ((dates: string | null) => string) | undefined;
+  /** ui-sdk's value as the picker starts, which the server renders the calendar button's name by. */
+  initialValue?: DatePickerFieldValue | undefined;
   onErrorChange?: ((message: string | null) => void) | undefined;
   /** ui-sdk's date picker's controller, which Clear closes the popup through. */
   picker?: { setOpen: (open: boolean) => boolean } | undefined;
@@ -90,7 +96,7 @@ const valueKey = (value: unknown) => JSON.stringify(value ?? null);
 function initialState(options: DatePickerFieldOptions): DatePickerFieldState {
   return {
     refused: NO_REFUSALS,
-    value: valueKey(null),
+    value: valueKey(options.initialValue),
     headlessInvalid: false,
     error: options.error ?? null,
     disabled: options.disabled ?? false,
@@ -178,6 +184,11 @@ function createApi(
     message,
     /** The format to type as a screen reader hears it on the field: "For example 31/12/2026". */
     example: () => (context.options().exampleText ?? englishExampleText)(format().example),
+    /** The calendar button's name in the app's words, with the dates in full; ui-sdk's own without them. */
+    chooseName: (state: DatePickerFieldState) =>
+      context.options().chooseText?.(longDates(JSON.parse(state.value), language())),
+    /** The popup's name: the same words, without the dates its calendar shows. */
+    popupName: () => context.options().chooseText?.(null),
     /** The format to type, `DD/MM/YYYY`. */
     placeholder: () => format().placeholder,
     check,
@@ -223,6 +234,8 @@ export const datePickerField = definePrimitive({
     error: 'value',
     errorText: 'value',
     exampleText: 'value',
+    chooseText: 'value',
+    initialValue: 'value',
     onErrorChange: 'callback',
     picker: 'value',
   },
@@ -326,7 +339,13 @@ export const datePickerField = definePrimitive({
         return part.store.subscribe(apply);
       },
     }),
+    // Both names go under the caller's own `aria-label`, and over ui-sdk's English only when
+    // the app words them.
+    trigger: slot({
+      attrs: (state, { api }) => ({ 'aria-label': api.chooseName(state) }),
+    }),
     content: slot<object, { months: number }>({
+      attrs: (_state, { api }) => ({ 'aria-label': api.popupName() }),
       state: (state) => ({ months: state.months }),
     }),
     // ui-sdk's Clear only moves the focus to the field; the popup it was pressed in closes.
@@ -339,6 +358,17 @@ export const datePickerField = definePrimitive({
     }),
   }),
 });
+
+/** The value in full, as in ui-sdk's own name: `Saturday, 21 November 2026`, or a range's two ends. */
+function longDates(value: DatePickerFieldValue, language: string): string | null {
+  if (value === null) {
+    return null;
+  }
+
+  return typeof value === 'string'
+    ? formatDate(value, language)
+    : value.map((date) => formatDate(date, language)).join(' – ');
+}
 
 /** `21.11.2026` as the field shows a date, for `'2026-11-21'`. */
 function shortDate(date: string, language: string): string {

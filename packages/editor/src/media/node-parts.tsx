@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@jobber-space/component
 import { EditorIcon } from '../editor-icon.js';
 import { formatNumber, useEditorLocale, useEditorTexts } from '../editor/editor-context.js';
 import type { MediaTexts } from '../editor/editor-texts.js';
+import { OwnField } from '../editor/own-field.js';
 import { useMediaController } from './media-provider.js';
 import type { MediaKind, Upload } from './uploads.js';
 
@@ -178,14 +179,16 @@ export function TextAttribute({ props, name, label }: TextAttributeProps) {
   const maxLength = name === 'alt' ? altMaxLength : captionMaxLength;
 
   return (
-    <Input
-      value={(props.node.attrs[name] as string | null) ?? ''}
-      onChange={(event) => props.updateAttributes({ [name]: event.target.value })}
-      placeholder={label}
-      aria-label={label}
-      maxLength={maxLength}
-      data-editor-part="media-text"
-    />
+    <OwnField>
+      <Input
+        value={(props.node.attrs[name] as string | null) ?? ''}
+        onChange={(event) => props.updateAttributes({ [name]: event.target.value })}
+        placeholder={label}
+        aria-label={label}
+        maxLength={maxLength}
+        data-editor-part="media-text"
+      />
+    </OwnField>
   );
 }
 

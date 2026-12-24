@@ -66,6 +66,22 @@ for (const { name, Field, value } of [
     assert.doesNotMatch(html, /For example/);
   });
 
+  test(`a ${name} field names its calendar button in the app's words`, () => {
+    const show = (due) =>
+      render({ due }, (form) =>
+        createElement(Field, {
+          field: form.field('due'),
+          label: 'Due',
+          locale: 'de',
+          chooseText: (date) => (date === null ? 'Datum wählen' : `Datum wählen, ${date}`),
+        }),
+      );
+
+    assert.match(show(value), /aria-label="Datum wählen, [^"]*2026"/);
+    assert.match(show(null), /aria-label="Datum wählen"/);
+    assert.doesNotMatch(show(value), /Choose date/);
+  });
+
   test(`a ${name} field's calendar button is named by itself and by the field's label`, () => {
     const html = render({ due: value }, (form) =>
       createElement(Field, { field: form.field('due'), label: 'Due', locale: 'en-GB' }),

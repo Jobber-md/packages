@@ -96,7 +96,7 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   gauge, and `globalThis.__UI_SDK__.warnings()` lists them for the page.
 - **Texts: no i18n here, and no texts of the kit's in other languages.** What a component says is English, written where it's said, and a prop overrides it: a screen reader's name or
   announcement (`aria-label`, `closeLabel`, `pendingAnnouncement`; ui-sdk's own English where it has one), a text
-  people see (`PasswordInputCapsLock`'s children, a date picker's `errorText` and `exampleText`), a text with a
+  people see (`PasswordInputCapsLock`'s children, a date picker's `errorText`, `exampleText` and `chooseText`), a text with a
   number a function of it (`zoomMessage`, a list's `announcement`, so a language's plural forms are the app's). An app
   in another language passes its own where people see the text; a screen reader's stays English unless it passes one.
   A number, date or time formats in a locale: the part's `locale`, else the nearest `LocaleProvider`'s

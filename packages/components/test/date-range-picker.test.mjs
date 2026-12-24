@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
+import { DatePickerTrigger } from '../dist/components/date-picker/index.js';
 import {
   boundOf,
   changeIsDraft,
@@ -225,4 +226,38 @@ test('the fields draw no switch: they show both ends', () => {
   );
 
   assert.doesNotMatch(html, /date-range-picker-bounds/);
+});
+
+test('the calendar button and the popup are named in the words `chooseText` gives', () => {
+  const chooseText = (dates) => (dates === null ? 'Zeitraum wählen' : `Zeitraum wählen, ${dates}`);
+  const fields = render({ defaultValue: week, chooseText });
+
+  // The whole dates on the button, none on the popup, whose calendar shows them.
+  assert.match(
+    fields,
+    /aria-label="Zeitraum wählen, Tuesday, 3 November 2026 – Monday, 9 November 2026"/,
+  );
+  assert.match(fields, /aria-label="Zeitraum wählen"/);
+  assert.doesNotMatch(fields, /Choose dates/);
+
+  const filter = render({ defaultValue: week, trigger: 'button', chooseText });
+
+  assert.match(filter, /aria-label="Zeitraum wählen, 3 – 9 Nov 2026"/);
+  assert.doesNotMatch(filter, /Choose dates/);
+});
+
+test('without `chooseText` the names stay English, and an `aria-label` wins over it', () => {
+  assert.match(
+    render({ defaultValue: week }),
+    /aria-label="Choose dates, Tuesday, 3 November 2026 to Monday, 9 November 2026"/,
+  );
+
+  const html = render({
+    defaultValue: week,
+    chooseText: () => 'Zeitraum wählen',
+    children: createElement(DatePickerTrigger, { 'aria-label': 'Open' }),
+  });
+
+  assert.match(html, /aria-label="Open"/);
+  assert.doesNotMatch(html, /Zeitraum/);
 });
