@@ -13,6 +13,7 @@ import {
   DateRangePicker,
   DateRangePickerPreset,
 } from '../dist/components/date-range-picker/index.js';
+import { DateTimePicker } from '../dist/components/date-time-picker/index.js';
 
 /*
  * The handlers of the pickers' parts, run without a DOM: each part is rendered as the server does, and
@@ -164,3 +165,25 @@ test('a preset picks its own period while the calendar picks one end', () => {
 
   assert.deepEqual(values, [presets[1]]);
 });
+
+for (const { name, Picker, value } of [
+  { name: 'DatePicker', Picker: DatePicker, value: '2026-11-20' },
+  { name: 'DateTimePicker', Picker: DateTimePicker, value: '2026-11-20T09:30' },
+]) {
+  test(`${name}'s calendar button is named by the day, in English or in \`chooseText\`'s words`, () => {
+    const show = (props) =>
+      renderToStaticMarkup(createElement(Picker, { locale: 'en-GB', defaultOpen: true, ...props }));
+
+    assert.match(show({ value }), /aria-label="Choose date, Friday, 20 November 2026"/);
+    assert.match(show({ value: null }), /aria-label="Choose date"/);
+
+    const chooseText = (date) => (date === null ? 'Datum wählen' : `Datum wählen, ${date}`);
+    const german = show({ value, locale: 'de', chooseText });
+
+    assert.match(german, /aria-label="Datum wählen, Freitag, 20\. November 2026"/);
+    // The popup, whose calendar shows the day.
+    assert.match(german, /aria-label="Datum wählen"/);
+    assert.doesNotMatch(german, /Choose date/);
+    assert.doesNotMatch(show({ value: null, locale: 'de', chooseText }), /Choose date|wählen,/);
+  });
+}
