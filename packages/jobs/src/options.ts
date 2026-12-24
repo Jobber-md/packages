@@ -2,7 +2,7 @@ import type { Backoff } from './backoff.js';
 import { pauseAfter } from './backoff.js';
 import type { Query } from './query.js';
 import type { JobSchemas } from './schemas.js';
-import type { JobState } from './store.js';
+import type { JobState, JobStatus } from './store.js';
 
 /** Where the queue says what went wrong, and that it started. */
 export type JobLog = (
@@ -92,6 +92,22 @@ export interface JobRun {
    * run's.
    */
   readonly report: (progress: unknown) => Promise<void>;
+  /**
+   * Writes the job down as done in the app's own transaction, with its result: the work and the job's
+   * end are committed together or not at all, so no repeat finds the work done. The last thing in the
+   * transaction. Throws where the job isn't this run's any more, which undoes the work with it. What
+   * the handler returns is the result only where the transaction was undone and it returned all the
+   * same.
+   */
+  readonly complete: (options?: CompleteOptions) => Promise<void>;
+  /** The jobs this one came after, with their results, in the order `after` had; not those deleted. */
+  readonly after: () => Promise<JobStatus[]>;
+}
+
+export interface CompleteOptions {
+  readonly result?: unknown;
+  /** The transaction, where `query` doesn't find the open one itself. */
+  readonly query?: Query;
 }
 
 /**
@@ -116,6 +132,12 @@ export interface HandleOptions {
    * Repeats count too. None: no limit.
    */
   readonly rateLimit?: RateLimit;
+  /**
+   * Runs at once of each `group` in every process together, so one tenant's jobs don't take every
+   * place. Of one priority the groups take turns then, however many jobs each has. Jobs of no group
+   * are one with no such limit. None: `group` changes nothing.
+   */
+  readonly groupConcurrency?: number;
   /** Runs before the job fails for good. Defaults to 5. */
   readonly attempts?: number;
   /**
@@ -128,6 +150,11 @@ export interface HandleOptions {
   readonly timeoutMs?: number;
   /** Once a job has failed for good. Best effort: not called if the process dies just then. */
   readonly onFailed?: (data: unknown, error: string) => Promise<void> | void;
+}
+
+export interface BatchOptions extends HandleOptions {
+  /** Jobs in a batch at most: those that are due go, with no wait for more. `concurrency` is of batches. */
+  readonly size: number;
 }
 
 export interface ScheduleOptions extends Pick<
@@ -171,6 +198,18 @@ export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'timeoutMs'
   readonly onceMs?: number;
   /** As its handler's `backoffMs`, but for the function, which no table holds. */
   readonly backoffMs?: number | readonly number[];
+  /** Whose it is, a tenant's id: for a handler with `groupConcurrency`. */
+  readonly group?: string;
+  /**
+   * The ids of jobs this one comes after: it waits until all of them are over, and its run has them
+   * and their results by `run.after()`. A job that isn't there any more is over. Not with `ifTaken`.
+   */
+  readonly after?: readonly string[];
+  /**
+   * What comes of it when one of `after` fails for good or is cancelled. `fail`, the default: this one
+   * has failed too, at once, and isn't run. `run`: it runs once all are over.
+   */
+  readonly ifAfterFails?: 'fail' | 'run';
   /**
    * Of the due jobs of a name, the higher first, and of one priority the longest due. A whole
    * number, below zero too. Defaults to 0.
@@ -188,13 +227,17 @@ export interface AddOptions extends Pick<HandleOptions, 'attempts' | 'timeoutMs'
 export interface NewJobOptions extends Omit<AddOptions, 'ifTaken' | 'query'> {}
 
 /** What a waiting job is to be instead. */
-export interface ChangeOptions extends Omit<AddOptions, 'key' | 'ifTaken' | 'onceMs'> {
+export interface ChangeOptions extends Omit<
+  AddOptions,
+  'key' | 'ifTaken' | 'onceMs' | 'after' | 'ifAfterFails'
+> {
   readonly data?: unknown;
 }
 
 export interface ListOptions {
   readonly name?: string;
   readonly key?: string;
+  readonly group?: string;
   /** One, or some of them. */
   readonly state?: JobState | readonly JobState[];
   /** Those added before the job with this id: the last one of a page, for the next page. */

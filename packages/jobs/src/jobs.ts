@@ -1,7 +1,9 @@
+import type { BatchHandler } from './batch.js';
 import type { Cron } from './cron.js';
 import { nextFire, parseCron } from './cron.js';
 import type {
   AddOptions,
+  BatchOptions,
   HandleOptions,
   ChangeOptions,
   JobHandler,
@@ -61,6 +63,16 @@ export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
     name: Name,
     handler: JobHandler<JobOutput<Schemas, Name>>,
     options?: HandleOptions,
+  ): void;
+  /**
+   * As `handle`, for many jobs at a time: those that are due, up to `size`, are given together. Each
+   * is a job of its own still, with its own signal, repeats and result; `fail` on one fails it alone,
+   * and one whose data doesn't fit its schema is left out and fails.
+   */
+  handleMany<Name extends JobName<Schemas>>(
+    name: Name,
+    handler: BatchHandler<JobOutput<Schemas, Name>>,
+    options: BatchOptions,
   ): void;
   /**
    * Runs `run` on a cron pattern: `0 3 * * *`, or six fields with the second first. Once for its
@@ -215,7 +227,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
   }
 
   function newJob(name: string, data: unknown, given: NewJobOptions): NewJob {
-    const { key, onceMs } = given;
+    const { key, onceMs, after, ifAfterFails } = given;
 
     if (key === '') {
       throw new TypeError(`The key of the job ${name} is empty`);
@@ -229,15 +241,26 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
       throw new RangeError('onceMs: no longer than keepDoneMs and keepFailedMs');
     }
 
+    if (ifAfterFails !== undefined && after === undefined) {
+      throw new TypeError(`The job ${name}: ifAfterFails goes by after`);
+    }
+
     return {
       ...optionsOf(given),
       key,
       data,
+      after: after?.length ? after : undefined,
+      any: ifAfterFails === 'run',
       once: onceMs === undefined ? undefined : positive('onceMs', onceMs),
     };
   }
 
-  function handle(name: string, handler: JobHandler, given: HandleOptions = {}): void {
+  function register(
+    name: string,
+    handler: JobHandler,
+    given: HandleOptions,
+    batch?: Registration['batch'],
+  ): void {
     if (handlers.has(name)) {
       throw new Error(`The job ${name} has a handler already`);
     }
@@ -256,16 +279,23 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
         backoff: backoffOf(given.backoffMs ?? BACKOFF_MS),
       },
       ...(given.onFailed && { onFailed: given.onFailed }),
+      ...(batch && { batch }),
     });
   }
 
   const jobs: Jobs = {
-    handle,
+    handle: (name, handler, given = {}) => {
+      register(name, handler, given);
+    },
+
+    handleMany(name, handler, { size, ...given }) {
+      register(name, async (data) => data, given, { size: positive('size', size), handler });
+    },
 
     every(name, pattern, run, { timeZone = 'UTC', ...given } = {}) {
       const cron = parseCron(pattern, timeZone);
 
-      handle(name, (_data, jobRun) => run(jobRun), { attempts: 1, ...given });
+      register(name, (_data, jobRun) => run(jobRun), { attempts: 1, ...given });
       schedules.set(name, cron);
     },
 
@@ -275,6 +305,10 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
       if (ifTaken !== 'skip' && (key === undefined || job.once !== undefined)) {
         throw new TypeError(`The job ${name}: ifTaken goes by a key, and not with onceMs`);
+      }
+
+      if (ifTaken !== 'skip' && job.after) {
+        throw new TypeError(`The job ${name}: ifTaken doesn't go with after`);
       }
 
       await assertData(name, data);
@@ -338,10 +372,11 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     },
 
     get: (id) => findJob(query, id),
-    list: ({ name, key, state, before, limit = 100 } = {}) =>
+    list: ({ name, key, group, state, before, limit = 100 } = {}) =>
       findJobs(query, {
         name,
         key,
+        group,
         states: typeof state === 'string' ? [state] : state,
         before,
         limit: positive('limit', limit),
@@ -428,7 +463,15 @@ function optionsOf({
   attempts,
   backoffMs,
   timeoutMs,
-}: Omit<NewJobOptions, 'key' | 'onceMs'>): Omit<NewJob, 'key' | 'data' | 'once'> {
+  group,
+}: Omit<NewJobOptions, 'key' | 'onceMs' | 'after' | 'ifAfterFails'>): Omit<
+  NewJob,
+  'key' | 'data' | 'once' | 'after' | 'any'
+> {
+  if (group === '') {
+    throw new TypeError('The group of a job is empty');
+  }
+
   if (backoffMs !== undefined) {
     backoffOf(backoffMs);
   }
@@ -441,11 +484,20 @@ function optionsOf({
     backoff: typeof backoffMs === 'number' ? backoffMs : undefined,
     steps: typeof backoffMs === 'number' ? undefined : backoffMs,
     timeout: timeoutMs === undefined ? undefined : positive('timeoutMs', timeoutMs),
+    group,
   };
 }
 
-function limitsOf({ globalConcurrency, rateLimit }: HandleOptions): Limits | undefined {
-  if (globalConcurrency === undefined && rateLimit === undefined) {
+function limitsOf({
+  globalConcurrency,
+  rateLimit,
+  groupConcurrency,
+}: HandleOptions): Limits | undefined {
+  if (
+    globalConcurrency === undefined &&
+    rateLimit === undefined &&
+    groupConcurrency === undefined
+  ) {
     return undefined;
   }
 
@@ -453,6 +505,7 @@ function limitsOf({ globalConcurrency, rateLimit }: HandleOptions): Limits | und
     running: globalConcurrency === undefined ? 0 : positive('globalConcurrency', globalConcurrency),
     started: rateLimit ? positive('rateLimit.runs', rateLimit.runs) : 0,
     perMs: rateLimit ? positive('rateLimit.perMs', rateLimit.perMs) : 0,
+    inGroup: groupConcurrency === undefined ? 0 : positive('groupConcurrency', groupConcurrency),
   };
 }
 

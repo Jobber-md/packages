@@ -14,6 +14,7 @@ export const COLUMNS = {
     'name',
     'data',
     'key',
+    'group_key',
     'priority',
     'slot',
     'state',
@@ -24,6 +25,8 @@ export const COLUMNS = {
     'backoff_steps',
     'next_key',
     'next_at',
+    'after_ids',
+    'after_any',
     'attempts',
     'claims',
     'locked_until',
@@ -41,7 +44,7 @@ export const COLUMNS = {
 } as const;
 
 /** By name alone: a function that changes gets a new one. */
-const FUNCTIONS = ['claim_limited', 'revive', 'put', 'promote'] as const;
+const FUNCTIONS = ['claim_limited', 'revive', 'claim_grouped', 'put_job', 'promote'] as const;
 
 /** Throws where the schema isn't there, or is older than this code. */
 export async function assertMigrated(query: Query): Promise<void> {

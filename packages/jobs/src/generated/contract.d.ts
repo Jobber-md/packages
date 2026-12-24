@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c26eb4b4ef6bf5902bfdf1ccaa7cf73bae8f568804485ead775d6febd8bf3167'>;
+  StorageHashBase<'97771a495af748c59de511647ad70144419a14ff18e030464ce523d163d1466d'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -332,6 +332,8 @@ export namespace Models {
     readonly [RelationKeys]?: never;
   };
   export type jobs_Job = {
+    afterAny: FieldOutputTypes['jobs']['Job']['afterAny'];
+    afterIds: FieldOutputTypes['jobs']['Job']['afterIds'];
     attempts: FieldOutputTypes['jobs']['Job']['attempts'];
     backoffMs: FieldOutputTypes['jobs']['Job']['backoffMs'];
     backoffSteps: FieldOutputTypes['jobs']['Job']['backoffSteps'];
@@ -341,6 +343,7 @@ export namespace Models {
     data: FieldOutputTypes['jobs']['Job']['data'];
     error: FieldOutputTypes['jobs']['Job']['error'];
     finishedAt: FieldOutputTypes['jobs']['Job']['finishedAt'];
+    groupKey: FieldOutputTypes['jobs']['Job']['groupKey'];
     id: FieldOutputTypes['jobs']['Job']['id'];
     key: FieldOutputTypes['jobs']['Job']['key'];
     lockedUntil: FieldOutputTypes['jobs']['Job']['lockedUntil'];
@@ -452,6 +455,22 @@ type ContractBase = Omit<
             };
             readonly job: {
               columns: {
+                readonly after_any: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly after_ids: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: { readonly elementNullable: false };
+                };
                 readonly attempts: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -513,6 +532,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly group_key: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', ''>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -625,6 +654,13 @@ type ContractBase = Omit<
               ];
               indexes: readonly [
                 {
+                  readonly name: 'job_after_153e3361';
+                  readonly prefix: 'job_after';
+                  readonly columns: readonly ['id'];
+                  readonly where: 'after_ids IS NOT NULL AND next_at IS NOT NULL';
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'job_due_8dbb400c';
                   readonly prefix: 'job_due';
                   readonly expression: 'name, priority DESC, run_at, id';
@@ -636,6 +672,13 @@ type ContractBase = Omit<
                   readonly prefix: 'job_finished';
                   readonly columns: readonly ['finished_at'];
                   readonly where: 'finished_at IS NOT NULL';
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'job_group_7ae42024';
+                  readonly prefix: 'job_group';
+                  readonly expression: 'name, group_key, priority DESC, run_at, id';
+                  readonly where: "state = 'waiting'";
                   readonly unique: false;
                 },
                 {
@@ -839,6 +882,15 @@ type ContractBase = Omit<
           };
           readonly Job: {
             readonly fields: {
+              readonly afterAny: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly afterIds: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly attempts: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -883,6 +935,10 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-temporal@1';
                 };
+              };
+              readonly groupKey: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -965,6 +1021,8 @@ type ContractBase = Omit<
               readonly table: 'job';
               readonly namespaceId: 'jobs';
               readonly fields: {
+                readonly afterAny: { readonly column: 'after_any' };
+                readonly afterIds: { readonly column: 'after_ids' };
                 readonly attempts: { readonly column: 'attempts' };
                 readonly backoffMs: { readonly column: 'backoff_ms' };
                 readonly backoffSteps: { readonly column: 'backoff_steps' };
@@ -974,6 +1032,7 @@ type ContractBase = Omit<
                 readonly data: { readonly column: 'data' };
                 readonly error: { readonly column: 'error' };
                 readonly finishedAt: { readonly column: 'finished_at' };
+                readonly groupKey: { readonly column: 'group_key' };
                 readonly id: { readonly column: 'id' };
                 readonly key: { readonly column: 'key' };
                 readonly lockedUntil: { readonly column: 'locked_until' };
