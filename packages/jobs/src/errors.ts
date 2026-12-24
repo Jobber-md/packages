@@ -16,13 +16,25 @@ export class JobUnrecoverable extends Error {
   override readonly name = 'JobUnrecoverable';
 }
 
-/** The `reason` of a run's signal: past its `timeoutMs`, or the process is stopping. */
+const ABORTED = {
+  timeout: 'The run is past its timeout',
+  stopping: 'The process is stopping',
+  cancelled: 'The job was cancelled',
+  lost: 'The job was taken back',
+} as const;
+
+type AbortedBy = keyof typeof ABORTED;
+
+/**
+ * The `reason` of a run's signal: past its `timeoutMs`, the process is stopping, `jobs.cancel` was
+ * called, or the job is no longer this run's (`lost`): it was taken back, and may run elsewhere.
+ */
 export class JobAborted extends Error {
   override readonly name = 'JobAborted';
-  readonly reason: 'timeout' | 'stopping';
+  readonly reason: AbortedBy;
 
-  constructor(reason: 'timeout' | 'stopping') {
-    super(reason === 'timeout' ? 'The run is past its timeout' : 'The process is stopping');
+  constructor(reason: AbortedBy) {
+    super(ABORTED[reason]);
     this.reason = reason;
   }
 }

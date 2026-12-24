@@ -4,7 +4,7 @@ import { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
 import type { HandleOptions, JobHandler, JobLog } from './options.js';
 import type { Query } from './query.js';
 import * as store from './store.js';
-import type { ClaimedJob, DueSchedule, Limits, Retry } from './store.js';
+import type { ClaimedJob, DueSchedule, JobState, Limits, Retry } from './store.js';
 
 /*
  * The worker of one process. It asks the table once a poll what is due (no connection of its own
@@ -62,6 +62,8 @@ export interface Worker {
   stop(): Promise<void>;
   /** Asks for due jobs now, not at the next poll. */
   wake(): void;
+  /** As `wake`, and looks which of the runs under way are to stop. */
+  watch(): void;
   polledAt(): Date | null;
 }
 
@@ -71,6 +73,8 @@ interface Run {
   readonly abort: AbortController;
   readonly renewal: NodeJS.Timeout;
   readonly done: Promise<void>;
+  /** Until its handler is over: from then on its job is let go by this process itself. */
+  handling: boolean;
 }
 
 export function newWorker(deps: WorkerDeps): Worker {
@@ -90,12 +94,18 @@ export function newWorker(deps: WorkerDeps): Worker {
   let failing = false;
   let lostCheckedAt = 0;
   let cleanedAt = 0;
+  let watchedAt = 0;
   /** The last second whose schedules are written. */
   let ticksUntil = 0;
 
   function wake(): void {
     woken = true;
     wakeUp?.();
+  }
+
+  function watch(): void {
+    watchedAt = 0;
+    wake();
   }
 
   function pause(): Promise<void> {
@@ -149,6 +159,12 @@ export function newWorker(deps: WorkerDeps): Worker {
   async function look(): Promise<void> {
     const now = Date.now();
 
+    // A look comes after each run too: twice in a poll's time at most, as a timer may be a little early.
+    if (now - watchedAt >= pollMs / 2) {
+      watchedAt = now;
+      await watchRuns();
+    }
+
     if (now - lostCheckedAt >= leaseMs / 4) {
       await takeBackLost();
       lostCheckedAt = now;
@@ -162,13 +178,58 @@ export function newWorker(deps: WorkerDeps): Worker {
     await writeTicks(Math.floor(now / 1000));
     await fireSchedules();
 
-    for (const name of await store.findDueNames(query)) {
+    for (const name of await store.findDueNames(query, [...handlers.keys()])) {
       const registration = handlers.get(name);
 
-      // No handler here: another version's job, left for a process that has it.
       if (registration && !stopping) {
         await claim(name, registration);
       }
+    }
+  }
+
+  /** Tells the runs whose job was cancelled, or is another's by now, to stop. */
+  async function watchRuns(): Promise<void> {
+    const watched = [...runs].filter(({ handling }) => handling);
+
+    if (watched.length === 0) {
+      return;
+    }
+
+    const held = new Map(
+      (
+        await store.findHeldJobs(
+          query,
+          watched.map(({ job }) => job.id),
+        )
+      ).map((job) => [job.id, job]),
+    );
+
+    for (const run of watched) {
+      const job = held.get(run.job.id);
+
+      if (job?.claims !== run.job.claims) {
+        lose(run);
+      } else if (job.cancelled) {
+        run.abort.abort(new JobAborted('cancelled'));
+      }
+    }
+  }
+
+  /** Its job is no longer its own. One whose handler is over let go of it itself. */
+  function lose(run: Run): void {
+    if (!run.handling) {
+      return;
+    }
+
+    clearInterval(run.renewal);
+
+    if (!run.abort.signal.aborted) {
+      log('warn', 'Job taken back while it still runs: told to stop', {
+        job: run.name,
+        id: run.job.id,
+        attempt: run.job.attempts,
+      });
+      run.abort.abort(new JobAborted('lost'));
     }
   }
 
@@ -179,7 +240,7 @@ export function newWorker(deps: WorkerDeps): Worker {
       return;
     }
 
-    const lease = Math.min(leaseMs, registration.timeoutMs + SETTLE_MS);
+    const lease = { leaseMs, timeoutMs: registration.timeoutMs, settleMs: SETTLE_MS };
 
     const jobs =
       registration.limits === undefined
@@ -283,7 +344,17 @@ export function newWorker(deps: WorkerDeps): Worker {
     ticksUntil = second;
   }
 
-  function begin(name: string, job: ClaimedJob, registration: Registration): void {
+  function begin(name: string, job: ClaimedJob, handled: Registration): void {
+    // What the job was added with goes before its handler's own.
+    const registration: Registration = {
+      ...handled,
+      timeoutMs: job.timeoutMs ?? handled.timeoutMs,
+      retry: {
+        attempts: job.maxAttempts ?? handled.retry.attempts,
+        backoffMs: job.backoffMs ?? handled.retry.backoffMs,
+      },
+    };
+
     const { timeoutMs } = registration;
     const abort = new AbortController();
     const fields = { job: name, id: job.id, attempt: job.attempts };
@@ -297,7 +368,9 @@ export function newWorker(deps: WorkerDeps): Worker {
 
     const renewal = keepClaimed(job, Date.now() + timeoutMs + SETTLE_MS, fields);
 
-    const done = execute(name, job, registration, abort.signal)
+    // A step later, when `run` is there.
+    const done = Promise.resolve()
+      .then(() => execute(run, registration))
       .catch((error: unknown) => {
         // How it ended isn't written: its claim runs out, and it is taken back as lost.
         log('error', 'Job ended, not recorded', { ...fields, error: messageOf(error) });
@@ -310,7 +383,7 @@ export function newWorker(deps: WorkerDeps): Worker {
         wake();
       });
 
-    const run: Run = { name, job, abort, renewal, done };
+    const run: Run = { name, job, abort, renewal, done, handling: true };
 
     runs.add(run);
   }
@@ -330,10 +403,10 @@ export function newWorker(deps: WorkerDeps): Worker {
 
       store.renewJob(query, job, Math.min(leaseMs, left)).then(
         (kept) => {
-          // A run that just ended isn't its own any more either: only one still going is news.
-          if (!kept && [...runs].some((run) => run.job === job)) {
-            clearInterval(renewal);
-            log('warn', 'Job taken back while it still runs', fields);
+          const run = kept ? undefined : [...runs].find((other) => other.job === job);
+
+          if (run) {
+            lose(run);
           }
         },
         (error: unknown) => {
@@ -345,26 +418,50 @@ export function newWorker(deps: WorkerDeps): Worker {
     return renewal;
   }
 
-  async function execute(
-    name: string,
-    job: ClaimedJob,
-    registration: Registration,
-    signal: AbortSignal,
-  ): Promise<void> {
+  async function execute(run: Run, registration: Registration): Promise<void> {
+    const { name, job } = run;
+    const { signal } = run.abort;
+    let { progress } = job;
+    let result: unknown;
+
     try {
-      await registration.handler(job.data, {
+      result = await registration.handler(job.data, {
         id: job.id,
         attempt: job.attempts,
         lastAttempt: job.attempts >= registration.retry.attempts,
         createdAt: new Date(job.createdAt),
         signal,
+        get progress() {
+          return progress;
+        },
+        report: async (reported) => {
+          await store.reportProgress(query, job, jsonOf(reported));
+          progress = reported;
+        },
       });
     } catch (error) {
+      run.handling = false;
       await settle(name, job, registration, signal, error);
       return;
     }
 
-    await store.completeJob(query, job);
+    run.handling = false;
+    await store.completeJob(query, job, resultOf(name, job, result));
+  }
+
+  /** The work is done: a result that no JSON holds is left out, not a reason to do it again. */
+  function resultOf(name: string, job: ClaimedJob, result: unknown): string {
+    try {
+      return jsonOf(result);
+    } catch (error) {
+      log('warn', 'Job done, its result not kept', {
+        job: name,
+        id: job.id,
+        error: messageOf(error),
+      });
+
+      return 'null';
+    }
   }
 
   async function settle(
@@ -374,16 +471,16 @@ export function newWorker(deps: WorkerDeps): Worker {
     signal: AbortSignal,
     error: unknown,
   ): Promise<void> {
-    if (error instanceof JobPostponed) {
-      await store.returnJob(query, job, { at: error.until.getTime() });
-      return;
-    }
-
     const final = error instanceof JobUnrecoverable;
     const reason: unknown = signal.reason;
 
+    if (error instanceof JobPostponed) {
+      tellCancelled(name, job, await store.returnJob(query, job, { at: error.until.getTime() }));
+      return;
+    }
+
     if (!final && reason instanceof JobAborted && reason.reason === 'stopping') {
-      await store.returnJob(query, job, { delayMs: 0 });
+      tellCancelled(name, job, await store.returnJob(query, job, { delayMs: 0 }));
       return;
     }
 
@@ -391,17 +488,24 @@ export function newWorker(deps: WorkerDeps): Worker {
     const message = !final && reason instanceof JobAborted ? reason.message : messageOf(error);
     const fields = { job: name, id: job.id, attempt: job.attempts, error: message };
 
-    if (!final && job.attempts < registration.retry.attempts) {
-      if (await store.retryJobLater(query, job, message, registration.retry)) {
-        log('warn', 'Job failed, will run again', fields);
-      }
+    const state =
+      !final && job.attempts < registration.retry.attempts
+        ? await store.retryJobLater(query, job, message, registration.retry)
+        : await store.failJob(query, job, message);
 
-      return;
-    }
+    tellCancelled(name, job, state);
 
-    if (await store.failJob(query, job, message)) {
+    if (state === 'waiting') {
+      log('warn', 'Job failed, will run again', fields);
+    } else if (state === 'failed') {
       log('error', 'Job failed for good', fields);
       await tellFailed(name, registration, job.data, message);
+    }
+  }
+
+  function tellCancelled(name: string, job: ClaimedJob, state: JobState | null): void {
+    if (state === 'cancelled') {
+      log('info', 'Job cancelled', { job: name, id: job.id, attempt: job.attempts });
     }
   }
 
@@ -464,9 +568,14 @@ export function newWorker(deps: WorkerDeps): Worker {
       return stopping;
     },
     wake,
+    watch,
     polledAt: () => polledAt,
   };
 }
+
+/** What isn't there at all, `undefined` or a function, is JSON's null. */
+export const jsonOf = (value: unknown): string =>
+  (JSON.stringify(value) as string | undefined) ?? 'null';
 
 function latestDue(cron: Cron, from: number, to: number): number | undefined {
   for (let at = to; at >= from; at--) {

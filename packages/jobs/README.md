@@ -136,9 +136,10 @@ A job added in a transaction starts at the next poll after the commit, within a 
   looks first whether the work is done.
 - **One live run.** A run keeps its job by renewing its claim (`leaseMs`, a minute). Another process takes the job only
   once this one finished, died, or ran past `timeoutMs`.
-- **The signal says when to stop.** `run.signal` aborts past the timeout and when the process stops; its `reason` is a
-  `JobAborted`. A handler that doesn't listen isn't cut off: it holds its place in this process until it ends, while its
-  job may run again elsewhere.
+- **The signal says when to stop.** `run.signal` aborts past the timeout, when the process stops, when the job is cancelled,
+  and when it was taken back and may run elsewhere. Its `reason` is a `JobAborted`, whose own `reason` says which:
+  `timeout`, `stopping`, `cancelled`, `lost`. A handler that doesn't listen isn't cut off: it holds its place in this
+  process until it ends, while its job may run again elsewhere.
 - **A stop costs nothing.** `stop` aborts the runs under way, waits for them up to `stopGraceMs`, and what didn't finish
   goes back unspent. Give the process longer than that to end: 30 seconds with the default 25.
 
@@ -167,31 +168,65 @@ What a handler throws is a failed run. Two errors say something else:
 
 `data` is what JSON gives back, `unknown`: a job may have been written by the app's previous version, so check it.
 
+**What it gives back.** What a handler returns is the job's `result`, and `run.report(progress)` writes how far it is:
+anything JSON holds, told by `jobs.get` and `jobs.latest`. The next run finds the last report in `run.progress`, so a long
+job may go on from where it was. Both stay as long as the job does: a file goes to the app's storage, and its address here.
+
+```ts
+jobs.handle('import', async (data, run) => {
+  const { from } = Progress.parse(run.progress ?? { from: 0 });
+
+  for await (const { rows, next } of pagesOf(data, from, run.signal)) {
+    await write(rows);
+    await run.report({ from: next });
+  }
+
+  return { url: await writeSummary(data) };
+});
+```
+
 ## Adding
 
-`jobs.add(name, data, options)` tells whether the job was added.
+`jobs.add(name, data, options)` gives the job's id, or null when it wasn't added, as one with its key waits or runs.
 
-| Option             | What it does                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------- |
-| `key`              | Adds nothing while a job of the name with this key waits or runs. A row's id: one job for it at a time. |
-| `delayMs`, `runAt` | Not before so long from now, or an instant: a `Date` or a `Temporal.Instant`.                           |
-| `query`            | The transaction to write it in (above).                                                                 |
+| Option                               | What it does                                                                                            |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `key`                                | Adds nothing while a job of the name with this key waits or runs. A row's id: one job for it at a time. |
+| `delayMs`, `runAt`                   | Not before so long from now, or an instant: a `Date` or a `Temporal.Instant`.                           |
+| `priority`                           | Of the due jobs of a name the higher goes first, then the longest due. A whole number, 0 without it.    |
+| `attempts`, `backoffMs`, `timeoutMs` | This job's own, in place of its handler's.                                                              |
+| `query`                              | The transaction to write it in (above).                                                                 |
+
+Priority is among the jobs of one name: each name has its own places (`concurrency`). While jobs of a higher one keep
+coming faster than they are done, those of a lower one wait. A few levels do, not a number of its own for each job: every
+level is one more look into the index.
 
 **Joining a job that waits.** `jobs.append(name, key, field, value)` adds `value` to the list `field` in the data of the
 job with that key, if it still waits: many changes make one job, and it knows of each. It tells whether one was waiting; a
 job that runs has its data already. In a transaction as `add` is, with `query` among its options too.
 
 ```ts
-const added = await jobs.add(
-  'announce',
-  { postId, by: [userId] },
-  { key: postId, delayMs: 600_000 },
-);
+const id = await jobs.add('announce', { postId, by: [userId] }, { key: postId, delayMs: 600_000 });
 
-if (!added) {
+if (id === null) {
   await jobs.append('announce', postId, 'by', userId);
 }
 ```
+
+Between the two, or before the first, the job may have begun: then both say no, and the run under way doesn't know of this
+change. Where that matters, add a job without the key when `append` tells false.
+
+## Cancelling
+
+`jobs.cancel(id)`, or `jobs.cancel({ name, key })` for the job of that key, tells whether one waited or ran.
+
+- **One that waits** never runs, and its key is free at once.
+- **One that runs** is told by its signal, in whichever process it is, within a second or two. Once its handler throws, the
+  job is cancelled: no run more, no `onFailed`. A handler that does its work all the same has done it, and its job is `done`.
+  Until then the job is `running` and holds its key and its place.
+
+A cancelled job is no failure: it isn't in `stats`, `history` or `failed`. `jobs.retry(id)` runs it after all. In a
+transaction as `add` is, with `query` among its options too.
 
 ## Schedules
 
@@ -233,14 +268,15 @@ under way go on, and jobs are added as ever. For a provider that is down, or a j
   has waited, and whether the name is paused.
 - `jobs.history({ name, since })`: how many were done and failed in each hour of UTC, and how long the done ones ran
   together, for a graph. A day back unless `since` says so, and 90 days at most (`keepHistoryMs`).
-- `jobs.latest(name, key)`: where the job with that key stands, for a page that shows it: its `state` (`waiting`, `running`,
-  `done`, `failed`), `attempts`, the last run's `error`, and when it was added, last started and finished. The live one, or else the last
-  added; null once that is deleted.
+- `jobs.get(id)`: where a job stands, for a page that shows it: its `state` (`waiting`, `running`, `done`, `failed`,
+  `cancelled`), `attempts`, `progress`, `result`, the last run's `error`, and when it was added, last started and finished.
+  Null once it is deleted.
+- `jobs.latest(name, key)`: the same of the job with that key: the live one, or else the last added.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.
 - `jobs.polledAt()`: when this process last asked the table, for a health check.
 - `log`: `(level, message, fields) => void`. Without it, warnings and errors go to the console.
 
-Jobs that are done are deleted after 7 days and failed ones after 28 (`keepDoneMs`, `keepFailedMs`). A job that waited three
+Jobs that are done or cancelled are deleted after 7 days and failed ones after 28 (`keepDoneMs`, `keepFailedMs`). A job that waited three
 days with no process that has its handler fails, so a name removed from the code doesn't stay for ever.
 
 ## Taking a new version

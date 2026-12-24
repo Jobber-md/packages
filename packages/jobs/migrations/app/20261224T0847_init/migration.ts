@@ -11,8 +11,8 @@ import {
   sql,
 } from '@prisma/orm-postgres/migration';
 
-import type { Contract as End } from '../../snapshots/3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc/contract';
-import endContract from '../../snapshots/3fb1a862b8f34e58adbf7bfc27d36b9f41f7b859c76f3579dc157d4efe8284dc/contract.json' with { type: 'json' };
+import type { Contract as End } from '../../snapshots/67c72e88aacbba6dd0fc21eab4d4bef97720f0805a91de00f39206c824c5f8db/contract';
+import endContract from '../../snapshots/67c72e88aacbba6dd0fc21eab4d4bef97720f0805a91de00f39206c824c5f8db/contract.json' with { type: 'json' };
 
 /*
  * Written by `prisma migration plan` from `src/contract.prisma`, and by hand the two functions, which
@@ -22,13 +22,14 @@ import endContract from '../../snapshots/3fb1a862b8f34e58adbf7bfc27d36b9f41f7b85
 
 /**
  * Takes due jobs within the limits of the name in every process together: `most_running` at once,
- * `most_started` in each window of `per` seconds; 0 is no limit. What it counts by is read after
+ * `most_started` in each window of `per`; 0 is no limit. The times are milliseconds, and a claim lasts
+ * `lease`, but not past the run's timeout and what it takes to settle. What it counts by is read after
  * the lock, in statements of their own, so it sees what the lock's last holder committed. The
  * window goes by `clock_timestamp()`, as `now()` is the time before the wait for the lock.
  */
 const CLAIM_LIMITED = `
-CREATE FUNCTION jobs.claim_limited(job_name text, wanted int, lease float8, most_running int,
-  most_started int, per float8)
+CREATE FUNCTION jobs.claim_limited(job_name text, wanted int, lease float8, timeout float8,
+  settle float8, most_running int, most_started int, per float8)
 RETURNS SETOF jobs.job LANGUAGE plpgsql VOLATILE AS $claim$
 DECLARE
   room int := wanted;
@@ -49,7 +50,7 @@ BEGIN
 
   IF most_started > 0 THEN
     SELECT q.window_at, q.window_runs INTO began, started FROM jobs.queue q
-    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per);
+    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per / 1000);
 
     IF NOT FOUND THEN
       began := clock_timestamp();
@@ -67,12 +68,13 @@ BEGIN
     WITH due AS MATERIALIZED (
       SELECT j.id FROM jobs.job j
       WHERE j.name = job_name AND j.state = 'waiting' AND j.run_at <= now()
-      ORDER BY j.run_at, j.id
+      ORDER BY j.priority DESC, j.run_at, j.id
       LIMIT room
       FOR UPDATE SKIP LOCKED
     )
     UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,
-      started_at = now(), locked_until = now() + make_interval(secs => lease)
+      started_at = now(), locked_until = now() + make_interval(secs =>
+        least(lease, coalesce(j.timeout_ms, timeout) + settle) / 1000)
     FROM due WHERE j.id = due.id
     RETURNING j.*;
 
@@ -88,20 +90,21 @@ END
 $claim$`;
 
 /**
- * A failed job to run now with all its runs again. False: it isn't failed, or one with its key waits
- * or runs, also one written by a transaction that commits meanwhile, which only the index sees.
+ * A failed or cancelled job to run now with all its runs again. False: it is neither, or one with its
+ * key waits or runs, also one written by a transaction that commits meanwhile, which only the index sees.
  */
-const RETRY_FAILED = `
-CREATE FUNCTION jobs.retry_failed(job_id bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $retry$
+const REVIVE = `
+CREATE FUNCTION jobs.revive(job_id bigint) RETURNS boolean LANGUAGE plpgsql VOLATILE AS $revive$
 BEGIN
-  UPDATE jobs.job SET state = 'waiting', run_at = now(), attempts = 0, finished_at = NULL
-  WHERE id = job_id AND state = 'failed';
+  UPDATE jobs.job SET state = 'waiting', run_at = now(), attempts = 0, finished_at = NULL,
+    cancelled_at = NULL
+  WHERE id = job_id AND state IN ('failed', 'cancelled');
 
   RETURN FOUND;
 EXCEPTION WHEN unique_violation THEN
   RETURN false;
 END
-$retry$`;
+$revive$`;
 
 const createFunction = (name: string, statement: string) =>
   rawSql({
@@ -145,6 +148,10 @@ export default class M extends Migration<never, End> {
             default: lit(0),
             codecRef: { codecId: 'pg/int4@1' },
           }),
+          col('backoff_ms', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
+          col('cancelled_at', 'timestamptz', {
+            codecRef: { codecId: 'pg/timestamptz-temporal@1' },
+          }),
           col('claims', 'int4', {
             notNull: true,
             default: lit(0),
@@ -163,7 +170,15 @@ export default class M extends Migration<never, End> {
           col('locked_until', 'timestamptz', {
             codecRef: { codecId: 'pg/timestamptz-temporal@1' },
           }),
+          col('max_attempts', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
           col('name', 'text', { notNull: true, codecRef: { codecId: 'pg/text@1' } }),
+          col('priority', 'int4', {
+            notNull: true,
+            default: lit(0),
+            codecRef: { codecId: 'pg/int4@1' },
+          }),
+          col('progress', 'json', { codecRef: { codecId: 'pg/json@1' } }),
+          col('result', 'json', { codecRef: { codecId: 'pg/json@1' } }),
           col('run_at', 'timestamptz', {
             notNull: true,
             default: fn(sql`now()`),
@@ -176,12 +191,13 @@ export default class M extends Migration<never, End> {
             default: lit('waiting'),
             codecRef: { codecId: 'pg/text@1' },
           }),
+          col('timeout_ms', 'int4', { codecRef: { codecId: 'pg/int4@1' } }),
         ],
         constraints: [
           primaryKey(['id']),
           checkExpression(
-            'job_state_9865ded3',
-            sql`state IN ('waiting', 'running', 'done', 'failed')`,
+            'job_state_1b25d283',
+            sql`state IN ('waiting', 'running', 'done', 'failed', 'cancelled')`,
           ),
         ],
       }),
@@ -241,8 +257,8 @@ export default class M extends Migration<never, End> {
       this.createIndex({
         schema: 'jobs',
         table: 'job',
-        index: 'job_due_fd4e8d63',
-        columns: ['name', 'run_at'],
+        index: 'job_due_8dbb400c',
+        expression: sql`name, priority DESC, run_at, id`,
         extras: { where: sql`state = 'waiting'` },
       }),
       this.createIndex({
@@ -251,6 +267,13 @@ export default class M extends Migration<never, End> {
         index: 'job_finished_84f50d09',
         columns: ['finished_at'],
         extras: { where: sql`finished_at IS NOT NULL` },
+      }),
+      this.createIndex({
+        schema: 'jobs',
+        table: 'job',
+        index: 'job_key_80586a29',
+        columns: ['name', 'key', 'id'],
+        extras: { where: sql`key IS NOT NULL` },
       }),
       this.createIndex({
         schema: 'jobs',
@@ -273,7 +296,7 @@ export default class M extends Migration<never, End> {
         columns: ['next_at'],
       }),
       createFunction('claim_limited', CLAIM_LIMITED),
-      createFunction('retry_failed', RETRY_FAILED),
+      createFunction('revive', REVIVE),
     ];
   }
 }
