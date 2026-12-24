@@ -15,12 +15,11 @@ import {
   ComboboxStatus,
   ComboboxValue,
 } from '@jobber-space/components/combobox';
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { ControlSkeleton } from '@jobber-space/components/skeleton';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
-import type { FieldRef, Writes } from '../use-form.js';
+import { FormField } from '../form-field.js';
+import type { FieldBinding, FieldRef, Writes } from '../use-form.js';
 
 /** What an option of a combobox can be: an id, or a number (a code, a year). */
 export type ComboboxFieldValue = string | number;
@@ -155,23 +154,20 @@ function ComboboxFieldOf<V extends ComboboxPath>(props: ComboboxFieldProps<V>) {
     disabled,
   } = props;
 
-  // One binding for both modes: the props' union already ties the value to its mode.
-  const { name, value, errors, onValueChange, ...status } = useField(
-    props.field as unknown as FieldRef<ComboboxPath>,
-  );
-  const root = useFieldRoot(status);
+  // One field for both modes: the props' union already ties the value to its mode.
+  const field = props.field as unknown as FieldRef<ComboboxPath>;
 
-  let control: ReactNode;
+  const controlOf = ({ value, onValueChange }: FieldBinding<ComboboxPath>) => {
+    if (options === undefined) {
+      // The skeleton is hidden from assistive technology, so the field says it loads itself.
+      return (
+        <>
+          <ControlSkeleton />
+          <span data-slot="form-loading-text">{loadingText}</span>
+        </>
+      );
+    }
 
-  if (options === undefined) {
-    // The skeleton is hidden from assistive technology, so the field says it loads itself.
-    control = (
-      <>
-        <ControlSkeleton />
-        <span data-slot="form-loading-text">{loadingText}</span>
-      </>
-    );
-  } else {
     const list = (
       <ComboboxContent>
         {/* While results load, "Loading…" says it: not "No results." over a search not yet answered. */}
@@ -214,7 +210,7 @@ function ComboboxFieldOf<V extends ComboboxPath>(props: ComboboxFieldProps<V>) {
       }),
     };
 
-    control = props.multiple ? (
+    return props.multiple ? (
       <Combobox<ComboboxFieldValue, true>
         multiple
         value={Array.isArray(value) ? value : []}
@@ -258,21 +254,19 @@ function ComboboxFieldOf<V extends ComboboxPath>(props: ComboboxFieldProps<V>) {
         {list}
       </Combobox>
     );
-  }
+  };
 
   return (
-    <Field
-      {...root}
-      name={name}
-      invalid={errors.length > 0}
-      disabled={disabled}
-      aria-busy={options === undefined || undefined}
-    >
-      <FieldLabel>{label}</FieldLabel>
-      {control}
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field} disabled={disabled} aria-busy={options === undefined || undefined}>
+      {(binding) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          {controlOf(binding)}
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={binding.errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

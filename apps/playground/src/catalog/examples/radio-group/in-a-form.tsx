@@ -1,12 +1,13 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -50,16 +51,13 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The form has no field of its own for a radio group: its value is bound here. */}
-      <form.Field name="contact">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('contact')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldSet>
               <FieldLegend>How should we reach you about your order?</FieldLegend>
               {/* Nothing checked is an empty string to the form, so the schema can ask for one. */}
-              <RadioGroup
-                value={field.value || null}
-                onValueChange={(next) => field.onValueChange(next ?? '')}
-              >
+              <RadioGroup value={value || null} onValueChange={(next) => onValueChange(next ?? '')}>
                 {contacts.map((contact) => (
                   <label
                     key={contact.value}
@@ -71,10 +69,10 @@ export default function InAForm() {
                 ))}
               </RadioGroup>
             </FieldSet>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save
       </Button>

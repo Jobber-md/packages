@@ -1,11 +1,12 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { SortableHandle, SortableItem, SortableList } from '@jobber-space/components/sortable';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -52,14 +53,14 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-96 max-w-full">
-      <form.Field name="steps">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('steps')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldSet>
               <FieldLegend>The course’s steps, in order</FieldLegend>
               <SortableList
-                value={field.value}
-                onValueChange={field.onValueChange}
+                value={value}
+                onValueChange={onValueChange}
                 label={titleOf}
                 render={<ol />}
                 className="flex flex-col gap-1"
@@ -79,10 +80,10 @@ export default function InAForm() {
                 }
               </SortableList>
             </FieldSet>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save order
       </Button>

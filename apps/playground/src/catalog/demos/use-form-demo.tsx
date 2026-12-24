@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { Radio } from '@jobber-space/components/radio';
@@ -11,6 +11,7 @@ import { NumberField } from '@jobber-space/form/fields/number-field';
 import { PasswordField } from '@jobber-space/form/fields/password-field';
 import { SelectField } from '@jobber-space/form/fields/select-field';
 import { TextField } from '@jobber-space/form/fields/text-field';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm, useFormStore } from '@jobber-space/form/use-form';
 import type { SubmitResult } from '@jobber-space/form/use-form';
 
@@ -139,15 +140,12 @@ export function UseFormDemo({
         emptyLabel="Not chosen"
       />
       <NumberField field={form.field('places')} label="Places" min={1} required />
-      <form.Field name="plan">
-        {(plan) => (
-          <Field name={plan.name} invalid={plan.errors.length > 0}>
+      <FormField field={form.field('plan')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldSet>
               <FieldLegend>Plan</FieldLegend>
-              <RadioGroup
-                value={plan.value}
-                onValueChange={(next) => plan.onValueChange(next ?? '')}
-              >
+              <RadioGroup value={value} onValueChange={(next) => onValueChange(next ?? '')}>
                 {plans.map((option) => (
                   <label
                     key={option.value}
@@ -159,10 +157,10 @@ export function UseFormDemo({
                 ))}
               </RadioGroup>
             </FieldSet>
-            <FieldErrors errors={plan.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       {/* `valid` says where the form stands; the button stays enabled, as the submit shows what's wrong. */}
       <p className="text-sm text-neutral-muted">
         {valid ? 'Ready to create.' : 'Some fields still need you.'}

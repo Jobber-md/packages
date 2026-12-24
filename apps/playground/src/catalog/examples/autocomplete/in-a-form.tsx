@@ -8,9 +8,10 @@ import {
   AutocompleteList,
 } from '@jobber-space/components/autocomplete';
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -56,12 +57,12 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The form has no field of its own for an autocomplete: its value is text, bound here. */}
-      <form.Field name="jobTitle">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('jobTitle')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>Job title</FieldLabel>
-            <Autocomplete items={titles} value={field.value} onValueChange={field.onValueChange}>
-              <AutocompleteInput placeholder="Type a job title" onBlur={field.onBlur} />
+            <Autocomplete items={titles} value={value} onValueChange={onValueChange}>
+              <AutocompleteInput placeholder="Type a job title" />
               <AutocompleteContent>
                 <AutocompleteList>
                   {titles.map((title) => (
@@ -72,10 +73,10 @@ export default function InAForm() {
                 </AutocompleteList>
               </AutocompleteContent>
             </Autocomplete>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save profile
       </Button>

@@ -19,8 +19,9 @@ narrow screen. A `FieldSeparator` draws a line between rows.
 
 ## In a form
 
-A control the form package has no field for gets one written once: `useField` gives its value
-and errors, `useFieldRoot` marks where it stands on the `Field` and reports its blur once the
-focus has left all of its parts, and `FieldErrors` shows the form's texts.
+A control the form package has no field for gets one written once, in a `FormField`: a `Field`
+bound to a path of the form, marked with where it stands, which reports its blur once the focus
+has left all of its parts. It gives its value and errors to what stands in it, and `FieldErrors`
+shows the form's texts.
 
 <Example id="in-a-form" />

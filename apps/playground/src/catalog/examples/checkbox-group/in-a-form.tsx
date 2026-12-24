@@ -3,10 +3,11 @@
 import { Button } from '@jobber-space/components/button';
 import { Checkbox } from '@jobber-space/components/checkbox';
 import { CheckboxGroup } from '@jobber-space/components/checkbox-group';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -52,12 +53,12 @@ export default function InAForm() {
   return (
     <Form {...form.props} className="w-80">
       {/* The form has no field of its own for a group of boxes: the list of values is bound here. */}
-      <form.Field name="days">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('days')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldSet>
               <FieldLegend>Days in the office</FieldLegend>
-              <CheckboxGroup value={field.value} onValueChange={field.onValueChange}>
+              <CheckboxGroup value={value} onValueChange={onValueChange}>
                 {days.map((day) => (
                   <label key={day.value} className="flex items-center gap-2 text-md text-neutral">
                     <Checkbox value={day.value} />
@@ -66,10 +67,10 @@ export default function InAForm() {
                 ))}
               </CheckboxGroup>
             </FieldSet>
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Save schedule
       </Button>

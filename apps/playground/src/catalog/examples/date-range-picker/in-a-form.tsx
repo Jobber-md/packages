@@ -3,9 +3,10 @@
 import { Button } from '@jobber-space/components/button';
 import { DateRangePicker } from '@jobber-space/components/date-range-picker';
 import type { DateRange } from '@jobber-space/components/date-range-picker';
-import { Field, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -42,21 +43,21 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-80">
-      <form.Field name="stay">
-        {(field) => (
-          <Field name={field.name} invalid={field.errors.length > 0}>
+      <FormField field={form.field('stay')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             <FieldLabel>Stay</FieldLabel>
             <DateRangePicker
-              value={field.value}
-              onValueChange={(next) => field.onValueChange(next)}
+              value={value}
+              onValueChange={(next) => onValueChange(next)}
               months={2}
               // A stay is two nights at least: three days, counting both ends.
               minDays={3}
             />
-            <FieldErrors errors={field.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} className="self-start">
         Request a room
       </Button>

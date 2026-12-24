@@ -4,7 +4,6 @@ import { memo } from 'react';
 import type { ReactNode } from 'react';
 
 import {
-  Field,
   FieldContent,
   FieldDescription,
   FieldErrors,
@@ -12,8 +11,7 @@ import {
 } from '@jobber-space/components/field';
 import { Switch, SwitchThumb } from '@jobber-space/components/switch';
 
-import { useFieldRoot } from '../field-root.js';
-import { useField } from '../use-form.js';
+import { FormField } from '../form-field.js';
 import type { FieldRef, Writes } from '../use-form.js';
 
 interface SwitchFieldProps<V extends boolean | undefined> {
@@ -35,27 +33,25 @@ function SwitchFieldOf<V extends boolean | undefined>({
   description,
   disabled,
 }: SwitchFieldProps<V>) {
-  const { name, value, errors, onValueChange, ...status } = useField<V>(field);
-  const root = useFieldRoot(status);
-
   return (
     // A row, by its mark alone: how it is laid out is field.css's and form.css's.
-    <Field
-      {...root}
-      name={name}
-      invalid={errors.length > 0}
-      disabled={disabled}
-      data-form-part="switch"
-    >
-      <FieldContent>
-        <FieldLabel>{label}</FieldLabel>
-        {description ? <FieldDescription>{description}</FieldDescription> : null}
-      </FieldContent>
-      <Switch checked={value ?? false} onCheckedChange={(checked) => onValueChange(checked as V)}>
-        <SwitchThumb />
-      </Switch>
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField<V> field={field} disabled={disabled} data-form-part="switch">
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldContent>
+            <FieldLabel>{label}</FieldLabel>
+            {description ? <FieldDescription>{description}</FieldDescription> : null}
+          </FieldContent>
+          <Switch
+            checked={value ?? false}
+            onCheckedChange={(checked) => onValueChange(checked as V)}
+          >
+            <SwitchThumb />
+          </Switch>
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 

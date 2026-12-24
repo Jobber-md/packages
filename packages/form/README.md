@@ -89,8 +89,8 @@ const form = useForm(CampaignSchema, {
 
 Each field knows where it stands: `useField` and `<form.Field>` give `touched` (the person has left it, or a field under
 its path, since the form started or was reset) and `dirty` (its value differs from the starting point) beside `onBlur`.
-The kit's fields mark their `Field` with `data-touched` and `data-dirty` to style by; an app's own do the same with
-`useFieldRoot` ("A field of your own", below).
+The kit's fields mark their `Field` with `data-touched` and `data-dirty` to style by; an app's own do the same in
+`FormField` ("A field of your own", below).
 
 A form in a
 dialog takes `useFormDialog` (`@jobber-space/form/use-form-dialog`): closing it with changes asks first, and the next
@@ -147,15 +147,14 @@ An option takes a `description`, a line under its label in the list, and `disabl
 
 ## A field of your own
 
-The fields above are made of the package's hooks and the components, and nothing else: a control they don't cover, or an
-order of the parts they don't have, is a field an app writes the same way.
+The fields above are made of `FormField` and the components, and nothing else: a control they don't cover, or an order of
+the parts they don't have, is a field an app writes the same way.
 
 ```tsx
-import { Field, FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
+import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
-import { useFieldRoot } from '@jobber-space/form/field-root';
-import { useField } from '@jobber-space/form/use-form';
+import { FormField } from '@jobber-space/form/form-field';
 import type { FieldRef } from '@jobber-space/form/use-form';
 
 interface RadioFieldProps<V extends string> {
@@ -166,42 +165,45 @@ interface RadioFieldProps<V extends string> {
 }
 
 function RadioField<V extends string>({ field, label, options, description }: RadioFieldProps<V>) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
-
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <RadioGroup value={value} onValueChange={(next) => onValueChange(next as V | null)}>
-        {options.map((option) => (
-          <label key={option.value}>
-            <Radio value={option.value} />
-            {option.label}
-          </label>
-        ))}
-      </RadioGroup>
-      {description ? <FieldDescription>{description}</FieldDescription> : null}
-      <FieldErrors errors={errors} />
-    </Field>
+    <FormField field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <RadioGroup value={value} onValueChange={(next) => onValueChange(next as V | null)}>
+            {options.map((option) => (
+              <label key={option.value}>
+                <Radio value={option.value} />
+                {option.label}
+              </label>
+            ))}
+          </RadioGroup>
+          {description ? <FieldDescription>{description}</FieldDescription> : null}
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 
 <RadioField field={form.field('contact')} label="How should we reach you?" options={contacts} />;
 ```
 
-- **`useField(field)`** gives the value, its errors, already chosen by when they should show, and `onValueChange`, for
-  the person's change.
-- **`useFieldRoot(status)`** goes on the `Field`. It tells the form when the person has left the whole field: focus going
-  from one of its parts to another, or into its popup, isn't leaving it. Without it, `touched` stays false and
-  `validate: 'blur'` shows the field's errors only after a submit. A control of one part can take `onBlur` instead.
-- **`invalid` on the `Field`** marks the component inside with `aria-invalid`, by which a refused submit finds the first
-  field to focus. A native control joins the `Field` through `FieldControl`; a button standing for a field takes
-  `data-invalid` itself.
+- **`FormField`** is a `Field` bound to a path: its name, `invalid`, `data-touched` and `data-dirty`. It tells the form
+  when the person has left the whole field: focus going from one of its parts to another, or into its popup, isn't
+  leaving it. It takes the `Field`'s other props, `orientation`, `disabled`, `className`.
+- **Its child** is a function of the binding: the value, the errors, already chosen by when they should show, and
+  `onValueChange`, for the person's change. The parts and their order are the app's.
+- **The component inside** gets `aria-invalid` from the `Field`, by which a refused submit finds the first field to focus.
+  A native control joins it through `FieldControl`; a button standing for a field takes `data-invalid` itself.
 - **`FieldRef<V>`** takes exactly the path's type. A field that reads more than it writes adds `Writes`:
   `field: FieldRef<V> & Writes<V, string>` takes a `string | null` and refuses `'a' | 'b'`.
 
-A field used once needs no component: `<form.Field name="contact">{(field) => …}</form.Field>` gives its child the same
-binding.
+A field used once needs no component of its own: `<FormField field={form.field('contact')}>` stands in the form as it is.
+
+Where the root can't be a `FormField`, its parts are there apart: `useField(field)` is the binding (`<form.Field>` gives
+the same to its child), and `useFieldRoot(binding)` (`@jobber-space/form/field-root`) goes on the `Field`, or `onBlur` on a
+control of one part. Without either, `touched` stays false and `validate: 'blur'` shows the errors only after a submit.
 
 ### A control that can refuse what is typed
 
@@ -212,33 +214,35 @@ that would otherwise show the kept value again. A `reset` drops it, and so does 
 
 ```tsx
 import { NumberInput } from '@jobber-space/components/number-input';
-import { useControlIssue, useControlRefused, useField } from '@jobber-space/form/use-form';
+import { useControlIssue, useControlRefused } from '@jobber-space/form/use-form';
 
 /** A port, written with no group separator: 5060, not 5,060. */
 function PortField({ field, label }: { field: FieldRef<number>; label: ReactNode }) {
-  const { name, value, errors, onValueChange, ...status } = useField(field);
-  const root = useFieldRoot(status);
   const refuse = useControlIssue(field);
   const erased = useControlRefused(field);
 
   return (
-    <Field {...root} name={name} invalid={errors.length > 0}>
-      <FieldLabel>{label}</FieldLabel>
-      <NumberInput
-        value={erased ? null : value}
-        onValueChange={(next) => {
-          refuse(next === null ? { message: 'Enter a port.' } : undefined);
+    <FormField field={field}>
+      {({ value, errors, onValueChange }) => (
+        <>
+          <FieldLabel>{label}</FieldLabel>
+          <NumberInput
+            value={erased ? null : value}
+            onValueChange={(next) => {
+              refuse(next === null ? { message: 'Enter a port.' } : undefined);
 
-          if (next !== null) {
-            onValueChange(next);
-          }
-        }}
-        min={1}
-        max={65535}
-        format={{ useGrouping: false }}
-      />
-      <FieldErrors errors={errors} />
-    </Field>
+              if (next !== null) {
+                onValueChange(next);
+              }
+            }}
+            min={1}
+            max={65535}
+            format={{ useGrouping: false }}
+          />
+          <FieldErrors errors={errors} />
+        </>
+      )}
+    </FormField>
   );
 }
 ```

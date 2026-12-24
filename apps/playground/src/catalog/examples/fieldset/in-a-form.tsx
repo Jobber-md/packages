@@ -1,12 +1,13 @@
 'use client';
 
 import { Button } from '@jobber-space/components/button';
-import { Field, FieldErrors } from '@jobber-space/components/field';
+import { FieldErrors } from '@jobber-space/components/field';
 import { FieldLegend, FieldSet } from '@jobber-space/components/fieldset';
 import { Form } from '@jobber-space/components/form';
 import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
 import { toast } from '@jobber-space/components/toast';
+import { FormField } from '@jobber-space/form/form-field';
 import { useForm, useFormStore } from '@jobber-space/form/use-form';
 
 interface Values {
@@ -52,16 +53,13 @@ export default function InAForm() {
 
   return (
     <Form {...form.props} className="w-80">
-      <form.Field name="shift">
-        {(shift) => (
-          <Field name={shift.name} invalid={shift.errors.length > 0}>
+      <FormField field={form.field('shift')}>
+        {({ value, errors, onValueChange }) => (
+          <>
             {/* The legend names the radio group: it needs no label of its own. */}
             <FieldSet>
               <FieldLegend>Shift</FieldLegend>
-              <RadioGroup
-                value={shift.value}
-                onValueChange={(next) => shift.onValueChange(next ?? '')}
-              >
+              <RadioGroup value={value} onValueChange={(next) => onValueChange(next ?? '')}>
                 {shifts.map((option) => (
                   <label
                     key={option.value}
@@ -73,10 +71,10 @@ export default function InAForm() {
                 ))}
               </RadioGroup>
             </FieldSet>
-            <FieldErrors errors={shift.errors} />
-          </Field>
+            <FieldErrors errors={errors} />
+          </>
         )}
-      </form.Field>
+      </FormField>
       <Button {...form.submit} disabled={pending} className="self-start">
         Choose
       </Button>
