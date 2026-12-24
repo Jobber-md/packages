@@ -38,13 +38,20 @@ export const COLUMNS = {
     'created_at',
     'finished_at',
   ],
-  queue: ['name', 'paused', 'switched_at', 'window_at', 'window_runs'],
+  queue: ['name', 'paused', 'paused_until', 'switched_at', 'window_at', 'window_runs'],
   schedule: ['name', 'key', 'pattern', 'time_zone', 'data', 'next_at', 'created_at'],
   history: ['name', 'hour', 'done', 'failed', 'run_ms'],
 } as const;
 
 /** By name alone: a function that changes gets a new one. */
-const FUNCTIONS = ['claim_limited', 'revive', 'claim_grouped', 'put_job', 'promote'] as const;
+const FUNCTIONS = [
+  'claim_limited',
+  'revive',
+  'claim_grouped',
+  'put_job',
+  'promote',
+  'claim_in_order',
+] as const;
 
 /** Throws where the schema isn't there, or is older than this code. */
 export async function assertMigrated(query: Query): Promise<void> {

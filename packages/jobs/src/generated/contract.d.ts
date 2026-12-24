@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'97771a495af748c59de511647ad70144419a14ff18e030464ce523d163d1466d'>;
+  StorageHashBase<'194edadbb745309a2ca3c3503658b17eda7c0afd6f1a15e061cf165d14dd7e99'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
@@ -364,6 +364,7 @@ export namespace Models {
   export type jobs_Queue = {
     name: FieldOutputTypes['jobs']['Queue']['name'];
     paused: FieldOutputTypes['jobs']['Queue']['paused'];
+    pausedUntil: FieldOutputTypes['jobs']['Queue']['pausedUntil'];
     switchedAt: FieldOutputTypes['jobs']['Queue']['switchedAt'];
     windowAt: FieldOutputTypes['jobs']['Queue']['windowAt'];
     windowRuns: FieldOutputTypes['jobs']['Queue']['windowRuns'];
@@ -661,6 +662,13 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
+                  readonly name: 'job_begun_c661cc2b';
+                  readonly prefix: 'job_begun';
+                  readonly columns: readonly ['name', 'group_key', 'id'];
+                  readonly where: "state = 'waiting' AND claims > 0 AND next_at IS NULL";
+                  readonly unique: false;
+                },
+                {
                   readonly name: 'job_due_8dbb400c';
                   readonly prefix: 'job_due';
                   readonly expression: 'name, priority DESC, run_at, id';
@@ -728,6 +736,12 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'pg/bool@1', false>;
                   };
+                  readonly many: false;
+                };
+                readonly paused_until: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly switched_at: {
@@ -1061,6 +1075,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
               };
+              readonly pausedUntil: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-temporal@1';
+                };
+              };
               readonly switchedAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -1087,6 +1108,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly name: { readonly column: 'name' };
                 readonly paused: { readonly column: 'paused' };
+                readonly pausedUntil: { readonly column: 'paused_until' };
                 readonly switchedAt: { readonly column: 'switched_at' };
                 readonly windowAt: { readonly column: 'window_at' };
                 readonly windowRuns: { readonly column: 'window_runs' };

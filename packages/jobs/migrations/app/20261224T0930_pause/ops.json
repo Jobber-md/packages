@@ -1,0 +1,112 @@
+[
+  {
+    "id": "column.jobs.queue.paused_until",
+    "label": "Add column \"paused_until\" to \"queue\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "column",
+        "name": "paused_until",
+        "table": "queue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paused_until\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "queue", "paused_until"],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paused_until\" on \"queue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paused_until\"",
+        "sql": "ALTER TABLE \"jobs\".\"queue\" ADD COLUMN \"paused_until\" timestamptz"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paused_until\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": ["jobs", "queue", "paused_until"],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paused_until\" on \"queue\""
+        }
+      },
+      {
+        "description": "verify column \"paused_until\" has type \"timestamp with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": ["jobs", "queue", "paused_until", "timestamp with time zone"]
+      }
+    ]
+  },
+  {
+    "id": "index.job.job_begun_c661cc2b",
+    "label": "Create index \"job_begun_c661cc2b\" on \"job\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "jobs",
+        "objectType": "index",
+        "name": "job_begun_c661cc2b",
+        "table": "job"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"job_begun_c661cc2b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"jobs\".\"job_begun_c661cc2b\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"job_begun_c661cc2b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"job_begun_c661cc2b\"",
+        "sql": "CREATE INDEX \"job_begun_c661cc2b\" ON \"jobs\".\"job\" (\"name\", \"group_key\", \"id\") WHERE (state = 'waiting' AND claims > 0 AND next_at IS NULL)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"job_begun_c661cc2b\" exists on \"job\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"jobs\".\"job_begun_c661cc2b\"",
+          "i",
+          "I",
+          "\"jobs\".\"job\"",
+          "btree",
+          "[\"name\",\"group_key\",\"id\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "function.jobs.claim_in_order",
+    "label": "Create function \"jobs\".\"claim_in_order\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "create the function claim_in_order",
+        "sql": "\nCREATE FUNCTION jobs.claim_in_order(job_name text, wanted int, lease float8, timeout float8,\n  settle float8, most_running int, most_started int, per float8)\nRETURNS SETOF jobs.job LANGUAGE plpgsql VOLATILE AS $claim$\nDECLARE\n  room int := wanted;\n  started int := 0;\n  began timestamptz;\n  taken int;\nBEGIN\n  PERFORM pg_advisory_xact_lock(hashtextextended('jobs:' || job_name, 0));\n\n  IF EXISTS (SELECT FROM jobs.queue q WHERE q.name = job_name AND q.paused) THEN\n    RETURN;\n  END IF;\n\n  IF most_running > 0 THEN\n    SELECT least(room, most_running - count(*)) INTO room\n    FROM jobs.job j WHERE j.name = job_name AND j.state = 'running';\n  END IF;\n\n  IF most_started > 0 THEN\n    SELECT q.window_at, q.window_runs INTO began, started FROM jobs.queue q\n    WHERE q.name = job_name AND q.window_at > clock_timestamp() - make_interval(secs => per / 1000);\n\n    IF NOT FOUND THEN\n      began := clock_timestamp();\n      started := 0;\n    END IF;\n\n    room := least(room, most_started - started);\n  END IF;\n\n  IF room <= 0 THEN\n    RETURN;\n  END IF;\n\n  RETURN QUERY\n    WITH RECURSIVE g AS (\n      (SELECT j.group_key FROM jobs.job j WHERE j.name = job_name AND j.state = 'waiting'\n       ORDER BY j.group_key LIMIT 1)\n      UNION ALL\n      SELECT n.group_key FROM g, LATERAL (\n        SELECT j.group_key FROM jobs.job j\n        WHERE j.name = job_name AND j.state = 'waiting' AND j.group_key > g.group_key\n        ORDER BY j.group_key LIMIT 1\n      ) n\n    ), busy AS (\n      SELECT DISTINCT j.group_key FROM jobs.job j WHERE j.name = job_name AND j.state = 'running'\n    ), first AS MATERIALIZED (\n      SELECT f.id FROM g, LATERAL (\n        SELECT w.*, row_number() OVER (ORDER BY w.priority DESC, w.run_at, w.id) AS turn\n        FROM (\n          (SELECT j.id, j.priority, j.run_at FROM jobs.job j\n           WHERE g.group_key <> '' AND j.name = job_name AND j.group_key = g.group_key\n             AND j.state = 'waiting' AND j.claims > 0 AND j.next_at IS NULL\n           ORDER BY j.id LIMIT 1)\n          UNION ALL\n          (SELECT j.id, j.priority, j.run_at FROM jobs.job j\n           WHERE j.name = job_name AND j.group_key = g.group_key AND j.state = 'waiting'\n             AND j.run_at <= now()\n             AND (g.group_key = '' OR NOT EXISTS (SELECT FROM jobs.job e\n               WHERE e.name = job_name AND e.group_key = g.group_key\n                 AND e.state = 'waiting' AND e.claims > 0 AND e.next_at IS NULL))\n           ORDER BY j.priority DESC, j.run_at, j.id\n           LIMIT CASE g.group_key WHEN '' THEN room ELSE 1 END)\n        ) w\n        WHERE w.run_at <= now()\n      ) f\n      WHERE g.group_key = '' OR g.group_key NOT IN (SELECT b.group_key FROM busy b)\n      ORDER BY f.priority DESC, f.turn, f.run_at, f.id LIMIT room\n    ), due AS MATERIALIZED (\n      SELECT j.id FROM jobs.job j\n      WHERE j.id IN (SELECT f.id FROM first f) AND j.state = 'waiting' AND j.run_at <= now()\n      FOR UPDATE SKIP LOCKED\n    )\n    UPDATE jobs.job j SET state = 'running', attempts = j.attempts + 1, claims = j.claims + 1,\n      started_at = now(), locked_until = now() + make_interval(secs =>\n        least(lease, coalesce(j.timeout_ms, timeout) + settle) / 1000)\n    FROM due WHERE j.id = due.id\n    RETURNING j.*;\n\n  GET DIAGNOSTICS taken = ROW_COUNT;\n\n  IF most_started > 0 AND taken > 0 THEN\n    INSERT INTO jobs.queue AS q (name, window_at, window_runs)\n    VALUES (job_name, began, started + taken)\n    ON CONFLICT (name) DO UPDATE\n      SET window_at = excluded.window_at, window_runs = excluded.window_runs;\n  END IF;\nEND\n$claim$"
+      }
+    ],
+    "postcheck": []
+  }
+]

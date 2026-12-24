@@ -194,6 +194,7 @@ export function newWorker(deps: WorkerDeps): Worker {
     if (now - watchedAt >= pollMs / 2) {
       watchedAt = now;
       await watchRuns();
+      await store.endPauses(query);
       await store.promoteJobs(query);
       await releaseJobs();
     }
@@ -676,6 +677,11 @@ export function newWorker(deps: WorkerDeps): Worker {
     const reason: unknown = signal.reason;
 
     if (error instanceof JobPostponed) {
+      // Before the job is let go: it isn't there for another run in between.
+      if (error.pause && (await store.pauseQueue(query, name, error.until.getTime()))) {
+        log('warn', 'Jobs paused by a run', { job: name, id: job.id, until: error.until });
+      }
+
       return tellReturned(
         name,
         job,

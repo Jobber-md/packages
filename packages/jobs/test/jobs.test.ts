@@ -680,6 +680,7 @@ describe('jobs', { skip }, () => {
         later: 1,
         running: 0,
         paused: false,
+        pausedUntil: null,
         failedLastDay: 1,
         oldestDueMs: 0,
       },

@@ -1,6 +1,7 @@
 export type { Backoff } from './backoff.js';
 export type { BatchHandler, BatchJob } from './batch.js';
 export { JobAborted, JobPostponed, JobUnrecoverable } from './errors.js';
+export type { PostponeOptions } from './errors.js';
 export { newJobs } from './jobs.js';
 export type { Jobs } from './jobs.js';
 export type {
@@ -18,9 +19,12 @@ export type {
   JobsOptions,
   ListOptions,
   NewJobOptions,
+  PauseOptions,
   RateLimit,
   RepeatOptions,
+  RetryManyOptions,
   ScheduleOptions,
+  SelectOptions,
 } from './options.js';
 export type { Query } from './query.js';
 export type { JobInput, JobName, JobOutput, JobSchemas } from './schemas.js';
