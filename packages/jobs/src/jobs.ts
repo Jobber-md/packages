@@ -4,17 +4,20 @@ import { nextFire, parseCron } from './cron.js';
 import type {
   AddOptions,
   BatchOptions,
-  HandleOptions,
   ChangeOptions,
+  HandleOptions,
+  Instant,
   JobHandler,
   JobLog,
   JobRun,
-  Instant,
   JobsOptions,
   ListOptions,
   NewJobOptions,
+  PauseOptions,
   RepeatOptions,
+  RetryManyOptions,
   ScheduleOptions,
+  SelectOptions,
 } from './options.js';
 import { backoffOf, finite, millisecondsAt, positive, wholeNumber } from './options.js';
 import { assertMigrated } from './schema.js';
@@ -46,7 +49,10 @@ import {
   putJob,
   putSchedule,
   reviveJob,
-  setPaused,
+  pauseQueue,
+  resumeQueue,
+  cancelJobs,
+  reviveJobs,
 } from './store.js';
 import type { Registration } from './worker.js';
 import { BACKOFF_MS, jsonOf, newWorker } from './worker.js';
@@ -128,6 +134,11 @@ export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
    * the one next in line behind it too. Whether any waited or ran.
    */
   cancel(target: JobTarget, options?: Pick<AddOptions, 'query'>): Promise<boolean>;
+  /**
+   * `cancel` for every job of a name, or of one group of it, that waits or runs now. How many. A
+   * thousand at a time: with a `query` of a transaction, all of them or none.
+   */
+  cancelMany(which: SelectOptions, options?: Pick<AddOptions, 'query'>): Promise<number>;
   /** Where a job stands. Null when there was none, or it is deleted, its time over. */
   get(id: string): Promise<JobStatus | null>;
   /** The jobs of a name, a key or a state, the last added first, a page at a time. */
@@ -157,9 +168,10 @@ export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
   schedules(name: string): Promise<JobSchedule[]>;
   /**
    * No process takes a job of `name` until `resume`; those under way go on, and jobs are added as
-   * ever. It holds through restarts. Whether it was going till now.
+   * ever. It holds through restarts. With `until` it ends by itself then. A pause under way is only
+   * made longer: to cut it short, `resume` first. Whether anything changed.
    */
-  pause(name: string): Promise<boolean>;
+  pause(name: string, options?: PauseOptions): Promise<boolean>;
   /** Whether it was paused. */
   resume(name: string): Promise<boolean>;
   /**
@@ -188,6 +200,11 @@ export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
    * is live.
    */
   retry(id: string): Promise<boolean>;
+  /**
+   * `retry` for the failed jobs of a name, or of one group of it: after a provider was down. How many
+   * wait again. Of several with one key the last added runs.
+   */
+  retryMany(which: RetryManyOptions): Promise<number>;
 }
 
 /** The queue of one process, on the schema that the app's migrations made (`/control`). */
@@ -371,6 +388,16 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
       return cancelled;
     },
 
+    async cancelMany({ name, group }, { query: transaction = query } = {}) {
+      const cancelled = await cancelJobs(transaction, { name, group: groupOf(group) });
+
+      if (cancelled > 0) {
+        worker.watch();
+      }
+
+      return cancelled;
+    },
+
     get: (id) => findJob(query, id),
     list: ({ name, key, group, state, before, limit = 100 } = {}) =>
       findJobs(query, {
@@ -411,9 +438,10 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
     schedules: (name) => findSchedules(query, name),
 
-    pause: (name) => setPaused(query, name, true),
+    pause: (name, { until } = {}) =>
+      pauseQueue(query, name, until === undefined ? undefined : millisecondsAt(until)),
     resume: async (name) => {
-      const resumed = await setPaused(query, name, false);
+      const resumed = await resumeQueue(query, name);
 
       if (resumed) {
         worker.wake();
@@ -449,6 +477,20 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
       return revived;
     },
+
+    async retryMany({ name, group, since }) {
+      const revived = await reviveJobs(
+        query,
+        { name, group: groupOf(group) },
+        since === undefined ? undefined : millisecondsAt(since),
+      );
+
+      if (revived > 0) {
+        worker.wake();
+      }
+
+      return revived;
+    },
   };
 
   // The names and their data are the schemas' to hold: by types where the app calls, as it runs above.
@@ -468,10 +510,6 @@ function optionsOf({
   NewJob,
   'key' | 'data' | 'once' | 'after' | 'any'
 > {
-  if (group === '') {
-    throw new TypeError('The group of a job is empty');
-  }
-
   if (backoffMs !== undefined) {
     backoffOf(backoffMs);
   }
@@ -484,19 +522,34 @@ function optionsOf({
     backoff: typeof backoffMs === 'number' ? backoffMs : undefined,
     steps: typeof backoffMs === 'number' ? undefined : backoffMs,
     timeout: timeoutMs === undefined ? undefined : positive('timeoutMs', timeoutMs),
-    group,
+    group: groupOf(group),
   };
+}
+
+/** An empty one is a mistake: it would be the jobs of no group, or all of them. */
+function groupOf(group: string | undefined): string | undefined {
+  if (group === '') {
+    throw new TypeError('The group of a job is empty');
+  }
+
+  return group;
 }
 
 function limitsOf({
   globalConcurrency,
   rateLimit,
   groupConcurrency,
+  groupInOrder = false,
 }: HandleOptions): Limits | undefined {
+  if (groupInOrder && groupConcurrency !== undefined && groupConcurrency !== 1) {
+    throw new RangeError('groupInOrder: one of a group at once, so groupConcurrency is 1');
+  }
+
   if (
     globalConcurrency === undefined &&
     rateLimit === undefined &&
-    groupConcurrency === undefined
+    groupConcurrency === undefined &&
+    !groupInOrder
   ) {
     return undefined;
   }
@@ -506,6 +559,7 @@ function limitsOf({
     started: rateLimit ? positive('rateLimit.runs', rateLimit.runs) : 0,
     perMs: rateLimit ? positive('rateLimit.perMs', rateLimit.perMs) : 0,
     inGroup: groupConcurrency === undefined ? 0 : positive('groupConcurrency', groupConcurrency),
+    inOrder: groupInOrder,
   };
 }
 

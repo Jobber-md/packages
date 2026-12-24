@@ -138,6 +138,12 @@ export interface HandleOptions {
    * are one with no such limit. None: `group` changes nothing.
    */
   readonly groupConcurrency?: number;
+  /**
+   * The jobs of a group run one after another, and none passes one that failed and will run again:
+   * the group waits till it is done or has failed for good. In the order of `priority`, then of when
+   * each was due. `groupConcurrency` is 1 then. Jobs of no group are held by nothing.
+   */
+  readonly groupInOrder?: boolean;
   /** Runs before the job fails for good. Defaults to 5. */
   readonly attempts?: number;
   /**
@@ -232,6 +238,23 @@ export interface ChangeOptions extends Omit<
   'key' | 'ifTaken' | 'onceMs' | 'after' | 'ifAfterFails'
 > {
   readonly data?: unknown;
+}
+
+/** Which jobs `cancelMany` is about: all of a name, or of one group of it. */
+export interface SelectOptions {
+  readonly name: string;
+  readonly group?: string;
+}
+
+/** Which failed jobs `retryMany` runs again. */
+export interface RetryManyOptions extends SelectOptions {
+  /** Those that failed since then. All that are kept unless it says so. */
+  readonly since?: Instant;
+}
+
+export interface PauseOptions {
+  /** When it ends by itself, within a second or so. Without it, `resume` ends it. */
+  readonly until?: Instant;
 }
 
 export interface ListOptions {

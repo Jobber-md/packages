@@ -153,6 +153,7 @@ A job added in a transaction starts at the next poll after the commit, within a 
 | `concurrency`       | 1          | Runs at once in this process.                                                                                           |
 | `globalConcurrency` | none       | Runs at once in every process together.                                                                                 |
 | `groupConcurrency`  | none       | Runs at once of each `group` in every process together; the groups take turns (below).                                  |
+| `groupInOrder`      | false      | The jobs of a group one after another, none past one that will run again (below).                                       |
 | `rateLimit`         | none       | Runs started in every process together, a window after another: `{ runs: 60, perMs: 60_000 }`.                          |
 | `attempts`          | 5          | Runs before the job fails for good.                                                                                     |
 | `backoffMs`         | 60 000     | The pause before the next run: a number, a list or a function (below).                                                  |
@@ -169,7 +170,8 @@ by a sliding minute, ask for less than it allows.
 
 What a handler throws is a failed run. Two errors say something else:
 
-- `throw new JobPostponed(until)`: not now, run it at `until`. It spends no attempt.
+- `throw new JobPostponed(until)`: not now, run it at `until`. It spends no attempt. With `{ pause: true }` no other job of
+  the name begins till then either ("Pausing").
 - `throw new JobUnrecoverable(message)`: running it again changes nothing. It fails at once.
 
 `data` is what JSON gives back, `unknown`: a job may have been written by the app's previous version, so check it.
@@ -250,6 +252,23 @@ A tenant with a thousand files takes two places, and one with a single file does
 the groups take turns; a higher priority goes first, whosever it is. For the turns alone, make `groupConcurrency` as large as
 `concurrency`. Jobs of no group are one more in the turns, with no such limit. A handler without the option doesn't look at
 groups. A claim looks at each group that has a job waiting: thousands of them are a few milliseconds each time.
+
+**In order.** With `groupInOrder: true` the jobs of a group run one after another, and one that failed and will run again
+holds the rest of its group until it is done, has failed for good or is cancelled. For changes that another system has to
+get in turn: "create", then "change", then "delete".
+
+```ts
+jobs.handle('sync', pushChange, { concurrency: 10, groupInOrder: true });
+
+await jobs.add('sync', change, { group: change.recordId, query });
+```
+
+- The turn goes by `priority`, then by when each was due, then by when it was added. A job that waits for its own time, or
+  for others by `after`, holds nothing until it has run once.
+- A job that failed for good lets the next one go. Where that would do harm, look in the handler whether the one before is
+  done. Run again by hand, it is the first of its group.
+- A long `backoffMs` holds the group as long: choose the pauses with that in mind.
+- It takes every process on this version: an older one doesn't know the order.
 
 ## Adding
 
@@ -390,6 +409,9 @@ release the old processes may meet the new data first.
 A cancelled job is no failure: it isn't in `stats`, `history` or `failed`. `jobs.retry(id)` runs it after all. In a
 transaction as `add` is, with `query` among its options too.
 
+`jobs.cancelMany({ name, group })` does it for every job of the name, or of one group of it, that waits or runs now, and says
+how many. A thousand in a statement: give it a `query` of a transaction for all of them or none.
+
 ## Schedules
 
 `jobs.every(name, pattern, run, options)`: `minute hour day month weekday`, or six fields with the second first; numbers,
@@ -446,10 +468,25 @@ const jobs = newJobs({
 `jobs.pause(name)`: no process takes a job of the name until `jobs.resume(name)`, through restarts and releases too. Those
 under way go on, and jobs are added as ever. For a provider that is down, or a job found to do harm.
 
+`jobs.pause(name, { until })` ends by itself, within a second or so of `until`, while any process is up. A handler asks for
+the same as it puts its job off, so that one refusal by a provider isn't followed by one for every job that waits:
+
+```ts
+jobs.handle('email', async (data) => {
+  const response = await send(data);
+
+  if (response.status === 429) {
+    throw new JobPostponed(retryAfter(response), { pause: true });
+  }
+});
+```
+
+A pause under way is only made longer: a run never cuts short another's, nor one made by hand. `jobs.resume` ends any.
+
 ## Watching it
 
 - `jobs.stats()`: by name, how many are due, wait for later, run, and failed in the last day, how long the oldest due one
-  has waited, and whether the name is paused.
+  has waited, whether the name is paused and until when.
 - `jobs.history({ name, since })`: how many were done and failed in each hour of UTC, and how long the done ones ran
   together, for a graph. A day back unless `since` says so, and 90 days at most (`keepHistoryMs`).
 - `jobs.get(id)`: where a job stands, for a page that shows it: its `state` (`waiting`, `running`, `done`, `failed`,
@@ -459,6 +496,8 @@ under way go on, and jobs are added as ever. For a provider that is down, or a j
   next page is `before` the id of the last one.
 - `jobs.latest(name, key)`: the same of the job with that key: the live one, or else the last added.
 - `jobs.failed({ limit })`: those that failed for good, with their errors; `jobs.retry(id)` runs one again.
+- `jobs.retryMany({ name, group, since })`: the same for all that failed, since a provider went down, say. Of several with
+  one key the last added runs. How many wait again.
 - `jobs.polledAt()`: when this process last asked the table, for a health check.
 - `log`: `(level, message, fields) => void`. Without it, warnings and errors go to the console.
 

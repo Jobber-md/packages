@@ -47,6 +47,8 @@ export interface Limits {
   readonly perMs: number;
   /** At once of each group; the groups take turns then. */
   readonly inGroup: number;
+  /** One at once of each group, and none past one that will run again; `inGroup` isn't asked then. */
+  readonly inOrder: boolean;
 }
 
 export type JobState = 'waiting' | 'running' | 'done' | 'failed' | 'cancelled';
@@ -65,8 +67,10 @@ export interface JobStats {
   /** Waiting for their time: a delay, a retry. */
   readonly later: number;
   readonly running: number;
-  /** None is taken until `resume`. */
+  /** None is taken until `resume`, or until `pausedUntil`. */
   readonly paused: boolean;
+  /** When the pause ends by itself; null: it doesn't, or there is none. */
+  readonly pausedUntil: Date | null;
   readonly failedLastDay: number;
   /** How long the one due longest has waited; 0 with none. */
   readonly oldestDueMs: number;
@@ -490,6 +494,12 @@ export function findJobs(
 /** Which job: by its id, or the live one of a name and a key. */
 export type JobTarget = string | { readonly name: string; readonly key: string };
 
+/** One that waits is over at once; one that runs is told by `cancelled_at`, and lets go by `LET_GO`. */
+const CANCELLED = `cancelled_at = coalesce(j.cancelled_at, now()),
+       state = CASE j.state WHEN 'waiting' THEN 'cancelled' ELSE j.state END,
+       finished_at = CASE j.state WHEN 'waiting' THEN now() END,
+       key = coalesce(j.key, j.next_key), next_key = NULL, next_at = NULL`;
+
 /**
  * A waiting job is over at once; one that runs is marked, and over when its run lets go of it, so its
  * key and its place in the limits are held till then. By a key, the one next in line too. Whether
@@ -508,10 +518,7 @@ export async function cancelJob(query: Query, target: JobTarget): Promise<boolea
 
   const cancelled = await rowsOf(
     query,
-    `UPDATE jobs.job SET cancelled_at = coalesce(cancelled_at, now()),
-       state = CASE state WHEN 'waiting' THEN 'cancelled' ELSE state END,
-       finished_at = CASE state WHEN 'waiting' THEN now() END,
-       key = coalesce(key, next_key), next_key = NULL, next_at = NULL
+    `UPDATE jobs.job j SET ${CANCELLED}
      WHERE id IN (${which}) AND state IN ('waiting', 'running') RETURNING id::text AS row`,
     values,
   );
@@ -682,8 +689,18 @@ export function claimLimitedJobs(
   { leaseMs, timeoutMs, settleMs }: Lease,
   limits: Limits,
 ): Promise<ClaimedJob[]> {
-  const { running, started, perMs, inGroup } = limits;
+  const { running, started, perMs, inGroup, inOrder } = limits;
   const values = [name, limit, leaseMs, timeoutMs, settleMs, running, started, perMs];
+
+  if (inOrder) {
+    return rowsOf<ClaimedJob>(
+      query,
+      `SELECT ${CLAIMED}
+       FROM jobs.claim_in_order($1::text, $2::int4, $3::float8, $4::float8, $5::float8, $6::int4,
+         $7::int4, $8::float8) r`,
+      values,
+    );
+  }
 
   if (inGroup > 0) {
     // The order of the turns is no job's own: each begins at once, so it is left to the rows.
@@ -972,24 +989,60 @@ export async function failStrandedJobs(
   return failed.length;
 }
 
-/** Whether it changed: false where the name was so already. */
-export async function setPaused(query: Query, name: string, paused: boolean): Promise<boolean> {
+/**
+ * No job of `name` is taken till then, or till someone resumes it. A pause under way is only made
+ * longer: one that a run asks for never cuts short another's, nor a person's. Whether it changed.
+ */
+export async function pauseQueue(
+  query: Query,
+  name: string,
+  until: number | undefined,
+): Promise<boolean> {
   const changed = await rowsOf(
     query,
-    `INSERT INTO jobs.queue AS q (name, paused, switched_at)
-     SELECT $1::text, v.paused, now() FROM (SELECT $2::text::boolean AS paused) v
-     WHERE v.paused OR EXISTS (SELECT FROM jobs.queue e WHERE e.name = $3::text AND e.paused)
-     ON CONFLICT (name) DO UPDATE SET paused = excluded.paused, switched_at = excluded.switched_at
-       WHERE q.paused <> excluded.paused
+    `INSERT INTO jobs.queue AS q (name, paused, paused_until, switched_at)
+     SELECT $1::text, true, v.until, now()
+     FROM (SELECT to_timestamp(nullif($2::text, '')::float8 / 1000) AS until) v
+     WHERE v.until IS NULL OR v.until > now()
+     ON CONFLICT (name) DO UPDATE
+       SET paused = true, paused_until = excluded.paused_until, switched_at = now()
+       WHERE NOT q.paused OR (q.paused_until IS NOT NULL
+         AND (excluded.paused_until IS NULL OR excluded.paused_until > q.paused_until))
      RETURNING to_json(q.name)::text AS row`,
-    [name, String(paused), name],
+    [name, until === undefined ? '' : String(until)],
   );
 
   return changed.length > 0;
 }
 
-export function findStats(query: Query): Promise<JobStats[]> {
-  return rowsOf<JobStats>(
+/** Whether it was paused. */
+export async function resumeQueue(query: Query, name: string): Promise<boolean> {
+  const resumed = await rowsOf(
+    query,
+    `UPDATE jobs.queue SET paused = false, paused_until = NULL, switched_at = now()
+     WHERE name = $1::text AND paused RETURNING to_json(name)::text AS row`,
+    [name],
+  );
+
+  return resumed.length > 0;
+}
+
+/**
+ * Ends the pauses whose time has come. A claim asks of `paused` alone, as the versions before do, so
+ * a pause ends for them too.
+ */
+export async function endPauses(query: Query): Promise<void> {
+  await rowsOf(
+    query,
+    `UPDATE jobs.queue SET paused = false, paused_until = NULL, switched_at = now()
+     WHERE name IN (SELECT q.name FROM jobs.queue q WHERE q.paused AND q.paused_until <= now()
+       FOR UPDATE SKIP LOCKED)
+     RETURNING to_json(name)::text AS row`,
+  );
+}
+
+export async function findStats(query: Query): Promise<JobStats[]> {
+  const rows = await rowsOf<Omit<JobStats, 'pausedUntil'> & { pausedUntil: number | null }>(
     query,
     `SELECT json_build_object(
        'name', name,
@@ -997,17 +1050,23 @@ export function findStats(query: Query): Promise<JobStats[]> {
        'later', count(*) FILTER (WHERE state = 'waiting' AND run_at > now()),
        'running', count(*) FILTER (WHERE state = 'running'),
        'paused', bool_or(state IS NULL),
+       'pausedUntil', ${MS('min(paused_until)')},
        'failedLastDay', count(*) FILTER (WHERE state = 'failed' AND finished_at > now() - interval '1 day'),
        'oldestDueMs', coalesce(greatest(0, ${MS('now()')}
          - ${MS(`min(run_at) FILTER (WHERE state = 'waiting' AND run_at <= now())`)}), 0)
      )::text AS row
      FROM (
-       SELECT name, state, run_at, finished_at FROM jobs.job
+       SELECT name, state, run_at, finished_at, NULL AS paused_until FROM jobs.job
        UNION ALL
        -- A paused name is told of with no job too.
-       SELECT name, NULL, NULL, NULL FROM jobs.queue WHERE paused
+       SELECT name, NULL, NULL, NULL, paused_until FROM jobs.queue WHERE paused
      ) j GROUP BY name ORDER BY name`,
   );
+
+  return rows.map((row) => ({
+    ...row,
+    pausedUntil: row.pausedUntil === null ? null : new Date(row.pausedUntil),
+  }));
 }
 
 /** The latest failed first. */
@@ -1042,4 +1101,102 @@ export async function reviveJob(query: Query, id: string): Promise<boolean> {
   );
 
   return revived === true;
+}
+
+/** Which jobs `cancelMany` and `retryMany` are about. */
+export interface JobSelection {
+  readonly name: string;
+  readonly group: string | undefined;
+}
+
+/** How many of a selection were looked at, how many changed, and the last id. */
+interface Changed {
+  readonly found: number;
+  readonly changed: number;
+  readonly last: string | null;
+}
+
+/** Calls `step` with the id to go on from until it finds fewer than `size`. How many changed in all. */
+async function changeAll(
+  size: number,
+  step: (before: string) => Promise<Changed | undefined>,
+): Promise<number> {
+  let before = '';
+  let total = 0;
+
+  for (;;) {
+    // Each step is a statement of its own, so no lock is held through all of them.
+    // oxlint-disable-next-line no-await-in-loop
+    const done = await step(before);
+
+    total += done?.changed ?? 0;
+
+    if (!done || done.last === null || done.found < size) {
+      return total;
+    }
+
+    before = done.last;
+  }
+}
+
+/** Jobs of a selection in a statement. */
+const MANY = 1000;
+
+/** `cancelJob` for every job of `name`, or of its group, that is there now. How many. */
+export function cancelJobs(query: Query, { name, group }: JobSelection): Promise<number> {
+  return changeAll(MANY, async (before) => {
+    const [done] = await rowsOf<Changed>(
+      query,
+      `WITH v AS MATERIALIZED (
+         SELECT j.id FROM jobs.job j, (SELECT nullif($1::text, '')::bigint AS before,
+           nullif($2::text, '') AS of_group) o
+         WHERE j.name = $3::text AND j.state IN ('waiting', 'running')
+           AND (o.before IS NULL OR j.id < o.before)
+           AND (o.of_group IS NULL OR j.group_key = o.of_group)
+         ORDER BY j.id DESC LIMIT $4::int4
+       ), r AS (
+         UPDATE jobs.job j SET ${CANCELLED} FROM v
+         WHERE j.id = v.id AND j.state IN ('waiting', 'running') AND j.cancelled_at IS NULL
+         RETURNING j.id
+       )
+       SELECT json_build_object('found', (SELECT count(*) FROM v), 'changed', (SELECT count(*) FROM r),
+         'last', (SELECT min(id)::text FROM v))::text AS row`,
+      [before, group ?? '', name, MANY],
+    );
+
+    return done;
+  });
+}
+
+/**
+ * `reviveJob` for the failed jobs of `name`, or of its group, that failed since then. The last added
+ * come first, so of several with one key the last one runs. How many.
+ */
+export function reviveJobs(
+  query: Query,
+  { name, group }: JobSelection,
+  since: number | undefined,
+): Promise<number> {
+  return changeAll(MANY, async (before) => {
+    const [done] = await rowsOf<Changed>(
+      query,
+      `WITH v AS MATERIALIZED (
+         SELECT j.id FROM jobs.job j, (SELECT nullif($1::text, '')::bigint AS before,
+           nullif($2::text, '') AS of_group,
+           to_timestamp(nullif($3::text, '')::float8 / 1000) AS since) o
+         WHERE j.name = $4::text AND j.state = 'failed'
+           AND (o.before IS NULL OR j.id < o.before)
+           AND (o.of_group IS NULL OR j.group_key = o.of_group)
+           AND (o.since IS NULL OR j.finished_at >= o.since)
+         ORDER BY j.id DESC LIMIT $5::int4
+       ), r AS MATERIALIZED (
+         SELECT v.id, jobs.revive(v.id) AS revived FROM v
+       )
+       SELECT json_build_object('found', count(*), 'changed', count(*) FILTER (WHERE revived),
+         'last', min(id)::text)::text AS row FROM r`,
+      [before, group ?? '', since === undefined ? '' : String(since), name, MANY],
+    );
+
+    return done;
+  });
 }

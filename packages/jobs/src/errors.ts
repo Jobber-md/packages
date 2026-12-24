@@ -1,13 +1,23 @@
 /* What a handler throws to say how its run ended, and why a run was told to stop. */
 
+export interface PostponeOptions {
+  /**
+   * No other job of the name begins till then either, in any process: for a provider that says no to
+   * them all. Those under way go on.
+   */
+  readonly pause?: boolean;
+}
+
 /** Thrown by a handler: not now, run it again at `until`. Counts as no run, so no retry is spent. */
 export class JobPostponed extends Error {
   override readonly name = 'JobPostponed';
   readonly until: Date;
+  readonly pause: boolean;
 
-  constructor(until: Date) {
+  constructor(until: Date, { pause = false }: PostponeOptions = {}) {
     super(`Postponed until ${until.toISOString()}`);
     this.until = until;
+    this.pause = pause;
   }
 }
 

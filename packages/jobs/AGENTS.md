@@ -11,7 +11,7 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **The app gives `query`, and nothing else.** Any driver or ORM must be able to carry a statement: `$n` each once and in
   order, values that are strings and numbers (never null, an array or a date), rows of one text column `row` with JSON. The
   tests check the placeholders of every statement they run. What needs several statements in one transaction is a
-  function in the schema (`claim_limited`, `claim_grouped`, `revive`, `put_job`, `promote`; `put` is
+  function in the schema (`claim_limited`, `claim_grouped`, `claim_in_order`, `revive`, `put_job`, `promote`; `put` is
   of the version before), as `query` promises none.
 - **The database's clock.** What is due, lost or old is decided by `now()` in SQL, never by a process's own time.
 - **A run writes by `claims`,** which every claim raises and nothing lowers. `attempts` is no such mark: a stop and a
@@ -21,6 +21,8 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **Next in line** is a waiting row with `next_key` in place of `key` and `run_at` at infinity: no claim, no index of keys and
   no older version meets it. `promote`, in the poll, gives it the key once no live job has it, however that one ended. A job
   after others (`after_ids`) is held the same way, with its key, until `releaseJobs`. `next_at` says that a job is held.
+- **A pause with an end is `paused` still,** and the poll takes it off (`endPauses`): a claim asks of `paused` alone, as the
+  versions before do.
 - **The poll waits for no app's transaction:** a row it changes that an app may hold is taken with `SKIP LOCKED`.
 - **A statement on a name's jobs is timed on a full table** (a million rows, half of them waiting): a condition joined to
   each job, in place of one asked once, has the server read and sort all that is due.

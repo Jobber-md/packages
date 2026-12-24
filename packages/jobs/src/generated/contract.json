@@ -386,6 +386,13 @@
                   "kind": "scalar"
                 }
               },
+              "pausedUntil": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "switchedAt": {
                 "nullable": true,
                 "type": {
@@ -416,6 +423,9 @@
                 },
                 "paused": {
                   "column": "paused"
+                },
+                "pausedUntil": {
+                  "column": "paused_until"
                 },
                 "switchedAt": {
                   "column": "switched_at"
@@ -762,6 +772,13 @@
                   "where": "after_ids IS NOT NULL AND next_at IS NOT NULL"
                 },
                 {
+                  "columns": ["name", "group_key", "id"],
+                  "name": "job_begun_c661cc2b",
+                  "prefix": "job_begun",
+                  "unique": false,
+                  "where": "state = 'waiting' AND claims > 0 AND next_at IS NULL"
+                },
+                {
                   "expression": "name, priority DESC, run_at, id",
                   "name": "job_due_8dbb400c",
                   "prefix": "job_due",
@@ -836,6 +853,11 @@
                     "value": false
                   },
                   "nullable": false
+                },
+                "paused_until": {
+                  "codecId": "pg/timestamptz-temporal@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
                 },
                 "switched_at": {
                   "codecId": "pg/timestamptz-temporal@1",
@@ -933,7 +955,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "97771a495af748c59de511647ad70144419a14ff18e030464ce523d163d1466d"
+    "storageHash": "194edadbb745309a2ca3c3503658b17eda7c0afd6f1a15e061cf165d14dd7e99"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

@@ -61,6 +61,8 @@ namespace jobs {
     @@index(expression: sql`name, priority DESC, run_at, id`, name: "job_due", where: sql`state = 'waiting'`)
     // The same within each group: a claim by groups looks at the first jobs of each.
     @@index(expression: sql`name, group_key, priority DESC, run_at, id`, name: "job_group", where: sql`state = 'waiting'`)
+    // Those that ran and will again: in a group that keeps its order, the rest wait for them.
+    @@index([name, groupKey, id], name: "job_begun", where: sql`state = 'waiting' AND claims > 0 AND next_at IS NULL`)
     @@index([id], name: "job_after", where: sql`after_ids IS NOT NULL AND next_at IS NOT NULL`)
     @@index([name, lockedUntil], name: "job_running", where: sql`state = 'running'`)
     @@index([finishedAt], name: "job_finished", where: sql`finished_at IS NOT NULL`)
@@ -72,6 +74,9 @@ namespace jobs {
   model Queue {
     name       String               @id
     paused     Boolean              @default(false)
+    // When the pause ends by itself; null: when someone resumes it. `paused` is true till then, which
+    // is all a version that doesn't know of it has to see.
+    pausedUntil TimestamptzTemporal? @map("paused_until")
     // When it was last paused or resumed.
     switchedAt TimestamptzTemporal? @map("switched_at")
     // The rate limit's window: when it began, and the runs started in it.
