@@ -3,8 +3,9 @@ import { keepFocus } from '@ui-sdk/core';
 /*
  * Where the focus goes as a step changes. ui-sdk's stepper leaves it where it was, and that is
  * often gone with the step: the field Enter was pressed in, a Next that isn't on the last step.
- * The focus then falls to the page, the next Tab starts from its top, and a screen reader says
- * nothing of the new step. Checked on ui-sdk 0.1.0-beta.26: goes once its stepper does this.
+ * The focus then falls to the page: nothing of the new step has it until the next Tab, and a screen
+ * reader isn't told that a step opened. Checked on ui-sdk 0.1.0-beta.26: goes once its stepper does
+ * this (vercel-labs/ui#2606).
  */
 
 const panels = '[data-slot="stepper-panel"]:not([hidden])';
