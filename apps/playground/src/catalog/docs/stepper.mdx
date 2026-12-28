@@ -15,6 +15,12 @@ checks the step's fields with `form.check(paths)`: [A form in steps](/components
 
 <Example id="sign-up" />
 
+## Where the focus goes
+
+Back and Next keep the focus while they stay. When a step takes away what had it, the field Enter was
+pressed in or a Next that isn't on the last step, the new panel takes it: a screen reader says the
+step's title, and Tab goes on to its first field. To start in that field instead, give it `autoFocus`.
+
 ## Waiting for a server
 
 A check that takes time is a Button of the app's: its `onClick` returns the promise, which shows it

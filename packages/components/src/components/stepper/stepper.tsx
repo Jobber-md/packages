@@ -1,10 +1,14 @@
 'use client';
 
+import { mergeProps } from '@ui-sdk/react/primitive';
 import * as Headless from '@ui-sdk/react/stepper';
+import { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+
+import { followSteps } from './stepper-focus.js';
 
 export { createStepperController } from '@ui-sdk/react/stepper';
 export type {
@@ -56,10 +60,18 @@ export type StepperProps<Value extends string = string> = Loose<
  * in `next dev`, and the steps are right once mounted. For the same reason draw a step's status in
  * CSS, not in children that differ by it.
  *
+ * When a step takes away what had the focus (the field Enter was pressed in, a Next that isn't on
+ * the last step), its panel takes it, and a screen reader says the step's title. A field of the
+ * step with `autoFocus` takes it instead; focus put elsewhere stays there.
+ *
  * Its look is CSS (stepper.css), by ui-sdk's slots and states.
  */
 export function Stepper<Value extends string = string>(props: StepperProps<Value>) {
-  return <Headless.Stepper<Value> {...defined(props)} />;
+  const [root, setRoot] = useState<HTMLDivElement | null>(null);
+
+  useEffect(() => (root ? followSteps(root) : undefined), [root]);
+
+  return <Headless.Stepper<Value> {...mergeProps({ ref: setRoot }, defined(props))} />;
 }
 
 /** The steps, an ordered list. */
@@ -131,9 +143,12 @@ type HeadlessPanelProps = ComponentProps<typeof Headless.StepperPanel>;
 export type StepperPanelProps = Loose<Omit<HeadlessPanelProps, 'value'>> &
   Pick<HeadlessPanelProps, 'value'>;
 
-/** The content of the step with its `value`; `keepMounted` keeps what was typed in it. */
+/**
+ * The content of the step with its `value`; `keepMounted` keeps what was typed in it. It isn't a tab
+ * stop, but takes the focus the last step took away with it (see Stepper).
+ */
 export function StepperPanel({ value, ...props }: StepperPanelProps) {
-  return <Headless.StepperPanel {...defined(props)} value={value} />;
+  return <Headless.StepperPanel tabIndex={-1} {...defined(props)} value={value} />;
 }
 
 /** The step before, "Back" by default; disabled on the first. */

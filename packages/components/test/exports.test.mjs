@@ -44,6 +44,7 @@ const internalFiles = new Set([
   'discard-changes/discard-changes-link.d.ts',
   'flag/flag-store.d.ts',
   'sidebar/sidebar-drawer.d.ts',
+  'stepper/stepper-focus.d.ts',
   'tour/tour-motion.d.ts',
 ]);
 
