@@ -15,7 +15,8 @@ import { focusFirstInvalid } from './focus.js';
  * The whole schema is checked on every change, so rules across fields stay current: from the
  * first submit on by default (`validate: 'submit'`), or from the start, a field showing its
  * errors once the person has changed it (`'change'`) or left it (`'blur'`). The server's
- * refusals stay on their field until it changes.
+ * refusals stay on their field until it changes, as does what a check of the app's own refuses
+ * (`form.refuse`).
  *
  * The state is a store outside React, and the form object is the same for the form's life:
  * a field subscribes to its own path through `form.field(path)` and `useField`, a part that
@@ -110,6 +111,14 @@ export interface FormActions<Values> {
    * a nested object changed in one place stays whole. Outside a submit, `reset(values)`.
    */
   saved: (values: Values) => void;
+  /**
+   * A field refused outside a submit, by a check of its own (a promo code, a name already
+   * taken): the text shows under the field at once, as a server's refusal does, until the value
+   * changes, the form is reset or a submit is answered. It doesn't hold the submit, the server
+   * decides there; `undefined` takes it away. An answer may come after the person has typed on:
+   * compare the value checked with `form.getValues()` first.
+   */
+  refuse: (path: Path<Values>, text: string | undefined) => void;
 }
 
 /**
@@ -128,6 +137,8 @@ interface FormState {
   attempted: boolean;
   issues: Record<string, readonly Issue[]>;
   refusals: Record<string, readonly Issue[]>;
+  /** The last submit's refusal, when its fields on the screen don't say all of it. */
+  problem: SubmitError | null;
   /**
    * What a control refuses itself, by path: text it can't read as a value (a date typed
    * half), which leaves the value as it was. Shown at once, and the form won't submit.
@@ -143,7 +154,7 @@ interface FormState {
 }
 
 /** What `useFormStore(form, select)` reads: the form's values and where it stands. */
-export interface FormView<Values> {
+export interface FormView<Values, Problem extends SubmitError = SubmitError> {
   readonly values: Values;
   /** A submit is on its way: the button waits. */
   readonly pending: boolean;
@@ -154,9 +165,16 @@ export interface FormView<Values> {
   /**
    * The schema takes the values, no control holds text it refused and the server refused
    * nothing still standing, whether the errors show yet or not: a wizard's "Next". Not a
-   * submit button's `disabled`: the submit is what tells the person what's wrong.
+   * submit button's `disabled`: the submit is what tells the person what's wrong. A `problem`
+   * doesn't count: no change of a value would take it away.
    */
   readonly valid: boolean;
+  /**
+   * The last submit's refusal, to show in the form (`problem.detail` by the button): the problem
+   * `onError` gets, at the same times, so `null` when the fields on the screen say it all. It
+   * stays while the person types, until the next submit, a `reset` or a `saved`.
+   */
+  readonly problem: Problem | null;
 }
 
 /** The store a form's fields read and write, untyped: FieldRef carries the type. */
@@ -520,6 +538,12 @@ export interface FormOptions<Schema extends StandardSchemaV1, Result extends Sub
    */
   onFieldChange?: NoInfer<FieldListeners<Input<Schema>>>;
   /**
+   * What is refused of the defaults before the form is on the page, by path: a code from the
+   * address the page has checked. Each shows from the first render, the server's too, as
+   * `form.refuse` would show it. Read once.
+   */
+  refusals?: NoInfer<{ readonly [P in Path<Input<Schema>>]?: string | undefined }>;
+  /**
    * When a field's errors show, read once: `'submit'` (the default) checks nothing until
    * the first submit; `'change'` from the start, under a field the person has changed;
    * `'blur'` from the start, under a field the person has left. After a submit, every
@@ -539,18 +563,28 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 ) {
   const { defaults, validate: mode = 'submit' } = options;
   type Values = Input<Schema>;
+  type Problem = Extract<Result, { ok: false }>['error'];
   /** The schema checks from the start, not from the first submit. */
   const live = mode !== 'submit';
   /** The schema's issues of these values, when the form checks them now. */
   const check = (values: unknown, attempted: boolean) =>
     attempted || live ? issuesByPath(validate(schema, values).issues) : {};
 
+  const refused: Record<string, readonly Issue[]> = {};
+
+  for (const [path, text] of Object.entries<string | undefined>(options.refusals ?? {})) {
+    if (text !== undefined) {
+      refused[path] = [{ message: text }];
+    }
+  }
+
   let state: FormState = {
     values: defaults,
     initial: defaults,
     attempted: false,
     issues: check(defaults, false),
-    refusals: {},
+    refusals: refused,
+    problem: null,
     controls: {},
     touched: {},
     edited: {},
@@ -650,6 +684,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       attempted: false,
       issues: check(next, false),
       refusals: {},
+      problem: null,
       controls: {},
       touched: {},
       edited: {},
@@ -705,9 +740,17 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         attempted: false,
         issues: check(values, false),
         refusals: {},
+        problem: null,
         controls: ofKept(state.controls),
         touched: ofKept(state.touched),
         edited: ofKept(state.edited),
+      });
+    },
+    refuse(path, text) {
+      const { [path as string]: _last, ...refusals } = state.refusals;
+
+      set({
+        refusals: text === undefined ? refusals : { ...refusals, [path]: [{ message: text }] },
       });
     },
   };
@@ -727,9 +770,9 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   };
 
   /** The view a selector reads, one per state; `changed` and `valid` are counted only when read. */
-  const views = new WeakMap<FormState, FormView<Values>>();
+  const views = new WeakMap<FormState, FormView<Values, Problem>>();
 
-  const view = (current: FormState): FormView<Values> => {
+  const view = (current: FormState): FormView<Values, Problem> => {
     let made = views.get(current);
 
     if (!made) {
@@ -740,6 +783,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         values: current.values as Values,
         pending: current.pending,
         attempted: current.attempted,
+        problem: current.problem as Problem | null,
         get changed() {
           changed ??= JSON.stringify(current.values) !== JSON.stringify(current.initial);
 
@@ -787,7 +831,8 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 
     const result = validate(schema, state.values);
 
-    set({ attempted: true, issues: issuesByPath(result.issues) });
+    // A new try: what the last one was refused for no longer stands.
+    set({ attempted: true, issues: issuesByPath(result.issues), problem: null });
 
     // A control holding text it refused: the value it kept isn't what's on the screen.
     if (result.issues || Object.keys(state.controls).length > 0) {
@@ -835,9 +880,11 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         }
       }
 
-      set({ refusals });
+      const untold = unshown || hidden.size > 0;
 
-      if (unshown || hidden.size > 0) {
+      set({ refusals, problem: untold ? error : null });
+
+      if (untold) {
         handlers.onError?.(error, [...hidden]);
       }
 
@@ -882,7 +929,9 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       setOptions: (next: FormOptions<Schema, Result>) => {
         handlers = next;
       },
-    } satisfies FormStore<Values> & { setOptions: (next: FormOptions<Schema, Result>) => void },
+    } satisfies FormStore<Values, Problem> & {
+      setOptions: (next: FormOptions<Schema, Result>) => void;
+    },
     field,
     /**
      * The values now, for a handler that reads the whole form when it runs (a dialog
@@ -891,6 +940,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     getValues: () => state.values as Values,
     setValue: actions.setValue,
     reset: actions.reset,
+    refuse: actions.refuse,
     /*
      * Field and Subscribe are arrow functions, not methods: `<form.Field>` takes the function off
      * the form, and a method's type says it may need its `this` (lint's unbound-method).
@@ -940,19 +990,19 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 }
 
 /** A form's store as `useFormStore` reads it. */
-export interface FormStore<Values> {
+export interface FormStore<Values, Problem extends SubmitError = SubmitError> {
   readonly core: FormCore;
-  readonly view: (state: FormState) => FormView<Values>;
+  readonly view: (state: FormState) => FormView<Values, Problem>;
 }
 
 /**
  * A slice of a form's state, re-rendering the caller only when it changes (TanStack Form's
  * `useStore(form.store, select)`): `useFormStore(form, (state) => state.pending)`,
- * `(state) => state.changed`, `(state) => state.values.mode`.
+ * `(state) => state.changed`, `(state) => state.values.mode`, `(state) => state.problem`.
  */
-export function useFormStore<Values, Selected>(
-  form: { readonly store: FormStore<Values> },
-  select: (state: FormView<Values>) => Selected,
+export function useFormStore<Values, Selected, Problem extends SubmitError = SubmitError>(
+  form: { readonly store: FormStore<Values, Problem> },
+  select: (state: FormView<Values, Problem>) => Selected,
 ): Selected {
   const { core, view } = form.store;
 

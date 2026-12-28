@@ -75,6 +75,40 @@ const form = useForm(ProfileSchema, {
 });
 ```
 
+A form that says its refusal in place, not in a toast, reads the same problem from its store: `problem` is what `onError`
+gets, at the same times, so `null` when the fields on the screen say it all. It stays while the person types, until the
+next submit, a `reset` or a `saved`, and it doesn't count in `valid`.
+
+```tsx
+const problem = useFormStore(form, (state) => state.problem);
+
+{
+  problem ? <p role="alert">{problem.detail}</p> : null;
+}
+```
+
+A field checked on its own, before the submit (a promo code, a name already taken), is refused with `form.refuse(path,
+text)`: the text shows under it at once and goes when its value changes, or with `undefined`. It doesn't hold the submit,
+where the server decides and its answer takes the place of the text. The person may have typed on while the check was on
+its way, so compare first. What was refused before the form is on the page (a code from the address) goes in `refusals`,
+and shows from the first render.
+
+```tsx
+const form = useForm(OrderSchema, {
+  defaults: { code: fromAddress.code },
+  refusals: { code: fromAddress.refusal },
+  onSubmit,
+});
+
+async function check(code: string) {
+  const result = await api.checkCode(code);
+
+  if (!result.ok && form.getValues().code === code) {
+    form.refuse('code', result.error.detail);
+  }
+}
+```
+
 A form that stays on the page after it is saved takes the values as its new starting point with `saved`. What the person
 typed while the request was on its way stays, and the form is `changed`; `reset(values)` there would erase it.
 
