@@ -104,7 +104,8 @@ export interface DateTimePickerProps
  * it in whichever zone it means (the apps: the company's). The day is typed and refused as
  * DatePicker's; a time with a part left empty is refused on Enter or when the focus leaves
  * it, and the value keeps the time it had. A time set before the day waits for it, a day
- * keeps the time already set, and Clear empties both. The calendar's options (`min`, `max`, `unavailable`) go on the root.
+ * keeps the time already set and fills in none with a part empty, and Clear empties both.
+ * The calendar's options (`min`, `max`, `unavailable`) go on the root.
  */
 export function DateTimePicker({
   value,
