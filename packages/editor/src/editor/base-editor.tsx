@@ -1,7 +1,7 @@
 'use client';
 
 import { EditorContent, useEditor } from '@tiptap/react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { RefCallback } from 'react';
 
 import { Alert, AlertBody } from '@jobber-space/components/alert';
@@ -89,6 +89,9 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
   );
 
   const [content] = useState(() => openableRichText(defaultValue));
+  // The text as last typed. An editor kept under React's `<Activity>` is destroyed as it is
+  // hidden and made anew as it is shown: from this, not from the text it once started with.
+  const typed = useRef<JSONContent | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   // The link's form: the toolbar's button and Mod+K open it.
   const [linkForm] = useState(() => createPopoverController());
@@ -125,6 +128,11 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
       ...featureExtensions(features, (feature) => editorExtensions(feature, contextOf(feature))),
     ],
     ...(content ? { content } : {}),
+    onBeforeCreate: ({ editor: current }) => {
+      if (typed.current) {
+        current.options.content = typed.current;
+      }
+    },
     // The editor is made in an effect after mounting, not during the first render (which
     // gets `editor` null). It keeps `onContentError`'s state change out of a render, keeps
     // the component safe where a server renders it (no hydration mismatch), and under
@@ -149,7 +157,12 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
     },
     // Plain objects: ProseMirror keeps attributes in null-prototype objects, which a React
     // Server Action argument silently drops (heading levels, link addresses, an image's file).
-    onUpdate: ({ editor: current }) => onChange(JSON.parse(JSON.stringify(current.getJSON()))),
+    onUpdate: ({ editor: current }) => {
+      const doc = JSON.parse(JSON.stringify(current.getJSON())) as JSONContent;
+
+      typed.current = doc;
+      onChange(doc);
+    },
   });
 
   // In a Field the editing area is its control: named by its label, which focuses it when

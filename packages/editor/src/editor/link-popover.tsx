@@ -82,7 +82,8 @@ export function LinkForm({ editor, controller }: LinkPopoverProps) {
         aria-labelledby={title}
         data-editor-part="link-form"
         // Back to the text, where the link is: from the toolbar's button too.
-        finalFocus={editor.view.dom}
+        // None while it has no view: shown again under `<Activity>`, before it is made anew.
+        finalFocus={editor.isDestroyed ? null : editor.view.dom}
       >
         <LinkFormFields editor={editor} controller={controller} titleId={title} />
       </PopoverContent>
@@ -217,8 +218,12 @@ export function LinkBubble({ editor, controller }: LinkPopoverProps) {
     editor,
     selector: ({ editor: current }) => {
       // `view.hasFocus()` reads the focused element, `isFocused` waits for a focus event.
+      // A destroyed editor has no view to ask: shown again under `<Activity>`, this runs before
+      // the new one is made.
       const range =
-        current.view.hasFocus() && current.isActive(MarkName.Link) ? linkRange(current) : null;
+        !current.isDestroyed && current.view.hasFocus() && current.isActive(MarkName.Link)
+          ? linkRange(current)
+          : null;
 
       return range
         ? { from: range.from, href: current.getAttributes(MarkName.Link)['href'] as string }

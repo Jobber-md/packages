@@ -46,7 +46,8 @@ export function TableMenu({ editor }: EditorToolsProps) {
   const table = useEditorState({
     editor,
     selector: ({ editor: current }) =>
-      current?.isActive('table')
+      // Destroyed (hidden under `<Activity>`), it still has a state but no commands.
+      current && !current.isDestroyed && current.isActive('table')
         ? {
             header: hasHeaderRow(current),
             deleteRow: current.can().deleteRow(),
