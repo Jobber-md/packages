@@ -49,9 +49,27 @@ const valid = useFormStore(form, (state) => state.valid);
 ```
 
 `valid` says the schema takes the values, no control holds text it refused and no refusal of the server still stands,
-whether the errors show yet or not: a wizard's "Next", a summary of what's left. The submit button stays enabled: one
+whether the errors show yet or not: a summary of what's left. The submit button stays enabled: one
 disabled until the form is valid doesn't tell the person why, and a screen reader may not reach it; a submit shows each
 field's error and takes the focus to the first.
+
+A part of the form, a step's fields before the next one opens, is checked with `form.check(paths)`: as a submit checks
+them all, and nothing is sent. Those paths show their errors from then on, the first wrong control on the screen takes the
+focus, and it is `false` until they're valid. A group's or a list's path takes all that is under it. The other fields show
+nothing yet, and what the server refused doesn't hold a part, as it doesn't hold a submit.
+
+```tsx
+<Stepper
+  value={step}
+  onValueChange={(next, details) => {
+    if (next === 'company' && !form.check(['email', 'name'])) {
+      details.cancel();
+    } else {
+      setStep(next);
+    }
+  }}
+>
+```
 
 What `onSubmit` returns, an API client's or a Server Action's result as it is, refuses with a problem (RFC 9457):
 `{ ok: false, error: { detail, fields } }`, as `@jobber-space/api`'s client gives it. Its `fields` show under the fields

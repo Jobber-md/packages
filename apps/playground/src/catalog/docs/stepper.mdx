@@ -10,7 +10,8 @@ to a word or two; on a phone a row of steps leaves the descriptions out.
 
 `onValueChange` runs before the step changes, with a `reason`, and `details.cancel()` keeps people
 where they are: here Next waits for an email. Going back is never stopped. `keepMounted` keeps what
-was typed in a panel, and the last step has the app's own button in place of Next.
+was typed in a panel, and the last step has the app's own button in place of Next. A form on `useForm`
+checks the step's fields with `form.check(paths)`: [A form in steps](/components/use-form#a-form-in-steps).
 
 <Example id="sign-up" />
 

@@ -18,6 +18,15 @@ once it's left, then again at every change.
 
 <Example id="validate-on-blur" />
 
+## A form in steps
+
+A step is checked before the next one opens: `form.check(paths)` checks its fields as a submit checks
+them all, shows their errors, takes the focus to the first, and is `false` until they're valid. A
+group's path takes all that is under it. `onError` gets the paths the server refused on a step that
+isn't open.
+
+<Example id="steps" />
+
 ## A refusal of the server
 
 Some things only the server knows: an email already taken, a code expired. `onSubmit` returns
