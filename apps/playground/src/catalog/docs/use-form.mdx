@@ -36,3 +36,12 @@ what the check said under the field, until its value changes; the submit goes th
 same, and the server decides.
 
 <Example id="check-before-submit" />
+
+## A list of rows
+
+A list the person adds to, removes from and puts in order takes `useFieldList(form.field(path))`. Each
+row has a `key`, which stays with it wherever it goes, and a `field` for `subField`. The errors, what
+the server refused and a date typed half go with the row too, and `reorder` takes the order a
+`SortableList` gives.
+
+<Example id="list-of-rows" />

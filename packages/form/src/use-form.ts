@@ -64,6 +64,11 @@ export interface Issue {
   message: string;
 }
 
+/** A control's own refusal, with the control it is of: it moves with a list's row, to another path. */
+interface ControlIssue extends Issue {
+  owner?: object | undefined;
+}
+
 /**
  * What onSubmit returns: an API client's or a Server Action's result as it is, or nothing.
  * Refused, its `error` is a problem: its `fields` show under their fields by dotted path, a
@@ -143,13 +148,15 @@ interface FormState {
    * What a control refuses itself, by path: text it can't read as a value (a date typed
    * half), which leaves the value as it was. Shown at once, and the form won't submit.
    */
-  controls: Record<string, Issue>;
+  controls: Record<string, ControlIssue>;
   /** The paths the person has left since the form started or was reset. */
   touched: Record<string, true>;
   /** The paths the person has changed since the form started or was reset. */
   edited: Record<string, true>;
   /** How many resets left the value of a path as it was: see `useControlResets`. */
   resets: Record<string, number>;
+  /** The keys of a list's rows by the list's path, once its rows have been arranged: see `rowKeys`. */
+  rows: Record<string, readonly string[]>;
   pending: boolean;
 }
 
@@ -186,8 +193,21 @@ interface FormCore {
   change: (path: string, next: unknown) => void;
   /** The person has left the field of this path. */
   blur: (path: string) => void;
+  /**
+   * The person's change of a list's rows: `order` gives the rows' keys as they stand from now
+   * on, a key it leaves out is a row removed, and `added` is a new row's value by its key.
+   */
+  arrange: (
+    path: string,
+    order: (keys: readonly string[]) => readonly string[],
+    added?: { readonly key: string; readonly value: unknown },
+  ) => void;
+  /** A key no row of the form has had. */
+  newKey: () => string;
   /** The control's own refusal at this path, or `undefined` once it takes what was typed. */
-  setControlIssue: (path: string, issue: Issue | undefined) => void;
+  setControlIssue: (path: string, issue: Issue | undefined, owner?: object) => void;
+  /** Drops a control's refusals but the one at `path`: it has left the others, or, with none, the screen. */
+  leaveControl: (owner: object, path?: string) => void;
   /** A field of this path is on the screen until the returned call: it can show an error. */
   show: (path: string) => () => void;
   /** Whether the schema's errors of a path show now, as the form's `validate` says. */
@@ -339,6 +359,44 @@ function write(values: unknown, path: string, next: unknown): unknown {
   return { ...current, [key]: at(current[key]) };
 }
 
+/**
+ * The keys of a list's rows: its rows' places until the rows are arranged, then those the form
+ * keeps, so a row keeps its key wherever it goes.
+ */
+function rowKeys(state: FormState, path: string): readonly string[] {
+  const kept = state.rows[path];
+
+  if (kept) {
+    return kept;
+  }
+
+  const list = read(state.values, path);
+
+  return Array.isArray(list) ? list.map((_, index) => String(index)) : [];
+}
+
+/** What is kept by path, a list's rows gone to their new places: a row with none is removed. */
+function moveRows<Kept>(
+  byPath: Record<string, Kept>,
+  list: string,
+  places: ReadonlyMap<string, number>,
+): Record<string, Kept> {
+  const prefix = `${list}.`;
+
+  return Object.fromEntries(
+    Object.entries(byPath).flatMap(([path, kept]) => {
+      if (!path.startsWith(prefix)) {
+        return [[path, kept]];
+      }
+
+      const [row = '', ...rest] = path.slice(prefix.length).split('.');
+      const place = places.get(row);
+
+      return place === undefined ? [] : [[[list, place, ...rest].join('.'), kept]];
+    }),
+  );
+}
+
 /** Every issue of each path, in the schema's order. */
 function issuesByPath(issues: readonly StandardSchemaV1.Issue[] | undefined) {
   const byPath: Record<string, Issue[]> = {};
@@ -426,13 +484,15 @@ function useFieldValue<Value>(field: FieldRef<Value>): Value {
   return useFormState(field.core, (state) => read(state.values, field.path)) as Value;
 }
 
-/** A field's state and its change: the one hook a field calls, as RHF's useController. */
-export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
-  const { path, core } = field;
-  const value = useFieldValue(field);
-  // The server's refusals, else the control's own, else the schema's; every change checks
-  // the schema into new issues, and the same texts are the same errors (shallowEqual).
-  const errors = useFormState(core, (state): readonly string[] => {
+/**
+ * A path's errors to show, and the path counted as on the screen: the server's refusals, else
+ * the control's own, else the schema's. Every change checks the schema into new issues, and the
+ * same texts are the same errors (shallowEqual).
+ */
+function useFieldErrors<Value>({ path, core }: FieldRef<Value>): readonly string[] {
+  useEffect(() => core.show(path), [core, path]);
+
+  return useFormState(core, (state): readonly string[] => {
     const refused = state.refusals[path];
     const control = state.controls[path];
 
@@ -446,14 +506,18 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
 
     return core.shows(state, path) ? (state.issues[path] ?? []).map((issue) => issue.message) : [];
   });
+}
 
+/** A field's state and its change: the one hook a field calls, as RHF's useController. */
+export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
+  const { path, core } = field;
+  const value = useFieldValue(field);
+  const errors = useFieldErrors(field);
   const touched = useFormState(core, (state) => marked(state.touched, path));
   const dirty = useFormState(
     core,
     (state) => !same(read(state.values, path), read(state.initial, path)),
   );
-
-  useEffect(() => core.show(path), [core, path]);
 
   return {
     name: path,
@@ -466,6 +530,93 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
   };
 }
 
+/** The value of one row of a list's path. */
+type RowValue<List> = NonNullable<List> extends readonly (infer Item)[] ? Item : never;
+
+/** One row of a list: `key` is React's, the same wherever the row goes, and `field` its value's. */
+export interface FieldListRow<Item> {
+  readonly key: string;
+  readonly field: FieldRef<Item>;
+}
+
+/** A list of the form and what the person does with its rows, each by its `key`. */
+export interface FieldList<Item> {
+  readonly rows: readonly FieldListRow<Item>[];
+  /** The list's own errors ("Add a guest."), not its rows', which show under their fields. */
+  readonly errors: readonly string[];
+  /** A new row at the end. */
+  append: (value: Item) => void;
+  /** A new row at a place: `insert(0, value)` puts it first. */
+  insert: (index: number, value: Item) => void;
+  remove: (key: string) => void;
+  /** The row goes to a place, counted among the rest: `move(row.key, index - 1)` is one up. */
+  move: (key: string, index: number) => void;
+  /** The rows in the order of these keys, as a `SortableList` gives them. */
+  reorder: (keys: readonly string[]) => void;
+}
+
+/**
+ * The rows of a list the person adds to, removes from and puts in order: a path that holds an
+ * array, of objects or of plain values, `null` and unset read as an empty one. A row's key stays
+ * with it, and so does all the form knows of its fields: the server's refusal, a date typed half,
+ * whether it was left. A list written whole by `setValue` keeps them by place.
+ *
+ * Each call is the person's change of the list: it runs the `onFieldChange` listener of its path.
+ * The caller renders again when the rows change, not when their fields do; a row that shows one of
+ * its values reads it with `useField(subField(row.field, 'kind'))`, in a component of its own.
+ *
+ * ```tsx
+ * const guests = useFieldList(form.field('guests'));
+ *
+ * {guests.rows.map((row) => (
+ *   <div key={row.key}>
+ *     <TextField field={subField(row.field, 'name')} label="Name" />
+ *     <Button onClick={() => guests.remove(row.key)}>Remove</Button>
+ *   </div>
+ * ))}
+ * <FieldErrors errors={guests.errors} />
+ * <Button onClick={() => guests.append({ name: '' })}>Add a guest</Button>
+ * ```
+ */
+export function useFieldList<List extends readonly unknown[] | null | undefined>(
+  field: FieldRef<List>,
+): FieldList<RowValue<List>> {
+  type Item = RowValue<List>;
+
+  const { path, core } = field;
+  const keys = useFormState(core, (state) => rowKeys(state, path));
+  const errors = useFieldErrors(field);
+
+  const insert = (index: number, value: Item) => {
+    const key = core.newKey();
+
+    core.arrange(path, (now) => now.toSpliced(index, 0, key), { key, value });
+  };
+
+  return {
+    // A list's path takes an index as a key; a generic one hides that from TypeScript.
+    rows: keys.map((key, index) => ({
+      key,
+      field: subField(field as unknown as FieldRef<Item[]>, index) as FieldRef<Item>,
+    })),
+    errors,
+    append: (value) => insert(Infinity, value),
+    insert,
+    remove: (key) => core.arrange(path, (now) => now.filter((other) => other !== key)),
+    move: (key, index) =>
+      core.arrange(path, (now) =>
+        now.includes(key)
+          ? now.filter((other) => other !== key).toSpliced(Math.max(index, 0), 0, key)
+          : now,
+      ),
+    // A row the order doesn't name (added since it was taken) isn't lost: it goes to the end.
+    reorder: (order) =>
+      core.arrange(path, (now) => [
+        ...new Set([...order.filter((key) => now.includes(key)), ...now]),
+      ]),
+  };
+}
+
 /**
  * A control's own refusal at a field's path, for text it can't read as a value (a date
  * typed half, which leaves the value as it was): `undefined` once it takes what was typed.
@@ -475,10 +626,14 @@ export function useField<Value>(field: FieldRef<Value>): FieldBinding<Value> {
  */
 export function useControlIssue<Value>(field: FieldRef<Value>): (issue: Issue | undefined) => void {
   const { path, core } = field;
+  const [owner] = useState(() => ({}));
 
-  useEffect(() => () => core.setControlIssue(path, undefined), [core, path]);
+  // By its control, not by its path: a list's row moves with what is refused in it, and the path
+  // it leaves may already be another row's.
+  useEffect(() => core.leaveControl(owner, path), [core, owner, path]);
+  useEffect(() => () => core.leaveControl(owner), [core, owner]);
 
-  return (issue) => core.setControlIssue(path, issue);
+  return (issue) => core.setControlIssue(path, issue, owner);
 }
 
 /**
@@ -589,6 +744,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     touched: {},
     edited: {},
     resets: {},
+    rows: {},
     pending: false,
   };
 
@@ -603,10 +759,40 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   let handlers = options;
   /** The values the submit on its way took, to tell what was changed since. */
   let sent: Record<string, unknown> | undefined;
+  let keysMade = 0;
+  // Never a place, which is a row's key until the rows are arranged.
+  const newKey = () => `new-${++keysMade}`;
 
   const set = (next: Partial<FormState>) => {
     state = { ...state, ...next };
     listeners.forEach((listener) => listener());
+  };
+
+  /** The kept keys of the lists in `values`: a longer one gets new keys, a shorter one loses its last. */
+  const fitRows = (values: unknown, rows = state.rows) =>
+    Object.fromEntries(
+      Object.entries(rows).flatMap(([path, keys]) => {
+        const list = read(values, path);
+
+        if (!Array.isArray(list)) {
+          return [];
+        }
+
+        return [
+          [path, list.length === keys.length ? keys : list.map((_, at) => keys[at] ?? newKey())],
+        ];
+      }),
+    );
+
+  /** The issues of new values, when the form checks them now. */
+  const checked = (values: unknown) =>
+    (state.attempted || live) && { issues: check(values, state.attempted) };
+
+  /** The listener of `onFieldChange` for a path the person has changed. */
+  const heard = (path: string, next: unknown) => {
+    const listener = (handlers.onFieldChange as Record<string, Listener> | undefined)?.[path];
+
+    listener?.(next, actions);
   };
 
   const core: FormCore = {
@@ -618,13 +804,17 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     },
     setValue(path, next) {
       const values = write(state.values, path, next);
-      const { [path]: _cleared, ...refusals } = state.refusals;
 
-      set({
-        values,
-        refusals,
-        ...((state.attempted || live) && { issues: check(values, state.attempted) }),
-      });
+      // A group or a list written whole takes the refusals under it too, where a value changed.
+      const refusals = Object.fromEntries(
+        Object.entries(state.refusals).filter(
+          ([at]) =>
+            at !== path &&
+            !(at.startsWith(`${path}.`) && !same(read(values, at), read(state.values, at))),
+        ),
+      );
+
+      set({ values, refusals, rows: fitRows(values), ...checked(values) });
     },
     change(path, next) {
       if (!state.edited[path]) {
@@ -632,27 +822,76 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       }
 
       core.setValue(path, next);
+      heard(path, next);
+    },
+    newKey,
+    arrange(path, order, added) {
+      const keys = rowKeys(state, path);
+      const next = order(keys);
 
-      const listener = (handlers.onFieldChange as Record<string, Listener> | undefined)?.[path];
+      if (shallowEqual(keys, next)) {
+        return;
+      }
 
-      listener?.(next, actions);
+      const list = (read(state.values, path) ?? []) as readonly unknown[];
+      const was = new Map(keys.map((key, index) => [key, index]));
+      const places = new Map<string, number>();
+
+      const items = next.map((key, index) => {
+        const from = was.get(key);
+
+        if (from === undefined) {
+          return added?.value;
+        }
+
+        places.set(String(from), index);
+
+        return list[from];
+      });
+
+      const values = write(state.values, path, items);
+      const { [path]: _cleared, ...refusals } = moveRows(state.refusals, path, places);
+
+      // The list itself is changed and left, by a path of its own under it: a new row's fields,
+      // which the person hasn't seen yet, aren't.
+      const own = { [`${path}.length`]: true } as const;
+
+      set({
+        values,
+        refusals,
+        controls: moveRows(state.controls, path, places),
+        touched: { ...moveRows(state.touched, path, places), ...own },
+        edited: { ...moveRows(state.edited, path, places), ...own },
+        resets: moveRows(state.resets, path, places),
+        rows: { ...moveRows(state.rows, path, places), [path]: next },
+        ...checked(values),
+      });
+      heard(path, items);
     },
     blur(path) {
       if (!state.touched[path]) {
         set({ touched: { ...state.touched, [path]: true } });
       }
     },
-    setControlIssue(path, issue) {
+    setControlIssue(path, issue, owner) {
       const current = state.controls[path];
 
       // The same refusal again changes nothing.
-      if (current?.message === issue?.message) {
+      if (current?.message === issue?.message && (!issue || current?.owner === owner)) {
         return;
       }
 
       const { [path]: _taken, ...controls } = state.controls;
 
-      set({ controls: issue ? { ...controls, [path]: issue } : controls });
+      set({ controls: issue ? { ...controls, [path]: { ...issue, owner } } : controls });
+    },
+    leaveControl(owner, path) {
+      const all = Object.entries(state.controls);
+      const kept = all.filter(([at, issue]) => issue.owner !== owner || at === path);
+
+      if (kept.length < all.length) {
+        set({ controls: Object.fromEntries(kept) });
+      }
     },
     show(path) {
       shown.set(path, (shown.get(path) ?? 0) + 1);
@@ -677,7 +916,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
   };
 
   /** `next` as the starting point, unchecked, with nothing of what was done over the last one. */
-  const startFrom = (next: Values, resets = state.resets) =>
+  const startFrom = (next: Values, { resets, rows }: Pick<FormState, 'resets' | 'rows'>) =>
     set({
       values: next,
       initial: next,
@@ -689,6 +928,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       touched: {},
       edited: {},
       resets,
+      rows,
     });
 
   const actions: FormActions<Values> = {
@@ -706,7 +946,10 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         }
       }
 
-      startFrom(next, resets);
+      // New rows, where the person had arranged them: a control keeps nothing typed in its old place.
+      const rows = Object.fromEntries(Object.keys(state.rows).map((path) => [path, []]));
+
+      startFrom(next, { resets, rows: fitRows(next, rows) });
     },
     saved: (next) => {
       const now = state.values as Record<string, unknown>;
@@ -722,7 +965,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       );
 
       if (kept.size === 0) {
-        startFrom(next);
+        startFrom(next, { resets: state.resets, rows: fitRows(next) });
 
         return;
       }
@@ -744,6 +987,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         controls: ofKept(state.controls),
         touched: ofKept(state.touched),
         edited: ofKept(state.edited),
+        rows: fitRows(values),
       });
     },
     refuse(path, text) {
