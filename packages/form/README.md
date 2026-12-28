@@ -154,6 +154,32 @@ paths, or over a path that holds more than it edits, takes `FieldRefs<Hours>`, a
 `{ days: form.field('openDays'), from: form.field('opens.at'), to: form.field('closes.at') }`. Each ref keeps its value's
 type exactly, so a group still can't take a narrower one.
 
+A list the person adds to, removes from and puts in order takes `useFieldList`. Each row has a `key`, React's, which stays
+with it wherever it goes, and a `field` for `subField`, or for a field as it is where the list holds plain values
+(`string[]`). What the form knows of a row goes with it: the server's refusal, a date typed half, whether it was left.
+
+```tsx
+const guests = useFieldList(form.field('guests'));
+
+<FieldSet>
+  {guests.rows.map((row) => (
+    <div key={row.key}>
+      <TextField field={subField(row.field, 'name')} label="Name" required />
+      <Button onClick={() => guests.remove(row.key)}>Remove</Button>
+    </div>
+  ))}
+  <FieldErrors errors={guests.errors} />
+  <Button onClick={() => guests.append({ name: '' })}>Add a guest</Button>
+</FieldSet>;
+```
+
+`append(value)` and `insert(index, value)` add a row, `remove(key)` takes one away, `move(key, index)` puts it at a place,
+and `reorder(keys)` takes the whole order, as a `SortableList` gives it. Each runs the list's `onFieldChange` listener.
+`errors` are the list's own ("Add a guest."). The component renders again when the rows change, not as the person types in
+them: a row that shows one of its values reads it with `useField(subField(row.field, 'kind'))`, in a component of its own.
+`dirty` still compares by place, so the rows after a removed one count as changed. A list written whole with `setValue`
+keeps its rows' keys by place, and drops the refusals of the values it changes.
+
 A `ComboboxField` takes ids or numbers, one (`null` for none) or with `multiple` a list of them as chips. Typing
 narrows its options by their labels and keywords; `filter` says how (`'startsWith'`, a function of an option and the
 text), or `false` for options a server searches: `onQueryChange` gets the text, and `loading` says "Loading…" at the
