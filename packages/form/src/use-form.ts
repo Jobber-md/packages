@@ -141,6 +141,8 @@ interface FormState {
   values: unknown;
   initial: unknown;
   attempted: boolean;
+  /** The paths checked as a submit would, by `form.check`: these and those under them show their errors. */
+  tried: Record<string, true>;
   issues: Record<string, readonly Issue[]>;
   refusals: Record<string, readonly Issue[]>;
   /** The last submit's refusal, when its fields on the screen don't say all of it. */
@@ -172,7 +174,7 @@ export interface FormView<Values, Problem extends SubmitError = SubmitError> {
   readonly attempted: boolean;
   /**
    * The schema takes the values, no control holds text it refused and the server refused
-   * nothing still standing, whether the errors show yet or not: a wizard's "Next". Not a
+   * nothing still standing, whether the errors show yet or not: a summary of what's left. Not a
    * submit button's `disabled`: the submit is what tells the person what's wrong. A `problem`
    * doesn't count: no change of a value would take it away.
    */
@@ -327,6 +329,11 @@ function related(paths: Record<string, true>, path: string) {
   return Object.keys(paths).some(
     (key) => key === path || key.startsWith(`${path}.`) || path.startsWith(`${key}.`),
   );
+}
+
+/** Whether a path is this one, or under it. */
+function within(path: string, group: string) {
+  return path === group || path.startsWith(`${group}.`);
 }
 
 /** Whether a path, or one under it, is in a set of paths: a group of fields is touched by any of its own. */
@@ -721,6 +728,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     values: defaults,
     initial: defaults,
     attempted: false,
+    tried: {},
     issues: check(defaults, false),
     refusals: refused,
     problem: null,
@@ -770,7 +778,9 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
 
   /** The issues of new values, when the form checks them now. */
   const checked = (values: unknown) =>
-    (state.attempted || live) && { issues: check(values, state.attempted) };
+    (state.attempted || live || Object.keys(state.tried).length > 0) && {
+      issues: check(values, true),
+    };
 
   /** The listener of `onFieldChange` for a path the person has changed. */
   const heard = (path: string, next: unknown) => {
@@ -853,6 +863,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         controls: moveRows(state.controls, path, places),
         touched: { ...moveRows(state.touched, path, places), ...own },
         edited: { ...moveRows(state.edited, path, places), ...own },
+        tried: moveRows(state.tried, path, places),
         resets: moveRows(state.resets, path, places),
         rows: { ...moveRows(state.rows, path, places), [path]: next },
         ...checked(values),
@@ -909,11 +920,13 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       };
     },
     shows(current, path) {
-      if (current.attempted || mode === 'submit') {
+      if (current.attempted || Object.keys(current.tried).some((group) => within(path, group))) {
         return true;
       }
 
-      return related(mode === 'change' ? current.edited : current.touched, path);
+      return (
+        mode !== 'submit' && related(mode === 'change' ? current.edited : current.touched, path)
+      );
     },
   };
 
@@ -923,6 +936,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       values: next,
       initial: next,
       attempted: false,
+      tried: {},
       issues: check(next, false),
       refusals: {},
       problem: null,
@@ -980,6 +994,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         values,
         initial: next,
         attempted: false,
+        tried: {},
         issues: check(values, false),
         refusals: {},
         problem: null,
@@ -1129,17 +1144,45 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     }
   }
 
-  /** Checks and sends; invalid, or refused by the server, the first wrong control takes the focus. */
-  async function submitForm() {
-    const sent = await submit();
-
-    if (!sent && element.current) {
+  /** The first wrong control on the screen takes the focus. */
+  function focusInvalid() {
+    if (element.current) {
       // Rendered before it's looked for.
       flushSync(() => undefined);
       focusFirstInvalid(element.current);
     }
+  }
+
+  /** Checks and sends; invalid, or refused by the server, the first wrong control takes the focus. */
+  async function submitForm() {
+    const sent = await submit();
+
+    if (!sent) {
+      focusInvalid();
+    }
 
     return sent;
+  }
+
+  /** Checks some of the paths as a submit checks them all, and sends nothing. */
+  function checkPart(paths: readonly Path<Values>[]) {
+    const { issues } = validate(schema, state.values);
+    const byPath = issuesByPath(issues);
+
+    set({
+      tried: { ...state.tried, ...Object.fromEntries(paths.map((path) => [path, true] as const)) },
+      issues: byPath,
+    });
+
+    const taken = ![...Object.keys(byPath), ...Object.keys(state.controls)].some((at) =>
+      paths.some((path) => within(at, path)),
+    );
+
+    if (!taken) {
+      focusInvalid();
+    }
+
+    return taken;
   }
 
   /** A path as a field takes it, `<TextField field={form.field('email')} />`: the same object every time. */
@@ -1211,6 +1254,13 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
      * others. False when a value is invalid or the server refused one.
      */
     submitForm,
+    /**
+     * Checks a part of the form, a step's fields before the next one: `form.check(['name',
+     * 'address'])`, a group or a list with all that is under it. Invalid, those paths show their
+     * errors from now on, as after a submit, the first wrong control takes the focus, and it is
+     * `false`. What the server refused doesn't hold it, as it doesn't hold a submit.
+     */
+    check: checkPart,
     /**
      * The submit button's, wherever it stands (a dialog's footer), with the form's `pending`:
      * `<Button {...form.submit} disabled={pending}>`.
