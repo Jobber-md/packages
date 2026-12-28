@@ -270,16 +270,39 @@ test('an empty time is refused only with a day to keep it for', () => {
   }
 });
 
-test('a day chosen after a time half typed brings a whole one, so nothing is refused', () => {
-  const picker = dateTimePicker({ defaultTime: '08:00' });
+test('a day chosen after a time half typed leaves it as it is, still refused', () => {
+  const values = [];
+  const picker = dateTimePicker({
+    defaultTime: '08:00',
+    onValueChange: (value) => values.push(value),
+  });
   const refused = () => partState(picker.part('root', {}), {}, picker.get()).timeIncomplete;
 
   picker.api.left(2, 3);
   assert.equal(refused(), true);
 
+  const { inputKey } = picker.get();
+
   picker.api.dayChanged('2026-11-20', { reason: 'item-press' });
+  // The day is taken, while the time's input is given nothing over the half it holds.
   assert.equal(picker.get().value, '2026-11-20T08:00');
+  assert.equal(picker.api.time(), null);
+  assert.equal(picker.get().inputKey, inputKey);
+  assert.equal(refused(), true);
+
+  picker.api.timeChanged('09:45', { reason: 'input-change' });
   assert.equal(refused(), false);
+  assert.deepEqual(values, ['2026-11-20T08:00', '2026-11-20T09:45']);
+});
+
+test('a day chosen beside an empty time brings the default one', () => {
+  const picker = dateTimePicker({ defaultTime: '08:00' });
+
+  picker.api.left(3, 3);
+  picker.api.dayChanged('2026-11-20', { reason: 'item-press' });
+
+  assert.equal(picker.api.time(), '08:00');
+  assert.equal(partState(picker.part('root', {}), {}, picker.get()).timeIncomplete, false);
 });
 
 test('Clear empties the time with the day', () => {
@@ -398,7 +421,7 @@ test('a time made whole again is taken, also the same one', () => {
 test('a time refused before is not refused again while a part of it is emptied', () => {
   const { picker, refused } = emptied();
 
-  picker.api.dayChanged('2026-11-21', { reason: 'item-press' });
+  picker.api.timeChanged('10:45', { reason: 'input-change' });
   picker.api.timeChanged(null, { reason: 'input-change' });
   assert.equal(refused(), false);
 
@@ -406,14 +429,14 @@ test('a time refused before is not refused again while a part of it is emptied',
   assert.equal(refused(), true);
 });
 
-test('a new day over a time with a part empty keeps the time that was set', () => {
+test('a new day over a time with a part empty leaves that time refused', () => {
   const { picker, refused } = emptied();
 
   picker.api.dayChanged('2026-11-21', { reason: 'item-press' });
 
   assert.equal(picker.get().value, '2026-11-21T09:45');
-  assert.equal(picker.api.time(), '09:45');
-  assert.equal(refused(), false);
+  assert.equal(picker.api.time(), null);
+  assert.equal(refused(), true);
 });
 
 test('a day erased beside a time with a part empty leaves that time refused', () => {

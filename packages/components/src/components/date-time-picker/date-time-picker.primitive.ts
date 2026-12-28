@@ -27,13 +27,14 @@ interface DateTimePickerState {
   /** The time typed while there is no day yet, which the day gets once chosen. */
   typedTime: string | null;
   /**
-   * A part of the value's time was emptied: the value keeps the time, and the time's input is
-   * given none, since over a whole time it shows no empty part.
+   * The box shows the value's time with a part empty, emptied over it or not typed yet as its
+   * day was chosen: the value holds a time, and the time's input is given none, since over a
+   * whole time it shows no empty part.
    */
   emptied: boolean;
   /**
    * How many of the time's parts were empty when the focus left it, or at Enter in it. It is
-   * refused for them only while the box shows no whole time: a day chosen after it brings one.
+   * refused for them only while the box shows no whole time.
    */
   leftEmpty: 'none' | 'some' | 'all';
   /**
@@ -111,24 +112,30 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
     }
   });
 
+  /**
+   * The time was left, or Enter pressed in it, with a part empty: with one of them, or with
+   * all while there is a day.
+   */
+  const incomplete = (state: DateTimePickerState) =>
+    time(state) === null &&
+    (state.leftEmpty === 'some' || (state.leftEmpty === 'all' && state.value !== null));
+
   return {
     time,
-    /**
-     * The time was left, or Enter pressed in it, with a part empty: with one of them, or with
-     * all while there is a day.
-     */
-    incomplete: (state: DateTimePickerState) =>
-      time(state) === null &&
-      (state.leftEmpty === 'some' || (state.leftEmpty === 'all' && state.value !== null)),
+    incomplete,
     disabled: () => context.options().disabled ?? false,
     readOnly: () => context.options().readOnly ?? false,
     locale: () => context.options().locale,
-    /** ui-sdk's date picker chose a day: it keeps the time already set. */
+    /**
+     * ui-sdk's date picker chose a day: it keeps the time already set. A time with a part empty
+     * stays as the box shows it, refused until it is whole: Enter in the day's field sends the
+     * form at once, and a time brought by the day would go with it unseen.
+     */
     dayChanged(day: unknown, details: ChangeDetails<DatePickerValueChangeReason>) {
       const state = store.get();
 
       if (typeof day === 'string') {
-        store.set({ emptied: false });
+        store.set({ emptied: state.emptied || incomplete(state) });
         ask(`${day}T${kept(state) ?? context.options().defaultTime ?? '00:00'}`, details);
 
         return;
