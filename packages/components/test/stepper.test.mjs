@@ -81,6 +81,16 @@ test('Back and Next say so by default and carry no look', () => {
   assert.doesNotMatch(html, / data-(variant|tone|size)=| class=/);
 });
 
+test('a panel can take the focus and is no tab stop, unless told otherwise', () => {
+  assert.match(tags(stepper({}), 'stepper-panel')[0][0], /tabindex="-1"/);
+
+  const own = renderToStaticMarkup(
+    h(Stepper, { defaultValue: 'a' }, h(StepperPanel, { value: 'a', tabIndex: 0 })),
+  );
+
+  assert.match(tags(own, 'stepper-panel')[0][0], /tabindex="0"/);
+});
+
 test('an explicit undefined is as a prop left out', () => {
   const html = stepper({ value: undefined, orientation: undefined, className: undefined });
 

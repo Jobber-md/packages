@@ -31,9 +31,11 @@
     }
   }
 
+  /* It takes the focus as its step opens, as a dialog does: the place to read from, not a control. */
   [data-slot='stepper-panel'] {
     min-width: 0;
     flex: 1 0 100%;
+    outline-style: none;
   }
 
   [data-slot='stepper-item'] {
