@@ -329,9 +329,35 @@ function marked(paths: Record<string, true>, path: string) {
   return paths[path] === true || Object.keys(paths).some((key) => key.startsWith(`${path}.`));
 }
 
-/** The same value: a scalar as it is, an object or a list by what it holds. */
-function same(a: unknown, b: unknown) {
-  return Object.is(a, b) || JSON.stringify(a) === JSON.stringify(b);
+/** A value that says itself what it is worth, as JSON takes it: a Date, a Temporal day, a URL. */
+function hasJson(value: unknown): value is { toJSON: () => unknown } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'toJSON' in value &&
+    typeof value.toJSON === 'function'
+  );
+}
+
+/**
+ * The same value: a scalar as it is, a list or a plain object by what it holds, a key left
+ * `undefined` as one that isn't there, and a Date by its time. Anything else is the same only as
+ * itself: a File doesn't say what is in it, so another one chosen is another value.
+ */
+function same(a: unknown, b: unknown): boolean {
+  if (a === b || Object.is(a, b)) {
+    return true;
+  }
+
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((item, index) => same(item, b[index]));
+  }
+
+  if (isPlainObject(a) && isPlainObject(b)) {
+    return Object.keys({ ...a, ...b }).every((key) => same(a[key], b[key]));
+  }
+
+  return hasJson(a) && hasJson(b) && same(a.toJSON(), b.toJSON());
 }
 
 function read(values: unknown, path: string): unknown {
@@ -957,10 +983,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       const refused = Object.keys(state.controls).map(rootOf);
       const kept = new Set(
         sent
-          ? Object.keys(now).filter(
-              (key) =>
-                refused.includes(key) || JSON.stringify(now[key]) !== JSON.stringify(sent?.[key]),
-            )
+          ? Object.keys(now).filter((key) => refused.includes(key) || !same(now[key], sent?.[key]))
           : [],
       );
 
@@ -1029,7 +1052,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         attempted: current.attempted,
         problem: current.problem as Problem | null,
         get changed() {
-          changed ??= JSON.stringify(current.values) !== JSON.stringify(current.initial);
+          changed ??= !same(current.values, current.initial);
 
           return changed;
         },
