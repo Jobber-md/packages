@@ -106,7 +106,7 @@ left unset keeps the theme's default.
 
 ## Developing it
 
-Node 24 or later, and pnpm 12.
+Node 24.14 or later (on Node 25, 25.4), and pnpm 12. An older Node doesn't resolve the components' own imports, `#/…`.
 
 ```sh
 pnpm install
