@@ -1,5 +1,16 @@
 # @jobber-space/form
 
+## 0.0.25
+
+### Patch Changes
+
+- 8b6b653: `form.check(['email', 'company'])` checks a part of a form, a step's fields before the next one opens, as a submit checks them all: those paths show their errors from then on, the first wrong control takes the focus, and it is `false` until they're valid. A group's or a list's path takes all that is under it, and the fields of the other steps show nothing yet. `valid`, which waits for the last step too, is for a summary of what's left.
+  
+  A refused submit takes the focus to the first wrong control on the screen, `focusFirstInvalid` too: one in a panel kept hidden (`keepMounted`) used to be chosen, which can't take it, and the focus stayed where it was.
+- 916219c: `useFieldCheck(form.field('address'), check)` (`@jobber-space/form/use-field-check`), a new hook, checks a field on a server before the submit: a name already taken, a promo code. It asks once typing rests (`delay`, 300 ms), only about a changed value that the schema takes, and stops the check on its way when the value changes or the form is sent. `check` returns a client's result as it is: refused, its `detail` shows under the field until the value changes; taken, it is `passed`. `checking` says that it is on its way, `run` checks at once, and with `delay: false` only `run` does. It takes the place of a timer, an `AbortController` and a compare written around `form.refuse`, which stays for what an app refuses by itself.
+- Updated dependencies [20b3fc0]
+  - @jobber-space/components@0.0.25
+
 ## 0.0.24
 
 ### Patch Changes

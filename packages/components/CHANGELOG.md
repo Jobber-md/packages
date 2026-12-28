@@ -1,5 +1,11 @@
 # @jobber-space/components
 
+## 0.0.25
+
+### Patch Changes
+
+- 20b3fc0: Stepper: the focus isn't lost as a step changes. When the step takes away what had it (the field Enter was pressed in, a Next that isn't on the last step), the new step's panel takes it, so a screen reader says the step's title and Tab goes on to its first field. A field with `autoFocus` takes it instead, and focus put elsewhere stays there. A `StepperPanel` has `tabIndex={-1}` for it, and no outline.
+
 ## 0.0.24
 
 No changes in this release.
