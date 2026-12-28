@@ -10,8 +10,7 @@ import type { PostgresTransactionContext } from '@prisma/orm-postgres/runtime';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson } from '@prisma/orm-postgres/static';
 
-import type { Query } from '@jobber-space/jobs';
-import extension from '@jobber-space/jobs/runtime';
+import extension, { queryOn } from '@jobber-space/jobs/runtime';
 
 // The app's own is there only once the test has emitted it; the client asks the same of any.
 import type { Contract } from '../src/generated/contract.d.ts';
@@ -63,19 +62,7 @@ describe('an app on Prisma', { skip }, () => {
     const client = postgres({ contract, pg: db.pool, extensions: [extension] });
     const open = new AsyncLocalStorage<PostgresTransactionContext<Contract>>();
 
-    // As README has it.
-    const query: Query = async (text, values) => {
-      const current = open.getStore() ?? client;
-      const parts = text.split(/\$\d+/);
-
-      return current.query(
-        current.raw
-          .sql(Object.assign(parts, { raw: parts }), ...values)
-          .returnsRow({ row: 'pg/text@1' })
-          .build(),
-      );
-    };
-
+    const query = queryOn(() => open.getStore() ?? client);
     const done: unknown[] = [];
     const jobs = db.jobs({ query });
 
@@ -100,7 +87,7 @@ describe('an app on Prisma', { skip }, () => {
       ),
       /undone/,
     );
-    await jobs.add('limited', { n: 2 });
+    await client.transaction((tx) => jobs.add('limited', { n: 2 }, { query: queryOn(tx) }));
     await jobs.add('fails', null);
     await until(() => done.length === 3, 'the jobs ran');
 

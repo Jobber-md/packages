@@ -103,23 +103,16 @@ A process that only adds jobs never calls `start`.
 
 `query` runs one statement and gives its rows. It is the only thing the package asks of the app, and it asks little: the
 text has `$1`, `$2` … each once and in order, the values are strings and numbers, and every row has one text column, `row`.
-On Prisma 8, whose raw SQL is a template:
+On Prisma 8, `queryOn` makes it of the client:
 
 ```ts
-import type { Query } from '@jobber-space/jobs';
+import { queryOn } from '@jobber-space/jobs/runtime';
 
-const query: Query = async (text, values) => {
-  const db = currentDb(); // the open transaction, or the client
-  const parts = text.split(/\$\d+/);
-
-  return db.query(
-    db.raw
-      .sql(Object.assign(parts, { raw: parts }), ...values)
-      .returnsRow({ row: 'pg/text@1' })
-      .build(),
-  );
-};
+const query = queryOn(client);
+const inside = queryOn(() => currentDb()); // asked for each statement: the open transaction, or the client
 ```
+
+On another driver it is a line of the app's own: `async (text, values) => (await pool.query(text, [...values])).rows`.
 
 **In a transaction.** Where `query` runs on the open transaction by itself (an `AsyncLocalStorage`), `jobs.add` is part of
 it with nothing more to say. Where the app passes its transaction along, give it to the call:
@@ -142,7 +135,9 @@ A job added in a transaction starts at the next poll after the commit, within a 
   `timeout`, `stopping`, `cancelled`, `lost`. A handler that doesn't listen isn't cut off: it holds its place in this
   process until it ends, while its job may run again elsewhere.
 - **A stop costs nothing.** `stop` aborts the runs under way, waits for them up to `stopGraceMs`, and what didn't finish
-  goes back unspent. Give the process longer than that to end: 30 seconds with the default 25.
+  goes back unspent. Give the process longer than that to end: 30 seconds with the default 25. Where a run is dear to begin
+  again, `stopSignalMs: 20_000` lets the runs go on for so long of it before they are aborted. No new job begins meanwhile,
+  and a `cancel` is not heard.
 
 ## Handlers
 
@@ -503,6 +498,23 @@ A pause under way is only made longer: a run never cuts short another's, nor one
 
 Jobs that are done or cancelled are deleted after 7 days and failed ones after 28 (`keepDoneMs`, `keepFailedMs`). A job that waited three
 days with no process that has its handler fails, so a name removed from the code doesn't stay for ever.
+
+## In tests
+
+`clock` is the time to go by in place of the database's, so a test needn't wait for a job of tomorrow:
+
+```ts
+let now = new Date('2026-01-01T00:00:00Z');
+const jobs = newJobs({ query, clock: () => now, pollMs: 20 });
+
+await jobs.add('reminder', { id: '1' }, { delayMs: 24 * 60 * 60_000 });
+now = new Date('2026-01-02T00:00:00Z'); // it runs at the next poll
+```
+
+Schedules and the pauses between runs go by it too; polls and timeouts take real time. Give every queue on the database the
+same clock. Move it between runs: one under way when it jumps by more than `leaseMs` is taken for lost. What the database
+counts by itself can't follow it, so a handler with a limit (`globalConcurrency`, `rateLimit`, groups) and `retryMany`
+throw, and a job added with `ifTaken` has a `createdAt` of the database's.
 
 ## Taking a new version
 

@@ -61,14 +61,26 @@ export interface JobsOptions<Schemas extends JobSchemas = JobSchemas> {
    * process died is taken back within this and a quarter more. Defaults to a minute.
    */
   readonly leaseMs?: number;
-  /** How long `stop` waits for the runs under way, told to stop at its start. Defaults to 25 s. */
+  /** How long `stop` waits for the runs under way. Defaults to 25 s. */
   readonly stopGraceMs?: number;
+  /**
+   * How long of `stopGraceMs` the runs go on before their signal says `stopping`: most end by then,
+   * and the rest of it is for those that don't, to write down where they are. Defaults to 0: told at
+   * once.
+   */
+  readonly stopSignalMs?: number;
   /** How long a job that is done or cancelled is kept. Defaults to 7 days; more than a day, a schedule's own memory. */
   readonly keepDoneMs?: number;
   /** How long a job that failed for good is kept. Defaults to 28 days. */
   readonly keepFailedMs?: number;
   /** How long `history` goes back. Defaults to 90 days. */
   readonly keepHistoryMs?: number;
+  /**
+   * For tests: the time to go by in place of the database's, so that a job for tomorrow runs once the
+   * test's clock says so. Every process on the database needs the same one. What the database counts
+   * by itself has no part in it: a handler with a limit and `retryMany` throw.
+   */
+  readonly clock?: () => Instant;
 }
 
 /** What a handler knows of its run. */

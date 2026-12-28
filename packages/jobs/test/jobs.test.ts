@@ -610,6 +610,38 @@ describe('jobs', { skip }, () => {
     assert.equal(row!['attempts'], 0);
   });
 
+  test('with stopSignalMs a run goes on for so long before it is told', async () => {
+    const jobs = db.jobs({ stopGraceMs: 2000, stopSignalMs: 300 });
+    let told = 0;
+
+    jobs.handle('ends-in-time', () => sleep(150));
+    jobs.handle('is-told', async (_data, { signal }) => {
+      await untilAborted(signal).finally(() => {
+        told = Date.now();
+      });
+    });
+    await jobs.start();
+    await jobs.add('ends-in-time', {});
+    await jobs.add('is-told', {});
+    await until(
+      async () =>
+        (await stateOf('ends-in-time'))[0] === 'running' &&
+        (await stateOf('is-told'))[0] === 'running',
+      'both running',
+    );
+
+    const start = Date.now();
+    await jobs.stop();
+
+    assert.ok(told - start >= 290 && Date.now() - start < 1500);
+    assert.deepEqual(await stateOf('ends-in-time'), ['done']);
+
+    const [row] = await db.rows(`name = 'is-told'`);
+    assert.equal(row!['state'], 'waiting');
+    assert.equal(row!['attempts'], 0);
+    assert.throws(() => db.jobs({ stopGraceMs: 100, stopSignalMs: 100 }), /less than stopGraceMs/);
+  });
+
   test('a run that does not stop is handed back for later, and the stop does not wait', async () => {
     const jobs = db.jobs({ stopGraceMs: 100 });
 

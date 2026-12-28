@@ -20,6 +20,8 @@ import type {
   SelectOptions,
 } from './options.js';
 import { backoffOf, finite, millisecondsAt, positive, wholeNumber } from './options.js';
+import { byClock } from './query.js';
+import type { Query } from './query.js';
 import { assertMigrated } from './schema.js';
 import type { JobInput, JobName, JobOutput, JobSchemas } from './schemas.js';
 import { parseData } from './schemas.js';
@@ -211,7 +213,10 @@ export interface Jobs<Schemas extends JobSchemas = JobSchemas> {
 export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
   options: JobsOptions<Schemas>,
 ): Jobs<Schemas> {
-  const { query, log = consoleLog, around, onEvent } = options;
+  const { log = consoleLog, around, onEvent, clock } = options;
+  const now = clock ? () => finite('clock', millisecondsAt(clock())) : () => Date.now();
+  const timed = clock ? byClock(now) : (given: Query): Query => given;
+  const query = timed(options.query);
   const schemas = new Map(Object.entries(options.schemas ?? {}));
   const handlers = new Map<string, Registration>();
   const schedules = new Map<string, Cron>();
@@ -219,20 +224,36 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
   const keepDoneMs = atLeastADay('keepDoneMs', options.keepDoneMs ?? 7 * DAY_MS);
   const keepFailedMs = atLeastADay('keepFailedMs', options.keepFailedMs ?? 28 * DAY_MS);
 
+  const stopGraceMs = positive('stopGraceMs', options.stopGraceMs ?? 25_000);
+  const { stopSignalMs = 0 } = options;
+
+  if (!Number.isInteger(stopSignalMs) || stopSignalMs < 0 || stopSignalMs >= stopGraceMs) {
+    throw new RangeError(
+      `stopSignalMs: a whole number less than stopGraceMs, ${String(stopGraceMs)}, not ${String(stopSignalMs)}`,
+    );
+  }
+
   const worker = newWorker({
     query,
+    timed,
+    now,
     log,
     handlers,
     schedules,
     pollMs: positive('pollMs', options.pollMs ?? 1000),
     leaseMs: positive('leaseMs', options.leaseMs ?? 60_000),
-    stopGraceMs: positive('stopGraceMs', options.stopGraceMs ?? 25_000),
+    stopGraceMs,
+    stopSignalMs,
     keepDoneMs,
     keepHistoryMs: atLeastADay('keepHistoryMs', options.keepHistoryMs ?? 90 * DAY_MS),
     keepFailedMs,
     ...(around && { around }),
     ...(onEvent && { onEvent }),
   });
+
+  /** A function of the schema has the database's time alone: with a clock it is given one to go by. */
+  const dueByClock = ({ at, delay = 0 }: NewJob): { at?: number | undefined } =>
+    clock ? { at: at ?? now() + delay } : {};
 
   /** As it was given, not as the schema made it: the handler's side parses it again. */
   async function assertData(name: string, data: unknown): Promise<void> {
@@ -283,13 +304,20 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     }
 
     const schema = schemas.get(name);
+    const limits = limitsOf(given);
+
+    if (clock && limits) {
+      throw new TypeError(
+        `The job ${name}: its limits are counted by the database's time, not a clock's`,
+      );
+    }
 
     handlers.set(name, {
       handler: schema
         ? async (data, run) => handler(await parseData(schema, name, data), run)
         : handler,
       concurrency: positive('concurrency', given.concurrency ?? 1),
-      limits: limitsOf(given),
+      limits,
       timeoutMs: positive('timeoutMs', given.timeoutMs ?? 15 * 60_000),
       retry: {
         attempts: positive('attempts', given.attempts ?? 5),
@@ -332,8 +360,15 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
       const [id = null] =
         ifTaken === 'skip' || key === undefined
-          ? await insertJobs(transaction, name, [job])
-          : [await putJob(transaction, name, { ...job, key }, ifTaken === 'replace')];
+          ? await insertJobs(timed(transaction), name, [job])
+          : [
+              await putJob(
+                timed(transaction),
+                name,
+                { ...job, key, ...dueByClock(job) },
+                ifTaken === 'replace',
+              ),
+            ];
 
       if (id !== null) {
         worker.wake();
@@ -351,7 +386,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
       await Promise.all(added.map(({ data }) => assertData(name, data)));
 
-      const ids = await insertJobs(transaction, name, added);
+      const ids = await insertJobs(timed(transaction), name, added);
 
       worker.wake();
 
@@ -363,7 +398,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
         await assertData(target.name, data);
       }
 
-      const changed = await changeWaiting(transaction, target, {
+      const changed = await changeWaiting(timed(transaction), target, {
         ...optionsOf(given),
         data: data === undefined ? undefined : [data],
       });
@@ -376,10 +411,10 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     },
 
     append: (name, key, field, value, { query: transaction = query } = {}) =>
-      appendToWaiting(transaction, { name, key, field, value: jsonOf(value) }),
+      appendToWaiting(timed(transaction), { name, key, field, value: jsonOf(value) }),
 
     async cancel(target, { query: transaction = query } = {}) {
-      const cancelled = await cancelJob(transaction, target);
+      const cancelled = await cancelJob(timed(transaction), target);
 
       if (cancelled) {
         worker.watch();
@@ -389,7 +424,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     },
 
     async cancelMany({ name, group }, { query: transaction = query } = {}) {
-      const cancelled = await cancelJobs(transaction, { name, group: groupOf(group) });
+      const cancelled = await cancelJobs(timed(transaction), { name, group: groupOf(group) });
 
       if (cancelled > 0) {
         worker.watch();
@@ -415,7 +450,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
         throw new TypeError(`The key of the schedule ${name} is empty`);
       }
 
-      const next = nextFire(parseCron(pattern, timeZone), Math.floor(Date.now() / 1000));
+      const next = nextFire(parseCron(pattern, timeZone), Math.floor(now() / 1000));
 
       if (next === undefined) {
         throw new RangeError(`Cron "${pattern}": it never comes`);
@@ -423,7 +458,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
 
       await assertData(name, data);
 
-      await putSchedule(transaction, {
+      await putSchedule(timed(transaction), {
         name,
         key,
         pattern,
@@ -434,7 +469,7 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     },
 
     unschedule: (name, key, { query: transaction = query } = {}) =>
-      deleteSchedule(transaction, name, key),
+      deleteSchedule(timed(transaction), name, key),
 
     schedules: (name) => findSchedules(query, name),
 
@@ -466,12 +501,17 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     polledAt: () => worker.polledAt(),
     stats: () => findStats(query),
     history: ({ name = '', since } = {}) =>
-      findHistory(query, since ? millisecondsAt(since) : Date.now() - DAY_MS, name),
+      findHistory(query, since ? millisecondsAt(since) : now() - DAY_MS, name),
     failed: ({ limit = 100 } = {}) => findFailedJobs(query, positive('limit', limit)),
     retry: async (id) => {
       const revived = await reviveJob(query, id);
 
       if (revived) {
+        if (clock) {
+          // Due by the database's time, which may be ahead of the clock's.
+          await changeWaiting(query, id, { ...optionsOf({}), at: now(), data: undefined });
+        }
+
         worker.wake();
       }
 
@@ -479,6 +519,12 @@ export function newJobs<const Schemas extends JobSchemas = JobSchemas>(
     },
 
     async retryMany({ name, group, since }) {
+      if (clock) {
+        throw new TypeError(
+          "retryMany goes by the database's time, not a clock's: retry them one by one",
+        );
+      }
+
       const revived = await reviveJobs(
         query,
         { name, group: groupOf(group) },

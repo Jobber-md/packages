@@ -66,12 +66,18 @@ export interface Registration extends Pick<HandleOptions, 'onFailed'> {
 
 export interface WorkerDeps extends Pick<JobsOptions, 'around' | 'onEvent'> {
   readonly query: Query;
+  /** A transaction of the app's, by the time `query` goes by. */
+  readonly timed: (query: Query) => Query;
+  /** The time schedules are due by: a test's own where it has a clock. The worker's pace is real. */
+  readonly now: () => number;
   readonly log: JobLog;
   readonly handlers: ReadonlyMap<string, Registration>;
   readonly schedules: ReadonlyMap<string, Cron>;
   readonly pollMs: number;
   readonly leaseMs: number;
   readonly stopGraceMs: number;
+  /** Of it, before the runs are told. */
+  readonly stopSignalMs: number;
   readonly keepDoneMs: number;
   readonly keepFailedMs: number;
   readonly keepHistoryMs: number;
@@ -209,7 +215,7 @@ export function newWorker(deps: WorkerDeps): Worker {
       cleanedAt = now;
     }
 
-    await writeTicks(Math.floor(now / 1000));
+    await writeTicks(Math.floor(deps.now() / 1000));
     await fireSchedules();
 
     for (const name of await store.findDueNames(query, [...handlers.keys()])) {
@@ -609,7 +615,7 @@ export function newWorker(deps: WorkerDeps): Worker {
         progress = reported;
       },
       complete: async ({ result: made, query: transaction = query } = {}) => {
-        if ((await store.completeJob(transaction, job, jsonOf(made))) === null) {
+        if ((await store.completeJob(deps.timed(transaction), job, jsonOf(made))) === null) {
           throw new JobAborted('lost');
         }
 
@@ -748,8 +754,18 @@ export function newWorker(deps: WorkerDeps): Worker {
   }
 
   async function end(): Promise<void> {
-    for (const run of runs) {
-      run.abort.abort(new JobAborted('stopping'));
+    const tellAll = (): void => {
+      for (const run of runs) {
+        run.abort.abort(new JobAborted('stopping'));
+      }
+    };
+
+    let signal: NodeJS.Timeout | undefined;
+
+    if (deps.stopSignalMs > 0) {
+      signal = setTimeout(tellAll, deps.stopSignalMs);
+    } else {
+      tellAll();
     }
 
     // The runs once the loop is over: it may still be taking one.
@@ -759,6 +775,8 @@ export function newWorker(deps: WorkerDeps): Worker {
         Promise.all([...telling, ...[...runs].map((run) => run.done)]),
       ),
     );
+
+    clearTimeout(signal);
 
     if (finished) {
       return;

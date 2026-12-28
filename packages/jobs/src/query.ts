@@ -10,6 +10,19 @@ export type Query = (
   values: readonly (string | number)[],
 ) => Promise<readonly { readonly row: string }[]>;
 
+/**
+ * `query` by `clock` in place of the database's own: `now()` is how every statement of the package
+ * asks for the time, and in no other sense. A function of the schema asks for itself, out of reach.
+ */
+export const byClock =
+  (clock: () => number) =>
+  (query: Query): Query =>
+  (text, values) =>
+    query(
+      text.replaceAll('now()', () => `'${new Date(clock()).toISOString()}'::timestamptz`),
+      values,
+    );
+
 /** The statement's rows, read from their JSON. */
 export async function rowsOf<Row>(
   query: Query,

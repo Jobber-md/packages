@@ -221,11 +221,12 @@ export async function insertJobs(
        ) r
      ), added AS (
        INSERT INTO jobs.job AS j (id, name, key, data, run_at, priority, max_attempts, backoff_ms,
-         backoff_steps, timeout_ms, group_key, next_at, after_ids, after_any)
+         backoff_steps, timeout_ms, group_key, next_at, after_ids, after_any, created_at)
        SELECT v.id, t.name, v.key, coalesce(v.data, 'null'),
          CASE WHEN v.after IS NULL THEN v.due ELSE 'infinity' END,
          coalesce(v.priority, 0), v.attempts, v.backoff, v.steps, v.timeout,
-         coalesce(v."group", ''), CASE WHEN v.after IS NOT NULL THEN v.due END, v.after, v."any"
+         coalesce(v."group", ''), CASE WHEN v.after IS NOT NULL THEN v.due END, v.after, v."any",
+         now()
        FROM v, (SELECT $2::text AS name) t
        WHERE NOT EXISTS (SELECT FROM jobs.job o WHERE o.name = t.name AND o.next_key = v.key)
          AND NOT EXISTS (SELECT FROM jobs.job o WHERE o.name = t.name AND o.key = v.key
@@ -533,8 +534,8 @@ export async function cancelJob(query: Query, target: JobTarget): Promise<boolea
 export async function insertTick(query: Query, name: string, second: number): Promise<boolean> {
   const written = await rowsOf(
     query,
-    `INSERT INTO jobs.job (name, data, key, slot)
-     VALUES ($1::text, 'null', 'tick', to_timestamp($2::float8))
+    `INSERT INTO jobs.job (name, data, key, slot, run_at, created_at)
+     VALUES ($1::text, 'null', 'tick', to_timestamp($2::float8), now(), now())
      ON CONFLICT DO NOTHING RETURNING id::text AS row`,
     [name, second],
   );
@@ -620,7 +621,8 @@ export async function fireSchedule(query: Query, due: DueSchedule, next: number)
          AND next_at = to_timestamp($6::float8)
        RETURNING name, key, data
      )
-     INSERT INTO jobs.job (name, key, data) SELECT name, key, data FROM moved
+     INSERT INTO jobs.job (name, key, data, run_at, created_at)
+     SELECT name, key, data, now(), now() FROM moved
      ON CONFLICT DO NOTHING`,
     [next, due.name, due.key, due.pattern, due.timeZone, due.at],
   );
