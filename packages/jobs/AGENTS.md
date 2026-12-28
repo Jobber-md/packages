@@ -7,13 +7,15 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **A file a part.** `jobs.ts` (`newJobs`, what an app calls), `worker.ts` (the poll, a run's life, the stop), `store.ts`
   (every statement on the tables), `schema.ts` (what the code needs of it, checked at `start`), `contract.prisma` (the
   tables), `control.ts` (the Prisma extension, for an app's `prisma.config.ts`), `runtime.ts` (the same for its
-  client), `schemas.ts` (the data's types and its check), `backoff.ts` (the pause between runs), `batch.ts` (runs that share one call), `cron.ts`, `options.ts`, `errors.ts`, `query.ts`.
+  client, and `queryOn`), `schemas.ts` (the data's types and its check), `backoff.ts` (the pause between runs), `batch.ts` (runs that share one call), `cron.ts`, `options.ts`, `errors.ts`, `query.ts`.
 - **The app gives `query`, and nothing else.** Any driver or ORM must be able to carry a statement: `$n` each once and in
   order, values that are strings and numbers (never null, an array or a date), rows of one text column `row` with JSON. The
   tests check the placeholders of every statement they run. What needs several statements in one transaction is a
   function in the schema (`claim_limited`, `claim_grouped`, `claim_in_order`, `revive`, `put_job`, `promote`; `put` is
   of the version before), as `query` promises none.
 - **The database's clock.** What is due, lost or old is decided by `now()` in SQL, never by a process's own time.
+  A test's `clock` takes the place of each `now()` in a statement (`byClock`), so `now()` is written so and means nothing else, and
+  a column whose default is `now()` is given it by the statement. A function of the schema is out of its reach.
 - **A run writes by `claims`,** which every claim raises and nothing lowers. `attempts` is no such mark: a stop and a
   postponement give one back.
 - **A run lets go of its job by `LET_GO`** (`store.ts`) whenever it isn't done: a job told to stop while it ran is cancelled
