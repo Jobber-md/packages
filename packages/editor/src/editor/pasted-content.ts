@@ -1,6 +1,8 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 
+import { wordLists } from './word-lists.js';
+
 /*
  * HTML pasted from Word, Google Docs or a web page, made to fit the text
  * before ProseMirror reads it, and what can't come along said to the author
@@ -11,7 +13,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 export interface PasteLoss {
   /** Pictures: the text holds only files uploaded here. */
   images: number;
-  /** Word's lists, which come as paragraphs with their bullets and numbers in the text. */
+  /** Word's list items that couldn't be made a list (numbered headings): the numbers are in the text. */
   lists: boolean;
   /** From Word, whose own import keeps its lists and pictures. */
   word: boolean;
@@ -25,9 +27,9 @@ function fromWord(html: string, body: HTMLElement): boolean {
   return WORD_DOCUMENT.test(html) || body.querySelector('[class^="Mso"], [class*=" Mso"]') !== null;
 }
 
-/** A Word list's paragraph: `mso-list` in its style (or its bullet's), `MsoListParagraph…` as its class. */
-function hasWordLists(body: HTMLElement): boolean {
-  return body.querySelector('[style*="mso-list"], [class^="MsoListParagraph"]') !== null;
+/** A bullet or number Word wrote as text, still there after `wordLists`. */
+function hasWordMarkers(body: HTMLElement): boolean {
+  return body.querySelector('[style*="mso-list:Ignore" i], [style*="mso-list: Ignore" i]') !== null;
 }
 
 /** Elements that only wrap text: emptied by taking a picture out, they go with it. */
@@ -114,13 +116,14 @@ export function fitPastedHtml(
   const { body } = readHtml(html);
   // Before the pictures go: a Word list or class may sit only in what they leave empty.
   const word = fromWord(html, body);
-  const lists = word && hasWordLists(body);
+  const listed = word && wordLists(body);
+  const lists = word && hasWordMarkers(body);
   const fitted = rules.map((rule) => rule(body)).includes(true);
   const links = plainLinks(body);
   const images = dropImages(body);
 
   return {
-    html: fitted || links || images > 0 ? body.innerHTML : html,
+    html: listed || fitted || links || images > 0 ? body.innerHTML : html,
     loss: { images, lists, word },
   };
 }
