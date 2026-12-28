@@ -29,11 +29,17 @@ its field, which takes the focus.
 A refusal that is no field's, sign-up closed or the server away, goes to `onError`, for a toast.
 A form that says it in place reads the same problem with `useFormStore`: `state.problem`.
 
-## A check before the submit
+## A check as it is typed
 
-A promo code is worth checking while the person is still at it. `form.refuse(path, text)` shows
-what the check said under the field, until its value changes; the submit goes through all the
+A name already taken is worth saying before the submit. `useFieldCheck(form.field(path), check)` asks
+the server once typing rests: refused, the text shows under the field until its value changes, and
+taken, the answer is `passed`. A change stops the check on its way. The submit goes through all the
 same, and the server decides.
+
+<Example id="check-as-typed" />
+
+With `delay: false` it asks only when `run` is called, by a button or when the field is left: a
+promo code.
 
 <Example id="check-before-submit" />
 
