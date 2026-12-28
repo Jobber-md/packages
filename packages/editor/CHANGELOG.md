@@ -1,5 +1,13 @@
 # @jobber-space/editor
 
+## 0.0.24
+
+### Patch Changes
+
+- c905ef1: An editor hidden and shown again by React's `<Activity>` (a page of Next.js kept by Cache Components, come back to) works on: it threw `The editor view is not available`, and would have started over from its first `defaultValue`. It comes back with the text as last typed.
+- 973888b: Lists pasted from Word come in as lists, nested as they were, instead of paragraphs with a bullet or a number in the text. Only what can't be a list, a numbered heading, is still said to the author.
+- @jobber-space/components@0.0.24
+
 ## 0.0.23
 
 ### Patch Changes
