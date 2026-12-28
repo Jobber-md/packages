@@ -32,8 +32,8 @@ interface DateTimePickerState {
    */
   emptied: boolean;
   /**
-   * How many of the time's parts were empty when the focus left it. It is refused for them only
-   * while the box shows no whole time: a day chosen after it brings one.
+   * How many of the time's parts were empty when the focus left it, or at Enter in it. It is
+   * refused for them only while the box shows no whole time: a day chosen after it brings one.
    */
   leftEmpty: 'none' | 'some' | 'all';
   /**
@@ -51,6 +51,14 @@ export function dayOf(value: string): string {
 /** `'2026-11-01T09:30'` → `'09:30'`. */
 export function timeOf(value: string): string {
   return value.slice(11, 16);
+}
+
+/** How many of a time input's parts are empty, and how many it has. */
+function countParts(root: Element): [empty: number, parts: number] {
+  // Without ui-sdk's hidden input, which holds the whole time and is no part of it.
+  const parts = [...root.querySelectorAll('input')].filter((input) => input.type !== 'hidden');
+
+  return [parts.filter((part) => part.value === '').length, parts.length];
 }
 
 function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePickerState, string>) {
@@ -105,7 +113,10 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
 
   return {
     time,
-    /** The time was left with a part empty: with one of them, or with all while there is a day. */
+    /**
+     * The time was left, or Enter pressed in it, with a part empty: with one of them, or with
+     * all while there is a day.
+     */
     incomplete: (state: DateTimePickerState) =>
       time(state) === null &&
       (state.leftEmpty === 'some' || (state.leftEmpty === 'all' && state.value !== null)),
@@ -154,7 +165,7 @@ function createApi(context: PrimitiveContext<DateTimePickerOptions, DateTimePick
      * `dayChanged` hears nothing of it.
      */
     cleared: empty,
-    /** The focus left the time with `empty` of its `parts` empty. */
+    /** The focus left the time, or Enter was pressed in it, with `empty` of its `parts` empty. */
     left(empty: number, parts: number) {
       store.set({ leftEmpty: empty === 0 ? 'none' : empty < parts ? 'some' : 'all' });
     },
@@ -218,6 +229,21 @@ export const dateTimePicker = definePrimitive({
         inputKey: state.inputKey,
       }),
       on: {
+        // Enter sends the form with the focus still in the time, so it is read before that, as
+        // the day's field reads its text: a refused one sends nothing.
+        keydown: (event, { api, store }) => {
+          const root = (event.target as HTMLElement).closest("[data-slot='time-input']");
+
+          if (event.key !== 'Enter' || !root) {
+            return;
+          }
+
+          api.left(...countParts(root));
+
+          if (api.incomplete(store.get())) {
+            event.preventDefault();
+          }
+        },
         // Not `blur`, which doesn't bubble from the parts and which ui-sdk gives React no handler for.
         focusout: (event, { api }) => {
           const root = (event.target as HTMLElement).closest("[data-slot='time-input']");
@@ -226,12 +252,7 @@ export const dateTimePicker = definePrimitive({
             return;
           }
 
-          // Without ui-sdk's hidden input, which holds the whole time and is no part of it.
-          const parts = [...root.querySelectorAll('input')].filter(
-            (input) => input.type !== 'hidden',
-          );
-
-          api.left(parts.filter((part) => part.value === '').length, parts.length);
+          api.left(...countParts(root));
         },
       },
     }),
