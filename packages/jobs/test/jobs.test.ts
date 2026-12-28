@@ -589,9 +589,11 @@ describe('jobs', { skip }, () => {
 
   test('a stop tells the runs, and their jobs go back unspent', async () => {
     const jobs = db.jobs();
+    let begun = false;
     let reason: unknown;
 
     jobs.handle('stopped', async (_data, { signal }) => {
+      begun = true;
       await untilAborted(signal).catch((error: unknown) => {
         reason = error;
         throw error;
@@ -599,7 +601,7 @@ describe('jobs', { skip }, () => {
     });
     await jobs.start();
     await jobs.add('stopped', {});
-    await until(async () => (await stateOf('stopped'))[0] === 'running', 'running');
+    await until(() => begun, 'running');
     await Promise.all([jobs.stop(), jobs.stop()]);
 
     assert.ok(reason instanceof JobAborted);
@@ -612,10 +614,16 @@ describe('jobs', { skip }, () => {
 
   test('with stopSignalMs a run goes on for so long before it is told', async () => {
     const jobs = db.jobs({ stopGraceMs: 2000, stopSignalMs: 300 });
+    let begun = 0;
     let told = 0;
 
-    jobs.handle('ends-in-time', () => sleep(150));
+    jobs.handle('ends-in-time', () => {
+      begun++;
+
+      return sleep(150);
+    });
     jobs.handle('is-told', async (_data, { signal }) => {
+      begun++;
       await untilAborted(signal).finally(() => {
         told = Date.now();
       });
@@ -623,12 +631,7 @@ describe('jobs', { skip }, () => {
     await jobs.start();
     await jobs.add('ends-in-time', {});
     await jobs.add('is-told', {});
-    await until(
-      async () =>
-        (await stateOf('ends-in-time'))[0] === 'running' &&
-        (await stateOf('is-told'))[0] === 'running',
-      'both running',
-    );
+    await until(() => begun === 2, 'both running');
 
     const start = Date.now();
     await jobs.stop();
@@ -645,10 +648,16 @@ describe('jobs', { skip }, () => {
   test('a run that does not stop is handed back for later, and the stop does not wait', async () => {
     const jobs = db.jobs({ stopGraceMs: 100 });
 
-    jobs.handle('deaf', () => sleep(1500));
+    let begun = false;
+
+    jobs.handle('deaf', () => {
+      begun = true;
+
+      return sleep(1500);
+    });
     await jobs.start();
     await jobs.add('deaf', {});
-    await until(async () => (await stateOf('deaf'))[0] === 'running', 'running');
+    await until(() => begun, 'running');
 
     const start = Date.now();
     await jobs.stop();

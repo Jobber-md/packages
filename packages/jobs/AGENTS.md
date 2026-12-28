@@ -40,6 +40,8 @@ Prisma out of all but `control.ts` and `runtime.ts`.
 - **No app inside.** No tenant, no user, no job of anyone's. What an app keeps with every job it wraps around `add` and
   `handle` itself.
 - **Every exported name is public API.** A change comes with a test and a changeset.
+- **A row says `running` before its handler begins,** as the claim's answer is still on its way: a job stopped then goes back
+  with no run. A test of what a run does waits for the handler, not for the row.
 - **The tests run on a real PostgreSQL** (`prisma.test.ts` by the prisma CLI, the rest by the migrations' own SQL),
   each file in a database of its own that it drops. Without `JOBS_TEST_DATABASE_URL` they are skipped, and in CI they
   fail; a change to `store.ts`, `worker.ts` or the migrations is checked with it, on 18 as well as on a current one:
