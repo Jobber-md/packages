@@ -21,6 +21,10 @@ Each component is its own entry, `@jobber-space/components/<component>`. `styles
 component's look, nested rules in `@layer components` by `data-slot`, in plain CSS, so the app's own utilities win over
 them. The kit has no classes in its components and needs no `@source`. React 19. MIT.
 
+TypeScript 6 or later: the package's own imports start with `#/`, which an older one doesn't resolve. With `skipLibCheck`
+it says nothing of it, and the parts' props quietly lose their types. For the same reason Node loads the package itself,
+with no bundler (a test, a server's render that leaves it out of the bundle), from 24.14, or 25.4.
+
 An app on Tailwind CSS 4 imports it after `tailwindcss`, and names the theme's tokens for its utilities itself
 ("On Tailwind", below).
 
