@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 
-import { useForm } from '@jobber-space/form/use-form';
+import { useForm, useFormStore } from '@jobber-space/form/use-form';
 
 // What a refusal is to the form: a problem, typed as the result onSubmit gives. A type check alone.
 
@@ -46,5 +46,39 @@ export function NotAProblem() {
     defaults: { email: '' },
     // @ts-expect-error A refusal is a problem: its `detail`, not a `text`.
     onSubmit: async () => ({ ok: false as const, error: { text: 'The account was not created.' } }),
+  });
+}
+
+export function ProblemInTheForm() {
+  const form = useForm(schema, {
+    defaults: { email: '' },
+    onSubmit: (values) => save(values),
+  });
+  const problem = useFormStore(form, (state) => state.problem);
+
+  problem satisfies Problem<'users.email-taken' | 'validation'> | null;
+  // @ts-expect-error There may be none.
+  problem satisfies Problem<'users.email-taken' | 'validation'>;
+  // @ts-expect-error The codes are the result's own.
+  problem?.code satisfies 'users.email-taken' | undefined;
+}
+
+export function RefusedOutsideASubmit() {
+  const form = useForm(schema, {
+    defaults: { email: '' },
+    refusals: { email: 'Taken' },
+    onSubmit: async () => undefined,
+  });
+
+  form.refuse('email', 'Taken');
+  form.refuse('email', undefined);
+  // @ts-expect-error No such path.
+  form.refuse('name', 'Taken');
+
+  useForm(schema, {
+    defaults: { email: '' },
+    // @ts-expect-error No such path.
+    refusals: { name: 'Taken' },
+    onSubmit: async () => undefined,
   });
 }
