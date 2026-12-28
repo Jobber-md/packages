@@ -1,5 +1,11 @@
 # @jobber-space/editor
 
+## 0.0.23
+
+### Patch Changes
+
+- @jobber-space/components@0.0.23
+
 ## 0.0.22
 
 ### Patch Changes
