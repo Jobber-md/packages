@@ -1,5 +1,9 @@
 # @jobber-space/components
 
+## 0.0.24
+
+No changes in this release.
+
 ## 0.0.23
 
 No changes in this release.
