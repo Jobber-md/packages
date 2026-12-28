@@ -87,11 +87,45 @@ const problem = useFormStore(form, (state) => state.problem);
 }
 ```
 
-A field checked on its own, before the submit (a promo code, a name already taken), is refused with `form.refuse(path,
-text)`: the text shows under it at once and goes when its value changes, or with `undefined`. It doesn't hold the submit,
-where the server decides and its answer takes the place of the text. The person may have typed on while the check was on
-its way, so compare first. What was refused before the form is on the page (a code from the address) goes in `refusals`,
-and shows from the first render.
+A field a server checks before the submit (a name already taken, a promo code) takes `useFieldCheck`
+(`@jobber-space/form/use-field-check`). Its function returns a client's result as it is: refused, the `detail` shows under
+the field until its value changes; taken, the result is `passed`.
+
+```tsx
+const address = useFieldCheck(form.field('address'), (value, signal) =>
+  api.checkAddress(value, { signal }),
+);
+
+<TextField
+  field={form.field('address')}
+  label="Address"
+  description={address.passed ? 'This address is free.' : 'Letters, digits and hyphens.'}
+/>;
+```
+
+It asks once typing rests for `delay` milliseconds (300), whoever changed the value, and only about one that isn't empty,
+that the schema takes and that isn't what the form started with: a record's own name is taken by itself. What the schema
+refuses still shows when the form's `validate` says. `checking` is `true` while the check is on its way. A change stops it,
+through `signal`, and so does a submit: the check never holds one, where the server decides and its answer takes the place
+of the text. An error the function throws goes on, as any event handler's does; catch it and return nothing for a check
+that may fail in silence.
+
+With `delay: false` it asks only when `run` is called, by a button or as the field is left:
+
+```tsx
+const code = useFieldCheck(form.field('code'), (value) => api.checkCode(value), { delay: false });
+
+<Button onClick={() => void code.run()} disabled={code.checking}>
+  Check
+</Button>;
+{
+  code.passed ? <OfferNote offer={code.passed.data} /> : null;
+}
+```
+
+What an app refuses by itself goes through `form.refuse(path, text)`, which shows under the field in the same way, or with
+`undefined` takes it away. What was refused before the form is on the page (a code from the address) goes in `refusals`, and
+shows from the first render.
 
 ```tsx
 const form = useForm(OrderSchema, {
@@ -99,14 +133,6 @@ const form = useForm(OrderSchema, {
   refusals: { code: fromAddress.refusal },
   onSubmit,
 });
-
-async function check(code: string) {
-  const result = await api.checkCode(code);
-
-  if (!result.ok && form.getValues().code === code) {
-    form.refuse('code', result.error.detail);
-  }
-}
 ```
 
 A form that stays on the page after it is saved takes the values as its new starting point with `saved`. What the person

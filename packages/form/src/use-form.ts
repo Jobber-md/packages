@@ -6,6 +6,7 @@ import type { ReactNode, SubmitEvent } from 'react';
 import { flushSync } from 'react-dom';
 
 import { focusFirstInvalid } from './focus.js';
+import { isPlainObject, read, same } from './values.js';
 
 /*
  * A form on its schema (any Standard Schema; zod's are), without a form library, and without
@@ -204,6 +205,10 @@ interface FormCore {
   ) => void;
   /** A key no row of the form has had. */
   newKey: () => string;
+  /** What a check outside a submit refuses at this path, or `undefined`: `FormActions.refuse`. */
+  refuse: (path: string, text: string | undefined) => void;
+  /** Whether the schema and the controls take what is at this path, whether it shows yet or not. */
+  takes: (path: string) => boolean;
   /** The control's own refusal at this path, or `undefined` once it takes what was typed. */
   setControlIssue: (path: string, issue: Issue | undefined, owner?: object) => void;
   /** Drops a control's refusals but the one at `path`: it has left the others, or, with none, the screen. */
@@ -329,43 +334,6 @@ function marked(paths: Record<string, true>, path: string) {
   return paths[path] === true || Object.keys(paths).some((key) => key.startsWith(`${path}.`));
 }
 
-/** A value that says itself what it is worth, as JSON takes it: a Date, a Temporal day, a URL. */
-function hasJson(value: unknown): value is { toJSON: () => unknown } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    'toJSON' in value &&
-    typeof value.toJSON === 'function'
-  );
-}
-
-/**
- * The same value: a scalar as it is, a list or a plain object by what it holds, a key left
- * `undefined` as one that isn't there, and a Date by its time. Anything else is the same only as
- * itself: a File doesn't say what is in it, so another one chosen is another value.
- */
-function same(a: unknown, b: unknown): boolean {
-  if (a === b || Object.is(a, b)) {
-    return true;
-  }
-
-  if (Array.isArray(a) && Array.isArray(b)) {
-    return a.length === b.length && a.every((item, index) => same(item, b[index]));
-  }
-
-  if (isPlainObject(a) && isPlainObject(b)) {
-    return Object.keys({ ...a, ...b }).every((key) => same(a[key], b[key]));
-  }
-
-  return hasJson(a) && hasJson(b) && same(a.toJSON(), b.toJSON());
-}
-
-function read(values: unknown, path: string): unknown {
-  return path
-    .split('.')
-    .reduce<unknown>((value, key) => (value as Record<string, unknown> | undefined)?.[key], values);
-}
-
 /** The values with `next` at `path`, copied along the way: an array stays an array. */
 function write(values: unknown, path: string, next: unknown): unknown {
   const [key, ...rest] = path.split('.') as [string, ...string[]];
@@ -446,16 +414,6 @@ function validate<Schema extends StandardSchemaV1>(schema: Schema, values: unkno
   }
 
   return result as StandardSchemaV1.Result<Output<Schema>>;
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false;
-  }
-
-  const prototype: unknown = Object.getPrototypeOf(value);
-
-  return prototype === Object.prototype || prototype === null;
 }
 
 /**
@@ -821,6 +779,13 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
     listener?.(next, actions);
   };
 
+  /**
+   * The schema's issues of a state: its own once the form checks them; before, the schema checks
+   * the values here, when they are asked for.
+   */
+  const issuesOf = (current: FormState) =>
+    current.attempted || live ? current.issues : check(current.values, true);
+
   const core: FormCore = {
     get: () => state,
     subscribe(listener) {
@@ -899,6 +864,17 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         set({ touched: { ...state.touched, [path]: true } });
       }
     },
+    refuse(path, text) {
+      const { [path]: _last, ...refusals } = state.refusals;
+
+      set({
+        refusals: text === undefined ? refusals : { ...refusals, [path]: [{ message: text }] },
+      });
+    },
+    takes: (path) =>
+      ![...Object.keys(issuesOf(state)), ...Object.keys(state.controls)].some(
+        (at) => at === path || at.startsWith(`${path}.`),
+      ),
     setControlIssue(path, issue, owner) {
       const current = state.controls[path];
 
@@ -1013,21 +989,12 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
         rows: fitRows(values),
       });
     },
-    refuse(path, text) {
-      const { [path as string]: _last, ...refusals } = state.refusals;
-
-      set({
-        refusals: text === undefined ? refusals : { ...refusals, [path]: [{ message: text }] },
-      });
-    },
+    refuse: (path, text) => core.refuse(path, text),
   };
 
-  /**
-   * Whether nothing stands against the values. The issues are the state's once the form
-   * checks them; before, the schema checks them here, once per state and only when read.
-   */
+  /** Whether nothing stands against the values: asked once per state, and only when read. */
   const isValid = (current: FormState) => {
-    const issues = current.attempted || live ? current.issues : check(current.values, true);
+    const issues = issuesOf(current);
 
     return (
       Object.keys(issues).length === 0 &&

@@ -4,8 +4,8 @@ import { Button } from '@jobber-space/components/button';
 import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 import { Form } from '@jobber-space/components/form';
 import { Input } from '@jobber-space/components/input';
-import { toast } from '@jobber-space/components/toast';
 import { FormField } from '@jobber-space/form/form-field';
+import { useFieldCheck } from '@jobber-space/form/use-field-check';
 import { useForm, useFormStore } from '@jobber-space/form/use-form';
 import type { SubmitResult } from '@jobber-space/form/use-form';
 
@@ -30,7 +30,9 @@ const schema = {
 async function checkCode(code: string) {
   await new Promise((done) => setTimeout(done, 500));
 
-  return code === 'SPRING' ? null : 'There is no such code.';
+  return code === 'SPRING'
+    ? ({ ok: true, percent: 10 } as const)
+    : ({ ok: false, error: { detail: 'There is no such code.' } } as const);
 }
 
 async function order(): Promise<SubmitResult> {
@@ -44,21 +46,8 @@ export default function CheckBeforeSubmit() {
   const pending = useFormStore(form, (state) => state.pending);
   const problem = useFormStore(form, (state) => state.problem);
 
-  async function check() {
-    const { code } = form.getValues();
-    const refusal = await checkCode(code);
-
-    // Typed on meanwhile: the answer is about another code.
-    if (form.getValues().code !== code) {
-      return;
-    }
-
-    if (refusal) {
-      form.refuse('code', refusal);
-    } else {
-      toast.success('The code gives 10% off');
-    }
-  }
+  // Only when asked: by the button.
+  const code = useFieldCheck(form.field('code'), checkCode, { delay: false });
 
   return (
     <Form {...form.props} className="w-80">
@@ -68,11 +57,23 @@ export default function CheckBeforeSubmit() {
             <FieldLabel>Promo code</FieldLabel>
             <div className="flex gap-2">
               <Input value={value} onValueChange={onValueChange} autoComplete="off" />
-              <Button type="button" variant="outline" onClick={() => void check()}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={code.checking}
+                focusableWhenDisabled
+                onClick={() => void code.run()}
+              >
                 Check
               </Button>
             </div>
-            <FieldDescription>SPRING is the one that works.</FieldDescription>
+            <FieldDescription>
+              <output>
+                {code.passed
+                  ? `The code gives ${code.passed.percent}% off.`
+                  : 'SPRING is the one that works.'}
+              </output>
+            </FieldDescription>
             <FieldErrors errors={errors} />
           </>
         )}
