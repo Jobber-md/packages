@@ -120,6 +120,14 @@ function run(props, act) {
       },
       leave: (inputs, relatedTarget) =>
         time.onBlur?.(reactEvent('focusout', { target: inputs[0], relatedTarget })),
+      // Whether the browser goes on to send the form around it.
+      enter(inputs) {
+        const event = reactEvent('keydown', { target: inputs[0], key: 'Enter' });
+
+        time.onKeyDown?.(event);
+
+        return !event.isDefaultPrevented();
+      },
       clear: () => clear.onClick(reactEvent('click')),
     });
 
@@ -213,6 +221,36 @@ test("a whole time with no day yet is not refused, whatever ui-sdk's hidden inpu
   const { after } = run({}, ({ leave }) => leave(segments(['09', '45', 'AM'], '')));
 
   assert.equal(after.timeIncomplete, false);
+});
+
+test('Enter in a time half typed refuses it and sends no form, a whole or an empty one lets it', () => {
+  for (const { shown, refused } of [
+    { shown: ['09', '', ''], refused: true },
+    { shown: ['09', '45', 'AM'], refused: false },
+    { shown: ['', '', ''], refused: false },
+  ]) {
+    let sends;
+
+    const { after } = run({}, ({ enter }) => {
+      sends = enter(segments(shown, ''));
+    });
+
+    assert.equal(after.timeIncomplete, refused);
+    assert.equal(sends, !refused);
+  }
+});
+
+test('Enter in a time with a part emptied over a day refuses it, as leaving it does', () => {
+  let sends;
+
+  const { after, values } = run({ defaultValue: '2026-11-20T09:45' }, ({ backspace, enter }) => {
+    backspace(1);
+    sends = enter(segments(['09', '', 'AM'], ''));
+  });
+
+  assert.deepEqual(values, []);
+  assert.equal(after.timeIncomplete, true);
+  assert.equal(sends, false);
 });
 
 test('an empty time is refused only with a day to keep it for', () => {
