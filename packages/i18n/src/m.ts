@@ -81,7 +81,7 @@ const withoutValues = new Map<string, Message>();
  */
 export function m<K extends MessageKey>(key: K, ...[values]: ValuesArg<K>): Message<K> {
   if (values !== undefined) {
-    return newMessage(key + valuesJson(values)) as Message<K>;
+    return newMessage(key + valuesJson(values));
   }
 
   let made = withoutValues.get(key);
@@ -91,7 +91,7 @@ export function m<K extends MessageKey>(key: K, ...[values]: ValuesArg<K>): Mess
     withoutValues.set(key, made);
   }
 
-  return made as Message<K>;
+  return made;
 }
 
 function newMessage(descriptor: string): Message {

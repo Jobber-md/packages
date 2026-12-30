@@ -10,7 +10,7 @@ import { useLocale } from './client.js';
 import { isLocale, locales } from './locales.js';
 import type { Locale } from './locales.js';
 import { isLocalizable, pathWithoutLocale } from './localized-path.js';
-import type { AnyHref, Href, LinkHref } from './localized-path.js';
+import type { Href, LinkHref } from './localized-path.js';
 
 /*
  * The client half of ./navigation.ts: next/link and Next's router with an href in the page's
@@ -34,8 +34,7 @@ export type LinkProps<H = LinkHref> = Omit<ComponentProps<typeof NextLink>, 'hre
  * next/link to a page in the current locale: the template's address with its prefix; the
  * query and fragment of an object go to next/link as they are, which writes them.
  */
-export function Link({ href: pageHref, ...props }: LinkProps): ReactNode {
-  const href = pageHref as AnyHref;
+export function Link({ href, ...props }: LinkProps): ReactNode {
   const locale = useLocale();
 
   if (typeof href === 'string') {
@@ -81,7 +80,7 @@ export function useRouter(): Router {
       return (href, options) => {
         const { locale: next, ...rest } = options ?? ({} as O & { locale?: Locale });
         const locale = next !== undefined && isLocale(next) ? next : current;
-        const path = localizedPath({ href: href as AnyHref, locale });
+        const path = localizedPath({ href, locale });
 
         if (next !== undefined && next !== current && isLocale(next)) {
           document.cookie = localeCookie(next);

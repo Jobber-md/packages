@@ -287,7 +287,7 @@ export const tour = definePrimitive({
       }),
       on: {
         keydown: (event, { api }) => {
-          const { key } = event as KeyboardEvent;
+          const { key } = event;
 
           if (key === 'ArrowRight') {
             event.preventDefault();

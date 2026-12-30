@@ -167,9 +167,9 @@ export const sortable = definePrimitive({
       }),
       on: {
         keydown: (event, { api, key }) => {
-          api.transfer.keydown(event as KeyboardEvent, key);
+          api.transfer.keydown(event, key);
         },
-        pointerdown: (event, { api, key }) => api.transfer.pointerdown(event as PointerEvent, key),
+        pointerdown: (event, { api, key }) => api.transfer.pointerdown(event, key),
       },
     }),
   }),

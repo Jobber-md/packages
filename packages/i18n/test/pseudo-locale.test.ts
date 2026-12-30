@@ -88,6 +88,9 @@ const catalogsOf = (root: string) =>
       .map((locale) => [locale, JSON.parse(read(root, `catalogs/${locale}.json`))]),
   );
 
+// The keys are the test's own catalog's: the engine's `MessageValues` is empty here.
+type Translate = (key: string, values?: object) => string;
+
 test('a text keeps its arguments, its plural cases and its tags, its words accented and longer', () => {
   assert.equal(pseudoText('Hello {name}'), '[Ĥééļļöö {name}]');
   // formatjs's printer puts an exact case after the others: the same plural.
@@ -115,7 +118,7 @@ test("an app's catalog in the pseudo-locale after the project's, for the server 
     3,
   );
 
-  const t = translatorFor(catalogsOf(root))('en-XA');
+  const t = translatorFor(catalogsOf(root))('en-XA') as Translate;
 
   assert.equal(t('home.greeting', { name: 'Ana' }), '[Ĥééļļöö Ana]');
   assert.equal(t('home.files', { count: 2 }), '[2 ƒîîļééš]');
@@ -126,7 +129,7 @@ test("its plurals are the default locale's language's", () => {
 
   compileMessages({ root, pseudoLocale: true });
 
-  const t = translatorFor(catalogsOf(root))('ru-XA');
+  const t = translatorFor(catalogsOf(root))('ru-XA') as Translate;
 
   assert.equal(t('home.files', { count: 3 }), '[3 фаайлаа]');
   assert.equal(t('home.files', { count: 5 }), '[5 фаайлоов]');

@@ -588,7 +588,7 @@ export function useFieldList<List extends readonly unknown[] | null | undefined>
     // A list's path takes an index as a key; a generic one hides that from TypeScript.
     rows: keys.map((key, index) => ({
       key,
-      field: subField(field as unknown as FieldRef<Item[]>, index) as FieldRef<Item>,
+      field: subField<Item[], number>(field as unknown as FieldRef<Item[]>, index),
     })),
     errors,
     append: (value) => insert(Infinity, value),
@@ -953,7 +953,7 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
      * `next` as the new starting point (what was just saved), unchecked again; without it,
      * back to the starting point: the defaults, or the last `next`.
      */
-    reset(next = state.initial as Values) {
+    reset(next = state.initial) {
       const resets = { ...state.resets };
 
       for (const path of [...refs.keys(), ...(subRefs.get(core)?.keys() ?? [])]) {
@@ -1029,10 +1029,10 @@ function createForm<Schema extends StandardSchemaV1, Result extends SubmitResult
       let valid: boolean | undefined;
 
       made = {
-        values: current.values as Values,
+        values: current.values,
         pending: current.pending,
         attempted: current.attempted,
-        problem: current.problem as Problem | null,
+        problem: current.problem,
         get changed() {
           changed ??= !same(current.values, current.initial);
 
