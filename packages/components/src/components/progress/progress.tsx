@@ -8,6 +8,8 @@ import type { CSSProperties } from 'react';
 import { useLocale } from '#/locale/locale.js';
 import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
+import { finite, formatGauge, roundPercent } from '#/utils/gauge.js';
+import type { GaugeFormat } from '#/utils/gauge.js';
 import type { Look } from '#/variants/variant-of.js';
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete';
@@ -25,8 +27,6 @@ export type ProgressValueState = ProgressState & {
   text: string;
 };
 
-type ProgressFormat = Intl.NumberFormatOptions | ((value: number) => string);
-
 type ValueLabelDetails = { formatted: string; percent: number | null; min: number; max: number };
 
 export type ProgressProps = Loose<PartProps<'div', ProgressState>> &
@@ -42,7 +42,7 @@ export type ProgressProps = Loose<PartProps<'div', ProgressState>> &
      * function of the value. A percent style (the default) shows where the value sits between `min`
      * and `max`; any other shows the value itself (`{ style: 'unit', unit: 'gigabyte' }`).
      */
-    format?: ProgressFormat | undefined;
+    format?: GaugeFormat | undefined;
     /** The locale the value is formatted in, over the LocaleProvider's. */
     locale?: string | undefined;
     /** What a screen reader hears for the value when the formatted one says too little: "3 of 12 files". */
@@ -66,22 +66,6 @@ function useProgress(part: string): ProgressContextValue {
   }
 
   return progress;
-}
-
-function finite(value: number | undefined, fallback: number) {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-}
-
-function format(value: number, percent: number, locale: string, given: ProgressFormat | undefined) {
-  if (typeof given === 'function') {
-    return given(value);
-  }
-
-  if (given && given.style !== 'percent') {
-    return new Intl.NumberFormat(locale, given).format(value);
-  }
-
-  return new Intl.NumberFormat(locale, given ?? { style: 'percent' }).format(percent / 100);
 }
 
 /**
@@ -112,7 +96,7 @@ export function Progress({
   value: given = null,
   min: givenMin,
   max: givenMax,
-  format: givenFormat,
+  format,
   locale: givenLocale,
   getValueLabel,
   render,
@@ -139,7 +123,7 @@ export function Progress({
   }
 
   const text =
-    value === null || percent === null ? '' : format(value, percent, locale, givenFormat);
+    value === null || percent === null ? '' : formatGauge(value, percent, locale, format);
 
   const valueText = getValueLabel
     ? getValueLabel(value, { formatted: text, percent, min, max })
@@ -157,7 +141,7 @@ export function Progress({
   };
 
   const named = props['aria-label'] !== undefined || props['aria-labelledby'] !== undefined;
-  const rounded = percent === null ? null : Math.round(percent * 1e4) / 1e4;
+  const rounded = percent === null ? null : roundPercent(percent);
 
   const own = {
     role: 'progressbar',
