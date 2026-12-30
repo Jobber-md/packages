@@ -1,6 +1,8 @@
 'use client';
 
-import { mergeProps } from '@ui-sdk/react/primitive';
+import { stepper } from '@ui-sdk/core/stepper';
+import type { StepperOptions } from '@ui-sdk/core/stepper';
+import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import * as Headless from '@ui-sdk/react/stepper';
 import { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
@@ -9,6 +11,7 @@ import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 
 import { followSteps } from './stepper-focus.js';
+import { StepperInstanceContext, useKeptStep } from './stepper-steps.js';
 
 export { createStepperController } from '@ui-sdk/react/stepper';
 export type {
@@ -54,24 +57,32 @@ export type StepperProps<Value extends string = string> = Loose<
  *
  * Back and Next go after the list: on the server a part before it doesn't know the steps yet.
  *
- * On a page the server renders, name the first step too, in `defaultValue` or `value`: ui-sdk forgets
- * the steps when React pauses while it hydrates them (vercel-labs/ui#2419, 0.1.0-beta.26), and
- * without a value the current panel would then be rendered again. With one, only a warning is left
- * in `next dev`, and the steps are right once mounted. For the same reason draw a step's status in
- * CSS, not in children that differ by it.
- *
  * When a step takes away what had the focus (the field Enter was pressed in, a Next that isn't on
  * the last step), its panel takes it, and a screen reader says the step's title. A field of the
  * step with `autoFocus` takes it instead; focus put elsewhere stays there.
  *
  * Its look is the app's CSS, by ui-sdk's slots and states.
  */
-export function Stepper<Value extends string = string>(props: StepperProps<Value>) {
+export function Stepper<Value extends string = string>({
+  value,
+  defaultValue,
+  onValueChange,
+  orientation,
+  linear,
+  loop,
+  controller,
+  ...props
+}: StepperProps<Value>) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => (root ? followSteps(root) : undefined), [root]);
 
-  return <Headless.Stepper<Value> {...mergeProps({ ref: setRoot }, defined(props))} />;
+  const options = { value, defaultValue, onValueChange, orientation, linear, loop, controller };
+  // The primitive's values are strings; `Value` narrows them for the app alone.
+  const handle = usePrimitive(stepper, defined(options) as StepperOptions);
+  const element = usePart(handle, 'root', {}, mergeProps({ ref: setRoot }, defined(props)), 'div');
+
+  return <StepperInstanceContext value={handle.instance}>{element}</StepperInstanceContext>;
 }
 
 /** The steps, an ordered list. */
@@ -86,6 +97,8 @@ export type StepperItemProps = Loose<Omit<HeadlessItemProps, 'value'>> &
 
 /** A step: `disabled` keeps it out of reach, `completed` marks one ahead as done. */
 export function StepperItem({ value, ...props }: StepperItemProps) {
+  useKeptStep({ value, disabled: props.disabled, completed: props.completed });
+
   return <Headless.StepperItem {...defined(props)} value={value} />;
 }
 

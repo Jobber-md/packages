@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { createElement as h } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { createElement as h, use } from 'react';
+import { renderToReadableStream, renderToStaticMarkup } from 'react-dom/server';
 
 import {
   Stepper,
@@ -95,4 +95,82 @@ test('an explicit undefined is as a prop left out', () => {
   const html = stepper({ value: undefined, orientation: undefined, className: undefined });
 
   assert.match(tags(html, 'stepper')[0][0], /data-orientation="horizontal"/);
+});
+
+/*
+ * React pauses between two steps as it hydrates a slow page, and ui-sdk then forgets the steps
+ * rendered so far (stepper-steps.ts). A step that waits for data stops the server's render in the
+ * same way, with no DOM. What hydrates in a browser is checked in the playground.
+ */
+const pausedStepper = async (props, items = {}) => {
+  const waits = steps.map((_, index) => new Promise((resolve) => setTimeout(resolve, index * 5)));
+
+  const Wait = ({ index, children }) => {
+    use(waits[index]);
+
+    return children;
+  };
+
+  const stream = await renderToReadableStream(
+    h(
+      Stepper,
+      { 'aria-label': 'Checkout', ...props },
+      h(
+        StepperList,
+        null,
+        steps.map((value, index) =>
+          h(
+            StepperItem,
+            { key: value, value, ...items[value] },
+            h(Wait, { index }, h(StepperTrigger), h(StepperTitle, null, value)),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  return new Response(stream).text();
+};
+
+/** Where each part of a slot says its step stands, and whether it is out of reach. */
+const statuses = (html, slot) =>
+  tags(html, slot).map(([tag]) => ({
+    status: tag.match(/data-(complete|current|upcoming)/)?.[1],
+    disabled: tag.includes('data-disabled'),
+  }));
+
+for (const { defaultValue, expected } of [
+  { defaultValue: undefined, expected: ['current', 'upcoming', 'upcoming'] },
+  { defaultValue: 'address', expected: ['current', 'upcoming', 'upcoming'] },
+  { defaultValue: 'delivery', expected: ['complete', 'current', 'upcoming'] },
+]) {
+  test(`a render paused between the steps keeps where they stand, from ${defaultValue ?? 'the first'}`, async () => {
+    const html = await pausedStepper({ defaultValue });
+
+    for (const slot of ['stepper-item', 'stepper-trigger', 'stepper-title']) {
+      assert.deepEqual(
+        statuses(html, slot).map(({ status }) => status),
+        expected,
+        slot,
+      );
+    }
+  });
+}
+
+test('a render paused between the steps keeps which are done or disabled', async () => {
+  const done = await pausedStepper({}, { delivery: { completed: true } });
+
+  assert.deepEqual(statuses(done, 'stepper-title'), [
+    { status: 'current', disabled: false },
+    { status: 'complete', disabled: false },
+    { status: 'upcoming', disabled: false },
+  ]);
+
+  const disabled = await pausedStepper({}, { delivery: { disabled: true } });
+
+  assert.deepEqual(statuses(disabled, 'stepper-title'), [
+    { status: 'current', disabled: false },
+    { status: 'upcoming', disabled: true },
+    { status: 'upcoming', disabled: false },
+  ]);
 });
