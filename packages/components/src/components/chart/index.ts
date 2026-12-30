@@ -25,7 +25,6 @@ export {
 export type { ChartOrientation, ChartPlotProps } from './chart.js';
 export { PERCENT_TICKS, valueTicks } from './chart-scale.js';
 export { chartSequentialColor, chartSeriesColor } from './chart-colors.js';
-export type { ChartPointVariant } from './chart-variants.js';
 export {
   ChartPoint,
   ChartPointDot,

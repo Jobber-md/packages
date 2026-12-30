@@ -1,13 +1,11 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
-import type { Given } from '#/sdk/loose.js';
-
-import type { ButtonSize } from './button-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export interface ButtonSkeletonProps extends ComponentProps<'div'> {
   /** A button's height, by its `size`. */
-  size?: Given<ButtonSize>;
+  size?: Look<'button'>['size'];
   /** An icon button's place: a square as tall as the button. */
   square?: boolean | undefined;
 }

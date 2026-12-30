@@ -14,9 +14,11 @@ import {
 } from 'react';
 import type { MouseEvent } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type AccordionChangeReason = 'trigger-press' | 'find-in-page' | 'imperative';
 
@@ -38,26 +40,27 @@ export type AccordionItemState = {
 
 export type AccordionProps<Value extends string = string> = Loose<
   Omit<PartProps<'div', AccordionState<Value>>, 'defaultValue' | 'onChange'>
-> & {
-  /** The open items' values, to control it. */
-  value?: Value[] | undefined;
-  /** The items open at first, when uncontrolled. */
-  defaultValue?: Value[] | undefined;
-  /** Runs when items want to open or close; `details.cancel()` stops it. */
-  onValueChange?: ((value: Value[], details: AccordionChangeDetails) => void) | undefined;
-  /** Several items open at once; otherwise opening one closes the others. */
-  multiple?: boolean | undefined;
-  /** Whether the one open item can close: true by default. */
-  collapsible?: boolean | undefined;
-  /** Stops every item from opening or closing; the triggers stay focusable. */
-  disabled?: boolean | undefined;
-  /** Closed panels stay in the page, hidden, instead of leaving it. */
-  keepMounted?: boolean | undefined;
-  /** Closed panels stay findable (`hidden="until-found"`): the browser's find in page opens them. */
-  hiddenUntilFound?: boolean | undefined;
-  /** Opens and closes its items from anywhere: `createAccordionController()`. */
-  controller?: AccordionController<Value> | undefined;
-};
+> &
+  Look<'accordion'> & {
+    /** The open items' values, to control it. */
+    value?: Value[] | undefined;
+    /** The items open at first, when uncontrolled. */
+    defaultValue?: Value[] | undefined;
+    /** Runs when items want to open or close; `details.cancel()` stops it. */
+    onValueChange?: ((value: Value[], details: AccordionChangeDetails) => void) | undefined;
+    /** Several items open at once; otherwise opening one closes the others. */
+    multiple?: boolean | undefined;
+    /** Whether the one open item can close: true by default. */
+    collapsible?: boolean | undefined;
+    /** Stops every item from opening or closing; the triggers stay focusable. */
+    disabled?: boolean | undefined;
+    /** Closed panels stay in the page, hidden, instead of leaving it. */
+    keepMounted?: boolean | undefined;
+    /** Closed panels stay findable (`hidden="until-found"`): the browser's find in page opens them. */
+    hiddenUntilFound?: boolean | undefined;
+    /** Opens and closes its items from anywhere: `createAccordionController()`. */
+    controller?: AccordionController<Value> | undefined;
+  };
 
 /** What the accordion knows of an item on the page, for a change that isn't its trigger's. */
 type RegisteredItem = {
@@ -402,7 +405,7 @@ export function Accordion<Value extends string = string>({
           'data-slot': 'accordion',
           'data-orientation': 'vertical',
           'data-disabled': disabled ? '' : undefined,
-          ...props,
+          ...withLook(props),
         },
         render,
         state,

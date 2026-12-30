@@ -1,8 +1,6 @@
 import type { ComponentProps } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
-
-import type { SkeletonVariant } from './skeleton-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * A placeholder block while content loads; size it like the content it stands in
@@ -12,10 +10,21 @@ import type { SkeletonVariant } from './skeleton-variants.js';
  */
 export function Skeleton({
   variant,
+  tone,
+  size,
+  layout,
   ...props
-}: ComponentProps<'div'> & {
-  /** Where it stands: the page without one, or the brand's strip (`brand`). */
-  variant?: Given<SkeletonVariant>;
-}) {
-  return <div data-slot="skeleton" data-variant={variant} aria-hidden {...props} />;
+}: ComponentProps<'div'> & Look<'skeleton'>) {
+  return (
+    <div
+      data-slot="skeleton"
+      data-variant={variant}
+      data-tone={tone}
+      data-size={size}
+      data-layout={layout}
+      aria-hidden
+      // Over its own look: a part's skeleton (`button-skeleton`) is this one with that part's size.
+      {...props}
+    />
+  );
 }

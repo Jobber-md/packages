@@ -3,9 +3,11 @@
 import * as Headless from '@ui-sdk/react/toast';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type { ToastData, ToastOptions, ToastType } from '@ui-sdk/react/toast';
 
@@ -210,8 +212,8 @@ export function Toaster({
 }
 
 /** One toast. Swipe it up, or press Escape on it, to dismiss it. */
-export function Toast(props: Loose<ComponentProps<typeof Headless.Toast>>) {
-  return <Headless.Toast {...defined(props)} />;
+export function Toast(props: Loose<ComponentProps<typeof Headless.Toast>> & Look<'toast'>) {
+  return <Headless.Toast {...defined(withLook(props))} />;
 }
 
 /** The toast's row: icon, body, action and close button. Hidden behind the newest toast. */

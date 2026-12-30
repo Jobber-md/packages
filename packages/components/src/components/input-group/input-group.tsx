@@ -3,20 +3,15 @@
 import * as Headless from '@ui-sdk/react/input';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-
-import type { InputGroupSize, InputGroupVariant } from './input-group-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 type HeadlessInputGroupProps = ComponentProps<typeof Headless.InputGroup>;
 
-export type InputGroupProps = Loose<HeadlessInputGroupProps> & {
-  /** Where the group sits: the page without one, or the brand's strip (`brand`). */
-  variant?: Given<InputGroupVariant>;
-  /** A control's height, or small (`sm`), or `lg`: a page's own large search. */
-  size?: Given<InputGroupSize>;
-};
+export type InputGroupProps = Loose<HeadlessInputGroupProps> & Look<'input-group'>;
 
 /**
  * An input with something inside its frame: an icon, a unit, a button. On ui-sdk: the group
@@ -35,8 +30,8 @@ export type InputGroupProps = Loose<HeadlessInputGroupProps> & {
  * the group's `data-variant` and `data-size`: `variant="brand"` on the brand's strip,
  * `size="lg"` for a page's own large search (`<InputGroup variant="brand" size="lg">`).
  */
-export function InputGroup({ variant, size, ...props }: InputGroupProps) {
-  return <Headless.InputGroup {...defined(props)} data-variant={variant} data-size={size} />;
+export function InputGroup(props: InputGroupProps) {
+  return <Headless.InputGroup {...defined(withLook(props))} />;
 }
 
 export function InputGroupAddon(props: ComponentProps<'span'>) {

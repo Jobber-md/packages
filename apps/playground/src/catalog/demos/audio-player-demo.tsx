@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { AudioPlayer, createAudioPlayerController } from '@jobber-space/components/audio-player';
-import type { AudioPlayerVariant } from '@jobber-space/components/audio-player';
+import type { AudioPlayerProps } from '@jobber-space/components/audio-player';
 import { Message, MessageBubble, MessageHeader } from '@jobber-space/components/message';
 
 /* An invented call's lines: who speaks, from when, and what. */
@@ -98,7 +98,7 @@ export function AudioPlayerDemo({
   waveform: 'file' | 'given' | 'none';
   skipSeconds: number;
   compact: boolean;
-  variant: AudioPlayerVariant | undefined;
+  variant: AudioPlayerProps['variant'];
 }) {
   const [recording] = useState(invent);
   const [at, setAt] = useState(0);

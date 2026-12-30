@@ -1,9 +1,9 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { LinkOverlayVariant } from './link-overlay-variants.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 type LinkOverlayProps = Loose<PartProps<'div'>>;
 
@@ -38,15 +38,8 @@ export function LinkOverlay({ render, ...rest }: LinkOverlayProps) {
   );
 }
 
-type LinkOverlayLinkProps = Loose<PartProps<'a'>> & {
-  /** Where keyboard focus shows: around the card without one, inside the `row`, on the `text`. */
-  variant?: Given<LinkOverlayVariant>;
-};
+type LinkOverlayLinkProps = Loose<PartProps<'a'>> & Look<'link-overlay-link'>;
 
-export function LinkOverlayLink({ variant, render, ...rest }: LinkOverlayLinkProps) {
-  return renderElement(
-    'a',
-    mergeProps({ 'data-slot': 'link-overlay-link' }, rest, { 'data-variant': variant }),
-    render,
-  );
+export function LinkOverlayLink({ render, ...rest }: LinkOverlayLinkProps) {
+  return renderElement('a', { 'data-slot': 'link-overlay-link', ...withLook(rest) }, render);
 }

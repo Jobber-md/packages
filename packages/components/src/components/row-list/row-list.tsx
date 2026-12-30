@@ -2,17 +2,14 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { RowListVariant } from './row-list-variants.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type RowPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
-export type RowListProps = RowPartProps<'ul'> & {
-  /** Rows on a card's padding without one, or with rules between them (`divided`). */
-  variant?: Given<RowListVariant>;
-};
+export type RowListProps = RowPartProps<'ul'> & Look<'row-list'>;
 
 /**
  * A list of rows, part by part: a list of tests, materials, people, results in a card or a page. No hooks, so server
@@ -44,12 +41,8 @@ export type RowListProps = RowPartProps<'ul'> & {
  * `<Card size="flush">` or a `TableFrame`. The default, `plain`, sits on a card's padding. Its
  * look is the app's CSS, by the root's `data-variant`, which the rows read by selector.
  */
-export function RowList({ variant, render, ...props }: RowListProps) {
-  return renderElement(
-    'ul',
-    mergeProps({ 'data-variant': variant }, props, { 'data-slot': 'row-list' }),
-    render,
-  );
+export function RowList({ render, ...props }: RowListProps) {
+  return renderElement('ul', { ...withLook(props), 'data-slot': 'row-list' }, render);
 }
 
 export function Row({ render, ...props }: RowPartProps<'li'>) {

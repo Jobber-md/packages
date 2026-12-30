@@ -37,7 +37,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@jobber-space/components/sidebar';
-import type { SidebarInsetVariant, SidebarVariant } from '@jobber-space/components/sidebar';
+import type { SidebarInsetProps, SidebarProps } from '@jobber-space/components/sidebar';
 
 const library = [
   { value: 'library-categories', label: 'Categories', icon: FolderIcon },
@@ -119,10 +119,10 @@ export function SidebarDemo({
   team,
   footer,
 }: {
-  variant: SidebarVariant | undefined;
+  variant: SidebarProps['variant'];
   side: 'start' | 'end';
   collapsible: 'icon' | 'none';
-  inset: SidebarInsetVariant | undefined;
+  inset: SidebarInsetProps['variant'];
   indicator: boolean;
   subItems: boolean;
   badge: boolean;

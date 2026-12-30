@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/hover-card';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   createHoverCardController,
@@ -36,12 +38,12 @@ export function HoverCardContent<Payload = unknown>({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.HoverCardContent<Payload>>>) {
+}: Loose<ComponentProps<typeof Headless.HoverCardContent<Payload>>> & Look<'hover-card-content'>) {
   return (
     <Headless.HoverCardContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }

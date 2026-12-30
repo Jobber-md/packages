@@ -3,10 +3,10 @@
 import * as Headless from '@ui-sdk/react/navigation-menu';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { NavigationMenuVariant } from './navigation-menu-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createNavigationMenuController, NavigationMenuItem } from '@ui-sdk/react/navigation-menu';
 export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
@@ -32,9 +32,9 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
  * ```
  */
 export function NavigationMenu<T extends string = string>(
-  props: Loose<ComponentProps<typeof Headless.NavigationMenu<T>>>,
+  props: Loose<ComponentProps<typeof Headless.NavigationMenu<T>>> & Look<'navigation-menu'>,
 ) {
-  return <Headless.NavigationMenu<T> {...defined(props)} />;
+  return <Headless.NavigationMenu<T> {...defined(withLook(props))} />;
 }
 
 export function NavigationMenuList(
@@ -44,14 +44,11 @@ export function NavigationMenuList(
 }
 
 export function NavigationMenuTrigger({
-  variant,
   children,
   ...props
-}: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & {
-  variant?: Given<NavigationMenuVariant>;
-}) {
+}: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & Look<'navigation-menu-link'>) {
   return (
-    <Headless.NavigationMenuTrigger data-variant={variant} {...defined(props)}>
+    <Headless.NavigationMenuTrigger {...defined(withLook(props))}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
@@ -69,12 +66,9 @@ export function NavigationMenuContent(
 }
 
 export function NavigationMenuLink({
-  variant,
   ...props
-}: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & {
-  variant?: Given<NavigationMenuVariant>;
-}) {
-  return <Headless.NavigationMenuLink data-variant={variant} {...defined(props)} />;
+}: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & Look<'navigation-menu-link'>) {
+  return <Headless.NavigationMenuLink {...defined(withLook(props))} />;
 }
 
 /** The popup: 8px below the trigger, 8px clear of the viewport edges. */
@@ -82,12 +76,13 @@ export function NavigationMenuViewport({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.NavigationMenuViewport>>) {
+}: Loose<ComponentProps<typeof Headless.NavigationMenuViewport>> &
+  Look<'navigation-menu-viewport'>) {
   return (
     <Headless.NavigationMenuViewport
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }

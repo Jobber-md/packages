@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { Calendar } from '@jobber-space/components/calendar';
-import type { CalendarSize, CalendarValue } from '@jobber-space/components/calendar';
+import type { CalendarProps, CalendarValue } from '@jobber-space/components/calendar';
 
 import { playgroundLocale } from '#/lib/locale';
 
@@ -17,7 +17,7 @@ export function CalendarDemo({
   caption,
   weekends,
 }: {
-  size: CalendarSize | undefined;
+  size: CalendarProps['size'];
   mode: 'single' | 'range';
   months: number;
   caption: 'selects' | 'label';

@@ -5,10 +5,10 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { Children, createContext, isValidElement, use } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { ComboboxSize } from './combobox-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 type Clashing = 'value' | 'defaultValue' | 'onChange' | 'onSelect';
 
@@ -133,22 +133,21 @@ export function ComboboxAddon({ align, ...props }: ComboboxAddonProps) {
 
 export type ComboboxInputProps = Loose<
   Omit<ComponentProps<typeof Headless.ComboboxInput>, 'size'>
-> & {
-  /**
-   * The chevron that opens the list, after the input: on by default for a single combobox
-   * (whose ComboboxInput brings its frame), off among chips. Ignored in a ComboboxInputGroup,
-   * which has its own buttons.
-   */
-  showTrigger?: boolean | undefined;
-  /** The button that clears the choice and the text, shown while there is something to clear. */
-  showClear?: boolean | undefined;
-  /** The chevron's name for a screen reader: "Show options" by default. */
-  triggerLabel?: string | undefined;
-  /** The clear button's name and tooltip: "Clear" by default. */
-  clearLabel?: string | undefined;
-  /** The field's height alone: 36 without one, sm 32, lg 40 px. Among chips, ComboboxChips' `size`. */
-  size?: Given<ComboboxSize>;
-};
+> &
+  Look<'combobox-input'> & {
+    /**
+     * The chevron that opens the list, after the input: on by default for a single combobox
+     * (whose ComboboxInput brings its frame), off among chips. Ignored in a ComboboxInputGroup,
+     * which has its own buttons.
+     */
+    showTrigger?: boolean | undefined;
+    /** The button that clears the choice and the text, shown while there is something to clear. */
+    showClear?: boolean | undefined;
+    /** The chevron's name for a screen reader: "Show options" by default. */
+    triggerLabel?: string | undefined;
+    /** The clear button's name and tooltip: "Clear" by default. */
+    clearLabel?: string | undefined;
+  };
 
 /**
  * The text field that filters the list. Alone, it is a single combobox's whole field: its
@@ -161,12 +160,11 @@ export function ComboboxInput({
   showClear = false,
   triggerLabel = 'Show options',
   clearLabel = 'Clear',
-  size,
   ...props
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
-  const input = <Headless.ComboboxInput {...defined(props)} data-size={size} />;
+  const input = <Headless.ComboboxInput {...defined(withLook(props))} />;
 
   if (inGroup) {
     return input;
@@ -236,10 +234,11 @@ export function ComboboxClear({
 
 type HeadlessContentProps = ComponentProps<typeof Headless.ComboboxContent>;
 
-export type ComboboxContentProps = Loose<Omit<HeadlessContentProps, 'anchor'>> & {
-  /** What it opens against instead of the frame: an element, a ref to one, a selector, a point. */
-  anchor?: HeadlessContentProps['anchor'] | RefObject<HTMLElement | null> | undefined;
-};
+export type ComboboxContentProps = Loose<Omit<HeadlessContentProps, 'anchor'>> &
+  Look<'combobox-content'> & {
+    /** What it opens against instead of the frame: an element, a ref to one, a selector, a point. */
+    anchor?: HeadlessContentProps['anchor'] | RefObject<HTMLElement | null> | undefined;
+  };
 
 /**
  * The popup: 4px off the frame (the input, or the chips), as wide, 8px clear of the
@@ -255,7 +254,7 @@ export function ComboboxContent({
     <Headless.ComboboxContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
       {...(anchor === undefined ? {} : { anchor: isRef(anchor) ? boxOf(anchor) : anchor })}
     />
   );
@@ -400,13 +399,12 @@ export function ComboboxCreate(props: Loose<ComponentProps<typeof Headless.Combo
  * chips wrap inside it with the input among them; the clear and trigger buttons go in it,
  * after the input, and lie over its end.
  */
-export function ComboboxChips({
-  size,
-  ...props
-}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: Given<ComboboxSize> }) {
+export function ComboboxChips(
+  props: Loose<ComponentProps<typeof Headless.ComboboxChips>> & Look<'combobox-input'>,
+) {
   return (
     <InChipsContext value>
-      <Headless.ComboboxChips {...defined(props)} data-size={size} />
+      <Headless.ComboboxChips {...defined(withLook(props))} />
     </InChipsContext>
   );
 }

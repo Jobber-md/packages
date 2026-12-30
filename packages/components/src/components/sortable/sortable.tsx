@@ -6,6 +6,9 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { createContext, use, useId, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 import { sortable } from './sortable.primitive.js';
 import type {
   SortableOptions,
@@ -16,7 +19,8 @@ import type {
 /* The id of the keys' hint the root keeps, which each handle is described by. */
 const HintContext = createContext<string | undefined>(undefined);
 
-export interface SortableProps extends SortableOptions, Omit<PartProps<'div'>, 'defaultValue'> {
+export interface SortableProps
+  extends SortableOptions, Omit<PartProps<'div'>, 'defaultValue'>, Look<'sortable'> {
   /**
    * How to move an item with the keys, which a screen reader hears on each handle: English by
    * default ("Press Space to pick up…"), the app's own in another language.
@@ -78,7 +82,7 @@ export function Sortable({
     controller,
   });
 
-  const root = usePart(handle, 'root', {}, { ...props, children }, 'div');
+  const root = usePart(handle, 'root', {}, { ...withLook(props), children }, 'div');
 
   return (
     <HintContext value={hintId}>

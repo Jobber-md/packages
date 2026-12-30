@@ -1,5 +1,8 @@
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 import {
   CATEGORY_MIDDLE,
   categoryLabelWidths,
@@ -34,8 +37,8 @@ import {
  * The range (`max`, `min`) and the number of categories (`count`) are the plot's, given once:
  * every mark inside takes them, and sets only its value or its category's index.
  */
-export function Chart(props: ComponentProps<'figure'>) {
-  return <figure {...props} data-slot="chart-root" />;
+export function Chart(props: ComponentProps<'figure'> & Look<'chart-root'>) {
+  return <figure {...withLook(props)} data-slot="chart-root" />;
 }
 
 export function ChartHeader(props: ComponentProps<'figcaption'>) {

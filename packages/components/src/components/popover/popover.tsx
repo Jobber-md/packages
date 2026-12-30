@@ -6,6 +6,7 @@ import { ariaKeyshortcuts, useShortcut, useShortcutHint } from '@ui-sdk/react/sh
 import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
@@ -27,6 +28,7 @@ import {
 import type { AnyPopupController, Popup, PopupController, PopupRoot } from '#/utils/popup.js';
 import { useStore } from '#/utils/store.js';
 import type { ChangeDetails } from '#/utils/store.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type PopoverOpenChangeReason =
   | 'trigger-press'
@@ -310,28 +312,29 @@ export type PopoverContentState<Payload = unknown> = {
 
 export type PopoverContentProps<Payload = unknown> = Loose<
   PartProps<'div', PopoverContentState<Payload>>
-> & {
-  /** Which side of the trigger it opens on, flipped when there's no room: bottom by default. */
-  side?: PopupSide | undefined;
-  align?: PopupAlign | undefined;
-  /** The gap to the trigger, in pixels: 8 by default. */
-  sideOffset?: number | undefined;
-  alignOffset?: number | undefined;
-  /** Room kept from the viewport's edges, in pixels: 8 by default. */
-  collisionPadding?: number | undefined;
-  arrowPadding?: number | undefined;
-  /** What it stands against instead of its trigger: an element, a selector, a point, a box. */
-  anchor?: PopupAnchor | null | undefined;
-  /**
-   * Where focus goes when it opens: its first control by default (the panel itself after a tap,
-   * so no on-screen keyboard rises), `"none"` to leave it where it is. Opening on hover never moves it.
-   */
-  initialFocus?: PopoverFocusTarget | undefined;
-  /** Where focus goes when it closes with focus inside: the trigger by default. */
-  finalFocus?: PopoverFocusTarget | undefined;
-  /** Stays in the page, hidden, while closed, so its content keeps its state. */
-  keepMounted?: boolean | undefined;
-};
+> &
+  Look<'popover-content'> & {
+    /** Which side of the trigger it opens on, flipped when there's no room: bottom by default. */
+    side?: PopupSide | undefined;
+    align?: PopupAlign | undefined;
+    /** The gap to the trigger, in pixels: 8 by default. */
+    sideOffset?: number | undefined;
+    alignOffset?: number | undefined;
+    /** Room kept from the viewport's edges, in pixels: 8 by default. */
+    collisionPadding?: number | undefined;
+    arrowPadding?: number | undefined;
+    /** What it stands against instead of its trigger: an element, a selector, a point, a box. */
+    anchor?: PopupAnchor | null | undefined;
+    /**
+     * Where focus goes when it opens: its first control by default (the panel itself after a tap,
+     * so no on-screen keyboard rises), `"none"` to leave it where it is. Opening on hover never moves it.
+     */
+    initialFocus?: PopoverFocusTarget | undefined;
+    /** Where focus goes when it closes with focus inside: the trigger by default. */
+    finalFocus?: PopoverFocusTarget | undefined;
+    /** Stays in the page, hidden, while closed, so its content keeps its state. */
+    keepMounted?: boolean | undefined;
+  };
 
 const focusable =
   'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
@@ -546,7 +549,7 @@ export function PopoverContent<Payload = unknown>({
 
   return renderElement(
     'div',
-    mergeProps(own, props, {
+    mergeProps(own, withLook(props), {
       ref: setNode,
       // A class that sets `display` doesn't show it while closed.
       style: (state: PopoverContentState<Payload>) => ({

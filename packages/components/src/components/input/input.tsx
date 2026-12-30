@@ -3,9 +3,10 @@
 import * as Headless from '@ui-sdk/react/input';
 import type { ComponentProps } from 'react';
 
-import type { ControlSize } from '#/components/input/control-size.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 // Its controller, ui-sdk's: sets the value or focuses it from outside.
 export { createInputController } from '@ui-sdk/react/input';
@@ -13,10 +14,7 @@ export type { InputController } from '@ui-sdk/react/input';
 
 type HeadlessInputProps = ComponentProps<typeof Headless.Input>;
 
-export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & {
-  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
-  size?: Given<ControlSize>;
-};
+export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & Look<'input'>;
 
 /**
  * On ui-sdk: a native `<input>`, wired to the Field it's in (its label, description, error
@@ -24,6 +22,6 @@ export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & {
  * details)` control it; a native `onChange` still works. Its `data-slot` is `input`; its look is
  * the app's CSS, by `data-size`.
  */
-export function Input({ size, ...props }: InputProps) {
-  return <Headless.Input {...defined(props)} data-size={size} />;
+export function Input(props: InputProps) {
+  return <Headless.Input {...defined(withLook(props))} />;
 }

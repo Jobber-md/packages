@@ -9,4 +9,3 @@ export {
   NavigationMenuViewport,
 } from './navigation-menu.js';
 export type { NavigationMenuController } from './navigation-menu.js';
-export type { NavigationMenuVariant } from './navigation-menu-variants.js';

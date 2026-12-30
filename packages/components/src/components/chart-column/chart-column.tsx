@@ -6,6 +6,8 @@ import {
   COLUMN_START,
   valueVars,
 } from '#/components/chart/chart-scale.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /*
  * The room on each side of a band, 14% of it: the groups stand apart. In the band's place,
@@ -53,8 +55,8 @@ const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
  * </ChartPlot>
  * ```
  */
-export function ChartColumns(props: ComponentProps<'div'>) {
-  return <div data-slot="chart-columns" aria-hidden {...props} />;
+export function ChartColumns(props: ComponentProps<'div'> & Look<'chart-columns'>) {
+  return <div data-slot="chart-columns" aria-hidden {...withLook(props)} />;
 }
 
 export interface ChartColumnGroupProps extends ComponentProps<'div'> {

@@ -7,4 +7,3 @@ export type {
   DateMatchers,
   HourCycle,
 } from './date-input.js';
-export type { DateInputSize } from './date-input-variants.js';

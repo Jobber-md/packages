@@ -9,11 +9,11 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-
-import type { DialogSize } from './dialog-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createDialogController, DialogClose, DialogTrigger } from '@ui-sdk/react/dialog';
 export type { DialogController, DialogOpenChangeDetails } from '@ui-sdk/react/dialog';
@@ -53,13 +53,11 @@ export function DialogBackdrop(props: Loose<ComponentProps<typeof Headless.Dialo
  * The dialog itself, without the body: for a layout of its own (a window whose parts
  * scroll, the command menu), next to a DialogBackdrop.
  */
-export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> & {
-  /** How wide it may grow, by the app's names. */
-  size?: Given<DialogSize>;
-};
+export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> &
+  Look<'dialog-content'>;
 
-export function DialogPopup({ size, ...props }: DialogPopupProps) {
-  return <Headless.DialogContent data-size={size} {...defined(props)} />;
+export function DialogPopup(props: DialogPopupProps) {
+  return <Headless.DialogContent {...defined(withLook(props))} />;
 }
 
 /**

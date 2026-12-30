@@ -25,15 +25,11 @@ import {
   TooltipTrigger,
 } from '#/components/tooltip/tooltip.js';
 import type { TooltipController } from '#/components/tooltip/tooltip.js';
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type {
-  SidebarCollapsible,
-  SidebarInsetVariant,
-  SidebarSide,
-  SidebarVariant,
-} from './sidebar-variants.js';
+import type { SidebarCollapsible, SidebarSide } from './sidebar-variants.js';
 import {
   MOBILE_QUERY,
   sidebarCollapsed,
@@ -307,11 +303,9 @@ function SidebarTriggerButton({
 
 // ---------------------------------------------------------------- sidebar
 
-export interface SidebarProps extends ComponentProps<'nav'> {
+export interface SidebarProps extends ComponentProps<'nav'>, Look<'sidebar'> {
   /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
-  /** How it looks, by the app's names: say, `flush`, against the page's edge. */
-  variant?: Given<SidebarVariant>;
 }
 
 /**
@@ -344,7 +338,7 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * SidebarBrand; what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar
  * leaves it.
  */
-export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...props }: SidebarProps) {
+export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: SidebarProps) {
   const { handle, side, collapsible } = useSidebarContext();
   const { mobile } = useWidth();
   const mobileOpen = useDrawerOpen(handle);
@@ -360,7 +354,12 @@ export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...prop
           aria-label={drawerLabel}
           side={side}
         >
-          <SidebarNavElement handle={handle} data-side={side} {...props}>
+          {/* The variant is how it stands beside the page, which the drawer covers. */}
+          <SidebarNavElement
+            handle={handle}
+            data-side={side}
+            {...withLook({ ...props, variant: undefined })}
+          >
             {children}
           </SidebarNavElement>
         </SidebarDrawer>
@@ -371,10 +370,9 @@ export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...prop
   return (
     <SidebarNavElement
       handle={handle}
-      data-variant={variant}
       data-side={side}
       data-collapsible={collapsible}
-      {...props}
+      {...withLook(props)}
     >
       {children}
     </SidebarNavElement>
@@ -383,10 +381,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...prop
 
 // ---------------------------------------------------------------- inset
 
-export interface SidebarInsetProps extends ComponentProps<'main'> {
-  /** How it looks, by the app's names: say, `inset`, a panel off the window's edges. */
-  variant?: Given<SidebarInsetVariant>;
-}
+export interface SidebarInsetProps extends ComponentProps<'main'>, Look<'sidebar-inset'> {}
 
 /**
  * The page beside the sidebar, its `<main>`: it takes the room the sidebar leaves in the
@@ -411,10 +406,10 @@ export interface SidebarInsetProps extends ComponentProps<'main'> {
  * `data-side` and `data-variant` on it say where the sidebar stands and how the page looks,
  * for what an app's own page reads.
  */
-export function SidebarInset({ variant, ...props }: SidebarInsetProps) {
+export function SidebarInset(props: SidebarInsetProps) {
   const { side } = useSidebarContext();
 
-  return <main data-slot="sidebar-inset" data-side={side} data-variant={variant} {...props} />;
+  return <main data-slot="sidebar-inset" data-side={side} {...withLook(props)} />;
 }
 
 /* The <nav>, the primitive's root (`data-slot="sidebar"`): beside the page or in the drawer. */

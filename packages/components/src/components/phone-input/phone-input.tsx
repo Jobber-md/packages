@@ -20,10 +20,11 @@ import {
   SelectList,
 } from '#/components/select/select.js';
 import { useLocale } from '#/locale/locale.js';
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { LookAxis } from '#/variants/variant-lists.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type { PhoneInputSize } from './phone-input-variants.js';
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.primitive.js';
 import type { PhoneCountry, PhoneInputOptions } from './phone-input.primitive.js';
 
@@ -52,44 +53,45 @@ type InputProps = ComponentProps<typeof InputGroupInput>;
 export type PhoneInputProps = Omit<
   InputProps,
   'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'type' | 'className' | 'size'
-> & {
-  /** The number as E.164 (`+37369123456`), `''` while blank. Pass it to control the input. */
-  value?: string | undefined;
-  /** The number it starts with, when uncontrolled. */
-  defaultValue?: string | undefined;
-  /** With the E.164 of what is typed, `''` while it is blank or its country still a `+…`. */
-  onValueChange?: PhoneInputOptions['onValueChange'];
-  /** Sets the number or the country from code (`createPhoneInputController`). */
-  controller?: PhoneInputOptions['controller'];
-  /** The country of a blank input (`MD`); the first suggested one too. */
-  defaultCountry?: string | undefined;
-  /** The countries it offers, and a pasted number may switch to; every one by default. */
-  countries?: readonly string[] | undefined;
-  /** The countries at the top of the list, after `defaultCountry`: the ones the app sees most. */
-  suggested?: readonly string[] | undefined;
-  /** The language of the countries' names; the LocaleProvider's by default, else the page's `lang`. */
-  locale?: string | undefined;
-  /**
-   * When the input is left holding a number its country has none like, and again once it's
-   * typed in again or gets another `value`: the form may say so. The input is `aria-invalid`
-   * meanwhile.
-   */
-  onInvalidChange?: ((invalid: boolean) => void) | undefined;
-  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
-  size?: Given<PhoneInputSize>;
-  /** Classes of the group around the button and the input. */
-  className?: string | undefined;
-  /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
-  countryLabel?: ((name: string | undefined) => string) | undefined;
-  /** The search field's name and placeholder: "Search countries" by default. */
-  searchLabel?: string | undefined;
-  /** What the list says when the search finds nothing: "No countries found." by default. */
-  emptyText?: string | undefined;
-  /** The heading over `defaultCountry` and `suggested`: "Suggested" by default. */
-  suggestedLabel?: string | undefined;
-  /** The heading over the rest: "All countries" by default. */
-  allLabel?: string | undefined;
-};
+> &
+  // The four alone: an attribute given to it (`data-1p-ignore`) is its input's, so an axis of the
+  // app's own would be too, and the box takes it by `className`.
+  Pick<Look<'phone-input'>, LookAxis> & {
+    /** The number as E.164 (`+37369123456`), `''` while blank. Pass it to control the input. */
+    value?: string | undefined;
+    /** The number it starts with, when uncontrolled. */
+    defaultValue?: string | undefined;
+    /** With the E.164 of what is typed, `''` while it is blank or its country still a `+…`. */
+    onValueChange?: PhoneInputOptions['onValueChange'];
+    /** Sets the number or the country from code (`createPhoneInputController`). */
+    controller?: PhoneInputOptions['controller'];
+    /** The country of a blank input (`MD`); the first suggested one too. */
+    defaultCountry?: string | undefined;
+    /** The countries it offers, and a pasted number may switch to; every one by default. */
+    countries?: readonly string[] | undefined;
+    /** The countries at the top of the list, after `defaultCountry`: the ones the app sees most. */
+    suggested?: readonly string[] | undefined;
+    /** The language of the countries' names; the LocaleProvider's by default, else the page's `lang`. */
+    locale?: string | undefined;
+    /**
+     * When the input is left holding a number its country has none like, and again once it's
+     * typed in again or gets another `value`: the form may say so. The input is `aria-invalid`
+     * meanwhile.
+     */
+    onInvalidChange?: ((invalid: boolean) => void) | undefined;
+    /** Classes of the group around the button and the input. */
+    className?: string | undefined;
+    /** The country button's name, from the chosen country's: "Country: Portugal" by default. */
+    countryLabel?: ((name: string | undefined) => string) | undefined;
+    /** The search field's name and placeholder: "Search countries" by default. */
+    searchLabel?: string | undefined;
+    /** What the list says when the search finds nothing: "No countries found." by default. */
+    emptyText?: string | undefined;
+    /** The heading over `defaultCountry` and `suggested`: "Suggested" by default. */
+    suggestedLabel?: string | undefined;
+    /** The heading over the rest: "All countries" by default. */
+    allLabel?: string | undefined;
+  };
 
 /*
  * The number's field: the primitive's input, rendered as the kit's InputGroupInput (with the
@@ -133,7 +135,10 @@ export function PhoneInput({
   locale,
   onInvalidChange,
   controller,
+  variant,
+  tone,
   size,
+  layout,
   className,
   name,
   form,
@@ -261,7 +266,7 @@ export function PhoneInput({
       render: (
         <HeadlessInputGroup
           render={withSlot('phone-input', 'div', undefined)}
-          data-size={size}
+          {...withLook({ variant, tone, size, layout })}
           {...(className !== undefined && { className })}
         />
       ),

@@ -35,4 +35,3 @@ export type {
   ComboboxItemProps,
   ComboboxChipProps,
 } from './combobox.js';
-export type { ComboboxSize } from './combobox-variants.js';

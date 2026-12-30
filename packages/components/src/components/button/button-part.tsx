@@ -7,10 +7,10 @@ import { useEffect, useState } from 'react';
 import type { MouseEvent, ReactNode, Ref } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
 import { isPromiseLike } from '#/sdk/reporting-failures.js';
-
-import type { ButtonSize, ButtonTone, ButtonVariant } from './button-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** What `className`, `style`, `render` and children of a function read. */
 export type ButtonState = {
@@ -20,34 +20,29 @@ export type ButtonState = {
   pending: boolean;
 };
 
-export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'>> & {
-  /** How it looks, by the app's names: the slot's own look without one. */
-  variant?: Given<ButtonVariant>;
-  /** What it means, and its colours, by the app's names. */
-  tone?: Given<ButtonTone>;
-  /** How tall it is, by the app's names. */
-  size?: Given<ButtonSize>;
-  /**
-   * Holds it pending from outside, for work it doesn't start itself: a form's submit button
-   * while the form sends, a button whose mutation runs elsewhere. The same state as an
-   * `onClick` promise gives, and the two make one wait: pending while `loading` is true or
-   * its own promise runs, whichever ends later, announced once.
-   */
-  loading?: boolean | undefined;
-  /**
-   * Keeps a disabled button in the Tab order, `aria-disabled` instead of the native attribute,
-   * so it holds focus while it becomes disabled and can host a tooltip that says why.
-   */
-  focusableWhenDisabled?: boolean | undefined;
-  /** What a screen reader hears once it has been pending for a second: "Loading" by default. */
-  pendingAnnouncement?: string | undefined;
-  /** A press. A promise it returns keeps the button pending until it settles. */
-  onClick?: ((event: MouseEvent<HTMLButtonElement>) => unknown) | undefined;
-  ref?: Ref<HTMLButtonElement> | undefined;
-};
+export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'>> &
+  Look<'button'> & {
+    /**
+     * Holds it pending from outside, for work it doesn't start itself: a form's submit button
+     * while the form sends, a button whose mutation runs elsewhere. The same state as an
+     * `onClick` promise gives, and the two make one wait: pending while `loading` is true or
+     * its own promise runs, whichever ends later, announced once.
+     */
+    loading?: boolean | undefined;
+    /**
+     * Keeps a disabled button in the Tab order, `aria-disabled` instead of the native attribute,
+     * so it holds focus while it becomes disabled and can host a tooltip that says why.
+     */
+    focusableWhenDisabled?: boolean | undefined;
+    /** What a screen reader hears once it has been pending for a second: "Loading" by default. */
+    pendingAnnouncement?: string | undefined;
+    /** A press. A promise it returns keeps the button pending until it settles. */
+    onClick?: ((event: MouseEvent<HTMLButtonElement>) => unknown) | undefined;
+    ref?: Ref<HTMLButtonElement> | undefined;
+  };
 
 /** What a button of another part is given: a Button's props without its look, which the part's slot has. */
-export type ButtonPartProps = Omit<ButtonProps, 'variant' | 'tone' | 'size'>;
+export type ButtonPartProps = Omit<ButtonProps, keyof Look<'button'>>;
 
 /** How long a wait runs before a screen reader hears of it, as ui-sdk's buttons wait. */
 const PENDING_ANNOUNCE_DELAY = 1000;
@@ -60,9 +55,6 @@ const PENDING_ANNOUNCE_DELAY = 1000;
  */
 export function ButtonPart({
   slot,
-  variant,
-  tone,
-  size,
   loading = false,
   disabled = false,
   focusableWhenDisabled = false,
@@ -136,7 +128,7 @@ export function ButtonPart({
   return renderElement(
     'button',
     {
-      ...props,
+      ...withLook(props),
       // A button outside a form's submit unless asked; a link takes none.
       type: type ?? (native ? 'button' : undefined),
       disabled: nativelyDisabled ? true : undefined,
@@ -147,9 +139,6 @@ export function ButtonPart({
       'aria-busy': pending ? 'true' : undefined,
       'data-disabled': disabled ? '' : undefined,
       'data-pending': pending ? '' : undefined,
-      'data-variant': variant,
-      'data-tone': tone,
-      'data-size': size,
       'data-slot': slot,
       onClick: press,
       children: content,

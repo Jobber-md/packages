@@ -20,4 +20,3 @@ export type {
   AlertDialogActionProps,
   AlertDialogCancelProps,
 } from './alert-dialog.js';
-export type { AlertDialogActionTone, AlertDialogSize } from './alert-dialog-variants.js';

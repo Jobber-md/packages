@@ -11,9 +11,3 @@ export {
   TableRow,
 } from './table.js';
 export type { TableProps, TableHeadProps, TableCellProps } from './table.js';
-export type {
-  TableCellVariant,
-  TableHeadVariant,
-  TableLayout,
-  TableSize,
-} from './table-variants.js';

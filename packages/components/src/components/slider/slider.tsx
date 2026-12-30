@@ -8,8 +8,10 @@ import type { ComponentProps } from 'react';
 import { repeat } from '@jobber-space/utils/arrays';
 
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createSliderController } from '@ui-sdk/react/slider';
 export type { SliderController } from '@ui-sdk/react/slider';
@@ -19,13 +21,14 @@ type HeadlessSliderProps<Value extends number | number[]> = SliderOptions<Value>
 
 export type SliderProps<Value extends number | number[] = number | number[]> = Loose<
   HeadlessSliderProps<Value>
-> & {
-  /**
-   * Without children, the names of the thumbs it draws, one per value: a range's are
-   * "Minimum" and "Maximum" by default; a single thumb is named by the Field's label.
-   */
-  thumbLabels?: readonly string[] | undefined;
-};
+> &
+  Look<'slider'> & {
+    /**
+     * Without children, the names of the thumbs it draws, one per value: a range's are
+     * "Minimum" and "Maximum" by default; a single thumb is named by the Field's label.
+     */
+    thumbLabels?: readonly string[] | undefined;
+  };
 
 /**
  * `Value` is a number for one thumb, an array for a range.
@@ -69,7 +72,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
   const count = Array.isArray(given) ? given.length : 1;
 
   return (
-    <Headless.Slider<Value> {...defined(props)} locale={useLocale(locale)}>
+    <Headless.Slider<Value> {...defined(withLook(props))} locale={useLocale(locale)}>
       {children ?? (
         <SliderControl>
           <SliderTrack>

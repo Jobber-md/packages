@@ -9,6 +9,9 @@ import type { Loose } from '#/sdk/loose.js';
 export { createTreeController, TreeGroup } from '@ui-sdk/react/tree';
 import { TreeGroup } from '@ui-sdk/react/tree';
 import type { TreeItemData } from '@ui-sdk/react/tree';
+
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
 
 /**
@@ -35,9 +38,9 @@ export type { TreeController, TreeItemData } from '@ui-sdk/react/tree';
 export function Tree<Mode extends Headless.TreeMode = 'single'>({
   children,
   ...props
-}: Loose<ComponentProps<typeof Headless.Tree<Mode>>>) {
+}: Loose<ComponentProps<typeof Headless.Tree<Mode>>> & Look<'tree'>) {
   return (
-    <Headless.Tree<Mode> {...defined<ComponentProps<typeof Headless.Tree<Mode>>>(props)}>
+    <Headless.Tree<Mode> {...defined<ComponentProps<typeof Headless.Tree<Mode>>>(withLook(props))}>
       {children ?? (props.items ? <TreeItems items={props.items} /> : null)}
     </Headless.Tree>
   );

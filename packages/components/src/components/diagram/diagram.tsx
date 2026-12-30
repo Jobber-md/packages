@@ -6,16 +6,11 @@ import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Toolbar, ToolbarButton } from '#/components/toolbar/toolbar.js';
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type {
-  DiagramBackground,
-  DiagramEdgeTone,
-  DiagramEdgeVariant,
-  DiagramEdgeSize,
-  DiagramPosition,
-} from './diagram-variants.js';
+import type { DiagramPosition } from './diagram-variants.js';
 import { diagram } from './diagram.primitive.js';
 import type {
   DiagramBend,
@@ -41,7 +36,9 @@ const TreeContext = createContext(false);
 /* What the parts call on the diagram: one object for its life, so the context never changes. */
 const ApiContext = createContext<{ scheduleLayout: () => void } | null>(null);
 
-export interface DiagramProps extends DiagramOptions, Omit<PartProps<'div'>, 'defaultValue'> {}
+/** Its `layout` is what places the nodes, so the look has the other axes. */
+export interface DiagramProps
+  extends DiagramOptions, Omit<PartProps<'div'>, 'defaultValue'>, Omit<Look<'diagram'>, 'layout'> {}
 
 /**
  * The canvas's state and what's around it: give it the nodes' positions and take the new ones
@@ -184,12 +181,16 @@ export function Diagram({
     controller,
   });
 
-  return <ApiContext value={handle.api}>{usePart(handle, 'root', {}, props, 'div')}</ApiContext>;
+  return (
+    <ApiContext value={handle.api}>
+      {usePart(handle, 'root', {}, withLook(props), 'div')}
+    </ApiContext>
+  );
 }
 
 export interface DiagramSurfaceProps extends PartProps<'div'> {
   /** What is behind the nodes, by the app's names. */
-  background?: Given<DiagramBackground>;
+  background?: Look<'diagram-background'>['variant'];
 }
 
 /**
@@ -216,7 +217,7 @@ export function DiagramSurface({ background, children, ...props }: DiagramSurfac
   );
 }
 
-function DiagramBackground({ background }: { background: Given<DiagramBackground> }) {
+function DiagramBackground({ background }: Pick<DiagramSurfaceProps, 'background'>) {
   // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
   const look = { 'data-variant': background };
 
@@ -464,11 +465,11 @@ export interface DiagramEdgeProps extends Omit<
    */
   bend?: DiagramBend | undefined;
   /** Its colour: a subtle grey (`neutral`) without one. */
-  tone?: Given<DiagramEdgeTone>;
+  tone?: Look<'diagram-edge-drawing'>['tone'];
   /** Whole without one, or dashed. */
-  variant?: Given<DiagramEdgeVariant>;
+  variant?: Look<'diagram-edge'>['variant'];
   /** 1.5px without one, or 2.5px (`strong`), whatever the zoom. */
-  size?: Given<DiagramEdgeSize>;
+  size?: Look<'diagram-edge'>['size'];
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
   /** A label on its middle, `DiagramEdgeLabel`. */

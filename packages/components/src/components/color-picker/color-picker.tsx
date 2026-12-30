@@ -3,14 +3,16 @@
 import * as Headless from '@ui-sdk/react/color-picker';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 export { createColorPickerController } from '@ui-sdk/react/color-picker';
 export type { ColorPickerController, ColorPickerSpace } from '@ui-sdk/react/color-picker';
 
 type HeadlessColorPickerProps = ComponentProps<typeof Headless.ColorPicker>;
 
-export type ColorPickerProps = Loose<HeadlessColorPickerProps>;
+export type ColorPickerProps = Loose<HeadlessColorPickerProps> & Look<'color-picker'>;
 
 /**
  * On ui-sdk: a group whose parts edit one colour, every part optional. The value is a CSS
@@ -39,7 +41,7 @@ export type ColorPickerProps = Loose<HeadlessColorPickerProps>;
  * In a popup, a `Popover` goes inside the picker, with a ColorPickerSwatch in its trigger.
  */
 export function ColorPicker(props: ColorPickerProps) {
-  return <Headless.ColorPicker {...defined(props)} />;
+  return <Headless.ColorPicker {...defined(withLook(props))} />;
 }
 
 type HeadlessAreaProps = ComponentProps<typeof Headless.ColorPickerArea>;

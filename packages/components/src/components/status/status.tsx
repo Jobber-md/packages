@@ -1,29 +1,9 @@
 import type { ComponentProps } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-/** The word's type, and the dot's size, by the app's names. */
-export type StatusSize = SlotVariant<'status', 'size'>;
-
-/**
- * How a long label goes on, by the app's names: say, `wrap`, on the next line.
- */
-export type StatusLayout = SlotVariant<'status', 'layout'>;
-
-/**
- * Where a dot stands, by the app's names: say, in the `corner` of an icon button.
- */
-export type StatusIndicatorLayout = SlotVariant<'status-indicator', 'layout'>;
-
-export interface StatusProps extends ComponentProps<'span'> {
-  /** The state's meaning, and its dot's colour: neutral by default. */
-  tone?: Given<SlotVariant<'status', 'tone'>>;
-  /** The word's type, and the dot's size. */
-  size?: Given<StatusSize>;
-  /** A long label: cut with an ellipsis without one, or on the next line (`wrap`). */
-  layout?: Given<StatusLayout>;
-}
+export interface StatusProps extends ComponentProps<'span'>, Look<'status'> {}
 
 /**
  * A record's state as a dot and a word, for tables and lists. The word is the root's
@@ -42,34 +22,20 @@ export interface StatusProps extends ComponentProps<'span'> {
  *
  * Its look is the app's CSS, by the root's and the indicator's `data-*`.
  */
-export function Status({ tone, size, layout, ...props }: StatusProps) {
-  return (
-    <span data-tone={tone} data-size={size} data-layout={layout} {...props} data-slot="status" />
-  );
+export function Status(props: StatusProps) {
+  return <span {...withLook(props)} data-slot="status" />;
 }
 
-export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'children'> {
-  /** Its colour on its own; inside a Status, the Status's. Neutral by default. */
-  tone?: Given<SlotVariant<'status-indicator', 'tone'>>;
-  /** Its size on its own; inside a Status, the Status's. */
-  size?: Given<StatusSize>;
-  /** In the flow without one, or in the `corner` of an icon button. */
-  layout?: Given<StatusIndicatorLayout>;
+export interface StatusIndicatorProps
+  extends Omit<ComponentProps<'span'>, 'children'>, Omit<Look<'status-indicator'>, 'size'> {
+  /** As its Status is: the sizes are that one's. */
+  size?: Look<'status'>['size'];
 }
 
 /**
  * The dot. Decorative: the word next to it, or the button's `aria-label` for a corner dot,
  * says the same.
  */
-export function StatusIndicator({ tone, size, layout, ...props }: StatusIndicatorProps) {
-  return (
-    <span
-      data-tone={tone}
-      data-size={size}
-      data-layout={layout}
-      aria-hidden
-      {...props}
-      data-slot="status-indicator"
-    />
-  );
+export function StatusIndicator(props: StatusIndicatorProps) {
+  return <span aria-hidden {...withLook(props)} data-slot="status-indicator" />;
 }

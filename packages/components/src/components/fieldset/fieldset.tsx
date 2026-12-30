@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 type HeadlessFieldSetProps = ComponentProps<typeof Headless.FieldSet>;
 
@@ -22,8 +24,8 @@ type HeadlessFieldSetProps = ComponentProps<typeof Headless.FieldSet>;
  *
  * Their `data-slot` is ui-sdk's: `field-set`, `field-legend`; their look is the app's CSS.
  */
-export function FieldSet(props: Loose<HeadlessFieldSetProps>) {
-  return <Headless.FieldSet {...defined(props)} />;
+export function FieldSet(props: Loose<HeadlessFieldSetProps> & Look<'field-set'>) {
+  return <Headless.FieldSet {...defined(withLook(props))} />;
 }
 
 type HeadlessFieldLegendProps = ComponentProps<typeof Headless.FieldLegend>;

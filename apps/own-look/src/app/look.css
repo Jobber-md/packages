@@ -234,6 +234,10 @@ main > ul > li {
     border-color: var(--alarm);
     color: var(--alarm);
   }
+
+  &[data-rule='double'] {
+    border-left-style: double;
+  }
 }
 
 [data-slot='alert-title'] {

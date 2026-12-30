@@ -3,10 +3,10 @@
 import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { ToggleGroupVariant } from './toggle-group-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 // Its controller, ui-sdk's: sets the pressed values from outside.
 export { createToggleGroupController } from '@ui-sdk/react/toggle';
@@ -14,12 +14,8 @@ export type { ToggleGroupController } from '@ui-sdk/react/toggle';
 
 export type ToggleGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Headless.ToggleGroup<Value>>
-> & {
-  /**
-   * How it looks alone, by the app's names: say, `separate`, a row of toggle buttons. Whether a choice can be taken back is `deselectable`.
-   */
-  variant?: Given<ToggleGroupVariant>;
-};
+> &
+  Look<'toggle-group'>;
 
 /**
  * Toggles that belong together, on ui-sdk; `Value` is inferred from `value`, `defaultValue`
@@ -41,15 +37,8 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
  * read it from there.
  */
 export function ToggleGroup<Value extends string = string>({
-  variant,
   deselectable = false,
   ...props
 }: ToggleGroupProps<Value>) {
-  return (
-    <Headless.ToggleGroup<Value>
-      deselectable={deselectable}
-      {...defined(props)}
-      data-variant={variant}
-    />
-  );
+  return <Headless.ToggleGroup<Value> deselectable={deselectable} {...defined(withLook(props))} />;
 }

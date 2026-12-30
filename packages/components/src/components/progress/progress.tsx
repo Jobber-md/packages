@@ -6,8 +6,9 @@ import { createContext, use, useId } from 'react';
 import type { CSSProperties } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete';
 
@@ -28,26 +29,25 @@ type ProgressFormat = Intl.NumberFormatOptions | ((value: number) => string);
 
 type ValueLabelDetails = { formatted: string; percent: number | null; min: number; max: number };
 
-export type ProgressProps = Loose<PartProps<'div', ProgressState>> & {
-  /** How far the work has come, between `min` and `max`; null (the default) while unknown. */
-  value?: number | null | undefined;
-  /** The lowest value: 0 by default. */
-  min?: number | undefined;
-  /** The highest value: 100 by default. */
-  max?: number | undefined;
-  /**
-   * How the value reads, for screen readers and ProgressValue: `Intl.NumberFormat` options, or a
-   * function of the value. A percent style (the default) shows where the value sits between `min`
-   * and `max`; any other shows the value itself (`{ style: 'unit', unit: 'gigabyte' }`).
-   */
-  format?: ProgressFormat | undefined;
-  /** The locale the value is formatted in, over the LocaleProvider's. */
-  locale?: string | undefined;
-  /** What a screen reader hears for the value when the formatted one says too little: "3 of 12 files". */
-  getValueLabel?: ((value: number | null, details: ValueLabelDetails) => string) | undefined;
-  /** The fill's colour: primary by default. */
-  tone?: Given<SlotVariant<'progress', 'tone'>>;
-};
+export type ProgressProps = Loose<PartProps<'div', ProgressState>> &
+  Look<'progress'> & {
+    /** How far the work has come, between `min` and `max`; null (the default) while unknown. */
+    value?: number | null | undefined;
+    /** The lowest value: 0 by default. */
+    min?: number | undefined;
+    /** The highest value: 100 by default. */
+    max?: number | undefined;
+    /**
+     * How the value reads, for screen readers and ProgressValue: `Intl.NumberFormat` options, or a
+     * function of the value. A percent style (the default) shows where the value sits between `min`
+     * and `max`; any other shows the value itself (`{ style: 'unit', unit: 'gigabyte' }`).
+     */
+    format?: ProgressFormat | undefined;
+    /** The locale the value is formatted in, over the LocaleProvider's. */
+    locale?: string | undefined;
+    /** What a screen reader hears for the value when the formatted one says too little: "3 of 12 files". */
+    getValueLabel?: ((value: number | null, details: ValueLabelDetails) => string) | undefined;
+  };
 
 type ProgressContextValue = {
   labelId: string;
@@ -115,7 +115,6 @@ export function Progress({
   format: givenFormat,
   locale: givenLocale,
   getValueLabel,
-  tone,
   render,
   style,
   children,
@@ -168,7 +167,6 @@ export function Progress({
     'aria-valuetext': valueText,
     'aria-labelledby': named ? undefined : labelId,
     'data-slot': 'progress',
-    'data-tone': tone,
     ...progress.attributes,
   };
 
@@ -179,7 +177,7 @@ export function Progress({
     'div',
     {
       ...own,
-      ...props,
+      ...withLook(props),
       style: (state: ProgressState) => ({
         ...variable,
         ...(typeof style === 'function' ? style(state) : style),

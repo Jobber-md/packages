@@ -1,6 +1,9 @@
 import type { ComponentProps, ReactNode } from 'react';
 
-export interface SkipNavProps extends ComponentProps<'a'> {
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
+export interface SkipNavProps extends ComponentProps<'a'>, Look<'skip-nav'> {
   /** The fragment of the page's main content, `#content`: give that element the id and `tabIndex={-1}`. */
   href: `#${string}`;
   /** What it says, "Skip to content" by default: an app in another language passes its own. */
@@ -23,7 +26,7 @@ export interface SkipNavProps extends ComponentProps<'a'> {
  */
 export function SkipNav({ children = 'Skip to content', ...props }: SkipNavProps) {
   return (
-    <a data-slot="skip-nav" {...props}>
+    <a data-slot="skip-nav" {...withLook(props)}>
       {children}
     </a>
   );

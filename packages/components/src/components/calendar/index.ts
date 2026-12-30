@@ -8,4 +8,3 @@ export type {
 export { CalendarSkeleton } from './calendar-skeleton.js';
 export type { CalendarSkeletonProps } from './calendar-skeleton.js';
 export type { CalendarValue, DateMatchers } from '@ui-sdk/react/calendar';
-export type { CalendarSize } from './calendar-variants.js';

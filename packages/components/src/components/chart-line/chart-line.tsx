@@ -9,8 +9,11 @@ import {
   VALUE_TOP,
   valueVars,
 } from '#/components/chart/chart-scale.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-export interface ChartLineProps extends Omit<ComponentProps<'svg'>, 'color' | 'values'> {
+export interface ChartLineProps
+  extends Omit<ComponentProps<'svg'>, 'color' | 'values'>, Look<'chart-line'> {
   /** One per category, in order; `null` leaves a gap. */
   values: readonly (number | null)[];
   /** The y axis's range, when not the plot's (ChartPlot's `max` and `min`): 0–100 by default. */
@@ -50,7 +53,7 @@ export function ChartLine({
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         style={{ ...plotVars(max, min), ...style }}
-        {...props}
+        {...withLook(props)}
       >
         <path
           data-slot="chart-line-path"

@@ -1,13 +1,12 @@
 import type { ComponentProps } from 'react';
 
 import { ControlSkeleton } from '#/components/skeleton/control-skeleton.js';
-import type { ControlSkeletonSize } from '#/components/skeleton/skeleton-variants.js';
 import { TextSkeleton } from '#/components/skeleton/text-skeleton.js';
-import type { Given } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export interface FieldSkeletonProps extends ComponentProps<'div'> {
   /** The control's height, as the control's own `size`. */
-  size?: Given<ControlSkeletonSize>;
+  size?: Look<'control-skeleton'>['size'];
   /** Reserve the description line under the label, where FieldContent puts it. */
   description?: boolean;
 }

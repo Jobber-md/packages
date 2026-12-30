@@ -4,10 +4,10 @@ import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
 import { Separator } from '#/components/separator/separator.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { FieldLayout } from './field-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 // The types the parts' props name (their `className` and children may be functions of a
 // state, `render` takes a RenderProp): exported, so a package that wraps the parts can
@@ -23,10 +23,7 @@ export type { RenderProp } from '@ui-sdk/react/primitive';
 
 type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
 
-export type FieldProps = Loose<HeadlessFieldProps> & {
-  /** Under its label without one, beside it (`horizontal`), or `responsive`: a row from its FieldGroup's `@md` width up. */
-  layout?: Given<FieldLayout>;
-};
+export type FieldProps = Loose<HeadlessFieldProps> & Look<'field'>;
 
 /**
  * A label, a control, a description and an error, stacked.
@@ -63,8 +60,8 @@ export type FieldProps = Loose<HeadlessFieldProps> & {
  * Left out, the field shows the browser's own validation after a submit, which a `Form`
  * (`noValidate`) never has.
  */
-export function Field({ layout, ...props }: FieldProps) {
-  return <Headless.Field {...defined(props)} data-layout={layout} />;
+export function Field(props: FieldProps) {
+  return <Headless.Field {...defined(withLook(props))} />;
 }
 
 /** Fields one under another; a responsive field inside switches to a row by this group's width. */

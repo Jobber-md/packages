@@ -1,8 +1,11 @@
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 import type { ScrollFadeOrientation } from './scroll-fade-variants.js';
 
-export interface ScrollFadeProps extends ComponentProps<'div'> {
+export interface ScrollFadeProps extends ComponentProps<'div'>, Look<'scroll-fade'> {
   /** The axis it scrolls along: horizontal by default. */
   orientation?: ScrollFadeOrientation | undefined;
 }
@@ -24,5 +27,5 @@ export interface ScrollFadeProps extends ComponentProps<'div'> {
  * Its look is the app's CSS, by `data-orientation`.
  */
 export function ScrollFade({ orientation = 'horizontal', ...props }: ScrollFadeProps) {
-  return <div data-slot="scroll-fade" data-orientation={orientation} {...props} />;
+  return <div data-slot="scroll-fade" data-orientation={orientation} {...withLook(props)} />;
 }

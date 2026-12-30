@@ -8,13 +8,10 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
-import type { Given } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-export type CodeBlockProps = ComponentProps<'div'> & {
-  /** `danger` for an error's text (a failed request's response); neutral by default. */
-  tone?: Given<SlotVariant<'code-block', 'tone'>>;
-};
+export type CodeBlockProps = ComponentProps<'div'> & Look<'code-block'>;
 
 /**
  * Text shown as it is, in a mono face: a payload, a response, a key, a command. Its parts: a
@@ -35,8 +32,8 @@ export type CodeBlockProps = ComponentProps<'div'> & {
  * `tone="danger"` for an error's text. No syntax colours: the text is shown as it is. Its look
  * is the app's CSS, by `data-tone` and the content's `data-wrap`.
  */
-export function CodeBlock({ tone, ...props }: CodeBlockProps) {
-  return <div data-slot="code-block" data-tone={tone} {...props} />;
+export function CodeBlock(props: CodeBlockProps) {
+  return <div data-slot="code-block" {...withLook(props)} />;
 }
 
 /** The title and the actions, a line over the text. */

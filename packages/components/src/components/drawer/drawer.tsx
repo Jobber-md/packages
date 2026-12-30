@@ -9,9 +9,11 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   createDrawerController,
@@ -46,8 +48,11 @@ export function DrawerBackdrop(props: Loose<ComponentProps<typeof Headless.Drawe
  * The sheet itself, without the body: for a layout of its own (the app shell's menu),
  * next to a DrawerBackdrop.
  */
-export function DrawerPopup(props: Loose<ComponentProps<typeof Headless.DrawerContent>>) {
-  return <Headless.DrawerContent {...defined(props)} />;
+export type DrawerPopupProps = Loose<ComponentProps<typeof Headless.DrawerContent>> &
+  Look<'drawer-content'>;
+
+export function DrawerPopup(props: DrawerPopupProps) {
+  return <Headless.DrawerContent {...defined(withLook(props))} />;
 }
 
 /**
@@ -55,10 +60,7 @@ export function DrawerPopup(props: Loose<ComponentProps<typeof Headless.DrawerCo
  * the children go in the scroller, a column 16px apart, which scrolls them whole, or keeps the
  * title and actions in view when they have a `DrawerBody`.
  */
-export function DrawerContent({
-  children,
-  ...props
-}: Loose<ComponentProps<typeof Headless.DrawerContent>>) {
+export function DrawerContent({ children, ...props }: DrawerPopupProps) {
   return (
     <>
       <DrawerBackdrop />

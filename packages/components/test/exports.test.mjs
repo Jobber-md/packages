@@ -33,6 +33,8 @@ const indexFolders = [
  * app: what they export is the kit's own.
  */
 const internalFiles = new Set([
+  // The names of the states, which `checkVariants` alone reads.
+  'check-variants/state-names.d.ts',
   'button/button-part.d.ts',
   'chart/chart-colors.d.ts',
   'chart/chart-data.d.ts',

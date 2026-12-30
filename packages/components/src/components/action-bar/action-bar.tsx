@@ -4,14 +4,17 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import { actionBar } from './action-bar.primitive.js';
 import type { ActionBarOptions } from './action-bar.primitive.js';
 
 export type ActionBarProps = ActionBarOptions &
-  Loose<PartProps<'section'>> & {
+  Loose<PartProps<'section'>> &
+  Look<'action-bar'> & {
     /** A region of the page: "3 chosen". */
     'aria-label': string;
   };
@@ -43,7 +46,7 @@ export type ActionBarProps = ActionBarOptions &
  */
 export function ActionBar({ open, onOpenChange, onOpenChangeComplete, ...props }: ActionBarProps) {
   const handle = usePrimitive(actionBar, { open, onOpenChange, onOpenChangeComplete });
-  const panel = usePart(handle, 'root', {}, defined(props), 'section');
+  const panel = usePart(handle, 'root', {}, defined(withLook(props)), 'section');
 
   return usePart(handle, 'dock', {}, { children: panel }, 'div');
 }

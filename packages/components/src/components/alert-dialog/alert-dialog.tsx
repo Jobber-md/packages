@@ -4,12 +4,12 @@ import * as Headless from '@ui-sdk/react/alert-dialog';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
-
-import type { AlertDialogActionTone, AlertDialogSize } from './alert-dialog-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   AlertDialogClose,
@@ -52,17 +52,14 @@ export function AlertDialogBackdrop(
  * Backdrop + content in one, for the usual alert dialog. Props go to the content. `Payload`
  * types `state.payload` when the children are a function of the state (a confirm's question).
  */
-export function AlertDialogContent<Payload = unknown>({
-  size,
-  ...props
-}: Loose<ComponentProps<typeof Headless.AlertDialogContent<Payload>>> & {
-  /** How wide it may grow. */
-  size?: Given<AlertDialogSize>;
-}) {
+export function AlertDialogContent<Payload = unknown>(
+  props: Loose<ComponentProps<typeof Headless.AlertDialogContent<Payload>>> &
+    Look<'alert-dialog-content'>,
+) {
   return (
     <>
       <AlertDialogBackdrop />
-      <Headless.AlertDialogContent<Payload> data-size={size} {...defined(props)} />
+      <Headless.AlertDialogContent<Payload> {...defined(withLook(props))} />
     </>
   );
 }
@@ -117,12 +114,10 @@ export function AlertDialogCancel({
 /** What an action rejects with when it failed and has said so itself: nothing to report. */
 const declined = Symbol('declined');
 
-export interface AlertDialogActionProps extends Omit<
-  Loose<ComponentProps<typeof Headless.AlertDialogClose>>,
-  'value' | 'action' | 'children'
-> {
-  /** `danger` for what deletes, archives or takes something away. */
-  tone?: Given<AlertDialogActionTone>;
+export interface AlertDialogActionProps
+  extends
+    Omit<Loose<ComponentProps<typeof Headless.AlertDialogClose>>, 'value' | 'action' | 'children'>,
+    Look<'alert-dialog-action'> {
   /**
    * The work, run inside the dialog. It resolves `true` once done, and the dialog closes;
    * `false` when it failed and has said why (a toast), and the dialog stays open for another
@@ -144,13 +139,7 @@ export interface AlertDialogActionProps extends Omit<
  * it. Empty, ui-sdk says "This needs a person." beside the button's name; a sentence of what it does goes in
  * `data-agent-confirm="…"` where the name doesn't say it.
  */
-export function AlertDialogAction({
-  tone,
-  action,
-  render,
-  children,
-  ...props
-}: AlertDialogActionProps) {
+export function AlertDialogAction({ action, render, children, ...props }: AlertDialogActionProps) {
   const run = action
     ? async () => {
         // What it throws is reported like a button's (sdk/reporting-failures.ts).
@@ -167,9 +156,8 @@ export function AlertDialogAction({
     <Headless.AlertDialogClose
       value="confirm"
       data-agent-confirm=""
-      data-tone={tone}
       {...(run && { action: run })}
-      {...defined(props)}
+      {...defined(withLook(props))}
       // Its slot is its own, not any close's (sdk/with-slot.ts), so an app dresses it apart.
       render={withSlot('alert-dialog-action', 'button', render)}
     >

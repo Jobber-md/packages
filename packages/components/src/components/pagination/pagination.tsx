@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/pagination';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createPaginationController, PaginationItem } from '@ui-sdk/react/pagination';
 export type { PaginationController } from '@ui-sdk/react/pagination';
@@ -53,9 +55,11 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
 export function Pagination({
   children,
   ...props
-}: Loose<ComponentProps<typeof Headless.Pagination>>) {
+}: Loose<ComponentProps<typeof Headless.Pagination>> & Look<'pagination'>) {
   return (
-    <Headless.Pagination {...defined(props)}>{children ?? <PaginationList />}</Headless.Pagination>
+    <Headless.Pagination {...defined(withLook(props))}>
+      {children ?? <PaginationList />}
+    </Headless.Pagination>
   );
 }
 

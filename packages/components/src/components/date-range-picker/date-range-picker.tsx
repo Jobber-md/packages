@@ -8,7 +8,6 @@ import { useMemo, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { CalendarMonths } from '#/components/calendar/calendar.js';
-import type { DatePickerSize } from '#/components/date-picker/date-picker-variants.js';
 import {
   DatePickerClear,
   DatePickerContent,
@@ -31,9 +30,11 @@ import {
 } from '#/components/segmented-control/segmented-control.js';
 import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker-value.js';
 import { dateRangePicker } from './date-range-picker.primitive.js';
@@ -397,14 +398,11 @@ export function DateRangePickerDash(props: ComponentProps<'span'>) {
   );
 }
 
-export type DateRangePickerButtonProps = Loose<
-  ComponentProps<typeof Headless.DatePickerTrigger>
-> & {
-  /** Its height, as a Button's: 36 without one, sm 32, lg 40 px. */
-  size?: Given<DatePickerSize>;
-  /** Its text while no range is chosen: "Any date" unless given. */
-  placeholder?: string | undefined;
-};
+export type DateRangePickerButtonProps = Loose<ComponentProps<typeof Headless.DatePickerTrigger>> &
+  Look<'date-picker-group'> & {
+    /** Its text while no range is chosen: "Any date" unless given. */
+    placeholder?: string | undefined;
+  };
 
 /**
  * One button that opens the calendar, for a report's filter bar, with a calendar's icon and
@@ -416,7 +414,6 @@ export type DateRangePickerButtonProps = Loose<
  * back to it on closing. Children replace its icon and text.
  */
 export function DateRangePickerButton({
-  size,
   placeholder = 'Any date',
   render,
   children,
@@ -438,8 +435,7 @@ export function DateRangePickerButton({
       // ui-sdk's trigger under a slot of its own: its trigger slot is the box's calendar button's.
       render: (
         <Headless.DatePickerTrigger
-          {...defined({ ...props, children })}
-          data-size={size}
+          {...defined({ ...withLook(props), children })}
           render={withSlot('date-range-picker-button', 'button', render)}
         />
       ),

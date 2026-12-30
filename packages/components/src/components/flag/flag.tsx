@@ -3,12 +3,16 @@
 import { useSyncExternalStore } from 'react';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 import { flagSource, flagStore } from './flag-store.js';
 
-export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
-  /** The country's ISO 3166-1 alpha-2 code, `MD`, in either case. */
-  code: string;
-};
+export type FlagProps = Omit<ComponentProps<'span'>, 'children'> &
+  Look<'flag'> & {
+    /** The country's ISO 3166-1 alpha-2 code, `MD`, in either case. */
+    code: string;
+  };
 
 /**
  * A country's flag (country-flag-icons, MIT), a picture beside the country's name: hidden from
@@ -27,7 +31,7 @@ export function Flag({ code, ...props }: FlagProps) {
   const svg = flags?.[code.toUpperCase()];
 
   return (
-    <span data-slot="flag" aria-hidden {...props}>
+    <span data-slot="flag" aria-hidden {...withLook(props)}>
       {svg ? <img data-slot="flag-image" src={flagSource(svg)} alt="" /> : null}
     </span>
   );

@@ -2,17 +2,14 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { MessageLayout, MessageSize, MessageTone } from './message-variants.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type MessagePartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
-export type MessageProps = MessagePartProps<'div'> & {
-  /** Where the message stands: at the start without one, the `end` or the `center`. */
-  layout?: Given<MessageLayout>;
-};
+export type MessageProps = MessagePartProps<'div'> & Look<'message'>;
 
 /**
  * A conversation, line by line: a call's transcript, a chat, the replies of a test run. The
@@ -49,12 +46,8 @@ export type MessageProps = MessagePartProps<'div'> & {
  * A conversation that grows while it is read (a chat, a run) takes `aria-live="polite"` on
  * its list.
  */
-export function Message({ layout, render, ...props }: MessageProps) {
-  return renderElement(
-    'div',
-    mergeProps({ 'data-layout': layout }, props, { 'data-slot': 'message' }),
-    render,
-  );
+export function Message({ render, ...props }: MessageProps) {
+  return renderElement('div', { ...withLook(props), 'data-slot': 'message' }, render);
 }
 
 /** Who says it, over the first message of their run. */
@@ -62,30 +55,25 @@ export function MessageHeader({ render, ...props }: MessagePartProps<'div'>) {
   return renderElement('div', mergeProps(props, { 'data-slot': 'message-header' }), render);
 }
 
-export type MessageBubbleProps = MessagePartProps<'div'> & {
-  /** `neutral` (the default) for the other side, `primary` for one's own, `muted` for a note. */
-  tone?: Given<MessageTone>;
-  /** The text: a page's without one, `sm` in a narrow panel. */
-  size?: Given<MessageSize>;
-  /** The line being played or read now: ringed, and `aria-current` for a screen reader. */
-  current?: boolean | undefined;
-};
+export type MessageBubbleProps = MessagePartProps<'div'> &
+  Look<'message-bubble'> & {
+    /** The line being played or read now: ringed, and `aria-current` for a screen reader. */
+    current?: boolean | undefined;
+  };
 
 /**
  * What is said. `tone`: `neutral` (the other side), `primary` (one's own), `muted` (a note);
  * `size`: `sm` in a narrow panel. A `render` that is a button makes it the line's action.
  */
-export function MessageBubble({ tone, size, current, render, ...props }: MessageBubbleProps) {
+export function MessageBubble({ current, render, ...props }: MessageBubbleProps) {
   return renderElement(
     'div',
     mergeProps(
       {
-        'data-tone': tone,
-        'data-size': size,
         'data-current': current ? '' : undefined,
         'aria-current': current ? 'true' : undefined,
       },
-      props,
+      withLook(props),
       { 'data-slot': 'message-bubble' },
     ),
     render,

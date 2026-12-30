@@ -1,19 +1,9 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type {
-  TableCellVariant,
-  TableHeadVariant,
-  TableLayout,
-  TableSize,
-} from './table-variants.js';
-
-export interface TableProps extends ComponentProps<'table'> {
-  /** How it is laid out, by the app's names: say, `cards`, a block per row on a phone. */
-  layout?: Given<TableLayout>;
-  /** The rows' room, by the app's names. */
-  size?: Given<TableSize>;
+export interface TableProps extends ComponentProps<'table'>, Look<'table'> {
   /**
    * How tall the table may grow (`24rem`, `60vh`): past it the body scrolls under its head,
    * which stays in view. Without it the page scrolls the table.
@@ -47,14 +37,14 @@ export interface TableProps extends ComponentProps<'table'> {
  * Its look is the app's CSS, by the table's `data-layout` and `data-size` and the cells'
  * `data-variant`.
  */
-export function Table({ layout, size, maxHeight, ...props }: TableProps) {
+export function Table({ maxHeight, ...props }: TableProps) {
   return (
     <div
       data-slot="table-container"
       data-scroll-y={maxHeight === undefined ? undefined : ''}
       style={maxHeight === undefined ? undefined : { maxHeight }}
     >
-      <table data-slot="table" data-layout={layout} data-size={size} {...props} />
+      <table data-slot="table" {...withLook(props)} />
     </div>
   );
 }
@@ -76,27 +66,21 @@ export function TableRow(props: ComponentProps<'tr'>) {
   return <tr {...props} data-slot="table-row" />;
 }
 
-export interface TableHeadProps extends ComponentProps<'th'> {
-  /** `check` or `menu` for the column of checkboxes or of ⋯, as its cells. */
-  variant?: Given<TableHeadVariant>;
-}
+export interface TableHeadProps extends ComponentProps<'th'>, Look<'table-head'> {}
 
 /** A column heading; pass `scope="col"` (the default here). `variant="check"` / `"menu"` as its cells. */
-export function TableHead({ variant, scope = 'col', ...props }: TableHeadProps) {
-  return <th data-slot="table-head" data-variant={variant} scope={scope} {...props} />;
+export function TableHead({ scope = 'col', ...props }: TableHeadProps) {
+  return <th data-slot="table-head" scope={scope} {...withLook(props)} />;
 }
 
-export interface TableCellProps extends ComponentProps<'td'> {
-  /** What it holds, by the app's names: text without one. */
-  variant?: Given<TableCellVariant>;
-}
+export interface TableCellProps extends ComponentProps<'td'>, Look<'table-cell'> {}
 
 /**
  * What the cell holds is its `variant`, by the app's names, so its CSS lays a cell out by what is in
  * it: say, the row's `name`, a `check` for its checkbox, a `menu` for its ⋯.
  */
-export function TableCell({ variant, ...props }: TableCellProps) {
-  return <td data-slot="table-cell" data-variant={variant} {...props} />;
+export function TableCell(props: TableCellProps) {
+  return <td data-slot="table-cell" {...withLook(props)} />;
 }
 
 export function TableCaption(props: ComponentProps<'caption'>) {

@@ -29,9 +29,13 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 - **The look without a value has no name:** it is the slot's own rule.
 - **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, never
   the line's thickness. What the TSX counts (a bar's length, a plot's rows) it hands over as `--ui-*` on the element.
-- **Its types come from `SlotVariant`** (`src/variants`), by its `data-slot`, on `variant`, `tone`, `size` and `layout`
-  alone: `SlotVariant<'badge', 'tone'>`, the slot of a tone being the one its colour is drawn on. A prop of these types is
-  `Given<…>` (`sdk/loose.ts`): in an app that names nothing the type is `never`. A slot that shows another part's variant
+- **Every component takes a look on its root, or on its popup:** its props take `Look<'badge'>` (`src/variants`), by the
+  `data-slot`, which is `variant`, `tone`, `size` and `layout` with the values the app names, and the app's own axes as
+  `data-*`; in an app that names nothing the type is `never`. `withLook(props)` (`sdk/look.ts`) turns the four into
+  attributes: `<nav data-slot="breadcrumb" {...withLook(props)} />`, `{...defined(withLook(props))}` on a ui-sdk part. A
+  part inside takes one only where an app has no other way to tell it apart (a table's cell), and one that shows the
+  size of another takes that alone (`Look<'button'>['size']`, a skeleton). `test/look.test.mjs` renders each: a new
+  component goes in its list. A slot that shows another part's variant
   (a tab, a skeleton) is in `partOf` of `check-variants.ts`.
 - **What it needs to work is in `styles/required.css`,** the kit's one stylesheet: plain CSS in `@layer base`, each selector
   in `:where()`, without a token or a colour (`test/plain-css.test.mjs`). Only what breaks the part whatever it looks like
@@ -131,15 +135,18 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
     rules for the parts read it by the root's selector (`[data-slot='status'][data-size='sm'] &`): no context, so a
     part stays a server component where it can.
 - **The TSX sets only** `data-variant`, `data-tone`, `data-size`, `data-layout`, as given, and passes `className` on as it is.
-  The types of a part's look are in `<name>-variants.ts`; the list of an axis that isn't a look stands there too, in a
-  module without `'use client'` (`sidebar-variants.ts`), or a server component gets a reference instead of the lists.
+  No type is exported for an axis (`ButtonSize`): it is `ButtonProps['size']`. The list of an axis that isn't a look is in
+  `<name>-variants.ts`, a module without `'use client'` (`sidebar-variants.ts`), or a server component gets a reference
+  instead of the lists.
+- **A state's attribute** a part starts to write, or ui-sdk does, goes in `check-variants/state-names.ts`, which keeps an
+  app from naming an axis so (`test/state-names.test.mjs`).
 - **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
 - **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
   `createTypeahead`, `bindPanel`, `createParts`/`usePart`), as `sidebarNav` and `sortable` (lists put in order, on
   `createTransfer`) are; check it with `checkPattern` from `@ui-sdk/core/testing`.
-- **Files of a component:** `<name>.tsx` its React parts, `<name>-variants.ts` its axes,
+- **Files of a component:** `<name>.tsx` its React parts, `<name>-variants.ts` the lists of its axes that aren't a look,
   `<name>.primitive.ts` its primitive (`definePrimitive`, with its options, controller and helpers) and
   `<name>.preference.ts` its saved preference: what it does without React, as `@ui-sdk/core` is to `@ui-sdk/react`
   (`sidebar/sidebar.primitive.ts`: `sidebar`, `sidebarNav`; `sidebar/sidebar.preference.ts`: `sidebarPreference`).

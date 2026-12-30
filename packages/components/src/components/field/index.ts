@@ -24,4 +24,3 @@ export type {
 } from './field.js';
 export { FieldSkeleton } from './field-skeleton.js';
 export type { FieldSkeletonProps } from './field-skeleton.js';
-export type { FieldLayout } from './field-variants.js';

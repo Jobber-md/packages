@@ -22,7 +22,7 @@ import {
   createDiagramController,
 } from '@jobber-space/components/diagram';
 import type {
-  DiagramBackground,
+  DiagramSurfaceProps,
   DiagramConnectEnd,
   DiagramLayout,
   DiagramPoint,
@@ -98,7 +98,7 @@ export function DiagramEditorDemo({
 }: {
   locked: boolean;
   path: 'smoothstep' | 'bezier';
-  background: DiagramBackground | undefined;
+  background: DiagramSurfaceProps['background'];
   wheel: 'pan' | 'zoom';
 }) {
   const [steps, setSteps] = useState(initialSteps);

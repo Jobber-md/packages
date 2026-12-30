@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/toolbar';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 // Its controller, ui-sdk's: moves the focus among its items from outside.
 export { createToolbarController } from '@ui-sdk/react/toolbar';
@@ -15,8 +17,8 @@ export type { ToolbarController } from '@ui-sdk/react/toolbar';
  * join it by themselves; menu and select triggers join through ToolbarButton's `render`. Its
  * look is the app's CSS, so a `className` of the app's sits above it.
  */
-export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>>) {
-  return <Headless.Toolbar {...defined(props)} />;
+export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>> & Look<'toolbar'>) {
+  return <Headless.Toolbar {...defined(withLook(props))} />;
 }
 
 /**
