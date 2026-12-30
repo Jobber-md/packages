@@ -26,10 +26,10 @@
       box-sizing: border-box;
       width: var(--strip-width, var(--width-sidebar));
       margin: 0.5rem;
-      border: 1px solid var(--border-neutral);
+      border: var(--border-width) solid var(--border-neutral);
       border-radius: var(--radius-lg);
       background-color: var(--surface);
-      padding: calc(var(--sidebar-pad) - 1px);
+      padding: calc(var(--sidebar-pad) - var(--border-width));
       box-shadow: var(--elevation-raised);
       transition: width var(--transition-duration-slow) var(--ease-out);
     }
@@ -193,7 +193,7 @@
 
   [data-slot='sidebar-footer'] {
     flex-shrink: 0;
-    border-top: 1px solid var(--border-neutral);
+    border-top: var(--border-width) solid var(--border-neutral);
     padding-top: 0.5rem;
   }
 
@@ -206,7 +206,7 @@
       position: absolute;
       inset-inline: 0;
       top: 0.125rem;
-      border-top: 1px solid var(--border-neutral);
+      border-top: var(--border-width) solid var(--border-neutral);
       opacity: var(--strip-line, 0);
       transition: opacity var(--transition-duration-normal) var(--ease-out);
     }
@@ -362,7 +362,7 @@
     min-width: 1.25rem;
     height: 1.25rem;
     margin-inline-start: auto;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: var(--bg-neutral-subtle-hover);
     padding-inline: 0.375rem;
     color: var(--text-neutral);
@@ -411,7 +411,7 @@
     height: var(--strip-panel-height, var(--sidebar-nav-panel-height));
     margin-inline-start: calc(var(--sidebar-row) / 2);
     overflow: hidden;
-    border-inline-start: 1px solid var(--border-neutral);
+    border-inline-start: var(--border-width) solid var(--border-neutral);
     padding-inline-start: 0.5rem;
     visibility: var(--strip-panel-visibility, inherit);
     opacity: var(--strip-fade, 1);
@@ -484,7 +484,7 @@
 
       @media (width >= 48rem) {
         margin: 0.5rem;
-        border: 1px solid var(--border-neutral);
+        border: var(--border-width) solid var(--border-neutral);
         border-radius: var(--radius-lg);
         box-shadow: var(--elevation-raised);
       }

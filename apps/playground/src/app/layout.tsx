@@ -6,7 +6,7 @@ import { LocaleProvider } from '@jobber-space/components/locale';
 import { Toaster } from '@jobber-space/components/toast';
 
 import { cn } from '#/lib/cn';
-import { geistMono, geistSans } from '#/lib/fonts';
+import { courierPrime, geistMono, geistSans } from '#/lib/fonts';
 import { playgroundLocale } from '#/lib/locale';
 import { PlaygroundBar } from '#/shell/playground-bar';
 import { PlaygroundNav } from '#/shell/playground-nav';
@@ -34,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={playgroundLocale}
       suppressHydrationWarning
-      className={cn(geistSans.variable, geistMono.variable)}
+      className={cn(geistSans.variable, geistMono.variable, courierPrime.variable)}
     >
       <body className="min-h-dvh font-sans text-md antialiased">
         {/* The kit's parts format dates and numbers in it, on the server too. */}

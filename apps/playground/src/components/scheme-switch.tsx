@@ -14,7 +14,7 @@ function toggle() {
   colorScheme.set(colorScheme.get().resolved === 'dark' ? 'light' : 'dark');
 }
 
-// The new theme spreads from the button in a circle where View Transitions exist.
+// The new scheme spreads from the button in a circle where View Transitions exist.
 function handleClick(event: MouseEvent<HTMLElement>) {
   if (!('startViewTransition' in document)) {
     toggle();
@@ -29,25 +29,27 @@ function handleClick(event: MouseEvent<HTMLElement>) {
 
   const { style } = document.documentElement;
 
-  style.setProperty('--theme-reveal-x', `${x}px`);
-  style.setProperty('--theme-reveal-y', `${y}px`);
-  style.setProperty('--theme-reveal-radius', `${radius}px`);
+  style.setProperty('--scheme-reveal-x', `${x}px`);
+  style.setProperty('--scheme-reveal-y', `${y}px`);
+  style.setProperty('--scheme-reveal-radius', `${radius}px`);
 
-  // A new transition skips one still running: it ends on its theme, and this one starts there.
-  document.startViewTransition({ update: toggle, types: ['theme-reveal'] });
+  // A new transition skips one still running: it ends on its scheme, and this one starts there.
+  document.startViewTransition({ update: toggle, types: ['scheme-reveal'] });
 }
 
 /**
- * Switches between light and dark; the new theme spreads from the button in a
- * circle (`theme-reveal` in globals.css). The icons follow the `dark:` variant, so
+ * Switches between light and dark; the new scheme spreads from the button in a
+ * circle (`scheme-reveal` in globals.css). The icons follow the `dark:` variant, so
  * they are right in the first HTML. Their transitions are `!important` to outlive
  * the pause on transitions while the colours swap (`colorScheme`), on for the rest of the page.
  */
-export function ThemeSwitch() {
+export function SchemeSwitch() {
   return (
     <Tooltip type="label">
       <TooltipTrigger
-        render={<Button variant="ghost" tone="neutral" aria-label="Theme" onClick={handleClick} />}
+        render={
+          <Button variant="ghost" tone="neutral" aria-label="Light or dark" onClick={handleClick} />
+        }
       >
         <SunIcon
           className={cn(
@@ -70,7 +72,7 @@ export function ThemeSwitch() {
           )}
         />
       </TooltipTrigger>
-      <TooltipContent>Theme</TooltipContent>
+      <TooltipContent>Light or dark</TooltipContent>
     </Tooltip>
   );
 }

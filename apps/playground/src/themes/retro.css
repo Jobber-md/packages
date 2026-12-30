@@ -1,0 +1,145 @@
+/*
+ * Retro: a library's card file. Paper and ink, a typewriter's face, no round corner, thick lines, and
+ * a shadow that is a second sheet and not a blur.
+ *
+ * The tokens are most of it; the rules below say what no token can. Each scope of light or dark takes
+ * the colours again, as src/app/tokens.css says why.
+ */
+[data-theme='retro'] {
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-full: 0px;
+  --border-width: 2px;
+
+  /* From next/font (src/lib/fonts.ts). */
+  --font-sans: var(--font-courier-prime), 'Courier New', ui-monospace, monospace;
+  --font-mono: var(--font-courier-prime), 'Courier New', ui-monospace, monospace;
+}
+
+[data-theme='retro'],
+[data-theme='retro'] [data-color-scheme] {
+  --ink: light-dark(#1d2a44, #f3ead7);
+
+  --surface: light-dark(#fffaf0, #1b2233);
+  --surface-page: light-dark(#f3ead7, #131927);
+  --surface-overlay: light-dark(#fffaf0, #232b3f);
+  --surface-muted: light-dark(#eadfc6, #2d364c);
+  --surface-inverse: var(--ink);
+  --backdrop: light-dark(rgb(29 42 68 / 0.5), rgb(0 0 0 / 0.65));
+
+  --text-neutral: var(--ink);
+  --text-neutral-muted: light-dark(#4a5468, #cbc3b1);
+  --text-neutral-subtle: light-dark(#5b6271, #aca595);
+  --text-inverse: light-dark(#fffaf0, #131927);
+  --text-primary: light-dark(#0b5a52, #7fd6c9);
+  --text-success: light-dark(#3f5f14, #b5d67e);
+  --text-warning: light-dark(#7a4a00, #f2c46d);
+  --text-danger: light-dark(#98201a, #ffab9e);
+  --text-info: light-dark(#1c4f80, #a3cdf5);
+
+  --bg-primary: light-dark(#0f6b62, #5fc4b5);
+  --bg-success: light-dark(#4f7519, #9cc55a);
+  --bg-warning: light-dark(#945b00, #e5aa3c);
+  --bg-danger: light-dark(#b3261e, #f58776);
+  --bg-info: light-dark(#245f96, #7db4ea);
+  --text-on-fill: light-dark(#fffaf0, #131927);
+
+  --bg-neutral-subtle: light-dark(rgb(29 42 68 / 0.07), rgb(243 234 215 / 0.09));
+  --bg-neutral-subtle-hover: light-dark(rgb(29 42 68 / 0.12), rgb(243 234 215 / 0.15));
+  --bg-neutral-subtle-pressed: light-dark(rgb(29 42 68 / 0.18), rgb(243 234 215 / 0.21));
+  --bg-primary-subtle: light-dark(#d7e8de, #1d3b42);
+  --bg-success-subtle: light-dark(#e4ebc9, #2b3a24);
+  --bg-warning-subtle: light-dark(#fae6bb, #40341f);
+  --bg-danger-subtle: light-dark(#f9dcd2, #472a2e);
+  --bg-info-subtle: light-dark(#dbe6ee, #24384f);
+
+  /* Every line is ink, the quiet ones too. */
+  --border-neutral: var(--ink);
+  --border-control: var(--ink);
+  /* A switch that is off is filled with it, so it is no tone's colour. */
+  --border-control-hover: light-dark(#5b6271, #aca595);
+  /* Not red, which is a mistake's. */
+  --focus: light-dark(#245f96, #7db4ea);
+
+  --surface-brand: #1d2a44;
+  --text-on-brand: #fffaf0;
+  --text-on-brand-muted: #d9cfb8;
+
+  --chart-1: light-dark(#0f6b62, #5fc4b5);
+  --chart-2: light-dark(#c4681c, #f0a05a);
+  --chart-3: light-dark(#245f96, #7db4ea);
+  --chart-4: light-dark(#b3261e, #f58776);
+  --chart-5: light-dark(#8a7a1f, #d8c65a);
+  --chart-6: light-dark(#1d2a44, #f3ead7);
+  --chart-seq-1: light-dark(#d7e8de, #1d3b42);
+  --chart-seq-2: light-dark(#a9cec4, #2a5a5c);
+  --chart-seq-3: light-dark(#74afa4, #3a7d79);
+  --chart-seq-4: light-dark(#408d83, #4da197);
+  --chart-seq-5: light-dark(#0f6b62, #5fc4b5);
+
+  --elevation-raised: 3px 3px 0 var(--ink);
+  --elevation-overlay: 6px 6px 0 var(--ink);
+}
+
+@layer components {
+  /* A key of a typewriter: it stands on its shadow, and a press puts it down. */
+  [data-theme='retro']
+    :is(
+      [data-slot='button']:is(
+        :not([data-variant]),
+        [data-variant='solid'],
+        [data-variant='soft'],
+        [data-variant='outline']
+      ),
+      [data-slot='alert-dialog-action'],
+      [data-slot='alert-dialog-cancel'],
+      [data-slot='date-range-picker-apply'],
+      [data-slot='date-range-picker-cancel'],
+      [data-slot='stepper-next'],
+      [data-slot='stepper-previous'],
+      [data-slot='tour-back'],
+      [data-slot='tour-next']
+    ) {
+    border-color: var(--ink);
+    box-shadow: var(--elevation-raised);
+    font-weight: 700;
+
+    &:active:not([aria-disabled='true']) {
+      translate: 2px 2px;
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+  }
+
+  /* A stamp: its tone's line all around. */
+  [data-theme='retro'] [data-slot='badge']:not([data-variant]) {
+    border-color: var(--tone-border);
+    font-weight: 700;
+  }
+
+  /* The heads of a ledger. */
+  [data-theme='retro'] [data-slot='table-head'] {
+    color: var(--text-neutral);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* The rows are ruled in dots: ink under each would be a cage. */
+  [data-theme='retro'] :is([data-slot='table-row'], [data-slot='accordion-item']) {
+    border-bottom-style: dotted;
+  }
+
+  /* The search's box, which the look has no line around, only a shadow. */
+  [data-theme='retro'] [data-slot='command-trigger'] {
+    border-color: var(--ink);
+  }
+
+  /* Behind a chart's own lines, not over them. */
+  [data-theme='retro'] [data-slot='chart-grid-line'] {
+    --border-width: 1px;
+
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+}

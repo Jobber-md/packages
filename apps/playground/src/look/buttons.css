@@ -59,7 +59,7 @@
     gap: 0.5rem;
     box-sizing: border-box;
     height: var(--button-height);
-    border: 1px solid transparent;
+    border: var(--border-width) solid transparent;
     border-radius: var(--radius-md);
     padding-inline: 0.875rem;
     color: var(--tone-text);

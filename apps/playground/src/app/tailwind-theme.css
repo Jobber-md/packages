@@ -65,6 +65,8 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
+  /* What `border` and `border-b` draw. */
+  --default-border-width: var(--border-width);
   --height-control-sm: var(--height-control-sm);
   --height-control-md: var(--height-control-md);
   --height-control-lg: var(--height-control-lg);

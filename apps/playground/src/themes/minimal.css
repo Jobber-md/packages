@@ -1,0 +1,165 @@
+/*
+ * Minimal: black on white, a hairline where a line is needed, no shadow, and a colour only where it
+ * says something (a state, a series of a chart). A field is the line one writes on.
+ *
+ * The tokens are most of it; the rules below say what no token can. Each scope of light or dark takes
+ * the colours again, as src/app/tokens.css says why.
+ */
+[data-theme='minimal'] {
+  --radius-sm: 0.125rem;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+}
+
+[data-theme='minimal'],
+[data-theme='minimal'] [data-color-scheme] {
+  --surface: light-dark(#ffffff, #0c0c0c);
+  --surface-page: light-dark(#ffffff, #0c0c0c);
+  --surface-overlay: light-dark(#ffffff, #141414);
+  --surface-muted: light-dark(#f5f5f5, #1a1a1a);
+  --surface-inverse: light-dark(#111111, #f2f2f2);
+  --backdrop: light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.75));
+
+  --text-neutral: light-dark(#111111, #f2f2f2);
+  --text-neutral-muted: light-dark(#555555, #b0b0b0);
+  --text-neutral-subtle: light-dark(#707070, #929292);
+  --text-inverse: light-dark(#ffffff, #0c0c0c);
+  --text-primary: light-dark(#111111, #f2f2f2);
+  --text-success: light-dark(#256237, #93c9a3);
+  --text-warning: light-dark(#745010, #dcbb78);
+  --text-danger: light-dark(#a02c2c, #f0a3a0);
+  --text-info: light-dark(#2c5680, #a2c4e6);
+
+  --bg-primary: light-dark(#111111, #f2f2f2);
+  --bg-success: light-dark(#2f7a45, #7dba90);
+  --bg-warning: light-dark(#8c6214, #d3ac5e);
+  --bg-danger: light-dark(#b83232, #ea8b87);
+  --bg-info: light-dark(#356a9e, #8bb5de);
+  --text-on-fill: light-dark(#ffffff, #0c0c0c);
+
+  --bg-neutral-subtle: light-dark(rgb(0 0 0 / 0.04), rgb(255 255 255 / 0.07));
+  --bg-neutral-subtle-hover: light-dark(rgb(0 0 0 / 0.07), rgb(255 255 255 / 0.11));
+  --bg-neutral-subtle-pressed: light-dark(rgb(0 0 0 / 0.11), rgb(255 255 255 / 0.15));
+  --bg-primary-subtle: light-dark(#f0f0f0, #242424);
+  --bg-success-subtle: light-dark(#f0f6f1, #15201a);
+  --bg-warning-subtle: light-dark(#f9f4e8, #221d12);
+  --bg-danger-subtle: light-dark(#fbf0ef, #271716);
+  --bg-info-subtle: light-dark(#eff4f9, #151d26);
+
+  --border-neutral: light-dark(#e4e4e4, #2b2b2b);
+  --border-control: light-dark(#8a8a8a, #757575);
+  --border-control-hover: light-dark(#555555, #a0a0a0);
+  --focus: light-dark(#111111, #f2f2f2);
+
+  --surface-brand: #111111;
+  --text-on-brand: #ffffff;
+  --text-on-brand-muted: #c4c4c4;
+
+  /* The first series is the text's black; the others keep a hue, as greys can't be told apart. */
+  --chart-1: light-dark(#111111, #f2f2f2);
+  --chart-2: light-dark(#1f9484, #23c1ac);
+  --chart-3: light-dark(#d87116, #fc9c4a);
+  --chart-4: light-dark(#9d2c8d, #cb4c92);
+  --chart-5: light-dark(#3297ff, #0587db);
+  --chart-6: light-dark(#4f46e5, #a5abff);
+  --chart-seq-1: light-dark(#ececec, #262626);
+  --chart-seq-2: light-dark(#c4c4c4, #4a4a4a);
+  --chart-seq-3: light-dark(#8f8f8f, #7c7c7c);
+  --chart-seq-4: light-dark(#555555, #b4b4b4);
+  --chart-seq-5: light-dark(#111111, #f2f2f2);
+
+  /* No shadow, and not `none`: a rule may have it in a list with another. */
+  --elevation-raised: 0 0 transparent;
+  --elevation-overlay: 0 0 transparent;
+}
+
+@layer components {
+  /* The fields, the slots of src/look/fields.css: a line under the text, and a thicker one with the focus. */
+  [data-theme='minimal']
+    :is(
+      [data-slot='autocomplete-input'],
+      [data-slot='color-picker-channel-input'],
+      [data-slot='color-picker-input'],
+      [data-slot='combobox-chips'],
+      [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *)),
+      [data-slot='date-input'],
+      [data-slot='date-picker-group'],
+      [data-slot='field-control'],
+      [data-slot='input'],
+      [data-slot='input-group'],
+      [data-slot='number-input-group'],
+      [data-slot='password-input-control'],
+      [data-slot='phone-input'],
+      [data-slot='select-trigger'],
+      [data-slot='textarea'],
+      [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)),
+      [data-slot='toolbar-input']
+    ) {
+    border-width: 0 0 var(--border-width);
+    border-radius: 0;
+    background-color: transparent;
+
+    &:is(:focus-visible, :focus-within) {
+      /* Drawn again in forced colours, which drop the shadow. */
+      outline-color: transparent;
+      box-shadow: 0 1px 0 var(--focus);
+    }
+
+    &:is([data-invalid], [aria-invalid='true'], :has([aria-invalid='true'])):is(
+        :focus-visible,
+        :focus-within
+      ) {
+      outline-color: transparent;
+      box-shadow: 0 1px 0 var(--bg-danger);
+    }
+  }
+
+  /* The weight says little here: a size and the room around a title do. */
+  [data-theme='minimal']
+    :is(
+      [data-slot='alert-dialog-title'],
+      [data-slot='card-title'],
+      [data-slot='dialog-title'],
+      [data-slot='drawer-title'],
+      [data-slot='empty-title'],
+      [data-slot='popover-title'],
+      [data-slot='tour-title']
+    ) {
+    font-weight: 500;
+  }
+
+  [data-theme='minimal'] [data-slot='button'] {
+    font-weight: 400;
+  }
+
+  [data-theme='minimal'] [data-slot='table-head'] {
+    background-color: transparent;
+    font-weight: 400;
+  }
+
+  /* The search's box, which the look tells from the page by a shadow and a white this page has too. */
+  [data-theme='minimal'] [data-slot='command-trigger'] {
+    border-color: var(--border-control);
+  }
+
+  /* A panel over a page of the same white, with no shadow: its line is a control's, not the quiet one. */
+  [data-theme='minimal']
+    :is(
+      [data-slot='autocomplete-content'],
+      [data-slot='combobox-content'],
+      [data-slot='date-picker-content'],
+      [data-slot='hover-card-content'],
+      [data-slot='hover-card-arrow'],
+      [data-slot='menu-content'],
+      [data-slot='navigation-menu-viewport'],
+      [data-slot='popover-content'],
+      [data-slot='popover-arrow'],
+      [data-slot='select-content'],
+      [data-slot='sidebar-nav-flyout'],
+      [data-slot='toast'],
+      [data-slot='tour-content']
+    ) {
+    border-color: var(--border-control);
+  }
+}
