@@ -46,6 +46,7 @@ const internalFiles = new Set([
   'date-range-picker/date-range-picker-value.d.ts',
   'discard-changes/discard-changes-link.d.ts',
   'flag/flag-store.d.ts',
+  'input/input-part.d.ts',
   'sidebar/sidebar-drawer.d.ts',
   'sidebar/sidebar-indicator.d.ts',
   'stepper/stepper-focus.d.ts',

@@ -14,6 +14,15 @@ import {
 } from '../dist/components/accordion/index.js';
 import { Avatar, AvatarFallback, AvatarImage } from '../dist/components/avatar/index.js';
 import { Button } from '../dist/components/button/index.js';
+import { Field, FieldDescription, FieldError, FieldLabel } from '../dist/components/field/index.js';
+import { createInputController, Input } from '../dist/components/input/index.js';
+import {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from '../dist/components/meter/index.js';
 import {
   createPopoverController,
   Popover,
@@ -31,6 +40,7 @@ import {
 } from '../dist/components/progress/index.js';
 import { Separator } from '../dist/components/separator/index.js';
 import { Tabs, TabsList, TabsPanel, TabsTab } from '../dist/components/tabs/index.js';
+import { Textarea } from '../dist/components/textarea/index.js';
 import {
   Tooltip,
   TooltipArrow,
@@ -469,4 +479,112 @@ test('a popup with no anchor yet waits for it, one whose anchor is gone is told 
     globalThis.Element = beforeElement;
     globalThis.cancelAnimationFrame = beforeCancel;
   }
+});
+
+test('an input says its state by attributes, and to the functions that read it', () => {
+  const html = renderToStaticMarkup(
+    h(Input, {
+      defaultValue: 'Ana',
+      readOnly: true,
+      required: true,
+      className: ({ filled, disabled }) => `filled-${filled} disabled-${disabled}`,
+    }),
+  );
+
+  const input = attributesOf(html, 'input');
+
+  assert.equal(input.value, 'Ana');
+  assert.equal(input['data-filled'], '');
+  assert.equal(input['data-readonly'], '');
+  assert.equal(input['data-required'], '');
+  assert.equal(input['data-disabled'], undefined);
+  assert.equal(input.class, 'filled-true disabled-false');
+  assert.equal(attributesOf(renderToStaticMarkup(h(Input)), 'input')['data-filled'], undefined);
+});
+
+test("a field's own value wins over its default, an empty one too", () => {
+  const html = renderToStaticMarkup(h(Input, { value: '', defaultValue: 'Ana' }));
+
+  assert.doesNotMatch(html, /Ana|data-filled/);
+});
+
+test('an input and a textarea in a Field take its name, label, description and error', () => {
+  for (const [part, slot] of [
+    [Input, 'input'],
+    [Textarea, 'textarea'],
+  ]) {
+    const html = renderToStaticMarkup(
+      h(
+        Field,
+        { name: 'about', invalid: true, disabled: true },
+        h(FieldLabel, null, 'About'),
+        h(part, { 'aria-describedby': 'more' }),
+        h(FieldDescription, null, 'A few words'),
+        h(FieldError, { match: true }, 'Too short'),
+      ),
+    );
+
+    const control = attributesOf(html, slot);
+
+    assert.equal(control.name, 'about');
+    assert.equal(control.disabled, '');
+    assert.equal(control['data-disabled'], '');
+    assert.equal(control['aria-invalid'], 'true');
+    assert.equal(control['aria-labelledby'], attributesOf(html, 'field-label').id);
+    assert.match(control['aria-describedby'], /^more /);
+  }
+});
+
+test('a controller of a field not in the page changes nothing', () => {
+  const controller = createInputController();
+
+  assert.equal(controller.getValue(), '');
+  assert.equal(controller.setValue('Ana'), false);
+  assert.equal(controller.clear(), false);
+  assert.doesNotThrow(() => controller.focus());
+});
+
+test('a textarea grows with its text in the server markup already, unless told not to', () => {
+  assert.match(renderToStaticMarkup(h(Textarea)), /style="field-sizing:content"/);
+  assert.doesNotMatch(renderToStaticMarkup(h(Textarea, { autoResize: false })), /style=/);
+});
+
+const meter = (props, ...children) =>
+  renderToStaticMarkup(h(Meter, { locale: 'en', ...props }, ...children));
+
+test('a meter announces its range and value, named by its label', () => {
+  const html = meter(
+    { value: 12, max: 20, format: { style: 'unit', unit: 'gigabyte' } },
+    h(MeterLabel, null, 'Storage'),
+    h(MeterValue),
+    h(MeterTrack, null, h(MeterIndicator)),
+  );
+
+  const root = attributesOf(html, 'meter');
+
+  assert.match(html, /^<div role="meter"/);
+  assert.equal(root['aria-valuemin'], '0');
+  assert.equal(root['aria-valuemax'], '20');
+  assert.equal(root['aria-valuenow'], '12');
+  assert.equal(root['aria-valuetext'], '12 GB');
+  assert.equal(root['aria-labelledby'], attributesOf(html, 'meter-label').id);
+  assert.match(html, /aria-hidden="true"[^>]*data-slot="meter-value"[^>]*>12 GB</);
+  assert.match(attributesOf(html, 'meter-indicator').style, /width:60%/);
+});
+
+test('a meter stops at its ends, and one with no range is empty or full', () => {
+  const over = attributesOf(meter({ value: 150, 'aria-label': 'Seats' }), 'meter');
+
+  assert.equal(over['aria-valuenow'], '100');
+  assert.equal(over['aria-valuetext'], '100%');
+  assert.equal(over['aria-labelledby'], undefined);
+
+  assert.match(meter({ value: 0, max: 0 }), /width:100%/);
+  assert.match(meter({ value: Number.NaN }), /width:0%/);
+});
+
+test('a meter reads out what getValueLabel makes of its value', () => {
+  const getValueLabel = (value, { max }) => `${value} of ${max} seats`;
+
+  assert.match(meter({ value: 3, max: 12, getValueLabel }), /aria-valuetext="3 of 12 seats"/);
 });

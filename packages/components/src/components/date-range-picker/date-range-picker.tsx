@@ -1,12 +1,13 @@
 'use client';
 
 import type { ChangeDetails } from '@ui-sdk/core';
-import * as HeadlessButton from '@ui-sdk/react/button';
 import * as Headless from '@ui-sdk/react/date-picker';
 import { mergeProps, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { useMemo, useState } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { ButtonPart } from '#/components/button/button-part.js';
+import type { ButtonPartProps } from '#/components/button/button-part.js';
 import { CalendarMonths } from '#/components/calendar/calendar.js';
 import {
   DatePickerClear,
@@ -578,9 +579,7 @@ export function DateRangePickerDraft(props: Omit<ComponentProps<'p'>, 'children'
   );
 }
 
-type HeadlessButtonProps = ComponentProps<typeof HeadlessButton.Button>;
-
-export type DateRangePickerApplyProps = Loose<HeadlessButtonProps>;
+export type DateRangePickerApplyProps = ButtonPartProps;
 
 /**
  * Makes the draft the value and closes the popup, with `commit="apply"`: "Apply" unless
@@ -588,30 +587,23 @@ export type DateRangePickerApplyProps = Loose<HeadlessButtonProps>;
  * `onClick` keeps it from applying. It takes no variants: its look is its slot's,
  * `date-range-picker-apply`.
  */
-export function DateRangePickerApply({
-  children = 'Apply',
-  render,
-  ...props
-}: DateRangePickerApplyProps) {
+export function DateRangePickerApply({ children = 'Apply', ...props }: DateRangePickerApplyProps) {
   return usePart(
     dateRangePicker,
     'apply',
     {},
     {
       render: (
-        <HeadlessButton.Button
-          {...defined(props)}
-          render={withSlot('date-range-picker-apply', 'button', render)}
-        >
+        <ButtonPart {...props} slot="date-range-picker-apply">
           {children}
-        </HeadlessButton.Button>
+        </ButtonPart>
       ),
     },
     'button',
   );
 }
 
-export type DateRangePickerCancelProps = Loose<HeadlessButtonProps>;
+export type DateRangePickerCancelProps = ButtonPartProps;
 
 /**
  * Closes the popup and drops the draft: "Cancel" unless given its text. It takes no variants: its
@@ -619,7 +611,6 @@ export type DateRangePickerCancelProps = Loose<HeadlessButtonProps>;
  */
 export function DateRangePickerCancel({
   children = 'Cancel',
-  render,
   ...props
 }: DateRangePickerCancelProps) {
   return usePart(
@@ -628,12 +619,9 @@ export function DateRangePickerCancel({
     {},
     {
       render: (
-        <HeadlessButton.Button
-          {...defined(props)}
-          render={withSlot('date-range-picker-cancel', 'button', render)}
-        >
+        <ButtonPart {...props} slot="date-range-picker-cancel">
           {children}
-        </HeadlessButton.Button>
+        </ButtonPart>
       ),
     },
     'button',
