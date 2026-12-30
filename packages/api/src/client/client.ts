@@ -1,19 +1,14 @@
 import type { HttpMethod, Problem } from '../contract/contract.js';
 import type { Args, AnyApi, At, OperationsOf, PathsOf } from '../contract/types.js';
 import { EVENT_STREAM, isEventStream } from '../sse.js';
+import { answer, settle } from './answer.js';
+import type { AnySuccess } from './answer.js';
 import type { ClientCookies } from './cookies.js';
+import { eventSchemas, readEvents } from './events.js';
+import { send } from './send.js';
+import type { CallSettings, LooseInput } from './send.js';
 import type { CallInput, Failure, HrefInput, Outcome, Unanswered } from './types.js';
-import {
-  answer,
-  eventSchemas,
-  fillPath,
-  joinUrl,
-  queryString,
-  readEvents,
-  send,
-  settle,
-} from './wire.js';
-import type { AnySuccess, CallSettings, LooseInput } from './wire.js';
+import { fillPath, joinUrl, queryString } from './url.js';
 
 export interface ClientOptions<A extends AnyApi = AnyApi> {
   /** The API's root: `/api`, or `http://localhost:4000/api` on a server. */
