@@ -126,7 +126,7 @@ export const getFormatter = cache(async (): Promise<Formatter> => {
 export async function getTranslations(locale?: Locale): Promise<Translator> {
   const value = locale ?? (await getLocale());
 
-  createTranslator ??= translatorFor(catalogs as Record<Locale, object>);
+  createTranslator ??= translatorFor(catalogs);
 
   return createTranslator(isLocale(value) ? value : defaultLocale);
 }

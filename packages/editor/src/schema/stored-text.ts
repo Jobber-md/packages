@@ -1,5 +1,4 @@
 import { createDocument } from '@tiptap/core';
-import type { JSONContent } from '@tiptap/core';
 import type { Schema } from '@tiptap/pm/model';
 
 import { openableRichText, sound } from './document.js';
@@ -47,7 +46,7 @@ function failureOf(raw: unknown, schema: Schema): Error | null {
   }
 
   try {
-    schema.nodeFromJSON(node as JSONContent).check();
+    schema.nodeFromJSON(node).check();
 
     return null;
   } catch (error) {

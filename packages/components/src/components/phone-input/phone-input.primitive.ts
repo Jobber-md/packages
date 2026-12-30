@@ -458,7 +458,7 @@ export const phoneInput = definePrimitive({
           api.typed(input.value, input.selectionStart, event);
         },
         paste: (event, { api }) => {
-          const text = (event as ClipboardEvent).clipboardData?.getData('text') ?? '';
+          const text = event.clipboardData?.getData('text') ?? '';
 
           if (api.pasted(text, event)) {
             event.preventDefault();

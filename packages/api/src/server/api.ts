@@ -144,10 +144,10 @@ export class Api<const C extends Contract, Ctx extends object = object> implemen
         this.#add(method, path, rest);
 
     this.get = route('GET');
-    this.post = route('POST') as never;
-    this.put = route('PUT') as never;
-    this.patch = route('PATCH') as never;
-    this.delete = route('DELETE') as never;
+    this.post = route('POST');
+    this.put = route('PUT');
+    this.patch = route('PATCH');
+    this.delete = route('DELETE');
   }
 
   /** A middleware at every route written after this: what it adds, their handlers get. */

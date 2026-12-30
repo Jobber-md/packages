@@ -65,7 +65,7 @@ export function createTextEditor<const Features extends readonly AnyEditorFeatur
   function CreatedTextEditor(props: CreatedTextEditorProps<Features>) {
     useEffect(() => watchRemounts(setup, signature), []);
 
-    return <BaseEditor setup={setup} props={props as BaseEditorProps} />;
+    return <BaseEditor setup={setup} props={props} />;
   }
 
   return CreatedTextEditor;

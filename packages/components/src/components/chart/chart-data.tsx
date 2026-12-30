@@ -84,10 +84,10 @@ export function valueOf(row: ChartRow, key: string): number | null {
 }
 
 /** The series in their order, each with its key. */
-export function seriesOf<Row extends ChartRow>(series: DataChartProps<Row>['series']) {
-  return Object.entries(series).flatMap(([key, config]) =>
-    config ? [{ key, ...(config as ChartSeriesConfig) }] : [],
-  );
+export function seriesOf<Row extends ChartRow>(
+  series: DataChartProps<Row>['series'],
+): (ChartSeriesConfig & { key: string })[] {
+  return Object.entries(series).flatMap(([key, config]) => (config ? [{ key, ...config }] : []));
 }
 
 interface ChartFrameProps<Row extends ChartRow> extends DataChartProps<Row> {

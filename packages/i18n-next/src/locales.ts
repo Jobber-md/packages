@@ -26,10 +26,10 @@ export type LocalePrefix = 'always' | 'as-needed';
 export type Locale = Register extends { locale: infer L extends string } ? L : string;
 
 /** Every language of the app, the default one first: a language switch lists them. */
-export const locales = config.locales as readonly Locale[];
+export const locales: readonly Locale[] = config.locales;
 
 /** The language of a visitor whose browser asks for none of them. */
-export const defaultLocale = config.defaultLocale as Locale;
+export const defaultLocale: Locale = config.defaultLocale;
 
 /** Whether `value` is one of the app's languages. */
 export function isLocale(value: unknown): value is Locale {

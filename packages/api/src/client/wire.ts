@@ -68,7 +68,10 @@ function queryValue(name: string, value: unknown): string | undefined {
     throw new TypeError(`The query's "${name}" is an object: a query is flat`);
   }
 
-  return String(value as string | number | boolean | bigint);
+  // What is left is written as it is: a string, a number, a boolean.
+  const plain = value as string | number | boolean | bigint;
+
+  return String(plain);
 }
 
 /**

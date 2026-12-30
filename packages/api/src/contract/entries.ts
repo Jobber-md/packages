@@ -37,7 +37,7 @@ export function join<C extends readonly Contract[], Common extends Answers>(
   return {
     contracts,
     common,
-    operations: operations as ApiContracts<C, Common>['operations'],
+    operations,
   };
 }
 

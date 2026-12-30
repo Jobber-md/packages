@@ -24,7 +24,7 @@ import {
   usePopupPhase,
   wait,
 } from '#/utils/popup.js';
-import type { AnyPopupController, Popup, PopupController, PopupRoot } from '#/utils/popup.js';
+import type { AnyPopupController, Popup, PopupController } from '#/utils/popup.js';
 import { useStore } from '#/utils/store.js';
 import type { ChangeDetails } from '#/utils/store.js';
 import type { Look } from '#/variants/variant-of.js';
@@ -183,7 +183,7 @@ export function Tooltip({
     connectRoot(popup, {
       disabled,
       controlled: open !== undefined,
-      onOpenChange: onOpenChange as PopupRoot['onOpenChange'],
+      onOpenChange,
       onOpenChangeComplete,
     });
 

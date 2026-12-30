@@ -128,7 +128,7 @@ export function checkedFeatures<Feature extends TextFeature>(
 
       owners.set(extension.name, name);
 
-      const priority = (getExtensionField(extension, 'priority') as number | undefined) ?? 100;
+      const priority = getExtensionField<number | undefined>(extension, 'priority') ?? 100;
 
       if (!isBuiltIn(feature) && priority > 100) {
         throw new Error(

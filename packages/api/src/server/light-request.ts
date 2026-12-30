@@ -121,7 +121,7 @@ export class LightRequest {
           // A body that streams in is sent half-duplex: the answer may start before it ends.
           duplex: 'half',
         }),
-      } as RequestInit);
+      });
 
       // A body the server read is used, as the web's own would say.
       if (this.#read) {

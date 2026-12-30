@@ -4,7 +4,7 @@ import { localizedPath } from './app-path.js';
 import { locales } from './locales.js';
 import type { Locale } from './locales.js';
 import { checkLocalPath } from './localized-path.js';
-import type { AnyHref, Href, LocalPath, LocalPathOptions } from './localized-path.js';
+import type { Href, LocalPath, LocalPathOptions } from './localized-path.js';
 
 /*
  * Links, redirects and navigation of the app, as next-intl's: a static page is its pathname,
@@ -34,7 +34,7 @@ export function redirect(
   { href, locale }: { href: Href; locale: Locale },
   type?: Parameters<typeof nextRedirect>[1],
 ): never {
-  return nextRedirect(localizedPath({ href: href as AnyHref, locale }), type);
+  return nextRedirect(localizedPath({ href, locale }), type);
 }
 
 /**

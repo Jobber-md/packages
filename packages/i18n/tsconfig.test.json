@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  // The tests: `typecheck` checks them after the build, and Node runs them with their types stripped.
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    // A test imports a script of the package, plain JavaScript (scripts/pseudo-locale.mjs).
+    "allowJs": true
+  },
+  "include": ["test"]
+}

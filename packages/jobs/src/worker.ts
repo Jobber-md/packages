@@ -823,8 +823,7 @@ const retryOf = (job: LostRun, { retry }: Registration): Retry => ({
 });
 
 /** What isn't there at all, `undefined` or a function, is JSON's null. */
-export const jsonOf = (value: unknown): string =>
-  (JSON.stringify(value) as string | undefined) ?? 'null';
+export const jsonOf = (value: unknown): string => JSON.stringify(value) ?? 'null';
 
 function latestDue(cron: Cron, from: number, to: number): number | undefined {
   for (let at = to; at >= from; at--) {

@@ -6,7 +6,7 @@ import {
   isRTL,
   live,
 } from '@ui-sdk/core';
-import type { ChangeDetails, PrimitiveContext, Viewport } from '@ui-sdk/core';
+import type { ChangeDetails, PrimitiveContext } from '@ui-sdk/core';
 
 /** What the viewer needs of an image without React: where it loads from, and whether it has a caption. */
 export interface ImageViewerSource {
@@ -89,7 +89,7 @@ function initialState(options: ImageViewerOptions) {
     index: Math.min(Math.max(0, Math.trunc(start)), Math.max(0, count - 1)),
     /** Where the image came from: set only after a step, never on opening. */
     direction: undefined as Direction | undefined,
-    viewport: { x: 0, y: 0, zoom: 1 } as Viewport,
+    viewport: { x: 0, y: 0, zoom: 1 },
     /** The scale, for the zoom buttons, which rest at either end. */
     zoom: 1,
     /** Larger than the screen's fit: a drag pans instead of leading to the next image. */
@@ -367,12 +367,12 @@ export const imageViewer = definePrimitive({
       // A group, named where it is rendered (the viewer's `label`).
       attrs: (state) => ({ role: 'group', 'data-zoomed': state.zoomed ? '' : undefined }),
       on: {
-        wheel: (event, { api }) => api.viewport.wheel(event as WheelEvent),
-        pointerdown: (event, { api }) => api.pointerdown(event as PointerEvent),
-        pointerup: (event, { api }) => api.pointerup(event as PointerEvent),
-        click: (event, { api }) => api.click(event as MouseEvent),
+        wheel: (event, { api }) => api.viewport.wheel(event),
+        pointerdown: (event, { api }) => api.pointerdown(event),
+        pointerup: (event, { api }) => api.pointerup(event),
+        click: (event, { api }) => api.click(event),
         dblclick: (event, { api }) => {
-          const { clientX, clientY } = event as MouseEvent;
+          const { clientX, clientY } = event;
 
           api.toggleAt(clientX, clientY);
         },
