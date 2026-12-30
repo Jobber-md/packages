@@ -477,6 +477,7 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
         (item.props.place !== 'flyout' && isCurrent(state, item.key, item.props))),
   });
 
+  // The open lists the store last told of. A controlled `expanded` is rendered before it gets here.
   let shown = store.get().expanded;
   let page = store.get().current;
 
@@ -677,6 +678,15 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
   return {
     roving,
     isOpen,
+    /**
+     * Whether a list is in the page: open, or closed and still animating out. React renders a
+     * controlled `expanded` before the store has it, and `exiting` only follows then: a list that
+     * is closed in that render and still in `shown` is on its way out, or React would take it off
+     * the page with nothing left to animate. (ui-sdk's own Tree does this with `deriveFromOptions`,
+     * which it doesn't export: checked on 0.1.0-beta.26.)
+     */
+    inPage: (state: SidebarNavState, key: string) =>
+      isOpen(state, key) || state.exiting.includes(key) || shown.includes(key),
     expandedOf,
     branches,
     /** Opens a parent's sub-items, named by its `value` or its label. */
@@ -952,8 +962,7 @@ export const sidebarNav = definePrimitive({
     panel: slot<BranchProps>({
       props: { value: 'string' },
       role: 'group',
-      present: (state, part) =>
-        part.api.isOpen(state, part.key) || state.exiting.includes(part.key),
+      present: (state, part) => part.api.inPage(state, part.key),
       // Folded away in the strip, where the flyout stands for it: out of reach there too.
       attrs: (state, part) => ({
         ...openAttrs(part.api.isOpen(state, part.key)),
