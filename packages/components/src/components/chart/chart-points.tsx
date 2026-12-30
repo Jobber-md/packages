@@ -45,7 +45,7 @@ export function ChartPoints({
   render,
   ...props
 }: ComponentProps<typeof HeadlessToolbar.Toolbar> & { 'aria-label': string }) {
-  // A slot of its own, not the toolbar's: toolbar.css draws `toolbar` as a framed row.
+  // A slot of its own, not the toolbar's, which an app draws as a row of tools.
   return <HeadlessToolbar.Toolbar render={withSlot('chart-points', 'div', render)} {...props} />;
 }
 
@@ -73,8 +73,8 @@ export interface ChartPointTriggerProps extends Omit<
 > {
   /**
    * What hovering or focusing it shows across the plot: a line through its values (`line`),
-   * or its band tinted (`band`). Without one the theme draws the line, and the band in a
-   * ColumnChart or a BarChart.
+   * or its band tinted (`band`). The names are the app's; without one it is the app's own
+   * look for the slot.
    */
   variant?: Given<ChartPointVariant>;
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
@@ -103,7 +103,7 @@ export function ChartPointTrigger({
   return (
     <HeadlessTooltip.TooltipTrigger
       ref={use(TriggerContext) ?? undefined}
-      // A slot of its own, not the toolbar's button: toolbar.css draws `toolbar-button` as one.
+      // A slot of its own, not the toolbar's button, which an app draws as one.
       render={
         <HeadlessToolbar.ToolbarButton render={withSlot('chart-point', 'button', undefined)} />
       }
@@ -205,7 +205,7 @@ export function ChartPointTooltip({
 
   return (
     <HeadlessTooltip.TooltipContent
-      // A slot of its own, not the tooltip's: tooltip.css draws `tooltip-content` as a label.
+      // A slot of its own, not the tooltip's, which an app draws as a label.
       render={withSlot('chart-tooltip-content', 'div', render)}
       anchor={anchor}
       sideOffset={sideOffset}

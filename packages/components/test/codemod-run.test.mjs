@@ -14,11 +14,6 @@ const codemods = fileURLToPath(new URL('../codemod', import.meta.url));
 
 const cases = [
   [
-    'css.mjs',
-    "import { cn } from '@jobber-space/components/utils';\ncn('a');\n",
-    /from '#\/lib\/cn'/,
-  ],
-  [
     'icon-button.mjs',
     'import { IconButton } from \'@jobber-space/components/icon-button\';\n<IconButton aria-label="Add" />;\n',
     /<Button variant="ghost"/,

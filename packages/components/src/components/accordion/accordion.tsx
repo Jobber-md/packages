@@ -232,7 +232,7 @@ export function createAccordionController<
  * gets an id). The trigger stands in its header, an `h3` (`level` for another), and draws its
  * chevron; the panel wraps its children in a padded div, since its height is measured. The open
  * items live in a store the parts read, so a press re-renders the two items it changes. Its look
- * is CSS (accordion.css), by `data-open`, `data-starting-style` and `data-ending-style`.
+ * is the app's CSS, by `data-open`, `data-starting-style` and `data-ending-style`.
  *
  * ```tsx
  * <Accordion>

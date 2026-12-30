@@ -3,7 +3,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { movedAxes, transformScript, transformStyles, unnamedLooks } from '../codemod/variants.mjs';
-import { themeVariants } from '../dist/variants/index.js';
 
 const theme = { theme: true };
 
@@ -183,21 +182,14 @@ test('a type has its new name; what is left is said', () => {
   assert.match(notes[1], /data-kind/);
 });
 
-test("the tables name the kit's slots and axes, and no look the theme still names", () => {
-  const src = new URL('../src/components/', import.meta.url);
-  // In the CSS: a slot of ui-sdk's is in no file of the kit's.
-  const css = readdirSync(src, { recursive: true })
-    .filter((file) => file.endsWith('.css'))
+test("the tables name the kit's slots", () => {
+  const src = new URL('../src/', import.meta.url);
+  const code = readdirSync(src, { recursive: true })
+    .filter((file) => /\.(tsx?|css)$/.test(file))
     .map((file) => readFileSync(new URL(file, src), 'utf8'))
     .join('\n');
 
   for (const slot of new Set([...Object.keys(movedAxes), ...Object.keys(unnamedLooks)])) {
-    assert.ok(css.includes(`[data-slot='${slot}']`), slot);
-  }
-
-  for (const [slot, looks] of Object.entries(unnamedLooks)) {
-    for (const [axis, value] of Object.entries(looks)) {
-      assert.ok(!themeVariants[slot]?.[axis]?.includes(value), `${slot} ${axis} ${value}`);
-    }
+    assert.ok(new RegExp(`['"]${slot}['"]`).test(code), slot);
   }
 });

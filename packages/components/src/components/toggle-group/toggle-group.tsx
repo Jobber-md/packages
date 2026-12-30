@@ -16,8 +16,7 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Headless.ToggleGroup<Value>>
 > & {
   /**
-   * How it looks alone: `segmented`, one control of segments (the theme's look without one), or
-   * `separate`, a row of toggle buttons. Whether a choice can be taken back is `deselectable`.
+   * How it looks alone, by the app's names: say, `separate`, a row of toggle buttons. Whether a choice can be taken back is `deselectable`.
    */
   variant?: Given<ToggleGroupVariant>;
 };
@@ -38,7 +37,7 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
  * </ToggleGroup>
  * ```
  *
- * `variant` is its look and nothing more, in CSS (toggle-group.css, by `data-variant`): its toggles
+ * `variant` is its look and nothing more, in the app's CSS, by `data-variant`: its toggles
  * read it from there.
  */
 export function ToggleGroup<Value extends string = string>({

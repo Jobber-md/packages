@@ -14,7 +14,7 @@ export interface ButtonSkeletonProps extends ComponentProps<'div'> {
 
 /**
  * A button's place while it loads: the same height and corners per `size`; set the width with
- * className, or `square` for an icon button's. Its look is CSS (skeleton.css and button.css).
+ * className, or `square` for an icon button's. Its look is the app's CSS.
  */
 export function ButtonSkeleton({ size, square = false, ...props }: ButtonSkeletonProps) {
   return (

@@ -174,7 +174,7 @@ export interface SelectValueProps extends Loose<
 
 /**
  * The chosen item's label, or the placeholder. The null option reads as the placeholder: the
- * element takes `data-none` while it is chosen (select.css).
+ * element takes `data-none` while it is chosen.
  */
 export function SelectValue({ className, render, children, ...props }: SelectValueProps) {
   return (
@@ -198,8 +198,8 @@ export function SelectValue({ className, render, children, ...props }: SelectVal
 }
 
 /**
- * The chevron at the trigger's end: ui-sdk has no part for it. Empty, it is the CSS's to draw
- * (select.css); children take its place.
+ * The chevron at the trigger's end: ui-sdk has no part for it. Empty, it is the app's CSS's
+ * to draw; children take its place.
  */
 export function SelectIcon(props: ComponentProps<'span'>) {
   return <span data-slot="select-icon" aria-hidden {...props} />;

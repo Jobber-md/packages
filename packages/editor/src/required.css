@@ -1,6 +1,6 @@
 /*
- * `@jobber-space/editor/required.css`: what the editor needs to work, with no look in it, for an app
- * that writes the look itself, beside the components' required.css. editor.css takes it too.
+ * `@jobber-space/editor/required.css`: what the editor needs to work, with no look in it, beside the
+ * components' required.css: the look is the app's.
  *
  * As theirs: only what breaks a part when it is missing, no token and no colour, in the `base` layer
  * with no weight, so any rule of a look wins.

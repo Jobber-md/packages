@@ -9,17 +9,18 @@ import {
   EmptyTitle,
 } from '@jobber-space/components/empty';
 import { IconTile } from '@jobber-space/components/icon-tile';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants.empty.size),
-  layout: look(themeVariants.empty.layout),
-  variant: look(themeVariants.empty.variant),
+  size: look(variants.empty.size),
+  layout: look(variants.empty.layout),
+  variant: look(variants.empty.variant),
   fill: boolean(false),
-  tone: options(themeVariants.tone, 'neutral'),
+  tone: options(variants.tone, 'neutral'),
   icon: boolean(true),
   action: boolean(true),
   title: text('No tests yet'),

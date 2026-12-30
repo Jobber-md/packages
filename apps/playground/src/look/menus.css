@@ -1,0 +1,553 @@
+/*
+ * The lists that open: Menu and Menubar, Select, Combobox and Autocomplete, and the command menu with
+ * the button that opens it. The panel, its rows, their ticks and labels are in popups.css, the fields'
+ * box and their buttons in fields.css; here is what each has of its own. The windows are in windows.css.
+ */
+@layer components {
+  /* A menu shows whole where the window has room: it is read at a glance, not searched. */
+  [data-slot='menu-content']:not([data-presentation='sheet']) {
+    min-width: 12rem;
+    max-height: var(--available-height, 100dvh);
+  }
+
+  /* The way to a submenu points where the submenu opens. */
+  [data-slot='menu-submenu-icon'] {
+    margin-inline-start: auto;
+    color: var(--text-neutral-subtle);
+
+    [dir='rtl'] & {
+      rotate: 180deg;
+    }
+
+    /* In a sheet it opens under its row, which then closes it. */
+    [data-presentation='sheet'] > [aria-expanded='true'] > & {
+      rotate: 90deg;
+    }
+  }
+
+  /* So it is no panel of its own there, only more of the sheet. */
+  [data-slot='menu-content'][data-presentation='sheet'][data-nested] {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0.25rem 0 0;
+    padding-inline-start: 0.75rem;
+  }
+
+  /* Why an item can't run stays readable, so the item is grey instead of faded, and wraps early. */
+  [data-slot='menu-item']:has([data-slot='menu-item-reason']) {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+    opacity: 1;
+    color: var(--text-neutral-muted);
+
+    &:not([data-presentation='sheet'] *) {
+      max-width: 18rem;
+    }
+  }
+
+  [data-slot='menu-item-reason'] {
+    flex-basis: 100%;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    text-wrap: pretty;
+
+    /* Under the label: past the icon and the row's gap. */
+    svg ~ & {
+      padding-inline-start: calc(var(--size-icon-md) + 0.5rem);
+    }
+  }
+
+  [data-slot='menu-sheet-title'] {
+    overflow: hidden;
+    padding: 0 0.5rem 0.5rem;
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='menubar'] {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    width: fit-content;
+    border: 1px solid var(--border-neutral);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    padding: 0.25rem;
+
+    &[data-orientation='vertical'] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    /* The menu that is open keeps its name lit. */
+    & > [data-slot='button']:is([data-open], [data-popup-open], [aria-expanded='true']) {
+      background-color: var(--bg-neutral-subtle-hover);
+    }
+  }
+
+  /* The label a list brings itself, as a Field's. */
+  :is([data-slot='autocomplete-label'], [data-slot='combobox-label'], [data-slot='select-label']) {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+
+  [data-slot='select-trigger'] {
+    position: relative;
+    justify-content: space-between;
+    gap: 0.5rem;
+    cursor: default;
+    text-align: start;
+
+    &[data-open] {
+      border-color: var(--focus);
+    }
+  }
+
+  /* Nothing chosen, and the option that means it ("All …", `data-none`), read as a placeholder. */
+  [data-slot='select-value'] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:is([data-none], [data-placeholder]) {
+      color: var(--text-neutral-subtle);
+    }
+  }
+
+  [data-slot='select-icon'] {
+    display: flex;
+    flex-shrink: 0;
+    color: var(--text-neutral-muted);
+
+    &:empty,
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+  }
+
+  /* The × lies over the trigger, as a button can't hold another, and the text ends before it. */
+  [data-slot='select-trigger-group'] {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+
+    &:has(> [data-slot='select-clear']:not([data-disabled])) [data-slot='select-icon'] {
+      margin-inline-start: 1.5rem;
+    }
+  }
+
+  [data-slot='select-clear'] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 1.875rem;
+    width: 1.75rem;
+
+    &[data-disabled] {
+      display: none;
+    }
+  }
+
+  /* A column, so that the list scrolls under a search that stays put. */
+  [data-slot='select-content'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-slot='select-list'] {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  :is(
+    [data-slot='autocomplete-list'],
+    [data-slot='combobox-list'],
+    [data-slot='command-list'],
+    [data-slot='select-list']
+  ) {
+    outline: none;
+  }
+
+  :is([data-slot='select-search'], [data-slot='command-input-group']) {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    border-bottom: 1px solid var(--border-neutral);
+
+    & > :is(svg, [data-slot='select-search-icon']) {
+      flex-shrink: 0;
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+      color: var(--text-neutral-subtle);
+    }
+  }
+
+  /* It reaches the panel's edges, over the panel's padding. */
+  [data-slot='select-search'] {
+    height: var(--height-control-md);
+    margin: -0.25rem -0.25rem 0.25rem;
+    padding-inline-start: 0.75rem;
+
+    [data-presentation='sheet'] > & {
+      height: var(--height-tap);
+      margin: -0.5rem -1rem 0.5rem;
+    }
+  }
+
+  /* The search takes the list's width and never widens it. */
+  [data-slot='select-input'] {
+    width: 0;
+  }
+
+  :is([data-slot='combobox-item'], [data-slot='select-item'])[data-selected],
+  [data-slot='select-select-all'] {
+    font-weight: 500;
+  }
+
+  :is([data-slot='select-item-text'], [data-slot='command-item-text']) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* An option's text over the line that says more of it. */
+  :is([data-slot='combobox-item-body'], [data-slot='select-item-body']) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  :is([data-slot='combobox-item-description'], [data-slot='select-item-description']) {
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 400;
+  }
+
+  [data-slot='select-item-icon'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+
+  [data-slot='select-item-count'] {
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
+    color: var(--text-neutral-subtle);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* What a list says of its search. Select's and the command menu's are always in the page. */
+  :is(
+    [data-slot='autocomplete-status'],
+    [data-slot='combobox-status'],
+    [data-slot='command-status'][data-loading],
+    [data-slot='select-status'][data-loading],
+    [data-slot='select-status-text']
+  ):not(:empty) {
+    display: block;
+    padding: 0.375rem 0.5rem;
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* The field grows with its chips, a row at a time, and keeps its end for the buttons over it. */
+  [data-slot='combobox-chips'] {
+    --field-chip: 1.5rem;
+
+    position: relative;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.25rem;
+    height: auto;
+    min-height: var(--field-height);
+    padding-block: min(0.25rem, calc((var(--field-height) - var(--field-chip) - 2px) / 2));
+    padding-inline-start: 0.25rem;
+    padding-inline-end: calc(0.25rem + var(--field-clear, 0px) + var(--field-trigger, 0px));
+
+    &:has(> [data-slot='combobox-trigger']) {
+      --field-trigger: 2rem;
+    }
+
+    &:has(> [data-slot='combobox-clear']) {
+      --field-clear: 2rem;
+    }
+
+    &:has(> [data-slot='combobox-input']:disabled) {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    & > [data-slot='combobox-input'] {
+      min-width: 3rem;
+      height: var(--field-chip);
+      padding-inline: 0.25rem;
+    }
+
+    & > :is([data-slot='combobox-clear'], [data-slot='combobox-trigger']) {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+    }
+
+    & > [data-slot='combobox-clear'] {
+      inset-inline-end: var(--field-trigger, 0px);
+    }
+
+    @media (pointer: coarse) {
+      --field-chip: 2rem;
+    }
+  }
+
+  [data-slot='combobox-chip'] {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: var(--field-chip);
+    /* Seen in forced colours, which drop the fill. */
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-neutral-subtle);
+    padding-inline: 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    overflow-wrap: anywhere;
+
+    &:has(> [data-slot='combobox-chip-remove']) {
+      padding-inline-end: 0;
+    }
+
+    /* The arrows walk the chips from the input: the one they are on, and Backspace takes. */
+    &:focus {
+      outline: none;
+      background-color: var(--bg-primary-subtle);
+      color: var(--text-primary);
+
+      @media (forced-colors: active) {
+        outline: 2px solid Highlight;
+      }
+    }
+  }
+
+  /* The × is the chip's whole end, so a finger finds it and never takes the name for it. */
+  [data-slot='combobox-chip-remove'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    align-self: stretch;
+    justify-content: center;
+    width: 1.375rem;
+    border-radius: var(--radius-sm);
+    color: var(--text-neutral-muted);
+
+    & svg:not([class*='size-']),
+    & > [data-slot='combobox-chip-remove-icon'] {
+      width: 0.75rem;
+      height: 0.75rem;
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
+
+    @media (pointer: coarse) {
+      width: 2rem;
+    }
+  }
+
+  /* The command menu's window stands near the top, so it doesn't jump as the results change. */
+  [data-slot='dialog-content']:has(> [data-slot='command']) {
+    --dialog-width: 40rem;
+
+    margin-block: max(1rem, 12dvh) auto;
+    overflow: hidden;
+
+    @media (width < 48rem) {
+      margin-block-start: 1rem;
+    }
+  }
+
+  /* The field heads the menu, so its name is a screen reader's alone, as is the count of results. */
+  :is([data-slot='command-title'], [data-slot='command-status']:not([data-loading])) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  [data-slot='command'] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  [data-slot='command-input-group'] {
+    height: 3rem;
+    padding-inline-start: 1rem;
+  }
+
+  [data-slot='command-body'] {
+    max-height: 25rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+  }
+
+  [data-slot='command-group']:not([hidden]) ~ [data-slot='command-group'] {
+    margin-top: 0.5rem;
+  }
+
+  [data-slot='command-item'] {
+    min-height: 2.25rem;
+  }
+
+  /* The part of the name that matches the search. */
+  [data-slot='command-item-text'] mark {
+    background: none;
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  [data-slot='command-item-hint'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-neutral-subtle);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='command-shortcut'] {
+    margin-inline-start: auto;
+    color: var(--text-neutral-subtle);
+    font-size: var(--text-xs);
+  }
+
+  /* Enter's mark, on the highlighted row alone. */
+  [data-slot='command-item-enter'] {
+    display: flex;
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    color: var(--text-neutral-muted);
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    [data-slot='command-item']:not([data-highlighted]) > & {
+      opacity: 0;
+    }
+  }
+
+  [data-slot='command-footer'] {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    border-top: 1px solid var(--border-neutral);
+    padding: 0.5rem 1rem;
+    color: var(--text-neutral-muted);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  [data-slot='command-footer-item'] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* Keys are no help on a phone. */
+  @media (width < 48rem) {
+    :is([data-slot='command-footer'], [data-slot='command-item-enter']) {
+      display: none;
+    }
+  }
+
+  /* It looks like the search it opens. Raised on a grey page; in a white bar it needs a border. */
+  [data-slot='command-trigger'] {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 1;
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: 16rem;
+    min-width: 0;
+    height: var(--height-control-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow: var(--elevation-raised);
+    padding-inline: 0.625rem 0.375rem;
+    color: var(--text-neutral-subtle);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    -webkit-user-select: none;
+    user-select: none;
+    transition:
+      color var(--transition-duration-fast) var(--ease-out),
+      border-color var(--transition-duration-fast) var(--ease-out);
+
+    & svg {
+      flex-shrink: 0;
+
+      &:not([class*='size-']) {
+        width: var(--size-icon-md);
+        height: var(--size-icon-md);
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral-muted);
+      }
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    &[data-variant='outline'] {
+      border-color: var(--border-control);
+      box-shadow: none;
+
+      @media (hover: hover) {
+        &:hover {
+          border-color: var(--border-control-hover);
+        }
+      }
+    }
+  }
+
+  /* It takes the room left, so the key stands at the end. */
+  [data-slot='command-trigger-placeholder'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: start;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

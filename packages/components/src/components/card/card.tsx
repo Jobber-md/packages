@@ -40,7 +40,7 @@ export type CardProps = CardPartProps<'section'> & {
  *
  * Each part renders its own element (the card a `<section>`) or the one given as `render`,
  * with the part's props and children merged into it: `<Card render={<li />}>` in a list,
- * `<Card render={<Link href="…" />}>` for a card that opens a page. Its look is CSS (card.css),
+ * `<Card render={<Link href="…" />}>` for a card that opens a page. Its look is the app's CSS,
  * by `data-variant`, `data-size`, `data-divided` and `data-layout`, so it goes on any element
  * through the part, and a `className` of the app's sits above it.
  *
@@ -92,7 +92,7 @@ export function CardHeader({ render, ...props }: CardPartProps<'header'>) {
 }
 
 export type CardTitleProps = CardPartProps<'h3'> & {
-  /** A section's heading in the theme without one, or a page's own (`lg`, the auth pages' `<h1>`). */
+  /** The title's type, whatever its level. */
   size?: Given<CardTitleSize>;
   /** The heading level in the page's outline; the look stays the same. Default 3. */
   level?: 1 | 2 | 3 | 4 | undefined;

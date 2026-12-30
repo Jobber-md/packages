@@ -9,11 +9,11 @@ import {
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
 import type { Given } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
 export type CodeBlockProps = ComponentProps<'div'> & {
   /** `danger` for an error's text (a failed request's response); neutral by default. */
-  tone?: Given<Tone<'code-block'>>;
+  tone?: Given<SlotVariant<'code-block', 'tone'>>;
 };
 
 /**
@@ -33,7 +33,7 @@ export type CodeBlockProps = ComponentProps<'div'> & {
  * ```
  *
  * `tone="danger"` for an error's text. No syntax colours: the text is shown as it is. Its look
- * is CSS (code-block.css), by `data-tone` and the content's `data-wrap`.
+ * is the app's CSS, by `data-tone` and the content's `data-wrap`.
  */
 export function CodeBlock({ tone, ...props }: CodeBlockProps) {
   return <div data-slot="code-block" data-tone={tone} {...props} />;

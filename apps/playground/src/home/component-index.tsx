@@ -7,7 +7,6 @@ import { LinkOverlay, LinkOverlayLink } from '@jobber-space/components/link-over
 
 import { componentHref, stories, storiesByCategory } from '#/catalog/catalog';
 import type { StoryEntry } from '#/catalog/story';
-import { foundations } from '#/foundations/foundations';
 
 import { StoryPreview } from './story-preview';
 
@@ -20,10 +19,10 @@ function propNames(story: StoryEntry) {
 
 function StoryCard({ story }: { story: StoryEntry }) {
   return (
-    <li className="flex">
+    <li className="flex min-w-0">
       <LinkOverlay
         render={<article />}
-        className="group hover:shadow-md flex flex-1 flex-col overflow-hidden rounded-xl border border-neutral bg-surface transition-[border-color,box-shadow] hover:border-control-hover"
+        className="group flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-neutral bg-surface transition-[border-color,box-shadow] hover:border-control-hover hover:shadow-raised"
       >
         <StoryPreview story={story} />
         <div className="flex flex-1 flex-col gap-2 p-4">
@@ -48,7 +47,7 @@ function StoryCard({ story }: { story: StoryEntry }) {
 
 const groups = storiesByCategory();
 
-/** The index: every component by category, then the foundations; the bar's search finds one. */
+/** The index: every component by category; the bar's search finds one. */
 export function ComponentIndex() {
   return (
     <div className="flex flex-col gap-12">
@@ -75,35 +74,13 @@ export function ComponentIndex() {
           <h2 id={`c-${group.category}`} className="text-heading-3 text-neutral">
             {group.title}
           </h2>
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {group.stories.map((story) => (
               <StoryCard key={story.slug} story={story} />
             ))}
           </ul>
         </section>
       ))}
-
-      <section className="flex flex-col gap-4" aria-labelledby="c-foundations">
-        <div className="flex flex-col gap-1">
-          <h2 id="c-foundations" className="text-heading-3 text-neutral">
-            Foundations
-          </h2>
-          <p className="text-sm text-neutral-muted">What every component is built on.</p>
-        </div>
-        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {foundations.map((entry) => (
-            <li key={entry.slug} className="flex">
-              <Link
-                href={`/${entry.slug}`}
-                className="flex flex-1 flex-col gap-0.5 rounded-lg border border-neutral bg-surface px-4 py-3 transition-colors hover:bg-neutral-subtle"
-              >
-                <span className="text-sm font-medium text-neutral">{entry.title}</span>
-                <span className="text-sm text-neutral-muted">{entry.about}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

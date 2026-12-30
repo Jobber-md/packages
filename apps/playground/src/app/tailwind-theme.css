@@ -1,8 +1,7 @@
 /*
- * The kit's tokens and the playground's own as Tailwind's utilities (`bg-surface`, `rounded-md`,
- * `bg-hero`), and the variants and utilities that go with them. An app on Tailwind has a file of
- * its own like this one, imported after the kit's styles.css, and may start from a copy: keep the
- * keys it uses, add its own (test/tailwind-theme.test.mjs holds this one to the kit's tokens).
+ * The playground's tokens as Tailwind's utilities (`bg-surface`, `rounded-md`), and its `dark:`. An app
+ * on Tailwind has a file of its own like this one, over its own tokens
+ * (test/tailwind-theme.test.mjs holds this one's keys to them).
  *
  * It holds no value: each key reads a custom property, so `rounded-md` is
  * `border-radius: var(--radius-md)`.
@@ -21,148 +20,63 @@
   --text-*: initial;
   --radius-*: initial;
   --shadow-*: initial;
-  --inset-shadow-*: initial;
-  --drop-shadow-*: initial;
-  --text-shadow-*: initial;
 
   --background-color-surface: var(--surface);
-  --background-color-surface-overlay: var(--surface-overlay);
   --background-color-surface-page: var(--surface-page);
-  --background-color-surface-page-brand: var(--surface-page-brand);
+  --background-color-surface-overlay: var(--surface-overlay);
   --background-color-surface-muted: var(--surface-muted);
-  --background-color-surface-inverse: var(--surface-inverse);
-  --background-color-backdrop: var(--backdrop);
   --background-color-surface-brand: var(--surface-brand);
-  --background-color-surface-brand-glow: var(--surface-brand-glow);
-  --background-color-surface-brand-raised: var(--surface-brand-raised);
-  --background-color-surface-brand-raised-hover: var(--surface-brand-raised-hover);
-  --background-color-brand-action: var(--bg-brand-action);
-  --background-color-brand-action-hover: var(--bg-brand-action-hover);
-  --background-image-brand-glow: var(--background-image-brand-glow);
-  --text-color-neutral: var(--text-neutral);
-  --text-color-neutral-muted: var(--text-neutral-muted);
-  --text-color-neutral-subtle: var(--text-neutral-subtle);
-  --text-color-inverse: var(--text-inverse);
-  --text-color-primary: var(--text-primary);
-  --text-color-primary-hover: var(--text-primary-hover);
-  --text-color-primary-pressed: var(--text-primary-pressed);
-  --text-color-danger: var(--text-danger);
-  --text-color-success: var(--text-success);
-  --text-color-warning: var(--text-warning);
-  --text-color-info: var(--text-info);
-  --text-color-on-neutral: var(--text-on-neutral);
-  --text-color-on-primary: var(--text-on-primary);
-  --text-color-on-danger: var(--text-on-danger);
-  --text-color-on-success: var(--text-on-success);
-  --text-color-on-warning: var(--text-on-warning);
-  --text-color-on-info: var(--text-on-info);
-  --text-color-on-brand: var(--text-on-brand);
-  --text-color-on-brand-muted: var(--text-on-brand-muted);
-  --text-color-on-brand-action: var(--text-on-brand-action);
-  --text-color-on-accent-teal: var(--text-on-accent-teal);
-  --text-color-on-accent-purple: var(--text-on-accent-purple);
-  --text-color-on-accent-blue: var(--text-on-accent-blue);
-  --text-color-on-accent-peach: var(--text-on-accent-peach);
-  --text-color-on-accent-coral: var(--text-on-accent-coral);
-  --text-color-on-accent-rose: var(--text-on-accent-rose);
-  --background-color-neutral: var(--bg-neutral);
-  --background-color-neutral-hover: var(--bg-neutral-hover);
-  --background-color-neutral-pressed: var(--bg-neutral-pressed);
   --background-color-primary: var(--bg-primary);
-  --background-color-primary-hover: var(--bg-primary-hover);
-  --background-color-primary-pressed: var(--bg-primary-pressed);
-  --background-color-danger: var(--bg-danger);
-  --background-color-danger-hover: var(--bg-danger-hover);
-  --background-color-danger-pressed: var(--bg-danger-pressed);
   --background-color-success: var(--bg-success);
-  --background-color-success-hover: var(--bg-success-hover);
-  --background-color-success-pressed: var(--bg-success-pressed);
   --background-color-warning: var(--bg-warning);
-  --background-color-warning-hover: var(--bg-warning-hover);
-  --background-color-warning-pressed: var(--bg-warning-pressed);
+  --background-color-danger: var(--bg-danger);
   --background-color-info: var(--bg-info);
-  --background-color-info-hover: var(--bg-info-hover);
-  --background-color-info-pressed: var(--bg-info-pressed);
   --background-color-neutral-subtle: var(--bg-neutral-subtle);
   --background-color-neutral-subtle-hover: var(--bg-neutral-subtle-hover);
   --background-color-neutral-subtle-pressed: var(--bg-neutral-subtle-pressed);
   --background-color-primary-subtle: var(--bg-primary-subtle);
-  --background-color-primary-subtle-hover: var(--bg-primary-subtle-hover);
-  --background-color-primary-subtle-pressed: var(--bg-primary-subtle-pressed);
-  --background-color-danger-subtle: var(--bg-danger-subtle);
-  --background-color-danger-subtle-hover: var(--bg-danger-subtle-hover);
-  --background-color-danger-subtle-pressed: var(--bg-danger-subtle-pressed);
   --background-color-success-subtle: var(--bg-success-subtle);
-  --background-color-success-subtle-hover: var(--bg-success-subtle-hover);
-  --background-color-success-subtle-pressed: var(--bg-success-subtle-pressed);
   --background-color-warning-subtle: var(--bg-warning-subtle);
-  --background-color-warning-subtle-hover: var(--bg-warning-subtle-hover);
-  --background-color-warning-subtle-pressed: var(--bg-warning-subtle-pressed);
+  --background-color-danger-subtle: var(--bg-danger-subtle);
   --background-color-info-subtle: var(--bg-info-subtle);
-  --background-color-info-subtle-hover: var(--bg-info-subtle-hover);
-  --background-color-info-subtle-pressed: var(--bg-info-subtle-pressed);
-  --background-color-highlight: var(--bg-highlight);
-  --background-color-accent-teal: var(--bg-accent-teal);
-  --background-color-accent-purple: var(--bg-accent-purple);
-  --background-color-accent-blue: var(--bg-accent-blue);
-  --background-color-accent-peach: var(--bg-accent-peach);
-  --background-color-accent-coral: var(--bg-accent-coral);
-  --background-color-accent-rose: var(--bg-accent-rose);
-  --background-color-accent-teal-strong: var(--bg-accent-teal-strong);
-  --background-color-accent-purple-strong: var(--bg-accent-purple-strong);
-  --background-color-accent-blue-strong: var(--bg-accent-blue-strong);
-  --background-color-accent-peach-strong: var(--bg-accent-peach-strong);
-  --background-color-control: var(--border-control);
+  --text-color-neutral: var(--text-neutral);
+  --text-color-neutral-muted: var(--text-neutral-muted);
+  --text-color-neutral-subtle: var(--text-neutral-subtle);
+  --text-color-primary: var(--text-primary);
+  --text-color-success: var(--text-success);
+  --text-color-warning: var(--text-warning);
+  --text-color-danger: var(--text-danger);
+  --text-color-info: var(--text-info);
+  --text-color-on-fill: var(--text-on-fill);
+  --text-color-on-brand: var(--text-on-brand);
+  --text-color-on-brand-muted: var(--text-on-brand-muted);
   --border-color-neutral: var(--border-neutral);
-  --border-color-neutral-hover: var(--border-neutral-hover);
-  --border-color-neutral-pressed: var(--border-neutral-pressed);
   --border-color-control: var(--border-control);
   --border-color-control-hover: var(--border-control-hover);
-  --border-color-focus: var(--focus);
-  --border-color-primary: var(--border-primary);
-  --border-color-danger: var(--border-danger);
-  --border-color-success: var(--border-success);
-  --border-color-warning: var(--border-warning);
-  --border-color-info: var(--border-info);
+  --border-color-primary: var(--bg-primary);
   --border-color-surface: var(--surface);
   --outline-color-focus: var(--focus);
-  --outline-color-danger-focus: var(--text-danger);
-  --outline-color-on-brand-focus: var(--focus-on-brand);
-  --outline-color-primary: var(--border-primary);
-  --ring-color-primary: var(--border-primary);
-  --ring-color-neutral: var(--border-control);
-  --stroke-primary: var(--border-primary);
+  --outline-color-primary: var(--bg-primary);
+  --outline-color-danger: var(--bg-danger);
+  --ring-color-primary: var(--bg-primary);
+  --ring-color-primary-subtle: var(--bg-primary-subtle);
+  --stroke-primary: var(--bg-primary);
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --radius-xl: var(--radius-xl);
-  --radius-pill: var(--radius-pill);
   --height-control-sm: var(--height-control-sm);
   --height-control-md: var(--height-control-md);
   --height-control-lg: var(--height-control-lg);
   --height-control-xl: var(--height-control-xl);
-  --size-control-sm: var(--size-control-sm);
-  --size-control-md: var(--size-control-md);
-  --size-control-lg: var(--size-control-lg);
-  --size-control-xl: var(--size-control-xl);
-  --padding-control-sm: var(--padding-control-sm);
-  --padding-control-md: var(--padding-control-md);
-  --padding-control-lg: var(--padding-control-lg);
-  --padding-control-xl: var(--padding-control-xl);
-  --margin-control-icon: var(--margin-control-icon);
-  --padding-surface-2xs: var(--padding-surface-2xs);
-  --padding-surface-xs: var(--padding-surface-xs);
-  --padding-surface-sm: var(--padding-surface-sm);
-  --padding-surface-md: var(--padding-surface-md);
-  --padding-surface-lg: var(--padding-surface-lg);
-  --padding-surface-xl: var(--padding-surface-xl);
+  --size-icon-sm: var(--size-icon-sm);
+  --size-icon-md: var(--size-icon-md);
+  --size-icon-lg: var(--size-icon-lg);
+  --width-sidebar: var(--width-sidebar);
   --shadow-raised: var(--elevation-raised);
   --shadow-overlay: var(--elevation-overlay);
-  --shadow-sheet: var(--elevation-sheet);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
-  --text-2xs: var(--text-2xs);
-  --text-2xs--line-height: var(--text-2xs--line-height);
   --text-xs: var(--text-xs);
   --text-xs--line-height: var(--text-xs--line-height);
   --text-sm: var(--text-sm);
@@ -171,64 +85,21 @@
   --text-md--line-height: var(--text-md--line-height);
   --text-lg: var(--text-lg);
   --text-lg--line-height: var(--text-lg--line-height);
-  --text-xl: var(--text-xl);
-  --text-xl--line-height: var(--text-xl--line-height);
-  --text-heading-1: var(--text-heading-1);
-  --text-heading-1--line-height: var(--text-heading-1--line-height);
-  --text-heading-1--letter-spacing: var(--text-heading-1--letter-spacing);
-  --text-heading-1--font-weight: var(--text-heading-1--font-weight);
-  --text-heading-2: var(--text-heading-2);
-  --text-heading-2--line-height: var(--text-heading-2--line-height);
-  --text-heading-2--letter-spacing: var(--text-heading-2--letter-spacing);
-  --text-heading-2--font-weight: var(--text-heading-2--font-weight);
-  --text-heading-3: var(--text-heading-3);
-  --text-heading-3--line-height: var(--text-heading-3--line-height);
-  --text-heading-3--letter-spacing: var(--text-heading-3--letter-spacing);
-  --text-heading-3--font-weight: var(--text-heading-3--font-weight);
   --text-body: var(--text-body);
   --text-body--line-height: var(--text-body--line-height);
-  --text-body--font-weight: var(--text-body--font-weight);
-  --height-tap: var(--height-tap);
-  --height-nav: var(--height-nav);
-  --height-nav-phone: var(--height-nav-phone);
-  --size-icon-xs: var(--size-icon-xs);
-  --size-icon-sm: var(--size-icon-sm);
-  --size-icon-md: var(--size-icon-md);
-  --size-icon-lg: var(--size-icon-lg);
-  --gap-control-xs: var(--gap-control-xs);
-  --gap-control-sm: var(--gap-control-sm);
-  --gap-control-md: var(--gap-control-md);
-  --width-sidebar: var(--width-sidebar);
-  --width-search: var(--width-search);
-  --container-measure: var(--container-measure);
-  --max-height-sheet: var(--max-height-sheet);
+  --text-heading-1: var(--text-heading-1);
+  --text-heading-1--line-height: var(--text-heading-1--line-height);
+  --text-heading-1--font-weight: 600;
+  --text-heading-2: var(--text-heading-2);
+  --text-heading-2--line-height: var(--text-heading-2--line-height);
+  --text-heading-2--font-weight: 600;
+  --text-heading-3: var(--text-heading-3);
+  --text-heading-3--line-height: var(--text-heading-3--line-height);
+  --text-heading-3--font-weight: 600;
   --ease-out: var(--ease-out);
-  --ease-in-out: var(--ease-in-out);
-  --ease-drawer: var(--ease-drawer);
-  --ease-spring: var(--ease-spring);
-  --animate-progress-indeterminate: var(--animate-progress-indeterminate);
-  --animate-caret-blink: var(--animate-caret-blink);
-  --animate-typing-dot: var(--animate-typing-dot);
-  --animate-practice-rise: var(--animate-practice-rise);
-  --animate-sheet-rise: var(--animate-sheet-rise);
-  --animate-badge-stamp: var(--animate-badge-stamp);
-  --animate-practice-ring: var(--animate-practice-ring);
-  --animate-practice-talk: var(--animate-practice-talk);
-  --animate-practice-rock: var(--animate-practice-rock);
-  --animate-practice-blink: var(--animate-practice-blink);
-  --animate-practice-glance: var(--animate-practice-glance);
-  --animate-practice-pulse: var(--animate-practice-pulse);
-  --animate-practice-bob: var(--animate-practice-bob);
-  --animate-practice-drip: var(--animate-practice-drip);
   --transition-duration-fast: var(--transition-duration-fast);
   --transition-duration-normal: var(--transition-duration-normal);
   --transition-duration-slow: var(--transition-duration-slow);
-  --scale-press: var(--scale-press);
-  --opacity-disabled: var(--opacity-disabled);
-
-  /* The playground's own (tokens.css). */
-  --color-promo: var(--promo);
-  --color-hero: var(--hero);
 }
 
 /*
@@ -255,166 +126,4 @@
       @slot;
     }
   }
-}
-
-/*
- * `sidebar-collapsed:`, the sidebar's icon strip, for what is inside it: folded by the reader
- * (`closed`), or by itself on a tablet (`auto`). Never in the phone's drawer.
- */
-@custom-variant sidebar-collapsed {
-  &:where(
-    [data-sidebar='closed']
-      :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
-        [data-slot='drawer-content'] *,
-        [data-collapsible='none'],
-        [data-collapsible='none'] *
-      )
-  ) {
-    @slot;
-  }
-
-  @media (width < 64rem) {
-    &:where(
-      [data-sidebar='auto']
-        :is([data-slot='sidebar'], [data-slot='sidebar'] *):not(
-          [data-slot='drawer-content'] *,
-          [data-collapsible='none'],
-          [data-collapsible='none'] *
-        )
-    ) {
-      @slot;
-    }
-  }
-}
-
-/*
- * `container`, the kit's class of the same name: Tailwind has one of its own, whose steps by
- * breakpoint would win over the class. Here the declarations come after Tailwind's and replace them.
- */
-@utility container {
-  width: 100%;
-  max-width: calc(75rem + 2 * 2rem);
-  margin-inline: auto;
-  padding-inline: 2rem;
-
-  @media (width < 48rem) {
-    padding-inline: 1rem;
-  }
-}
-
-/*
- * `sidebar-glide`, the sidebar's clock, the kit's class of the same name: beside
- * `transition-[translate]`, which sets a duration and an easing too, only a utility that sets
- * Tailwind's own variables for them keeps the sidebar's.
- */
-@utility sidebar-glide {
-  @apply duration-slow ease-drawer motion-reduce:transition-none;
-}
-
-/*
- * Safe-area utilities: the notch, the home indicator and the rounded corners on phones (they need
- * `viewport-fit=cover`, set in the root layout). For each of p, px, py, pt, pr, pb, pl, top, right,
- * bottom, left:
- *   pt-safe    exactly the inset: padding-top: env(safe-area-inset-top)
- *   pt-safe-4  the usual spacing, but never less than the inset:
- *              padding-top: max(1rem, env(safe-area-inset-top))
- * The number is on the --spacing scale, like pt-4 (pt-safe-2.5 works too). On screens without insets
- * both act as the plain value.
- */
-@utility pt-safe {
-  padding-top: env(safe-area-inset-top);
-}
-
-@utility pt-safe-* {
-  padding-top: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-top));
-}
-
-@utility pr-safe {
-  padding-right: env(safe-area-inset-right);
-}
-
-@utility pr-safe-* {
-  padding-right: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-right));
-}
-
-@utility pb-safe {
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-@utility pb-safe-* {
-  padding-bottom: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-bottom));
-}
-
-@utility pl-safe {
-  padding-left: env(safe-area-inset-left);
-}
-
-@utility pl-safe-* {
-  padding-left: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-left));
-}
-
-@utility px-safe {
-  padding-right: env(safe-area-inset-right);
-  padding-left: env(safe-area-inset-left);
-}
-
-@utility px-safe-* {
-  padding-right: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-right));
-  padding-left: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-left));
-}
-
-@utility py-safe {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-
-@utility py-safe-* {
-  padding-top: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-top));
-  padding-bottom: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-bottom));
-}
-
-@utility p-safe {
-  padding-top: env(safe-area-inset-top);
-  padding-right: env(safe-area-inset-right);
-  padding-bottom: env(safe-area-inset-bottom);
-  padding-left: env(safe-area-inset-left);
-}
-
-@utility p-safe-* {
-  padding-top: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-top));
-  padding-right: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-right));
-  padding-bottom: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-bottom));
-  padding-left: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-left));
-}
-
-@utility top-safe {
-  top: env(safe-area-inset-top);
-}
-
-@utility top-safe-* {
-  top: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-top));
-}
-
-@utility right-safe {
-  right: env(safe-area-inset-right);
-}
-
-@utility right-safe-* {
-  right: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-right));
-}
-
-@utility bottom-safe {
-  bottom: env(safe-area-inset-bottom);
-}
-
-@utility bottom-safe-* {
-  bottom: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-bottom));
-}
-
-@utility left-safe {
-  left: env(safe-area-inset-left);
-}
-
-@utility left-safe-* {
-  left: max(calc(var(--spacing) * --value(number)), env(safe-area-inset-left));
 }

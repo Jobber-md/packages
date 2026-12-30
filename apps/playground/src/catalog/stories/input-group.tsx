@@ -7,15 +7,16 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from '@jobber-space/components/input-group';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { SearchGroupDemo } from '../demos/input-group-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['input-group'].variant),
-  size: look(themeVariants['input-group'].size),
+  variant: look(variants['input-group'].variant),
+  size: look(variants['input-group'].size),
   addon: options(['search', 'unit', 'button']),
   disabled: boolean(),
   invalid: boolean(),

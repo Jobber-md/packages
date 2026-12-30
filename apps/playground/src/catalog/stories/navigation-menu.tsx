@@ -7,15 +7,15 @@ import {
   NavigationMenuTrigger,
   NavigationMenuViewport,
 } from '@jobber-space/components/navigation-menu';
-import { themeVariants } from '@jobber-space/components/variants';
 
 import { cn } from '#/lib/cn';
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['navigation-menu-link'].variant),
+  variant: look(variants['navigation-menu-link'].variant),
   current: boolean(true),
 };
 

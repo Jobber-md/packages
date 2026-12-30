@@ -19,7 +19,7 @@ export type ColorPickerProps = Loose<HeadlessColorPickerProps>;
  * Named by a FieldLabel in a Field around it, or by `aria-label`. The thumbs, inputs and
  * presets are named in English; `aria-label` on each gives another name. Its parts'
  * `data-slot` are `color-picker`, `color-picker-area`, `color-picker-slider`…, and their
- * look is CSS (color-picker.css), so a `className` of the app's sits above it.
+ * look is the app's CSS, so a `className` of the app's sits above it.
  *
  * ```tsx
  * <Field>

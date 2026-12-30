@@ -1,8 +1,6 @@
 import type { SlotVariant } from '#/variants/variant-of.js';
 
-/**
- * How wide it may grow, by the app's names: `sm` in the theme is 24rem, its answers side by side.
- */
+/** How wide it may grow, by the app's names. */
 export type AlertDialogSize = SlotVariant<'alert-dialog-content', 'size'>;
 
 /**

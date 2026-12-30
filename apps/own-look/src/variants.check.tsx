@@ -34,21 +34,21 @@ export const own = (
   </>
 );
 
-export const themes = (
+export const others = (
   <>
-    {/* @ts-expect-error a variant of the kit's theme, which this app has no look for */}
+    {/* @ts-expect-error a variant this app has no look for */}
     <Button variant="solid" />
-    {/* @ts-expect-error a tone of the kit's theme */}
+    {/* @ts-expect-error a tone this app has not */}
     <Button tone="primary" />
-    {/* @ts-expect-error a variant of the kit's theme */}
+    {/* @ts-expect-error a variant this app has not */}
     <ToggleGroup variant="separate" />
-    {/* @ts-expect-error a tone of the kit's theme, on a mark too */}
+    {/* @ts-expect-error a tone this app has not, on a mark too */}
     <Badge tone="danger" />
-    {/* @ts-expect-error a size of the kit's theme */}
+    {/* @ts-expect-error a size this app has not */}
     <ProgressRing size="lg" value={1} />
-    {/* @ts-expect-error a size of the kit's theme, on a popup */}
+    {/* @ts-expect-error a size this app has not, on a popup */}
     <DialogContent size="xl" />
-    {/* @ts-expect-error a tone of the kit's theme, on an answer */}
+    {/* @ts-expect-error a tone this app has not, on an answer */}
     <AlertDialogAction tone="danger" />
     {/* @ts-expect-error a tone of this app's, on a part it has no rule for */}
     <Meter tone="alarm" value={1} aria-label="Pages read" />
@@ -56,19 +56,19 @@ export const themes = (
     <Button size="sm" />
     {/* @ts-expect-error a part this app names nothing for */}
     <Table layout="cards" />
-    {/* @ts-expect-error a cell of the kit's theme */}
+    {/* @ts-expect-error a cell this app has not */}
     <TableCell variant="meta" />
-    {/* @ts-expect-error a variant of the kit's theme */}
+    {/* @ts-expect-error a variant this app has not */}
     <AudioPlayer src="" variant="bare" />
-    {/* @ts-expect-error a variant of the kit's theme */}
+    {/* @ts-expect-error a variant this app has not */}
     <Tabs variant="line" />
-    {/* @ts-expect-error a variant of the kit's theme */}
+    {/* @ts-expect-error a variant this app has not */}
     <TextLink variant="hover" />
-    {/* @ts-expect-error a layout of the kit's theme */}
+    {/* @ts-expect-error a layout this app has not */}
     <Field layout="horizontal" />
-    {/* @ts-expect-error a size of the kit's theme */}
+    {/* @ts-expect-error a size this app has not */}
     <Input size="lg" />
-    {/* @ts-expect-error a variant of the kit's theme */}
+    {/* @ts-expect-error a variant this app has not */}
     <InputGroup variant="brand" />
   </>
 );

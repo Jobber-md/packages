@@ -10,8 +10,7 @@
 @import './writing.css';
 
 /*
- * A library's card file: paper, ink, a typewriter's face, hard edges, no shadow that blurs. Nothing
- * of the kit's theme is here, no token either.
+ * A library's card file: paper, ink, a typewriter's face, hard edges, no shadow that blurs.
  */
 :root {
   --paper: #f3ead7;

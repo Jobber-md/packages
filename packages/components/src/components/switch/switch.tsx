@@ -13,7 +13,7 @@ type HeadlessSwitchProps = ComponentProps<typeof Headless.Switch>;
 /**
  * On ui-sdk: a button and the hidden native checkbox the form submits; `data-invalid` in an
  * invalid Field. Its `data-slot` is `switch`, the thumb's `switch-thumb`. Without children it
- * draws its thumb; children replace it (a thumb of one's own). Its look is CSS (switch.css).
+ * draws its thumb; children replace it (a thumb of one's own). Its look is the app's CSS.
  */
 export function Switch({ children, ...props }: Loose<HeadlessSwitchProps>) {
   return <Headless.Switch {...defined(props)}>{children ?? <SwitchThumb />}</Headless.Switch>;

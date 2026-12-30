@@ -31,7 +31,7 @@ export type InputGroupProps = Loose<HeadlessInputGroupProps> & {
  * </InputGroup>
  * ```
  *
- * The look goes on the group, and its parts take it from there in CSS (input-group.css), by
+ * The look goes on the group, and its parts take it from there in the app's CSS, by
  * the group's `data-variant` and `data-size`: `variant="brand"` on the brand's strip,
  * `size="lg"` for a page's own large search (`<InputGroup variant="brand" size="lg">`).
  */

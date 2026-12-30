@@ -48,7 +48,7 @@ export type { PaginationController } from '@ui-sdk/react/pagination';
  * leaves the tab order. Functions don't cross from a server component: a server list
  * renders a client component of its own around it.
  *
- * Its look is CSS (pagination.css), by ui-sdk's slots and states.
+ * Its look is the app's CSS, by ui-sdk's slots and states.
  */
 export function Pagination({
   children,

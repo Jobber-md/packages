@@ -382,7 +382,7 @@ export function DiagramChartDemo({
                     <div
                       className={
                         tiles
-                          ? 'text-2xl truncate font-semibold text-neutral'
+                          ? 'truncate text-lg font-semibold text-neutral'
                           : 'truncate text-sm font-medium text-neutral'
                       }
                     >

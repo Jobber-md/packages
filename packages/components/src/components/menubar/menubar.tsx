@@ -11,8 +11,8 @@ export type { MenubarController } from '@ui-sdk/react/menubar';
 
 /**
  * On ui-sdk: a row of menus, one tab stop, arrow keys between the triggers and between
- * open menus. Each `Menu` inside joins it; its menus are always popovers. Its look is CSS
- * (menubar.css), so a `className` of the app's sits above it.
+ * open menus. Each `Menu` inside joins it; its menus are always popovers. Its look is the app's CSS,
+ * so a `className` of the app's sits above it.
  */
 export function Menubar(props: Loose<ComponentProps<typeof Headless.Menubar>>) {
   return <Headless.Menubar {...defined(props)} />;

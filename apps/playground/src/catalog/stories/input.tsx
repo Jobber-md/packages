@@ -1,13 +1,14 @@
 import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   type: options(['email', 'text', 'search']),
-  size: look(themeVariants.input.size),
+  size: look(variants.input.size),
   placeholder: text('ana@example.com'),
   disabled: boolean(),
   invalid: boolean(),

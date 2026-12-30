@@ -16,13 +16,14 @@ import {
   RowMeta,
   RowTitle,
 } from '@jobber-space/components/row-list';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['row-list'].variant),
+  variant: look(variants['row-list'].variant),
   content: options(['tests', 'people']),
   links: boolean(true),
 };

@@ -19,7 +19,7 @@ export interface SkipNavProps extends ComponentProps<'a'> {
  * <main id="content" tabIndex={-1}>…</main>
  * ```
  *
- * Its look is CSS (skip-nav.css).
+ * Its look is the app's CSS.
  */
 export function SkipNav({ children = 'Skip to content', ...props }: SkipNavProps) {
   return (

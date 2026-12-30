@@ -1,21 +1,191 @@
 /*
- * The playground's own theme, as an app writes one: custom properties over the kit's, in plain CSS
- * outside layers, so they win wherever the kit's stylesheet stands. It changes none of the kit's,
- * which is seen here as it is. An app with a brand sets the kit's own here (`--bg-primary`,
- * `--roundness`, `--card-radius`).
+ * The playground's own tokens: its colours, sizes, type and motion. The kit has none, so every value
+ * its parts are drawn with here is on this page or in src/look/. Two of the kit's parts read a
+ * variable of the app's by name: a chart its colours (`--chart-1` …, `--chart-seq-1` …), a tour its
+ * motion (`--transition-duration-slow`, `--ease-out`).
+ *
+ * Every colour is light-dark(light, dark), and `color-scheme` picks a side: it follows
+ * `data-color-scheme`, which the kit's `colorScheme` puts on <html> and which any element may carry
+ * to be a scope of its own. A token is declared on every scope as well as on the page, or a dark
+ * preview on a light page would keep the page's.
  */
-
-/* Geist, which next/font puts on <html> (src/lib/fonts.ts), as the kit's families. */
 :root {
-  --font-family-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-family-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  /* A control's height, by its size; a tap's target, which a finger needs whatever the size. */
+  --height-control-sm: 1.75rem;
+  --height-control-md: 2.25rem;
+  --height-control-lg: 2.5rem;
+  --height-control-xl: 3rem;
+  --height-tap: 2.75rem;
+
+  --size-icon-sm: 0.875rem;
+  --size-icon-md: 1rem;
+  --size-icon-lg: 1.125rem;
+
+  --width-sidebar: 15.5rem;
+
+  /* Geist, which next/font puts on <html> (src/lib/fonts.ts). */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.125rem;
+  --text-md: 0.875rem;
+  --text-md--line-height: 1.25rem;
+  --text-lg: 1rem;
+  --text-lg--line-height: 1.5rem;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-heading-1: 1.75rem;
+  --text-heading-1--line-height: 1.2;
+  --text-heading-2: 1.375rem;
+  --text-heading-2--line-height: 1.25;
+  --text-heading-3: 1.125rem;
+  --text-heading-3--line-height: 1.35;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --transition-duration-fast: 90ms;
+  --transition-duration-normal: 160ms;
+  --transition-duration-slow: 260ms;
 }
 
-/* A colour stands on every scope too, or a dark preview on a light page would keep the page's. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-duration-fast: 0ms;
+    --transition-duration-normal: 0ms;
+    --transition-duration-slow: 0ms;
+  }
+}
+
+[data-color-scheme='light'] {
+  color-scheme: light;
+}
+
+[data-color-scheme='dark'] {
+  color-scheme: dark;
+}
+
+[data-color-scheme='system'] {
+  color-scheme: light dark;
+}
+
 :root,
 [data-color-scheme] {
-  /* A notice of an offer. */
-  --promo: light-dark(#8a5a00, #ffd27a);
-  /* The plate it lies on. */
-  --hero: light-dark(oklch(0.92 0.0163 257.42), oklch(0.32 0.0244 257.42));
+  /* Surfaces: the page, a panel on it, a panel over it, a quiet one. */
+  --surface: light-dark(#ffffff, #15161a);
+  --surface-page: light-dark(#f5f6f8, #0e0f12);
+  --surface-overlay: light-dark(#ffffff, #1d1f25);
+  --surface-muted: light-dark(#eceef2, #24262d);
+  --surface-inverse: light-dark(#1b1d23, #eceef2);
+  --backdrop: light-dark(rgb(18 20 28 / 0.4), rgb(0 0 0 / 0.6));
+
+  --text-neutral: light-dark(#1b1d23, #eceef2);
+  --text-neutral-muted: light-dark(#50545f, #b9bdc8);
+  --text-neutral-subtle: light-dark(#737885, #9094a1);
+  --text-inverse: light-dark(#ffffff, #15161a);
+  --text-primary: light-dark(#4338ca, #b4b9ff);
+  --text-success: light-dark(#13653a, #82dba4);
+  --text-warning: light-dark(#7a4a06, #f8c474);
+  --text-danger: light-dark(#a11d2b, #ffb3ae);
+  --text-info: light-dark(#0f5a92, #9dd0ff);
+
+  --bg-primary: light-dark(#4f46e5, #a5abff);
+  --bg-success: light-dark(#1c7f48, #4cc67c);
+  --bg-warning: light-dark(#a86508, #eda63a);
+  --bg-danger: light-dark(#cf2b3b, #ff8f89);
+  --bg-info: light-dark(#1769aa, #6bb6fb);
+  --text-on-fill: light-dark(#ffffff, #101114);
+
+  /* A tint under text: at rest, under the pointer, held down. */
+  --bg-neutral-subtle: light-dark(rgb(27 29 35 / 0.06), rgb(236 238 242 / 0.09));
+  --bg-neutral-subtle-hover: light-dark(rgb(27 29 35 / 0.09), rgb(236 238 242 / 0.13));
+  --bg-neutral-subtle-pressed: light-dark(rgb(27 29 35 / 0.13), rgb(236 238 242 / 0.17));
+  --bg-primary-subtle: light-dark(#eeeefe, #25263f);
+  --bg-success-subtle: light-dark(#e8f5ed, #16281d);
+  --bg-warning-subtle: light-dark(#fbf1e0, #2d2314);
+  --bg-danger-subtle: light-dark(#fdecec, #341b1c);
+  --bg-info-subtle: light-dark(#e6f1fa, #162634);
+
+  --border-neutral: light-dark(#e1e3e9, #2c2f37);
+  --border-control: light-dark(#a3a8b4, #6b707d);
+  --border-control-hover: light-dark(#7d828f, #9297a4);
+  --focus: light-dark(#4f46e5, #a5abff);
+
+  /* The strip of a brand's colour, dark in both schemes. */
+  --surface-brand: #2b2769;
+  --text-on-brand: #ffffff;
+  --text-on-brand-muted: #d3d2f0;
+
+  --chart-1: light-dark(#4f46e5, #a5abff);
+  --chart-2: light-dark(#1f9484, #23c1ac);
+  --chart-3: light-dark(#d87116, #fc9c4a);
+  --chart-4: light-dark(#9d2c8d, #cb4c92);
+  --chart-5: light-dark(#3297ff, #0587db);
+  --chart-6: light-dark(#3f444c, #dfe5ef);
+  --chart-seq-1: light-dark(#eeeefe, #25263f);
+  --chart-seq-2: light-dark(#d0d0fb, #3b3d69);
+  --chart-seq-3: light-dark(#a9a8f4, #585b9a);
+  --chart-seq-4: light-dark(#7a75ec, #7d82cc);
+  --chart-seq-5: light-dark(#4f46e5, #a5abff);
+
+  /* What stands off the page: a card, a popup. */
+  --elevation-raised: 0 1px 2px light-dark(rgb(18 20 28 / 0.08), rgb(0 0 0 / 0.4));
+  --elevation-overlay: 0 0.75rem 2rem light-dark(rgb(18 20 28 / 0.16), rgb(0 0 0 / 0.55));
+}
+
+/*
+ * A tone gives its element one set of colours, and a part's look is written once from them (src/look/).
+ * An element with no tone reads the neutral ones; `src/variants.ts` has the names.
+ */
+:root,
+[data-color-scheme],
+[data-tone='neutral'],
+[data-tone='muted'] {
+  --tone-bg: var(--text-neutral-muted);
+  --tone-text: var(--text-neutral);
+  --tone-subtle: var(--bg-neutral-subtle);
+  --tone-border: var(--border-control);
+}
+
+[data-tone='primary'] {
+  --tone-bg: var(--bg-primary);
+  --tone-text: var(--text-primary);
+  --tone-subtle: var(--bg-primary-subtle);
+  --tone-border: var(--bg-primary);
+}
+
+[data-tone='success'] {
+  --tone-bg: var(--bg-success);
+  --tone-text: var(--text-success);
+  --tone-subtle: var(--bg-success-subtle);
+  --tone-border: var(--bg-success);
+}
+
+[data-tone='warning'] {
+  --tone-bg: var(--bg-warning);
+  --tone-text: var(--text-warning);
+  --tone-subtle: var(--bg-warning-subtle);
+  --tone-border: var(--bg-warning);
+}
+
+[data-tone='danger'] {
+  --tone-bg: var(--bg-danger);
+  --tone-text: var(--text-danger);
+  --tone-subtle: var(--bg-danger-subtle);
+  --tone-border: var(--bg-danger);
+}
+
+[data-tone='info'] {
+  --tone-bg: var(--bg-info);
+  --tone-text: var(--text-info);
+  --tone-subtle: var(--bg-info-subtle);
+  --tone-border: var(--bg-info);
 }

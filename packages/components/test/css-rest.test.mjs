@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -26,103 +24,14 @@ import {
   ToolbarGroup,
   ToolbarSeparator,
 } from '../dist/components/toolbar/toolbar.js';
-import { compileCss } from './tailwind.mjs';
 
 /*
- * The last components whose looks moved from recipes to CSS (toolbar.css, sidebar.css, chart.css
- * …): their axes reach the element as `data-*`, defaults too, a className is the app's alone, and
- * a part drawn on another component's ui-sdk part takes a slot of its own.
+ * What the app's CSS reads on these parts: their axes reach the element as `data-*` when given, a
+ * className is the app's alone, and a part drawn on another component's ui-sdk part takes a slot of
+ * its own.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
-
-const root = new URL('..', import.meta.url).pathname;
-
-/** The components this move covers, each with its own `<name>.css`. */
-const moved = [
-  'toolbar',
-  'chart',
-  'chart-bar',
-  'chart-column',
-  'chart-line',
-  'diagram',
-  'action-bar',
-  'sortable',
-  'form',
-  'sidebar',
-  'carousel',
-  'image-viewer',
-  'image-cropper',
-  'audio-player',
-  'color-picker',
-];
-
-/** The theme compiled as an app gets it. */
-async function compiled() {
-  const css = `@import 'tailwindcss';\n${await readFile(`${root}src/styles/styles.css`, 'utf8')}`;
-  const compiler = await compileCss(css, `${root}src/styles`);
-
-  return compiler.build([]);
-}
-
-test('styles.css imports each moved component, and nothing of theirs builds a class', async () => {
-  const theme = await readFile(`${root}src/styles/styles.css`, 'utf8');
-
-  for (const name of moved) {
-    assert.ok(theme.includes(`@import '../components/${name}/${name}.css';`), name);
-
-    const dir = `${root}src/components/${name}`;
-    const files = (await readdir(dir)).filter((file) => /\.tsx?$/.test(file));
-
-    assert.ok(!files.includes(`${name}.styles.ts`), `${name}.styles.ts is left`);
-
-    for (const file of files) {
-      const source = await readFile(join(dir, file), 'utf8');
-
-      assert.doesNotMatch(source, /\b(mergeClass|cn|tv|variantCache)\(/, `${name}/${file}`);
-      assert.doesNotMatch(source, /\.styles\.js'/, `${name}/${file}`);
-    }
-  }
-});
-
-test('the theme draws the moved parts by their slots', async () => {
-  const css = await compiled();
-
-  for (const slot of [
-    'toolbar',
-    'toolbar-button',
-    'toolbar-separator',
-    'toolbar-input',
-    'chart-points',
-    'chart-point',
-    'chart-tooltip-content',
-    'chart-bar',
-    'chart-line-path',
-    'diagram-surface',
-    'diagram-controls',
-    'diagram-node-toolbar',
-    'diagram-edge-drawing',
-    'action-bar',
-    'sortable-item',
-    'sortable-handle',
-    'form',
-    'sidebar',
-    'sidebar-nav-item',
-    'alert-dialog-cancel',
-    'alert-dialog-action',
-    'carousel',
-    'carousel-previous',
-    'carousel-indicator',
-    'image-viewer-trigger',
-    'image-viewer-content',
-    'image-cropper',
-    'audio-player',
-    'audio-player-play',
-    'color-picker',
-  ]) {
-    assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
-  }
-});
 
 test("Toolbar: ui-sdk's slots, no class of the kit, a className as it is", () => {
   const html = render(

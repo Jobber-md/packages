@@ -360,7 +360,7 @@ export type TooltipContentProps<Payload = unknown> = Loose<
 /**
  * The tooltip: 6px off the trigger, 8px clear of the viewport edges. Placement props
  * (side, align, sideOffset) and `className` go to it; its children can be a function of
- * its state, which carries a shared tooltip's `payload`. Its look is CSS (tooltip.css), so a
+ * its state, which carries a shared tooltip's `payload`. Its look is the app's CSS, so a
  * `className` of the app's sits above it.
  */
 export function TooltipContent<Payload = unknown>({

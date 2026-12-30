@@ -10,13 +10,14 @@ import {
   ComboboxValue,
 } from '@jobber-space/components/combobox';
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['combobox-input'].size),
+  size: look(variants['combobox-input'].size),
   multiple: boolean(),
   clear: boolean(true),
   disabled: boolean(),

@@ -154,7 +154,7 @@ function boxOf({ element, radius }: SpotTarget, least: number): SpotRect {
  * through `onStepChange`, the last Next and a dismissal end it through `onClose`. While the
  * next step's element is `pending` the last step stays (`view`), then the spotlight's hole
  * moves and resizes onto the new element, the popup glides to its place and height
- * (`data-moving`) and Next takes the focus. Motion follows the theme's slow duration, which
+ * (`data-moving`) and Next takes the focus. Motion follows the app's slow duration, which
  * is 0 with reduced motion: the step changes at once.
  */
 export const tour = definePrimitive({
@@ -185,7 +185,7 @@ export const tour = definePrimitive({
     const { store } = context;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    // A new step on screen: the popup is on its way until the theme's duration is over.
+    // A new step on screen: the popup is on its way until that duration is over.
     store.subscribe(() => {
       const { view, settled } = store.get();
       const step = view?.step ?? null;

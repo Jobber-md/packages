@@ -12,7 +12,7 @@ export type { ToggleController } from '@ui-sdk/react/toggle';
 
 /**
  * On ui-sdk: a button that stays pressed (`data-pressed`); inside a segmented ToggleGroup, a
- * segment. Its look is CSS (toggle.css), which reads the group around it.
+ * segment. Its look is the app's CSS, which reads the group around it.
  */
 export function Toggle(props: Loose<ComponentProps<typeof Headless.Toggle>>) {
   return <Headless.Toggle {...defined(props)} />;

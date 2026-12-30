@@ -1,13 +1,14 @@
 import { Button } from '@jobber-space/components/button';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(themeVariants.button.variant, 'solid'),
-  tone: options(themeVariants.tone, 'primary'),
-  size: look(themeVariants.button.size),
+  variant: options(variants.button.variant, 'solid'),
+  tone: options(variants.tone, 'primary'),
+  size: look(variants.button.size),
   disabled: boolean(),
   loading: boolean(),
   slow: boolean(),

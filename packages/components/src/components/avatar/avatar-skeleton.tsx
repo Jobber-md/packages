@@ -10,7 +10,7 @@ export interface AvatarSkeletonProps extends ComponentProps<'div'> {
   size?: Given<AvatarSize>;
 }
 
-/** An avatar's place while it loads: the same circle per `size`. Its look is CSS (avatar.css). */
+/** An avatar's place while it loads: the same circle per `size`. Its look is the app's CSS. */
 export function AvatarSkeleton({ size, ...props }: AvatarSkeletonProps) {
   return <Skeleton data-slot="avatar-skeleton" data-size={size} {...props} />;
 }

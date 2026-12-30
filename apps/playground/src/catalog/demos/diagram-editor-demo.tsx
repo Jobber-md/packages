@@ -207,7 +207,7 @@ export function DiagramEditorDemo({
               <DiagramNode
                 key={key}
                 value={key}
-                className="data-selected:ring-primary-subtle w-52 border border-neutral bg-surface p-3 shadow-raised data-lassoed:border-primary data-selected:border-primary data-selected:ring-3"
+                className="w-52 border border-neutral bg-surface p-3 shadow-raised data-lassoed:border-primary data-selected:border-primary data-selected:ring-3 data-selected:ring-primary-subtle"
               >
                 {locked ? null : (
                   <DiagramNodeToolbar>

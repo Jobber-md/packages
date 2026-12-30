@@ -80,19 +80,14 @@ fill) turns them into elements there. The kit knows no marker.
 
 ## Styles
 
-The markup carries no look (`packages/components/AGENTS.md`, "The look leaves the parts"): `src/editor.css` is an optional
-theme, nested rules in `@layer components` as the components' own, which an app imports after theirs, and
-`src/required.css` is what the editor needs to work without it: no token, no colour, no weight. `apps/own-look` draws the
-editor on `required.css` alone.
+The markup carries no look (`packages/components/AGENTS.md`, "The look is the app's"): `src/required.css` is what the
+editor needs to work, no token, no colour, no weight (`test/plain-css.test.mjs`), and the rest is the app's CSS.
+`apps/own-look` and `apps/playground` draw the editor, each its own way.
 
 - **Its own elements are found by their `data-slot`** (`text-editor-…`, `text-view`); a kit component it draws with a look
   of its own, whose slot is the kit's, by `data-editor-part` (`tool`, `link-bubble`, `media-text` …). No `className` in the
   files, no `cn` or `tv`.
 - **A button the editor draws is a `<button>` under a slot of its own** (`text-editor-link-apply`), never a kit `Button`
-  with a fixed variant: an app's variants replace the theme's. A media tool says what it does by `data-action`.
-- **An icon is an `EditorIcon`,** an empty element told by `data-icon`, whose drawing is in `editor.css`: a new name gets
-  its rule there. An app's own feature passes any icon of its own to `EditorTool`.
-- **What it shares with the components is in `src/editor.look.css`,** never edited by hand: a button's look, the icons'
-  mask, and the text itself, the components' `prose-article`. They are written in the components' `styles/looks/`, whose
-  lists name these slots, and laid out by `pnpm --filter @jobber-space/components looks`: a slot renamed here is renamed there.
-- Plain CSS on the components' tokens, never `@apply` (`test/plain-css.test.mjs`).
+  with a fixed variant: the variants are the app's. A media tool says what it does by `data-action`.
+- **An icon is an `EditorIcon`,** an empty element told by `data-icon`, whose drawing is the app's CSS's: a new name gets
+  its rule in the playground's `src/look/editor.css`, and a line in the changeset. An app's own feature passes any icon of its own to `EditorTool`.

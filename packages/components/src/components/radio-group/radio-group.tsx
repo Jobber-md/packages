@@ -16,7 +16,7 @@ type HeadlessRadioGroupProps = ComponentProps<typeof Headless.RadioGroup>;
  * On ui-sdk: radios sharing one value, one tab stop and the arrow keys between them. The
  * value is a string, `null` when none is checked, and `onValueChange` gets the same. The
  * group sits in a Field (the label names it) or a FieldSet (the legend does). Its
- * `data-slot` is `radio-group`; its look is CSS (radio-group.css).
+ * `data-slot` is `radio-group`; its look is the app's CSS.
  */
 export function RadioGroup(props: Loose<HeadlessRadioGroupProps>) {
   return <Headless.RadioGroup {...defined(props)} />;

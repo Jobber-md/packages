@@ -10,7 +10,7 @@ import { cn } from '#/lib/cn';
  * takes the white focus ring.
  */
 export function stageClass(stage: 'surface' | 'brand') {
-  return stage === 'brand' ? 'bg-surface-brand bg-brand-glow text-on-brand' : 'bg-surface-page';
+  return stage === 'brand' ? 'bg-surface-brand text-on-brand' : 'bg-surface-page';
 }
 
 /**

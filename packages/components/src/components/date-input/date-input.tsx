@@ -26,7 +26,8 @@ export type DateInputProps = Loose<HeadlessDateInputProps> & {
 };
 
 /**
- * The box with every part (its look is date-input.css, by `data-size`); `children` as a function of the state renders them yourself.
+ * The box with every part (its look is the app's CSS, by `data-size`); `children` as a
+ * function of the state renders them yourself.
  *
  * On ui-sdk: a date typed part by part (day, month, year), in the order and with the
  * separators of the page's language, as a native date input would. Digits fill a part and

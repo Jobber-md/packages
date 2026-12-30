@@ -46,7 +46,7 @@ import { ToggleGroup } from '../dist/components/toggle-group/toggle-group.js';
 import { Toggle } from '../dist/components/toggle/toggle.js';
 
 /*
- * The choice controls' looks are CSS keyed on the element's attributes (checkbox.css, toggle.css …):
+ * The choice controls' looks are CSS keyed on the element's attributes:
  * the axes reach it, defaults too, and a className is the app's alone.
  */
 

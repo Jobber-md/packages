@@ -21,11 +21,11 @@ export type ButtonState = {
 };
 
 export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'>> & {
-  /** How it looks: the theme's base look, solid, without one. */
+  /** How it looks, by the app's names: the slot's own look without one. */
   variant?: Given<ButtonVariant>;
-  /** What it means, and its colours: the theme's primary without one. */
+  /** What it means, and its colours, by the app's names. */
   tone?: Given<ButtonTone>;
-  /** 32, 36, 40 or 44 px tall in the theme: md without one. */
+  /** How tall it is, by the app's names. */
   size?: Given<ButtonSize>;
   /**
    * Holds it pending from outside, for work it doesn't start itself: a form's submit button
@@ -55,7 +55,7 @@ const PENDING_ANNOUNCE_DELAY = 1000;
 /**
  * What Button does, under a slot of its own: Button itself (`button`), and the buttons other parts
  * draw (AlertClose, a tour's), which wait for a promise as it does but have a look of their own.
- * Those pass no `variant` or `tone`, so a theme dresses them by their slot, and neither does an
+ * Those pass no `variant` or `tone`, so an app dresses them by their slot, and neither does an
  * attribute of the part that renders them come through.
  */
 export function ButtonPart({

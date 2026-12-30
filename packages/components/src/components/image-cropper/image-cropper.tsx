@@ -34,7 +34,7 @@ export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCroppe
  * whole picture (its handles); `mode="frame"` keeps the selection still and pans and zooms
  * the picture under it (an avatar). Arrows move the crop (Shift: ten times), + and − zoom,
  * R turns the picture. Its parts' `data-slot` are `image-cropper`, `image-cropper-viewport`,
- * `image-cropper-selection`…, and their look is CSS (image-cropper.css), so a `className` of
+ * `image-cropper-selection`…, and their look is the app's CSS, so a `className` of
  * the app's sits above it.
  *
  * ```tsx

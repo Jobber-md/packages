@@ -5,8 +5,7 @@ import { dirname, resolve } from 'node:path';
 import { test } from 'node:test';
 
 /*
- * src/app/tailwind-theme.css is the example of an app's own `@theme` over the kit's tokens, written
- * by hand. A key whose token has a wrong name is no error in CSS, only a utility that draws nothing.
+ * src/app/tailwind-theme.css names tokens.css's tokens for Tailwind, by hand. A key whose token has a wrong name is no error in CSS, only a utility that draws nothing.
  */
 const require = createRequire(import.meta.url);
 
@@ -40,13 +39,12 @@ async function build(candidates) {
   return compiler.build(candidates).replace(/\s+/g, ' ');
 }
 
-test('every key reads a token of the kit or of the playground', () => {
-  const styles = new URL('../../../packages/components/src/styles/', import.meta.url).pathname;
-  const tokens =
-    read(`${styles}tokens.css`) + read(`${styles}themes/default.css`) + read(`${app}tokens.css`);
-  const declared = new Set([...tokens.matchAll(/--([a-z][\w-]*)\s*:/g)].map(([, name]) => name));
+test('every key reads a token that is there', () => {
+  const declared = new Set(
+    [...read(`${app}tokens.css`).matchAll(/--([a-z][\w-]*)\s*:/g)].map(([, name]) => name),
+  );
 
-  assert.ok(keys.length > 150);
+  assert.ok(keys.length > 40);
   assert.deepEqual(
     keys.filter(({ token }) => !declared.has(token)),
     [],
@@ -57,23 +55,19 @@ test('a utility reads its token where the element is, and the file declares none
   const built = await build([
     'bg-surface',
     'text-primary',
-    'border-control',
+    'border-neutral',
     'rounded-md',
     'h-control-md',
-    'p-surface-lg',
     'duration-fast',
-    'bg-hero',
   ]);
 
   for (const [name, declaration] of [
     ['bg-surface', 'background-color: var(--surface)'],
     ['text-primary', 'color: var(--text-primary)'],
-    ['border-control', 'border-color: var(--border-control)'],
+    ['border-neutral', 'border-color: var(--border-neutral)'],
     ['rounded-md', 'border-radius: var(--radius-md)'],
     ['h-control-md', 'height: var(--height-control-md)'],
-    ['p-surface-lg', 'padding: var(--padding-surface-lg)'],
     ['duration-fast', 'transition-duration: var(--transition-duration-fast)'],
-    ['bg-hero', 'background-color: var(--hero)'],
   ]) {
     const rule = new RegExp(`\\.${name} \\{([^}]*)\\}`).exec(built);
 
@@ -87,22 +81,8 @@ test('a utility reads its token where the element is, and the file declares none
   }
 });
 
-test('the variants and the utilities beside the theme build', async () => {
-  const built = await build([
-    'dark:bg-surface',
-    'sidebar-collapsed:hidden',
-    'container',
-    'sidebar-glide',
-    'pt-safe-4',
-  ]);
+test('dark: goes by the scheme on the page', async () => {
+  const built = await build(['dark:bg-surface']);
 
   assert.match(built, /\.dark\\:bg-surface:where\(\[data-color-scheme='dark'\]/);
-  assert.match(built, /\.sidebar-collapsed\\:hidden:where\( ?\[data-sidebar='closed'\]/);
-  assert.match(built, /\.sidebar-glide \{ --tw-duration: var\(--transition-duration-slow\)/);
-  assert.match(
-    built,
-    /padding-top: max\(calc\(var\(--spacing\) \* 4\), env\(safe-area-inset-top\)\)/,
-  );
-  // The kit's width comes after Tailwind's steps by breakpoint, and so wins.
-  assert.ok(built.lastIndexOf('75rem + 2 * 2rem') > built.lastIndexOf('max-width: 96rem'));
 });

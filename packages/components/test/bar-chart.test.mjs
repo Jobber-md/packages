@@ -84,8 +84,8 @@ test('a horizontal plot: the categories down the y axis, whole, the values along
 });
 
 test('the plot is as tall as its rows, unless given', () => {
-  assert.match(render({}), /--ui-chart-height:calc\(50 \* var\(--spacing\)\)/);
-  assert.match(render({ stacked: true }), /--ui-chart-height:calc\(35 \* var\(--spacing\)\)/);
+  assert.match(render({}), /--ui-chart-height:calc\(50 \* 0\.25rem\)/);
+  assert.match(render({ stacked: true }), /--ui-chart-height:calc\(35 \* 0\.25rem\)/);
   assert.match(
     render({ plotClassName: 'h-80' }),
     /data-slot="chart-plot"[^>]*class="[^"]*\bh-80\b/,

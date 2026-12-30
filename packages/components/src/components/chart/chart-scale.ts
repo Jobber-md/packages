@@ -93,7 +93,7 @@ export function linePath(values: readonly (number | null)[], max = 100, min = 0)
 
 /*
  * How many category labels fit across the plot, by its width (a container query on
- * ChartPlot, chart.css), about one per 72px: the plot's widths by the names chart.css gives
+ * ChartPlot, required.css), about one per 72px: the plot's widths by the names required.css gives
  * them, from the narrowest.
  */
 const LABEL_ROOM = [
@@ -125,7 +125,7 @@ export function categoryLabelWidths(index: number, count: number) {
  * The places below are lengths along an axis, not sides: a mark sets them as its own
  * variables (`--ui-chart-at`, `--ui-chart-band-at`…), and its rules put them on the side
  * the plot's orientation says, values up from the bottom of a vertical plot or across from
- * the inline start of a horizontal one (chart.css).
+ * the inline start of a horizontal one (required.css).
  */
 
 /** Where `value` is between the range's ends, 0 to 1, in CSS. */
@@ -197,7 +197,7 @@ export function bandVars(
  * per series side by side, or one stack) and a two-line label, and for the value axis under it.
  */
 export function horizontalPlotHeight(rows: number, bars = 1) {
-  return `calc(${String(Math.max(rows, 1) * (4 + 5 * Math.max(bars, 1)) + 8)} * var(--spacing))`;
+  return `calc(${String(Math.max(rows, 1) * (4 + 5 * Math.max(bars, 1)) + 8)} * 0.25rem)`;
 }
 
 /** The plot's range and number of categories, for the marks inside it. */

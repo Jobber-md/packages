@@ -14,9 +14,9 @@
  * - `<AudioPlayer size="compact">` is `<AudioPlayer compact>`, a CodeBlockContent's `maxHeight` its
  *   length, and `rounded="full"` and an IconTile's `radius="full"` the class `rounded-full`;
  * - a type that has another name (`CardAlign` is `CardLayout`);
- * - with `--theme`, for an app on the kit's theme: the name of a look a part has without a value
- *   goes (`size="md"`). An app with a look of its own may have a rule for that name, so without
- *   `--theme` it stays, and the type error says where the app's list lacks it.
+ * - with `--theme`, for an app whose look is a copy of the theme the kit had: the name of a look a
+ *   part has without a value goes (`size="md"`). An app with a look of its own may have a rule for
+ *   that name, so without `--theme` it stays, and the type error says where the app's list lacks it.
  *
  * It lists the `<name>Variants` that are gone, `interface Variants` by the parts' names, and what is
  * left of an old attribute where no slot says whose it is.
@@ -24,8 +24,8 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { files, tagAt } from './css.mjs';
 import { editNested, editSlots, inside } from './defaults.mjs';
+import { files, tagAt } from './sources.mjs';
 
 /** An axis's new name by slot, and its values that have another. */
 export const movedAxes = {
@@ -145,14 +145,13 @@ const types = {
   TextLinkUnderline: 'TextLinkVariant',
 };
 
-/** What is still there: the lists of the axes that aren't a look, and the theme's. */
+/** What is still there: the lists of the axes that aren't a look. */
 const lists = new Set([
   'checkVariants',
   'diagramVariants',
   'scrollFadeVariants',
   'separatorVariants',
   'sidebarVariants',
-  'themeVariants',
 ]);
 
 const heights = { sm: '9rem', md: '16rem', lg: '24rem' };
@@ -438,9 +437,7 @@ export function transformScript(source, { theme = false } = {}) {
       if (/^[A-Z]/.test(imported)) {
         parts.set(local, imported);
       } else if (/^\w+Variants$/.test(imported) && !lists.has(imported)) {
-        notes.push(
-          `${imported} is gone: the theme's values are themeVariants['<slot>'], from @jobber-space/components/variants`,
-        );
+        notes.push(`${imported} is gone: a part's values are the app's own list, by its slot`);
       }
     }
   }

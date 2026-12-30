@@ -1,4 +1,4 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { AudioPlayerDemo } from '../demos/audio-player-demo';
@@ -6,7 +6,7 @@ import { defineStory } from '../story';
 
 const controls = {
   compact: boolean(),
-  variant: look(themeVariants['audio-player'].variant),
+  variant: look(variants['audio-player'].variant),
   waveform: options(['file', 'given', 'none']),
   skipSeconds: options(['10', '5', '15']),
 };

@@ -14,10 +14,7 @@ export const sidebarVariants = {
   collapsible: ['icon', 'none'],
 } as const;
 
-/**
- * How the sidebar looks, by the app's names: a raised panel off the page's edges in the theme, or
- * `flush`, against the edge.
- */
+/** How the sidebar looks, by the app's names. */
 export type SidebarVariant = SlotVariant<'sidebar', 'variant'>;
 
 /** The edge of the page it stands at: the writing's start or end. */
@@ -26,7 +23,5 @@ export type SidebarSide = (typeof sidebarVariants.side)[number];
 /** Whether it folds to its icons from a tablet up (`icon`) or always shows its labels (`none`). */
 export type SidebarCollapsible = (typeof sidebarVariants.collapsible)[number];
 
-/**
- * The page beside it, by the app's names: edge to edge in the theme, or `inset`, a framed panel.
- */
+/** How the page beside it looks, by the app's names. */
 export type SidebarInsetVariant = SlotVariant<'sidebar-inset', 'variant'>;

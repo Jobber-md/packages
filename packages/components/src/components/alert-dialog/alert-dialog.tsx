@@ -56,7 +56,7 @@ export function AlertDialogContent<Payload = unknown>({
   size,
   ...props
 }: ComponentProps<typeof Headless.AlertDialogContent<Payload>> & {
-  /** sm 24rem, for a short question with its answers side by side; 32rem without one, in the theme. */
+  /** How wide it may grow. */
   size?: Given<AlertDialogSize>;
 }) {
   return (
@@ -94,8 +94,8 @@ export type AlertDialogCancelProps = Omit<
 
 /**
  * The declining answer: "Cancel" unless given its text. It comes before the AlertDialogAction,
- * and closes the dialog with nothing done (a confirm resolves `false`). An outline button in the
- * theme, by its slot, `alert-dialog-cancel`.
+ * and closes the dialog with nothing done (a confirm resolves `false`). Its look is its
+ * slot's, `alert-dialog-cancel`.
  */
 export function AlertDialogCancel({
   children = 'Cancel',
@@ -106,7 +106,7 @@ export function AlertDialogCancel({
     <Headless.AlertDialogClose
       {...defined(props)}
       // ui-sdk's slot is `alert-dialog-close`, any close's: the element takes ours, which
-      // alert-dialog.css draws as an outline button (sdk/with-slot.ts).
+      // an app dresses as the second answer (sdk/with-slot.ts).
       render={withSlot('alert-dialog-cancel', 'button', render)}
     >
       {children}
@@ -121,7 +121,7 @@ export interface AlertDialogActionProps extends Omit<
   Loose<ComponentProps<typeof Headless.AlertDialogClose>>,
   'value' | 'action' | 'children'
 > {
-  /** `danger` for what deletes, archives or takes something away; the theme's primary without one. */
+  /** `danger` for what deletes, archives or takes something away. */
   tone?: Given<AlertDialogActionTone>;
   /**
    * The work, run inside the dialog. It resolves `true` once done, and the dialog closes;
@@ -137,7 +137,7 @@ export interface AlertDialogActionProps extends Omit<
 
 /**
  * The agreeing answer, `value="confirm"`: AlertDialogCancel comes before it, so that one
- * takes the focus. A solid button in the theme, by its slot, `alert-dialog-action`.
+ * takes the focus. Its look is its slot's, `alert-dialog-action`.
  *
  * What asks a person to confirm asks an agent too: the button carries `data-agent-confirm`,
  * so ui-sdk's agent bridge refuses to press it ("Needs a person") unless the person allowed
@@ -170,7 +170,7 @@ export function AlertDialogAction({
       data-tone={tone}
       {...(run && { action: run })}
       {...defined(props)}
-      // Its slot is its own, not any close's (sdk/with-slot.ts): alert-dialog.css draws it.
+      // Its slot is its own, not any close's (sdk/with-slot.ts), so an app dresses it apart.
       render={withSlot('alert-dialog-action', 'button', render)}
     >
       {(state) => (

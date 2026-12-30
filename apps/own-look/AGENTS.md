@@ -1,15 +1,15 @@
 # An app with a look of its own
 
-The kit's parts with none of the kit's theme: no `styles.css`, no `foundation.css`, no Tailwind. It holds the promise that
-an app can look nothing like the kit, which the playground can't: there the theme is on every page.
+The kit's parts in plain CSS, with no Tailwind and nothing like the playground's look: an app may look as it likes, and
+two of them share only `required.css`.
 
 - **Run:** `pnpm dev` in this folder, then http://localhost:3202. It isn't part of the root's `pnpm dev`.
 - **`src/app/look.css`, with `fields.css`, `popups.css` and `catalogue.css`, is the whole look,** by the parts' `data-slot`,
   state attributes and this app's own variants. From the kit look.css imports `required.css` alone, what a part needs to work.
 - **`src/variants.ts` names the app's variants** by the parts' slots, and there are no others: `src/variants.test.mjs` holds
-  each to its rule in the CSS, `src/variants.check.tsx` holds that a value of the theme is then an error.
+  each to its rule in the CSS, `src/variants.check.tsx` holds that any other value is an error.
 - **A look that needs a change in the kit's TSX is a fault of the kit:** fix it there, for every app, never around it here.
-- Only parts whose TSX carries no look belong here: Button, ToggleGroup with its Toggle, Drawer,
+- Not every part is here, as in the playground, but one of each kind: Button, ToggleGroup with its Toggle, Drawer,
   the marks and surfaces (`src/app/reader-card.tsx`), the fields (`src/app/fields.tsx`), the popups with the parts' own
   buttons (`src/app/popups.tsx`), and what leads around and shows data (`src/app/catalogue.tsx`).
 

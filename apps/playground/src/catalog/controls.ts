@@ -1,7 +1,7 @@
 /*
  * A component page's controls: a prop each, its choices and its value when the page opens. A
- * component's variants come off the theme's lists (`look(themeVariants.button.size)`), so a value
- * added to the kit shows up here without a line of the playground changing.
+ * component's variants come off the playground's lists (`look(variants.button.size)`), so a value
+ * added there shows up here without a line of the playground changing.
  */
 
 /** One of a few values. */
@@ -45,7 +45,7 @@ export function options<const Value extends string>(
 /** What a look's control shows for a part given no variant, whose look has no name. */
 const unnamed = 'default';
 
-/** A look by its names in the theme's lists (`themeVariants.button.size`), and the one without a name. */
+/** A look by its names in the playground's lists (`variants.button.size`), and the one without a name. */
 export function look<const Value extends string>(
   values: readonly Value[],
   initial: Value | typeof unnamed = unnamed,

@@ -220,8 +220,8 @@ export function AudioPlayer({
           disabled={!view.duration}
           format={() => positionText(formatTime(view.current), formatTime(view.duration))}
           onValueChange={(next) => api.seek(Array.isArray(next) ? (next[0] ?? 0) : next)}
-          // ui-sdk's slots are the slider's, which slider.css draws: the seek bar's parts take
-          // their own (sdk/with-slot.ts), so only audio-player.css styles them.
+          // ui-sdk's slots are the slider's: the seek bar's parts take their own
+          // (sdk/with-slot.ts), so an app's slider doesn't dress them.
           render={withSlot('audio-player-seek', 'div', undefined)}
         >
           <div aria-hidden data-slot="audio-player-wave">
@@ -312,7 +312,7 @@ export function AudioPlayer({
               >
                 <span data-slot="audio-player-mute-icon" data-volume={loudness} aria-hidden />
               </PopoverTrigger>
-              {/* A narrow column: audio-player.css, by context. */}
+              {/* A narrow column, which an app tells by where it stands. */}
               <PopoverContent side="top">
                 <Slider
                   orientation="vertical"
@@ -344,7 +344,7 @@ export function AudioPlayer({
     );
   };
 
-  // Its look, read by audio-player.css; apart, as PartProps names no data-* of its own.
+  // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
   const look = { 'data-compact': compact ? '' : undefined, 'data-variant': variant };
 
   return usePart(

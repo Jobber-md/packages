@@ -1,13 +1,14 @@
 import { Chip, ChipCount, ChipGroup } from '@jobber-space/components/chip';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['chip-group'].variant),
-  tone: options(themeVariants['chip-group'].tone, 'primary'),
-  size: look(themeVariants['chip-group'].size),
+  variant: look(variants['chip-group'].variant),
+  tone: options(variants['chip-group'].tone, 'primary'),
+  size: look(variants['chip-group'].size),
   // Where the row stands, not a prop: the brand's strip sets white text, which `subtle` follows.
   stage: options(['page', 'brand']),
   counts: boolean(true),

@@ -9,17 +9,18 @@ import {
   TableHeader,
   TableRow,
 } from '@jobber-space/components/table';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  layout: look(themeVariants.table.layout),
+  layout: look(variants.table.layout),
   frame: boolean(true),
   selected: boolean(),
   caption: boolean(),
-  size: look(themeVariants.table.size),
+  size: look(variants.table.size),
   // A long list in a box of 12rem: the body scrolls under the head.
   scroll: boolean(),
 };

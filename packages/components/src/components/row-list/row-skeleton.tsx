@@ -12,7 +12,7 @@ export interface RowSkeletonProps extends ComponentProps<'li'> {
  * A row while it loads, in a RowList of the same `variant` (`<RowList aria-hidden>`): its
  * media, a title and a line of facts by default, or the placeholders given as children (a
  * BadgeSkeleton at the end). As tall as a row with one line of title and one of facts. Its look
- * is CSS (row-list.css and skeleton.css).
+ * is the app's CSS.
  */
 export function RowSkeleton({ media, children, ...props }: RowSkeletonProps) {
   return (

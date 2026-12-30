@@ -1,27 +1,24 @@
 import type { ComponentProps } from 'react';
 
 import type { Given } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
 import type { SlotVariant } from '#/variants/variant-of.js';
 
 /** The word's type, and the dot's size, by the app's names. */
 export type StatusSize = SlotVariant<'status', 'size'>;
 
 /**
- * How a long label goes on, by the app's names: cut with an ellipsis in the theme, or `wrap`, on
- * the next line.
+ * How a long label goes on, by the app's names: say, `wrap`, on the next line.
  */
 export type StatusLayout = SlotVariant<'status', 'layout'>;
 
 /**
- * Where a dot stands, by the app's names: in the flow in the theme, or in the `corner` of an icon
- * button.
+ * Where a dot stands, by the app's names: say, in the `corner` of an icon button.
  */
 export type StatusIndicatorLayout = SlotVariant<'status-indicator', 'layout'>;
 
 export interface StatusProps extends ComponentProps<'span'> {
   /** The state's meaning, and its dot's colour: neutral by default. */
-  tone?: Given<Tone<'status'>>;
+  tone?: Given<SlotVariant<'status', 'tone'>>;
   /** The word's type, and the dot's size. */
   size?: Given<StatusSize>;
   /** A long label: cut with an ellipsis without one, or on the next line (`wrap`). */
@@ -43,7 +40,7 @@ export interface StatusProps extends ComponentProps<'span'> {
  * <StatusIndicator tone="primary" layout="corner" />
  * ```
  *
- * Its look is CSS (status.css), by the root's and the indicator's `data-*`.
+ * Its look is the app's CSS, by the root's and the indicator's `data-*`.
  */
 export function Status({ tone, size, layout, ...props }: StatusProps) {
   return (
@@ -53,7 +50,7 @@ export function Status({ tone, size, layout, ...props }: StatusProps) {
 
 export interface StatusIndicatorProps extends Omit<ComponentProps<'span'>, 'children'> {
   /** Its colour on its own; inside a Status, the Status's. Neutral by default. */
-  tone?: Given<Tone<'status-indicator'>>;
+  tone?: Given<SlotVariant<'status-indicator', 'tone'>>;
   /** Its size on its own; inside a Status, the Status's. */
   size?: Given<StatusSize>;
   /** In the flow without one, or in the `corner` of an icon button. */

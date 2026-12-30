@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -19,14 +18,12 @@ import { DateTimePicker } from '../dist/components/date-time-picker/date-time-pi
 import { TimeInput } from '../dist/components/time-input/time-input.js';
 
 /*
- * The date components' looks are CSS keyed on their slots and on `data-size` (calendar.css …): the
- * axes reach the element as `data-*`, defaults too, the kit puts no class of its own on a part, and
+ * The date components' looks are the app's CSS, keyed on their slots and on `data-size`: the
+ * axes reach the element as `data-*` when given, the kit puts no class of its own on a part, and
  * a className is the app's alone.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
-
-const src = new URL('../src/', import.meta.url).pathname;
 
 /** The attributes of the first element with the slot given, by name. */
 function attributesOf(html, slot) {
@@ -46,13 +43,6 @@ function classesBut(html, allowed) {
       (name) =>
         !allowed.some((allow) => (allow instanceof RegExp ? allow.test(name) : allow === name)),
     );
-}
-
-/** The slots a component's CSS selects, read from its file. */
-async function slotsOf(file) {
-  const css = await readFile(`${src}components/${file}`, 'utf8');
-
-  return [...new Set([...css.matchAll(/\[data-slot='([^']+)'\]/g)].map(([, slot]) => slot))];
 }
 
 // A month and a value, so the calendar renders its grid on the server rather than its skeleton.
@@ -96,16 +86,6 @@ test("Calendar: its caption's label when asked, rather than the selects", () => 
 
   assert.match(html, /data-slot="calendar-caption-label"/);
   assert.doesNotMatch(html, /data-slot="calendar-dropdown"/);
-});
-
-test('Calendar: every slot calendar.css selects is one a calendar renders', async () => {
-  const html =
-    render(Calendar, month) +
-    render(Calendar, { ...month, caption: 'label' }) +
-    render(CalendarSkeleton);
-  for (const slot of await slotsOf('calendar/calendar.css')) {
-    assert.match(html, new RegExp(`data-slot="${slot}"`), slot);
-  }
 });
 
 test('CalendarSkeleton: a month, the size given, the className as it is', () => {
@@ -192,28 +172,6 @@ test('DateInput: a segment takes the className as it is', () => {
   });
 
   assert.equal(attributesOf(html, 'date-input-segment').class, 'w-12');
-});
-
-test("a DateTimePicker's time, ui-sdk's time input too, is left out of TimeInput's look", async () => {
-  const outside = `:not(:where([data-slot='date-picker-group'] *))`;
-
-  for (const file of ['components/date-input/date-input.css', 'styles/looks/control.css']) {
-    const css = await readFile(`${src}${file}`, 'utf8');
-
-    const slots = file.startsWith('styles/')
-      ? ['time-input']
-      : ['time-input', 'time-input-segment'];
-
-    for (const slot of slots) {
-      const [, ...after] = css.split(`[data-slot='${slot}']`);
-
-      assert.ok(after.length > 0, `${file} styles ${slot}`);
-
-      for (const rest of after) {
-        assert.ok(rest.startsWith(outside), `${file}: ${slot} outside a picker`);
-      }
-    }
-  }
 });
 
 test('DatePicker: no size of its own, the one given on the box, no class of the kit', () => {

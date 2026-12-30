@@ -38,7 +38,6 @@
       "types": "./dist/document/index.d.ts",
       "default": "./dist/document/index.js"
     },
-    "./editor.css": "./dist/editor.css",
     "./required.css": "./dist/required.css"
   },
   "publishConfig": {

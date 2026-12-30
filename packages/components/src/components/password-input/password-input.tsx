@@ -36,7 +36,7 @@ type HeadlessPasswordInputProps = ComponentProps<typeof Headless.PasswordInput>;
  * </Field>
  * ```
  *
- * Its look is CSS (password-input.css), by `data-size`.
+ * Its look is the app's CSS, by `data-size`.
  */
 export function PasswordInput({
   size,
@@ -75,7 +75,7 @@ export function PasswordInputControl(props: Loose<HeadlessControlProps>) {
 type HeadlessToggleProps = ComponentProps<typeof Headless.PasswordInputToggle>;
 
 /**
- * Shows and hides the password: an eye, crossed out while it's shown (password-input.css). Named by what it does,
+ * Shows and hides the password: an eye, which the app's CSS crosses out while it's shown. Named by what it does,
  * "Show password" unless `aria-label` says otherwise, and the name stays: `aria-pressed`
  * says whether it's shown.
  */

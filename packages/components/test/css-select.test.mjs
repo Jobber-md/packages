@@ -8,7 +8,7 @@ import { PhoneInput } from '../dist/components/phone-input/phone-input.js';
 import { Select, SelectTrigger, SelectValue } from '../dist/components/select/select.js';
 
 /*
- * Select and PhoneInput draw their look from select.css and phone-input.css, keyed on the
+ * Select and PhoneInput are drawn by the app's CSS, keyed on the
  * elements' slots and data attributes: these hold what the CSS reads.
  */
 

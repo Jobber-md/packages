@@ -43,7 +43,7 @@ export type OTPInputProps = Loose<HeadlessOTPInputProps> & {
  * </OTPInput>
  * ```
  *
- * Its look is CSS (otp-input.css), by its parts' slots and ui-sdk's states.
+ * Its look is the app's CSS, by its parts' slots and ui-sdk's states.
  */
 export function OTPInput({ groups, children, ...props }: OTPInputProps) {
   return (

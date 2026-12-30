@@ -45,7 +45,7 @@ export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
  * </NumberInput>
  * ```
  *
- * Its look is CSS (number-input.css), by the group's `data-size`.
+ * Its look is the app's CSS, by the group's `data-size`.
  */
 export function NumberInput({ size, locale, children, ...props }: NumberInputProps) {
   return (

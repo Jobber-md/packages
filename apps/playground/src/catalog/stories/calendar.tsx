@@ -1,11 +1,11 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { CalendarDemo } from '../demos/calendar-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants.calendar.size),
+  size: look(variants.calendar.size),
   mode: options(['single', 'range']),
   months: options(['1', '2']),
   caption: options(['selects', 'label']),

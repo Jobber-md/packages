@@ -12,7 +12,7 @@ export interface OwnFieldProps {
  * Keeps a control of the editor out of the Field around the editor, whose one control is the
  * text: a tool or a picture's caption would take that field's `id`, its description and its
  * name, and the field's label would then focus it in place of the text. A Field inside a Field
- * is the boundary ui-sdk has for this. Its element has no box (editor.css), so the toolbar still
+ * is the boundary ui-sdk has for this. Its element has no box (required.css), so the toolbar still
  * sticks to the editor's edge, and a slot of its own, so a field's look doesn't reach it.
  */
 export function OwnField({ children }: OwnFieldProps) {

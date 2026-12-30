@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
-import { kitPageColors, viewportThemeColor } from '@jobber-space/components/color-scheme';
+import { viewportThemeColor } from '@jobber-space/components/color-scheme';
 import { LocaleProvider } from '@jobber-space/components/locale';
 import { Toaster } from '@jobber-space/components/toast';
 
@@ -15,9 +15,9 @@ import { PlaygroundPreferences } from '#/shell/playground-preferences';
 import './globals.css';
 
 /*
- * The playground of @jobber-space/components: an index, a page per component (src/catalog/) and the theme's
- * page (src/foundations/), under `next dev` only. English, no company, no
- * sign-in: the kit as it is, on @jobber-space/components alone.
+ * The playground of @jobber-space/components: an index and a page per component (src/catalog/), under
+ * `next dev` only, in a look of its own (src/look/). English, no company, no sign-in: the kit as it is,
+ * on @jobber-space/components alone.
  */
 export const metadata: Metadata = {
   title: { template: '%s · Playground', default: 'Playground' },
@@ -25,7 +25,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   viewportFit: 'cover',
-  themeColor: viewportThemeColor(kitPageColors),
+  // The page's background, --surface in tokens.css.
+  themeColor: viewportThemeColor({ light: '#ffffff', dark: '#15161a' }),
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

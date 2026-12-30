@@ -23,8 +23,9 @@ Each item is a link to its page in an app, through `render`:
 ### An indicator
 
 A SidebarIndicator glides to the current page's item. It is the first child of SidebarContent; a
-footer with pages of its own takes a second one, and one fades as the other appears. As it is, it
-draws the item's own background. CSS variables make it anything else, here a bar at the item's
-start; `--sidebar-indicator-align: end` stands it at the other edge.
+footer with pages of its own takes a second one, and one fades as the other appears. The kit
+gives it the item's box, as `--active-item-top`, `-left`, `-width` and `-height`, and the look is
+the app's: here the item's own background, or, by variables of the playground's CSS, a bar at the
+item's start.
 
 <Example id="indicator" />

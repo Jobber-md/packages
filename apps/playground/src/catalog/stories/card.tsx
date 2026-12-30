@@ -7,17 +7,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@jobber-space/components/card';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants.card.variant),
-  size: look(themeVariants.card.size),
-  layout: look(themeVariants.card.layout),
+  variant: look(variants.card.variant),
+  size: look(variants.card.size),
+  layout: look(variants.card.layout),
   divided: boolean(false),
-  heading: look(themeVariants['card-title'].size),
+  heading: look(variants['card-title'].size),
   footer: boolean(true),
 };
 

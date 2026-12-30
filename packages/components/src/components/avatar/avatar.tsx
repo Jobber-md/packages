@@ -15,7 +15,7 @@ export interface AvatarProps extends Loose<PartProps<'span'>> {
  * A person's photo in a circle, or their initials while it loads or when there is none. No hooks:
  * the root and the fallback are server parts, and only AvatarImage is a client one, for an image
  * that fails. The image lies over the fallback, so one that loads covers it before the page is
- * interactive. Its look is CSS (avatar.css), by `data-size`.
+ * interactive. Its look is the app's CSS, by `data-size`.
  *
  * ```tsx
  * <Avatar>

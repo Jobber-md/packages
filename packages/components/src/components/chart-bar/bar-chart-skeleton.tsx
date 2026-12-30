@@ -16,7 +16,7 @@ export interface BarChartSkeletonProps extends ComponentProps<'div'> {
 /**
  * BarChart's plot while it loads, as tall as the chart's for the same rows: a label and a bar
  * per row. The header and legend aren't drawn; a caller with a title renders it beside. Its
- * look is CSS (chart-bar.css): the bars' lengths differ by turns, so it reads as a bar chart.
+ * look is the app's CSS: the bars' lengths differ by turns, so it reads as a bar chart.
  */
 export function BarChartSkeleton({ rows, bars = 1, style, ...props }: BarChartSkeletonProps) {
   return (

@@ -4,13 +4,14 @@ import {
   MessageFooter,
   MessageHeader,
 } from '@jobber-space/components/message';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['message-bubble'].size),
+  size: look(variants['message-bubble'].size),
   footers: boolean(true),
 };
 

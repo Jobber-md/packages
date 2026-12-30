@@ -4,14 +4,15 @@ import {
   DataListItemLabel,
   DataListItemValue,
 } from '@jobber-space/components/data-list';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  layout: look(themeVariants['data-list'].layout),
-  size: look(themeVariants['data-list'].size),
+  layout: look(variants['data-list'].layout),
+  size: look(variants['data-list'].size),
   end: boolean(),
 };
 

@@ -31,7 +31,7 @@ import type { ChartOrientation } from './chart.js';
 /** One series of a chart drawn from data: its name, in the legend and the tooltips, and its paint. */
 export interface ChartSeriesConfig {
   label: string;
-  /** `chartSeriesColor(index)` or a role that means something, `var(--bg-success)`. */
+  /** `chartSeriesColor(index)` or a colour of the app's that means something. */
   color: string;
 }
 
@@ -252,7 +252,7 @@ export function ChartFrame<Row extends ChartRow>({
         min={scale.min}
         count={count}
         orientation={orientation}
-        // Its default height too, chart.css's: a class given in `plotClassName` sits above it.
+        // The app's CSS gives it a height by this; a class given in `plotClassName` sits above it.
         data-frame={frame}
         className={plotClassName}
         style={plotStyle}

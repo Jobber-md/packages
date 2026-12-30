@@ -16,7 +16,7 @@ export type CheckboxProps = Loose<HeadlessCheckboxProps>;
  * On ui-sdk: a button and the hidden native checkbox the form submits. `checked` is
  * `true`, `false` or `"indeterminate"` (a partly chosen group), and `onCheckedChange`
  * gets the same `CheckedState`; a press always makes it `true` or `false`. Its `data-slot`
- * is `checkbox`, the indicator's `checkbox-indicator`; its look is CSS (checkbox.css).
+ * is `checkbox`, the indicator's `checkbox-indicator`; its look is the app's CSS.
  *
  * Without children it draws its indicator (a tick, a dash); children replace it.
  */

@@ -42,7 +42,7 @@ export type CalendarProps = Omit<
   Loose<ComponentProps<typeof Headless.Calendar>>,
   'children' | 'locale'
 > & {
-  /** The day cell, which every other size follows: 32 px without one in the theme, sm 28, lg 36. */
+  /** The day cell, which every other size follows. */
   size?: Given<CalendarSize>;
   /**
    * The language of the month and day names and of the first day of the week (`en-GB`,
@@ -61,7 +61,7 @@ export type CalendarProps = Omit<
 };
 
 /**
- * A month grid on ui-sdk, in the theme's colours. The week starts on the locale's first
+ * A month grid on ui-sdk. The week starts on the locale's first
  * day (`weekStartsOn` sets it); the month and the year are selects, and without `min` / `max` the years run ten
  * back and ten ahead of this one.
  *
@@ -157,7 +157,7 @@ export function Calendar({
 export interface CalendarMonthsProps extends ComponentProps<'div'> {
   /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
   months?: number | undefined;
-  /** The day cell, which every other size follows: 32 px without one in the theme, sm 28, lg 36. */
+  /** The day cell, which every other size follows. */
   size?: Given<CalendarSize>;
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
@@ -171,7 +171,7 @@ export interface CalendarMonthsProps extends ComponentProps<'div'> {
 }
 
 /**
- * The months of a calendar, in the theme's look: the heading for screen readers, the
+ * The months of a calendar: the heading for screen readers, the
  * previous and next buttons, and a grid for each month under its caption. ui-sdk's calendar
  * parts read the calendar they're in, so the same months render inside Calendar and inside a
  * date picker's popup, where ui-sdk's date picker is the calendar:

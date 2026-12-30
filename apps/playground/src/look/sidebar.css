@@ -1,0 +1,505 @@
+/*
+ * Sidebar: an app's menu beside the page, the strip of icons it folds to, the flyout of the strip, the
+ * phone's drawer with the same menu, and the page beside it. The trigger is a button (buttons.css).
+ *
+ * Folding changes the width alone. Everything is laid out from the row's height and the panel's padding,
+ * so an icon keeps its place while the edge clips the text, which keeps its own width and fades. What
+ * else is different in the strip is a set of `--strip-*` variables, put on the <nav> where it folds and
+ * read, with the open sidebar's value after the comma, where each part is drawn.
+ *
+ * An app sets `--sidebar-item-selected-bg` for the current item, and `--sidebar-indicator-*` (`width`,
+ * `height`, `radius`, `bg`, `shadow`, `align`) for the mark that glides to it.
+ */
+@layer components {
+  [data-slot='sidebar'] {
+    --sidebar-row: 2rem;
+    --sidebar-pad: 0.75rem;
+
+    gap: 0.5rem;
+    padding: var(--sidebar-pad);
+    color: var(--text-neutral-muted);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+
+    /* The drawer's <nav> doesn't say how it folds, as it never does. */
+    &[data-collapsible] {
+      box-sizing: border-box;
+      width: var(--strip-width, var(--width-sidebar));
+      margin: 0.5rem;
+      border: 1px solid var(--border-neutral);
+      border-radius: var(--radius-lg);
+      background-color: var(--surface);
+      padding: calc(var(--sidebar-pad) - 1px);
+      box-shadow: var(--elevation-raised);
+      transition: width var(--transition-duration-slow) var(--ease-out);
+    }
+
+    /* The page beside it has a margin of its own when it is a panel too. */
+    &[data-collapsible][data-side='start'] {
+      margin-inline-end: 0;
+    }
+
+    &[data-collapsible][data-side='end'] {
+      margin-inline-start: 0;
+    }
+
+    /* Against the page's edge, with a line on the page's side. */
+    &[data-variant='flush'] {
+      margin: 0;
+      border-color: transparent;
+      border-radius: 0;
+      box-shadow: none;
+
+      &[data-side='start'] {
+        border-inline-end-color: var(--border-neutral);
+      }
+
+      &[data-side='end'] {
+        border-inline-start-color: var(--border-neutral);
+      }
+    }
+  }
+
+  /*
+   * The strip: folded by the reader (`closed`), or by itself on a tablet while they haven't chosen
+   * (`auto`). A selector can't hold a media query, so the set stands here twice: change both.
+   */
+  [data-sidebar='closed'] [data-slot='sidebar'][data-collapsible='icon'] {
+    --strip-width: calc(var(--sidebar-row) + 2 * var(--sidebar-pad));
+    --strip-fade: 0;
+    --strip-line: 1;
+    --strip-scrollbar: none;
+    --strip-panel-height: 0px;
+    --strip-panel-visibility: hidden;
+    --strip-chevron: none;
+    --strip-flyout: flex;
+    --strip-parent-bg: var(--sidebar-item-selected-bg, var(--bg-primary-subtle));
+    --strip-parent-text: var(--text-primary);
+  }
+
+  @media (width < 64rem) {
+    [data-sidebar='auto'] [data-slot='sidebar'][data-collapsible='icon'] {
+      --strip-width: calc(var(--sidebar-row) + 2 * var(--sidebar-pad));
+      --strip-fade: 0;
+      --strip-line: 1;
+      --strip-scrollbar: none;
+      --strip-panel-height: 0px;
+      --strip-panel-visibility: hidden;
+      --strip-chevron: none;
+      --strip-flyout: flex;
+      --strip-parent-bg: var(--sidebar-item-selected-bg, var(--bg-primary-subtle));
+      --strip-parent-text: var(--text-primary);
+    }
+  }
+
+  /* On a phone: the drawer as wide as the sidebar, its rows a finger's, clear of the notch and the home bar. */
+  [data-slot='drawer-content']:has(> [data-slot='sidebar']) {
+    width: 18rem;
+    max-width: calc(100vw - 3rem);
+    overflow: hidden;
+    background-color: var(--surface);
+    padding: 0;
+  }
+
+  [data-slot='drawer-content'] > [data-slot='sidebar'] {
+    --sidebar-row: var(--height-tap);
+    --strip-chevron: none;
+
+    padding-block: max(var(--sidebar-pad), env(safe-area-inset-top))
+      max(var(--sidebar-pad), env(safe-area-inset-bottom));
+  }
+
+  [data-slot='sidebar-header'] {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  /* What the strip hides: clipped by its edge, on one line, and faded meanwhile. */
+  :is(
+    [data-slot='sidebar-brand-name'],
+    [data-slot='sidebar-group-label'],
+    [data-slot='sidebar-menu-label'],
+    [data-slot='sidebar-menu-badge']
+  ) {
+    white-space: nowrap;
+    opacity: var(--strip-fade, 1);
+    transition: opacity var(--transition-duration-normal) var(--ease-out);
+  }
+
+  /* The mark is a row's square, right over the items' icons. */
+  [data-slot='sidebar-brand'] {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+    border-radius: var(--radius-md);
+    color: var(--text-neutral);
+    font-weight: 600;
+  }
+
+  [data-slot='sidebar-brand-mark'] {
+    display: flex;
+    flex-shrink: 0;
+    width: var(--sidebar-row);
+    height: var(--sidebar-row);
+
+    & > * {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  [data-slot='sidebar-brand-name'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  /* As wide as in the open sidebar, or the name would shorten on the way instead of being clipped. */
+  [data-slot='sidebar-brand-text'] {
+    display: flex;
+    flex-direction: column;
+
+    [data-collapsible] & {
+      width: calc(var(--width-sidebar) - 2 * var(--sidebar-pad) - var(--sidebar-row) - 0.625rem);
+    }
+
+    & > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  [data-slot='sidebar-nav'] {
+    gap: 0.5rem;
+  }
+
+  /* It reaches over the panel's padding, so its scrollbar runs along the edge; shown under the pointer. */
+  [data-slot='sidebar-content'] {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-inline: calc(var(--sidebar-pad) * -1);
+    padding: 0.25rem var(--sidebar-pad);
+    scrollbar-width: var(--strip-scrollbar, thin);
+    scrollbar-color: transparent transparent;
+
+    &:is(:hover, :focus-within) {
+      scrollbar-color: var(--border-control) transparent;
+    }
+  }
+
+  [data-slot='sidebar-footer'] {
+    flex-shrink: 0;
+    border-top: 1px solid var(--border-neutral);
+    padding-top: 0.5rem;
+  }
+
+  /* In the strip a line parts the sections. It takes the label's place, so no icon moves for it. */
+  [data-slot='sidebar-group'] {
+    position: relative;
+
+    &:not(:first-child, [data-slot='sidebar-indicator'] + *)::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: 0.125rem;
+      border-top: 1px solid var(--border-neutral);
+      opacity: var(--strip-line, 0);
+      transition: opacity var(--transition-duration-normal) var(--ease-out);
+    }
+  }
+
+  :is([data-slot='sidebar-group-label'], [data-slot='sidebar-menu-flyout-label']) {
+    padding: 0 calc((var(--sidebar-row) - var(--size-icon-md)) / 2) 0.25rem;
+    color: var(--text-neutral-subtle);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+  }
+
+  [data-slot='sidebar-menu'] {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  /* An item, and a sub-item under it or in the flyout. The icon stands in the middle of a square. */
+  [data-slot='sidebar-nav-item'] {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--sidebar-row);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    padding-inline: calc((var(--sidebar-row) - var(--size-icon-md)) / 2);
+    text-align: start;
+    white-space: nowrap;
+    transition:
+      background-color var(--transition-duration-fast) var(--ease-out),
+      color var(--transition-duration-fast) var(--ease-out);
+
+    & svg:not([class*='size-']) {
+      flex-shrink: 0;
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    /* The parent of the current page: only it is seen in the strip, so there it stands for the page. */
+    &:where([data-current] > *) {
+      background-color: var(--strip-parent-bg, transparent);
+      color: var(--strip-parent-text, inherit);
+    }
+  }
+
+  @media (hover: hover) {
+    :is([data-slot='sidebar-nav-item'], [data-slot='sidebar-nav-indicator']):hover {
+      background-color: var(--bg-neutral-subtle);
+      color: var(--text-neutral);
+    }
+  }
+
+  :is([data-slot='sidebar-nav-item'], [data-slot='sidebar-nav-indicator']):active {
+    background-color: var(--bg-neutral-subtle-hover);
+  }
+
+  [data-slot='sidebar-nav-item']:is([data-active], [data-indicated]) {
+    background-color: var(--sidebar-item-selected-bg, var(--bg-primary-subtle));
+    color: var(--text-primary);
+    font-weight: 500;
+
+    /* Forced colours drop the fill. */
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+  }
+
+  /* Over the indicator the item leaves the fill to it: two translucent ones would add up. */
+  [data-slot='sidebar-nav-item'][data-indicated] {
+    background-color: transparent;
+  }
+
+  /* Where the indicator takes its place without a move, so does the item's fill leave without a fade. */
+  [data-slot='sidebar-indicator']:not([data-motion]) ~ * [data-indicated] {
+    transition: none;
+  }
+
+  /*
+   * The mark that glides to the current item. The element is the item's box, and what is seen is its
+   * `::before`: all of the box, or the bar the app's variables make of it. `data-motion` is there only
+   * while it goes to another item, so a list that opens carries it along at once.
+   */
+  [data-slot='sidebar-indicator'] {
+    display: flex;
+    align-items: center;
+    justify-content: var(--sidebar-indicator-align, start);
+    transition: none var(--transition-duration-normal) var(--ease-out);
+
+    &::before {
+      content: '';
+      flex-shrink: 0;
+      width: var(--sidebar-indicator-width, 100%);
+      height: var(--sidebar-indicator-height, 100%);
+      border-radius: var(--sidebar-indicator-radius, var(--radius-md));
+      background-color: var(
+        --sidebar-indicator-bg,
+        var(--sidebar-item-selected-bg, var(--bg-primary-subtle))
+      );
+      box-shadow: var(--sidebar-indicator-shadow, none);
+    }
+
+    &[data-motion='slide'] {
+      transition-property: translate, width, height, opacity;
+    }
+
+    &[data-motion='fade'] {
+      transition-property: opacity;
+    }
+  }
+
+  /* It doesn't shrink with the sidebar (the item clips it), so what fits in the open one is said here. */
+  [data-slot='sidebar-menu-label'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    [data-collapsible] & {
+      flex: none;
+      max-width: calc(
+        var(--width-sidebar) - 2 * var(--sidebar-pad) - var(--sidebar-row) - 0.625rem
+      );
+    }
+
+    /* Beside a count or the chevron there is less room for it. */
+    [data-collapsible] &:not(:last-child),
+    [data-collapsible] [data-slot='sidebar-nav-sub'] & {
+      max-width: calc(var(--width-sidebar) - 2 * var(--sidebar-pad) - var(--sidebar-row) - 3.25rem);
+    }
+  }
+
+  [data-slot='sidebar-menu-badge'] {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-start: auto;
+    border-radius: 999px;
+    background-color: var(--bg-neutral-subtle-hover);
+    padding-inline: 0.375rem;
+    color: var(--text-neutral);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A parent: its link, its chevron beside it, and the list under both. */
+  [data-slot='sidebar-nav-sub'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  [data-slot='sidebar-nav-indicator'] {
+    grid-area: 1 / 2;
+    display: var(--strip-chevron, flex);
+    align-items: center;
+    justify-content: center;
+    width: var(--sidebar-row);
+    margin-inline-start: 0.125rem;
+    border-radius: var(--radius-md);
+
+    & > [data-slot='sidebar-nav-indicator-icon'] {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+      transition: rotate var(--transition-duration-normal) var(--ease-out);
+
+      [dir='rtl'] & {
+        rotate: 180deg;
+      }
+    }
+
+    &[data-open] > [data-slot='sidebar-nav-indicator-icon'] {
+      rotate: 90deg;
+    }
+  }
+
+  /* The sub-items, on a line under the middle of the parent's icon; their own icons are the flyout's. */
+  [data-slot='sidebar-nav-panel'] {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    height: var(--strip-panel-height, var(--sidebar-nav-panel-height));
+    margin-inline-start: calc(var(--sidebar-row) / 2);
+    overflow: hidden;
+    border-inline-start: 1px solid var(--border-neutral);
+    padding-inline-start: 0.5rem;
+    visibility: var(--strip-panel-visibility, inherit);
+    opacity: var(--strip-fade, 1);
+    transition:
+      height var(--transition-duration-normal) var(--ease-out),
+      opacity var(--transition-duration-normal) var(--ease-out),
+      visibility var(--transition-duration-normal);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+      opacity: 0;
+    }
+
+    & svg {
+      display: none;
+    }
+
+    & [data-slot='sidebar-nav-item'] {
+      padding-inline: 0.5rem;
+    }
+  }
+
+  /*
+   * The strip's flyout: the parent's entries beside its icon, under the pointer or the focus. It is fixed,
+   * so the strip doesn't clip it, at the place the menu measures. A popup's frame is popups.css's.
+   */
+  [data-slot='sidebar-nav-flyout'] {
+    position: fixed;
+    top: var(--sidebar-flyout-top, 0);
+    left: var(--sidebar-flyout-left, 0);
+    z-index: 50;
+    display: var(--strip-flyout, none);
+    flex-direction: column;
+    gap: 1px;
+    min-width: 12rem;
+    padding: 0.5rem;
+    color: var(--text-neutral-muted);
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.97;
+    transition-property: opacity, scale, visibility;
+
+    /* Across the gap to the icon, on either side, or the pointer would lose it on the way. */
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 0 -0.75rem;
+    }
+
+    /* Escape puts it away while the pointer or the focus is still there. */
+    [data-slot='sidebar-nav-sub']:not([data-flyout-dismissed]):is(:hover, :focus-within) > & {
+      visibility: visible;
+      opacity: 1;
+      scale: 1;
+      /* Visible at once: a Tab right after the focus has to reach it. */
+      transition-property: opacity, scale;
+    }
+  }
+
+  /* The page beside the sidebar. It is laid out by its own width, which changes as the sidebar folds. */
+  [data-slot='sidebar-inset'] {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+
+    /* A panel off the window's edges; on a phone, where nothing stands beside it, it fills the screen. */
+    &[data-variant='inset'] {
+      background-color: var(--surface);
+
+      @media (width >= 48rem) {
+        margin: 0.5rem;
+        border: 1px solid var(--border-neutral);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--elevation-raised);
+      }
+    }
+  }
+
+  /* One that doesn't fold has only the phone's drawer to open, so beside it the trigger has no use. */
+  @media (width >= 48rem) {
+    [data-slot='sidebar-trigger'][data-collapsible='none'] {
+      display: none;
+    }
+  }
+
+  /* The panel it draws stands on the other side in a page written right to left. */
+  [dir='rtl'] [data-slot='sidebar-trigger-icon'] {
+    scale: -1 1;
+  }
+}

@@ -27,7 +27,7 @@ export type ContentsProps = ContentsOptions & PartProps<'nav'> & ContentsName;
  *
  * Name it with `aria-label` or `aria-labelledby`: a page may have more than one `<nav>`.
  * Where it goes on a phone (folded above the article, in a drawer) is the page's choice. Its
- * look is CSS (contents.css), by the links' `data-level` and `aria-current`.
+ * look is the app's CSS, by the links' `data-level` and `aria-current`.
  */
 export function Contents({ offset, ...props }: ContentsProps) {
   const handle = usePrimitive(contents, { offset });

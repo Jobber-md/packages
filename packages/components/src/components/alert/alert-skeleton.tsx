@@ -15,7 +15,7 @@ export interface AlertSkeletonProps extends ComponentProps<'div'> {
  * An alert's place while it loads: one block with the alert's padding and corners, as tall as
  * an alert of that many lines (the title's too, if `titled`), so the page doesn't move when the
  * alert comes. Actions beside the text add no height; set the width with className. Its look
- * is CSS (skeleton.css and alert.css).
+ * is the app's CSS.
  *
  * ```tsx
  * <AlertSkeleton titled lines={2} />

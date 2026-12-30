@@ -7,13 +7,14 @@ import {
   AutocompleteList,
 } from '@jobber-space/components/autocomplete';
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['autocomplete-input'].size),
+  size: look(variants['autocomplete-input'].size),
   trigger: boolean(),
   clear: boolean(true),
   disabled: boolean(),

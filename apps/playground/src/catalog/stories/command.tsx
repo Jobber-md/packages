@@ -1,11 +1,11 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { boolean, given, look, text } from '../controls';
 import { CommandDemo } from '../demos/command-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['command-trigger'].variant),
+  variant: look(variants['command-trigger'].variant),
   hints: boolean(true),
   footer: boolean(true),
   placeholder: text('Page, material or person'),

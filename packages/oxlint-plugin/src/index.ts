@@ -130,7 +130,7 @@ const arbitraryColor =
   /\[[^\]\s]*?(?:#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z])|(?<![a-zA-Z-])(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\()/;
 
 const message =
-  'Arbitrary colour in a class name: use a semantic token from @jobber-space/components (tokens.css), or add one there.';
+  "Arbitrary colour in a class name: use a semantic token of the app's theme, or add one there.";
 
 const noArbitraryColor = {
   meta: {

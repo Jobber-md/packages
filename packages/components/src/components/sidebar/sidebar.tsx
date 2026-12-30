@@ -257,7 +257,7 @@ export interface SidebarTriggerProps extends Omit<PartProps<'button'>, 'aria-lab
  * header: an icon button named by `label`, with a tooltip of the label and the provider's key
  * (⌘B, Ctrl+B), which `aria-keyshortcuts` gives screen readers by the platform. A caller's
  * `onClick` that prevents the default keeps the sidebar as it is. Its slot is `sidebar-trigger`, and
- * its look is CSS (sidebar.css), the icon too, on an empty `sidebar-trigger-icon`; children replace
+ * its look is the app's CSS, the icon too, on an empty `sidebar-trigger-icon`; children replace
  * that.
  */
 export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTriggerProps) {
@@ -272,8 +272,8 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
             handle={handle}
             aria-label={label}
             aria-keyshortcuts={hint.ariaKeyshortcuts}
-            // A sidebar that doesn't fold has the phone's drawer alone to open: sidebar.css hides
-            // the trigger from the tablet up by this.
+            // A sidebar that doesn't fold has the phone's drawer alone to open: the app's CSS
+            // may hide the trigger from the tablet up by this.
             data-collapsible={collapsible}
             // Where the panel its icon draws stands.
             data-side={side}
@@ -310,11 +310,7 @@ function SidebarTriggerButton({
 export interface SidebarProps extends ComponentProps<'nav'> {
   /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
-  /**
-   * Without one, in the theme: a framed, raised panel 8px off the page's edges, for
-   * a grey page.
-   * `flush`: against the page's edge, set off by a line, for a page of the surface's colour.
-   */
+  /** How it looks, by the app's names: say, `flush`, against the page's edge. */
   variant?: Given<SidebarVariant>;
 }
 
@@ -343,11 +339,10 @@ export interface SidebarProps extends ComponentProps<'nav'> {
  * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.primitive.ts), its
  * parts at the end of this file.
  *
- * Its look is sidebar.css, keyed on the parts' `data-slot`, and `data-variant` and `data-side`
- * on the <nav>, so an app's `className` sits above it. The header's brand is SidebarBrand;
- * what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar leaves it: with
- * `sidebar-collapsed:` for the icon strip, `sidebar-glide` and `sidebar-fade` to move with it
- * (shared/sidebar.css), and `--sidebar-width` and `--sidebar-padding` for its sizes.
+ * Its look is the app's CSS, by the parts' `data-slot`, and `data-variant` and `data-side` on the
+ * <nav>; folded to its icons, it is told by `data-sidebar` on <html>. The header's brand is
+ * SidebarBrand; what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar
+ * leaves it.
  */
 export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...props }: SidebarProps) {
   const { handle, side, collapsible } = useSidebarContext();
@@ -389,12 +384,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...prop
 // ---------------------------------------------------------------- inset
 
 export interface SidebarInsetProps extends ComponentProps<'main'> {
-  /**
-   * Without one, in the theme: the page fills the room the sidebar leaves, edge to
-   * edge, on the page's own colour. `inset`: from the tablet up, a framed, raised panel 8px off the
-   * window's edges and the sidebar's, rounded by --sidebar-inset-radius (--radius-lg
-   * otherwise); on a phone, where the sidebar is a drawer, it fills the screen.
-   */
+  /** How it looks, by the app's names: say, `inset`, a panel off the window's edges. */
   variant?: Given<SidebarInsetVariant>;
 }
 
@@ -607,11 +597,9 @@ export type SidebarIndicatorProps = Omit<PartProps<'div'>, 'children'>;
  * </SidebarContent>
  * ```
  *
- * It has no props for its look, only CSS variables: as it is, it draws the item's own background
- * (`--sidebar-item-selected-bg`), and `--sidebar-indicator-*` make it anything else, a bar at the
- * item's edge for one (`width`, `height`, `radius`, `bg`, `shadow`, and `align`: `start`, `center`
- * or `end`). Without the theme, an app draws it from the item's box, which it carries as
- * `--active-item-top`, `-left`, `-width` and `-height`.
+ * It has no props for its look: the app's CSS colours it, and makes it anything else, a bar at the
+ * item's edge for one, from the item's box, which it carries as `--active-item-top`, `-left`,
+ * `-width` and `-height`.
  *
  * While a sub-item's list is closed, or folded into the icon strip, it stands on the parent.
  */

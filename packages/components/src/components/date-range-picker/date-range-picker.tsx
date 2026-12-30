@@ -592,7 +592,7 @@ export type DateRangePickerApplyProps = Loose<HeadlessButtonProps>;
  * Makes the draft the value and closes the popup, with `commit="apply"`: "Apply" unless
  * given its text. Nothing changes when the draft is the value already; `event.preventDefault()` in
  * `onClick` keeps it from applying. It takes no variants: its look is its slot's,
- * `date-range-picker-apply` (date-picker.css).
+ * `date-range-picker-apply`.
  */
 export function DateRangePickerApply({
   children = 'Apply',
@@ -621,7 +621,7 @@ export type DateRangePickerCancelProps = Loose<HeadlessButtonProps>;
 
 /**
  * Closes the popup and drops the draft: "Cancel" unless given its text. It takes no variants: its
- * look is its slot's, `date-range-picker-cancel` (date-picker.css).
+ * look is its slot's, `date-range-picker-cancel`.
  */
 export function DateRangePickerCancel({
   children = 'Cancel',

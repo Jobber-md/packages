@@ -57,7 +57,7 @@ export type FieldProps = Loose<HeadlessFieldProps> & {
  * join it; a native one goes through FieldControl. One control per field: each takes the
  * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.
  * Each part's `data-slot` is ui-sdk's: `field`, `field-label`, `field-control`,
- * `field-description`, `field-error`. Their look is CSS (field.css), by `data-layout`.
+ * `field-description`, `field-error`. Their look is the app's CSS, by `data-layout`.
  *
  * `invalid` is the form's word (useForm): `true` shows the errors now, `false` none.
  * Left out, the field shows the browser's own validation after a submit, which a `Form`
@@ -132,8 +132,7 @@ export function FieldError(props: FieldErrorProps) {
 /**
  * A form's errors of the field, in its own text (`useField` of @jobber-space/form gives them): none
  * renders nothing, one a line, several a list, each read with the control
- * (`aria-describedby`). Under the control and its description, which stays. A list is a `<ul>`,
- * which field.css draws with its bullets.
+ * (`aria-describedby`). Under the control and its description, which stays. A list is a `<ul>`.
  */
 export function FieldErrors({
   errors,

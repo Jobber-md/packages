@@ -146,7 +146,7 @@ export const toast: AppToaster = Object.assign(
  * Shows the toasts of `toast`, or of the `toaster` given: top centre under the header, full
  * width on phones, the newest on top, three at a time. `side` and `align` default to the top
  * edge's middle, which its styles are made for (only a swipe up dismisses). It stays in sight
- * over menus and popovers too, its × at the row's end (toast.css). Its name is
+ * over menus and popovers too, its × in the row. Its name is
  * `aria-label`, "Messages" by default (not the bell's "Notifications"); what a pending action
  * announces is `pendingAnnouncement`, ui-sdk's "Loading" by default.
  */
@@ -222,7 +222,7 @@ export function ToastContent(props: ComponentProps<'div'>) {
 /**
  * The icon of a toast's type (`toast.error(…)`): success, error, warning, info, loading.
  * Nothing for `default`. Decorative: the title says it. An empty `toast-icon` with the type on it,
- * which toast.css draws, colours and turns; children take the drawing's place.
+ * which the app's CSS draws; children take the drawing's place.
  */
 export function ToastIcon({
   type,
@@ -259,8 +259,8 @@ export function ToastAction(props: Loose<ComponentProps<typeof Headless.ToastAct
 }
 
 /**
- * Dismisses the toast. It has no text of its own, so give it an `aria-label`. The × is CSS
- * (toast.css), on an empty `toast-close-icon`; children replace it.
+ * Dismisses the toast. It has no text of its own, so give it an `aria-label`. The × is the app's CSS,
+ * on an empty `toast-close-icon`; children replace it.
  */
 export function ToastClose({
   children,

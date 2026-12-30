@@ -1,0 +1,125 @@
+/*
+ * What every part shares whatever it is: the focus ring, a finger's target, a block that waits.
+ */
+@layer base {
+  /* The ring is the browser's `:focus-visible` in one colour; a field shows its focus on its border. */
+  [data-slot]:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /*
+   * On a touch screen a tap lands within 44px around a small part, however small it looks. The
+   * buttons have that from required.css; here are the parts that are none, each positioned by its own
+   * rule, as its `::before` is the target.
+   */
+  @media (pointer: coarse) {
+    :is(
+      [data-slot='chip'],
+      [data-slot='color-picker-area-thumb'],
+      [data-slot='color-picker-slider-thumb'],
+      [data-slot='switch']
+    )::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--height-tap));
+      height: max(100%, var(--height-tap));
+      translate: -50% -50%;
+    }
+  }
+
+  /*
+   * A block in the place of what is loading. A part's own skeleton has a slot of its own; one made of
+   * several blocks is no block itself.
+   */
+  :where(
+    [data-slot='skeleton'],
+    [data-slot='row-skeleton-media'],
+    [data-slot$='-skeleton']:not(
+      [data-slot='bar-chart-skeleton'],
+      [data-slot='chart-bars-skeleton'],
+      [data-slot='field-skeleton'],
+      [data-slot='row-skeleton'],
+      [data-slot='text-skeleton']
+    )
+  ) {
+    animation: look-pulse 1.8s ease-in-out infinite;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-neutral-subtle-hover);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  [data-slot='skeleton'][data-variant='brand'] {
+    background-color: rgb(255 255 255 / 0.2);
+  }
+
+  :is(
+    [data-slot='button-skeleton'],
+    [data-slot='control-skeleton'],
+    [data-slot='date-picker-skeleton'],
+    [data-slot='date-range-picker-skeleton'],
+    [data-slot='date-time-picker-skeleton']
+  ) {
+    height: var(--height-control-md);
+    width: 100%;
+
+    &[data-size='sm'] {
+      height: var(--height-control-sm);
+    }
+
+    &[data-size='lg'] {
+      height: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      height: var(--height-control-xl);
+    }
+  }
+
+  [data-slot='button-skeleton'] {
+    width: 6rem;
+
+    &[data-square] {
+      width: auto;
+      aspect-ratio: 1;
+    }
+  }
+
+  [data-slot='spinner'] {
+    flex-shrink: 0;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+    animation: look-spin 0.9s linear infinite;
+
+    /* Its drawing, when it has no icon inside: a ring with a gap. */
+    &:empty {
+      box-sizing: border-box;
+      border: 2px solid currentcolor;
+      border-right-color: transparent;
+      border-radius: 50%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-duration: 3s;
+    }
+  }
+}
+
+@keyframes look-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@keyframes look-spin {
+  to {
+    rotate: 360deg;
+  }
+}
