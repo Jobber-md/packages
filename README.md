@@ -43,7 +43,7 @@ The app's stylesheet imports the kit's styles: the theme and every component's l
 @layer ui-sdk;
 
 @import '@jobber-space/components/styles.css';
-@import '@jobber-space/form/form.css';
+@import '@jobber-space/form/required.css';
 ```
 
 An app on Tailwind CSS 4 imports them after `tailwindcss`, and names the theme's tokens as utilities (`bg-surface`,
@@ -57,8 +57,9 @@ import { Button } from '@jobber-space/components/button';
 <Button variant="outline">Save</Button>;
 ```
 
-The form's stylesheet draws its fields' own parts. The editor (`@jobber-space/editor`) has one too,
-imported after the theme: `@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
+The form's stylesheet is what its fields need to work; how their own parts look is the app's
+(`packages/form/README.md`, "The look of the fields"). The editor (`@jobber-space/editor`) has a look, imported after
+the theme: `@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
 
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people
 see them (`packages/components/AGENTS.md`, "Texts").

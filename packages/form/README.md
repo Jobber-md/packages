@@ -11,12 +11,12 @@ pnpm add @jobber-space/form @jobber-space/components
 ```css
 @import 'tailwindcss';
 @import '@jobber-space/components/styles.css';
-@import '@jobber-space/form/form.css';
+@import '@jobber-space/form/required.css';
 ```
 
 Without Tailwind, the last two imports alone; with it, the tokens' utilities are the app's own `@theme` (the components'
-README, "On Tailwind"). An app that draws the fields itself imports
-`@jobber-space/form/required.css` in place of `form.css`.
+README, "On Tailwind"). `required.css` is what the fields need to work, and no look: that one is the app's ("The look of
+the fields", below).
 
 ```tsx
 import { Button } from '@jobber-space/components/button';
@@ -262,6 +262,33 @@ An option takes a `description`, a line under its label in the list, and `disabl
 <SelectField field={form.field('team')} label="Team" options={teams.data} />
 <TextField field={form.field('nickname')} label="Nickname" empty={null} />
 <NumberField field={form.field('seats')} label="Seats" min={1} empty="keep" required />
+```
+
+## The look of the fields
+
+A field is made of the components, so it looks as the app's `Field`, `Input` or `Select` does. What a field alone has is
+marked, for the app's CSS to find:
+
+| Selector                                                     | What it is                                        |
+| ------------------------------------------------------------ | ------------------------------------------------- |
+| `[data-slot='field'][data-form-part='switch']`               | `SwitchField`: a row, the words, then the switch  |
+| `[data-slot='number-input'][data-form-part='number']`        | `NumberField`'s input, which may be short         |
+| `[data-slot='form-checkbox-row']`                            | `CheckboxField`: the box beside its words         |
+| `[data-slot='checkbox'][data-form-part='checkbox']`          | its box                                           |
+| `[data-slot='form-checkbox-text']`                           | its words: the label and the description          |
+| `[data-slot='field-label'][data-form-part='checkbox-label']` | its label, a sentence rather than a field's title |
+
+Without a rule for `form-checkbox-row` the box stands above its label, so an app with a `CheckboxField` writes at least
+that one:
+
+```css
+@layer components {
+  [data-slot='form-checkbox-row'] {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+}
 ```
 
 ## A field of your own

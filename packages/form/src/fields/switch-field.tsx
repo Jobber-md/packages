@@ -34,7 +34,7 @@ function SwitchFieldOf<V extends boolean | undefined>({
   disabled,
 }: SwitchFieldProps<V>) {
   return (
-    // A row, by its mark alone: how it is laid out is field.css's and form.css's.
+    // A row, by its mark alone: how it is laid out is the look's.
     <FormField<V> field={field} disabled={disabled} data-form-part="switch">
       {({ value, errors, onValueChange }) => (
         <>
