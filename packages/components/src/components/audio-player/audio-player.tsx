@@ -23,10 +23,10 @@ import {
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { useLocale } from '#/locale/locale.js';
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type { AudioPlayerVariant } from './audio-player-variants.js';
 import { audioPlayer, formatTime } from './audio-player.primitive.js';
 import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.primitive.js';
 
@@ -53,11 +53,10 @@ export interface AudioPlayerTexts {
   unmuteLabel?: string | undefined;
 }
 
-export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts {
+export interface AudioPlayerProps
+  extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts, Look<'audio-player'> {
   /** Play, the waveform and the time in a row, in place of the waveform over the controls. */
   compact?: boolean | undefined;
-  /** Without one, a card of its own; `bare`: inside another (a message's bubble). */
-  variant?: Given<AudioPlayerVariant>;
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
   /** The speeds offered, `1` among them: 0.5× to 2× by default. */
@@ -165,7 +164,6 @@ export function AudioPlayer({
   skipSeconds = 10,
   waveform,
   compact,
-  variant,
   locale: given,
   onTimeChange,
   controller,
@@ -182,6 +180,7 @@ export function AudioPlayer({
   volumeLabel = 'Volume',
   muteLabel = 'Mute',
   unmuteLabel = 'Unmute',
+  ...axes
 }: AudioPlayerProps) {
   const handle = usePrimitive(audioPlayer, {
     src,
@@ -345,7 +344,7 @@ export function AudioPlayer({
   };
 
   // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
-  const look = { 'data-compact': compact ? '' : undefined, 'data-variant': variant };
+  const look = { 'data-compact': compact ? '' : undefined, ...withLook(axes) };
 
   return usePart(
     handle,

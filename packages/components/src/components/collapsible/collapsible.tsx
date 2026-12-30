@@ -4,8 +4,10 @@ import * as Headless from '@ui-sdk/react/collapsible';
 import type { ComponentProps } from 'react';
 
 import { withClass } from '#/sdk/class-name.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createCollapsibleController } from '@ui-sdk/react/collapsible';
 export type { CollapsibleController } from '@ui-sdk/react/collapsible';
@@ -25,8 +27,10 @@ export type { CollapsibleController } from '@ui-sdk/react/collapsible';
  *
  * Its look is the app's CSS, by ui-sdk's slots and states.
  */
-export function Collapsible(props: Loose<ComponentProps<typeof Headless.Collapsible>>) {
-  return <Headless.Collapsible {...defined(props)} />;
+export function Collapsible(
+  props: Loose<ComponentProps<typeof Headless.Collapsible>> & Look<'collapsible'>,
+) {
+  return <Headless.Collapsible {...defined(withLook(props))} />;
 }
 
 export function CollapsibleTrigger({

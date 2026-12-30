@@ -3,9 +3,11 @@
 import * as Headless from '@ui-sdk/react/field';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
 
@@ -32,8 +34,10 @@ type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
  * `choice-card-description`, and the content's `choice-card-content`), so a Field's look doesn't
  * reach them; theirs is the app's CSS.
  */
-export function ChoiceCard({ render, ...props }: Loose<HeadlessFieldProps>) {
-  return <Headless.Field {...defined(props)} render={withSlot('choice-card', 'div', render)} />;
+export function ChoiceCard({ render, ...props }: Loose<HeadlessFieldProps> & Look<'choice-card'>) {
+  return (
+    <Headless.Field {...defined(withLook(props))} render={withSlot('choice-card', 'div', render)} />
+  );
 }
 
 /** The title and the description, one under the other, beside the control. */

@@ -3,10 +3,10 @@
 import * as HeadlessDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
+import { defined } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-
-import type { CommandTriggerVariant } from './command-trigger-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * Looks like the search field and opens the menu: ui-sdk's DialogTrigger under a
@@ -31,17 +31,12 @@ import type { CommandTriggerVariant } from './command-trigger-variants.js';
  * (`@jobber-space/components/command-trigger`) loads the menu (`@jobber-space/components/command`) when it is wanted.
  */
 export function CommandTrigger({
-  variant,
   render,
   ...props
-}: ComponentProps<typeof HeadlessDialog.DialogTrigger> & {
-  /** raised without one, on a grey page or in the sidebar, `outline` in a white bar. */
-  variant?: Given<CommandTriggerVariant>;
-}) {
+}: ComponentProps<typeof HeadlessDialog.DialogTrigger> & Look<'command-trigger'>) {
   return (
     <HeadlessDialog.DialogTrigger
-      data-variant={variant}
-      {...props}
+      {...defined(withLook(props))}
       // ui-sdk's slot is `dialog-trigger`, which a dialog's own trigger keeps: ours (sdk/with-slot.ts).
       render={withSlot('command-trigger', 'button', render)}
     />

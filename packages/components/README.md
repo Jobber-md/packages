@@ -69,6 +69,35 @@ A look goes by four axes: `variant`, `tone`, `size` and `layout` (a table's rows
 for every part, and its rule names none (`[data-tone='danger']`). A tone only some parts have a rule for stands in their
 own lists, `badge: { tone: ['danger'] }`, in place of the list for every part; `tone: []` leaves the rest with none.
 
+Every component takes the four on its root, or on its popup (`MenuContent`): what an app names for the slot is what the
+prop takes, and an axis it names nothing for takes nothing. So a new value, or an Alert's first `size`, is a line in the
+list and a rule in the CSS, with no release of the kit. The parts inside a component (a `DrawerCloseButton`) take none
+but where they had one: the CSS reaches them from the root, `[data-slot='alert'][data-size='lg'] [data-slot='alert-title']`.
+A component's props have the type (`ButtonProps['size']`), and so has the slot: `Look<'button'>['size']`, from
+`@jobber-space/components/variants`.
+
+**An axis of the app's own** is named in the same list, and written as the attribute it is:
+
+```ts
+alert: { tone: ['danger'], density: ['compact', 'airy'] },
+```
+
+```tsx
+<Alert tone="danger" data-density="compact">
+```
+
+```css
+[data-slot='alert'][data-density='compact'] {
+}
+```
+
+`data-density="compcat"` is a type error. The name is lower case and none of those a part writes a state by (`open`,
+`side`): `checkVariants` says so. What no type sees, since JSX takes any `data-*`, is an axis nobody named
+(`data-densty`), or one named for another part.
+
+Two parts take less: a Diagram's `layout` is how its nodes are placed, no look, and a PhoneInput has the four alone, since
+an attribute given to it is its input's.
+
 No type sees whether a value has its rule in the CSS, so a test does. `checkVariants` names each value with no rule, and
 each rule for a value nobody can write:
 
@@ -92,7 +121,7 @@ that names no slot (`[data-size='xs']`) counts for any part, so it can hide a pa
 
 The slot is the one the attribute is on: `dialog-content` for a dialog's size, `chip-group` for its chips' look,
 `select-trigger`, `date-picker-group`. Tabs are `tabs`, whose list, tab and indicator each have the attributes. A part that shows
-another's variant counts as it: a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
+another's variant counts as it, for the four axes: a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
 
 What isn't a look is a prop of its own, the same in every app: an AudioPlayer's `compact`, a CodeBlockContent's
 `maxHeight`, the `side` a sidebar stands at.
@@ -281,6 +310,24 @@ node node_modules/@jobber-space/components/codemod/variants.mjs src --theme
 
 The attributes in CSS have the same names as the props (`data-kind` is `data-variant`). A selector that names no slot is left to
 a person, and so is a value an app hands on from a variable: the type error says where.
+
+## The types of a look
+
+Up to 0.0.29 a component exported a type for each axis: `ButtonVariant`, `ButtonSize`, `ButtonTone`, `ControlSize`,
+`CalendarSize`, `StatusLayout` and the like. They are gone, since each was the app's own list under another name:
+
+| Before                      | Now                                                |
+| --------------------------- | -------------------------------------------------- |
+| `ButtonSize`                | `ButtonProps['size']`, or `Look<'button'>['size']` |
+| `ControlSize`               | `Look<'input'>['size']`                            |
+| `DatePickerSize`            | `Look<'date-picker-group'>['size']`                |
+| `DiagramBackground`         | `DiagramSurfaceProps['background']`                |
+| any of them, no `undefined` | `SlotVariant<'button', 'size'>`                    |
+
+`Look` and `SlotVariant` come from `@jobber-space/components/variants`. The lists of what isn't a look stay
+(`sidebarVariants`, `diagramVariants`, `separatorVariants`, `scrollFadeVariants`).
+
+A `data-variant`, `data-tone`, `data-size` or `data-layout` written on a part by hand gives way to its prop: write the prop.
 
 ## Moving to parts with no look
 

@@ -61,7 +61,7 @@ test('Alert: its tone on the root; its parts by slot alone', () => {
 
   assert.equal(
     html,
-    '<div data-slot="alert" data-tone="info" class="mt-4"><p data-slot="alert-title">Saved</p></div>',
+    '<div data-slot="alert" class="mt-4" data-tone="info"><p data-slot="alert-title">Saved</p></div>',
   );
 });
 

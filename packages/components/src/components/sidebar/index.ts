@@ -1,12 +1,7 @@
 export { createSidebarController } from './sidebar.primitive.js';
 export type { SidebarController, SidebarDrawerOpenReason } from './sidebar.primitive.js';
 export { sidebarVariants } from './sidebar-variants.js';
-export type {
-  SidebarCollapsible,
-  SidebarInsetVariant,
-  SidebarSide,
-  SidebarVariant,
-} from './sidebar-variants.js';
+export type { SidebarCollapsible, SidebarSide } from './sidebar-variants.js';
 export {
   Sidebar,
   SidebarBrand,

@@ -2,23 +2,18 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { CardLayout, CardSize, CardTitleSize, CardVariant } from './card-variants.js';
+import { withLook } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type CardPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
-export type CardProps = CardPartProps<'section'> & {
-  /** A white panel lifted by a shadow without one or no frame at all (`plain`). */
-  variant?: Given<CardVariant>;
-  /** Its padding and the gap between its parts: p-5 without one. */
-  size?: Given<CardSize>;
-  /** A rule between its children, no gap: rows in a flush card. */
-  divided?: boolean | undefined;
-  /** Its header and footer at the start without one, or in the middle (`centered`). */
-  layout?: Given<CardLayout>;
-};
+export type CardProps = CardPartProps<'section'> &
+  Look<'card'> & {
+    /** A rule between its children, no gap: rows in a flush card. */
+    divided?: boolean | undefined;
+  };
 
 /**
  * A card, part by part: the frame around content that is there (data, a form, a list) and
@@ -69,18 +64,14 @@ export type CardProps = CardPartProps<'section'> & {
  * of the sign-in pages with its form; `<CardTitle level={1} size="lg">` is a page's own heading
  * on a card.
  */
-export function Card({ variant, layout, size, divided = false, render, ...props }: CardProps) {
+export function Card({ divided = false, render, ...props }: CardProps) {
   return renderElement(
     'section',
     // The card's own attributes last: drawn as another part's element (`<LinkOverlay
     // render={<Card />}>`, a SortableGroup's), the element keeps the card's slot and look.
-    // A variant it isn't given is written as none, or the other part's would stay.
     {
-      ...props,
+      ...withLook(props),
       'data-slot': 'card',
-      'data-variant': variant,
-      'data-size': size,
-      'data-layout': layout,
       ...(divided && { 'data-divided': '' }),
     },
     render,
@@ -91,19 +82,14 @@ export function CardHeader({ render, ...props }: CardPartProps<'header'>) {
   return renderElement('header', mergeProps(props, { 'data-slot': 'card-header' }), render);
 }
 
-export type CardTitleProps = CardPartProps<'h3'> & {
-  /** The title's type, whatever its level. */
-  size?: Given<CardTitleSize>;
-  /** The heading level in the page's outline; the look stays the same. Default 3. */
-  level?: 1 | 2 | 3 | 4 | undefined;
-};
+export type CardTitleProps = CardPartProps<'h3'> &
+  Look<'card-title'> & {
+    /** The heading level in the page's outline; the look stays the same. Default 3. */
+    level?: 1 | 2 | 3 | 4 | undefined;
+  };
 
-export function CardTitle({ level = 3, size, render, ...props }: CardTitleProps) {
-  return renderElement(
-    `h${level}`,
-    mergeProps({ 'data-size': size }, props, { 'data-slot': 'card-title' }),
-    render,
-  );
+export function CardTitle({ level = 3, render, ...props }: CardTitleProps) {
+  return renderElement(`h${level}`, { ...withLook(props), 'data-slot': 'card-title' }, render);
 }
 
 /** The end of the header, beside the title and its description: a link to all, a button, a menu. */

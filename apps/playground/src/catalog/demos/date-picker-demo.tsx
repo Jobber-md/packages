@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Button } from '@jobber-space/components/button';
 import type { CalendarLabels } from '@jobber-space/components/calendar';
 import { DatePicker } from '@jobber-space/components/date-picker';
-import type { DatePickerSize } from '@jobber-space/components/date-picker';
+import type { DatePickerProps } from '@jobber-space/components/date-picker';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
@@ -27,7 +27,7 @@ export function DatePickerDemo({
   limited,
   clear,
 }: {
-  size: DatePickerSize | undefined;
+  size: DatePickerProps['size'];
   limited: boolean;
   clear: boolean;
 }) {

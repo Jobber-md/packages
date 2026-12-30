@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/image-cropper';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 export { cropImage } from '@ui-sdk/react/image';
 export type { CropImageOptions } from '@ui-sdk/react/image';
 
@@ -23,7 +25,8 @@ export type {
   ImageCropperShape,
 } from '@ui-sdk/react/image-cropper';
 
-export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCropper>>;
+export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCropper>> &
+  Look<'image-cropper'>;
 
 /**
  * Holds the crop and the picture's `src`: a group, named by its `aria-label`.
@@ -71,7 +74,7 @@ export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCroppe
  * "resize handle") and the selection's `aria-valuetext` ("300 by 300 pixels, at 50, 0").
  */
 export function ImageCropper(props: ImageCropperProps) {
-  return <Headless.ImageCropper {...defined(props)} />;
+  return <Headless.ImageCropper {...defined(withLook(props))} />;
 }
 
 type HeadlessViewportProps = ComponentProps<typeof Headless.ImageCropperViewport>;

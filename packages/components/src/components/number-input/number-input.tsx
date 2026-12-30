@@ -4,10 +4,10 @@ import * as Headless from '@ui-sdk/react/number-input';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { NumberInputSize } from './number-input-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   createNumberInputController,
@@ -19,7 +19,7 @@ type HeadlessNumberInputProps = ComponentProps<typeof Headless.NumberInput>;
 
 export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
   /** The box's height when it draws its own (no children): sm, md, lg, xl. */
-  size?: Given<NumberInputSize>;
+  size?: Look<'number-input-group'>['size'];
 };
 
 /**
@@ -69,11 +69,8 @@ export function NumberInputScrubArea(props: Loose<HeadlessScrubAreaProps>) {
 
 type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 
-export function NumberInputGroup({
-  size,
-  ...props
-}: Loose<HeadlessGroupProps> & { size?: Given<NumberInputSize> }) {
-  return <Headless.NumberInputGroup {...defined(props)} data-size={size} />;
+export function NumberInputGroup(props: Loose<HeadlessGroupProps> & Look<'number-input-group'>) {
+  return <Headless.NumberInputGroup {...defined(withLook(props))} />;
 }
 
 type HeadlessControlProps = ComponentProps<typeof Headless.NumberInputControl>;

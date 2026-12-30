@@ -9,9 +9,11 @@ import { createPortal } from 'react-dom';
 
 import { ButtonPart } from '#/components/button/button-part.js';
 import type { ButtonPartProps } from '#/components/button/button-part.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import { tour } from './tour.primitive.js';
 import type { TourContentState, TourOptions, TourOutcome } from './tour.primitive.js';
@@ -120,6 +122,7 @@ export function Tour({ children, ...options }: TourProps) {
 
 /** The popup's props: a div's, and where an anchored step stands beside its element. */
 export type TourContentProps = Loose<PartProps<'div', TourContentState>> &
+  Look<'tour-content'> &
   Pick<
     Loose<ComponentProps<typeof Headless.PopoverContent>>,
     'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'
@@ -150,7 +153,7 @@ export function TourContent({
     'content',
     {},
     {
-      ...defined(props),
+      ...defined(withLook(props)),
       render: (partProps, state) => (
         <Headless.PopoverContent
           {...partProps}

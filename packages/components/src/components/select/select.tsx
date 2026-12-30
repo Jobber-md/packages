@@ -6,10 +6,10 @@ import * as Headless from '@ui-sdk/react/select';
 import type { ComponentProps, ReactNode } from 'react';
 
 import type { ClassName } from '#/sdk/class-name.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { SelectSize } from './select-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** What ui-sdk holds for a `null` option. Never a value of ours: values are ids and codes. */
 const NONE = '@jobber-space/components/select:none';
@@ -134,19 +134,19 @@ export function SelectLabel(props: Loose<ComponentProps<typeof Headless.SelectLa
   return <Headless.SelectLabel {...defined(props)} />;
 }
 
-export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrigger>> & {
-  size?: Given<SelectSize>;
-  /** What the trigger shows while nothing is chosen, when it draws its own value. */
-  placeholder?: string | undefined;
-};
+export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrigger>> &
+  Look<'select-trigger'> & {
+    /** What the trigger shows while nothing is chosen, when it draws its own value. */
+    placeholder?: string | undefined;
+  };
 
 /**
  * Opens the list. Without children it shows the chosen label (or `placeholder`) and the
  * chevron; children replace both, for a value of one's own (a SelectValue with a function).
  */
-export function SelectTrigger({ size, placeholder, children, ...props }: SelectTriggerProps) {
+export function SelectTrigger({ placeholder, children, ...props }: SelectTriggerProps) {
   return (
-    <Headless.SelectTrigger {...defined(props)} data-size={size}>
+    <Headless.SelectTrigger {...defined(withLook(props))}>
       {children ?? (
         <>
           <SelectValue placeholder={placeholder} />
@@ -251,12 +251,12 @@ export function SelectContent({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.SelectContent>>) {
+}: Loose<ComponentProps<typeof Headless.SelectContent>> & Look<'select-content'>) {
   return (
     <Headless.SelectContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }

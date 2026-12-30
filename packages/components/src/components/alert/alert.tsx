@@ -1,12 +1,9 @@
 import type { ComponentProps } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-export interface AlertProps extends ComponentProps<'div'> {
-  /** What it says, and its colours (its tone's tint and text): neutral by default. */
-  tone?: Given<SlotVariant<'alert', 'tone'>>;
-}
+export interface AlertProps extends ComponentProps<'div'>, Look<'alert'> {}
 
 /**
  * A message that stays on the page, part by part: a hint, a warning about what's on the
@@ -29,8 +26,8 @@ export interface AlertProps extends ComponentProps<'div'> {
  * </Alert>
  * ```
  */
-export function Alert({ tone, ...props }: AlertProps) {
-  return <div data-slot="alert" data-tone={tone} {...props} />;
+export function Alert(props: AlertProps) {
+  return <div data-slot="alert" {...withLook(props)} />;
 }
 
 export function AlertBody(props: ComponentProps<'div'>) {

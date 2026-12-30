@@ -130,7 +130,7 @@ export function Popups() {
       <h2>At the desk</h2>
 
       {pinned && (
-        <Alert>
+        <Alert data-rule="double">
           <AlertBody>
             <AlertTitle>The desk closes at six</AlertTitle>
           </AlertBody>

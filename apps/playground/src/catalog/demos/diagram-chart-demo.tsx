@@ -19,7 +19,7 @@ import {
   createDiagramController,
 } from '@jobber-space/components/diagram';
 import type {
-  DiagramBackground,
+  DiagramSurfaceProps,
   DiagramInsets,
   DiagramLayoutNode,
   DiagramMoveKey,
@@ -148,7 +148,7 @@ export function DiagramChartDemo({
   places,
 }: {
   wheel: 'pan' | 'zoom';
-  background: DiagramBackground | undefined;
+  background: DiagramSurfaceProps['background'];
   places: 'layout' | 'positions';
 }) {
   const [teams, setTeams] = useState(initialTeams);

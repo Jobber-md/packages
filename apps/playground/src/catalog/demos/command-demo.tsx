@@ -32,8 +32,8 @@ import {
   CommandTrigger,
   CommandTriggerPlaceholder,
 } from '@jobber-space/components/command';
-import type { CommandTriggerVariant } from '@jobber-space/components/command-trigger';
 import { Kbd, KbdShortcut } from '@jobber-space/components/kbd';
+import type { Look } from '@jobber-space/components/variants';
 
 interface CommandDemoItem {
   id: string;
@@ -79,7 +79,7 @@ export function CommandDemo({
   footer,
   placeholder,
 }: {
-  variant: CommandTriggerVariant | undefined;
+  variant: Look<'command-trigger'>['variant'];
   hints: boolean;
   footer: boolean;
   placeholder: string;

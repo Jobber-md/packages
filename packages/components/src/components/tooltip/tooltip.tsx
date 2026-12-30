@@ -6,6 +6,7 @@ import { ariaKeyshortcuts, useShortcutHint } from '@ui-sdk/react/shortcuts';
 import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
@@ -26,6 +27,7 @@ import {
 import type { AnyPopupController, Popup, PopupController, PopupRoot } from '#/utils/popup.js';
 import { useStore } from '#/utils/store.js';
 import type { ChangeDetails } from '#/utils/store.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type TooltipOpenChangeReason =
   | 'trigger-hover'
@@ -343,19 +345,20 @@ export type TooltipContentState<Payload = unknown> = {
 
 export type TooltipContentProps<Payload = unknown> = Loose<
   PartProps<'div', TooltipContentState<Payload>>
-> & {
-  /** Which side of the trigger it opens on, flipped when there's no room: top by default. */
-  side?: PopupSide | undefined;
-  align?: PopupAlign | undefined;
-  /** The gap to the trigger, in pixels: 6 by default. */
-  sideOffset?: number | undefined;
-  alignOffset?: number | undefined;
-  /** Room kept from the viewport's edges, in pixels: 8 by default. */
-  collisionPadding?: number | undefined;
-  arrowPadding?: number | undefined;
-  /** What it stands against instead of its trigger: an element, a selector, a point, a box. */
-  anchor?: PopupAnchor | null | undefined;
-};
+> &
+  Look<'tooltip-content'> & {
+    /** Which side of the trigger it opens on, flipped when there's no room: top by default. */
+    side?: PopupSide | undefined;
+    align?: PopupAlign | undefined;
+    /** The gap to the trigger, in pixels: 6 by default. */
+    sideOffset?: number | undefined;
+    alignOffset?: number | undefined;
+    /** Room kept from the viewport's edges, in pixels: 8 by default. */
+    collisionPadding?: number | undefined;
+    arrowPadding?: number | undefined;
+    /** What it stands against instead of its trigger: an element, a selector, a point, a box. */
+    anchor?: PopupAnchor | null | undefined;
+  };
 
 /**
  * The tooltip: 6px off the trigger, 8px clear of the viewport edges. Placement props
@@ -467,7 +470,7 @@ export function TooltipContent<Payload = unknown>({
 
   return renderElement(
     'div',
-    mergeProps(own, props, {
+    mergeProps(own, withLook(props), {
       ref: setNode,
       // A class that sets `display` doesn't show it while closed.
       style: (state: TooltipContentState<Payload>) => ({

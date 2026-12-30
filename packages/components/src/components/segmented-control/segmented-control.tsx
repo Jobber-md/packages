@@ -3,10 +3,10 @@
 import * as Headless from '@ui-sdk/react/segmented-control';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { SegmentedControlSize } from './segmented-control-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createSegmentedControlController } from '@ui-sdk/react/segmented-control';
 export type {
@@ -19,12 +19,8 @@ type HeadlessRootProps<Value extends string> = ComponentProps<
   typeof Headless.SegmentedControl<Value>
 >;
 
-export type SegmentedControlProps<Value extends string = string> = Loose<
-  HeadlessRootProps<Value>
-> & {
-  /** The whole control's height: 36 px without one, beside a field or a button, 28 (`sm`) or 40 (`lg`). */
-  size?: Given<SegmentedControlSize>;
-};
+export type SegmentedControlProps<Value extends string = string> = Loose<HeadlessRootProps<Value>> &
+  Look<'segmented-control'>;
 
 /**
  * The root; `Value` is inferred from `value`, `defaultValue` or `onValueChange`.
@@ -45,11 +41,10 @@ export type SegmentedControlProps<Value extends string = string> = Loose<
  * on the root (`data-size`); its items read it from there, in the app's CSS. The indicator is the checked item's surface,
  * sliding between items. An item with only an icon takes an `aria-label`.
  */
-export function SegmentedControl<Value extends string = string>({
-  size,
-  ...props
-}: SegmentedControlProps<Value>) {
-  return <Headless.SegmentedControl<Value> {...defined(props)} data-size={size} />;
+export function SegmentedControl<Value extends string = string>(
+  props: SegmentedControlProps<Value>,
+) {
+  return <Headless.SegmentedControl<Value> {...defined(withLook(props))} />;
 }
 
 type HeadlessItemProps = ComponentProps<typeof Headless.SegmentedControlItem>;

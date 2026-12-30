@@ -1,16 +1,9 @@
 import type { ComponentProps } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
-import type { EmptyVariant, EmptyLayout, EmptySize } from './empty-variants.js';
-
-export interface EmptyProps extends ComponentProps<'div'> {
-  /** Inside a page without one, or the page's own message (`page`). */
-  size?: Given<EmptySize>;
-  /** An icon on top without one, or one line with an action at the end (`inline`). */
-  layout?: Given<EmptyLayout>;
-  /** No frame without one, or a dashed, tinted box (`muted`). */
-  variant?: Given<EmptyVariant>;
+export interface EmptyProps extends ComponentProps<'div'>, Look<'empty'> {
   /** Takes the rest of the page's height, in place of its whole content. */
   fill?: boolean | undefined;
 }
@@ -50,17 +43,8 @@ export interface EmptyProps extends ComponentProps<'div'> {
  *
  * Its look is the app's CSS, by the root's `data-*`, which the parts read by selector.
  */
-export function Empty({ size, layout, variant, fill = false, ...props }: EmptyProps) {
-  return (
-    <div
-      data-slot="empty"
-      data-size={size}
-      data-layout={layout}
-      data-variant={variant}
-      {...(fill && { 'data-fill': '' })}
-      {...props}
-    />
-  );
+export function Empty({ fill = false, ...props }: EmptyProps) {
+  return <div data-slot="empty" {...(fill && { 'data-fill': '' })} {...withLook(props)} />;
 }
 
 /**

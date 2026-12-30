@@ -3,22 +3,16 @@
 import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
-
-import type { ChipSize, ChipTone, ChipVariant } from './chip-variants.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type ChipGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Headless.ToggleGroup<Value>>
-> & {
-  /** How a chip looks before it's pressed: in a border without one, or `subtle`. */
-  variant?: Given<ChipVariant>;
-  /** How a pressed chip stands out: `primary` (the default) or `neutral`. */
-  tone?: Given<ChipTone>;
-  /** 32 px tall without one, or 28 (`sm`). */
-  size?: Given<ChipSize>;
-};
+> &
+  Look<'chip-group'>;
 
 /**
  * The row; `Value` is inferred from `value`, `defaultValue` or `onValueChange`.
@@ -42,9 +36,6 @@ export type ChipGroupProps<Value extends string = string> = Loose<
  * from the chip.
  */
 export function ChipGroup<Value extends string = string>({
-  variant,
-  tone,
-  size,
   deselectable = false,
   render,
   ...props
@@ -52,10 +43,7 @@ export function ChipGroup<Value extends string = string>({
   return (
     <Headless.ToggleGroup<Value>
       deselectable={deselectable}
-      {...defined(props)}
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
+      {...defined(withLook(props))}
       // ui-sdk's slots are ToggleGroup's and Toggle's: the elements take ours (sdk/with-slot.ts).
       render={withSlot('chip-group', 'div', render)}
     />

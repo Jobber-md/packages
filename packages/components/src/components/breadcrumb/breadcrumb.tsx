@@ -2,12 +2,17 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 /**
  * The trail, a `nav` landmark. Its name is the app's ("Path"), never an English default: the
  * page has other navigation, and a screen reader lists them by name. Its look is the app's CSS.
  */
-export function Breadcrumb(props: ComponentProps<'nav'> & { 'aria-label': string }) {
-  return <nav data-slot="breadcrumb" {...props} />;
+export function Breadcrumb(
+  props: ComponentProps<'nav'> & Look<'breadcrumb'> & { 'aria-label': string },
+) {
+  return <nav data-slot="breadcrumb" {...withLook(props)} />;
 }
 
 export function BreadcrumbList(props: ComponentProps<'ol'>) {

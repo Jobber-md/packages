@@ -1,9 +1,7 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
-
-import type { ProgressRingSize } from './progress-ring-variants.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /** The viewBox is 64 wide; the ring runs at its middle. */
 const CENTRE = 32;
@@ -11,11 +9,7 @@ const CENTRE = 32;
 /** The gap between segments, in the drawing's units. */
 const SEGMENT_GAP = 5;
 
-export interface ProgressRingProps extends ComponentProps<'span'> {
-  /** 80 px across without one, 64 (`sm`) or 96 (`lg`). */
-  size?: Given<ProgressRingSize>;
-  /** The arc's colour: primary by default. */
-  tone?: Given<SlotVariant<'progress-ring', 'tone'>>;
+export interface ProgressRingProps extends ComponentProps<'span'>, Look<'progress-ring'> {
   value: number;
   /** 100 by default. */
   max?: number;
@@ -56,8 +50,6 @@ export function ProgressRing({
   segments,
   mark,
   preview,
-  size,
-  tone,
   children,
   'aria-label': label,
   ...props
@@ -93,7 +85,7 @@ export function ProgressRing({
   const angle = mark === undefined ? null : clamp(mark) * 2 * Math.PI;
 
   return (
-    <span data-size={size} data-tone={tone} {...props} data-slot="progress-ring">
+    <span {...withLook(props)} data-slot="progress-ring">
       <svg
         data-slot="progress-ring-svg"
         viewBox="0 0 64 64"

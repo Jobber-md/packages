@@ -1,21 +1,24 @@
 import { renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
+import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export type SeparatorOrientation = 'horizontal' | 'vertical';
 
 type SeparatorState = { orientation: SeparatorOrientation };
 
-export type SeparatorProps = Loose<PartProps<'span', SeparatorState>> & {
-  /** Which way the line runs: across its container (the default) or down a row. */
-  orientation?: SeparatorOrientation | undefined;
-  /**
-   * Only visual: `role="none"`, so a screen reader skips it. Leave it off where the line divides
-   * content a reader should hear as separate.
-   */
-  decorative?: boolean | undefined;
-};
+export type SeparatorProps = Loose<PartProps<'span', SeparatorState>> &
+  Look<'separator'> & {
+    /** Which way the line runs: across its container (the default) or down a row. */
+    orientation?: SeparatorOrientation | undefined;
+    /**
+     * Only visual: `role="none"`, so a screen reader skips it. Leave it off where the line divides
+     * content a reader should hear as separate.
+     */
+    decorative?: boolean | undefined;
+  };
 
 /**
  * A line announced as a separator, or `decorative` for one that is only visual. No hooks, so a
@@ -40,7 +43,7 @@ export function Separator({
       'aria-orientation': decorative ? undefined : orientation,
       'data-orientation': orientation,
       'data-slot': 'separator',
-      ...props,
+      ...withLook(props),
     },
     render,
     { orientation },

@@ -38,13 +38,7 @@ export type {
 } from './diagram.primitive.js';
 export { createDiagramController } from './diagram.primitive.js';
 export { diagramVariants } from './diagram-variants.js';
-export type {
-  DiagramBackground,
-  DiagramEdgeTone,
-  DiagramEdgeVariant,
-  DiagramEdgeSize,
-  DiagramPosition,
-} from './diagram-variants.js';
+export type { DiagramPosition } from './diagram-variants.js';
 export {
   Diagram,
   DiagramContent,

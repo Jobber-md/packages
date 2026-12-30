@@ -5,10 +5,10 @@ import type { ComponentProps } from 'react';
 
 import { segmentRender } from '#/components/date-input/segment-render.js';
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { TimeInputSize } from './time-input-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createTimeInputController } from '@ui-sdk/react/time-input';
 export type {
@@ -19,10 +19,7 @@ export type {
 
 type HeadlessTimeInputProps = ComponentProps<typeof Headless.TimeInput>;
 
-export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
-  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
-  size?: Given<TimeInputSize>;
-};
+export type TimeInputProps = Loose<HeadlessTimeInputProps> & Look<'time-input'>;
 
 /**
  * The box with every part (its look is the app's CSS, by `data-size`); `children` as a
@@ -43,11 +40,11 @@ export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
  * `emptyText`; the clock is `locale`'s (see DateInput); ui-sdk's
  * message for a half-typed time is English (`customError`), as DateInput's.
  */
-export function TimeInput({ locale, size, children, ...props }: TimeInputProps) {
+export function TimeInput({ locale, children, ...props }: TimeInputProps) {
   const language = useLocale(locale);
 
   return (
-    <Headless.TimeInput {...defined(props)} locale={language} data-size={size}>
+    <Headless.TimeInput {...defined(withLook(props))} locale={language}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <TimeInputSegment key={segment.key} segment={segment} />))}

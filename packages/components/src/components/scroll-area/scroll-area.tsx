@@ -3,8 +3,10 @@
 import * as Headless from '@ui-sdk/react/scroll-area';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   createScrollAreaController,
@@ -13,20 +15,21 @@ export {
 } from '@ui-sdk/react/scroll-area';
 export type { ScrollAreaController } from '@ui-sdk/react/scroll-area';
 
-export type ScrollAreaProps = Loose<ComponentProps<typeof Headless.ScrollArea>> & {
-  /**
-   * The way it scrolls, for the layout it draws itself: the children go in the viewport and
-   * a scrollbar goes on each edge that scrolls (`both`: the two and their corner); with
-   * `stickToEnd`, the button back to the end too. Without it the children are the parts, for a
-   * layout of one's own.
-   */
-  orientation?: 'vertical' | 'horizontal' | 'both' | undefined;
-  /**
-   * The viewport's name in the layout it draws: a region a screen reader can find
-   * ("Release notes"). Without it the viewport is a plain scroller.
-   */
-  label?: string | undefined;
-};
+export type ScrollAreaProps = Loose<ComponentProps<typeof Headless.ScrollArea>> &
+  Look<'scroll-area'> & {
+    /**
+     * The way it scrolls, for the layout it draws itself: the children go in the viewport and
+     * a scrollbar goes on each edge that scrolls (`both`: the two and their corner); with
+     * `stickToEnd`, the button back to the end too. Without it the children are the parts, for a
+     * layout of one's own.
+     */
+    orientation?: 'vertical' | 'horizontal' | 'both' | undefined;
+    /**
+     * The viewport's name in the layout it draws: a region a screen reader can find
+     * ("Release notes"). Without it the viewport is a plain scroller.
+     */
+    label?: string | undefined;
+  };
 
 /**
  * On ui-sdk. The viewport is the native scroller; the scrollbars sit over its edges and
@@ -51,7 +54,7 @@ export type ScrollAreaProps = Loose<ComponentProps<typeof Headless.ScrollArea>> 
  */
 export function ScrollArea({ orientation, label, children, ...props }: ScrollAreaProps) {
   return (
-    <Headless.ScrollArea {...defined(props)}>
+    <Headless.ScrollArea {...defined(withLook(props))}>
       {orientation ? (
         <>
           <ScrollAreaViewport {...(label ? { role: 'region', 'aria-label': label } : {})}>

@@ -3,10 +3,10 @@
 import * as Headless from '@ui-sdk/react/password-input';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { PasswordInputSize } from './password-input-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createPasswordInputController } from '@ui-sdk/react/password-input';
 export type { PasswordInputController } from '@ui-sdk/react/password-input';
@@ -39,12 +39,11 @@ type HeadlessPasswordInputProps = ComponentProps<typeof Headless.PasswordInput>;
  * Its look is the app's CSS, by `data-size`.
  */
 export function PasswordInput({
-  size,
   children,
   ...props
-}: Loose<HeadlessPasswordInputProps> & { size?: Given<PasswordInputSize> }) {
+}: Loose<HeadlessPasswordInputProps> & Look<'password-input'>) {
   return (
-    <Headless.PasswordInput {...defined(props)} data-size={size}>
+    <Headless.PasswordInput {...defined(withLook(props))}>
       {children ?? (
         <>
           <PasswordInputControl />

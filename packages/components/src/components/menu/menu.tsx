@@ -4,10 +4,12 @@ import * as Headless from '@ui-sdk/react/menu';
 import { useId } from 'react';
 import type { ComponentProps, ReactElement, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export {
   createMenuController,
@@ -81,12 +83,12 @@ export function MenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.MenuContent<Payload>>>) {
+}: Loose<ComponentProps<typeof Headless.MenuContent<Payload>>> & Look<'menu-content'>) {
   return (
     <Headless.MenuContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }
@@ -258,12 +260,12 @@ export function MenuSubmenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.MenuSubContent<Payload>>>) {
+}: Loose<ComponentProps<typeof Headless.MenuSubContent<Payload>>> & Look<'menu-content'>) {
   return (
     <Headless.MenuSubContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }

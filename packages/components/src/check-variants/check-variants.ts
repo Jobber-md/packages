@@ -1,9 +1,14 @@
 import type { LookAxis, SlotLists, VariantLists } from '#/variants/variant-lists.js';
 
-/** The attributes a part writes its look on, without their `data-`. */
-const axes = ['variant', 'tone', 'size', 'layout'] as const satisfies readonly LookAxis[];
+import { stateNames } from './state-names.js';
 
-const isAxis = (name: string): name is LookAxis => (axes as readonly string[]).includes(name);
+/** The attributes every part writes its look on, without their `data-`. */
+const looks: readonly string[] = [
+  'variant',
+  'tone',
+  'size',
+  'layout',
+] satisfies readonly LookAxis[];
 
 /** The elements only one part of the kit's draws, so `td[data-variant='name']` says its slot. */
 const slotOfTag: Readonly<Record<string, string>> = { td: 'table-cell', th: 'table-head' };
@@ -32,6 +37,14 @@ const partOf: Readonly<Record<string, string>> = {
   'tabs-tab': 'tabs',
 };
 
+/** Those of them an app writes itself, so an axis of its own goes on them too, and on no other. */
+const takesOwn: ReadonlySet<string> = new Set([
+  'avatar-group-count',
+  'combobox-chips',
+  'date-range-picker-button',
+  'navigation-menu-trigger',
+]);
+
 /** An element a selector may stand for, one for each slot it can have; none where it says none. */
 interface Element {
   slot?: string | undefined;
@@ -42,7 +55,7 @@ interface Element {
 
 /** A value a rule names, and the slots it names it on; none may be any part's. */
 interface Named {
-  axis: LookAxis;
+  axis: string;
   value: string;
   slots: Set<string | undefined>;
   /** Whether an attribute is all it says of an element (`[data-size='2xl']`). */
@@ -51,8 +64,13 @@ interface Named {
   drawn: boolean;
 }
 
-/** Takes the elements a selector passes on its way, and those it only leaves out. */
-type See = (elements: readonly Element[], drawn: boolean) => void;
+/** What reads the selectors of a rule. */
+interface Reader {
+  /** The attributes that are a look's, without their `data-`. */
+  axes: ReadonlySet<string>;
+  /** Takes the elements a selector passes on its way, and those it only leaves out. */
+  see: (elements: readonly Element[], drawn: boolean) => void;
+}
 
 const anything: Element = { values: {} };
 
@@ -125,8 +143,10 @@ const simpleSelector = /&|\[|::?[\w-]+\(?|[.#]?(?:[\w-]|\\.)+|\*/g;
 const attribute =
   /^\[\s*data-([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]+))\s*(?:\s[is]\s*)?\]$/;
 
-/** The elements a list of selectors stands for; those it passes on the way go to `see`. */
-function elementsOf(selectors: string, parents: readonly Element[], see: See): Element[] {
+/** The elements a list of selectors stands for; those it passes on the way go to the reader. */
+function elementsOf(selectors: string, parents: readonly Element[], reader: Reader): Element[] {
+  const { axes, see } = reader;
+
   return split(selectors, /,/).flatMap((selector) => {
     const compounds = split(selector, /[\s>+~]/);
     let subject: Element[] = [];
@@ -158,7 +178,7 @@ function elementsOf(selectors: string, parents: readonly Element[], see: See): E
 
           if (name === 'slot') {
             and([{ slot: value, values: {} }]);
-          } else if (isAxis(name) && value !== undefined) {
+          } else if (axes.has(name) && value !== undefined) {
             and([{ values: { [name]: value } }]);
           }
         } else if (text.endsWith('(')) {
@@ -169,11 +189,11 @@ function elementsOf(selectors: string, parents: readonly Element[], see: See): E
           const inside = compound.slice(found.index + text.length, end - 1);
 
           if (text === ':is(' || text === ':where(') {
-            and(elementsOf(inside, parents, see));
+            and(elementsOf(inside, parents, reader));
           } else if (text === ':has(') {
             // Another element, which the rule goes by: a frame round a table of cards.
             see(
-              elementsOf(inside, [anything], see).filter(({ slot }) => slot !== undefined),
+              elementsOf(inside, [anything], reader).filter(({ slot }) => slot !== undefined),
               true,
             );
           } else if (text === ':not(') {
@@ -185,7 +205,10 @@ function elementsOf(selectors: string, parents: readonly Element[], see: See): E
       }
 
       for (const inside of leftOut) {
-        const without = elementsOf(inside, parents, (elements) => see(elements, false));
+        const without = elementsOf(inside, parents, {
+          axes,
+          see: (elements) => see(elements, false),
+        });
 
         see(
           without.flatMap((half) => subject.flatMap((element) => both(half, element) ?? [])),
@@ -202,7 +225,7 @@ function elementsOf(selectors: string, parents: readonly Element[], see: See): E
 const stringOrComment = /("(?:\\[^]|[^"\\])*"|'(?:\\[^]|[^'\\])*')|\/\*[^]*?(?:\*\/|$)/g;
 
 /** Every value of an axis the CSS names, by rule, nested rules too. */
-function namedIn(source: string): Named[] {
+function namedIn(source: string, axes: ReadonlySet<string>): Named[] {
   const css = source.replace(stringOrComment, (_, string: string | undefined) => string ?? ' ');
   const named: Named[] = [];
   const stack: (readonly Element[])[] = [];
@@ -219,9 +242,9 @@ function namedIn(source: string): Named[] {
         stack.push(parents);
       } else {
         const values = new Map<string, Named>();
-        const see: See = (elements, drawn) => {
+        const see: Reader['see'] = (elements, drawn) => {
           for (const { slot, mark, values: given } of elements) {
-            for (const [axis, value] of Object.entries(given) as [LookAxis, string][]) {
+            for (const [axis, value] of Object.entries(given)) {
               const key = `${axis}=${value} ${drawn}`;
               const one = values.get(key) ?? { axis, value, slots: new Set(), bare: false, drawn };
 
@@ -231,7 +254,7 @@ function namedIn(source: string): Named[] {
             }
           }
         };
-        const subjects = elementsOf(prelude, parents, see);
+        const subjects = elementsOf(prelude, parents, { axes, see });
 
         see(subjects, true);
         stack.push(subjects);
@@ -270,24 +293,54 @@ function namedIn(source: string): Named[] {
  * the app's own (`figure[data-size='small']`), isn't looked at.
  *
  * A value that is the slot's own look and so has no rule is said to be that in the list (`plain`).
+ *
+ * An axis of the app's own (`density`) is held the same way, by its `data-density`. A name no axis can
+ * have is said too: one a part writes a state by (`open`, `side`), or one that is no attribute's
+ * (`rowGap`, for `row-gap`).
  */
 export function checkVariants(variants: VariantLists, css: string): string[] {
-  const named = namedIn(css);
-  const drawn = named.filter((rule) => rule.drawn);
-  const problems = new Set<string>();
-
   const { tone: tones = [], ...slots } = variants as Readonly<Record<string, SlotLists>> & {
     tone?: readonly string[];
   };
+  const problems = new Set<string>();
+  const axes = new Set(looks);
+
+  for (const [slot, lists] of Object.entries(slots)) {
+    for (const axis of Object.keys(lists)) {
+      if (axis === 'plain' || axes.has(axis)) {
+        continue;
+      }
+
+      if (stateNames.has(axis)) {
+        problems.add(`${slot}: data-${axis} is a state's, so '${axis}' can't be an axis`);
+      } else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(axis)) {
+        problems.add(`${slot}: '${axis}' can't be an axis, as data-* is written in kebab-case`);
+      } else {
+        axes.add(axis);
+      }
+    }
+  }
+
+  const named = namedIn(css, axes);
+  const drawn = named.filter((rule) => rule.drawn);
+  const listOf = (slot: string, axis: string) =>
+    slots[slot]?.[axis] as readonly string[] | undefined;
 
   /** The parts a rule on a slot is for: its own, and the one whose variant it shows. */
-  const partsAt = (slot: string | undefined) =>
-    [slot, slot === undefined ? undefined : partOf[slot]].filter((part) => part !== undefined);
+  const partsAt = (slot: string | undefined, axis: string) => {
+    if (slot === undefined) {
+      return [];
+    }
+
+    const part = looks.includes(axis) || takesOwn.has(slot) ? partOf[slot] : undefined;
+
+    return part === undefined ? [slot] : [slot, part];
+  };
 
   const stands = (rule: Named, part: string) =>
-    [...rule.slots].some((slot) => partsAt(slot).includes(part));
+    [...rule.slots].some((slot) => partsAt(slot, rule.axis).includes(part));
 
-  const check = (part: string, axis: LookAxis, values: readonly string[], plain?: string) => {
+  const check = (part: string, axis: string, values: readonly string[], plain?: string) => {
     const has = (value: string) =>
       named.some((rule) => {
         if (rule.axis !== axis || rule.value !== value) {
@@ -323,7 +376,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
 
   for (const [slot, lists] of Object.entries(slots)) {
     for (const axis of axes) {
-      check(slot, axis, lists[axis] ?? [], lists.plain?.[axis]);
+      check(slot, axis, listOf(slot, axis) ?? [], lists.plain?.[axis]);
     }
   }
 
@@ -332,7 +385,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
     const known = [
       ...new Set(
         [...on].flatMap((slot) =>
-          partsAt(slot).filter((part) => part === slot || slots[part]?.[axis]),
+          partsAt(slot, axis).filter((part) => part === slot || listOf(part, axis)),
         ),
       ),
     ].filter((part) => Object.hasOwn(slots, part));
@@ -340,7 +393,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
     const parts = bare ? Object.keys(slots) : known;
     const listed =
       (axis === 'tone' && bare && tones.includes(value)) ||
-      parts.some((slot) => (slots[slot]?.[axis] ?? (axis === 'tone' ? tones : [])).includes(value));
+      parts.some((slot) => (listOf(slot, axis) ?? (axis === 'tone' ? tones : [])).includes(value));
 
     if ((bare || known.length > 0) && !listed) {
       problems.add(

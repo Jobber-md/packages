@@ -1,4 +1,5 @@
 /* Read by `pnpm typecheck` alone: the app's variants are the only ones. */
+import { Alert } from '@jobber-space/components/alert';
 import { AlertDialogAction } from '@jobber-space/components/alert-dialog';
 import { AudioPlayer } from '@jobber-space/components/audio-player';
 import { Badge } from '@jobber-space/components/badge';
@@ -31,6 +32,7 @@ export const own = (
     <Field layout="ledger" />
     <Input size="headline" />
     <InputGroup variant="ledger" />
+    <Alert tone="alarm" data-rule="double" />
   </>
 );
 
@@ -70,6 +72,10 @@ export const others = (
     <Input size="lg" />
     {/* @ts-expect-error a variant this app has not */}
     <InputGroup variant="brand" />
+    {/* @ts-expect-error a value this app's own axis has not */}
+    <Alert data-rule="single" />
+    {/* @ts-expect-error an axis every part takes, and this app names no value for */}
+    <Alert size="lg" />
   </>
 );
 

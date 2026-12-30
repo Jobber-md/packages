@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
 
 import { plotVars, valueVars } from '#/components/chart/chart-scale.js';
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * Horizontal bars on 0–100 (or 0–`max`, the list's), in HTML: a list whose rows carry their
@@ -26,13 +28,13 @@ import { plotVars, valueVars } from '#/components/chart/chart-scale.js';
  * </Chart>
  * ```
  */
-export interface ChartBarsProps extends ComponentProps<'ul'> {
+export interface ChartBarsProps extends ComponentProps<'ul'>, Look<'chart-bars'> {
   /** What a full track is worth, for every bar: 100 by default (percent); a count's highest. */
   max?: number | undefined;
 }
 
 export function ChartBars({ max, style, ...props }: ChartBarsProps) {
-  return <ul data-slot="chart-bars" style={{ ...plotVars(max), ...style }} {...props} />;
+  return <ul data-slot="chart-bars" style={{ ...plotVars(max), ...style }} {...withLook(props)} />;
 }
 
 /** How far along the track `value` is, from 0 to the list's `max`, in CSS. */

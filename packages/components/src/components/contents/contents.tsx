@@ -4,13 +4,16 @@ import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
+import type { Look } from '#/variants/variant-of.js';
+
 import { contents } from './contents.primitive.js';
 import type { ContentsOptions } from './contents.primitive.js';
 
 /** The nav's name: its title's id (`aria-labelledby`), or an `aria-label`. */
 export type ContentsName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export type ContentsProps = ContentsOptions & PartProps<'nav'> & ContentsName;
+export type ContentsProps = ContentsOptions & PartProps<'nav'> & Look<'contents'> & ContentsName;
 
 /**
  * A page's contents: a link to each of its headings, the one being read marked as you
@@ -32,7 +35,7 @@ export type ContentsProps = ContentsOptions & PartProps<'nav'> & ContentsName;
 export function Contents({ offset, ...props }: ContentsProps) {
   const handle = usePrimitive(contents, { offset });
 
-  return usePart(handle, 'root', {}, props, 'nav');
+  return usePart(handle, 'root', {}, withLook(props), 'nav');
 }
 
 /** What the contents are called, seen above the links; give it an `id` for `aria-labelledby`. */

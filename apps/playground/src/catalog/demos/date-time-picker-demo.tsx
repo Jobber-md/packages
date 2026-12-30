@@ -3,8 +3,8 @@
 import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
-import type { DatePickerSize } from '@jobber-space/components/date-picker';
 import { DateTimePicker } from '@jobber-space/components/date-time-picker';
+import type { DateTimePickerProps } from '@jobber-space/components/date-time-picker';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 
 import { playgroundLocale } from '#/lib/locale';
@@ -16,7 +16,7 @@ export function DateTimePickerDemo({
   limited,
   clear,
 }: {
-  size: DatePickerSize | undefined;
+  size: DateTimePickerProps['size'];
   defaultTime: boolean;
   limited: boolean;
   clear: boolean;

@@ -5,7 +5,9 @@ import type { FileInputChange, FileRejection } from '@ui-sdk/react/file-input';
 import { useRef } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 // Its controller, ui-sdk's: opens the file chooser or sets the files from outside.
 export { createFileInputController } from '@ui-sdk/react/file-input';
@@ -33,7 +35,8 @@ export interface FileDropzoneDetails {
   rejected: FileRejection[];
 }
 
-export interface FileDropzoneProps extends Omit<ComponentProps<'div'>, 'onDrop' | 'children'> {
+export interface FileDropzoneProps
+  extends Omit<ComponentProps<'div'>, 'onDrop' | 'children'>, Look<'file-input-dropzone'> {
   /**
    * A choice, drop or paste: the files that passed the rules, and in `details.rejected` those
    * that didn't, for the caller to say why. Called once per choice, with at least one file in
@@ -157,7 +160,7 @@ export function FileDropzone({
       }}
       announcement={announcement}
     >
-      <Headless.FileInputDropzone data-invalid={invalid || undefined} {...defined(props)}>
+      <Headless.FileInputDropzone data-invalid={invalid || undefined} {...defined(withLook(props))}>
         <Headless.FileInputTrigger aria-labelledby={labelledBy} aria-invalid={invalid || undefined}>
           {children}
         </Headless.FileInputTrigger>

@@ -5,13 +5,16 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { createContext, use, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react';
 
-import type { Given, Loose } from '#/sdk/loose.js';
+import { withLook } from '#/sdk/look.js';
+import type { LookAttributes } from '#/sdk/look.js';
+import type { Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
+import type { LookAxis } from '#/variants/variant-lists.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import { stopAmong, valueAmong } from './tabs-selection.js';
 import type { ListedTab } from './tabs-selection.js';
-import type { TabsSize, TabsVariant } from './tabs-variants.js';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
 
@@ -64,21 +67,18 @@ function useTabs(part: string) {
   return tabs;
 }
 
-type TabsLook = {
-  'data-variant': Given<TabsVariant>;
-  'data-size': Given<TabsSize>;
-};
+type TabsAxes = Pick<Look<'tabs'>, LookAxis>;
 
 /*
  * Each look's attributes, made once: the context's value is the same object for the same look, so
  * the root's re-render doesn't re-render its parts. By name, as a value may be the app's own; one
  * not given is no attribute, on the parts as on the root.
  */
-const looks = new Map<string, TabsLook>();
+const looks = new Map<string, LookAttributes>();
 
-function lookOf(variant?: TabsVariant, size?: TabsSize): TabsLook {
-  const name = `${variant ?? ''} ${size ?? ''}`;
-  const look = looks.get(name) ?? { 'data-variant': variant, 'data-size': size };
+function lookOf({ variant, tone, size, layout }: TabsAxes = {}): LookAttributes {
+  const name = [variant, tone, size, layout].join(' ');
+  const look = looks.get(name) ?? withLook({ variant, tone, size, layout });
 
   looks.set(name, look);
 
@@ -150,27 +150,25 @@ export function createTabsController<Value extends string = string>(): TabsContr
 
 export type TabsProps<Value extends string = string> = Loose<
   Omit<PartProps<'div', TabsState<Value>>, 'defaultValue' | 'onChange'>
-> & {
-  /** The selected tab's value, to control it. */
-  value?: Value | null | undefined;
-  /** The tab selected at first, when uncontrolled: the first enabled one by default. */
-  defaultValue?: Value | null | undefined;
-  /** Runs when the selection wants to change; `details.cancel()` stops it. */
-  onValueChange?: ((value: Value | null, details: TabsChangeDetails) => void) | undefined;
-  /** Which arrow keys move between tabs: left and right (the default), or up and down. */
-  orientation?: TabsOrientation | undefined;
-  /** `automatic` (the default) selects a tab as arrow keys focus it; `manual` waits for Enter or Space. */
-  activation?: 'automatic' | 'manual' | undefined;
-  /** Whether arrow keys wrap from the last tab to the first: true by default. */
-  loop?: boolean | undefined;
-  /** Hidden panels stay in the page, findable: the browser's find in page selects their tab. */
-  hiddenUntilFound?: boolean | undefined;
-  /** Selects tabs from anywhere: `createTabsController()`. */
-  controller?: TabsController<Value> | undefined;
-  variant?: Given<TabsVariant>;
-  /** The tabs' height and type. */
-  size?: Given<TabsSize>;
-};
+> &
+  Look<'tabs'> & {
+    /** The selected tab's value, to control it. */
+    value?: Value | null | undefined;
+    /** The tab selected at first, when uncontrolled: the first enabled one by default. */
+    defaultValue?: Value | null | undefined;
+    /** Runs when the selection wants to change; `details.cancel()` stops it. */
+    onValueChange?: ((value: Value | null, details: TabsChangeDetails) => void) | undefined;
+    /** Which arrow keys move between tabs: left and right (the default), or up and down. */
+    orientation?: TabsOrientation | undefined;
+    /** `automatic` (the default) selects a tab as arrow keys focus it; `manual` waits for Enter or Space. */
+    activation?: 'automatic' | 'manual' | undefined;
+    /** Whether arrow keys wrap from the last tab to the first: true by default. */
+    loop?: boolean | undefined;
+    /** Hidden panels stay in the page, findable: the browser's find in page selects their tab. */
+    hiddenUntilFound?: boolean | undefined;
+    /** Selects tabs from anywhere: `createTabsController()`. */
+    controller?: TabsController<Value> | undefined;
+  };
 
 /**
  * The root; `Value` is inferred from `value`, `defaultValue` or `onValueChange`.
@@ -213,12 +211,14 @@ export function Tabs<Value extends string = string>({
   hiddenUntilFound = false,
   controller,
   variant,
+  tone,
   size,
+  layout,
   render,
   ...props
 }: TabsProps<Value>) {
   const id = useId();
-  const look = lookOf(variant, size);
+  const look = lookOf({ variant, tone, size, layout });
   const root = useRef<HTMLDivElement>(null);
   const controlled = value !== undefined;
 

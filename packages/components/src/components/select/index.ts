@@ -30,4 +30,3 @@ export type {
   SelectSelectAllProps,
   SelectStatusProps,
 } from './select.js';
-export type { SelectSize } from './select-variants.js';

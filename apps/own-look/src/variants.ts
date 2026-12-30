@@ -7,7 +7,8 @@ import type { VariantLists, VariantValues } from '@jobber-space/components/varia
 export const variants = {
   // None for every part: each that has the red one says so.
   tone: [],
-  alert: { tone: ['alarm'] },
+  // `rule` is an axis of this app's own: the line at the slip's edge.
+  alert: { tone: ['alarm'], rule: ['double'] },
   'alert-dialog-action': { tone: ['alarm'] },
   'audio-player': { variant: ['strip'] },
   badge: { tone: ['alarm'] },

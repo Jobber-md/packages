@@ -20,4 +20,3 @@ export type {
   DialogCloseButtonProps,
   DialogPopupProps,
 } from './dialog.js';
-export type { DialogSize } from './dialog-variants.js';

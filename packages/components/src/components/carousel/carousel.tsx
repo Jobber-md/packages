@@ -4,10 +4,10 @@ import * as Headless from '@ui-sdk/react/carousel';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { CarouselLayout, CarouselVariant } from './carousel-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createCarouselController } from '@ui-sdk/react/carousel';
 export type {
@@ -27,16 +27,7 @@ type HeadlessCarouselProps = ComponentProps<typeof Headless.Carousel>;
 /** Its name, as a carousel has no text of its own: "Featured products". */
 type CarouselName = { 'aria-label': string } | { 'aria-labelledby': string };
 
-export type CarouselProps = Loose<HeadlessCarouselProps> &
-  CarouselName & {
-    /**
-     * Where Previous, Next, the dots and the play button go, by the app's names: say, an
-     * `overlay` over the slides, for pictures.
-     */
-    layout?: Given<CarouselLayout>;
-    /** How slides come and go as they scroll: `scale` shrinks and dims those leaving. */
-    variant?: Given<CarouselVariant>;
-  };
+export type CarouselProps = Loose<HeadlessCarouselProps> & CarouselName & Look<'carousel'>;
 
 /**
  * Slides shown a view at a time, on ui-sdk's Carousel: the slides scroll natively and snap, so
@@ -65,14 +56,10 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
  * How many slides show, and the gap between them, is that CSS's too: the slide's width. Vertical (`orientation="vertical"`), the viewport needs a height.
  * Each slide is named by its place ("2 of 5") unless it has an `aria-label` of its own.
  */
-export function Carousel({ layout, variant, ...props }: CarouselProps) {
+export function Carousel(props: CarouselProps) {
   return (
     <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
-      <Headless.Carousel
-        {...defined<HeadlessCarouselProps>(props)}
-        data-layout={layout}
-        data-variant={variant}
-      />
+      <Headless.Carousel {...defined<HeadlessCarouselProps>(withLook(props))} />
     </ByPageContext>
   );
 }

@@ -5,9 +5,11 @@ import * as HeadlessDialog from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
 import { DialogBackdrop, DialogPopup } from '#/components/dialog/dialog.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * The menu's dialog: `open` and `onOpenChange`, or a `controller`, as `Dialog`.
@@ -104,8 +106,8 @@ export function CommandTitle({
  * typing pauses (`announcement`, ui-sdk's "3 results" by default) when no CommandStatus is
  * rendered, and `pendingAnnouncement` while a command's action runs.
  */
-export function Command(props: Loose<ComponentProps<typeof Headless.Command>>) {
-  return <Headless.Command {...defined(props)} />;
+export function Command(props: Loose<ComponentProps<typeof Headless.Command>> & Look<'command'>) {
+  return <Headless.Command {...defined(withLook(props))} />;
 }
 
 /** The field's row at the top: an icon, then `CommandInput`. */

@@ -1,4 +1,7 @@
-/** What a look goes by. Anything else a part takes is its behaviour, and no variant. */
+/**
+ * What a look goes by in every part, each a prop. An app adds an axis of its own by its name in a
+ * part's list, and writes it as the attribute (`data-density`).
+ */
 export type LookAxis = 'variant' | 'tone' | 'size' | 'layout';
 
 /** One part's lists. */
@@ -12,7 +15,12 @@ export interface SlotLists {
    * The value of an axis that is the slot's own look, and so has no rule in the CSS: the size an app
    * calls `md`, say, where a part without a size is that one.
    */
-  readonly plain?: Readonly<Partial<Record<LookAxis, string>>>;
+  readonly plain?: Readonly<Record<string, string>>;
+  /**
+   * An axis of the app's own, `density: ['compact', 'airy']`: `data-density` on the element. Its name
+   * is lower case, and none of those a state is written by (`open`, `side`), as `checkVariants` says.
+   */
+  readonly [axis: string]: readonly string[] | Readonly<Record<string, string>> | undefined;
 }
 
 /**
@@ -33,6 +41,7 @@ export type VariantLists = Readonly<Record<string, SlotLists | readonly string[]
  *   tone: ['neutral', 'danger'],
  *   button: { variant: ['outline', 'ghost'], size: ['sm', 'lg'] },
  *   'table-cell': { variant: ['name', 'meta'] },
+ *   alert: { density: ['compact', 'airy'] },
  * } as const satisfies VariantLists;
  *
  * declare module '@jobber-space/components/variants' {

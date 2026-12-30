@@ -5,11 +5,10 @@ import * as HeadlessTooltip from '@ui-sdk/react/tooltip';
 import { createContext, use, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
-import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import { bandVars, valueAtVars } from './chart-scale.js';
-import type { ChartPointVariant } from './chart-variants.js';
 
 /** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
@@ -76,7 +75,7 @@ export interface ChartPointTriggerProps extends Omit<
    * or its band tinted (`band`). The names are the app's; without one it is the app's own
    * look for the slot.
    */
-  variant?: Given<ChartPointVariant>;
+  variant?: Look<'chart-point-crosshair'>['variant'];
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
   index: number;
   /** How many categories, when not the plot's (ChartPlot's `count`). */

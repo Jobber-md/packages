@@ -8,11 +8,12 @@ import type { ComponentProps } from 'react';
 import { repeat } from '@jobber-space/utils/arrays';
 
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 import { CalendarSkeleton } from './calendar-skeleton.js';
-import type { CalendarSize } from './calendar-variants.js';
 
 // Its controller, ui-sdk's: sets the value, the month shown or the focused day from outside.
 export { createCalendarController } from '@ui-sdk/react/calendar';
@@ -41,24 +42,23 @@ const englishLabels: CalendarLabels = {
 export type CalendarProps = Omit<
   Loose<ComponentProps<typeof Headless.Calendar>>,
   'children' | 'locale'
-> & {
-  /** The day cell, which every other size follows. */
-  size?: Given<CalendarSize>;
-  /**
-   * The language of the month and day names and of the first day of the week (`en-GB`,
-   * `de`); the LocaleProvider's by default, else the page's `lang`.
-   */
-  locale?: string | undefined;
-  /** The buttons' and selects' names: English by default, each the app's own in another language. */
-  labels?: Partial<CalendarLabels> | undefined;
-  /**
-   * The first month's caption: the month and the year as selects (default), or
-   * its name. The other months show their names.
-   */
-  caption?: 'selects' | 'label';
-  /** Days with something on them (events): bold and underlined. */
-  marked?: readonly string[];
-};
+> &
+  Look<'calendar'> & {
+    /**
+     * The language of the month and day names and of the first day of the week (`en-GB`,
+     * `de`); the LocaleProvider's by default, else the page's `lang`.
+     */
+    locale?: string | undefined;
+    /** The buttons' and selects' names: English by default, each the app's own in another language. */
+    labels?: Partial<CalendarLabels> | undefined;
+    /**
+     * The first month's caption: the month and the year as selects (default), or
+     * its name. The other months show their names.
+     */
+    caption?: 'selects' | 'label';
+    /** Days with something on them (events): bold and underlined. */
+    marked?: readonly string[];
+  };
 
 /**
  * A month grid on ui-sdk. The week starts on the locale's first
@@ -138,10 +138,9 @@ export function Calendar({
       fixedWeeks={fixedWeeks}
       monthFormat={monthFormat}
       weekdayFormat={weekdayFormat}
-      data-size={size}
       {...defined({ className })}
       {...known}
-      {...defined(props)}
+      {...defined(withLook({ ...props, size }))}
     >
       <CalendarMonths
         months={months}
@@ -158,7 +157,7 @@ export interface CalendarMonthsProps extends ComponentProps<'div'> {
   /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
   months?: number | undefined;
   /** The day cell, which every other size follows. */
-  size?: Given<CalendarSize>;
+  size?: Look<'calendar'>['size'];
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
   /**

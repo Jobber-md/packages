@@ -4,10 +4,10 @@ import * as Headless from '@ui-sdk/react/autocomplete';
 import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-
-import type { AutocompleteSize } from './autocomplete-variants.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * The root. A screen reader hears `announcement` (ui-sdk's "3 results" by default) after
@@ -66,24 +66,23 @@ export function AutocompleteInputGroup(props: ComponentProps<'div'>) {
 
 export type AutocompleteInputProps = Loose<
   Omit<ComponentProps<typeof Headless.AutocompleteInput>, 'size'>
-> & {
-  size?: Given<AutocompleteSize>;
-  /** The button that empties the field, over its end while there is text. */
-  showClear?: boolean | undefined;
-  /** The chevron that opens the suggestions, at the field's end. */
-  showTrigger?: boolean | undefined;
-  /** The clear button's name and tooltip: "Clear" by default. */
-  clearLabel?: string | undefined;
-  /** The chevron's name for a screen reader: "Show suggestions" by default. */
-  triggerLabel?: string | undefined;
-};
+> &
+  Look<'autocomplete-input'> & {
+    /** The button that empties the field, over its end while there is text. */
+    showClear?: boolean | undefined;
+    /** The chevron that opens the suggestions, at the field's end. */
+    showTrigger?: boolean | undefined;
+    /** The clear button's name and tooltip: "Clear" by default. */
+    clearLabel?: string | undefined;
+    /** The chevron's name for a screen reader: "Show suggestions" by default. */
+    triggerLabel?: string | undefined;
+  };
 
 /**
  * The text field, the frame of the whole. With `showClear` or `showTrigger` it draws those
  * buttons over its end; in an AutocompleteInputGroup it leaves them to the group.
  */
 export function AutocompleteInput({
-  size,
   showClear = false,
   showTrigger = false,
   clearLabel = 'Clear',
@@ -92,7 +91,7 @@ export function AutocompleteInput({
 }: AutocompleteInputProps) {
   const inGroup = use(InGroupContext);
 
-  const input = <Headless.AutocompleteInput {...defined(props)} data-size={size} />;
+  const input = <Headless.AutocompleteInput {...defined(withLook(props))} />;
 
   if (inGroup || (!showClear && !showTrigger)) {
     return input;
@@ -153,12 +152,12 @@ export function AutocompleteContent({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: Loose<ComponentProps<typeof Headless.AutocompleteContent>>) {
+}: Loose<ComponentProps<typeof Headless.AutocompleteContent>> & Look<'autocomplete-content'>) {
   return (
     <Headless.AutocompleteContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(props)}
+      {...defined(withLook(props))}
     />
   );
 }

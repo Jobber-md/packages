@@ -6,21 +6,24 @@ import type { ComponentProps } from 'react';
 
 import { repeat } from '@jobber-space/utils/arrays';
 
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 export { createOTPInputController } from '@ui-sdk/react/otp-input';
 export type { OTPInputController, OTPInputPattern } from '@ui-sdk/react/otp-input';
 
 type HeadlessOTPInputProps = ComponentProps<typeof Headless.OTPInput>;
 
-export type OTPInputProps = Loose<HeadlessOTPInputProps> & {
-  /**
-   * Without children, how the slots it draws are grouped, with a dash between groups:
-   * `[3, 3]` for `123-456`. One group of `maxLength` slots by default.
-   */
-  groups?: readonly number[] | undefined;
-};
+export type OTPInputProps = Loose<HeadlessOTPInputProps> &
+  Look<'otp-input'> & {
+    /**
+     * Without children, how the slots it draws are grouped, with a dash between groups:
+     * `[3, 3]` for `123-456`. One group of `maxLength` slots by default.
+     */
+    groups?: readonly number[] | undefined;
+  };
 
 /**
  * A one-time code, on ui-sdk: one real input (typing, pasting, autofill, undo, the form)
@@ -47,7 +50,7 @@ export type OTPInputProps = Loose<HeadlessOTPInputProps> & {
  */
 export function OTPInput({ groups, children, ...props }: OTPInputProps) {
   return (
-    <Headless.OTPInput {...defined(props)}>
+    <Headless.OTPInput {...defined(withLook(props))}>
       {children ?? <OTPInputSlots groups={groups ?? [props.maxLength ?? 6]} />}
     </Headless.OTPInput>
   );

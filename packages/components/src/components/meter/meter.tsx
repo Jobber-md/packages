@@ -4,9 +4,10 @@ import * as Headless from '@ui-sdk/react/meter';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
+import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
-import type { SlotVariant } from '#/variants/variant-of.js';
+import type { Loose } from '#/sdk/loose.js';
+import type { Look } from '#/variants/variant-of.js';
 
 /**
  * On ui-sdk. The value reads as a percentage of `min`…`max` by default, for screen readers
@@ -18,14 +19,11 @@ import type { SlotVariant } from '#/variants/variant-of.js';
  * draws its track and fill, named by `aria-label`; with a MeterLabel or a MeterValue, give the
  * MeterTrack too.
  */
-export type MeterProps = Loose<ComponentProps<typeof Headless.Meter>> & {
-  /** The fill's colour: primary by default. */
-  tone?: Given<SlotVariant<'meter', 'tone'>>;
-};
+export type MeterProps = Loose<ComponentProps<typeof Headless.Meter>> & Look<'meter'>;
 
-export function Meter({ tone, locale, children, ...props }: MeterProps) {
+export function Meter({ locale, children, ...props }: MeterProps) {
   return (
-    <Headless.Meter data-tone={tone} {...defined(props)} locale={useLocale(locale)}>
+    <Headless.Meter {...defined(withLook(props))} locale={useLocale(locale)}>
       {children ?? (
         <MeterTrack>
           <MeterIndicator />
