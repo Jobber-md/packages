@@ -1,5 +1,34 @@
 # @jobber-space/components
 
+## 0.0.28
+
+### Patch Changes
+
+- 494cc83: `Tooltip` and `Popover` run `onOpenChangeComplete` in an app whose React Compiler compiles the kit too (a workspace, `transpilePackages`), where it never ran, and once for each opening and closing: a new function on every render ran it again while the popup stayed open.
+- 815ce0e: New part `SidebarIndicator`: a mark that glides to the current page's item. Put it first in `SidebarContent` (and a second one first in `SidebarFooter`, if its items are pages). With no variables set it is the item's own background; `--sidebar-indicator-bg`, `-width`, `-height`, `-radius`, `-shadow` and `-align` (`start`, `center`, `end`) make it anything else, such as a bar at the item's edge. A sidebar without one looks as before.
+- 5a94051: A sidebar parent's list of sub-items animates out as it closes when `SidebarNav`'s `expanded` is controlled, as it already did with `defaultExpanded`. It used to vanish at once, by the chevron and by the keyboard alike, while opening animated. It stays instant under reduced motion.
+- 432389a: `Tabs` whose selected tab isn't in the list can be reached by keyboard again. No tab was a stop for the Tab key, and no panel showed, when `defaultValue` named none of the tabs or the selected one was removed.
+  
+  - **A `defaultValue` that names no tab** selects the first enabled one, as no `defaultValue` does, without `onValueChange`; if its tab comes later, before anyone has chosen, that one is selected. So does a list whose tabs all come later.
+  - **A selected tab that is removed** hands over to the first enabled one. `onValueChange` hears it with a new reason, `item-removed`, and can `cancel()` it.
+  - **A `value` of the app's** stays as it is: the first enabled tab takes the Tab key until the app gives another.
+- 6f8c6fc: **Breaking:** `CopyButton` is gone, and `useCopy` from `@jobber-space/components/copy` does its work for a copy button of the app's own.
+  
+  - **`const { copied, copy } = useCopy({ onCopy, onError, copiedMessage })`:** `copy(text)` puts a text on the clipboard, `copied` is true for two seconds, and a screen reader hears "Copied" (`copiedMessage`). The button, its icons, its texts and its tooltip are the app's.
+  - **A text the server gives on the press** is passed as its promise, `onClick={() => copy(createLink())}`: Safari takes it, and the Button is pending meanwhile.
+  - **A failure without `onError`** is reported as uncaught; CopyButton kept it silent.
+  - **In place of `<CopyButton text={text} aria-label="Copy the email" />`:** `<Button variant="ghost" tone="neutral" size="sm" aria-label="Copy the email" onClick={() => copy(text)}>` with an icon that goes by `copied`. The playground's Button page has one with a text and one with an icon and a tooltip.
+  - **An app's CSS** on `[data-slot='copy-button']`, `[data-slot='copy-button-icon']` and `[data-copied]` finds nothing now, and `copyButton` in `Variants` goes.
+- 0d232bd: **Breaking:** every part takes its variants from the app alone, in a list by `data-slot`, and a value the app doesn't name is a type error (README, "A look of your own"). `codemod/variants.mjs` does most of the move (README, "Moving to variants by slot").
+  
+  - **An app on the theme** adds `interface Variants extends ThemeVariants {}`.
+  - **`checkVariants`** (`/check-variants`) holds an app's list to its CSS, in a test: a value with no rule, and a rule for a value nobody can write. `plain` in the list names a value that is the slot's own look and has no rule.
+  - **Four axes for a look:** `variant`, `tone`, `size` and `layout`. `kind` of a table's cells, `surface`, `underline`, `focus`, `effect` and `highlight` are `variant`; `align` of a Card and a Message, `orientation` of a Field and a DataList, `controls`, `overflow` and `placement` are `layout`; `weight` of a DiagramEdge is `size`. The attributes in CSS go by the same names.
+  - **Tones by part:** a part's own `tone` list replaces the one for every part, on any part that takes a tone.
+  - **The look without a value has no name:** `size="md"`, `variant="outline"` of a Card and the like are gone.
+  - **No look, so props of their own:** `compact` of an AudioPlayer, in place of `size`, and any length for `maxHeight` of a CodeBlockContent.
+  - **Gone:** `rounded` of Button and ButtonSkeleton and `radius` of IconTile (a `className`), and the `<name>Variants` lists of looks (`themeVariants`, from `/variants`).
+
 ## 0.0.27
 
 ### Patch Changes
