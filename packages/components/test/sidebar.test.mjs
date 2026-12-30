@@ -107,3 +107,52 @@ test("an item that hydrates in a later Suspense boundary keeps the server's tab 
     nav.destroy();
   }
 });
+
+/** The menu with a list of sub-items, as SidebarMenuSub renders it: the open list's, then the flyout's. */
+function library(nav, { open }) {
+  nav.part('item', { value: 'home' });
+  nav.part('item', { value: 'library', branch: true });
+
+  // A closed list isn't in the page; the flyout always is.
+  if (open) {
+    nav.part('item', { value: 'topics', page: 'topics', parent: 'library', place: 'panel' });
+  }
+
+  nav.part('item', {
+    value: 'flyout:library',
+    page: 'library',
+    parent: 'library',
+    place: 'flyout',
+  });
+  nav.part('item', { value: 'flyout:topics', page: 'topics', parent: 'library', place: 'flyout' });
+}
+
+test("the indicator stands on the current page's item, and on its parent while it is hidden", () => {
+  const cases = [
+    { options: { current: 'home' }, open: true, on: 'home' },
+    { options: { current: 'library' }, open: true, on: 'library' },
+    { options: { current: 'topics', expanded: ['library'] }, open: true, on: 'topics' },
+    { options: { current: 'topics', expanded: [] }, open: false, on: 'library' },
+    // The icon strip, where the list stays in the page, folded away.
+    {
+      options: { current: 'topics', expanded: ['library'], tablet: true },
+      open: true,
+      on: 'library',
+    },
+    // The phone's drawer, where every list is open.
+    { options: { current: 'topics', drawer: true }, open: true, on: 'topics' },
+    { options: { current: 'elsewhere' }, open: true, on: null },
+    { options: {}, open: true, on: null },
+  ];
+
+  for (const { options, open, on } of cases) {
+    const nav = sidebarNav(options);
+
+    try {
+      library(nav, { open });
+      assert.equal(nav.api.indicated(), on, JSON.stringify(options));
+    } finally {
+      nav.destroy();
+    }
+  }
+});

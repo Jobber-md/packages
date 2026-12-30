@@ -13,7 +13,8 @@
  * gap between sections, corners, border, shadow, colours), the menu's items (`--sidebar-item-*`),
  * the second level's own (`--sidebar-sub-item-*`), the sections' labels, the badges, the lines
  * between the parts, and the page beside it (`--sidebar-inset-*`). Its width is the theme's
- * --width-sidebar. The strip's flyout is a popup and takes a popup's (`--popup-*`).
+ * --width-sidebar. An indicator that glides to the current item, where an app puts one, is
+ * `--sidebar-indicator-*`. The strip's flyout is a popup and takes a popup's (`--popup-*`).
  *
  * Sizes as CSS variables, set on the sidebar and on the phone's drawer (its sheet and its <nav>,
  * which keeps them wherever it renders); what is inside reads them, an app's header too.
@@ -287,7 +288,8 @@
     flex-direction: column;
     padding-inline: var(--ui-sidebar-p);
 
-    &:not(:first-child)::before {
+    /* The first section has none, an indicator before it or not. */
+    &:not(:first-child, [data-slot='sidebar-indicator'] + *)::before {
       position: absolute;
       inset-inline: 0;
       top: 0.125rem;
@@ -389,6 +391,49 @@
 
       & svg {
         color: var(--sidebar-item-selected-icon, var(--text-neutral));
+      }
+    }
+  }
+
+  /*
+   * SidebarIndicator, where an app puts one: as large as the current page's item and moved by
+   * transitions (sidebar-indicator.ts writes the box, and `data-motion` while it moves). What is
+   * seen is its ::before, the item's whole background unless a project's variables make it smaller
+   * (a bar) and stand it at an edge, the writing's own; the element's background stays free for a
+   * second layer. It moves only to another item: a list that opens or the fold carries it along.
+   */
+  [data-slot='sidebar-indicator'] {
+    display: flex;
+    align-items: center;
+    justify-content: var(--sidebar-indicator-align, start);
+    transition-property: none;
+    transition-duration: var(--transition-duration-normal);
+    transition-timing-function: var(--ease-in-out);
+
+    &::before {
+      width: var(--sidebar-indicator-width, 100%);
+      height: var(--sidebar-indicator-height, 100%);
+      flex-shrink: 0;
+      border-radius: var(--sidebar-indicator-radius, var(--sidebar-item-radius, var(--radius-md)));
+      background-color: var(
+        --sidebar-indicator-bg,
+        var(--sidebar-item-selected-bg, var(--bg-neutral-subtle))
+      );
+      box-shadow: var(--sidebar-indicator-shadow, none);
+      content: '';
+    }
+
+    &[data-motion='slide'] {
+      transition-property: translate, width, height, opacity;
+    }
+
+    &[data-motion='fade'] {
+      transition-property: opacity;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &[data-motion] {
+        transition-property: none;
       }
     }
   }
@@ -598,6 +643,28 @@
       background-color: var(--sidebar-item-selected-bg, var(--bg-neutral-subtle));
       font-weight: var(--sidebar-item-selected-font-weight, 500);
       color: var(--sidebar-item-selected-text, var(--sidebar-text, var(--text-neutral)));
+    }
+  }
+
+  /*
+   * The item under a SidebarIndicator leaves the background to it, at once where it takes the item's place without
+   * a move: two translucent layers would flash darker. A parent it stands on, its current sub-item
+   * hidden, reads as the current item does. After both levels' own rules, which weigh as much.
+   */
+  [data-slot='sidebar-nav-item'][data-indicated] {
+    background-color: transparent;
+
+    &:where([aria-level='1']) {
+      font-weight: var(--sidebar-item-selected-font-weight, 500);
+      color: var(--sidebar-item-selected-text, var(--ui-sidebar-item-text));
+
+      & svg {
+        color: var(--sidebar-item-selected-icon, var(--text-neutral));
+      }
+    }
+
+    [data-slot='sidebar-indicator']:not([data-motion]) ~ * & {
+      transition-property: none;
     }
   }
 
@@ -842,7 +909,7 @@
       opacity: 1;
     }
 
-    [data-current] > [data-slot='sidebar-nav-item']:where([aria-level='1']) {
+    [data-current] > [data-slot='sidebar-nav-item']:where([aria-level='1']:not([data-indicated])) {
       background-color: var(--sidebar-item-selected-bg, var(--bg-neutral-subtle));
 
       & svg {
@@ -911,7 +978,8 @@
         opacity: 1;
       }
 
-      [data-current] > [data-slot='sidebar-nav-item']:where([aria-level='1']) {
+      [data-current]
+        > [data-slot='sidebar-nav-item']:where([aria-level='1']:not([data-indicated])) {
         background-color: var(--sidebar-item-selected-bg, var(--bg-neutral-subtle));
 
         & svg {
