@@ -9,6 +9,8 @@ import type { Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
 
+import { stopAmong, valueAmong } from './tabs-selection.js';
+import type { ListedTab } from './tabs-selection.js';
 import type { TabsSize, TabsVariant } from './tabs-variants.js';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
@@ -16,7 +18,13 @@ export type TabsOrientation = 'horizontal' | 'vertical';
 /** Which way the last selection moved, for the indicator: `none` before any. */
 export type TabsDirection = 'none' | 'left' | 'right' | 'up' | 'down';
 
-export type TabsChangeReason = 'item-press' | 'list-navigation' | 'find-in-page' | 'imperative';
+/** `item-removed`: the selected tab left the list, and the first enabled one takes its place. */
+export type TabsChangeReason =
+  | 'item-press'
+  | 'list-navigation'
+  | 'find-in-page'
+  | 'item-removed'
+  | 'imperative';
 
 export type TabsChangeDetails = ChangeDetails<TabsChangeReason>;
 
@@ -28,7 +36,8 @@ export type TabsState<Value extends string = string> = {
 
 export type TabsTabState = { selected: boolean; disabled: boolean };
 
-type Selection = { value: string | null; direction: TabsDirection };
+/** `stop` is the tab that takes the Tab key while the selected one isn't in the list. */
+type Selection = { value: string | null; direction: TabsDirection; stop: string | null };
 
 type TabsContextValue = {
   store: Store<Selection>;
@@ -39,6 +48,8 @@ type TabsContextValue = {
   keepMounted: boolean;
   hiddenUntilFound: boolean;
   select(value: string, reason: TabsChangeReason, event: Event | undefined): boolean;
+  /** A tab came, left, or changed what it is: the selection is looked at again. */
+  tabsChanged: () => void;
 };
 
 const TabsContext = createContext<TabsContextValue | null>(null);
@@ -91,6 +102,15 @@ function idsOf(id: string, value: string) {
 function tabsIn(list: HTMLElement): HTMLElement[] {
   return [...list.querySelectorAll<HTMLElement>('[role="tab"]')].filter(
     (tab) => tab.closest('[role="tablist"]') === list,
+  );
+}
+
+/** What the selection is decided by: each tab's value and whether it can be selected. */
+function listed(tabs: HTMLElement[]): ListedTab[] {
+  return tabs.flatMap(({ dataset }) =>
+    dataset['value'] === undefined
+      ? []
+      : [{ value: dataset['value'], disabled: dataset['disabled'] !== undefined }],
   );
 }
 
@@ -179,7 +199,9 @@ export type TabsProps<Value extends string = string> = Loose<
  * `<TabsTab value="answers" render={<Link href="?tab=answers" />}>`. The selected tab
  * and its panel carry `data-selected`; `onValueChange` gets `null` only when nothing
  * is selected, which a value from our tabs never asks for. Without `value` or `defaultValue`
- * the first enabled tab is selected once the page is interactive.
+ * the first enabled tab is selected once the page is interactive, as it is when `defaultValue`
+ * names no tab of the list. A selected tab that leaves the list hands over to the first enabled
+ * one, and `onValueChange` hears it (`item-removed`); a `value` of the app's stays as it is.
  */
 export function Tabs<Value extends string = string>({
   value,
@@ -201,7 +223,7 @@ export function Tabs<Value extends string = string>({
   const controlled = value !== undefined;
 
   const [store] = useState(() =>
-    createStore<Selection>({ value: value ?? defaultValue ?? null, direction: 'none' }),
+    createStore<Selection>({ value: value ?? defaultValue ?? null, direction: 'none', stop: null }),
   );
 
   // What the callbacks read when they run, not when the context was made.
@@ -212,16 +234,29 @@ export function Tabs<Value extends string = string>({
   });
 
   const [base] = useState(() => {
-    /** Which way a move from one tab to another goes, by their places in the list. */
-    const directionOf = (from: string | null, to: string | null): TabsDirection => {
+    // A `defaultValue` whose tab isn't in the list yet, until it comes or another is chosen.
+    let awaited: string | null = defaultValue ?? null;
+    let initial = true;
+    let due = false;
+
+    const tabsNow = () => {
       const list = root.current?.querySelector<HTMLElement>('[role="tablist"]');
 
-      if (!list || from === null || to === null) {
+      return list ? tabsIn(list) : [];
+    };
+
+    /** Which way a move from one tab to another goes, by their places in the list. */
+    const directionOf = (from: string | null, to: string | null): TabsDirection => {
+      const values = tabsNow().map((tab) => tab.dataset['value']);
+      const start = from === null ? -1 : values.indexOf(from);
+      const end = to === null ? -1 : values.indexOf(to);
+
+      // From or to a tab that isn't there is no way at all.
+      if (start < 0 || end < 0) {
         return 'none';
       }
 
-      const values = tabsIn(list).map((tab) => tab.dataset['value']);
-      const forward = values.indexOf(to) > values.indexOf(from);
+      const forward = end > start;
 
       if (latest.current.orientation === 'vertical') {
         return forward ? 'down' : 'up';
@@ -232,9 +267,12 @@ export function Tabs<Value extends string = string>({
 
     const settle = (next: string | null) => {
       const current = store.get();
+      const stop = stopAmong(listed(tabsNow()), next);
 
       if (current.value !== next) {
-        store.set({ value: next, direction: directionOf(current.value, next) });
+        store.set({ value: next, direction: directionOf(current.value, next), stop });
+      } else if (current.stop !== stop) {
+        store.set({ ...current, stop });
       }
     };
 
@@ -252,13 +290,57 @@ export function Tabs<Value extends string = string>({
       }
 
       if (!latest.current.controlled) {
+        awaited = null;
         settle(next);
       }
 
       return true;
     };
 
-    return { select, settle };
+    const check = () => {
+      const tabs = listed(tabsNow());
+
+      if (tabs.length === 0) {
+        return;
+      }
+
+      const { value: current } = store.get();
+      const next = latest.current.controlled
+        ? current
+        : valueAmong(tabs, current, { awaited, initial });
+      const arrived = tabs.some((tab) => tab.value === awaited);
+      // The first tab, and a `defaultValue`'s as it comes, are where the tabs start, not a change.
+      const silent = next === current || initial || arrived;
+
+      initial = false;
+
+      if (arrived) {
+        awaited = null;
+      }
+
+      if (silent) {
+        settle(next);
+      } else if (!select(next, 'item-removed', undefined)) {
+        settle(current);
+      }
+    };
+
+    // Once for all the tabs of a commit, when the ones it removed have left the page: a tab's
+    // cleanup runs before that. A microtask still comes before the paint.
+    const tabsChanged = () => {
+      if (due) {
+        return;
+      }
+
+      due = true;
+
+      queueMicrotask(() => {
+        due = false;
+        check();
+      });
+    };
+
+    return { select, settle, tabsChanged };
   });
 
   // A controlled value reaches the parts through the store, with the way it moved.
@@ -267,20 +349,6 @@ export function Tabs<Value extends string = string>({
       base.settle(value);
     }
   }, [base, value]);
-
-  // Nothing chosen: the first enabled tab, without `onValueChange`, as ui-sdk's tabs do.
-  useLayoutEffect(() => {
-    if (store.get().value !== null || controlled) {
-      return;
-    }
-
-    const list = root.current?.querySelector<HTMLElement>('[role="tablist"]');
-    const first = list ? tabsIn(list).find((tab) => tab.dataset['disabled'] === undefined) : null;
-
-    if (first?.dataset['value'] !== undefined) {
-      store.set({ value: first.dataset['value'], direction: 'none' });
-    }
-  }, [store, controlled]);
 
   const context = useMemo<TabsContextValue>(
     () => ({
@@ -292,6 +360,7 @@ export function Tabs<Value extends string = string>({
       keepMounted: hiddenUntilFound,
       hiddenUntilFound,
       select: base.select,
+      tabsChanged: base.tabsChanged,
     }),
     [store, id, orientation, activation, loop, hiddenUntilFound, base],
   );
@@ -468,13 +537,18 @@ export function TabsTab({ value, disabled = false, render, onClick, ...props }: 
   const tabs = useTabs('TabsTab');
   const look = useTabsLook();
   const selected = useStore(tabs.store, (current) => current.value === value);
-  // The tab stop is the selected tab's, or the first tab's while nothing is selected.
-  const nothing = useStore(tabs.store, (current) => current.value === null);
+  // The tab stop is the selected tab's, or another's while that one isn't in the list.
+  const stop = useStore(tabs.store, (current) => current.stop === value);
   const ids = idsOf(tabs.id, value);
   const state: TabsTabState = { selected, disabled };
-  const [node, setNode] = useState<HTMLElement | null>(null);
-  const list = node?.closest<HTMLElement>('[role="tablist"]');
-  const first = !!list && tabsIn(list)[0] === node;
+  const { tabsChanged } = tabs;
+
+  // As the tab comes and leaves, and as its value or `disabled` does: the root reads both from the page.
+  useLayoutEffect(() => {
+    tabsChanged();
+
+    return tabsChanged;
+  }, [tabsChanged, value, disabled]);
 
   const press = (event: MouseEvent<HTMLButtonElement>) => {
     onClick?.(event);
@@ -486,26 +560,23 @@ export function TabsTab({ value, disabled = false, render, onClick, ...props }: 
 
   return renderElement(
     'button',
-    mergeProps(
-      {
-        type: 'button',
-        role: 'tab',
-        id: ids.tab,
-        'aria-controls': ids.panel,
-        'aria-selected': selected,
-        'aria-disabled': disabled ? 'true' : undefined,
-        tabIndex: selected || (nothing && first) ? 0 : -1,
-        'data-value': value,
-        'data-selected': selected ? '' : undefined,
-        'data-disabled': disabled ? '' : undefined,
-        'data-orientation': tabs.orientation,
-        'data-slot': 'tabs-tab',
-        ...look,
-        ...props,
-        onClick: press,
-      },
-      { ref: setNode },
-    ),
+    {
+      type: 'button',
+      role: 'tab',
+      id: ids.tab,
+      'aria-controls': ids.panel,
+      'aria-selected': selected,
+      'aria-disabled': disabled ? 'true' : undefined,
+      tabIndex: selected || stop ? 0 : -1,
+      'data-value': value,
+      'data-selected': selected ? '' : undefined,
+      'data-disabled': disabled ? '' : undefined,
+      'data-orientation': tabs.orientation,
+      'data-slot': 'tabs-tab',
+      ...look,
+      ...props,
+      onClick: press,
+    },
     render,
     state,
   );
