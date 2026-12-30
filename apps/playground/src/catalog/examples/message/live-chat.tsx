@@ -57,7 +57,7 @@ export default function LiveChat() {
         {/* A log: a screen reader hears each line as it's added. */}
         <ol role="log" aria-label="Chat with support" className="flex flex-col gap-1 p-3">
           {lines.map((line, index) => (
-            <Message key={line.id} align={line.mine ? 'end' : 'start'} render={<li />}>
+            <Message key={line.id} layout={line.mine ? 'end' : undefined} render={<li />}>
               {lines[index - 1]?.mine === line.mine ? null : (
                 <MessageHeader>{line.mine ? 'You' : 'Support'}</MessageHeader>
               )}

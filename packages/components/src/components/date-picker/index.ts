@@ -24,5 +24,4 @@ export type {
 } from './date-picker.js';
 export { DatePickerSkeleton } from './date-picker-skeleton.js';
 export type { DatePickerSkeletonProps } from './date-picker-skeleton.js';
-export { datePickerVariants } from './date-picker-variants.js';
 export type { DatePickerSize } from './date-picker-variants.js';

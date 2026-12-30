@@ -10,7 +10,7 @@ import {
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { DialogSize } from './dialog-variants.js';
@@ -54,8 +54,8 @@ export function DialogBackdrop(props: Loose<ComponentProps<typeof Headless.Dialo
  * scroll, the command menu), next to a DialogBackdrop.
  */
 export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> & {
-  /** How wide it may grow: sm 24rem, md 32rem (as without one), lg 42rem, xl 56rem, 2xl 72rem in the theme. */
-  size?: DialogSize | undefined;
+  /** How wide it may grow: 32rem without one, sm 24rem, lg 42rem, xl 56rem, 2xl 72rem in the theme. */
+  size?: Given<DialogSize>;
 };
 
 export function DialogPopup({ size, ...props }: DialogPopupProps) {

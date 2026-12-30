@@ -20,7 +20,7 @@ const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
  * columns per category (a day), one per series side by side (dialled, reached), from 0 up to
  * the value, or `stacked`. Server-renderable, in percent of the plot like the rest of the
  * chart. Pictures only: ChartPoints is what a person reaches and a screen reader reads, its
- * triggers with `highlight="band"` and a ChartPointMark on the group's highest value for the
+ * triggers with `variant="band"` and a ChartPointMark on the group's highest value for the
  * tooltip. In a horizontal ChartPlot (`orientation="horizontal"`) they are bars, across from
  * the inline start: BarChart (@jobber-space/components/chart-bar) is made of them.
  *
@@ -42,7 +42,7 @@ const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
  *     <ChartPoints aria-label="Calls by day">
  *       {days → (
  *         <ChartPoint>
- *           <ChartPointTrigger index={i} aria-label="Oct 18" highlight="band">
+ *           <ChartPointTrigger index={i} aria-label="Oct 18" variant="band">
  *             <ChartPointMark value={Math.max(day.dialled, day.reached)} />
  *           </ChartPointTrigger>
  *           <ChartPointTooltip>…</ChartPointTooltip>

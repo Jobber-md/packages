@@ -5,9 +5,9 @@ import type { ComponentProps } from 'react';
 
 import { Separator } from '#/components/separator/separator.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
-import type { FieldOrientation } from './field-variants.js';
+import type { FieldLayout } from './field-variants.js';
 
 // The types the parts' props name (their `className` and children may be functions of a
 // state, `render` takes a RenderProp): exported, so a package that wraps the parts can
@@ -24,18 +24,18 @@ export type { RenderProp } from '@ui-sdk/react/primitive';
 type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
 
 export type FieldProps = Loose<HeadlessFieldProps> & {
-  /** `vertical` (the default), `horizontal`, or `responsive`: a row from its FieldGroup's `@md` width up. */
-  orientation?: FieldOrientation | undefined;
+  /** Under its label without one, beside it (`horizontal`), or `responsive`: a row from its FieldGroup's `@md` width up. */
+  layout?: Given<FieldLayout>;
 };
 
 /**
- * A label, a control, a description and an error. `orientation`: `vertical` (the
- * default) stacks them; `horizontal` puts FieldContent (the label and description)
+ * A label, a control, a description and an error, stacked.
+ * `layout`: `horizontal` puts FieldContent (the label and description)
  * on the left and the control on the right; `responsive` is a column on a narrow
  * FieldGroup and a row from its `@md` width up:
  *
  *   <FieldGroup>
- *     <Field orientation="responsive">
+ *     <Field layout="responsive">
  *       <FieldContent>
  *         <FieldLabel>Name</FieldLabel>
  *         <FieldDescription>Shown in emails.</FieldDescription>
@@ -57,14 +57,14 @@ export type FieldProps = Loose<HeadlessFieldProps> & {
  * join it; a native one goes through FieldControl. One control per field: each takes the
  * field's id and name, so several checkboxes go in a CheckboxGroup, radios in a RadioGroup.
  * Each part's `data-slot` is ui-sdk's: `field`, `field-label`, `field-control`,
- * `field-description`, `field-error`. Their look is CSS (field.css), by `data-orientation`.
+ * `field-description`, `field-error`. Their look is CSS (field.css), by `data-layout`.
  *
  * `invalid` is the form's word (useForm): `true` shows the errors now, `false` none.
  * Left out, the field shows the browser's own validation after a submit, which a `Form`
  * (`noValidate`) never has.
  */
-export function Field({ orientation, ...props }: FieldProps) {
-  return <Headless.Field {...defined(props)} data-orientation={orientation} />;
+export function Field({ layout, ...props }: FieldProps) {
+  return <Headless.Field {...defined(props)} data-layout={layout} />;
 }
 
 /** Fields one under another; a responsive field inside switches to a row by this group's width. */

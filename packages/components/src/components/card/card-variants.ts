@@ -1,20 +1,16 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const cardVariants = {
-  variant: ['outline', 'plain'],
-  size: ['flush', 'sm', 'md', 'lg'],
-  align: ['start', 'center'],
-  heading: ['md', 'lg'],
-} as const;
+/** How it looks, by the app's names: `plain` in the theme has no frame. */
+export type CardVariant = SlotVariant<'card', 'variant'>;
 
-export type CardVariant = VariantOf<'card', 'variant', (typeof cardVariants.variant)[number]>;
+/** Its padding, by the app's names. */
+export type CardSize = SlotVariant<'card', 'size'>;
 
-/** Its padding and gap. */
-export type CardSize = VariantOf<'card', 'size', (typeof cardVariants.size)[number]>;
+/**
+ * How its parts stand, by the app's names: `centered` in the theme puts its header and footer in
+ * the middle.
+ */
+export type CardLayout = SlotVariant<'card', 'layout'>;
 
-/** Its header and footer at the start (the default) or in the middle. */
-export type CardAlign = VariantOf<'card', 'align', (typeof cardVariants.align)[number]>;
-
-/** A title's heading: a section's (`md`, the default) or a page's own (`lg`). */
-export type CardHeading = VariantOf<'card', 'heading', (typeof cardVariants.heading)[number]>;
+/** The title's type, by the app's names: `lg` in the theme is a page's own heading. */
+export type CardTitleSize = SlotVariant<'card-title', 'size'>;

@@ -16,16 +16,16 @@ export default function SupportChat() {
         <MessageBubble>Hi! My order hasn’t arrived yet. It was due on Monday.</MessageBubble>
         <MessageFooter>10:02</MessageFooter>
       </Message>
-      <Message align="center" render={<li />}>
+      <Message layout="center" render={<li />}>
         <MessageBubble tone="muted">Ion Ceban joined the conversation</MessageBubble>
       </Message>
-      <Message align="end" render={<li />}>
+      <Message layout="end" render={<li />}>
         <MessageHeader>You</MessageHeader>
         <MessageBubble tone="primary">
           Sorry about that, Ana. Let me check where it is.
         </MessageBubble>
       </Message>
-      <Message align="end" render={<li />}>
+      <Message layout="end" render={<li />}>
         <MessageBubble tone="primary">
           It left the warehouse yesterday and arrives tomorrow before noon.
         </MessageBubble>

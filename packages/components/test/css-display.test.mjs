@@ -98,10 +98,9 @@ test("The skeletons of components: their own slot, the size given, no class of t
       expected: { 'data-slot': 'button-skeleton', 'data-size': 'lg' },
     },
     {
-      html: render(ButtonSkeleton, { square: true, rounded: 'full' }),
+      html: render(ButtonSkeleton, { square: true }),
       expected: {
         'data-slot': 'button-skeleton',
-        'data-rounded': 'full',
         'data-square': '',
       },
     },
@@ -207,10 +206,10 @@ test('Card, Empty and CodeBlock: their axes as data-* when given, a className as
 test('DataList, Table and TextLink: the axes given as data-*, a className as it is', () => {
   assertAttributes([
     {
-      html: render(DataList, { orientation: 'horizontal', className: 'app' }),
+      html: render(DataList, { layout: 'horizontal', className: 'app' }),
       expected: {
         'data-slot': 'data-list',
-        'data-orientation': 'horizontal',
+        'data-layout': 'horizontal',
         class: 'app',
       },
     },
@@ -252,8 +251,8 @@ test('Progress, Meter and ProgressRing: the tone given, any of the six', () => {
 
 test('Message: its side and its bubble as data-* when given', () => {
   assert.equal(
-    render(Message, { align: 'end' }, 'Hi'),
-    '<div data-align="end" data-slot="message">Hi</div>',
+    render(Message, { layout: 'end' }, 'Hi'),
+    '<div data-layout="end" data-slot="message">Hi</div>',
   );
   assert.equal(
     render(MessageBubble, { className: 'app' }, 'Hi'),

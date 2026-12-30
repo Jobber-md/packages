@@ -5,7 +5,7 @@ import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { AutocompleteSize } from './autocomplete-variants.js';
 
@@ -67,7 +67,7 @@ export function AutocompleteInputGroup(props: ComponentProps<'div'>) {
 export type AutocompleteInputProps = Loose<
   Omit<ComponentProps<typeof Headless.AutocompleteInput>, 'size'>
 > & {
-  size?: AutocompleteSize | undefined;
+  size?: Given<AutocompleteSize>;
   /** The button that empties the field, over its end while there is text. */
   showClear?: boolean | undefined;
   /** The chevron that opens the suggestions, at the field's end. */

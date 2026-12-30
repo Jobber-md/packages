@@ -57,9 +57,9 @@ export default function UnderATable() {
         <TableBody>
           {shown.map((customer) => (
             <TableRow key={customer.id}>
-              <TableCell kind="name">{customer.name}</TableCell>
-              <TableCell kind="fact">{customer.city}</TableCell>
-              <TableCell kind="meta" className="text-end tabular-nums">
+              <TableCell variant="name">{customer.name}</TableCell>
+              <TableCell variant="fact">{customer.city}</TableCell>
+              <TableCell variant="meta" className="text-end tabular-nums">
                 {customer.orders}
               </TableCell>
             </TableRow>

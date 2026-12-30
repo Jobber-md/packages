@@ -173,17 +173,17 @@ test('AlertDialog: Cancel and the action are slots of their own, with a tone onl
   assert.doesNotMatch(html, /class=/);
 });
 
-test('Carousel: the controls and the effect given, on the root; the parts take no class', () => {
+test('Carousel: the layout and the variant given, on the root; the parts take no class', () => {
   const html = render(
     Carousel,
     { 'aria-label': 'Featured products' },
     h(CarouselViewport, null, h(CarouselContent)),
   );
 
-  assert.doesNotMatch(html, /data-(controls|effect)=/);
+  assert.doesNotMatch(html, /data-(layout|variant)=/);
   assert.doesNotMatch(html, /class=/);
   assert.match(
-    render(Carousel, { 'aria-label': 'Photos', controls: 'overlay', effect: 'scale' }),
-    /data-controls="overlay"[^>]*data-effect="scale"|data-effect="scale"[^>]*data-controls="overlay"/,
+    render(Carousel, { 'aria-label': 'Photos', layout: 'overlay', variant: 'scale' }),
+    /data-layout="overlay"[^>]*data-variant="scale"|data-variant="scale"[^>]*data-layout="overlay"/,
   );
 });

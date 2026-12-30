@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react';
 import { segmentRender } from '#/components/date-input/segment-render.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { TimeInputSize } from './time-input-variants.js';
 
@@ -20,8 +20,8 @@ export type {
 type HeadlessTimeInputProps = ComponentProps<typeof Headless.TimeInput>;
 
 export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
-  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: TimeInputSize | undefined;
+  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
+  size?: Given<TimeInputSize>;
 };
 
 /**

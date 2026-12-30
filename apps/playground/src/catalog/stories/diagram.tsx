@@ -1,6 +1,6 @@
-import { diagramVariants } from '@jobber-space/components/diagram';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { boolean, options } from '../controls';
+import { boolean, given, look, options } from '../controls';
 import { DiagramChartDemo } from '../demos/diagram-chart-demo';
 import { DiagramEditorDemo } from '../demos/diagram-editor-demo';
 import { defineStory } from '../story';
@@ -10,7 +10,7 @@ const controls = {
   wheel: options(['pan', 'zoom']),
   places: options(['layout', 'positions']),
   path: options(['smoothstep', 'bezier']),
-  background: options(diagramVariants.background, 'dots'),
+  background: look(themeVariants['diagram-background'].variant),
   locked: boolean(),
 };
 
@@ -32,9 +32,9 @@ export const diagramStory = defineStory({
   controls,
   render: ({ example, wheel, places, path, background, locked }) =>
     example === 'chart' ? (
-      <DiagramChartDemo wheel={wheel} background={background} places={places} />
+      <DiagramChartDemo wheel={wheel} background={given(background)} places={places} />
     ) : (
-      <DiagramEditorDemo path={path} background={background} locked={locked} wheel={wheel} />
+      <DiagramEditorDemo path={path} background={given(background)} locked={locked} wheel={wheel} />
     ),
   code: (values) => (values.example === 'chart' ? chartCode(values) : editorCode(values)),
 });

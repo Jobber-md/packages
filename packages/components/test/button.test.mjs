@@ -61,7 +61,7 @@ test('a button given no look says none: no data-*, and no class of the kit', () 
   const html = render({});
 
   assert.match(html, / data-slot="button"/);
-  assert.doesNotMatch(html, / data-(variant|tone|size|rounded)=/);
+  assert.doesNotMatch(html, / data-(variant|tone|size)=/);
   assert.doesNotMatch(html, / class=/);
 });
 
@@ -74,10 +74,9 @@ test('a className reaches the element as it is, and any tone goes', () => {
   assert.match(html, / data-size="sm"/);
 });
 
-test('an icon Button is a Button, `rounded` on the element', () => {
-  const html = render({ 'aria-label': 'Close', rounded: 'full' }, createElement('svg'));
+test('an icon Button is a Button, named by its label', () => {
+  const html = render({ 'aria-label': 'Close' }, createElement('svg'));
 
   assert.match(html, / data-slot="button"/);
   assert.match(html, / aria-label="Close"/);
-  assert.match(html, / data-rounded="full"/);
 });

@@ -63,7 +63,7 @@ export default function VoiceMessage() {
         <MessageBubble className="w-80">
           <AudioPlayer
             src={recording}
-            size="compact"
+            compact
             variant="bare"
             aria-label="Voice message from Ana Rusu"
           />

@@ -33,7 +33,7 @@ export default function TableRows() {
             // A table's row is the overlay already: the name's link alone opens it from anywhere in the row.
             <TableRow key={client.id}>
               <TableCell>
-                <LinkOverlayLink href={`#${client.id}`} focus="text" className="font-medium">
+                <LinkOverlayLink href={`#${client.id}`} variant="text" className="font-medium">
                   {client.name}
                 </LinkOverlayLink>
               </TableCell>

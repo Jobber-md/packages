@@ -1,12 +1,13 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
+import type { Given } from '#/sdk/loose.js';
 
 import type { BadgeSize } from './badge.js';
 
 export interface BadgeSkeletonProps extends ComponentProps<'div'> {
-  /** A badge's height: sm by default. */
-  size?: BadgeSize | undefined;
+  /** A badge's height, by its `size`. */
+  size?: Given<BadgeSize>;
 }
 
 /**

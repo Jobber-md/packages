@@ -1,20 +1,14 @@
-import {
-  Tabs,
-  TabsList,
-  TabsPanel,
-  TabsTab,
-  TabsTabCount,
-  tabsVariants,
-} from '@jobber-space/components/tabs';
+import { Tabs, TabsList, TabsPanel, TabsTab, TabsTabCount } from '@jobber-space/components/tabs';
+import { themeVariants } from '@jobber-space/components/variants';
 
 import { cn } from '#/lib/cn';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(tabsVariants.variant, 'segmented'),
-  size: options(tabsVariants.size, 'md'),
+  variant: look(themeVariants.tabs.variant),
+  size: look(themeVariants.tabs.size),
   orientation: options(['horizontal', 'vertical']),
   counts: boolean(),
 };
@@ -35,8 +29,8 @@ export const tabsStory = defineStory({
   controls,
   render: ({ variant, size, orientation, counts }) => (
     <Tabs
-      variant={variant}
-      size={size}
+      variant={given(variant)}
+      size={given(size)}
       orientation={orientation}
       defaultValue="assigned"
       className={cn(

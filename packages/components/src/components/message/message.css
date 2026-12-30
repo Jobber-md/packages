@@ -22,17 +22,17 @@
       margin-top: 0.5rem;
     }
 
-    &:is(:not([data-align]), [data-align='start']) {
+    &:not([data-layout]) {
       align-items: flex-start;
       align-self: flex-start;
     }
 
-    &[data-align='end'] {
+    &[data-layout='end'] {
       align-items: flex-end;
       align-self: flex-end;
     }
 
-    &[data-align='center'] {
+    &[data-layout='center'] {
       align-items: center;
       align-self: center;
       text-align: center;
@@ -96,7 +96,7 @@
         );
       }
 
-      &:is(:not([data-size]), [data-size='md']) {
+      &:not([data-size]) {
         font-size: var(
           --message-bubble-font-size-md,
           var(--message-bubble-font-size, var(--text-md))

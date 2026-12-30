@@ -1,7 +1,6 @@
 /*
  * NumberInput: a number between a decrement and an increment button, in a control group's frame
- * (`control-group`, looks/control.css). `data-size` on the group is its height, sm
- * 32, md 36 (the default), lg 40, xl 44 px by --density. Needs tokens.css.
+ * (`control-group`, looks/control.css). `data-size` on the group is its height, 36 px without one, sm 32, lg 40, xl 44 px by --density. Needs tokens.css.
  */
 
 @import './number-input.look.css';

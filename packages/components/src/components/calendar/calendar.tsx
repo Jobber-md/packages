@@ -9,7 +9,7 @@ import { repeat } from '@jobber-space/utils/arrays';
 
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import { CalendarSkeleton } from './calendar-skeleton.js';
 import type { CalendarSize } from './calendar-variants.js';
@@ -42,8 +42,8 @@ export type CalendarProps = Omit<
   Loose<ComponentProps<typeof Headless.Calendar>>,
   'children' | 'locale'
 > & {
-  /** The day cell, which every other size follows: sm 28, md 32 (as without one), lg 36 px in the theme. */
-  size?: CalendarSize | undefined;
+  /** The day cell, which every other size follows: 32 px without one in the theme, sm 28, lg 36. */
+  size?: Given<CalendarSize>;
   /**
    * The language of the month and day names and of the first day of the week (`en-GB`,
    * `de`); the LocaleProvider's by default, else the page's `lang`.
@@ -157,8 +157,8 @@ export function Calendar({
 export interface CalendarMonthsProps extends ComponentProps<'div'> {
   /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
   months?: number | undefined;
-  /** The day cell, which every other size follows: sm 28, md 32 (as without one), lg 36 px in the theme. */
-  size?: CalendarSize | undefined;
+  /** The day cell, which every other size follows: 32 px without one in the theme, sm 28, lg 36. */
+  size?: Given<CalendarSize>;
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
   /**

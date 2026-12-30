@@ -1,8 +1,8 @@
 /*
- * Two looks. `segmented` (the default): a view switch, a quiet track with the chosen segment
+ * Two looks. Without a variant: a view switch, a quiet track with the chosen segment
  * raised on it. `line`: a page's own tabs, labels on a line with a 2px underline in the
  * current-state colour under the chosen one (beside it, on the side of the panel, when they stand
- * in a column); a count after a label stays muted in either state. `size`: md (the default) or sm.
+ * in a column); a count after a label stays muted in either state. `size`: sm, the smaller.
  *
  * The list, its tabs and its indicator each carry the root's `data-variant` and `data-size`
  * themselves, so tabs inside another tabs' panel take their own look, not the outer one's.
@@ -38,7 +38,7 @@
       align-items: stretch;
     }
 
-    &:is(:not([data-variant]), [data-variant='segmented']) {
+    &:not([data-variant]) {
       gap: var(--segmented-control-gap, 0.125rem);
       border-radius: var(--segmented-control-radius, var(--radius-md));
       background-color: var(--segmented-control-bg, var(--bg-neutral-subtle-hover));
@@ -197,7 +197,7 @@
       height: var(--ui-tabs-tab-icon-size);
     }
 
-    &:is(:not([data-variant]), [data-variant='segmented']) {
+    &:not([data-variant]) {
       --ui-tabs-tab-text: var(
         --tabs-tab-text,
         var(--segmented-control-item-text, var(--text-neutral-muted))
@@ -280,7 +280,7 @@
       transition-property: none;
     }
 
-    &:is(:not([data-variant]), [data-variant='segmented']) {
+    &:not([data-variant]) {
       top: 0;
       left: 0;
       height: var(--active-tab-height);

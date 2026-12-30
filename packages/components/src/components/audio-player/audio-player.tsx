@@ -23,9 +23,10 @@ import {
 } from '#/components/slider/slider.js';
 import { Tooltip, TooltipContent, TooltipTrigger } from '#/components/tooltip/tooltip.js';
 import { useLocale } from '#/locale/locale.js';
+import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
-import type { AudioPlayerVariant, AudioPlayerSize } from './audio-player-variants.js';
+import type { AudioPlayerVariant } from './audio-player-variants.js';
 import { audioPlayer, formatTime } from './audio-player.primitive.js';
 import type { AudioPlayerOptions, AudioPlayerView } from './audio-player.primitive.js';
 
@@ -53,10 +54,10 @@ export interface AudioPlayerTexts {
 }
 
 export interface AudioPlayerProps extends Omit<AudioPlayerOptions, 'src'>, AudioPlayerTexts {
-  /** `full` (the default): the waveform over the controls; `compact`: play, the waveform and the time in a row. */
-  size?: AudioPlayerSize | undefined;
-  /** `card`, as without one: a card of its own; `bare`: inside another (a message's bubble). */
-  variant?: AudioPlayerVariant | undefined;
+  /** Play, the waveform and the time in a row, in place of the waveform over the controls. */
+  compact?: boolean | undefined;
+  /** Without one, a card of its own; `bare`: inside another (a message's bubble). */
+  variant?: Given<AudioPlayerVariant>;
   /** The recording: its address, or the file itself (a Blob), which the player reads by a URL of its own. */
   src: string | Blob;
   /** The speeds offered, `1` among them: 0.5× to 2× by default. */
@@ -137,7 +138,7 @@ const skip = (label: string, by: number, disabled: boolean) => (
  * to seek over, play and pause, skips back and forward, the time, the speed and the volume.
  * One recording plays at a time on a page: another starting pauses it. The waveform is read
  * off the file, or given (`waveform={peaks}`, bars from 0 to 1) so the file isn't fetched
- * twice. `size="compact"` is play, the waveform and the time in a row, for a voice message;
+ * twice. `compact` is play, the waveform and the time in a row, for a voice message;
  * `variant="bare"` drops the card, inside a bubble of its own.
  *
  * ```tsx
@@ -163,7 +164,7 @@ export function AudioPlayer({
   onSpeedChange,
   skipSeconds = 10,
   waveform,
-  size,
+  compact,
   variant,
   locale: given,
   onTimeChange,
@@ -209,9 +210,7 @@ export function AudioPlayer({
       <>
         {/* A recording has no captions here: its transcript, where there is one, sits beside it. */}
         <AudioPlayerAudio />
-        {size === 'compact' ? (
-          <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
-        ) : null}
+        {compact ? <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} /> : null}
         <HeadlessSlider.Slider
           data-audio-seek=""
           min={0}
@@ -249,12 +248,12 @@ export function AudioPlayer({
             </HeadlessSlider.SliderTrack>
           </HeadlessSlider.SliderControl>
         </HeadlessSlider.Slider>
-        {size === 'compact' ? (
+        {compact ? (
           <span data-slot="audio-player-time">
             {formatTime(view.current)} / {formatTime(view.duration)}
           </span>
         ) : null}
-        {size === 'compact' ? null : (
+        {compact ? null : (
           <div data-slot="audio-player-controls">
             <AudioPlayerPlay playLabel={playLabel} pauseLabel={pauseLabel} />
             {skip(backLabel(skipSeconds), -skipSeconds, !view.duration)}
@@ -346,7 +345,7 @@ export function AudioPlayer({
   };
 
   // Its look, read by audio-player.css; apart, as PartProps names no data-* of its own.
-  const look = { 'data-size': size, 'data-variant': variant };
+  const look = { 'data-compact': compact ? '' : undefined, 'data-variant': variant };
 
   return usePart(
     handle,

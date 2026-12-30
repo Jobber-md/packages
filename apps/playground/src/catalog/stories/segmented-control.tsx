@@ -4,14 +4,14 @@ import {
   SegmentedControl,
   SegmentedControlIndicator,
   SegmentedControlItem,
-  segmentedControlVariants,
 } from '@jobber-space/components/segmented-control';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(segmentedControlVariants.size, 'md'),
+  size: look(themeVariants['segmented-control'].size),
   icons: boolean(),
   disabled: boolean(),
 };
@@ -32,7 +32,7 @@ export const segmentedControlStory = defineStory({
   controls,
   compact: 'size',
   render: ({ size, icons, disabled }) => (
-    <SegmentedControl aria-label="View" size={size} defaultValue="list" disabled={disabled}>
+    <SegmentedControl aria-label="View" size={given(size)} defaultValue="list" disabled={disabled}>
       <SegmentedControlIndicator />
       {views.map((view) => (
         <SegmentedControlItem key={view.value} value={view.value}>

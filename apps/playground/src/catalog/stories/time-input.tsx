@@ -1,13 +1,14 @@
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { TimeInput, timeInputVariants } from '@jobber-space/components/time-input';
+import { TimeInput } from '@jobber-space/components/time-input';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   hourCycle: options(['24', '12']),
   granularity: options(['minute', 'second']),
-  size: options(timeInputVariants.size, 'md'),
+  size: look(themeVariants['time-input'].size),
   filled: boolean(true),
   lunch: boolean(),
   disabled: boolean(),
@@ -31,7 +32,7 @@ export const timeInputStory = defineStory({
         key={`${granularity}-${filled}`}
         hourCycle={hourCycle === '12' ? 12 : 24}
         granularity={granularity}
-        size={size}
+        size={given(size)}
         disabled={disabled}
         {...(filled && { defaultValue: samples[granularity] })}
         {...(lunch && { min: '12:00', max: '14:00' })}

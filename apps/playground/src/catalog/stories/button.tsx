@@ -1,12 +1,13 @@
-import { Button, buttonVariants } from '@jobber-space/components/button';
+import { Button } from '@jobber-space/components/button';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options, text } from '../controls';
+import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(buttonVariants.variant, 'solid'),
-  tone: options(buttonVariants.tone, 'primary'),
-  size: options(buttonVariants.size, 'md'),
+  variant: options(themeVariants.button.variant, 'solid'),
+  tone: options(themeVariants.tone, 'primary'),
+  size: look(themeVariants.button.size),
   disabled: boolean(),
   loading: boolean(),
   slow: boolean(),
@@ -26,7 +27,7 @@ export const buttonStory = defineStory({
     <Button
       variant={variant}
       tone={tone}
-      size={size}
+      size={given(size)}
       disabled={disabled}
       // Held pending from outside, as a form's submit button while the form sends.
       loading={loading}

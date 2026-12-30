@@ -1,14 +1,15 @@
 import { AwardIcon } from 'lucide-react';
 
 import { IconTile } from '@jobber-space/components/icon-tile';
-import { ProgressRing, progressRingVariants } from '@jobber-space/components/progress-ring';
+import { ProgressRing } from '@jobber-space/components/progress-ring';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(progressRingVariants.size, 'md'),
-  tone: options(progressRingVariants.tone, 'primary'),
+  size: look(themeVariants['progress-ring'].size),
+  tone: options(themeVariants.tone, 'primary'),
   kind: options(['score', 'levels']),
   progress: options(['high', 'low', 'full']),
   mark: boolean(true),
@@ -39,7 +40,7 @@ export const progressRingStory = defineStory({
 
       return (
         <ProgressRing
-          size={size}
+          size={given(size)}
           tone={tone}
           value={value}
           {...(mark && { mark: PASS_MARK })}
@@ -58,7 +59,7 @@ export const progressRingStory = defineStory({
     return (
       <span className="group/ring flex flex-col items-center gap-2">
         <ProgressRing
-          size={size}
+          size={given(size)}
           tone={tone}
           value={level}
           max={LEVELS}
@@ -67,7 +68,7 @@ export const progressRingStory = defineStory({
           aria-label={`Level ${level} of ${LEVELS}`}
         >
           <IconTile
-            size={size === 'sm' ? 'sm' : 'md'}
+            size={size === 'sm' ? 'sm' : undefined}
             tone={tone === 'warning' ? 'warning' : 'primary'}
           >
             <AwardIcon aria-hidden />

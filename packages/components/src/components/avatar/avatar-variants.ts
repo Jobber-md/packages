@@ -1,14 +1,4 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/*
- * Avatar's axes, in a module of their own: the playground's catalog reads the lists without the
- * parts.
- */
-
-/** Each axis's values, for the playground's controls. */
-export const avatarVariants = {
-  size: ['sm', 'md', 'lg'],
-} as const;
-
-/** 32, 36 or 48 px: a row, a header, a profile. */
-export type AvatarSize = VariantOf<'avatar', 'size', (typeof avatarVariants.size)[number]>;
+/** How large it is, by the app's names. */
+export type AvatarSize = SlotVariant<'avatar', 'size'>;

@@ -4,8 +4,8 @@ import {
   MeterLabel,
   MeterTrack,
   MeterValue,
-  meterVariants,
 } from '@jobber-space/components/meter';
+import { themeVariants } from '@jobber-space/components/variants';
 
 import { playgroundLocale } from '#/lib/locale';
 
@@ -13,7 +13,7 @@ import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(meterVariants.tone, 'primary'),
+  tone: options(themeVariants.tone, 'primary'),
   value: options(['72', '25', '100']),
   label: text('Score'),
   showValue: boolean(true),

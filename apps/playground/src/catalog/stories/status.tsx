@@ -1,16 +1,17 @@
 import { BellIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
-import { Status, StatusIndicator, statusVariants } from '@jobber-space/components/status';
+import { Status, StatusIndicator } from '@jobber-space/components/status';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, options, text } from '../controls';
+import { attributes, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(statusVariants.tone, 'neutral'),
-  placement: options(statusVariants.placement, 'inline'),
-  size: options(statusVariants.size, 'md'),
-  overflow: options(statusVariants.overflow, 'truncate'),
+  tone: options(themeVariants.tone, 'neutral'),
+  placement: look(themeVariants['status-indicator'].layout),
+  size: look(themeVariants.status.size),
+  overflow: look(themeVariants.status.layout),
   label: text('Published'),
 };
 
@@ -27,16 +28,16 @@ export const statusStory = defineStory({
     placement === 'corner' ? (
       <Button variant="ghost" tone="neutral" aria-label={`Notifications: ${label}`}>
         <BellIcon aria-hidden />
-        <StatusIndicator tone={tone} size={size} placement="corner" />
+        <StatusIndicator tone={tone} size={given(size)} layout="corner" />
       </Button>
     ) : (
-      <Status tone={tone} size={size} overflow={overflow}>
+      <Status tone={tone} size={given(size)} layout={given(overflow)}>
         <StatusIndicator />
         {label}
       </Status>
     ),
   code: (values) =>
     values.placement === 'corner'
-      ? `<Button variant="ghost" tone="neutral" aria-label="Notifications: ${values.label}">\n  <BellIcon aria-hidden />\n  <StatusIndicator${attributes(controls, values, ['tone', 'size'])} placement="corner" />\n</Button>`
-      : `<Status${attributes(controls, values, ['tone', 'size', 'overflow'])}>\n  <StatusIndicator />\n  ${values.label}\n</Status>`,
+      ? `<Button variant="ghost" tone="neutral" aria-label="Notifications: ${values.label}">\n  <BellIcon aria-hidden />\n  <StatusIndicator${attributes(controls, values, ['tone', 'size'])} layout="corner" />\n</Button>`
+      : `<Status${attributes(controls, values, ['tone', 'size', 'overflow'], { overflow: 'layout' })}>\n  <StatusIndicator />\n  ${values.label}\n</Status>`,
 });

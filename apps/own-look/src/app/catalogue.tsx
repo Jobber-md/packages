@@ -207,7 +207,7 @@ export function Catalogue() {
             <SidebarTrigger label="Fold the desk" />
             <p>
               Nine books are due. <TextLink href="#rules">The rules</TextLink> and{' '}
-              <TextLink underline="dotted" href="#fines">
+              <TextLink variant="dotted" href="#fines">
                 the fines
               </TextLink>
               .
@@ -229,13 +229,13 @@ export function Catalogue() {
             <TableHeader>
               <TableRow>
                 <TableHead>Title</TableHead>
-                <TableHead kind="fact">Copies</TableHead>
+                <TableHead variant="number">Copies</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               <TableRow>
                 <TableCell>The night bakery</TableCell>
-                <TableCell kind="fact">4</TableCell>
+                <TableCell variant="number">4</TableCell>
               </TableRow>
             </TableBody>
           </Table>

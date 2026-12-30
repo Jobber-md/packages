@@ -104,7 +104,7 @@ export function OwnFields() {
       {/* @ts-expect-error The field takes a number that must be there, not one with a none. */}
       <PortField field={form.field('limit')} label="Limit" />
       {/* The Field's other props are its own. */}
-      <FormField field={form.field('limit')} orientation="responsive" disabled>
+      <FormField field={form.field('limit')} layout="responsive" disabled>
         {({ value }) => value?.toFixed()}
       </FormField>
       {/* @ts-expect-error The name is the path's, not the caller's. */}

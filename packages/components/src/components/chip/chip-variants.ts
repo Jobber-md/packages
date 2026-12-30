@@ -1,22 +1,16 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/*
- * Chip's axes, apart from chip.tsx: that file is a client module, and a server component (the
- * playground's catalog) gets only a reference from it, not the lists. They go on ChipGroup.
+/**
+ * How a chip looks before it's pressed, by the app's names: `subtle` in the theme is a light layer
+ * of the text's colour.
  */
+export type ChipVariant = SlotVariant<'chip-group', 'variant'>;
 
-/** Each axis's values, for the playground's controls. */
-export const chipVariants = {
-  variant: ['outline', 'subtle'],
-  tone: ['primary', 'neutral'],
-  size: ['sm', 'md'],
-} as const;
+/**
+ * How a pressed chip stands out, by the app's names: the brand's colour in the theme, or `neutral`,
+ * the inverse surface.
+ */
+export type ChipTone = SlotVariant<'chip-group', 'tone'>;
 
-/** How a chip looks before it's pressed: white with a border, or a light layer of the text's colour. */
-export type ChipVariant = VariantOf<'chip', 'variant', (typeof chipVariants.variant)[number]>;
-
-/** How a pressed chip stands out: the brand's colour, or the inverse surface. */
-export type ChipTone = VariantOf<'chip', 'tone', (typeof chipVariants.tone)[number]>;
-
-/** 28 or 32 px tall. */
-export type ChipSize = VariantOf<'chip', 'size', (typeof chipVariants.size)[number]>;
+/** How tall it is, by the app's names. */
+export type ChipSize = SlotVariant<'chip-group', 'size'>;

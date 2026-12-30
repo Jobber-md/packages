@@ -115,8 +115,8 @@
     [data-slot='tour-next'],
     [data-slot='tour-skip']
   ):focus-visible,
-  [data-slot='link-overlay-link'][data-focus='text']:focus-visible,
-  [data-slot='table-cell'][data-kind='name'] > a:focus-visible {
+  [data-slot='link-overlay-link'][data-variant='text']:focus-visible,
+  [data-slot='table-cell'][data-variant='name'] > a:focus-visible {
     outline-style: solid;
     outline-width: 2px;
     outline-offset: 2px;

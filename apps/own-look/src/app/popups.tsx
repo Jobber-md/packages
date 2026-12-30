@@ -247,7 +247,7 @@ export function Popups() {
       <AudioPlayer
         src="/note.mp3"
         aria-label="A note"
-        size="compact"
+        compact
         variant="strip"
         waveform={[0.5, 0.8, 0.3]}
       />

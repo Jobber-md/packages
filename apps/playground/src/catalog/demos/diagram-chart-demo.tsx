@@ -19,6 +19,7 @@ import {
   createDiagramController,
 } from '@jobber-space/components/diagram';
 import type {
+  DiagramBackground,
   DiagramInsets,
   DiagramLayoutNode,
   DiagramMoveKey,
@@ -147,7 +148,7 @@ export function DiagramChartDemo({
   places,
 }: {
   wheel: 'pan' | 'zoom';
-  background: 'dots' | 'lines' | 'none';
+  background: DiagramBackground | undefined;
   places: 'layout' | 'positions';
 }) {
   const [teams, setTeams] = useState(initialTeams);

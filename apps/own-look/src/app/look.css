@@ -419,7 +419,7 @@ main > ul > li {
   border-left: 4px double var(--ink);
   padding-left: 1rem;
 
-  &[data-align='reply'] {
+  &[data-layout='reply'] {
     justify-self: end;
     border-right: 4px double var(--ink);
     border-left: 0;

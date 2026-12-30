@@ -4,7 +4,7 @@
  * `data-variant` reaches the rows by selector, so they stay server components. Needs
  * tokens.css.
  *
- * `plain` (the default): rows on a card's own padding, each one's hover reaching a little past the
+ * without a variant: rows on a card's own padding, each one's hover reaching a little past the
  * text (the list bleeds by its rows' inset). `divided`: rules between the rows, padded to the edge
  * of a flush card or a TableFrame.
  *
@@ -18,7 +18,7 @@
     min-width: 0;
     flex-direction: column;
 
-    &:is(:not([data-variant]), [data-variant='plain']) {
+    &:not([data-variant]) {
       margin-inline: calc(var(--row-padding, 0.5rem) * -1);
     }
 

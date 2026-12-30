@@ -1,14 +1,12 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const emptyVariants = {
-  size: ['section', 'page'],
-  layout: ['centered', 'inline'],
-  variant: ['plain', 'muted'],
-} as const;
+/** The room around it, by the app's names: `page` in the theme fills a page. */
+export type EmptySize = SlotVariant<'empty', 'size'>;
 
-export type EmptySize = VariantOf<'empty', 'size', (typeof emptyVariants.size)[number]>;
+/**
+ * How its parts stand, by the app's names: one under the other in the theme, or `inline`, in a row.
+ */
+export type EmptyLayout = SlotVariant<'empty', 'layout'>;
 
-export type EmptyLayout = VariantOf<'empty', 'layout', (typeof emptyVariants.layout)[number]>;
-
-export type EmptyVariant = VariantOf<'empty', 'variant', (typeof emptyVariants.variant)[number]>;
+/** How it looks, by the app's names: `muted` in the theme stands on a tint. */
+export type EmptyVariant = SlotVariant<'empty', 'variant'>;

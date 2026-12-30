@@ -1,19 +1,13 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const tableVariants = {
-  layout: ['table', 'cards'],
-  size: ['md', 'sm'],
-  kind: ['default', 'name', 'meta', 'fact', 'check', 'menu'],
-} as const;
+/** The table's layout, by the app's names: `cards` in the theme is a block per row on a phone. */
+export type TableLayout = SlotVariant<'table', 'layout'>;
 
-/** The table's shape on a phone: a table (the default), or a block per row (`cards`). */
-export type TableLayout = VariantOf<'table', 'layout', (typeof tableVariants.layout)[number]>;
+/** The rows' room, by the app's names: `sm` in the theme is dense, for a long list read across. */
+export type TableSize = SlotVariant<'table', 'size'>;
 
-/**
- * The rows' room: `md` (the default) or `sm`, dense, for a long list read across.
- */
-export type TableSize = VariantOf<'table', 'size', (typeof tableVariants.size)[number]>;
+/** What a column's heading stands over, by the app's names; see TableHead. */
+export type TableHeadVariant = SlotVariant<'table-head', 'variant'>;
 
-/** What a cell holds; see TableCell. */
-export type TableCellKind = VariantOf<'table', 'kind', (typeof tableVariants.kind)[number]>;
+/** What a cell holds, by the app's names; see TableCell. */
+export type TableCellVariant = SlotVariant<'table-cell', 'variant'>;

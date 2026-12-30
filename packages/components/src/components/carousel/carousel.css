@@ -1,8 +1,8 @@
 /*
  * Carousel: ui-sdk's slides that scroll natively and snap, with the kit's arrows, dots and play
  * button, on ui-sdk's slots. Its parts share one grid cell with the viewport
- * (`data-controls="overlay"`, over a picture) or take a row under it (`below`, the default,
- * beside cards), wherever they are in the markup; `data-effect="scale"` shrinks and dims the
+ * (`data-layout="overlay"`, over a picture) or take a row under it (without one,
+ * beside cards), wherever they are in the markup; `data-variant="scale"` shrinks and dims the
  * slides leaving the view. Both go on the root, and ui-sdk's `data-orientation` there turns the
  * arrows and dots for slides that go up and down. Needs tokens.css.
  *
@@ -22,12 +22,12 @@
     display: grid;
     min-width: 0;
 
-    &[data-controls='overlay'] {
+    &[data-layout='overlay'] {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr);
     }
 
-    &:is(:not([data-controls]), [data-controls='below']) {
+    &:not([data-layout]) {
       grid-template-columns: auto 1fr auto auto;
       column-gap: 0.5rem;
       row-gap: 0.75rem;
@@ -50,7 +50,7 @@
       cursor: grabbing;
     }
 
-    [data-slot='carousel']:is(:not([data-controls]), [data-controls='below']) & {
+    [data-slot='carousel']:not([data-layout]) & {
       grid-column: 1 / -1;
     }
   }
@@ -66,7 +66,7 @@
         var(--ui-carousel-per-view)
     );
 
-    [data-slot='carousel'][data-effect='scale'] & {
+    [data-slot='carousel'][data-variant='scale'] & {
       overflow: clip;
     }
   }
@@ -84,7 +84,7 @@
     );
     height: 100%;
 
-    [data-slot='carousel'][data-effect='scale'] & {
+    [data-slot='carousel'][data-variant='scale'] & {
       @media (prefers-reduced-motion: no-preference) {
         scale: calc(1 - 0.08 * var(--ui-carousel-away));
         opacity: calc(1 - 0.45 * var(--ui-carousel-away));
@@ -128,7 +128,7 @@
      * Over a picture, an opaque surface even when hovered or pressed, where the outline's
      * translucent grey would sink into a dark picture; above the slides, in their grid cell.
      */
-    [data-slot='carousel'][data-controls='overlay'] & {
+    [data-slot='carousel'][data-layout='overlay'] & {
       z-index: 10;
       grid-column-start: 1;
       grid-row-start: 1;
@@ -161,13 +161,13 @@
     }
   }
 
-  [data-slot='carousel'][data-controls='overlay'] [data-slot='carousel-previous'] {
+  [data-slot='carousel'][data-layout='overlay'] [data-slot='carousel-previous'] {
     margin-inline-start: 0.75rem;
     align-self: center;
     justify-self: flex-start;
   }
 
-  [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical']
+  [data-slot='carousel'][data-layout='overlay'][data-orientation='vertical']
     [data-slot='carousel-previous'] {
     margin-inline-start: 0;
     margin-top: 0.75rem;
@@ -175,19 +175,18 @@
     justify-self: center;
   }
 
-  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
-    [data-slot='carousel-previous'] {
+  [data-slot='carousel']:not([data-layout]) [data-slot='carousel-previous'] {
     grid-column-start: 1;
     grid-row-start: 2;
   }
 
-  [data-slot='carousel'][data-controls='overlay'] [data-slot='carousel-next'] {
+  [data-slot='carousel'][data-layout='overlay'] [data-slot='carousel-next'] {
     margin-inline-end: 0.75rem;
     align-self: center;
     justify-self: flex-end;
   }
 
-  [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical']
+  [data-slot='carousel'][data-layout='overlay'][data-orientation='vertical']
     [data-slot='carousel-next'] {
     margin-inline-end: 0;
     margin-bottom: 0.75rem;
@@ -195,21 +194,19 @@
     justify-self: center;
   }
 
-  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
-    [data-slot='carousel-next'] {
+  [data-slot='carousel']:not([data-layout]) [data-slot='carousel-next'] {
     grid-column-start: 4;
     grid-row-start: 2;
   }
 
-  [data-slot='carousel'][data-controls='overlay'] [data-slot='carousel-play-toggle'] {
+  [data-slot='carousel'][data-layout='overlay'] [data-slot='carousel-play-toggle'] {
     margin-inline-end: 0.75rem;
     margin-top: 0.75rem;
     align-self: flex-start;
     justify-self: flex-end;
   }
 
-  [data-slot='carousel']:is(:not([data-controls]), [data-controls='below'])
-    [data-slot='carousel-play-toggle'] {
+  [data-slot='carousel']:not([data-layout]) [data-slot='carousel-play-toggle'] {
     grid-column-start: 3;
     grid-row-start: 2;
   }
@@ -224,7 +221,7 @@
     }
 
     /* On a picture of any colour: the dots sit on a pill of the surface, over the slides. */
-    [data-slot='carousel'][data-controls='overlay'] & {
+    [data-slot='carousel'][data-layout='overlay'] & {
       z-index: 10;
       grid-column-start: 1;
       grid-row-start: 1;
@@ -242,7 +239,7 @@
       backdrop-filter: blur(8px);
     }
 
-    [data-slot='carousel'][data-controls='overlay'][data-orientation='vertical'] & {
+    [data-slot='carousel'][data-layout='overlay'][data-orientation='vertical'] & {
       margin-inline-end: 0.75rem;
       margin-bottom: 0;
       align-self: center;
@@ -251,7 +248,7 @@
       padding-block: 0.625rem;
     }
 
-    [data-slot='carousel']:is(:not([data-controls]), [data-controls='below']) & {
+    [data-slot='carousel']:not([data-layout]) & {
       grid-column-start: 2;
       grid-row-start: 2;
       justify-self: center;

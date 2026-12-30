@@ -47,7 +47,7 @@
     background-size: calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1))
       calc(var(--ui-diagram-gap) * var(--diagram-zoom, 1));
 
-    &:is(:not([data-variant]), [data-variant='dots']) {
+    &:not([data-variant]) {
       --ui-diagram-gap: var(--diagram-grid-gap, 20px);
       background-image: radial-gradient(
         circle,
@@ -142,7 +142,7 @@
     }
   }
 
-  /* The line, dashed (`data-variant`) or heavier (`data-weight`) as the edge says. */
+  /* The line, dashed (`data-variant`) or heavier (`data-size`) as the edge says. */
   [data-slot='diagram-edge'] {
     stroke: currentcolor;
     stroke-width: var(--diagram-edge-width, 1.5);
@@ -151,7 +151,7 @@
       stroke-dasharray: 4 4;
     }
 
-    &[data-weight='strong'] {
+    &[data-size='strong'] {
       stroke-width: var(--diagram-edge-strong-width, 2.5);
     }
   }

@@ -29,7 +29,7 @@
      * On the brand's strip: white with no border, and its focus ring is the one of a control on
      * the brand, 2px and apart from it. An invalid one keeps its red border and ring.
      */
-    &[data-surface='brand'] {
+    &[data-variant='brand'] {
       &:focus-within {
         outline-style: solid;
         outline-width: 2px;

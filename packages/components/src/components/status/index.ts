@@ -1,8 +1,8 @@
-export { Status, StatusIndicator, statusVariants } from './status.js';
+export { Status, StatusIndicator } from './status.js';
 export type {
   StatusIndicatorProps,
-  StatusOverflow,
-  StatusPlacement,
+  StatusLayout,
+  StatusIndicatorLayout,
   StatusProps,
   StatusSize,
 } from './status.js';

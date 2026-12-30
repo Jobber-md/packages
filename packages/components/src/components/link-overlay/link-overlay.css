@@ -9,13 +9,13 @@
 
 @layer components {
   /*
-   * Where keyboard focus shows (`data-focus`). `card` (as without one): around the whole card, its
+   * Where keyboard focus shows (`data-variant`). Without one: around the whole card, its
    * own gap away, rounded as a card is: the card's own radius (`--ui-card-radius`, which a project's
    * --card-radius sets), --radius-lg on a root that isn't a Card. `row`: inside the row's edges
    * (a list's rows touch each other). `text`: on the link's text, underlined on hover, as a
    * table's name is.
    */
-  [data-slot='link-overlay-link']:is(:not([data-focus]), [data-focus='card']) {
+  [data-slot='link-overlay-link']:not([data-variant]) {
     outline-style: none;
 
     &::after {
@@ -30,7 +30,7 @@
     }
   }
 
-  [data-slot='link-overlay-link'][data-focus='row'] {
+  [data-slot='link-overlay-link'][data-variant='row'] {
     outline-style: none;
 
     &:focus-visible::after {
@@ -41,7 +41,7 @@
     }
   }
 
-  [data-slot='link-overlay-link'][data-focus='text'] {
+  [data-slot='link-overlay-link'][data-variant='text'] {
     border-radius: var(--radius-sm);
     text-underline-offset: 4px;
 

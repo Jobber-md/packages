@@ -1,12 +1,14 @@
 import type { ComponentProps } from 'react';
 
-import type { DataListOrientation, DataListSize } from './data-list-variants.js';
+import type { Given } from '#/sdk/loose.js';
+
+import type { DataListLayout, DataListSize } from './data-list-variants.js';
 
 export interface DataListProps extends ComponentProps<'dl'> {
-  /** Each label above its value (`vertical`, the default) or beside it (`horizontal`). */
-  orientation?: DataListOrientation | undefined;
-  /** The type and the gaps: md by default. */
-  size?: DataListSize | undefined;
+  /** Each label above its value without one, or beside it (`horizontal`). */
+  layout?: Given<DataListLayout>;
+  /** The type and the gaps. */
+  size?: Given<DataListSize>;
 }
 
 /**
@@ -20,14 +22,14 @@ export interface DataListProps extends ComponentProps<'dl'> {
  *   </DataListItem>
  * </DataList>
  *
- * <DataList orientation="horizontal">…</DataList>  // the label beside its value
+ * <DataList layout="horizontal">…</DataList>  // the label beside its value
  * ```
  *
  * Orientation and size are set on the root only; the items, labels and values follow it. Its
  * look is CSS (data-list.css), by the root's `data-*`.
  */
-export function DataList({ orientation, size, ...props }: DataListProps) {
-  return <dl data-slot="data-list" data-orientation={orientation} data-size={size} {...props} />;
+export function DataList({ layout, size, ...props }: DataListProps) {
+  return <dl data-slot="data-list" data-layout={layout} data-size={size} {...props} />;
 }
 
 /** One label and its value. */

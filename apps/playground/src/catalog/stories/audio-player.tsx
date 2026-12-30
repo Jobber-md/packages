@@ -1,12 +1,12 @@
-import { audioPlayerVariants } from '@jobber-space/components/audio-player';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { AudioPlayerDemo } from '../demos/audio-player-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(audioPlayerVariants.size, 'full'),
-  variant: options(audioPlayerVariants.variant, 'card'),
+  compact: boolean(),
+  variant: look(themeVariants['audio-player'].variant),
   waveform: options(['file', 'given', 'none']),
   skipSeconds: options(['10', '5', '15']),
 };
@@ -20,14 +20,14 @@ export const audioPlayerStory = defineStory({
   module: '@jobber-space/components/audio-player',
   imports: 'AudioPlayer, createAudioPlayerController',
   controls,
-  render: ({ size, variant, waveform, skipSeconds }) => (
+  render: ({ compact, variant, waveform, skipSeconds }) => (
     <AudioPlayerDemo
-      size={size}
-      variant={variant}
+      compact={compact}
+      variant={given(variant)}
       waveform={waveform}
       skipSeconds={Number(skipSeconds)}
     />
   ),
   code: (values) =>
-    `const [player] = useState(() => createAudioPlayerController());\n\n<AudioPlayer src={recording} controller={player} onTimeChange={setAt}${attributes(controls, values, ['size', 'variant'])}${values.waveform === 'given' ? ' waveform={peaks}' : values.waveform === 'none' ? ' waveform={false}' : ''}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.seekAndPlay(line.start)}>…</button>`,
+    `const [player] = useState(() => createAudioPlayerController());\n\n<AudioPlayer src={recording} controller={player} onTimeChange={setAt}${attributes(controls, values, ['compact', 'variant'])}${values.waveform === 'given' ? ' waveform={peaks}' : values.waveform === 'none' ? ' waveform={false}' : ''}${values.skipSeconds === '10' ? '' : ` skipSeconds={${values.skipSeconds}}`} />\n<button onClick={() => player.seekAndPlay(line.start)}>…</button>`,
 });

@@ -5,8 +5,8 @@ import {
   CodeBlockFooter,
   CodeBlockHeader,
   CodeBlockTitle,
-  codeBlockVariants,
 } from '@jobber-space/components/code-block';
+import { themeVariants } from '@jobber-space/components/variants';
 
 import { CopyButton } from '#/components/copy-button';
 
@@ -14,8 +14,8 @@ import { boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(codeBlockVariants.tone, 'neutral'),
-  maxHeight: options(codeBlockVariants.maxHeight, 'none'),
+  tone: options(themeVariants.tone, 'neutral'),
+  maxHeight: options(['none', '9rem', '16rem', '24rem'], 'none'),
   wrap: boolean(true),
   text: options(['payload', 'command']),
   header: boolean(true),
@@ -68,7 +68,7 @@ export const codeBlockStory = defineStory({
           <CodeBlockActions>{copy}</CodeBlockActions>
         )}
         <CodeBlockContent
-          maxHeight={maxHeight}
+          maxHeight={maxHeight === 'none' ? undefined : maxHeight}
           wrap={wrap}
           aria-label={text === 'payload' ? 'Payload' : 'Command'}
         >

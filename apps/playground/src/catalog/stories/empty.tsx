@@ -7,19 +7,19 @@ import {
   EmptyDescription,
   EmptyHeader,
   EmptyTitle,
-  emptyVariants,
 } from '@jobber-space/components/empty';
-import { IconTile, iconTileVariants } from '@jobber-space/components/icon-tile';
+import { IconTile } from '@jobber-space/components/icon-tile';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options, text } from '../controls';
+import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(emptyVariants.size, 'section'),
-  layout: options(emptyVariants.layout, 'centered'),
-  variant: options(emptyVariants.variant, 'plain'),
+  size: look(themeVariants.empty.size),
+  layout: look(themeVariants.empty.layout),
+  variant: look(themeVariants.empty.variant),
   fill: boolean(false),
-  tone: options(iconTileVariants.tone, 'neutral'),
+  tone: options(themeVariants.tone, 'neutral'),
   icon: boolean(true),
   action: boolean(true),
   title: text('No tests yet'),
@@ -40,9 +40,14 @@ export const emptyStory = defineStory({
   controls,
   render: ({ size, layout, variant, fill, tone, icon, action, title, description }) => (
     <div className="flex min-h-56 w-full max-w-lg flex-col">
-      <Empty size={size} layout={layout} variant={variant} fill={fill}>
+      <Empty size={given(size)} layout={given(layout)} variant={given(variant)} fill={fill}>
         {icon && (
-          <IconTile variant="soft" tone={tone} size={iconSize(layout, size)} radius="full">
+          <IconTile
+            variant="soft"
+            tone={tone}
+            size={iconSize(layout, size)}
+            className="rounded-full"
+          >
             <ClipboardListIcon aria-hidden />
           </IconTile>
         )}
@@ -61,5 +66,5 @@ export const emptyStory = defineStory({
     </div>
   ),
   code: (values) =>
-    `<Empty${attributes(controls, values, ['size', 'layout', 'variant', 'fill'])}>\n${values.icon ? `  <IconTile variant="soft"${attributes(controls, values, ['tone'])} size="${iconSize(values.layout, values.size)}" radius="full">\n    <ClipboardListIcon aria-hidden />\n  </IconTile>\n` : ''}  <EmptyHeader>\n    <EmptyTitle>${values.title}</EmptyTitle>\n    <EmptyDescription>${values.description}</EmptyDescription>\n  </EmptyHeader>${values.action ? '\n  <EmptyActions>…</EmptyActions>' : ''}\n</Empty>`,
+    `<Empty${attributes(controls, values, ['size', 'layout', 'variant', 'fill'])}>\n${values.icon ? `  <IconTile variant="soft"${attributes(controls, values, ['tone'])} size="${iconSize(values.layout, values.size)}" className="rounded-full" >\n    <ClipboardListIcon aria-hidden />\n  </IconTile>\n` : ''}  <EmptyHeader>\n    <EmptyTitle>${values.title}</EmptyTitle>\n    <EmptyDescription>${values.description}</EmptyDescription>\n  </EmptyHeader>${values.action ? '\n  <EmptyActions>…</EmptyActions>' : ''}\n</Empty>`,
 });

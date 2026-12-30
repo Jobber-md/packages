@@ -6,7 +6,7 @@ import { Children, createContext, isValidElement, use } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { ComboboxSize } from './combobox-variants.js';
 
@@ -146,8 +146,8 @@ export type ComboboxInputProps = Loose<
   triggerLabel?: string | undefined;
   /** The clear button's name and tooltip: "Clear" by default. */
   clearLabel?: string | undefined;
-  /** The field's height alone: sm 32, md 36 (the default), lg 40 px. Among chips, ComboboxChips' `size`. */
-  size?: ComboboxSize | undefined;
+  /** The field's height alone: 36 without one, sm 32, lg 40 px. Among chips, ComboboxChips' `size`. */
+  size?: Given<ComboboxSize>;
 };
 
 /**
@@ -403,7 +403,7 @@ export function ComboboxCreate(props: Loose<ComponentProps<typeof Headless.Combo
 export function ComboboxChips({
   size,
   ...props
-}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: ComboboxSize | undefined }) {
+}: Loose<ComponentProps<typeof Headless.ComboboxChips>> & { size?: Given<ComboboxSize> }) {
   return (
     <InChipsContext value>
       <Headless.ComboboxChips {...defined(props)} data-size={size} />

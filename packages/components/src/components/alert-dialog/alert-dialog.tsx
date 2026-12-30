@@ -5,7 +5,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { reportingFailures } from '#/sdk/reporting-failures.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
@@ -56,8 +56,8 @@ export function AlertDialogContent<Payload = unknown>({
   size,
   ...props
 }: ComponentProps<typeof Headless.AlertDialogContent<Payload>> & {
-  /** sm 24rem, for a short question with its answers side by side; md 32rem in the theme, as without one. */
-  size?: AlertDialogSize | undefined;
+  /** sm 24rem, for a short question with its answers side by side; 32rem without one, in the theme. */
+  size?: Given<AlertDialogSize>;
 }) {
   return (
     <>
@@ -122,7 +122,7 @@ export interface AlertDialogActionProps extends Omit<
   'value' | 'action' | 'children'
 > {
   /** `danger` for what deletes, archives or takes something away; the theme's primary without one. */
-  tone?: AlertDialogActionTone | undefined;
+  tone?: Given<AlertDialogActionTone>;
   /**
    * The work, run inside the dialog. It resolves `true` once done, and the dialog closes;
    * `false` when it failed and has said why (a toast), and the dialog stays open for another

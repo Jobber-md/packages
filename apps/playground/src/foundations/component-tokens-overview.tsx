@@ -156,7 +156,7 @@ export function Overview() {
           <MessageHeader>Agent</MessageHeader>
           <MessageBubble tone="primary">Is Tuesday at nine still good for you?</MessageBubble>
         </Message>
-        <Message align="end">
+        <Message layout="end">
           <MessageBubble>Yes, it is.</MessageBubble>
         </Message>
       </div>

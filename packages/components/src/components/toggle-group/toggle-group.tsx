@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { ToggleGroupVariant } from './toggle-group-variants.js';
 
@@ -19,7 +19,7 @@ export type ToggleGroupProps<Value extends string = string> = Loose<
    * How it looks alone: `segmented`, one control of segments (the theme's look without one), or
    * `separate`, a row of toggle buttons. Whether a choice can be taken back is `deselectable`.
    */
-  variant?: ToggleGroupVariant | undefined;
+  variant?: Given<ToggleGroupVariant>;
 };
 
 /**

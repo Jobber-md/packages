@@ -7,10 +7,13 @@ import { DialogContent } from '@jobber-space/components/dialog';
 import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup } from '@jobber-space/components/input-group';
+import { Meter } from '@jobber-space/components/meter';
 import { ProgressRing } from '@jobber-space/components/progress-ring';
+import { Table, TableCell, TableHead } from '@jobber-space/components/table';
 import { Tabs } from '@jobber-space/components/tabs';
 import { TextLink } from '@jobber-space/components/text-link';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
+import type { VariantValues } from '@jobber-space/components/variants';
 
 export const own = (
   <>
@@ -20,12 +23,14 @@ export const own = (
     <ProgressRing size="seal" value={1} />
     <DialogContent size="folio" />
     <AlertDialogAction tone="alarm" />
+    <TableHead variant="number" />
+    <TableCell variant="number" />
     <AudioPlayer src="" variant="strip" />
     <Tabs variant="notes" />
-    <TextLink underline="dotted" />
-    <Field orientation="ledger" />
+    <TextLink variant="dotted" />
+    <Field layout="ledger" />
     <Input size="headline" />
-    <InputGroup surface="ledger" />
+    <InputGroup variant="ledger" />
   </>
 );
 
@@ -36,7 +41,7 @@ export const themes = (
     {/* @ts-expect-error a tone of the kit's theme */}
     <Button tone="primary" />
     {/* @ts-expect-error a variant of the kit's theme */}
-    <ToggleGroup variant="segmented" />
+    <ToggleGroup variant="separate" />
     {/* @ts-expect-error a tone of the kit's theme, on a mark too */}
     <Badge tone="danger" />
     {/* @ts-expect-error a size of the kit's theme */}
@@ -45,17 +50,30 @@ export const themes = (
     <DialogContent size="xl" />
     {/* @ts-expect-error a tone of the kit's theme, on an answer */}
     <AlertDialogAction tone="danger" />
+    {/* @ts-expect-error a tone of this app's, on a part it has no rule for */}
+    <Meter tone="alarm" value={1} aria-label="Pages read" />
+    {/* @ts-expect-error an axis this app names no value for */}
+    <Button size="sm" />
+    {/* @ts-expect-error a part this app names nothing for */}
+    <Table layout="cards" />
+    {/* @ts-expect-error a cell of the kit's theme */}
+    <TableCell variant="meta" />
     {/* @ts-expect-error a variant of the kit's theme */}
-    <AudioPlayer src="" variant="card" />
+    <AudioPlayer src="" variant="bare" />
     {/* @ts-expect-error a variant of the kit's theme */}
     <Tabs variant="line" />
-    {/* @ts-expect-error an underline of the kit's theme */}
-    <TextLink underline="hover" />
-    {/* @ts-expect-error an orientation of the kit's theme */}
-    <Field orientation="horizontal" />
+    {/* @ts-expect-error a variant of the kit's theme */}
+    <TextLink variant="hover" />
+    {/* @ts-expect-error a layout of the kit's theme */}
+    <Field layout="horizontal" />
     {/* @ts-expect-error a size of the kit's theme */}
     <Input size="lg" />
-    {/* @ts-expect-error a surface of the kit's theme */}
-    <InputGroup surface="brand" />
+    {/* @ts-expect-error a variant of the kit's theme */}
+    <InputGroup variant="brand" />
   </>
 );
+
+type Loose = VariantValues<{ button: { variant: string[] } }>;
+
+// @ts-expect-error a list without `as const` names no value, where `string` would let a typo in
+export const loose: Loose['button']['variant'] = 'underlined';

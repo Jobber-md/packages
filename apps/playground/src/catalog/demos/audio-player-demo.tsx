@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { AudioPlayer, createAudioPlayerController } from '@jobber-space/components/audio-player';
+import type { AudioPlayerVariant } from '@jobber-space/components/audio-player';
 import { Message, MessageBubble, MessageHeader } from '@jobber-space/components/message';
 
 /* An invented call's lines: who speaks, from when, and what. */
@@ -91,13 +92,13 @@ const peaks = Array.from({ length: 80 }, (_, bar) => {
 export function AudioPlayerDemo({
   waveform,
   skipSeconds,
-  size,
+  compact,
   variant,
 }: {
   waveform: 'file' | 'given' | 'none';
   skipSeconds: number;
-  size: 'full' | 'compact';
-  variant: 'card' | 'bare';
+  compact: boolean;
+  variant: AudioPlayerVariant | undefined;
 }) {
   const [recording] = useState(invent);
   const [at, setAt] = useState(0);
@@ -111,7 +112,7 @@ export function AudioPlayerDemo({
         onTimeChange={setAt}
         waveform={waveform === 'given' ? peaks : waveform === 'file'}
         skipSeconds={skipSeconds}
-        size={size}
+        compact={compact}
         variant={variant}
       />
       <ol aria-label="Transcript" className="flex flex-col gap-1">
@@ -119,7 +120,7 @@ export function AudioPlayerDemo({
           const agent = line.who === 'Agent';
 
           return (
-            <Message key={line.start} align={agent ? 'start' : 'end'} render={<li />}>
+            <Message key={line.start} layout={agent ? undefined : 'end'} render={<li />}>
               {/* As in a messenger: the speaker over the first line of a run. */}
               {lines[index - 1]?.who === line.who ? null : (
                 <MessageHeader>{line.who}</MessageHeader>

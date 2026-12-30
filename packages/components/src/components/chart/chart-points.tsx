@@ -5,10 +5,11 @@ import * as HeadlessTooltip from '@ui-sdk/react/tooltip';
 import { createContext, use, useRef, useState } from 'react';
 import type { ComponentProps, ReactNode, RefObject } from 'react';
 
+import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import { bandVars, valueAtVars } from './chart-scale.js';
-import type { ChartHighlight } from './chart-variants.js';
+import type { ChartPointVariant } from './chart-variants.js';
 
 /** The point's column, which its tooltip finds its highest value in. Set once, never changes. */
 const TriggerContext = createContext<RefObject<HTMLButtonElement | null> | null>(null);
@@ -75,7 +76,7 @@ export interface ChartPointTriggerProps extends Omit<
    * or its band tinted (`band`). Without one the theme draws the line, and the band in a
    * ColumnChart or a BarChart.
    */
-  highlight?: ChartHighlight | undefined;
+  variant?: Given<ChartPointVariant>;
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
   index: number;
   /** How many categories, when not the plot's (ChartPlot's `count`). */
@@ -95,7 +96,7 @@ export interface ChartPointTriggerProps extends Omit<
 export function ChartPointTrigger({
   index,
   count,
-  highlight,
+  variant,
   children,
   ...props
 }: ChartPointTriggerProps) {
@@ -109,7 +110,7 @@ export function ChartPointTrigger({
       style={bandVars(index, count)}
       {...props}
     >
-      <span data-slot="chart-point-crosshair" data-highlight={highlight} aria-hidden />
+      <span data-slot="chart-point-crosshair" data-variant={variant} aria-hidden />
       {children}
     </HeadlessTooltip.TooltipTrigger>
   );

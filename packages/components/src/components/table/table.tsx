@@ -1,12 +1,19 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
-import type { TableCellKind, TableLayout, TableSize } from './table-variants.js';
+import type { Given } from '#/sdk/loose.js';
+
+import type {
+  TableCellVariant,
+  TableHeadVariant,
+  TableLayout,
+  TableSize,
+} from './table-variants.js';
 
 export interface TableProps extends ComponentProps<'table'> {
-  /** Its shape on a phone: a table (the default), or a block per row (`cards`). */
-  layout?: TableLayout | undefined;
-  /** The rows' room: `md` (the default) or `sm`, dense, for a long list read across. */
-  size?: TableSize | undefined;
+  /** How it is laid out: the theme's `cards` is a block per row on a phone. */
+  layout?: Given<TableLayout>;
+  /** The rows' room: the theme's `sm` is dense, for a long list read across. */
+  size?: Given<TableSize>;
   /**
    * How tall the table may grow (`24rem`, `60vh`): past it the body scrolls under its head,
    * which stays in view. Without it the page scrolls the table.
@@ -15,7 +22,7 @@ export interface TableProps extends ComponentProps<'table'> {
 }
 
 /**
- * `layout="cards"` for a management list: on a phone the rows become blocks (see the cells' `kind`).
+ * `layout="cards"` for a management list: on a phone the rows become blocks (see the cells' `variant`).
  *
  * A data table, part by part: plain HTML table elements, styled. No hooks, so
  * server components render it; rows come from mapping the data at the call site.
@@ -38,7 +45,7 @@ export interface TableProps extends ComponentProps<'table'> {
  * ```
  *
  * Its look is CSS (table.css), by the table's `data-layout` and `data-size` and the cells'
- * `data-kind`.
+ * `data-variant`.
  */
 export function Table({ layout, size, maxHeight, ...props }: TableProps) {
   return (
@@ -71,26 +78,26 @@ export function TableRow(props: ComponentProps<'tr'>) {
 
 export interface TableHeadProps extends ComponentProps<'th'> {
   /** `check` or `menu` for the column of checkboxes or of ⋯, as its cells. */
-  kind?: TableCellKind | undefined;
+  variant?: Given<TableHeadVariant>;
 }
 
-/** A column heading; pass `scope="col"` (the default here). `kind="check"` / `"menu"` as its cells. */
-export function TableHead({ kind, scope = 'col', ...props }: TableHeadProps) {
-  return <th data-slot="table-head" data-kind={kind} scope={scope} {...props} />;
+/** A column heading; pass `scope="col"` (the default here). `variant="check"` / `"menu"` as its cells. */
+export function TableHead({ variant, scope = 'col', ...props }: TableHeadProps) {
+  return <th data-slot="table-head" data-variant={variant} scope={scope} {...props} />;
 }
 
 export interface TableCellProps extends ComponentProps<'td'> {
   /** What it holds, which the theme lays out by: text without one. */
-  kind?: TableCellKind | undefined;
+  variant?: Given<TableCellVariant>;
 }
 
 /**
- * What the cell holds: `name` (the row's name; a link inside covers the row),
+ * What the cell holds, in the theme's names: `name` (the row's name; a link inside covers the row),
  * `meta` (a secondary value: a date, a count), `fact` (the main fact a phone
  * shows under the name, as the status), `check` (the row's checkbox), `menu` (its ⋯).
  */
-export function TableCell({ kind, ...props }: TableCellProps) {
-  return <td data-slot="table-cell" data-kind={kind} {...props} />;
+export function TableCell({ variant, ...props }: TableCellProps) {
+  return <td data-slot="table-cell" data-variant={variant} {...props} />;
 }
 
 export function TableCaption(props: ComponentProps<'caption'>) {

@@ -1,53 +1,34 @@
 import type { ComponentProps } from 'react';
 
-import { tones } from '#/styles/tone.js';
+import type { Given } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const iconTileVariants = {
-  variant: ['outline', 'soft', 'solid'],
-  tone: tones,
-  size: ['xs', 'sm', 'md', 'lg', 'xl'],
-  radius: ['md', 'full'],
-} as const;
+/**
+ * How it looks, by the app's names: inside a border in the theme, `soft`, a tint of its colour, or
+ * `solid`.
+ */
+export type IconTileVariant = SlotVariant<'icon-tile', 'variant'>;
 
-/** How it looks: inside a border, a tint of its colour, or filled. */
-export type IconTileVariant = VariantOf<
-  'iconTile',
-  'variant',
-  (typeof iconTileVariants.variant)[number]
->;
-
-/** 24 to 56 px. */
-export type IconTileSize = VariantOf<'iconTile', 'size', (typeof iconTileVariants.size)[number]>;
-
-/** A square's corners or a circle. */
-export type IconTileRadius = VariantOf<
-  'iconTile',
-  'radius',
-  (typeof iconTileVariants.radius)[number]
->;
+/** How large it is, by the app's names: 24 to 56 px in the theme. */
+export type IconTileSize = SlotVariant<'icon-tile', 'size'>;
 
 export interface IconTileProps extends ComponentProps<'span'> {
-  /** How it looks: outline by default, soft (a tint of its colour) or solid. */
-  variant?: IconTileVariant | undefined;
+  /** How it looks: in a border without one, soft (a tint of its colour) or solid. */
+  variant?: Given<IconTileVariant>;
   /** What it means, and its colours: neutral by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'icon-tile'>>;
   /** 24 to 56 px: md (40) by default. */
-  size?: IconTileSize | undefined;
-  /** A square's corners (`md`, the default) or a circle. */
-  radius?: IconTileRadius | undefined;
+  size?: Given<IconTileSize>;
 }
 
 /** An icon in a tile, in a tone. Its look is CSS (icon-tile.css), by its `data-*`. */
-export function IconTile({ variant, tone, size, radius, ...props }: IconTileProps) {
+export function IconTile({ variant, tone, size, ...props }: IconTileProps) {
   return (
     <span
       data-variant={variant}
       data-tone={tone}
       data-size={size}
-      data-radius={radius}
       {...props}
       data-slot="icon-tile"
     />

@@ -28,6 +28,11 @@ const cases = [
     "document.querySelector(\"[data-slot='card'][data-size='md']\");\n",
     /:is\(:not\(\[data-size\]\),\[data-size='md'\]\)/,
   ],
+  [
+    'variants.mjs',
+    'import { Card } from \'@jobber-space/components/card\';\n<Card align="center" />;\n',
+    /<Card layout="centered" \/>/,
+  ],
 ];
 
 for (const [name, source, moved] of cases) {

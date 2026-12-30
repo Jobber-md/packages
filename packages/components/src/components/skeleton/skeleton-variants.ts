@@ -1,41 +1,12 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const skeletonVariants = {
-  surface: ['page', 'brand'],
-  textSize: [
-    'xs',
-    'sm',
-    'base',
-    'lg',
-    'xl',
-    '2xl',
-    'text-sm',
-    'body',
-    'heading-3',
-    'heading-2',
-    'heading-1',
-  ],
-  controlSize: ['sm', 'md', 'lg', 'xl'],
-} as const;
+/**
+ * How it looks, by the app's names: `brand` in the theme is a lighter layer, on the brand's strip.
+ */
+export type SkeletonVariant = SlotVariant<'skeleton', 'variant'>;
 
-/** Where it stands: the page (the default) or the brand's strip. */
-export type SkeletonSurface = VariantOf<
-  'skeleton',
-  'surface',
-  (typeof skeletonVariants.surface)[number]
->;
+/** The line's height, by the app's names: those of its type in the theme. */
+export type TextSkeletonSize = SlotVariant<'text-skeleton', 'size'>;
 
-/** A line's height and its bar's, as text of that size (skeleton.css). */
-export type TextSkeletonSize = VariantOf<
-  'skeleton',
-  'textSize',
-  (typeof skeletonVariants.textSize)[number]
->;
-
-/** A control's height (`--height-control-*`). */
-export type ControlSkeletonSize = VariantOf<
-  'skeleton',
-  'controlSize',
-  (typeof skeletonVariants.controlSize)[number]
->;
+/** The control's height, by the app's names. */
+export type ControlSkeletonSize = SlotVariant<'control-skeleton', 'size'>;

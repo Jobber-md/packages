@@ -1,5 +1,6 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
+import type { Given } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
 
 import type { ProgressRingSize } from './progress-ring-variants.js';
@@ -11,10 +12,10 @@ const CENTRE = 32;
 const SEGMENT_GAP = 5;
 
 export interface ProgressRingProps extends ComponentProps<'span'> {
-  /** 64, 80 or 96 px across: md by default. */
-  size?: ProgressRingSize | undefined;
+  /** 80 px across without one, 64 (`sm`) or 96 (`lg`). */
+  size?: Given<ProgressRingSize>;
   /** The arc's colour: primary by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'progress-ring'>>;
   value: number;
   /** 100 by default. */
   max?: number;

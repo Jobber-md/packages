@@ -1,7 +1,7 @@
 /*
  * A component page's controls: a prop each, its choices and its value when the page opens. A
- * component's variants come off its `<name>Variants` (`options(buttonVariants.tone, 'primary')`), so
- * a value added to the kit shows up here without a line of the playground changing.
+ * component's variants come off the theme's lists (`look(themeVariants.button.size)`), so a value
+ * added to the kit shows up here without a line of the playground changing.
  */
 
 /** One of a few values. */
@@ -34,12 +34,30 @@ export type ControlValue = string | boolean;
 /** The values a story renders with, a key per control. */
 export type ControlValues<C extends Controls> = { [Key in keyof C]: ValueOf<C[Key]> };
 
-/** One of a few values: a variant's (`buttonVariants.tone`), a part's prop, a demo's content. */
+/** One of a few values: a variant's (`tabsVariants.size`), a part's prop, a demo's content. */
 export function options<const Value extends string>(
   values: readonly [Value, ...Value[]],
   initial: Value = values[0],
 ): OptionsControl<Value> {
   return { kind: 'options', options: values, initial };
+}
+
+/** What a look's control shows for a part given no variant, whose look has no name. */
+const unnamed = 'default';
+
+/** A look by its names in the theme's lists (`themeVariants.button.size`), and the one without a name. */
+export function look<const Value extends string>(
+  values: readonly Value[],
+  initial: Value | typeof unnamed = unnamed,
+): OptionsControl<Value | typeof unnamed> {
+  return { kind: 'options', options: [unnamed, ...values], initial };
+}
+
+/** The value a part is given for a look's control: nothing for the one without a name. */
+export function given<Value extends string>(
+  value: Value,
+): Exclude<Value, typeof unnamed> | undefined {
+  return value === unnamed ? undefined : (value as Exclude<Value, typeof unnamed>);
 }
 
 export function boolean(initial = false): BooleanControl {

@@ -1,14 +1,11 @@
 import type { ComponentProps } from 'react';
 
-import { tones } from '#/styles/tone.js';
+import type { Given } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
-
-/** Each axis's values, for the playground's controls. */
-export const alertVariants = { tone: tones } as const;
 
 export interface AlertProps extends ComponentProps<'div'> {
   /** What it says, and its colours (its tone's tint and text): neutral by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'alert'>>;
 }
 
 /**

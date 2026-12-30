@@ -25,18 +25,23 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
 - **An icon the part draws itself is the CSS's:** an empty `*-icon` slot, a mask in the theme, children in its place.
   The drawings are in `styles/looks/icon.css`, a rule each whose list names the slots; the size is the component's. A
   drawing one popup or a player alone has is `--ui-icon` in its own file.
-- **An axis that isn't a look is written always** (a port's side, the way a ScrollFade scrolls), and `notLooks` in
-  `test/variants.test.mjs` says why it is one.
-- **The CSS says which value is the default:** the value with no rule of its own, or the one whose rule is
-  `&:is(:not([data-variant]), [data-variant='outline'])`. A part primary by default is also in the list of `styles/tones.css`.
+- **An axis that isn't a look is written always** (a port's side, the way a ScrollFade scrolls), its values the kit's and
+  the same in every app: a union, or a `<name>Variants` list where the playground offers them.
+- **The look without a value has no name:** it is the slot's own rule, or `&:not([data-variant])` where the others must not
+  take it. A part primary by default is also in the list of `styles/tones.css`.
 - **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, and
   the line's thickness is `--ui-progress-ring-line`.
-- **Its types come from `VariantOf`** (`src/variants`), and its theme values are in `ThemeVariants`.
+- **Its types come from `SlotVariant`** (`src/variants`), by its `data-slot`, on `variant`, `tone`, `size` and `layout`
+  alone, and the theme's values are in `themeVariants`, held to the CSS by `checkVariants`; a value that is the slot's own
+  look, with no rule, is `plain` there. A tone is `Tone<'<slot>'>`, the slot being the one its colour is drawn on. A prop of
+  these types is `Given<…>` (`sdk/loose.ts`): in an app that names nothing the type is `never`. A slot that shows another
+  part's variant (a tab, a skeleton) is in `partOf` of `check-variants.ts`.
 - **What it needs to work is in `styles/required.css`,** without a token or a colour; the rest is in its `<name>.css`, which
   stands on `foundation.css` alone, not on another component's file.
-- **`test/variants.test.mjs` holds each value to a rule in the CSS.**
-- **A default that goes, or a slot renamed, is in `codemod/defaults.mjs`,** since a selector of an app's that named it
-  breaks with no error.
+- **`test/variants.test.mjs` holds the theme's lists to the axes the parts take,** and `test/check-variants.test.mjs` each
+  value to a rule in the CSS.
+- **An axis or a value renamed is in `codemod/variants.mjs`, a slot in `codemod/defaults.mjs`,** since a selector of an app's
+  that named it breaks with no error.
 - `apps/own-look` draws it with no theme at all.
 
 ## A wrapper
@@ -210,8 +215,9 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   What every part starts from (no margin, padding or border, `border-box`, a button's inherited font) is `styles/base.css`,
   for `[data-slot]` alone (and the box of the looks that set a size, which an app's own element takes as classes), so a page without Tailwind's reset draws the kit the same: an element the kit draws with no
   slot of its own (an icon in a part that isn't a flex row) writes its `display`, margin and padding in the component. `styles.css` imports
-  every component's file after the tokens, the base and the shared looks; the axes' values are `<name>Variants` for the playground, in a module
-  without `'use client'` (`button-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
+  every component's file after the tokens, the base and the shared looks; the types of a part's look are in
+  `<name>-variants.ts`; the list of an axis that isn't a look stands there too, in a module without `'use client'`
+  (`sidebar-variants.ts`), or a server component gets a reference instead of the lists.- **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).
 - **A component ui-sdk doesn't ship** is our own primitive on core behaviours (`definePrimitive`, `createRovingFocus`,
@@ -228,8 +234,8 @@ app may leave out (README, "A look of your own"). The form's fields and the edit
   is, not by its length: parts that share helpers and are always rendered together stay in one `<name>.tsx`, not a
   file per part.
 - **Descriptions are JSDoc,** so an editor shows them on hover: what a component is and how it's used is a
-  `/** … */` on its root part (`ChipGroup`, `Contents`), with its example in a ` ```tsx ` fence; its axes' on its
-  `<name>Variants`, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
+  `/** … */` on its root part (`ChipGroup`, `Contents`), with its example in a ` ```tsx ` fence; its axes' on their
+  types, a primitive's on its export. `/* … */` stays for a note on code that isn't exported, and `//` inside
   a function or a class list.
 - **A saved preference** (`createPreference` or `createColorScheme`, kept in localStorage) lives in its component's
   `<name>.preference.ts` (`sidebar.preference.ts`: `sidebarPreference`; light and dark, `src/color-scheme/color-scheme.preference.ts`: `colorScheme`). It goes on `<html>`

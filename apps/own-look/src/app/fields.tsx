@@ -64,12 +64,12 @@ export function Fields() {
           <Input size="headline" defaultValue="Ana Example" />
           <FieldDescription>As it goes on the card.</FieldDescription>
         </Field>
-        <Field orientation="ledger" invalid>
+        <Field layout="ledger" invalid>
           <FieldLabel>Email</FieldLabel>
           <Input type="email" defaultValue="ana@example" />
           <FieldError match={true}>An address ends in a domain.</FieldError>
         </Field>
-        <Field orientation="ledger" disabled>
+        <Field layout="ledger" disabled>
           <FieldLabel>Card number</FieldLabel>
           <Input defaultValue="0042" />
         </Field>
@@ -125,7 +125,7 @@ export function Fields() {
             </AutocompleteList>
           </AutocompleteContent>
         </Autocomplete>
-        <InputGroup surface="ledger">
+        <InputGroup variant="ledger">
           <InputGroupAddon>No.</InputGroupAddon>
           <InputGroupInput aria-label="Shelf mark" defaultValue="B 12" />
           <InputGroupButton aria-label="Clear the shelf mark">clear</InputGroupButton>

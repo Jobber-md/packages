@@ -12,7 +12,7 @@ export default function AppLayout() {
       <SkipNav href="#content" />
       <nav aria-label="Main" className="flex gap-4 border-b border-neutral pb-3">
         {links.map((link) => (
-          <TextLink key={link} href={`#${link.toLowerCase()}`} underline="hover">
+          <TextLink key={link} href={`#${link.toLowerCase()}`} variant="hover">
             {link}
           </TextLink>
         ))}

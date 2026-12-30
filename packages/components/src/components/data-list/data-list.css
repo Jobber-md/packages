@@ -1,6 +1,6 @@
 /*
  * DataList: labelled values (a person's department, a test's terms, an audit entry's fields). The
- * root carries `data-orientation` and `data-size`, and the parts read them by selector, so the
+ * root carries `data-layout` and `data-size`, and the parts read them by selector, so the
  * variant is given once, on the root, and every part stays a server component. Needs tokens.css.
  *
  * - vertical: each label above its value, the pairs in a column;
@@ -61,7 +61,7 @@
       );
     }
 
-    &[data-orientation='horizontal'] {
+    &[data-layout='horizontal'] {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       column-gap: var(--ui-data-list-item-gap);
@@ -87,13 +87,13 @@
   [data-slot='data-list-item'] {
     min-width: 0;
 
-    [data-slot='data-list']:is(:not([data-orientation]), [data-orientation='vertical']) & {
+    [data-slot='data-list']:not([data-layout]) & {
       display: flex;
       flex-direction: column;
       row-gap: var(--ui-data-list-item-gap);
     }
 
-    [data-slot='data-list'][data-orientation='horizontal'] & {
+    [data-slot='data-list'][data-layout='horizontal'] & {
       /* Between the values of one label, when it has several. */
       row-gap: 0.25rem;
       grid-column: 1 / -1;
@@ -102,7 +102,7 @@
       align-items: baseline;
     }
 
-    [data-slot='data-list'][data-orientation='horizontal'][data-size='sm'] & {
+    [data-slot='data-list'][data-layout='horizontal'][data-size='sm'] & {
       row-gap: 0.125rem;
     }
   }

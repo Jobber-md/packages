@@ -46,7 +46,7 @@ export default function Usage() {
               <RowBody>
                 <RowTitle>
                   {/* The link covers the row: the whole row opens the document. */}
-                  <LinkOverlayLink focus="row" href={`#${document.id}`}>
+                  <LinkOverlayLink variant="row" href={`#${document.id}`}>
                     {document.title}
                   </LinkOverlayLink>
                 </RowTitle>

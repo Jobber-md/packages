@@ -129,7 +129,7 @@ export const chartColumnStory = defineStory({
               <ChartPoints aria-label="Calls by day">
                 {days.map((day, index) => (
                   <ChartPoint key={day.day}>
-                    <ChartPointTrigger index={index} aria-label={day.day} highlight="band">
+                    <ChartPointTrigger index={index} aria-label={day.day} variant="band">
                       <ChartPointMark
                         value={Math.max(...series.map((line) => valueOf(day, line.key)))}
                       />
@@ -171,5 +171,5 @@ export const chartColumnStory = defineStory({
     );
   },
   code: (values) =>
-    `const { max, min, ticks } = valueTicks(highest, { ${values.change ? 'min: lowest, ' : ''}integer: true });\n\n<ChartPlot max={max}${values.change ? ' min={min}' : ''} count={days.length} className="h-56">\n  <ChartAxisY>…</ChartAxisY>\n  <ChartPlotArea>\n    <ChartGrid>{ticks.map((tick) => <ChartGridLine key={tick} value={tick} />)}</ChartGrid>\n    <ChartColumns>\n      {days.map((day, index) => (\n        <ChartColumnGroup key={day.date} index={index}>\n          <ChartColumn value={day.dialled} color={chartSeriesColor(0)} />${values.series === '1' ? '' : '\n          <ChartColumn value={day.reached} color="var(--bg-success)" />'}\n        </ChartColumnGroup>\n      ))}\n    </ChartColumns>${values.points ? '\n    <ChartPoints aria-label="Calls by day">\n      <ChartPoint>\n        <ChartPointTrigger index={0} aria-label="Nov 1" highlight="band">\n          <ChartPointMark value={64} />\n        </ChartPointTrigger>\n        <ChartPointTooltip>…</ChartPointTooltip>\n      </ChartPoint>\n      …\n    </ChartPoints>' : ''}\n  </ChartPlotArea>\n  <ChartAxisX>…</ChartAxisX>\n</ChartPlot>`,
+    `const { max, min, ticks } = valueTicks(highest, { ${values.change ? 'min: lowest, ' : ''}integer: true });\n\n<ChartPlot max={max}${values.change ? ' min={min}' : ''} count={days.length} className="h-56">\n  <ChartAxisY>…</ChartAxisY>\n  <ChartPlotArea>\n    <ChartGrid>{ticks.map((tick) => <ChartGridLine key={tick} value={tick} />)}</ChartGrid>\n    <ChartColumns>\n      {days.map((day, index) => (\n        <ChartColumnGroup key={day.date} index={index}>\n          <ChartColumn value={day.dialled} color={chartSeriesColor(0)} />${values.series === '1' ? '' : '\n          <ChartColumn value={day.reached} color="var(--bg-success)" />'}\n        </ChartColumnGroup>\n      ))}\n    </ChartColumns>${values.points ? '\n    <ChartPoints aria-label="Calls by day">\n      <ChartPoint>\n        <ChartPointTrigger index={0} aria-label="Nov 1" variant="band">\n          <ChartPointMark value={64} />\n        </ChartPointTrigger>\n        <ChartPointTooltip>…</ChartPointTooltip>\n      </ChartPoint>\n      …\n    </ChartPoints>' : ''}\n  </ChartPlotArea>\n  <ChartAxisX>…</ChartAxisX>\n</ChartPlot>`,
 });

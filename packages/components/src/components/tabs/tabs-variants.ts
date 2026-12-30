@@ -1,17 +1,10 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/*
- * Tabs's axes, apart from tabs.tsx: that file is a client module, and a server component (a page,
- * the playground's catalog) gets only a reference from it, not the lists.
+/**
+ * How they look, by the app's names: a segmented control in the theme, or a `line` under the chosen
+ * one.
  */
+export type TabsVariant = SlotVariant<'tabs', 'variant'>;
 
-/** Each axis's values, for the playground's controls. */
-export const tabsVariants = {
-  variant: ['segmented', 'line'],
-  size: ['sm', 'md'],
-} as const;
-
-export type TabsVariant = VariantOf<'tabs', 'variant', (typeof tabsVariants.variant)[number]>;
-
-/** The tabs' height and type. */
-export type TabsSize = VariantOf<'tabs', 'size', (typeof tabsVariants.size)[number]>;
+/** The tabs' height and type, by the app's names. */
+export type TabsSize = SlotVariant<'tabs', 'size'>;

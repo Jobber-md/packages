@@ -32,7 +32,7 @@ import {
 import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { DateRangeBound, DateRangeCommit, DateRangeEnds } from './date-range-picker-value.js';
@@ -400,8 +400,8 @@ export function DateRangePickerDash(props: ComponentProps<'span'>) {
 export type DateRangePickerButtonProps = Loose<
   ComponentProps<typeof Headless.DatePickerTrigger>
 > & {
-  /** Its height, as a Button's: sm 32, md 36 (the default), lg 40 px. */
-  size?: DatePickerSize | undefined;
+  /** Its height, as a Button's: 36 without one, sm 32, lg 40 px. */
+  size?: Given<DatePickerSize>;
   /** Its text while no range is chosen: "Any date" unless given. */
   placeholder?: string | undefined;
 };

@@ -68,17 +68,17 @@ test('Alert: its tone on the root; its parts by slot alone', () => {
 test('IconTile: each axis it is given, and nothing for one it is not', () => {
   assert.equal(render(IconTile, {}), '<span data-slot="icon-tile"></span>');
   assert.equal(
-    render(IconTile, { variant: 'soft', tone: 'info', size: 'lg', radius: 'full' }),
-    '<span data-variant="soft" data-tone="info" data-size="lg" data-radius="full" data-slot="icon-tile"></span>',
+    render(IconTile, { variant: 'soft', tone: 'info', size: 'lg' }),
+    '<span data-variant="soft" data-tone="info" data-size="lg" data-slot="icon-tile"></span>',
   );
 });
 
-test('Status: overflow only when given; the indicator writes its own look', () => {
+test('Status: a layout only when given; the indicator writes its own look', () => {
   const html = render(Status, { tone: 'success' }, h(StatusIndicator), 'Published');
 
   assert.match(html, /^<span data-tone="success" data-slot="status">/);
   assert.match(html, /<span aria-hidden="true" data-slot="status-indicator"><\/span>Published/);
-  assert.match(render(Status, { overflow: 'wrap' }, 'x'), / data-overflow="wrap"/);
+  assert.match(render(Status, { layout: 'wrap' }, 'x'), / data-layout="wrap"/);
 });
 
 test('Input: no size of its own, the one given and the className on the element as they are', () => {
@@ -99,16 +99,16 @@ test('Textarea: its slot, and no class of the kit', () => {
 test("InputGroup: its look on the root; the input's slot is its own, not Input's", () => {
   const html = render(
     InputGroup,
-    { surface: 'brand', size: 'lg' },
+    { variant: 'brand', size: 'lg' },
     h(InputGroupAddon, null, '@'),
     h(InputGroupInput, { className: 'text-end' }),
     h(InputGroupButton, { 'aria-label': 'Clear' }),
   );
 
-  assert.match(html, /^<div data-surface="brand" data-size="lg" data-slot="input-group">/);
+  assert.match(html, /^<div data-variant="brand" data-size="lg" data-slot="input-group">/);
   assert.match(html, /<input class="text-end" data-slot="input-group-input"\/>/);
   assert.match(html, /<button data-slot="input-group-button" type="button" aria-label="Clear">/);
-  assert.doesNotMatch(render(InputGroup, {}), / data-surface=| data-size=/);
+  assert.doesNotMatch(render(InputGroup, {}), / data-variant=| data-size=/);
 });
 
 test("InputGroupInput in a Field keeps the Field's wiring with its own slot", () => {
@@ -150,8 +150,8 @@ test("OTPInput: its slots with no class of the kit's", () => {
 });
 
 /*
- * A component's axes (`buttonVariants`) are read by server code, the playground's catalog among
- * it: from a 'use client' module a server gets only a reference, not the lists.
+ * The axes that aren't a look (`sidebarVariants`) are read by server code, the playground's catalog
+ * among it: from a 'use client' module a server gets only a reference, not the lists.
  */
 test("every `<name>Variants` lives in a module that isn't a client one", async () => {
   const { readdirSync, readFileSync } = await import('node:fs');
@@ -173,5 +173,10 @@ test("every `<name>Variants` lives in a module that isn't a client one", async (
     }
   }
 
-  assert.ok(found.length >= 10, found.join(', '));
+  assert.deepEqual(found.toSorted(), [
+    'diagram-variants.js',
+    'scroll-fade-variants.js',
+    'separator-variants.js',
+    'sidebar-variants.js',
+  ]);
 });

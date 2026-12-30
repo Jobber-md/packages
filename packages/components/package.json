@@ -35,6 +35,10 @@
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
     },
+    "./check-variants": {
+      "types": "./dist/check-variants/index.d.ts",
+      "default": "./dist/check-variants/index.js"
+    },
     "./color-scheme": {
       "types": "./dist/color-scheme/index.d.ts",
       "default": "./dist/color-scheme/index.js"

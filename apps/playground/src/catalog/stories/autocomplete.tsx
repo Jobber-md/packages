@@ -5,15 +5,15 @@ import {
   AutocompleteInput,
   AutocompleteItem,
   AutocompleteList,
-  autocompleteVariants,
 } from '@jobber-space/components/autocomplete';
 import { Field, FieldLabel } from '@jobber-space/components/field';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(autocompleteVariants.size, 'md'),
+  size: look(themeVariants['autocomplete-input'].size),
   trigger: boolean(),
   clear: boolean(true),
   disabled: boolean(),
@@ -42,7 +42,7 @@ export const autocompleteStory = defineStory({
       <FieldLabel>Campaign</FieldLabel>
       <Autocomplete items={campaigns} defaultValue="Retention calls" disabled={disabled}>
         <AutocompleteInput
-          size={size}
+          size={given(size)}
           placeholder="Type a campaign"
           showClear={clear}
           clearLabel="Clear campaign"

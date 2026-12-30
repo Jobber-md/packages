@@ -1,19 +1,15 @@
-import {
-  ControlSkeleton,
-  Skeleton,
-  skeletonVariants,
-  TextSkeleton,
-} from '@jobber-space/components/skeleton';
+import { ControlSkeleton, Skeleton, TextSkeleton } from '@jobber-space/components/skeleton';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, options } from '../controls';
+import { attributes, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 // Two parts, both with a `size`: renamed here, back to `size` in the code.
 const controls = {
   part: options(['text', 'control', 'block']),
-  textSize: options(skeletonVariants.textSize, 'sm'),
+  textSize: options(themeVariants['text-skeleton'].size, 'sm'),
   lines: options(['1', '3']),
-  controlSize: options(skeletonVariants.controlSize, 'md'),
+  controlSize: look(themeVariants['control-skeleton'].size),
 };
 
 export const skeletonStory = defineStory({
@@ -27,7 +23,7 @@ export const skeletonStory = defineStory({
   render: ({ part, textSize, lines, controlSize }) => (
     <div className="w-72" aria-busy>
       {part === 'text' && <TextSkeleton size={textSize} lines={Number(lines)} />}
-      {part === 'control' && <ControlSkeleton size={controlSize} />}
+      {part === 'control' && <ControlSkeleton size={given(controlSize)} />}
       {part === 'block' && <Skeleton className="h-32 w-full" />}
     </div>
   ),

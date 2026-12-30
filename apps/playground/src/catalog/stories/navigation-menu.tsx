@@ -6,16 +6,16 @@ import {
   NavigationMenuList,
   NavigationMenuTrigger,
   NavigationMenuViewport,
-  navigationMenuVariants,
 } from '@jobber-space/components/navigation-menu';
+import { themeVariants } from '@jobber-space/components/variants';
 
 import { cn } from '#/lib/cn';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(navigationMenuVariants.variant, 'default'),
+  variant: look(themeVariants['navigation-menu-link'].variant),
   current: boolean(true),
 };
 
@@ -49,7 +49,9 @@ export const navigationMenuStory = defineStory({
           <NavigationMenuList className={cn(bar && 'h-full items-stretch')}>
             {groups.map((group) => (
               <NavigationMenuItem key={group.label}>
-                <NavigationMenuTrigger variant={variant}>{group.label}</NavigationMenuTrigger>
+                <NavigationMenuTrigger variant={given(variant)}>
+                  {group.label}
+                </NavigationMenuTrigger>
                 <NavigationMenuContent>
                   <div className="flex w-48 flex-col">
                     {group.links.map((link) => (
@@ -62,7 +64,7 @@ export const navigationMenuStory = defineStory({
               </NavigationMenuItem>
             ))}
             <NavigationMenuItem>
-              <NavigationMenuLink variant={variant} href="#" current={current}>
+              <NavigationMenuLink variant={given(variant)} href="#" current={current}>
                 Reports
               </NavigationMenuLink>
             </NavigationMenuItem>

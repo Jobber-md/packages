@@ -1,5 +1,5 @@
 /*
- * Chip: a round filter that stays pressed, in a row of them (ChipGroup). `md` is 32 px (a small
+ * Chip: a round filter that stays pressed, in a row of them (ChipGroup). One without a size is 32 px (a small
  * control), `sm` 28 px.
  *
  * `variant` is how a chip looks before it's pressed: `outline` white with a border, for the grey
@@ -121,10 +121,7 @@
      * colour itself the ink would let the page or the strip show through, and as a layer that
      * fades the label above it would seem to jump.
      */
-    &:where(
-      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']) *,
-      :not([data-slot='chip-group'] *)
-    ) {
+    &:where([data-slot='chip-group']:not([data-variant]) *, :not([data-slot='chip-group'] *)) {
       border-color: var(--chip-outline-border, var(--border-neutral));
       background-color: var(--chip-outline-bg, var(--surface));
       color: var(--chip-outline-text, var(--text-neutral));
@@ -216,11 +213,7 @@
      * apart from the white chips around on the grey page, and reads as the one not pressed.
      */
     &:where(
-      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']):is(
-          :not([data-tone]),
-          [data-tone='primary']
-        )
-        *,
+      [data-slot='chip-group']:not([data-variant]):is(:not([data-tone]), [data-tone='primary']) *,
       :not([data-slot='chip-group'] *)
     ) {
       &[data-pressed] {
@@ -261,10 +254,7 @@
     transition-duration: var(--transition-duration-fast);
     transition-timing-function: var(--ease-out);
 
-    &:where(
-      [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']) *,
-      :not([data-slot='chip-group'] *)
-    ) {
+    &:where([data-slot='chip-group']:not([data-variant]) *, :not([data-slot='chip-group'] *)) {
       color: var(--chip-count-text, var(--text-neutral-muted));
     }
 
@@ -279,11 +269,7 @@
       }
 
       &:where(
-        [data-slot='chip-group']:is(:not([data-variant]), [data-variant='outline']):is(
-            :not([data-tone]),
-            [data-tone='primary']
-          )
-          *,
+        [data-slot='chip-group']:not([data-variant]):is(:not([data-tone]), [data-tone='primary']) *,
         :not([data-slot='chip-group'] *)
       ) {
         color: var(--chip-selected-text, var(--text-on-primary));

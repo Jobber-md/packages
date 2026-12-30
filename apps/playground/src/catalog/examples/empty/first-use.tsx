@@ -21,7 +21,7 @@ export default function FirstUse() {
       </CardHeader>
       <CardContent>
         <Empty>
-          <IconTile variant="soft" tone="primary" size="lg" radius="full">
+          <IconTile variant="soft" tone="primary" size="lg" className="rounded-full">
             <FileTextIcon aria-hidden />
           </IconTile>
           <EmptyHeader>

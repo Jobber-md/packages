@@ -168,7 +168,7 @@
 
   /*
    * What a hovered or focused point shows across the plot: a line through its values
-   * (`data-highlight="line"`, as without one), or its whole band tinted (`band`, as without one
+   * (`data-variant="line"`, as without one), or its whole band tinted (`band`, as without one
    * among a ColumnChart's or a BarChart's columns).
    */
   [data-slot='chart-point-crosshair'] {
@@ -184,8 +184,8 @@
       opacity: 1;
     }
 
-    &:is(:not([data-highlight]), [data-highlight='line']):not(
-        :where([data-frame='columns'] :not([data-highlight]))
+    &:is(:not([data-variant]), [data-variant='line']):not(
+        :where([data-frame='columns'] :not([data-variant]))
       ) {
       background-color: var(--chart-crosshair-bg, var(--border-control));
 
@@ -200,7 +200,7 @@
       }
     }
 
-    &:is([data-highlight='band'], :where([data-frame='columns'] :not([data-highlight]))) {
+    &:is([data-variant='band'], :where([data-frame='columns'] :not([data-variant]))) {
       border-radius: var(--chart-band-radius, var(--radius-sm));
       background-color: var(--chart-band-bg, var(--bg-neutral-subtle));
 

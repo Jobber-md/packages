@@ -1,13 +1,14 @@
 import { MailIcon, MessageSquareIcon, PhoneIcon } from 'lucide-react';
 
-import { Radio, radioVariants } from '@jobber-space/components/radio';
+import { Radio } from '@jobber-space/components/radio';
 import { RadioGroup } from '@jobber-space/components/radio-group';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(radioVariants.variant, 'check'),
+  variant: look(themeVariants.radio.variant),
   disabled: boolean(),
 };
 

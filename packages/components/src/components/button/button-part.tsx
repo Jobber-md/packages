@@ -7,11 +7,10 @@ import { useEffect, useState } from 'react';
 import type { MouseEvent, ReactNode, Ref } from 'react';
 
 import { Spinner } from '#/components/spinner/spinner.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { isPromiseLike } from '#/sdk/reporting-failures.js';
-import type { Tone } from '#/styles/tone.js';
 
-import type { ButtonRounded, ButtonSize, ButtonVariant } from './button-variants.js';
+import type { ButtonSize, ButtonTone, ButtonVariant } from './button-variants.js';
 
 /** What `className`, `style`, `render` and children of a function read. */
 export type ButtonState = {
@@ -23,13 +22,11 @@ export type ButtonState = {
 
 export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'>> & {
   /** How it looks: the theme's base look, solid, without one. */
-  variant?: ButtonVariant | undefined;
+  variant?: Given<ButtonVariant>;
   /** What it means, and its colours: the theme's primary without one. */
-  tone?: Tone | undefined;
+  tone?: Given<ButtonTone>;
   /** 32, 36, 40 or 44 px tall in the theme: md without one. */
-  size?: ButtonSize | undefined;
-  /** A text button's corners (`md`, as without one) or round: an icon button's circle, a pill. */
-  rounded?: ButtonRounded | undefined;
+  size?: Given<ButtonSize>;
   /**
    * Holds it pending from outside, for work it doesn't start itself: a form's submit button
    * while the form sends, a button whose mutation runs elsewhere. The same state as an
@@ -50,7 +47,7 @@ export type ButtonProps = Loose<Omit<PartProps<'button', ButtonState>, 'onClick'
 };
 
 /** What a button of another part is given: a Button's props without its look, which the part's slot has. */
-export type ButtonPartProps = Omit<ButtonProps, 'variant' | 'tone' | 'size' | 'rounded'>;
+export type ButtonPartProps = Omit<ButtonProps, 'variant' | 'tone' | 'size'>;
 
 /** How long a wait runs before a screen reader hears of it, as ui-sdk's buttons wait. */
 const PENDING_ANNOUNCE_DELAY = 1000;
@@ -66,7 +63,6 @@ export function ButtonPart({
   variant,
   tone,
   size,
-  rounded,
   loading = false,
   disabled = false,
   focusableWhenDisabled = false,
@@ -150,7 +146,6 @@ export function ButtonPart({
       'data-variant': variant,
       'data-tone': tone,
       'data-size': size,
-      'data-rounded': rounded,
       'data-slot': slot,
       onClick: press,
       children: content,

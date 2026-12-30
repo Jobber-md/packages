@@ -3,15 +3,15 @@ import {
   DataListItem,
   DataListItemLabel,
   DataListItemValue,
-  dataListVariants,
 } from '@jobber-space/components/data-list';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  orientation: options(dataListVariants.orientation, 'vertical'),
-  size: options(dataListVariants.size, 'md'),
+  layout: look(themeVariants['data-list'].layout),
+  size: look(themeVariants['data-list'].size),
   end: boolean(),
 };
 
@@ -31,8 +31,8 @@ export const dataListStory = defineStory({
   module: '@jobber-space/components/data-list',
   imports: 'DataList, DataListItem, DataListItemLabel, DataListItemValue',
   controls,
-  render: ({ orientation, size, end }) => (
-    <DataList orientation={orientation} size={size} className="w-72">
+  render: ({ layout, size, end }) => (
+    <DataList layout={given(layout)} size={given(size)} className="w-72">
       {facts.map(([label, value]) => (
         <DataListItem key={label}>
           <DataListItemLabel>{label}</DataListItemLabel>
@@ -44,5 +44,5 @@ export const dataListStory = defineStory({
     </DataList>
   ),
   code: (values) =>
-    `<DataList${attributes(controls, values, ['orientation', 'size'])}>\n  <DataListItem>\n    <DataListItemLabel>Department</DataListItemLabel>\n    <DataListItemValue${values.end ? ' className="text-end font-medium tabular-nums"' : ''}>Customer care · Hotline</DataListItemValue>\n  </DataListItem>\n  …\n</DataList>`,
+    `<DataList${attributes(controls, values, ['layout', 'size'])}>\n  <DataListItem>\n    <DataListItemLabel>Department</DataListItemLabel>\n    <DataListItemValue${values.end ? ' className="text-end font-medium tabular-nums"' : ''}>Customer care · Hotline</DataListItemValue>\n  </DataListItem>\n  …\n</DataList>`,
 });

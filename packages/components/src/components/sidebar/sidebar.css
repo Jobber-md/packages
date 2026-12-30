@@ -90,7 +90,7 @@
      * A white panel on the grey page, framed and raised, 8px off its edges but the page's,
      * which has its own. What a project may set: --sidebar-radius (--radius-lg otherwise).
      */
-    &:is(:not([data-variant]), [data-variant='floating']) {
+    &:not([data-variant]) {
       --ui-sidebar-r: var(--sidebar-radius, var(--radius-lg));
       margin: 0.5rem;
       border-color: var(--sidebar-border, var(--border-neutral));

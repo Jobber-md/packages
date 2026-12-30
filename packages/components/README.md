@@ -46,17 +46,24 @@ their own parts are drawn by the app (its README, "The look of the fields"). Eac
 | `theme/<x>.css`  | One component's look (`theme/drawer.css`), after `foundation.css`          |
 | `required.css`   | What the parts need to work, and no look; `foundation.css` brings it along |
 
-An app that writes a part's look itself does it by `data-slot`, and names its variants, which replace the theme's:
+An app that writes a part's look itself does it by `data-slot`, and names its variants under the same slot, once, in a
+list the types come from:
 
 ```ts
-import type { ThemeVariants } from '@jobber-space/components/variants';
+// variants.ts
+import type { VariantLists, VariantValues } from '@jobber-space/components/variants';
+
+export const variants = {
+  tone: ['neutral', 'danger'],
+  button: { variant: ['quiet'], size: ['sm', 'lg'] },
+  'table-cell': { variant: ['name', 'meta'] },
+} as const satisfies VariantLists;
 
 declare module '@jobber-space/components/variants' {
-  interface Variants {
-    button: { variant: 'ink' | 'quiet' };
-    toggleGroup: ThemeVariants['toggleGroup']; // the theme's, as without this line
-  }
+  interface Variants extends VariantValues<typeof variants> {}
 }
+
+declare global {} // `tsc --incremental` (Next.js sets it) checks the uses again when the list changes
 ```
 
 ```css
@@ -68,9 +75,44 @@ declare module '@jobber-space/components/variants' {
 }
 ```
 
-`<Button variant="solid">` is then a type error. A part writes on its element what it is given and nothing else, so the
-look without a variant is the slot's own rule. An axis that isn't declared keeps the theme's values. No type sees whether
-a value has its rule in the CSS.
+`<Button variant="solid">` is then a type error, and so is any value of a part the list doesn't name. A part writes on its
+element what it is given and nothing else, so the look without a variant is the slot's own rule and needs no name. Where
+it has one all the same, and so no rule, the list says which: `{ size: ['sm', 'md'], plain: { size: 'md' } }`.
+
+A look goes by four axes: `variant`, `tone`, `size` and `layout` (a table's rows as cards). The `tone` beside the parts is
+for every part, and its rule names none (`[data-tone='danger']`). A tone only some parts have a rule for stands in their
+own lists, `badge: { tone: ['danger'] }`, in place of the list for every part; `tone: []` leaves the rest with none.
+
+No type sees whether a value has its rule in the CSS, so a test does. `checkVariants` names each value with no rule, and
+each rule for a value nobody can write:
+
+```js
+// variants.test.mjs
+import { checkVariants } from '@jobber-space/components/check-variants';
+
+test('every variant has its rule', () => {
+  assert.deepEqual(checkVariants(variants, css), []); // css: the app's stylesheets, read as text
+});
+```
+
+Run it with the types, so a rule forgotten shows up where a value forgotten does:
+
+```json
+"typecheck": "tsc --noEmit && node --test src/variants.test.mjs"
+```
+
+It goes by the selectors, and a value passes while any rule still names it: a rule on the part's `data-slot` is that part's (`td` and `th` are a cell and a heading), and one
+that names no slot (`[data-size='xs']`) counts for any part, so it can hide a part that has none.
+
+The slot is the one the attribute is on, and the theme's lists have every one (`themeVariants`, from
+`@jobber-space/components/variants`): `dialog-content` for a dialog's size, `chip-group` for its chips' look,
+`select-trigger`, `date-picker-group`. Tabs are `tabs`, whose list, tab and indicator each have the attributes. A part that shows
+another's variant counts as it: a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
+
+What isn't a look is a prop of its own, the same in every app: an AudioPlayer's `compact`, a CodeBlockContent's
+`maxHeight`, the `side` a sidebar stands at.
+
+An app on the theme takes the theme's values whole: `interface Variants extends ThemeVariants {}`.
 
 The icons a part draws itself are the CSS's as well: an empty element with a slot (`dialog-close-icon`), which the theme
 draws as a mask, and children of the part replace.
@@ -376,22 +418,26 @@ A tone sets the nine `--tone-*` colours on its `data-tone`, the same nine the pr
 }
 ```
 
-Then the types. What an app declares for an axis replaces the theme's values, so it names those it keeps:
+Then the names, beside the theme's, which are lists too:
 
 ```ts
 // variants.ts
-import type { ThemeVariants } from '@jobber-space/components/variants';
+import { themeVariants } from '@jobber-space/components/variants';
+import type { VariantLists, VariantValues } from '@jobber-space/components/variants';
+
+export const variants = {
+  ...themeVariants,
+  tone: [...themeVariants.tone, 'premium'],
+  button: { ...themeVariants.button, size: [...themeVariants.button.size, '2xl'] },
+  input: { size: [...themeVariants.input.size, '2xl'] },
+} as const satisfies VariantLists;
 
 declare module '@jobber-space/components/variants' {
-  interface Variants {
-    tone: ThemeVariants['tone'] | 'premium';
-    button: { size: ThemeVariants['button']['size'] | '2xl' };
-    input: { size: ThemeVariants['input']['size'] | '2xl' };
-  }
+  interface Variants extends VariantValues<typeof variants> {}
 }
 ```
 
-Each field has a key of its own (`input`, `select`, `datePicker` …), though they share `--ui-input-*`.
+Each field has a key of its own (`input`, `select-trigger`, `date-picker-group` …), though they share `--ui-input-*`.
 
 ## Shared looks
 
@@ -557,6 +603,40 @@ An app with no `theme.config.ts` copies `bridge.css` alone, and `cn`'s config fr
 A `tailwind.css` or `/theme` import left behind fails the build. A utility whose key is in no `@theme` doesn't: it builds
 nothing, so look at the pages.
 
+## Moving to variants by slot
+
+An app names the variants of every part itself, by the part's `data-slot` ("A look of your own"), and a value it doesn't
+name is a type error. A look goes by `variant`, `tone`, `size` and `layout` alone, and the look a part has without a value has
+no name. First the app's list: an app on the theme adds `interface Variants extends ThemeVariants {}`, one with a look of
+its own writes its list, and `checkVariants` holds it to the CSS. Then a codemod does most of the move and lists what it leaves
+to a person:
+
+```sh
+node node_modules/@jobber-space/components/codemod/variants.mjs src --theme
+```
+
+`--theme` is for an app on the kit's theme: it takes out the names that are gone (`size="md"`). Without it they stay, since an
+app with a look of its own may have a rule for one.
+
+| Before                                                                     | Now                                                            |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `<TableCell kind>`, `<TableHead kind>`                                     | `variant`                                                      |
+| `<Card align="center">`                                                    | `layout="centered"`                                            |
+| `<Field orientation>`, `<FormField orientation>`, `<DataList orientation>` | `layout`                                                       |
+| `<Message align>`, `<Status overflow>`, `<StatusIndicator placement>`      | `layout`                                                       |
+| `<Carousel controls>`, `<Carousel effect>`                                 | `layout`, `variant`                                            |
+| `<InputGroup surface>`, `<Skeleton surface>`                               | `variant`                                                      |
+| `<TextLink underline>`, `<LinkOverlayLink focus>`                          | `variant`                                                      |
+| `<ChartPointTrigger highlight>`                                            | `variant`                                                      |
+| `<DiagramEdge weight>`                                                     | `size`                                                         |
+| `<AudioPlayer size="compact">`                                             | `compact`                                                      |
+| `<CodeBlockContent maxHeight="md">`                                        | `maxHeight="16rem"`, any length                                |
+| `<Button rounded="full">`, `<IconTile radius="full">`                      | `className="rounded-full"`                                     |
+| `buttonVariants`, `cardVariants` …                                         | `themeVariants.button`, `themeVariants.card`, from `/variants` |
+
+The attributes in CSS have the same names as the props (`data-kind` is `data-variant`). A selector that names no slot is left to
+a person, and so is a value an app hands on from a variable: the type error says where.
+
 ## Moving to parts with no look
 
 Since 0.0.14 a part writes `data-variant`, `data-tone`, `data-size` and the like only when it is given one, and the
@@ -612,7 +692,7 @@ pointer and with the sidebar folded.
 ## Moving off IconButton
 
 IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a
-text button of its size, round with `rounded="full"`; a corner `StatusIndicator` and the pending spinner keep it
+text button of its size, round with `className="rounded-full"`; a corner `StatusIndicator` and the pending spinner keep it
 square. A codemod does most of the move, then lists what it leaves to a person:
 
 ```sh

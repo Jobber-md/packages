@@ -34,8 +34,8 @@ component with its props as controls, and a page for the theme. It has no build,
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
   first values). The workbench shows one state at a time, the one its controls set; there is no grid of every variant (a document's examples, "Docs" below, are cases of use, not variants).
-- **Variants come off the kit:** a story takes a component's lists from its `<name>Variants`
-  (`options(buttonVariants.tone, 'primary')`, the default as the second), so a value added to the kit shows up here by
+- **Variants come off the kit:** a story takes a part's lists from the theme's, by its slot
+  (`look(themeVariants.button.size)`, handed on by `given(size)`, as the look without a value has no name), so a value added to the kit shows up here by
   itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in
   `code`). `boolean()` and `text()` are for props that aren't variants.
 - **The code is coloured** by `@tanstack/highlight` (`src/workbench/highlighter.ts`): only TSX is registered, its

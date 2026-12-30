@@ -375,7 +375,7 @@ h2 {
     background: none;
   }
 
-  &[data-size='compact'],
+  &[data-compact],
   & [data-slot='audio-player-controls'] {
     display: flex;
     align-items: center;

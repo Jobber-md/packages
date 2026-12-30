@@ -5,9 +5,9 @@ import { createContext, use } from 'react';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
-import type { CarouselControls, CarouselEffect } from './carousel-variants.js';
+import type { CarouselLayout, CarouselVariant } from './carousel-variants.js';
 
 export { createCarouselController } from '@ui-sdk/react/carousel';
 export type {
@@ -30,12 +30,12 @@ type CarouselName = { 'aria-label': string } | { 'aria-labelledby': string };
 export type CarouselProps = Loose<HeadlessCarouselProps> &
   CarouselName & {
     /**
-     * Where Previous, Next, the dots and the play button go: in a row under the slides (`below`,
-     * as without one, beside cards with text) or over them (`overlay`, a picture).
+     * Where Previous, Next, the dots and the play button go: in the theme a row under the slides,
+     * beside cards with text, or over them (`overlay`, a picture).
      */
-    controls?: CarouselControls | undefined;
+    layout?: Given<CarouselLayout>;
     /** How slides come and go as they scroll: `scale` shrinks and dims those leaving. */
-    effect?: CarouselEffect | undefined;
+    variant?: Given<CarouselVariant>;
   };
 
 /**
@@ -47,7 +47,7 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
  * controller (`createCarouselController()`) pages it from anywhere.
  *
  * ```tsx
- * <Carousel aria-label="Featured products" controls="overlay" loop>
+ * <Carousel aria-label="Featured products" layout="overlay" loop>
  *   <CarouselViewport>
  *     <CarouselContent>
  *       {products.map((product) => (
@@ -61,20 +61,20 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
  * </Carousel>
  * ```
  *
- * The look goes on the root, as `data-controls` and `data-effect` its parts read in CSS
- * (carousel.css): `controls` puts the arrows and dots over the slides or in a row under them,
- * `effect="scale"` shrinks and dims slides as they leave. How many slides show is
+ * The look goes on the root, as `data-layout` and `data-variant` its parts read in CSS
+ * (carousel.css): `layout="overlay"` puts the arrows and dots over the slides, where the theme has them in a row under them,
+ * `variant="scale"` shrinks and dims slides as they leave. How many slides show is
  * `--carousel-per-view` on the root (`className="[--carousel-per-view:1] md:[--carousel-per-view:3]"`),
  * the gap `--carousel-gap`. Vertical (`orientation="vertical"`), the viewport needs a height.
  * Each slide is named by its place ("2 of 5") unless it has an `aria-label` of its own.
  */
-export function Carousel({ controls, effect, ...props }: CarouselProps) {
+export function Carousel({ layout, variant, ...props }: CarouselProps) {
   return (
     <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
       <Headless.Carousel
         {...defined<HeadlessCarouselProps>(props)}
-        data-controls={controls}
-        data-effect={effect}
+        data-layout={layout}
+        data-variant={variant}
       />
     </ByPageContext>
   );

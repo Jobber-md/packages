@@ -59,11 +59,6 @@
       gap: 0;
       padding-inline: 0;
     }
-
-    /* Round, an icon button's or a pill's: a text button's corners by default (`md`). */
-    &[data-rounded='full'] {
-      border-radius: calc(infinity * 1px);
-    }
   }
 
   /*
@@ -77,10 +72,6 @@
 
     &[data-square] {
       width: var(--ui-button-height);
-    }
-
-    &[data-rounded='full'] {
-      border-radius: calc(infinity * 1px);
     }
   }
 }

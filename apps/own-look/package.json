@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3202",
-    "typecheck": "next typegen && tsc -p tsconfig.json --noEmit",
+    "typecheck": "next typegen && tsc -p tsconfig.json --noEmit && node --test src/variants.test.mjs",
     "lint": "oxlint",
-    "format": "oxfmt"
+    "format": "oxfmt",
+    "test": "node --test src/*.test.mjs"
   },
   "dependencies": {
     "@jobber-space/components": "workspace:*",

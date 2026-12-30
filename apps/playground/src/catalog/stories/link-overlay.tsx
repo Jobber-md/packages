@@ -2,11 +2,7 @@ import { StarIcon } from 'lucide-react';
 
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
-import {
-  LinkOverlay,
-  LinkOverlayLink,
-  linkOverlayVariants,
-} from '@jobber-space/components/link-overlay';
+import { LinkOverlay, LinkOverlayLink } from '@jobber-space/components/link-overlay';
 import {
   Table,
   TableBody,
@@ -17,12 +13,13 @@ import {
   TableRow,
 } from '@jobber-space/components/table';
 import { toast } from '@jobber-space/components/toast';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { options } from '../controls';
+import { look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  focus: options(linkOverlayVariants.focus, 'card'),
+  variant: look(themeVariants['link-overlay-link'].variant),
 };
 
 const course = { id: 'returns', title: 'Returns and refunds for the electronics client' };
@@ -34,9 +31,9 @@ const courses = [
 ];
 
 const code = {
-  card: `<LinkOverlay render={<article />} className="flex flex-col gap-2 rounded-lg border p-4">\n  <h3>\n    <LinkOverlayLink href="/courses/returns">Returns and refunds…</LinkOverlayLink>\n  </h3>\n  <p>3 of 8 steps</p>\n  <Button variant="ghost" tone="neutral" size="sm">Star</Button>\n</LinkOverlay>`,
-  row: `<ul className="rounded-lg border">\n  <LinkOverlay render={<li />} className="flex justify-between px-4 py-3">\n    <LinkOverlayLink href="/courses/returns" focus="row">Returns and refunds</LinkOverlayLink>\n    <span>3 of 8 steps</span>\n  </LinkOverlay>\n  …\n</ul>`,
-  text: `<TableRow>\n  <TableCell>\n    <LinkOverlayLink href="/courses/returns" focus="text">Returns and refunds</LinkOverlayLink>\n  </TableCell>\n  <TableCell>3 of 8 steps</TableCell>\n</TableRow>`,
+  default: `<LinkOverlay render={<article />} className="flex flex-col gap-2 rounded-lg border p-4">\n  <h3>\n    <LinkOverlayLink href="/courses/returns">Returns and refunds…</LinkOverlayLink>\n  </h3>\n  <p>3 of 8 steps</p>\n  <Button variant="ghost" tone="neutral" size="sm">Star</Button>\n</LinkOverlay>`,
+  row: `<ul className="rounded-lg border">\n  <LinkOverlay render={<li />} className="flex justify-between px-4 py-3">\n    <LinkOverlayLink href="/courses/returns" variant="row">Returns and refunds</LinkOverlayLink>\n    <span>3 of 8 steps</span>\n  </LinkOverlay>\n  …\n</ul>`,
+  text: `<TableRow>\n  <TableCell>\n    <LinkOverlayLink href="/courses/returns" variant="text">Returns and refunds</LinkOverlayLink>\n  </TableCell>\n  <TableCell>3 of 8 steps</TableCell>\n</TableRow>`,
 };
 
 export const linkOverlayStory = defineStory({
@@ -47,15 +44,15 @@ export const linkOverlayStory = defineStory({
   module: '@jobber-space/components/link-overlay',
   imports: 'LinkOverlay, LinkOverlayLink',
   controls,
-  render: ({ focus }) => {
-    if (focus === 'card') {
+  render: ({ variant }) => {
+    if (variant === 'default') {
       return (
         <LinkOverlay
           render={<article />}
           className="flex w-80 flex-col gap-2 rounded-lg border border-neutral bg-surface p-4 transition-colors duration-fast ease-out hover:border-control-hover"
         >
           <h3 className="text-md font-medium text-neutral">
-            <LinkOverlayLink href={`#${course.id}`} focus="card" className="line-clamp-2">
+            <LinkOverlayLink href={`#${course.id}`} className="line-clamp-2">
               {course.title}
             </LinkOverlayLink>
           </h3>
@@ -76,7 +73,7 @@ export const linkOverlayStory = defineStory({
       );
     }
 
-    if (focus === 'row') {
+    if (variant === 'row') {
       return (
         <ul className="flex w-96 flex-col rounded-lg border border-neutral bg-surface">
           {courses.map((item) => (
@@ -87,7 +84,7 @@ export const linkOverlayStory = defineStory({
             >
               <LinkOverlayLink
                 href={`#row-${item.id}`}
-                focus="row"
+                variant="row"
                 className="min-w-0 truncate text-md font-medium text-neutral"
               >
                 {item.title}
@@ -114,7 +111,7 @@ export const linkOverlayStory = defineStory({
                 <TableCell>
                   <LinkOverlayLink
                     href={`#table-${item.id}`}
-                    focus="text"
+                    variant="text"
                     className="font-medium text-neutral"
                   >
                     {item.title}
@@ -128,5 +125,5 @@ export const linkOverlayStory = defineStory({
       </TableFrame>
     );
   },
-  code: (values) => code[values.focus],
+  code: (values) => code[values.variant],
 });
