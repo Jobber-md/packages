@@ -120,7 +120,7 @@ export function AutocompleteTrigger({
 }
 
 export interface AutocompleteClearProps extends Loose<
-  Loose<ComponentProps<typeof Headless.AutocompleteClear>>
+  ComponentProps<typeof Headless.AutocompleteClear>
 > {
   /**
    * It has only an icon, so this is all a screen reader gets, and its tooltip: "Clear" by

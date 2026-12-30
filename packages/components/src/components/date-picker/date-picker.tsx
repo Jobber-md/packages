@@ -198,7 +198,7 @@ export function DatePickerInput({ end, render, onBlur, ...props }: DatePickerInp
     {
       render: (input, state) => (
         <Headless.DatePickerInput
-          {...mergeProps(input, defined({ ...props, end, render }))}
+          {...mergeProps(input, { ...props, end, render })}
           // Before ui-sdk's commit on blur: a refused text skips it, so the value stays.
           onBlur={(event) => {
             onBlur?.(event);

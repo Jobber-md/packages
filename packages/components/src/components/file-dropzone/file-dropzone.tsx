@@ -158,10 +158,7 @@ export function FileDropzone({
       announcement={announcement}
     >
       <Headless.FileInputDropzone data-invalid={invalid || undefined} {...defined(props)}>
-        <Headless.FileInputTrigger
-          {...defined({ 'aria-labelledby': labelledBy })}
-          aria-invalid={invalid || undefined}
-        >
+        <Headless.FileInputTrigger aria-labelledby={labelledBy} aria-invalid={invalid || undefined}>
           {children}
         </Headless.FileInputTrigger>
       </Headless.FileInputDropzone>

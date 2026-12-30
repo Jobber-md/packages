@@ -260,7 +260,7 @@ export function TourActions(props: ComponentProps<'div'>) {
  */
 export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
-    <Headless.PopoverClose render={<ButtonPart {...defined(props)} slot="tour-skip" />}>
+    <Headless.PopoverClose render={<ButtonPart {...props} slot="tour-skip" />}>
       {children}
     </Headless.PopoverClose>
   );

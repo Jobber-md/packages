@@ -160,7 +160,7 @@ export function DateTimePicker({
     {
       render: (root, state) => (
         <PickerRoot
-          {...mergeProps(root, defined(props))}
+          {...mergeProps(root, props)}
           mode="single"
           value={state.day}
           defaultValue={undefined}

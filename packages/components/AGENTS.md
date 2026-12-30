@@ -75,8 +75,9 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   `@jobber-space/components` alone, and neither on an app.
 - **Props:** `Loose<…>` (`sdk/loose.ts`) lets a part take an explicit `undefined`, which ui-sdk's types refuse under
   our `exactOptionalPropertyTypes`; hand it on through `defined()` (same file), which drops the keys set to `undefined`:
-  no cast. The flag stays on. A root whose `multiple` tells a single value from a list keeps that one strict, so its
-  types still narrow by it: `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
+  no cast. `mergeProps` skips them itself, and a part of the kit's takes them: neither needs `defined()`. The flag stays
+  on. A root whose `multiple` tells a single value from a list keeps that one strict, so its types still narrow by it:
+  `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
 - **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours. A part of ours on another component's
   ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): Chip and

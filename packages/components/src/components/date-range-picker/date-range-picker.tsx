@@ -336,7 +336,7 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
     {
       render: (root, state) => (
         <PickerRoot
-          {...mergeProps(root, defined(props))}
+          {...mergeProps(root, props)}
           locale={language}
           mode={state.bound === 'between' ? 'range' : 'single'}
           // A draft or an open end is the picker's to show; else ui-sdk holds the range.
@@ -532,7 +532,7 @@ export function DateRangePickerPreset({ value, children, ...props }: DateRangePi
     {
       render: (preset, { between }) =>
         between ? (
-          <Headless.DatePickerPreset {...mergeProps(preset, defined(props))} value={range}>
+          <Headless.DatePickerPreset {...mergeProps(preset, props)} value={range}>
             {(state) => (
               <>
                 <span data-slot="date-range-picker-preset-text">{children}</span>
@@ -545,10 +545,8 @@ export function DateRangePickerPreset({ value, children, ...props }: DateRangePi
           // none of: only a string is handed on.
           <button
             {...preset}
-            {...defined({
-              disabled: props.disabled,
-              className: typeof props.className === 'string' ? props.className : undefined,
-            })}
+            disabled={props.disabled}
+            className={typeof props.className === 'string' ? props.className : undefined}
             type="button"
             data-slot="date-picker-preset"
             aria-pressed={false}

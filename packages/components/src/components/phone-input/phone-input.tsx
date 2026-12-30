@@ -20,8 +20,7 @@ import {
   SelectList,
 } from '#/components/select/select.js';
 import { useLocale } from '#/locale/locale.js';
-import { defined } from '#/sdk/loose.js';
-import type { Given, Loose } from '#/sdk/loose.js';
+import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { PhoneInputSize } from './phone-input-variants.js';
@@ -48,7 +47,7 @@ const asData = (country: PhoneCountry) => ({
   keywords: [country.code, country.dial, country.dial.slice(1)],
 });
 
-type InputProps = Loose<ComponentProps<typeof InputGroupInput>>;
+type InputProps = ComponentProps<typeof InputGroupInput>;
 
 export type PhoneInputProps = Omit<
   InputProps,
@@ -97,13 +96,7 @@ export type PhoneInputProps = Omit<
  * caller's props), so the Field around it labels it and its look stays the kit's.
  */
 function PhoneInputNumber(props: InputProps) {
-  return usePart(
-    phoneInput,
-    'input',
-    {},
-    { render: <InputGroupInput {...defined(props)} /> },
-    'input',
-  );
+  return usePart(phoneInput, 'input', {}, { render: <InputGroupInput {...props} /> }, 'input');
 }
 
 /**

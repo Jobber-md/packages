@@ -81,7 +81,7 @@ export function MenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Headless.MenuContent<Payload>>) {
+}: Loose<ComponentProps<typeof Headless.MenuContent<Payload>>>) {
   return (
     <Headless.MenuContent<Payload>
       sideOffset={sideOffset}
@@ -93,12 +93,10 @@ export function MenuContent<Payload = unknown>({
 
 export interface MenuItemProps extends Omit<
   Loose<ComponentProps<typeof Headless.MenuItem>>,
-  'onClick' | 'onSelect' | 'destructive' | 'disabled' | 'className'
+  'onClick' | 'onSelect' | 'destructive'
 > {
   /** `danger` for what ends or removes something ("Sign out", "Delete"): ui-sdk's `destructive`. */
   tone?: 'neutral' | 'danger' | undefined;
-  disabled?: boolean | undefined;
-  className?: ComponentProps<typeof Headless.MenuItem>['className'] | undefined;
   /**
    * Runs when the item is chosen, by the pointer or the keyboard (ui-sdk's `onSelect`). A
    * promise keeps the item pending and the menu open until it settles.
@@ -260,7 +258,7 @@ export function MenuSubmenuContent<Payload = unknown>({
   sideOffset = 4,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Headless.MenuSubContent<Payload>>) {
+}: Loose<ComponentProps<typeof Headless.MenuSubContent<Payload>>>) {
   return (
     <Headless.MenuSubContent<Payload>
       sideOffset={sideOffset}

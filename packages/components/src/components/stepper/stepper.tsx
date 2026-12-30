@@ -80,7 +80,7 @@ export function Stepper<Value extends string = string>({
   const options = { value, defaultValue, onValueChange, orientation, linear, loop, controller };
   // The primitive's values are strings; `Value` narrows them for the app alone.
   const handle = usePrimitive(stepper, defined(options) as StepperOptions);
-  const element = usePart(handle, 'root', {}, mergeProps({ ref: setRoot }, defined(props)), 'div');
+  const element = usePart(handle, 'root', {}, mergeProps({ ref: setRoot }, props), 'div');
 
   return <StepperInstanceContext value={handle.instance}>{element}</StepperInstanceContext>;
 }
