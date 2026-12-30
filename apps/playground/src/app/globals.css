@@ -4,11 +4,12 @@
 @import 'tailwindcss';
 @import '@jobber-space/components/styles.css';
 @import '@jobber-space/editor/editor.css';
-@import '@jobber-space/form/form.css';
-/* The playground's own, as an app has them: its tokens, their utilities, its tone and sizes. */
+@import '@jobber-space/form/required.css';
+/* The playground's own, as an app has them: its tokens, their utilities, its tone and sizes, its fields. */
 @import './tokens.css';
 @import './tailwind-theme.css';
 @import './variants.css';
+@import './form-fields.css';
 
 body {
   @apply bg-surface font-sans text-neutral;

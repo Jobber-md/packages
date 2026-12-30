@@ -15,7 +15,8 @@ component with its props as controls, and a page for the theme. It has no build,
   example the components' README gives apps, so it has every token of the kit; `pnpm test` holds its keys to them. It only
   adds to the kit, never a colour, a scale or a component's variables: the kit is seen here as it is. A sample that shows
   those sets them on itself.
-  Its own tone and sizes are rules in `src/app/variants.css`, their names in `src/variants.ts`.
+  Its own tone and sizes are rules in `src/app/variants.css`, their names in `src/variants.ts`. The look of the fields of
+  `@jobber-space/form`, which has none, is `src/app/form-fields.css`.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
   provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root

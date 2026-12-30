@@ -22,7 +22,6 @@
     "**/*.css"
   ],
   "exports": {
-    "./form.css": "./dist/form.css",
     "./required.css": "./dist/required.css",
     "./*": {
       "types": "./dist/*.d.ts",

@@ -1,17 +1,8 @@
 /*
- * The form's styles, in `@layer components` as the components' own: plain CSS on the components'
- * tokens, imported after their theme:
- *
- *   @import '@jobber-space/components/styles.css';
- *   @import '@jobber-space/form/form.css';
- *
- * Its own elements are found by their `data-slot` (`form-…`); a component of the kit it draws with
- * a look of its own, whose slot is the kit's, by `data-form-part`.
- *
- * It is an optional theme: an app that draws the fields itself takes required.css in its place.
+ * The look of what the fields of @jobber-space/form draw besides the components they are made of, as an
+ * app writes it: the package has none. Its own elements are found by their `data-slot` (`form-…`), a
+ * component of the kit in a field by its `data-form-part`.
  */
-@import './required.css';
-
 @layer components {
   /* The switch's column as wide as the switch, so the words take the rest of the row. */
   [data-slot='field'][data-form-part='switch'] {

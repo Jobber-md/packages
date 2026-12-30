@@ -36,8 +36,8 @@ in `@layer utilities`: `styles.css` declares the order.
 ### A look of your own
 
 The kit's look is a theme an app may take whole, in part, or not at all: no component writes a look in its markup. It
-holds for the fields of `@jobber-space/form` and for `@jobber-space/editor` too, whose `form.css` and `editor.css` are
-that theme, and each has a `required.css` of its own.
+holds for `@jobber-space/editor` too, whose `editor.css` is that theme. The fields of `@jobber-space/form` have no theme:
+their own parts are drawn by the app (its README, "The look of the fields"). Each has a `required.css` of its own.
 
 | Import           | What it holds                                                              |
 | ---------------- | -------------------------------------------------------------------------- |
