@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { present } from '@ui-sdk/core/renderer';
 import { checkServer, partAttrs, partState } from '@ui-sdk/core/testing';
 
 import { sidebar, sidebarNav } from '../dist/components/sidebar/sidebar.primitive.js';
@@ -154,5 +155,52 @@ test("the indicator stands on the current page's item, and on its parent while i
     } finally {
       nav.destroy();
     }
+  }
+});
+
+/** Whether the library's list is in the page, in the state React renders. */
+function listShows(nav, state = nav.get()) {
+  const list = nav.part('panel', { value: 'library' });
+
+  return nav.view(state, () => present(list, list.props, state));
+}
+
+test('a list closed by a controlled `expanded` stays in the page until it has animated out', () => {
+  const nav = sidebarNav({ expanded: ['library'] });
+
+  try {
+    assert.equal(listShows(nav), true);
+
+    // React renders the new `expanded` first, and hands it to the store once it has committed.
+    assert.equal(listShows(nav, nav.preview({ expanded: [] })), true, 'rendered');
+
+    nav.setOptions({ expanded: [] });
+    assert.deepEqual(nav.get().exiting, ['library']);
+    assert.equal(listShows(nav), true, 'animating out');
+
+    // Opened again before it has left.
+    assert.equal(listShows(nav, nav.preview({ expanded: ['library'] })), true);
+    nav.setOptions({ expanded: ['library'] });
+    assert.deepEqual(nav.get().exiting, []);
+
+    nav.setOptions({ expanded: [] });
+    nav.api.exited('library');
+    assert.equal(listShows(nav), false, 'left');
+  } finally {
+    nav.destroy();
+  }
+});
+
+test('a list the menu closes itself stays in the page until it has animated out', () => {
+  const nav = sidebarNav({ defaultExpanded: ['library'] });
+
+  try {
+    nav.api.toggle('library');
+    assert.equal(listShows(nav), true, 'animating out');
+
+    nav.api.exited('library');
+    assert.equal(listShows(nav), false, 'left');
+  } finally {
+    nav.destroy();
   }
 });
