@@ -39,8 +39,9 @@ export type { ButtonProps, ButtonState } from './button-part.js';
  * ```
  *
  * `render` is for a link, `render={<Link href={…} />}`: it stays a link, with no `type`, and a
- * disabled one is `aria-disabled` and goes nowhere. Its `data-slot` is `button`, and a
- * `data-slot` passed to it, or by a trigger that renders it, gives way to it.
+ * disabled one is `aria-disabled`, goes nowhere and leaves the Tab order, unless
+ * `focusableWhenDisabled` keeps it there. Its `data-slot` is `button`, and a `data-slot` passed
+ * to it, or by a trigger that renders it, gives way to it.
  */
 export function Button(props: ButtonProps) {
   return <ButtonPart {...props} slot="button" />;

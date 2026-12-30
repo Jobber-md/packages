@@ -93,7 +93,8 @@ export function ButtonPart({
   const state: ButtonState = { disabled, pending };
   // A link takes no native `disabled`: it is said disabled, and a press is refused.
   const native = render === undefined;
-  const unfocusable = native && disabled && !focusableWhenDisabled;
+  const unfocusable = disabled && !focusableWhenDisabled;
+  const nativelyDisabled = native && unfocusable;
 
   const press = (event: MouseEvent<HTMLButtonElement>) => {
     // Refused while disabled or pending: no second submit, and a disabled link goes nowhere.
@@ -138,8 +139,11 @@ export function ButtonPart({
       ...props,
       // A button outside a form's submit unless asked; a link takes none.
       type: type ?? (native ? 'button' : undefined),
-      disabled: unfocusable ? true : undefined,
-      'aria-disabled': (disabled && !unfocusable) || (pending && !disabled) ? 'true' : undefined,
+      disabled: nativelyDisabled ? true : undefined,
+      // A link stays in the Tab order on its own, so a disabled one is taken out of it, as a button is.
+      tabIndex: props.tabIndex ?? (unfocusable && !native ? -1 : undefined),
+      'aria-disabled':
+        (disabled && !nativelyDisabled) || (pending && !disabled) ? 'true' : undefined,
       'aria-busy': pending ? 'true' : undefined,
       'data-disabled': disabled ? '' : undefined,
       'data-pending': pending ? '' : undefined,

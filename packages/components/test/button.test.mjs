@@ -53,6 +53,34 @@ test('children of a function lay out the wait themselves, with no spinner', () =
   );
 });
 
+const link = (props) => render({ render: createElement('a', { href: '/plans' }), ...props });
+
+test('a disabled link leaves the Tab order, as a disabled button does', () => {
+  const html = link({ disabled: true });
+
+  assert.match(html, /^<a /);
+  assert.match(html, / aria-disabled="true"/);
+  assert.match(html, / tabindex="-1"/);
+  assert.doesNotMatch(html, / disabled=""/);
+});
+
+test('a link stays in the Tab order while enabled, pending or `focusableWhenDisabled`', () => {
+  assert.doesNotMatch(link({}), / tabindex=/);
+  assert.doesNotMatch(link({ loading: true }), / tabindex=/);
+  assert.doesNotMatch(link({ disabled: true, focusableWhenDisabled: true }), / tabindex=/);
+});
+
+test("a caller's `tabIndex` wins over a disabled link's own", () => {
+  assert.match(link({ disabled: true, tabIndex: 0 }), / tabindex="0"/);
+});
+
+test('a disabled button is disabled natively, with no `tabIndex` of ours', () => {
+  const html = render({ disabled: true });
+
+  assert.match(html, / disabled=""/);
+  assert.doesNotMatch(html, / tabindex=| aria-disabled=/);
+});
+
 /*
  * The look is CSS keyed on the element's attributes: the variant, tone and size reach it as they
  * are given, a className is the app's alone, and what isn't given is the CSS's to say.
