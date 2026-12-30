@@ -36,7 +36,7 @@ export function HoverCardContent<Payload = unknown>({
   sideOffset = 8,
   collisionPadding = 8,
   ...props
-}: ComponentProps<typeof Headless.HoverCardContent<Payload>>) {
+}: Loose<ComponentProps<typeof Headless.HoverCardContent<Payload>>>) {
   return (
     <Headless.HoverCardContent<Payload>
       sideOffset={sideOffset}

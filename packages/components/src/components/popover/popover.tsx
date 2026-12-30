@@ -6,7 +6,6 @@ import { ariaKeyshortcuts, useShortcut, useShortcutHint } from '@ui-sdk/react/sh
 import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 
-import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
@@ -594,7 +593,7 @@ export function PopoverCloseButton({
     <PopoverClose
       data-close-button=""
       aria-label={label}
-      {...defined(props)}
+      {...props}
       data-slot="popover-close-button"
     >
       {children ?? <span data-slot="popover-close-icon" aria-hidden />}

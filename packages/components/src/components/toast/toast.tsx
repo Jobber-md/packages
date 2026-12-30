@@ -182,7 +182,7 @@ export function Toaster({
   closeLabel?: string | undefined;
 }) {
   return (
-    <ToastRegion {...(label !== undefined && { 'aria-label': label })}>
+    <ToastRegion aria-label={label}>
       {(item) => (
         <Toast>
           <ToastContent>

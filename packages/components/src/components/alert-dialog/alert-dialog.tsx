@@ -55,7 +55,7 @@ export function AlertDialogBackdrop(
 export function AlertDialogContent<Payload = unknown>({
   size,
   ...props
-}: ComponentProps<typeof Headless.AlertDialogContent<Payload>> & {
+}: Loose<ComponentProps<typeof Headless.AlertDialogContent<Payload>>> & {
   /** How wide it may grow. */
   size?: Given<AlertDialogSize>;
 }) {

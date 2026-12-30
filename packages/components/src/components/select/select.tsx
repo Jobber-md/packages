@@ -163,7 +163,7 @@ function ours(state: Headless.SelectValueState): Headless.SelectValueState {
 }
 
 export interface SelectValueProps extends Loose<
-  Omit<Loose<ComponentProps<typeof Headless.SelectValue>>, 'children'>
+  Omit<ComponentProps<typeof Headless.SelectValue>, 'children'>
 > {
   /**
    * The chosen label by default; or a function of the state (`value`, `label`, `labels`,
@@ -296,11 +296,14 @@ export function SelectItemCount(props: ComponentProps<'span'>) {
   return <span data-slot="select-item-count" {...props} />;
 }
 
-export type SelectItemProps<T = string> = Omit<
-  PartProps<'div', Headless.SelectItemState>,
-  'value' | 'defaultValue' | 'onChange' | 'onSelect' | 'className' | 'children'
+export type SelectItemProps<T = string> = Loose<
+  Omit<
+    PartProps<'div', Headless.SelectItemState>,
+    'value' | 'defaultValue' | 'onChange' | 'onSelect' | 'className' | 'children'
+  >
 > &
-  Headless.SelectItemProps<T> & {
+  Loose<Omit<Headless.SelectItemProps<T>, 'value'>> &
+  Pick<Headless.SelectItemProps<T>, 'value'> & {
     className?: ClassName<Headless.SelectItemState>;
     /** The option's text; a string is also its label, unless `label` says otherwise. */
     children?: ReactNode;

@@ -1,7 +1,7 @@
 /**
  * A ui-sdk part's props, each also taking an explicit `undefined`. ui-sdk's own props refuse
  * one under `exactOptionalPropertyTypes` (`accept?: string | readonly string[]`, TS2375; still
- * so in 0.1.0-beta.25 for each of the 125 parts the kit hands its props on to as they are,
+ * so in 0.1.0-beta.26 for every part the kit hands its props on to as they are,
  * checked with tsc: mostly `className` and `id`, then `value`, `container` and `disabled`. vercel-labs/ui#488, closed by
  * #754, fixed only a primitive's `options`; Accordion takes it in `value`, `defaultValue` and
  * `onValueChange` alone),
@@ -20,6 +20,7 @@ export type Loose<Props, Strict extends PropertyKey = never> = [Strict] extends 
  * The props without the keys set to `undefined`: the part's own props, with no cast at the
  * call site. ui-sdk reads an explicit `undefined` as unset anyway (0.1.0-beta.7), but a prop
  * the wrapper sets before the spread (`autoCapitalize="none" {...defined(props)}`) is kept.
+ * `mergeProps` skips an `undefined` itself and takes the props as they are.
  */
 export function defined<Props>(props: Loose<Props>): Props {
   const given: Record<string, unknown> = {};
