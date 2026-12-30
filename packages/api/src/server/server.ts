@@ -2,8 +2,9 @@ import { undone } from './helpers.js';
 import { rateHeaders } from './limits.js';
 import { Refusal } from './options.js';
 import type { RunOptions } from './options.js';
+import { problemResponse, refuse, statusProblem } from './refusal.js';
 import { checkRequest } from './request.js';
-import { answer, problemResponse, refuse, statusProblem } from './response.js';
+import { answer } from './response.js';
 import type { Bound, Found } from './router.js';
 import type { Upload } from './upload.js';
 

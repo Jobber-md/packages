@@ -14,8 +14,8 @@ import type {
   StatusCodes,
 } from './options.js';
 import { perRequest } from './per-request.js';
+import { refuse } from './refusal.js';
 import { exchangeOf, exchange } from './request.js';
-import { refuse } from './response.js';
 import { bind, createRouter } from './router.js';
 import type { Bound, Router } from './router.js';
 import { noOperation, runFound } from './server.js';
