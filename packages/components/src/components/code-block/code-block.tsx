@@ -25,7 +25,9 @@ export type CodeBlockProps = ComponentProps<'div'> & {
  * ```tsx
  * <CodeBlock>
  *   <CodeBlockActions>
- *     <CopyButton text={payload} aria-label="Copy the payload" />
+ *     <Button variant="ghost" tone="neutral" size="sm" aria-label="Copy the payload" onClick={() => copy(payload)}>
+ *       {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+ *     </Button>
  *   </CodeBlockActions>
  *   <CodeBlockContent maxHeight="md">{payload}</CodeBlockContent>
  * </CodeBlock>
@@ -48,7 +50,7 @@ export function CodeBlockTitle(props: ComponentProps<'div'>) {
   return <div data-slot="code-block-title" {...props} />;
 }
 
-/** Buttons for the text (a CopyButton): in the header at its end, or in the block's corner. */
+/** Buttons for the text (one that copies it, with `useCopy`): in the header at its end, or in the block's corner. */
 export function CodeBlockActions(props: ComponentProps<'div'>) {
   return <div data-slot="code-block-actions" {...props} />;
 }

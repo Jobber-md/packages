@@ -39,6 +39,7 @@ const internalFiles = new Set([
   'chart/chart-number.d.ts',
   'chart/chart-scale.d.ts',
   'chart-column/column-frame.d.ts',
+  'copy/copier.d.ts',
   'date-input/segment-render.d.ts',
   'date-range-picker/date-range-picker-value.d.ts',
   'discard-changes/discard-changes-link.d.ts',

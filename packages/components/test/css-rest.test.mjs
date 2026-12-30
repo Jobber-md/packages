@@ -19,7 +19,6 @@ import {
   CarouselContent,
   CarouselViewport,
 } from '../dist/components/carousel/carousel.js';
-import { CopyButton } from '../dist/components/copy-button/copy-button.js';
 import { Menu, MenuTrigger } from '../dist/components/menu/menu.js';
 import {
   Toolbar,
@@ -51,7 +50,6 @@ const moved = [
   'sortable',
   'form',
   'sidebar',
-  'copy-button',
   'carousel',
   'image-viewer',
   'image-cropper',
@@ -110,7 +108,6 @@ test('the theme draws the moved parts by their slots', async () => {
     'form',
     'sidebar',
     'sidebar-nav-item',
-    'copy-button',
     'alert-dialog-cancel',
     'alert-dialog-action',
     'carousel',
@@ -150,23 +147,6 @@ test("ToolbarButton drawn as a trigger: the trigger's slot, and the mark that ke
   );
 
   assert.match(html, /<button(?=[^>]*data-slot="menu-trigger")(?=[^>]*data-toolbar-button="")/);
-});
-
-test('CopyButton: its look on its own slot when given; its icon the CSS’s, or the children', () => {
-  const html = render(CopyButton, { text: 'ana@example.com', className: 'app' });
-
-  assert.match(html, /data-slot="copy-button"/);
-  assert.doesNotMatch(html, /data-(variant|tone|size|rounded)=/);
-  assert.match(html, /<span data-slot="copy-button-icon" aria-hidden="true"><\/span>/);
-  assert.match(html, /class="app"/);
-  assert.match(
-    render(CopyButton, { text: 'x', variant: 'outline', rounded: 'full' }),
-    /data-variant="outline"[^>]*data-rounded="full"|data-rounded="full"[^>]*data-variant="outline"/,
-  );
-  assert.match(
-    render(CopyButton, { text: 'x' }, ({ copied }) => (copied ? 'Copied' : 'Copy it')),
-    />Copy it<\/button>/,
-  );
 });
 
 test('AlertDialog: Cancel and the action are slots of their own, with a tone only when given', () => {

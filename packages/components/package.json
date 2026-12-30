@@ -39,6 +39,10 @@
       "types": "./dist/color-scheme/index.d.ts",
       "default": "./dist/color-scheme/index.js"
     },
+    "./copy": {
+      "types": "./dist/copy/index.d.ts",
+      "default": "./dist/copy/index.js"
+    },
     "./date": {
       "types": "./dist/date/index.d.ts",
       "default": "./dist/date/index.js"

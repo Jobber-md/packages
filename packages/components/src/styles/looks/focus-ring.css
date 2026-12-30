@@ -56,7 +56,6 @@
     [data-slot='color-picker-swatch-item'],
     [data-slot='command-trigger'],
     [data-slot='contents-link'],
-    [data-slot='copy-button'],
     [data-slot='date-picker-clear'],
     [data-slot='date-picker-preset'],
     [data-slot='date-range-picker-apply'],

@@ -3,7 +3,6 @@ import { AlertDialogAction } from '@jobber-space/components/alert-dialog';
 import { AudioPlayer } from '@jobber-space/components/audio-player';
 import { Badge } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
-import { CopyButton } from '@jobber-space/components/copy-button';
 import { DialogContent } from '@jobber-space/components/dialog';
 import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
@@ -21,7 +20,6 @@ export const own = (
     <ProgressRing size="seal" value={1} />
     <DialogContent size="folio" />
     <AlertDialogAction tone="alarm" />
-    <CopyButton variant="word" />
     <AudioPlayer src="" variant="strip" />
     <Tabs variant="notes" />
     <TextLink underline="dotted" />
@@ -47,8 +45,6 @@ export const themes = (
     <DialogContent size="xl" />
     {/* @ts-expect-error a tone of the kit's theme, on an answer */}
     <AlertDialogAction tone="danger" />
-    {/* @ts-expect-error a variant of the kit's theme, on a button of its own */}
-    <CopyButton variant="ghost" />
     {/* @ts-expect-error a variant of the kit's theme */}
     <AudioPlayer src="" variant="card" />
     {/* @ts-expect-error a variant of the kit's theme */}

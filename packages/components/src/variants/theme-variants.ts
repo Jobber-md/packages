@@ -12,7 +12,6 @@ import type { chipVariants } from '#/components/chip/chip-variants.js';
 import type { codeBlockVariants } from '#/components/code-block/code-block-variants.js';
 import type { comboboxVariants } from '#/components/combobox/combobox-variants.js';
 import type { commandTriggerVariants } from '#/components/command-trigger/command-trigger-variants.js';
-import type { copyButtonVariants } from '#/components/copy-button/copy-button-variants.js';
 import type { dataListVariants } from '#/components/data-list/data-list-variants.js';
 import type { dateInputVariants } from '#/components/date-input/date-input-variants.js';
 import type { datePickerVariants } from '#/components/date-picker/date-picker-variants.js';
@@ -68,7 +67,6 @@ export type ThemeVariants = {
   codeBlock: Omit<Values<typeof codeBlockVariants>, 'tone'>;
   combobox: Values<typeof comboboxVariants>;
   commandTrigger: Values<typeof commandTriggerVariants>;
-  copyButton: Omit<Values<typeof copyButtonVariants>, 'tone'>;
   dataList: Values<typeof dataListVariants>;
   dateInput: Values<typeof dateInputVariants>;
   datePicker: Values<typeof datePickerVariants>;

@@ -31,7 +31,7 @@ import {
   ColorPickerEyeDropper,
   ColorPickerSwatch,
 } from '@jobber-space/components/color-picker';
-import { CopyButton } from '@jobber-space/components/copy-button';
+import { useCopy } from '@jobber-space/components/copy';
 import {
   Dialog,
   DialogBody,
@@ -123,6 +123,7 @@ export function Popups() {
   const [chosen, setChosen] = useState(0);
   const [pinned, setPinned] = useState(true);
   const tour = useTour(steps, { onClose: () => undefined });
+  const shelfMark = useCopy();
 
   return (
     <>
@@ -236,10 +237,10 @@ export function Popups() {
       </div>
 
       <p>
-        F 27 / BAK / 2 <CopyButton text="F 27 / BAK / 2" aria-label="Copy the shelf mark" />{' '}
-        <CopyButton variant="word" text="F 27 / BAK / 2" aria-label="Copy the shelf mark again">
-          {({ copied }) => (copied ? 'copied' : 'copy')}
-        </CopyButton>
+        F 27 / BAK / 2{' '}
+        <Button variant="underlined" onClick={() => shelfMark.copy('F 27 / BAK / 2')}>
+          {shelfMark.copied ? 'copied' : 'copy the shelf mark'}
+        </Button>
       </p>
 
       <AudioPlayer src="/reading.mp3" aria-label="A reading" waveform={[0.2, 0.6, 0.9, 0.4, 0.7]} />
