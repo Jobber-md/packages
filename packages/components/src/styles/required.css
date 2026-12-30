@@ -497,6 +497,32 @@
     overflow-y: auto;
   }
 
+  /*
+   * SidebarIndicator stands over the current page's item, whose box it is given, in the list it
+   * scrolls with. The items, after it and positioned, are drawn over it: no `z-index` on the list,
+   * which would shut the strip's flyouts in it, under the page.
+   */
+  :where([data-slot='sidebar-content'], [data-slot='sidebar-footer']):where(
+    :has(> [data-slot='sidebar-indicator'])
+  ),
+  :where([data-slot='sidebar-indicator'] ~ *) {
+    position: relative;
+  }
+
+  :where([data-slot='sidebar-indicator']) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--active-item-width);
+    height: var(--active-item-height);
+    translate: var(--active-item-left) var(--active-item-top);
+    pointer-events: none;
+  }
+
+  :where([data-slot='sidebar-indicator']:not([data-visible])) {
+    opacity: 0;
+  }
+
   :where([data-slot='sidebar-inset']) {
     flex: 1;
     min-width: 0;

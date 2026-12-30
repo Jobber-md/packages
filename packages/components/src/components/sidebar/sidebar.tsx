@@ -5,7 +5,16 @@ import { Preferences, usePreference } from '@ui-sdk/react/preferences';
 import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
-import { createContext, lazy, Suspense, use, useMemo, useState, useSyncExternalStore } from 'react';
+import {
+  createContext,
+  lazy,
+  Suspense,
+  use,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
 import { KbdShortcut } from '#/components/kbd/kbd-shortcut.js';
@@ -16,6 +25,7 @@ import {
   TooltipTrigger,
 } from '#/components/tooltip/tooltip.js';
 import type { TooltipController } from '#/components/tooltip/tooltip.js';
+import { withSlot } from '#/sdk/with-slot.js';
 
 import type {
   SidebarCollapsible,
@@ -579,6 +589,40 @@ export function SidebarNav({
         </TooltipContent>
       </Tooltip>
     </TipContext>
+  );
+}
+
+export type SidebarIndicatorProps = Omit<PartProps<'div'>, 'children'>;
+
+/**
+ * A mark that glides to the current page's item. The first child of SidebarContent, with which it
+ * scrolls, so the items are drawn over it; a menu whose footer has pages of its own takes a second
+ * one, first in SidebarFooter, and one fades as the other appears.
+ *
+ * ```tsx
+ * <SidebarContent>
+ *   <SidebarIndicator />
+ *   <SidebarGroup>…</SidebarGroup>
+ * </SidebarContent>
+ * ```
+ *
+ * It has no props for its look, only CSS variables: as it is, it draws the item's own background
+ * (`--sidebar-item-selected-bg`), and `--sidebar-indicator-*` make it anything else, a bar at the
+ * item's edge for one (`width`, `height`, `radius`, `bg`, `shadow`, and `align`: `start`, `center`
+ * or `end`). Without the theme, an app draws it from the item's box, which it carries as
+ * `--active-item-top`, `-left`, `-width` and `-height`.
+ *
+ * While a sub-item's list is closed, or folded into the icon strip, it stands on the parent.
+ */
+export function SidebarIndicator({ render, ...props }: SidebarIndicatorProps) {
+  const value = useId();
+
+  return usePart(
+    sidebarNav,
+    'current',
+    { value },
+    { ...props, render: withSlot('sidebar-indicator', 'div', render) },
+    'div',
   );
 }
 

@@ -15,6 +15,7 @@ export {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarIndicator,
   SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
@@ -32,6 +33,7 @@ export {
 } from './sidebar.js';
 export type {
   SidebarBrandProps,
+  SidebarIndicatorProps,
   SidebarProviderProps,
   SidebarInsetProps,
   SidebarTriggerProps,

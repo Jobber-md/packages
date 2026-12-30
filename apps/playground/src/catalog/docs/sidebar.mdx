@@ -19,3 +19,12 @@ Each item is a link to its page in an app, through `render`:
   <SidebarMenuLabel>Orders</SidebarMenuLabel>
 </SidebarMenuButton>
 ```
+
+### An indicator
+
+A SidebarIndicator glides to the current page's item. It is the first child of SidebarContent; a
+footer with pages of its own takes a second one, and one fades as the other appears. As it is, it
+draws the item's own background. CSS variables make it anything else, here a bar at the item's
+start; `--sidebar-indicator-align: end` stands it at the other edge.
+
+<Example id="indicator" />

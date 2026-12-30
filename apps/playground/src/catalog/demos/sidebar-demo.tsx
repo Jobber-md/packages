@@ -21,6 +21,7 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarIndicator,
   SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
@@ -111,6 +112,7 @@ export function SidebarDemo({
   side,
   collapsible,
   inset,
+  indicator,
   subItems,
   badge,
   team,
@@ -120,6 +122,7 @@ export function SidebarDemo({
   side: 'start' | 'end';
   collapsible: 'icon' | 'none';
   inset: 'flush' | 'inset';
+  indicator: boolean;
   subItems: boolean;
   badge: boolean;
   team: boolean;
@@ -157,6 +160,7 @@ export function SidebarDemo({
             aria-label="Main"
           >
             <SidebarContent>
+              {indicator && <SidebarIndicator />}
               <SidebarGroup>
                 <SidebarMenu>
                   <Item value="home" label="Home" icon={HomeIcon} onOpen={setCurrent} />
@@ -221,6 +225,7 @@ export function SidebarDemo({
 
             {footer && (
               <SidebarFooter>
+                {indicator && <SidebarIndicator />}
                 <SidebarMenu>
                   <Item value="settings" label="Settings" icon={SettingsIcon} onOpen={setCurrent} />
                 </SidebarMenu>

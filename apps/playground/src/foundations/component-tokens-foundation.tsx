@@ -779,6 +779,7 @@ function AppSidebar() {
       side="start"
       collapsible="icon"
       inset="flush"
+      indicator={false}
       subItems
       badge
       team={false}

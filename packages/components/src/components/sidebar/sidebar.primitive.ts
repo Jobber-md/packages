@@ -13,6 +13,7 @@ import {
 } from '@ui-sdk/core';
 import type { ChangeDetails, PrimitiveContext } from '@ui-sdk/core';
 
+import { followItem } from './sidebar-indicator.js';
 import { sidebarCollapsed, sidebarNextValue, sidebarPreference } from './sidebar.preference.js';
 
 /*
@@ -369,6 +370,40 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     return null;
   }
 
+  /**
+   * The item the indicator stands over: the current page's, or its parent while that one is
+   * hidden. A closed list has no items in the page; its flyout, which repeats them, still says
+   * whose they are.
+   */
+  function indicated() {
+    const shown = home();
+
+    if (shown !== null) {
+      return shown;
+    }
+
+    const state = store.get();
+
+    for (const part of context.parts()) {
+      const props = part.props as SidebarNavItemProps;
+
+      if (part.slot === 'item' && props.place === 'flyout' && isCurrent(state, part.key, props)) {
+        return props.parent ?? null;
+      }
+    }
+
+    return null;
+  }
+
+  // Items come and go without the store: a list opens, a later Suspense boundary hydrates.
+  const itemListeners = new Set<() => void>();
+
+  function itemsChanged() {
+    for (const listener of itemListeners) {
+      listener();
+    }
+  }
+
   /*
    * Items in a later Suspense boundary hydrate after the first ones have bound, and by then the
    * roving focus has put the stop on an item that is there: the first, while the current page's
@@ -650,6 +685,28 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     collapse: (name: string) => setOpen(name, false),
     isCurrent,
     inStrip,
+    indicated,
+    itemsChanged,
+    /** Keeps the indicator over the item it belongs to, until the returned cleanup. */
+    indicate: (el: HTMLElement) =>
+      followItem(el, {
+        item: () => {
+          const key = indicated();
+
+          return key === null ? undefined : context.element('item', key);
+        },
+        strip: () => inStrip(store.get()),
+        subscribe: (listener) => {
+          const unsubscribe = store.subscribe(listener);
+
+          itemListeners.add(listener);
+
+          return () => {
+            unsubscribe();
+            itemListeners.delete(listener);
+          };
+        },
+      }),
     toggle: (key: string, event?: Event) =>
       setExpanded(key, !store.get().expanded.includes(key), 'trigger-press', event),
     opening: () => (ready ? ('animate' as const) : ('mount' as const)),
@@ -836,8 +893,12 @@ export const sidebarNav = definePrimitive({
         const unbind = part.api.roving.bind(el, part);
 
         part.api.trySettle();
+        part.api.itemsChanged();
 
-        return unbind;
+        return () => {
+          unbind();
+          part.api.itemsChanged();
+        };
       },
     }),
     // The parent's row and what hangs off it. Not a role: the item is the tree's node.
@@ -879,6 +940,14 @@ export const sidebarNav = definePrimitive({
         ...openAttrs(part.api.isOpen(state, part.key)),
       }),
       press: ({ key, api }, event) => api.toggle(key, event),
+    }),
+    // SidebarIndicator, over the current page's item (sidebar-indicator.ts). Not `indicator`, which
+    // is the chevron's; sidebar.tsx gives it its own `data-slot`, `sidebar-indicator`.
+    // Its `value` tells two of them apart, the content's and the footer's.
+    current: slot<{ value: string }>({
+      props: { value: 'string' },
+      attrs: () => ({ 'aria-hidden': 'true' }),
+      bind: (el, { api }) => api.indicate(el),
     }),
     panel: slot<BranchProps>({
       props: { value: 'string' },
