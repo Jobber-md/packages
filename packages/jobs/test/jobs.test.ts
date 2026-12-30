@@ -514,18 +514,44 @@ describe('jobs', { skip }, () => {
   });
 
   test('a run longer than its lease keeps its job', async () => {
-    const workers = [1, 2].map(() => db.jobs({ leaseMs: 150 }));
+    const leaseMs = 150;
+    let now = Date.now();
+
+    // The lease runs by this clock and the renewals by the real one, so a process that stalls, as in
+    // CI, renews late but loses nothing.
+    const workers = [1, 2].map(() => db.jobs({ leaseMs, clock: () => new Date(now) }));
+    const finish = Promise.withResolvers<void>();
     let started = 0;
 
     for (const jobs of workers) {
       jobs.handle('long', async () => {
         started++;
-        await sleep(700);
+        await finish.promise;
       });
     }
 
     await Promise.all(workers.map((jobs) => jobs.start()));
     await workers[0]!.add('long', {});
+    await until(() => started > 0, 'started');
+
+    const renewed = async () => {
+      const [job] = await db.rows(`name = 'long'`);
+
+      return (job!['locked_until'] as Date | null)?.getTime() === now + leaseMs;
+    };
+
+    try {
+      // Four steps shorter than the lease, longer than it together: each needs a renewal of its own.
+      for (let step = 0; step < 4; step++) {
+        now += 100;
+        // oxlint-disable-next-line no-await-in-loop
+        await until(renewed, 'renewed');
+      }
+    } finally {
+      // A run never over would keep the process from ending, were the renewal broken.
+      finish.resolve();
+    }
+
     await until(async () => (await stateOf('long'))[0] === 'done', 'done');
     assert.equal(started, 1);
   });
