@@ -1,5 +1,11 @@
 # @jobber-space/oxlint-plugin
 
+## 0.0.10
+
+### Patch Changes
+
+- 26a858e: `no-arbitrary-color` says to use a token of the app's own theme: `@jobber-space/components` has none now.
+
 ## 0.0.9
 
 ### Patch Changes

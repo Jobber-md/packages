@@ -1,5 +1,12 @@
 # @jobber-space/config
 
+## 0.0.9
+
+### Patch Changes
+
+- Updated dependencies [26a858e]
+  - @jobber-space/oxlint-plugin@0.0.10
+
 ## 0.0.8
 
 ### Patch Changes
