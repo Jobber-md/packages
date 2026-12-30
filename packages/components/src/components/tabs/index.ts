@@ -24,5 +24,4 @@ export type {
   TabsTabProps,
   TabsTabState,
 } from './tabs.js';
-export { tabsVariants } from './tabs-variants.js';
 export type { TabsSize, TabsVariant } from './tabs-variants.js';

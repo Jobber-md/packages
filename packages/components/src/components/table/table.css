@@ -1,6 +1,6 @@
 /*
  * Table: plain HTML table elements. `data-size` on the table is the rows' room (`sm`, dense, for a
- * long list read across), `data-layout` its shape on a phone, and `data-kind` on a cell what it
+ * long list read across), `data-layout` its shape on a phone, and `data-variant` on a cell what it
  * holds; the parts read the table's attributes by selector. Needs tokens.css.
  *
  * What a project may set (README, "Component tokens"): a frame's corners, border, colour and shadow
@@ -71,7 +71,7 @@
     /*
      * `cards` (a list of things to manage): below 48rem the table drops its head and each row
      * becomes a block: the checkbox, the name with the row's main fact under it, the ⋯ at the
-     * end. Cells say what they hold with `kind`; on a phone only `check`, `name`, `fact` and
+     * end. Cells say what they hold with `variant`; on a phone only `check`, `name`, `fact` and
      * `menu` show. `!important`, because the frame's first and last cells keep their room on a
      * desktop.
      */
@@ -102,30 +102,36 @@
           padding: 0 !important;
         }
 
-        & td:not([data-kind='check'], [data-kind='name'], [data-kind='fact'], [data-kind='menu']) {
+        &
+          td:not(
+            [data-variant='check'],
+            [data-variant='name'],
+            [data-variant='fact'],
+            [data-variant='menu']
+          ) {
           display: none;
         }
 
-        & td[data-kind='check'] {
+        & td[data-variant='check'] {
           grid-column-start: 1;
           grid-row: span 2 / span 2;
           width: auto !important;
           padding-top: 0.125rem;
         }
 
-        & td[data-kind='fact'],
-        & td[data-kind='name'] {
+        & td[data-variant='fact'],
+        & td[data-variant='name'] {
           grid-column-start: 2;
         }
 
-        & td[data-kind='menu'] {
+        & td[data-variant='menu'] {
           grid-column-start: 3;
           grid-row: 1 / span 2;
           width: auto !important;
           margin-top: -0.375rem;
         }
 
-        & td[data-kind='name'] > a {
+        & td[data-variant='name'] > a {
           overflow: hidden;
           display: -webkit-box;
           -webkit-box-orient: vertical;
@@ -230,12 +236,12 @@
         var(--table-head-border, var(--table-border, var(--border-neutral)));
     }
 
-    &[data-kind='check'] {
+    &[data-variant='check'] {
       width: 2.75rem;
       padding-inline-end: 0;
     }
 
-    &[data-kind='menu'] {
+    &[data-variant='menu'] {
       width: 3rem;
       padding-inline-start: 0;
     }
@@ -262,7 +268,7 @@
       line-height: var(--ui-table-line-height);
     }
 
-    &[data-kind='name'] {
+    &[data-variant='name'] {
       font-size: var(--ui-table-font-size);
       line-height: var(--ui-table-line-height);
       font-weight: var(--table-name-font-weight, 500);
@@ -291,26 +297,26 @@
       }
     }
 
-    &[data-kind='meta'] {
+    &[data-variant='meta'] {
       font-size: var(--table-meta-font-size, var(--text-sm));
       line-height: var(--table-meta-line-height, var(--text-sm--line-height));
       color: var(--table-meta-text, var(--text-neutral-muted));
     }
 
-    &[data-kind='fact'] {
+    &[data-variant='fact'] {
       font-size: var(--table-fact-font-size, var(--text-sm));
       line-height: var(--table-fact-line-height, var(--text-sm--line-height));
       color: var(--table-fact-text, var(--table-cell-text, var(--text-neutral)));
     }
 
-    &[data-kind='check'] {
+    &[data-variant='check'] {
       position: relative;
       z-index: 1;
       width: 2.75rem;
       padding-inline-end: 0;
     }
 
-    &[data-kind='menu'] {
+    &[data-variant='menu'] {
       position: relative;
       z-index: 1;
       width: 3rem;

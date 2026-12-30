@@ -1,18 +1,4 @@
-/*
- * ToggleGroup's axes, apart from toggle-group.tsx: that file is a client module, and a server
- * component (the playground's catalog) gets only a reference from it, not the lists.
- */
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-import type { VariantOf } from '#/variants/variant-of.js';
-
-/** Each axis's values, for the playground's controls. */
-export const toggleGroupVariants = {
-  variant: ['segmented', 'separate'],
-} as const;
-
-/** `segmented`, one control of segments, or `separate`, a row of toggle buttons. */
-export type ToggleGroupVariant = VariantOf<
-  'toggleGroup',
-  'variant',
-  (typeof toggleGroupVariants.variant)[number]
->;
+/** How it looks, by the app's names: a segmented control in the theme, or `separate` buttons. */
+export type ToggleGroupVariant = SlotVariant<'toggle-group', 'variant'>;

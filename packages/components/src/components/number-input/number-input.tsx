@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { NumberInputSize } from './number-input-variants.js';
 
@@ -19,7 +19,7 @@ type HeadlessNumberInputProps = ComponentProps<typeof Headless.NumberInput>;
 
 export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
   /** The box's height when it draws its own (no children): sm, md, lg, xl. */
-  size?: NumberInputSize | undefined;
+  size?: Given<NumberInputSize>;
 };
 
 /**
@@ -72,7 +72,7 @@ type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 export function NumberInputGroup({
   size,
   ...props
-}: Loose<HeadlessGroupProps> & { size?: NumberInputSize | undefined }) {
+}: Loose<HeadlessGroupProps> & { size?: Given<NumberInputSize> }) {
   return <Headless.NumberInputGroup {...defined(props)} data-size={size} />;
 }
 

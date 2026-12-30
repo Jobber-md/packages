@@ -1,6 +1,4 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-import type { inputVariants } from './input-variants.js';
-
-/** An Input's size: sm, md (as without one), lg or xl. */
-export type ControlSize = VariantOf<'input', 'size', (typeof inputVariants.size)[number]>;
+/** An Input's height, by the app's names. */
+export type ControlSize = SlotVariant<'input', 'size'>;

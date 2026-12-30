@@ -1,6 +1,6 @@
 /*
  * TextLink: a link in a run of text or under a form, in the brand's colour. In a run of text it
- * is underlined too (`data-underline="always"`, the default), so it doesn't stand apart by its
+ * is underlined too (`data-variant="always"`, the default), so it doesn't stand apart by its
  * colour alone; one on its own line ("Forgot password?") may keep the line for hover. Needs
  * tokens.css.
  *
@@ -24,7 +24,7 @@
       }
     }
 
-    &:is(:not([data-underline]), [data-underline='always']) {
+    &:not([data-variant]) {
       text-decoration-line: underline;
       text-decoration-thickness: 1px;
 
@@ -36,7 +36,7 @@
     }
 
     @media (hover: hover) {
-      &[data-underline='hover']:hover {
+      &[data-variant='hover']:hover {
         text-decoration-line: underline;
       }
     }

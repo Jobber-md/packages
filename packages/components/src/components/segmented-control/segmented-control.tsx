@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/segmented-control';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { SegmentedControlSize } from './segmented-control-variants.js';
 
@@ -22,8 +22,8 @@ type HeadlessRootProps<Value extends string> = ComponentProps<
 export type SegmentedControlProps<Value extends string = string> = Loose<
   HeadlessRootProps<Value>
 > & {
-  /** The whole control's height: 28, 36 (beside a field or an `md` button, the default) or 40 px. */
-  size?: SegmentedControlSize | undefined;
+  /** The whole control's height: 36 px without one, beside a field or a button, 28 (`sm`) or 40 (`lg`). */
+  size?: Given<SegmentedControlSize>;
 };
 
 /**

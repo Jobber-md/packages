@@ -4,14 +4,14 @@ import {
   PasswordInputCapsLock,
   PasswordInputControl,
   PasswordInputToggle,
-  passwordInputVariants,
 } from '@jobber-space/components/password-input';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(passwordInputVariants.size, 'md'),
+  size: look(themeVariants['password-input'].size),
   autoComplete: options(['current-password', 'new-password']),
   capsLock: boolean(true),
   disabled: boolean(),
@@ -33,7 +33,7 @@ export const passwordInputStory = defineStory({
       <Field invalid={invalid} disabled={disabled} className="w-72">
         <FieldLabel>{setting ? 'New password' : 'Password'}</FieldLabel>
         <PasswordInput
-          size={size}
+          size={given(size)}
           autoComplete={autoComplete}
           defaultValue="hotline-2026"
           disabled={disabled}

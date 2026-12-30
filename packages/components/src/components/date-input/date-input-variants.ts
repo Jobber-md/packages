@@ -1,14 +1,4 @@
-/*
- * Its axes, apart from date-input.tsx: that file is a client module, and a server component (the
- * playground's catalog) gets only a reference from it, not the lists.
- */
-import { inputVariants } from '#/components/input/input-variants.js';
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const dateInputVariants = {
-  size: inputVariants.size,
-} as const;
-
-/** The field's height: sm, md (as without one), lg or xl. */
-export type DateInputSize = VariantOf<'dateInput', 'size', (typeof dateInputVariants.size)[number]>;
+/** Its height, by the app's names. */
+export type DateInputSize = SlotVariant<'date-input', 'size'>;

@@ -1,6 +1,6 @@
 /*
- * Field: a label, a control, a description and an error, by `data-orientation`: `vertical` (the
- * default) a column; `horizontal` a grid of two columns, the label and description
+ * Field: a label, a control, a description and an error, by `data-layout`:
+ * a column without one; `horizontal` a grid of two columns, the label and description
  * (FieldContent) on the left and everything else in the control's column on the right
  * (--width-field-control, 17rem by default, set per field or group); `responsive` a column on a
  * narrow FieldGroup and that row from the group's `@md` width up. In a row a full-width control
@@ -26,13 +26,13 @@
   }
 
   [data-slot='field-skeleton'],
-  [data-slot='field']:is(:not([data-orientation]), [data-orientation='vertical']),
-  [data-slot='field'][data-orientation='responsive'] {
+  [data-slot='field']:not([data-layout]),
+  [data-slot='field'][data-layout='responsive'] {
     flex-direction: column;
   }
 
   /* A SwitchField of @jobber-space/form is always this row, and writes no orientation. */
-  [data-slot='field']:is([data-orientation='horizontal'], [data-form-part='switch']) {
+  [data-slot='field']:is([data-layout='horizontal'], [data-form-part='switch']) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-field-control, 17rem));
     align-items: flex-start;
@@ -54,7 +54,7 @@
   }
 
   @container field-group (width >= 28rem) {
-    [data-slot='field'][data-orientation='responsive'] {
+    [data-slot='field'][data-layout='responsive'] {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, var(--width-field-control, 17rem));
       align-items: flex-start;
@@ -62,16 +62,16 @@
       row-gap: 0.375rem;
     }
 
-    [data-slot='field'][data-orientation='responsive'] > :not([data-slot='field-content']) {
+    [data-slot='field'][data-layout='responsive'] > :not([data-slot='field-content']) {
       grid-column-start: 2;
     }
 
-    [data-slot='field'][data-orientation='responsive']
+    [data-slot='field'][data-layout='responsive']
       > :not([data-slot='field-content']):not([data-slot='field-error']) {
       justify-self: flex-end;
     }
 
-    [data-slot='field'][data-orientation='responsive']:has(> [data-slot='field-error'])
+    [data-slot='field'][data-layout='responsive']:has(> [data-slot='field-error'])
       > [data-slot='field-content'] {
       grid-row: span 2 / span 2;
     }

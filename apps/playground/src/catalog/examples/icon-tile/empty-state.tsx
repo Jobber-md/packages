@@ -15,7 +15,7 @@ import { IconTile } from '@jobber-space/components/icon-tile';
 export default function EmptyState() {
   return (
     <Empty variant="muted" className="w-full max-w-md">
-      <IconTile variant="soft" tone="primary" size="lg" radius="full">
+      <IconTile variant="soft" tone="primary" size="lg" className="rounded-full">
         <InboxIcon aria-hidden />
       </IconTile>
       <EmptyHeader>

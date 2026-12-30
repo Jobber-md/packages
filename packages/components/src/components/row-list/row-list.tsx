@@ -2,7 +2,7 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { RowListVariant } from './row-list-variants.js';
 
@@ -10,8 +10,8 @@ import type { RowListVariant } from './row-list-variants.js';
 type RowPartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
 export type RowListProps = RowPartProps<'ul'> & {
-  /** Rows on a card's padding (`plain`, the default) or with rules between them (`divided`). */
-  variant?: RowListVariant | undefined;
+  /** Rows on a card's padding without one, or with rules between them (`divided`). */
+  variant?: Given<RowListVariant>;
 };
 
 /**
@@ -36,7 +36,7 @@ export type RowListProps = RowPartProps<'ul'> & {
  * The list is a `<ul>` and each row an `<li>`; `render` gives either another element
  * (`<RowList render={<ol />}>`, `<Row render={<div />}>` in a list that isn't one). A row that
  * opens a page keeps its `<li>` and makes its title the link: `<RowTitle><LinkOverlayLink
- * focus="row" render={<Link href="…" />}>…</LinkOverlayLink></RowTitle>` (@jobber-space/components/link-overlay).
+ * variant="row" render={<Link href="…" />}>…</LinkOverlayLink></RowTitle>` (@jobber-space/components/link-overlay).
  * The link covers the row, which then highlights under the pointer, and the row's own buttons and
  * links stay pressable above it; a screen reader reads the row as its content and one link.
  *

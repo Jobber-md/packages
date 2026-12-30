@@ -1,17 +1,10 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const dataListVariants = {
-  orientation: ['vertical', 'horizontal'],
-  size: ['sm', 'md', 'lg'],
-} as const;
+/**
+ * Where a label stands, by the app's names: over its value in the theme, or `horizontal`, beside
+ * it.
+ */
+export type DataListLayout = SlotVariant<'data-list', 'layout'>;
 
-/** Each label above its value (`vertical`, the default) or beside it (`horizontal`). */
-export type DataListOrientation = VariantOf<
-  'dataList',
-  'orientation',
-  (typeof dataListVariants.orientation)[number]
->;
-
-/** The type and the gaps: md by default. */
-export type DataListSize = VariantOf<'dataList', 'size', (typeof dataListVariants.size)[number]>;
+/** The type and the room between the rows, by the app's names. */
+export type DataListSize = SlotVariant<'data-list', 'size'>;

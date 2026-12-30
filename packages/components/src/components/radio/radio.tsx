@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/radio';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { RadioVariant } from './radio-variants.js';
 
@@ -12,7 +12,7 @@ type HeadlessRadioProps = ComponentProps<typeof Headless.Radio>;
 
 export type RadioProps = Loose<HeadlessRadioProps> & {
   /** `tile` in the theme: a square with its own content (an icon, a swatch) as children, no dot. */
-  variant?: RadioVariant | undefined;
+  variant?: Given<RadioVariant>;
 };
 
 /**

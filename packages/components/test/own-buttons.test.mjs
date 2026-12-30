@@ -34,7 +34,7 @@ function assertPlain(html, slots) {
     const tag = buttonOf(html, slot);
 
     assert.match(tag, /type="button"/, slot);
-    assert.doesNotMatch(tag, /data-(variant|tone|size|rounded)=| class=/, slot);
+    assert.doesNotMatch(tag, /data-(variant|tone|size)=| class=/, slot);
   }
 
   assert.doesNotMatch(html, /data-slot="button"/);
@@ -80,9 +80,9 @@ test('AudioPlayer: its look and its layout on the root only when given', () => {
   const [root] = render(AudioPlayer, { src: '/call.mp3' }).match(/<div[^>]*>/);
 
   assert.match(root, /data-slot="audio-player"/);
-  assert.doesNotMatch(root, /data-(variant|size)=/);
+  assert.doesNotMatch(root, /data-(variant|compact)=/);
   assert.match(
-    render(AudioPlayer, { src: '/call.mp3', size: 'compact', variant: 'bare' }),
-    /data-size="compact"/,
+    render(AudioPlayer, { src: '/call.mp3', compact: true, variant: 'bare' }),
+    /data-compact=""/,
   );
 });

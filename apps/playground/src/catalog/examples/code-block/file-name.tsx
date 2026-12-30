@@ -52,7 +52,7 @@ export default function FileName() {
         </CodeBlockActions>
       </CodeBlockHeader>
       {/* Capped, the text scrolls, and its name is what a screen reader hears on focus. */}
-      <CodeBlockContent maxHeight="sm" aria-label="order-paid.json">
+      <CodeBlockContent maxHeight="9rem" aria-label="order-paid.json">
         {payload}
       </CodeBlockContent>
       <CodeBlockFooter>Sent to https://example.com/hooks at 09:30</CodeBlockFooter>

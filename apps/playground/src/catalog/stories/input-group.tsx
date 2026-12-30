@@ -6,16 +6,16 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  inputGroupVariants,
 } from '@jobber-space/components/input-group';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { SearchGroupDemo } from '../demos/input-group-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  surface: options(inputGroupVariants.surface, 'page'),
-  size: options(inputGroupVariants.size, 'md'),
+  variant: look(themeVariants['input-group'].variant),
+  size: look(themeVariants['input-group'].size),
   addon: options(['search', 'unit', 'button']),
   disabled: boolean(),
   invalid: boolean(),
@@ -37,10 +37,10 @@ export const inputGroupStory = defineStory({
   module: '@jobber-space/components/input-group',
   imports: 'InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput',
   controls,
-  stage: ({ surface }) => (surface === 'brand' ? 'brand' : 'surface'),
-  render: ({ surface, size, addon, disabled, invalid }) => (
+  stage: ({ variant }) => (variant === 'brand' ? 'brand' : 'surface'),
+  render: ({ variant, size, addon, disabled, invalid }) => (
     <Field invalid={invalid} disabled={disabled} className="w-64">
-      <InputGroup surface={surface} size={size}>
+      <InputGroup variant={given(variant)} size={given(size)}>
         {addon === 'search' && <SearchGroupDemo disabled={disabled} />}
         {addon === 'unit' && (
           <>
@@ -66,7 +66,7 @@ export const inputGroupStory = defineStory({
   code: (values) => {
     const group = codes[values.addon].replace(
       '<InputGroup>',
-      `<InputGroup${attributes(controls, values, ['surface', 'size'])}>`,
+      `<InputGroup${attributes(controls, values, ['variant', 'size'])}>`,
     );
     const props = `${values.disabled ? ' disabled' : ''}${values.invalid ? ' invalid' : ''}`;
 

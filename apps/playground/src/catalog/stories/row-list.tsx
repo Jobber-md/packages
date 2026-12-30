@@ -15,14 +15,14 @@ import {
   RowMedia,
   RowMeta,
   RowTitle,
-  rowListVariants,
 } from '@jobber-space/components/row-list';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(rowListVariants.variant, 'plain'),
+  variant: look(themeVariants['row-list'].variant),
   content: options(['tests', 'people']),
   links: boolean(true),
 };
@@ -53,7 +53,7 @@ function Title({ links, children }: { links: boolean; children: ReactNode }) {
   return (
     <RowTitle>
       {links ? (
-        <LinkOverlayLink focus="row" href="#">
+        <LinkOverlayLink variant="row" href="#">
           {children}
         </LinkOverlayLink>
       ) : (
@@ -74,7 +74,7 @@ export const rowListStory = defineStory({
   controls,
   render: ({ variant, content, links }) => {
     const list = (
-      <RowList variant={variant}>
+      <RowList variant={given(variant)}>
         {content === 'tests'
           ? tests.map((test) => (
               <Row key={test.title}>
@@ -136,7 +136,7 @@ export const rowListStory = defineStory({
   },
   code: (values) => {
     const title = values.links
-      ? `<RowTitle>\n      <LinkOverlayLink focus="row" href="/tests/returns">Returns and exchanges</LinkOverlayLink>\n    </RowTitle>`
+      ? `<RowTitle>\n      <LinkOverlayLink variant="row" href="/tests/returns">Returns and exchanges</LinkOverlayLink>\n    </RowTitle>`
       : '<RowTitle>Returns and exchanges</RowTitle>';
 
     const row =

@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/password-input';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { PasswordInputSize } from './password-input-variants.js';
 
@@ -42,7 +42,7 @@ export function PasswordInput({
   size,
   children,
   ...props
-}: Loose<HeadlessPasswordInputProps> & { size?: PasswordInputSize | undefined }) {
+}: Loose<HeadlessPasswordInputProps> & { size?: Given<PasswordInputSize> }) {
   return (
     <Headless.PasswordInput {...defined(props)} data-size={size}>
       {children ?? (

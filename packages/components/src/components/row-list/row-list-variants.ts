@@ -1,13 +1,4 @@
-import type { VariantOf } from '#/variants/variant-of.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** Each axis's values, for the playground's controls. */
-export const rowListVariants = {
-  variant: ['plain', 'divided'],
-} as const;
-
-/** Rows on a card's padding (`plain`) or with rules between them, to the edge (`divided`). */
-export type RowListVariant = VariantOf<
-  'rowList',
-  'variant',
-  (typeof rowListVariants.variant)[number]
->;
+/** How it looks, by the app's names: `divided` in the theme draws a line between the rows. */
+export type RowListVariant = SlotVariant<'row-list', 'variant'>;

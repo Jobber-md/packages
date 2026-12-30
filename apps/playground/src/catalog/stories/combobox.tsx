@@ -8,15 +8,15 @@ import {
   ComboboxItem,
   ComboboxList,
   ComboboxValue,
-  comboboxVariants,
 } from '@jobber-space/components/combobox';
 import { Field, FieldLabel } from '@jobber-space/components/field';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(comboboxVariants.size, 'md'),
+  size: look(themeVariants['combobox-input'].size),
   multiple: boolean(),
   clear: boolean(true),
   disabled: boolean(),
@@ -64,7 +64,7 @@ export const comboboxStory = defineStory({
       <FieldLabel>Skills</FieldLabel>
       {multiple ? (
         <Combobox multiple items={skills} defaultValue={['greeting', 'hold']} disabled={disabled}>
-          <ComboboxChips size={size}>
+          <ComboboxChips size={given(size)}>
             <ComboboxValue>
               {(state) =>
                 (state.value as string[]).map((id, index) => (
@@ -85,7 +85,7 @@ export const comboboxStory = defineStory({
       ) : (
         <Combobox items={skills} defaultValue="listening" disabled={disabled}>
           <ComboboxInput
-            size={size}
+            size={given(size)}
             placeholder="Search skills"
             showClear={clear}
             clearLabel="Clear skill"

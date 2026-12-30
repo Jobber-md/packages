@@ -1,12 +1,13 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
+import type { Given } from '#/sdk/loose.js';
 
 import type { CalendarSize } from './calendar-variants.js';
 
 export interface CalendarSkeletonProps extends ComponentProps<'div'> {
   /** The calendar's day cell, md without one: the skeleton is a month at that size. */
-  size?: CalendarSize | undefined;
+  size?: Given<CalendarSize>;
   /** How many months the calendar shows side by side (one under another on a phone): 1 by default. */
   months?: number | undefined;
 }

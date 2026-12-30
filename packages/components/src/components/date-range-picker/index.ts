@@ -29,4 +29,3 @@ export type {
 } from './date-range-picker.js';
 export { DateRangePickerSkeleton } from './date-range-picker-skeleton.js';
 export type { DateRangePickerSkeletonProps } from './date-range-picker-skeleton.js';
-export { dateRangePickerVariants } from './date-range-picker-variants.js';

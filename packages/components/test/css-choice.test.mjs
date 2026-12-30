@@ -230,7 +230,7 @@ test("ChoiceCard: ui-sdk's field parts under slots of their own, still wired to 
   assert.match(tagOf(html, 'radio'), new RegExp(` aria-describedby="${id(description)}"`));
 });
 
-test('Field: no orientation of its own; no part takes a class', () => {
+test('Field: no layout of its own; no part takes a class', () => {
   const html = render(
     FieldGroup,
     null,
@@ -248,7 +248,7 @@ test('Field: no orientation of its own; no part takes a class', () => {
     ),
   );
 
-  assert.doesNotMatch(tagOf(html, 'field'), / data-orientation=/);
+  assert.doesNotMatch(tagOf(html, 'field'), / data-layout=/);
   assert.doesNotMatch(html, / class=/);
 
   for (const slot of [
@@ -263,13 +263,13 @@ test('Field: no orientation of its own; no part takes a class', () => {
   }
 });
 
-test('Field: the orientation given, and the className as it is', () => {
+test('Field: the layout given, and the className as it is', () => {
   const html = render(Field, {
-    orientation: 'responsive',
+    layout: 'responsive',
     className: '[--width-field-control:24rem]',
   });
 
-  assert.match(tagOf(html, 'field'), / data-orientation="responsive"/);
+  assert.match(tagOf(html, 'field'), / data-layout="responsive"/);
   assert.match(tagOf(html, 'field'), / class="\[--width-field-control:24rem\]"/);
 });
 

@@ -27,7 +27,7 @@ const photos = [
 export default function Photos() {
   return (
     // Over a picture the controls go on top of it, and the last photo leads back to the first.
-    <Carousel aria-label="Photos of the venue" controls="overlay" loop className="w-full max-w-xl">
+    <Carousel aria-label="Photos of the venue" layout="overlay" loop className="w-full max-w-xl">
       <CarouselViewport>
         <CarouselContent>
           {photos.map((photo) => (

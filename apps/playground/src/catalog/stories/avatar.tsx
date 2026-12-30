@@ -1,10 +1,11 @@
-import { Avatar, AvatarFallback, avatarVariants } from '@jobber-space/components/avatar';
+import { Avatar, AvatarFallback } from '@jobber-space/components/avatar';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, options, text } from '../controls';
+import { attributes, given, look, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(avatarVariants.size, 'md'),
+  size: look(themeVariants.avatar.size),
   name: text('Ana Popescu'),
 };
 
@@ -27,7 +28,7 @@ export const avatarStory = defineStory({
   controls,
   compact: 'size',
   render: ({ size, name }) => (
-    <Avatar size={size}>
+    <Avatar size={given(size)}>
       <AvatarFallback>{initials(name)}</AvatarFallback>
     </Avatar>
   ),

@@ -38,7 +38,7 @@ export interface FormFieldProps<Value> extends RootProps {
  * </FormField>
  * ```
  *
- * It takes the Field's other props (`orientation`, `disabled`, `className`). The package's own
+ * It takes the Field's other props (`layout`, `disabled`, `className`). The package's own
  * fields are made of it.
  */
 export function FormField<Value>({ field, children, ...props }: FormFieldProps<Value>) {

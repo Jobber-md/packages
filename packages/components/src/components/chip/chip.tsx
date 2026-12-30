@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/toggle';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { ChipSize, ChipTone, ChipVariant } from './chip-variants.js';
@@ -12,12 +12,12 @@ import type { ChipSize, ChipTone, ChipVariant } from './chip-variants.js';
 export type ChipGroupProps<Value extends string = string> = Loose<
   ComponentProps<typeof Headless.ToggleGroup<Value>>
 > & {
-  /** How a chip looks before it's pressed: `outline` (the default) or `subtle`. */
-  variant?: ChipVariant | undefined;
+  /** How a chip looks before it's pressed: in a border without one, or `subtle`. */
+  variant?: Given<ChipVariant>;
   /** How a pressed chip stands out: `primary` (the default) or `neutral`. */
-  tone?: ChipTone | undefined;
-  /** 28 px (`sm`) or 32 px (`md`, the default). */
-  size?: ChipSize | undefined;
+  tone?: Given<ChipTone>;
+  /** 32 px tall without one, or 28 (`sm`). */
+  size?: Given<ChipSize>;
 };
 
 /**

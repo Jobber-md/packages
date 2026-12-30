@@ -226,7 +226,7 @@ function allow(compound, slot) {
 }
 
 /** Whether an open `:has(` holds what comes next: that is a descendant's. */
-function inside(before) {
+export function inside(before) {
   const at = before.lastIndexOf(':has(');
 
   return at >= 0 && closing(before, at + 4) >= before.length;
@@ -247,6 +247,11 @@ function rewriteSlots(source) {
     );
   }
 
+  return editSlots(text, allow);
+}
+
+/** Every selector on a slot in a text, as `edit` writes its compound for that slot. */
+export function editSlots(text, edit) {
   let out = '';
   let last = 0;
 
@@ -258,7 +263,7 @@ function rewriteSlots(source) {
     const { start, end } = compoundAt(text, match.index);
     const from = Math.max(start, last);
 
-    out += text.slice(last, from) + allow(text.slice(from, end), match[2]);
+    out += text.slice(last, from) + edit(text.slice(from, end), match[2]);
     last = end;
   }
 
@@ -276,8 +281,8 @@ function subject(selector) {
   return slotPattern.exec(lastPart)?.[2];
 }
 
-/** A stylesheet's nested rules: `&[data-variant='outline']` under the part's own. */
-function rewriteNested(source) {
+/** A stylesheet's nested rules, `&[data-variant='outline']` under the part's own, as `edit` writes them. */
+export function editNested(source, edit) {
   const parents = [];
   let out = '';
   let from = 0;
@@ -312,7 +317,7 @@ function rewriteNested(source) {
           for (let mark = prelude.indexOf('\0'); mark >= 0; mark = prelude.indexOf('\0')) {
             const { end } = compoundAt(prelude, mark + 1);
 
-            prelude = `${prelude.slice(0, mark)}&${allow(prelude.slice(mark + 1, end), parent)}${prelude.slice(end)}`;
+            prelude = `${prelude.slice(0, mark)}&${edit(prelude.slice(mark + 1, end), parent)}${prelude.slice(end)}`;
           }
         }
 
@@ -361,7 +366,7 @@ function notesOf(text) {
 
 /** A stylesheet: its selectors moved, and what a person should look at. */
 export function transformStyles(source) {
-  const text = rewriteNested(rewriteSlots(source));
+  const text = editNested(rewriteSlots(source), allow);
 
   return { text, notes: notesOf(text) };
 }

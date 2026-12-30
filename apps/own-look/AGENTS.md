@@ -6,8 +6,8 @@ an app can look nothing like the kit, which the playground can't: there the them
 - **Run:** `pnpm dev` in this folder, then http://localhost:3202. It isn't part of the root's `pnpm dev`.
 - **`src/app/look.css`, with `fields.css`, `popups.css` and `catalogue.css`, is the whole look,** by the parts' `data-slot`,
   state attributes and this app's own variants. From the kit look.css imports `required.css` alone, what a part needs to work.
-- **`src/variants.ts` names the app's variants** (`Variants` of `@jobber-space/components/variants`), which replace the
-  theme's; `src/variants.check.tsx` holds that a value of the theme is then an error.
+- **`src/variants.ts` names the app's variants** by the parts' slots, and there are no others: `src/variants.test.mjs` holds
+  each to its rule in the CSS, `src/variants.check.tsx` holds that a value of the theme is then an error.
 - **A look that needs a change in the kit's TSX is a fault of the kit:** fix it there, for every app, never around it here.
 - Only parts whose TSX carries no look belong here: Button, ToggleGroup with its Toggle, Drawer,
   the marks and surfaces (`src/app/reader-card.tsx`), the fields (`src/app/fields.tsx`), the popups with the parts' own

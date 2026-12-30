@@ -25,6 +25,7 @@ import {
   TooltipTrigger,
 } from '#/components/tooltip/tooltip.js';
 import type { TooltipController } from '#/components/tooltip/tooltip.js';
+import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type {
@@ -310,11 +311,11 @@ export interface SidebarProps extends ComponentProps<'nav'> {
   /** The phone's drawer's name for a screen reader: "Navigation" by default. */
   drawerLabel?: string;
   /**
-   * `floating` (as without one, in the theme): a framed, raised panel 8px off the page's edges, for
+   * Without one, in the theme: a framed, raised panel 8px off the page's edges, for
    * a grey page.
    * `flush`: against the page's edge, set off by a line, for a page of the surface's colour.
    */
-  variant?: SidebarVariant | undefined;
+  variant?: Given<SidebarVariant>;
 }
 
 /**
@@ -389,12 +390,12 @@ export function Sidebar({ children, drawerLabel = 'Navigation', variant, ...prop
 
 export interface SidebarInsetProps extends ComponentProps<'main'> {
   /**
-   * `flush` (as without one, in the theme): the page fills the room the sidebar leaves, edge to
+   * Without one, in the theme: the page fills the room the sidebar leaves, edge to
    * edge, on the page's own colour. `inset`: from the tablet up, a framed, raised panel 8px off the
    * window's edges and the sidebar's, rounded by --sidebar-inset-radius (--radius-lg
    * otherwise); on a phone, where the sidebar is a drawer, it fills the screen.
    */
-  variant?: SidebarInsetVariant | undefined;
+  variant?: Given<SidebarInsetVariant>;
 }
 
 /**

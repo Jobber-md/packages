@@ -1,8 +1,7 @@
 /*
  * Calendar: a month grid on ui-sdk's calendar parts (`calendar-grid`, `calendar-day` …) and the
  * kit's wrappers around them. Every size is a day cell (--ui-calendar-day-size): the grid, the
- * caption and the navigation follow it. `data-size` on the months is the cell, sm 28, md 32 (the
- * default), lg 36 px.
+ * caption and the navigation follow it. `data-size` on the months is the cell, 32 px without one, sm 28, lg 36 px.
  * The months (`calendar-months`) carry the frame, so a date picker's popup, which draws the same
  * months over its own calendar, has it as Calendar does. Needs tokens.css.
  *

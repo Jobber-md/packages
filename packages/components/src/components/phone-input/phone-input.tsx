@@ -21,7 +21,7 @@ import {
 } from '#/components/select/select.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type { PhoneInputSize } from './phone-input-variants.js';
@@ -76,8 +76,8 @@ export type PhoneInputProps = Omit<
    * meanwhile.
    */
   onInvalidChange?: ((invalid: boolean) => void) | undefined;
-  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: PhoneInputSize | undefined;
+  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
+  size?: Given<PhoneInputSize>;
   /** Classes of the group around the button and the input. */
   className?: string | undefined;
   /** The country button's name, from the chosen country's: "Country: Portugal" by default. */

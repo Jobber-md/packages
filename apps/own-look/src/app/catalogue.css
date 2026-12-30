@@ -112,7 +112,7 @@ h2 {
   color: inherit;
 }
 
-[data-slot='text-link'][data-underline='dotted'] {
+[data-slot='text-link'][data-variant='dotted'] {
   text-decoration-style: dotted;
   text-underline-offset: 4px;
 }
@@ -289,7 +289,7 @@ html[data-sidebar='closed'] [data-slot='sidebar'] {
   padding: 0.5rem 0;
   text-align: start;
 
-  &[data-kind='fact'] {
+  &[data-variant='number'] {
     text-align: end;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ComponentProps } from 'react';
+import type { ComponentProps, CSSProperties } from 'react';
 
 import {
   ScrollArea,
@@ -8,13 +8,12 @@ import {
   ScrollAreaThumb,
   ScrollAreaViewport,
 } from '#/components/scroll-area/scroll-area.js';
+import type { Given } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
-
-import type { CodeBlockMaxHeight } from './code-block-variants.js';
 
 export type CodeBlockProps = ComponentProps<'div'> & {
   /** `danger` for an error's text (a failed request's response); neutral by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'code-block'>>;
 };
 
 /**
@@ -34,7 +33,7 @@ export type CodeBlockProps = ComponentProps<'div'> & {
  * ```
  *
  * `tone="danger"` for an error's text. No syntax colours: the text is shown as it is. Its look
- * is CSS (code-block.css), by `data-tone` and the content's `data-max-height` and `data-wrap`.
+ * is CSS (code-block.css), by `data-tone` and the content's `data-wrap`.
  */
 export function CodeBlock({ tone, ...props }: CodeBlockProps) {
   return <div data-slot="code-block" data-tone={tone} {...props} />;
@@ -56,8 +55,8 @@ export function CodeBlockActions(props: ComponentProps<'div'>) {
 }
 
 export type CodeBlockContentProps = ComponentProps<'pre'> & {
-  /** Where the text stops and scrolls: none (all of it, the default), 9, 16 or 24 rem. */
-  maxHeight?: CodeBlockMaxHeight | undefined;
+  /** How tall the text may grow (`16rem`, `50vh`): past it, it scrolls. All of it without one. */
+  maxHeight?: CSSProperties['maxHeight'] | undefined;
   /** Long lines wrap (the default), or keep their shape and scroll sideways (`false`). */
   wrap?: boolean | undefined;
   /** The scroller's name, once it's capped and takes the focus to scroll by keyboard: "Payload". */
@@ -74,9 +73,11 @@ export function CodeBlockContent({
   'aria-label': label,
   ...props
 }: CodeBlockContentProps) {
+  const height = maxHeight === undefined ? undefined : { style: { maxHeight } };
+
   return (
-    <ScrollArea data-max-height={maxHeight}>
-      <ScrollAreaViewport aria-label={label} data-max-height={maxHeight}>
+    <ScrollArea {...height}>
+      <ScrollAreaViewport aria-label={label} {...height}>
         <pre data-slot="code-block-content" data-wrap={wrap} {...props} />
       </ScrollAreaViewport>
       <ScrollAreaScrollbar orientation="vertical">

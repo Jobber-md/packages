@@ -1,2 +1,2 @@
-export { IconTile, iconTileVariants } from './icon-tile.js';
-export type { IconTileProps, IconTileRadius, IconTileSize, IconTileVariant } from './icon-tile.js';
+export { IconTile } from './icon-tile.js';
+export type { IconTileProps, IconTileSize, IconTileVariant } from './icon-tile.js';

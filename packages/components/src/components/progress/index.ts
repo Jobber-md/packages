@@ -11,4 +11,3 @@ export type {
   ProgressStatus,
   ProgressValueState,
 } from './progress.js';
-export { progressVariants } from './progress-variants.js';

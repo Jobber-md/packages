@@ -69,15 +69,15 @@ export default function Invoices() {
         <TableBody>
           {invoices.map((invoice) => (
             <TableRow key={invoice.number}>
-              <TableCell kind="name">
+              <TableCell variant="name">
                 {invoice.customer}
                 <span className="block text-sm text-neutral-muted">{invoice.number}</span>
               </TableCell>
-              <TableCell kind="fact">
+              <TableCell variant="fact">
                 <Badge tone={statuses[invoice.status].tone}>{statuses[invoice.status].label}</Badge>
               </TableCell>
-              <TableCell kind="meta">{invoice.due}</TableCell>
-              <TableCell kind="meta" className="text-end tabular-nums">
+              <TableCell variant="meta">{invoice.due}</TableCell>
+              <TableCell variant="meta" className="text-end tabular-nums">
                 {euros.format(invoice.amount)}
               </TableCell>
             </TableRow>

@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/navigation-menu';
 import type { ComponentProps } from 'react';
 
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { NavigationMenuVariant } from './navigation-menu-variants.js';
 
@@ -48,7 +48,7 @@ export function NavigationMenuTrigger({
   children,
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & {
-  variant?: NavigationMenuVariant | undefined;
+  variant?: Given<NavigationMenuVariant>;
 }) {
   return (
     <Headless.NavigationMenuTrigger data-variant={variant} {...defined(props)}>
@@ -72,7 +72,7 @@ export function NavigationMenuLink({
   variant,
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & {
-  variant?: NavigationMenuVariant | undefined;
+  variant?: Given<NavigationMenuVariant>;
 }) {
   return <Headless.NavigationMenuLink data-variant={variant} {...defined(props)} />;
 }

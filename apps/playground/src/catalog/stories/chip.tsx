@@ -1,12 +1,13 @@
-import { Chip, ChipCount, ChipGroup, chipVariants } from '@jobber-space/components/chip';
+import { Chip, ChipCount, ChipGroup } from '@jobber-space/components/chip';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(chipVariants.variant, 'outline'),
-  tone: options(chipVariants.tone, 'primary'),
-  size: options(chipVariants.size, 'md'),
+  variant: look(themeVariants['chip-group'].variant),
+  tone: options(themeVariants['chip-group'].tone, 'primary'),
+  size: look(themeVariants['chip-group'].size),
   // Where the row stands, not a prop: the brand's strip sets white text, which `subtle` follows.
   stage: options(['page', 'brand']),
   counts: boolean(true),
@@ -31,9 +32,9 @@ export const chipStory = defineStory({
   render: ({ variant, tone, size, counts, multiple }) => (
     <ChipGroup
       aria-label="Categories"
-      variant={variant}
+      variant={given(variant)}
       tone={tone}
-      size={size}
+      size={given(size)}
       defaultValue={['all']}
       multiple={multiple}
     >

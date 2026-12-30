@@ -5,7 +5,7 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { createContext, use, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react';
 
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
 
@@ -65,8 +65,8 @@ function useTabs(part: string) {
 }
 
 type TabsLook = {
-  'data-variant': TabsVariant | undefined;
-  'data-size': TabsSize | undefined;
+  'data-variant': Given<TabsVariant>;
+  'data-size': Given<TabsSize>;
 };
 
 /*
@@ -167,9 +167,9 @@ export type TabsProps<Value extends string = string> = Loose<
   hiddenUntilFound?: boolean | undefined;
   /** Selects tabs from anywhere: `createTabsController()`. */
   controller?: TabsController<Value> | undefined;
-  variant?: TabsVariant | undefined;
-  /** The tabs' height and type: md (the default), sm, or a size the app added. */
-  size?: TabsSize | undefined;
+  variant?: Given<TabsVariant>;
+  /** The tabs' height and type: sm in the theme, or a size the app added. */
+  size?: Given<TabsSize>;
 };
 
 /**

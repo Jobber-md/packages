@@ -63,7 +63,7 @@ export default function Settings() {
       </TabsBar>
       {sections.map((section) => (
         <TabsPanel key={section.value} value={section.value} className="py-4">
-          <DataList orientation="horizontal">
+          <DataList layout="horizontal">
             {section.facts.map(([label, value]) => (
               <DataListItem key={label}>
                 <DataListItemLabel>{label}</DataListItemLabel>

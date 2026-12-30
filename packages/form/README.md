@@ -337,7 +337,7 @@ function RadioField<V extends string>({ field, label, options, description }: Ra
 
 - **`FormField`** is a `Field` bound to a path: its name, `invalid`, `data-touched` and `data-dirty`. It tells the form
   when the person has left the whole field: focus going from one of its parts to another, or into its popup, isn't
-  leaving it. It takes the `Field`'s other props, `orientation`, `disabled`, `className`.
+  leaving it. It takes the `Field`'s other props, `layout`, `disabled`, `className`.
 - **Its child** is a function of the binding: the value, the errors, already chosen by when they should show, and
   `onValueChange`, for the person's change. The parts and their order are the app's.
 - **The component inside** gets `aria-invalid` from the `Field`, by which a refused submit finds the first field to focus.

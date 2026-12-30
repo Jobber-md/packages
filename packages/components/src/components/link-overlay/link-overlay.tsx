@@ -1,9 +1,9 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
-import type { LinkOverlayFocus } from './link-overlay-variants.js';
+import type { LinkOverlayVariant } from './link-overlay-variants.js';
 
 type LinkOverlayProps = Loose<PartProps<'div'>>;
 
@@ -25,7 +25,7 @@ type LinkOverlayProps = Loose<PartProps<'div'>>;
  *
  * A row that is `relative` already and lifts what is pressable in it itself takes the link
  * alone: a table's (`TableRow`, a cell's `kind` lifts the checkbox and the menu) with
- * `focus="text"`, a list's with `focus="row"`.
+ * `variant="text"`, a list's with `variant="row"`.
  *
  * Its look is CSS (link-overlay.css). The root's goes by `data-link-overlay`, not by its slot:
  * rendered as another part (`render={<Card />}`), the element keeps that part's slot and look.
@@ -39,14 +39,14 @@ export function LinkOverlay({ render, ...rest }: LinkOverlayProps) {
 }
 
 type LinkOverlayLinkProps = Loose<PartProps<'a'>> & {
-  /** Where keyboard focus shows: around the card (the default), inside the row, on the text. */
-  focus?: LinkOverlayFocus | undefined;
+  /** Where keyboard focus shows: around the card without one, inside the `row`, on the `text`. */
+  variant?: Given<LinkOverlayVariant>;
 };
 
-export function LinkOverlayLink({ focus, render, ...rest }: LinkOverlayLinkProps) {
+export function LinkOverlayLink({ variant, render, ...rest }: LinkOverlayLinkProps) {
   return renderElement(
     'a',
-    mergeProps({ 'data-slot': 'link-overlay-link' }, rest, { 'data-focus': focus }),
+    mergeProps({ 'data-slot': 'link-overlay-link' }, rest, { 'data-variant': variant }),
     render,
   );
 }

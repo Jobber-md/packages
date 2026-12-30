@@ -23,7 +23,7 @@ export default function Settings() {
 
   return (
     <FieldGroup className="w-96">
-      <Field orientation="horizontal">
+      <Field layout="horizontal">
         <FieldContent>
           <FieldLabel>Daily digest</FieldLabel>
           <FieldDescription>A summary of the day's tickets at 6 pm.</FieldDescription>
@@ -36,7 +36,7 @@ export default function Settings() {
           }}
         />
       </Field>
-      <Field orientation="horizontal">
+      <Field layout="horizontal">
         <FieldContent>
           <FieldLabel>Mentions</FieldLabel>
           <FieldDescription>An email when someone mentions you in a note.</FieldDescription>

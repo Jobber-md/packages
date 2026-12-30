@@ -11,7 +11,6 @@ import {
   DialogShortcut,
   DialogTitle,
   DialogTrigger,
-  dialogVariants,
 } from '@jobber-space/components/dialog';
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
@@ -23,12 +22,13 @@ import {
   TableHeader,
   TableRow,
 } from '@jobber-space/components/table';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options, text } from '../controls';
+import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(dialogVariants.size, 'md'),
+  size: look(themeVariants['dialog-content'].size),
   // A table of six columns is what the widest size, 2xl, is for.
   body: options(['form', 'long list', 'table']),
   description: boolean(true),
@@ -64,7 +64,7 @@ export const dialogStory = defineStory({
         Open the dialog
         {shortcut && <DialogShortcut />}
       </DialogTrigger>
-      <DialogContent size={size}>
+      <DialogContent size={given(size)}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && (
@@ -93,16 +93,16 @@ export const dialogStory = defineStory({
               <TableBody>
                 {attempts.map(([name, email, test, score, time, taken]) => (
                   <TableRow key={email}>
-                    <TableCell kind="name">{name}</TableCell>
-                    <TableCell kind="meta">{email}</TableCell>
-                    <TableCell kind="fact">{test}</TableCell>
-                    <TableCell kind="fact" className="text-end">
+                    <TableCell variant="name">{name}</TableCell>
+                    <TableCell variant="meta">{email}</TableCell>
+                    <TableCell variant="fact">{test}</TableCell>
+                    <TableCell variant="fact" className="text-end">
                       {score}
                     </TableCell>
-                    <TableCell kind="meta" className="text-end">
+                    <TableCell variant="meta" className="text-end">
                       {time}
                     </TableCell>
-                    <TableCell kind="meta" className="text-end">
+                    <TableCell variant="meta" className="text-end">
                       {taken}
                     </TableCell>
                   </TableRow>

@@ -2,13 +2,13 @@ import { renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { ComponentProps } from 'react';
 
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { AvatarSize } from './avatar-variants.js';
 
 export interface AvatarProps extends Loose<PartProps<'span'>> {
-  /** 32, 36 or 48 px: md by default. */
-  size?: AvatarSize | undefined;
+  /** 36 px without one, 32 (`sm`) or 48 (`lg`). */
+  size?: Given<AvatarSize>;
 }
 
 /**
@@ -47,8 +47,8 @@ export function AvatarGroupCount({
   size,
   ...props
 }: ComponentProps<'span'> & {
-  /** The avatars' size: md by default. */
-  size?: AvatarSize | undefined;
+  /** The avatars' size, as an Avatar's. */
+  size?: Given<AvatarSize>;
 }) {
   return <span data-size={size} {...props} data-slot="avatar-group-count" />;
 }

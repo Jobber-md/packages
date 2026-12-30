@@ -1,11 +1,11 @@
-import { dateRangePickerVariants } from '@jobber-space/components/date-range-picker';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { DateRangePickerDemo } from '../demos/date-range-picker-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(dateRangePickerVariants.size, 'md'),
+  size: look(themeVariants['date-picker-group'].size),
   trigger: options(['fields', 'button']),
   months: options(['2', '1']),
   // `default` leaves it to the trigger: `select` with the fields, `apply` with the button.
@@ -33,7 +33,7 @@ export const dateRangePickerStory = defineStory({
   controls,
   render: ({ size, trigger, months, commit, openEnd, presets, clear }) => (
     <DateRangePickerDemo
-      size={size}
+      size={given(size)}
       trigger={trigger}
       months={Number(months)}
       commit={commit === 'default' ? undefined : commit}

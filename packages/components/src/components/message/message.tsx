@@ -2,16 +2,16 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import type { JSX } from 'react';
 
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
-import type { MessageAlign, MessageSize, MessageTone } from './message-variants.js';
+import type { MessageLayout, MessageSize, MessageTone } from './message-variants.js';
 
 /** A part's props: its element's, `render`, each also taking an explicit `undefined`. */
 type MessagePartProps<Tag extends keyof JSX.IntrinsicElements> = Loose<PartProps<Tag>>;
 
 export type MessageProps = MessagePartProps<'div'> & {
-  /** Where the message stands: `start` (the default), `end` or `center`. */
-  align?: MessageAlign | undefined;
+  /** Where the message stands: at the start without one, the `end` or the `center`. */
+  layout?: Given<MessageLayout>;
 };
 
 /**
@@ -25,18 +25,18 @@ export type MessageProps = MessagePartProps<'div'> & {
  *     <MessageHeader>Agent</MessageHeader>
  *     <MessageBubble tone="primary">Good morning, how can I help?</MessageBubble>
  *   </Message>
- *   <Message align="end" render={<li />}>
+ *   <Message layout="end" render={<li />}>
  *     <MessageHeader>Ana</MessageHeader>
  *     <MessageBubble>Is it still on Tuesday?</MessageBubble>
  *     <MessageFooter>0:06</MessageFooter>
  *   </Message>
- *   <Message align="center" render={<li />}>
+ *   <Message layout="center" render={<li />}>
  *     <MessageBubble tone="muted">The call was transferred.</MessageBubble>
  *   </Message>
  * </ol>
  * ```
  *
- * The other side's messages stand at the start, one's own at the end (`align="end"`), a note
+ * The other side's messages stand at the start, one's own at the end (`layout="end"`), a note
  * of the system in the middle; in a column (`flex flex-col`) they take their side. Consecutive
  * lines of one sender sit close, its name only over the first (a message with a MessageHeader
  * starts a new run, a little apart). A line that does something is its bubble as a button,
@@ -49,10 +49,10 @@ export type MessageProps = MessagePartProps<'div'> & {
  * A conversation that grows while it is read (a chat, a run) takes `aria-live="polite"` on
  * its list.
  */
-export function Message({ align, render, ...props }: MessageProps) {
+export function Message({ layout, render, ...props }: MessageProps) {
   return renderElement(
     'div',
-    mergeProps({ 'data-align': align }, props, { 'data-slot': 'message' }),
+    mergeProps({ 'data-layout': layout }, props, { 'data-slot': 'message' }),
     render,
   );
 }
@@ -64,16 +64,16 @@ export function MessageHeader({ render, ...props }: MessagePartProps<'div'>) {
 
 export type MessageBubbleProps = MessagePartProps<'div'> & {
   /** `neutral` (the default) for the other side, `primary` for one's own, `muted` for a note. */
-  tone?: MessageTone | undefined;
-  /** The text: `md` (the default) in a page, `sm` in a narrow panel. */
-  size?: MessageSize | undefined;
+  tone?: Given<MessageTone>;
+  /** The text: a page's without one, `sm` in a narrow panel. */
+  size?: Given<MessageSize>;
   /** The line being played or read now: ringed, and `aria-current` for a screen reader. */
   current?: boolean | undefined;
 };
 
 /**
  * What is said. `tone`: `neutral` (the other side), `primary` (one's own), `muted` (a note);
- * `size`: `md`, or `sm` in a narrow panel. A `render` that is a button makes it the line's action.
+ * `size`: `sm` in a narrow panel. A `render` that is a button makes it the line's action.
  */
 export function MessageBubble({ tone, size, current, render, ...props }: MessageBubbleProps) {
   return renderElement(

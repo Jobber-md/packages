@@ -6,7 +6,7 @@ import { createContext, use, useId } from 'react';
 import type { CSSProperties } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete';
@@ -46,7 +46,7 @@ export type ProgressProps = Loose<PartProps<'div', ProgressState>> & {
   /** What a screen reader hears for the value when the formatted one says too little: "3 of 12 files". */
   getValueLabel?: ((value: number | null, details: ValueLabelDetails) => string) | undefined;
   /** The fill's colour: primary by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'progress'>>;
 };
 
 type ProgressContextValue = {

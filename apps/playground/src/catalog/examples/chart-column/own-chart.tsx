@@ -81,7 +81,7 @@ export default function OwnChart() {
           <ChartPoints aria-label="New customers by month">
             {months.map((row, index) => (
               <ChartPoint key={row.month}>
-                <ChartPointTrigger index={index} aria-label={row.month} highlight="band">
+                <ChartPointTrigger index={index} aria-label={row.month} variant="band">
                   <ChartPointMark value={row.customers} />
                 </ChartPointTrigger>
                 <ChartPointTooltip>

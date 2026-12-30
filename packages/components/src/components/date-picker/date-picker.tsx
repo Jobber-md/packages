@@ -14,7 +14,7 @@ import { CalendarMonths } from '#/components/calendar/calendar.js';
 import type { CalendarLabels } from '#/components/calendar/calendar.js';
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { DatePickerSize } from './date-picker-variants.js';
 import { datePickerField } from './date-picker.primitive.js';
@@ -138,8 +138,8 @@ export function DatePicker({
 }
 
 export type DatePickerGroupProps = Omit<ComponentProps<'div'>, 'children'> & {
-  /** The box's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density. */
-  size?: DatePickerSize | undefined;
+  /** The box's height: 36 without one, sm 32, lg 40, xl 44 px by --density. */
+  size?: Given<DatePickerSize>;
   children?: ReactNode;
 };
 
@@ -381,8 +381,8 @@ export type PickerOptions = Loose<
 
 /** What a picker given no children draws with: its box's height, its calendar's names, a Clear. */
 export interface PickerLayoutProps {
-  /** The box's height in the layout it draws: sm 32, md 36 (the default), lg 40 px. */
-  size?: DatePickerSize | undefined;
+  /** The box's height in the layout it draws: 36 without one, sm 32, lg 40 px. */
+  size?: Given<DatePickerSize>;
   /** The names of its calendar's buttons and selects, in the layout it draws. */
   calendarLabels?: Partial<CalendarLabels> | undefined;
   /** A Clear button under the calendar, for a value that may stay empty. */

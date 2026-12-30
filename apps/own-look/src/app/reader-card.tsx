@@ -125,7 +125,7 @@ export function ReaderCard() {
         <MessageHeader>Front desk</MessageHeader>
         <MessageBubble>Your reservation is on the shelf.</MessageBubble>
       </Message>
-      <Message align="reply">
+      <Message layout="reply">
         <MessageBubble>Thank you, I will come on Friday.</MessageBubble>
       </Message>
 

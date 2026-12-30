@@ -30,7 +30,7 @@ export default function EmptyTable() {
       {invoices.length === 0 ? (
         // The empty state takes the table's place inside its frame, not a frame of its own.
         <Empty>
-          <IconTile variant="soft" tone="primary" size="lg" radius="full">
+          <IconTile variant="soft" tone="primary" size="lg" className="rounded-full">
             <FileTextIcon aria-hidden />
           </IconTile>
           <EmptyHeader>
@@ -57,8 +57,8 @@ export default function EmptyTable() {
           <TableBody>
             {invoices.map((invoice) => (
               <TableRow key={invoice.number}>
-                <TableCell kind="name">{invoice.customer}</TableCell>
-                <TableCell kind="meta" className="text-end">
+                <TableCell variant="name">{invoice.customer}</TableCell>
+                <TableCell variant="meta" className="text-end">
                   {invoice.amount}
                 </TableCell>
               </TableRow>

@@ -71,17 +71,17 @@
     }
 
     /*
-     * A long label is cut with an ellipsis, or goes on the next line (`data-overflow="wrap"`) in
+     * A long label is cut with an ellipsis, or goes on the next line (`data-layout="wrap"`) in
      * a table that must fit a narrow box: a truncated word keeps its whole width in a table's
      * column.
      */
-    &:not([data-overflow='wrap']) {
+    &:not([data-layout='wrap']) {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    &[data-overflow='wrap'] {
+    &[data-layout='wrap'] {
       white-space: normal;
     }
   }
@@ -100,7 +100,7 @@
     }
 
     /* The corner of an icon button (`relative`), cut out of the page by a ring of its colour. */
-    &[data-placement='corner'] {
+    &[data-layout='corner'] {
       pointer-events: none;
       position: absolute;
       inset-inline-end: 0.25rem;

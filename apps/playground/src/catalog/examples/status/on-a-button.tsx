@@ -16,7 +16,7 @@ export default function OnAButton() {
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
     >
       <BellIcon aria-hidden />
-      {unread > 0 && <StatusIndicator tone="primary" placement="corner" />}
+      {unread > 0 && <StatusIndicator tone="primary" layout="corner" />}
     </Button>
   );
 }

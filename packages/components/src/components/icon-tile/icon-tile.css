@@ -97,9 +97,5 @@
       --ui-icon-tile-size: var(--icon-tile-size-xl, var(--icon-tile-size, 3.5rem));
       --ui-icon-tile-icon-size: var(--icon-tile-icon-size-xl, var(--icon-tile-icon-size, 1.75rem));
     }
-
-    &[data-radius='full'] {
-      border-radius: calc(infinity * 1px);
-    }
   }
 }

@@ -38,7 +38,7 @@ export default function NoResults() {
         </ul>
       ) : (
         <Empty variant="muted">
-          <IconTile variant="soft" tone="neutral" size="lg" radius="full">
+          <IconTile variant="soft" tone="neutral" size="lg" className="rounded-full">
             <SearchIcon aria-hidden />
           </IconTile>
           <EmptyHeader>

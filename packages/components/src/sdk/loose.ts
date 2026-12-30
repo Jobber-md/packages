@@ -33,3 +33,9 @@ export function defined<Props>(props: Loose<Props>): Props {
   // Each key left holds a value of its prop, never the `undefined` Loose added.
   return given as Props;
 }
+
+/**
+ * The prop of an axis: its value, or nothing. Apart from the axis's type, which is `never` in the
+ * kit itself and where an app names nothing, and a union written with `never` says nothing.
+ */
+export type Given<Value extends string> = Value | undefined;

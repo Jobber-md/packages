@@ -12,7 +12,7 @@
   display: grid;
   gap: 0.25rem;
 
-  &[data-orientation='ledger'] {
+  &[data-layout='ledger'] {
     grid-template-columns: 8rem 1fr;
     align-items: baseline;
 
@@ -78,7 +78,7 @@
   font-size: 1.75rem;
 }
 
-[data-slot='input-group'][data-surface='ledger'] {
+[data-slot='input-group'][data-variant='ledger'] {
   background: repeating-linear-gradient(90deg, rgb(29 42 68 / 12%) 0 1px, transparent 1px 1rem);
 }
 

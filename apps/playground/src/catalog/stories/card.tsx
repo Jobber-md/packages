@@ -6,18 +6,18 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-  cardVariants,
 } from '@jobber-space/components/card';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(cardVariants.variant, 'outline'),
-  size: options(cardVariants.size, 'md'),
-  align: options(cardVariants.align, 'start'),
+  variant: look(themeVariants.card.variant),
+  size: look(themeVariants.card.size),
+  layout: look(themeVariants.card.layout),
   divided: boolean(false),
-  heading: options(cardVariants.heading, 'md'),
+  heading: look(themeVariants['card-title'].size),
   footer: boolean(true),
 };
 
@@ -29,10 +29,16 @@ export const cardStory = defineStory({
   module: '@jobber-space/components/card',
   imports: 'Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle',
   controls,
-  render: ({ variant, size, align, divided, heading, footer }) => (
-    <Card variant={variant} size={size} align={align} divided={divided} className="w-80">
+  render: ({ variant, size, layout, divided, heading, footer }) => (
+    <Card
+      variant={given(variant)}
+      size={given(size)}
+      layout={given(layout)}
+      divided={divided}
+      className="w-80"
+    >
       <CardHeader>
-        <CardTitle size={heading}>Customer care basics</CardTitle>
+        <CardTitle size={given(heading)}>Customer care basics</CardTitle>
         <CardDescription>12 questions · 20 minutes</CardDescription>
       </CardHeader>
       <CardContent className="text-md">
@@ -46,5 +52,5 @@ export const cardStory = defineStory({
     </Card>
   ),
   code: (values) =>
-    `<Card${attributes(controls, values, ['variant', 'size', 'align', 'divided'])}>\n  <CardHeader>\n    <CardTitle${attributes(controls, values, ['heading'], { heading: 'size' })}>Customer care basics</CardTitle>\n    <CardDescription>12 questions · 20 minutes</CardDescription>\n  </CardHeader>\n  <CardContent>…</CardContent>${values.footer ? '\n  <CardFooter>\n    <Button size="sm">Start</Button>\n  </CardFooter>' : ''}\n</Card>`,
+    `<Card${attributes(controls, values, ['variant', 'size', 'layout', 'divided'])}>\n  <CardHeader>\n    <CardTitle${attributes(controls, values, ['heading'], { heading: 'size' })}>Customer care basics</CardTitle>\n    <CardDescription>12 questions · 20 minutes</CardDescription>\n  </CardHeader>\n  <CardContent>…</CardContent>${values.footer ? '\n  <CardFooter>\n    <Button size="sm">Start</Button>\n  </CardFooter>' : ''}\n</Card>`,
 });

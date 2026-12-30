@@ -42,7 +42,7 @@ export type {
   DiagramBackground,
   DiagramEdgeTone,
   DiagramEdgeVariant,
-  DiagramEdgeWeight,
+  DiagramEdgeSize,
   DiagramPosition,
 } from './diagram-variants.js';
 export {

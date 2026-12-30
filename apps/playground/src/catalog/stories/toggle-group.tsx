@@ -1,13 +1,14 @@
 import { LayoutGridIcon, ListIcon, TableIcon } from 'lucide-react';
 
 import { Toggle } from '@jobber-space/components/toggle';
-import { ToggleGroup, toggleGroupVariants } from '@jobber-space/components/toggle-group';
+import { ToggleGroup } from '@jobber-space/components/toggle-group';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(toggleGroupVariants.variant, 'segmented'),
+  variant: look(themeVariants['toggle-group'].variant),
   multiple: boolean(),
   orientation: options(['horizontal', 'vertical']),
   icons: boolean(),
@@ -33,7 +34,7 @@ export const toggleGroupStory = defineStory({
     <ToggleGroup
       // A new mode starts over: defaultValue is read once.
       key={`${variant}-${multiple}`}
-      variant={variant}
+      variant={given(variant)}
       multiple={multiple}
       aria-label="View"
       defaultValue={['list']}

@@ -12,14 +12,14 @@ import {
   SelectStatus,
   SelectTrigger,
   SelectTriggerGroup,
-  selectVariants,
 } from '@jobber-space/components/select';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options } from '../controls';
+import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: options(selectVariants.size, 'md'),
+  size: look(themeVariants['select-trigger'].size),
   multiple: boolean(),
   chosen: boolean(true),
   clear: boolean(),
@@ -74,7 +74,7 @@ export const selectStory = defineStory({
 
     const trigger = (
       <SelectTrigger
-        size={size}
+        size={given(size)}
         placeholder="Choose a department"
         className={clear ? undefined : 'w-56'}
       />

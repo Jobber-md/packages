@@ -22,6 +22,7 @@ import {
   createDiagramController,
 } from '@jobber-space/components/diagram';
 import type {
+  DiagramBackground,
   DiagramConnectEnd,
   DiagramLayout,
   DiagramPoint,
@@ -97,7 +98,7 @@ export function DiagramEditorDemo({
 }: {
   locked: boolean;
   path: 'smoothstep' | 'bezier';
-  background: 'dots' | 'lines' | 'none';
+  background: DiagramBackground | undefined;
   wheel: 'pan' | 'zoom';
 }) {
   const [steps, setSteps] = useState(initialSteps);
@@ -193,7 +194,7 @@ export function DiagramEditorDemo({
                 to={edge.to}
                 path={path}
                 tone={edge.from === 'stock:1' ? 'warning' : 'neutral'}
-                variant={edge.from === 'stock:1' ? 'dashed' : 'solid'}
+                variant={edge.from === 'stock:1' ? 'dashed' : undefined}
               >
                 {labelOf(edge.from) && labelOf(edge.from) !== 'next' ? (
                   <DiagramEdgeLabel className="rounded-md bg-surface px-1.5 py-0.5 text-xs text-neutral-muted">

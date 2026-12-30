@@ -20,7 +20,7 @@ const total = lines.reduce((sum, line) => sum + line.value, 0);
 
 export default function Summary() {
   return (
-    <DataList orientation="horizontal" className="w-full max-w-xs">
+    <DataList layout="horizontal" className="w-full max-w-xs">
       {lines.map((line) => (
         <DataListItem key={line.label}>
           <DataListItemLabel>{line.label}</DataListItemLabel>

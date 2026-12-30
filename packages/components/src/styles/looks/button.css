@@ -658,7 +658,7 @@
      */
     &:has(
       > :not(svg, [data-slot$='-icon']):where(
-        [data-slot]:not([data-slot='status-indicator'][data-placement='corner']),
+        [data-slot]:not([data-slot='status-indicator'][data-layout='corner']),
         :not(:first-child, :last-child)
       )
     ) {

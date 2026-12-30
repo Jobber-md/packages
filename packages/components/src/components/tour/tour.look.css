@@ -247,7 +247,7 @@
       margin-inline: calc(var(--ui-button-icon-outset) * -1);
     }
 
-    &:has(> :not(svg, [data-slot$='-icon']):where([data-slot]:not([data-slot='status-indicator'][data-placement='corner']), :not(:first-child, :last-child))) {
+    &:has(> :not(svg, [data-slot$='-icon']):where([data-slot]:not([data-slot='status-indicator'][data-layout='corner']), :not(:first-child, :last-child))) {
       gap: var(--ui-button-gap);
 
       & > :is(svg, [data-slot$='-icon']) {

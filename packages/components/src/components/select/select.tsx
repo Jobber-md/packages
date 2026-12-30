@@ -7,7 +7,7 @@ import type { ComponentProps, ReactNode } from 'react';
 
 import type { ClassName } from '#/sdk/class-name.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 import type { SelectSize } from './select-variants.js';
 
@@ -135,7 +135,7 @@ export function SelectLabel(props: Loose<ComponentProps<typeof Headless.SelectLa
 }
 
 export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrigger>> & {
-  size?: SelectSize | undefined;
+  size?: Given<SelectSize>;
   /** What the trigger shows while nothing is chosen, when it draws its own value. */
   placeholder?: string | undefined;
 };

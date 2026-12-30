@@ -6,13 +6,14 @@ import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Toolbar, ToolbarButton } from '#/components/toolbar/toolbar.js';
+import type { Given } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
 import type {
   DiagramBackground,
   DiagramEdgeTone,
   DiagramEdgeVariant,
-  DiagramEdgeWeight,
+  DiagramEdgeSize,
   DiagramPosition,
 } from './diagram-variants.js';
 import { diagram } from './diagram.primitive.js';
@@ -188,7 +189,7 @@ export function Diagram({
 
 export interface DiagramSurfaceProps extends PartProps<'div'> {
   /** Dots without one in the theme, a grid of lines, or nothing behind the nodes. */
-  background?: DiagramBackground | undefined;
+  background?: Given<DiagramBackground>;
 }
 
 /**
@@ -215,7 +216,7 @@ export function DiagramSurface({ background, children, ...props }: DiagramSurfac
   );
 }
 
-function DiagramBackground({ background }: { background: DiagramBackground | undefined }) {
+function DiagramBackground({ background }: { background: Given<DiagramBackground> }) {
   // Its look, read by diagram.css; apart, as PartProps names no data-* of its own.
   const look = { 'data-variant': background };
 
@@ -463,11 +464,11 @@ export interface DiagramEdgeProps extends Omit<
    */
   bend?: DiagramBend | undefined;
   /** Its colour: a subtle grey (`neutral`) without one. */
-  tone?: DiagramEdgeTone | undefined;
-  /** Whole (`solid`) without one, or dashed. */
-  variant?: DiagramEdgeVariant | undefined;
-  /** 1.5px (`regular`) without one, or 2.5px, whatever the zoom. */
-  weight?: DiagramEdgeWeight | undefined;
+  tone?: Given<DiagramEdgeTone>;
+  /** Whole without one, or dashed. */
+  variant?: Given<DiagramEdgeVariant>;
+  /** 1.5px without one, or 2.5px (`strong`), whatever the zoom. */
+  size?: Given<DiagramEdgeSize>;
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
   /** A label on its middle, `DiagramEdgeLabel`. */
@@ -487,7 +488,7 @@ export function DiagramEdge({
   bend,
   tone,
   variant,
-  weight,
+  size,
   arrow = true,
   children,
   ...props
@@ -495,7 +496,7 @@ export function DiagramEdge({
   const marker = useId();
   const edge = { value, from, to, path, bend };
   // The line's look, read by diagram.css; apart, as PartProps names no data-* of its own.
-  const look = { 'data-variant': variant, 'data-weight': weight };
+  const look = { 'data-variant': variant, 'data-size': size };
   const api = use(ApiContext);
 
   // Ends that change change the graph a layout is given; an edge without both has none.

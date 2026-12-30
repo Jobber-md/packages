@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import type { ControlSize } from '#/components/input/control-size.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 
 // Its controller, ui-sdk's: sets the value or focuses it from outside.
 export { createInputController } from '@ui-sdk/react/input';
@@ -14,8 +14,8 @@ export type { InputController } from '@ui-sdk/react/input';
 type HeadlessInputProps = ComponentProps<typeof Headless.Input>;
 
 export type InputProps = Loose<Omit<HeadlessInputProps, 'size'>> & {
-  /** The field's height: sm 32, md 36 (the default), lg 40, xl 44 px by --density, as a button's. */
-  size?: ControlSize | undefined;
+  /** The field's height: 36 without one, sm 32, lg 40, xl 44 px by --density, as a button's. */
+  size?: Given<ControlSize>;
 };
 
 /**

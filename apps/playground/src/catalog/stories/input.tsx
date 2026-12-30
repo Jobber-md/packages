@@ -1,12 +1,13 @@
 import { Field } from '@jobber-space/components/field';
-import { Input, inputVariants } from '@jobber-space/components/input';
+import { Input } from '@jobber-space/components/input';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, boolean, options, text } from '../controls';
+import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   type: options(['email', 'text', 'search']),
-  size: options(inputVariants.size, 'md'),
+  size: look(themeVariants.input.size),
   placeholder: text('ana@example.com'),
   disabled: boolean(),
   invalid: boolean(),
@@ -24,7 +25,7 @@ export const inputStory = defineStory({
     <Field invalid={invalid} className="w-64">
       <Input
         type={type}
-        size={size}
+        size={given(size)}
         aria-label="Email"
         placeholder={placeholder}
         disabled={disabled}

@@ -1,14 +1,16 @@
 import type { ComponentProps } from 'react';
 
+import type { Given } from '#/sdk/loose.js';
+
 import type { EmptyVariant, EmptyLayout, EmptySize } from './empty-variants.js';
 
 export interface EmptyProps extends ComponentProps<'div'> {
-  /** Inside a page (`section`, the default) or the page's own message (`page`). */
-  size?: EmptySize | undefined;
-  /** An icon on top (`centered`, the default) or one line with an action at the end (`inline`). */
-  layout?: EmptyLayout | undefined;
-  /** No frame (`plain`, the default) or a dashed, tinted box (`muted`). */
-  variant?: EmptyVariant | undefined;
+  /** Inside a page without one, or the page's own message (`page`). */
+  size?: Given<EmptySize>;
+  /** An icon on top without one, or one line with an action at the end (`inline`). */
+  layout?: Given<EmptyLayout>;
+  /** No frame without one, or a dashed, tinted box (`muted`). */
+  variant?: Given<EmptyVariant>;
   /** Takes the rest of the page's height, in place of its whole content. */
   fill?: boolean | undefined;
 }

@@ -78,23 +78,11 @@
   }
 
   /*
-   * The scroller around the text (a ScrollArea and its viewport, which CodeBlockContent gives
-   * its `data-max-height`): the whole text, or 9, 16 or 24 rem of it.
+   * The scroller around the text (a ScrollArea and its viewport, both of which take
+   * CodeBlockContent's `maxHeight`): it may be less tall than the text.
    */
   [data-slot='code-block'] :is([data-slot='scroll-area'], [data-slot='scroll-area-viewport']) {
     min-height: 0;
-
-    &[data-max-height='sm'] {
-      max-height: 9rem;
-    }
-
-    &[data-max-height='md'] {
-      max-height: 16rem;
-    }
-
-    &[data-max-height='lg'] {
-      max-height: 24rem;
-    }
   }
 
   /* Long lines wrap (a payload), or keep their shape and scroll sideways (code, `data-wrap="false"`). */

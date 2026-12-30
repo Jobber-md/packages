@@ -13,6 +13,7 @@ import {
   DatePickerInput,
   DatePickerTrigger,
 } from '@jobber-space/components/date-picker';
+import type { DatePickerSize } from '@jobber-space/components/date-picker';
 import {
   DateRangePicker,
   DateRangePickerApply,
@@ -55,7 +56,7 @@ export function DateRangePickerDemo({
   presets: withPresets,
   clear,
 }: {
-  size: 'sm' | 'md' | 'lg' | 'xl';
+  size: DatePickerSize | undefined;
   trigger: 'fields' | 'button';
   months: number;
   commit: DateRangeCommit | undefined;

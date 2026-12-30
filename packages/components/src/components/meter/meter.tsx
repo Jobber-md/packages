@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
 import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import type { Given, Loose } from '#/sdk/loose.js';
 import type { Tone } from '#/styles/tone.js';
 
 /**
@@ -20,7 +20,7 @@ import type { Tone } from '#/styles/tone.js';
  */
 export type MeterProps = Loose<ComponentProps<typeof Headless.Meter>> & {
   /** The fill's colour: primary by default. */
-  tone?: Tone | undefined;
+  tone?: Given<Tone<'meter'>>;
 };
 
 export function Meter({ tone, locale, children, ...props }: MeterProps) {

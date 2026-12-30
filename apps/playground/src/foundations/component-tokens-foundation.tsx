@@ -438,7 +438,8 @@ export function ComponentTokensFoundation() {
         <CardContent className="gap-4">
           <div className="flex flex-wrap items-center gap-3">
             {sizes.map((size) => (
-              <Button key={size} size={size}>
+              // The middle one is a button's own size, which has no name.
+              <Button key={size} size={size === 'md' ? undefined : size}>
                 <PlusIcon aria-hidden />
                 {size}
               </Button>
@@ -446,7 +447,7 @@ export function ComponentTokensFoundation() {
             {sizes.map((size) => (
               <Button
                 key={size}
-                size={size}
+                size={size === 'md' ? undefined : size}
                 variant="outline"
                 tone="neutral"
                 aria-label={`Add, ${size}`}
@@ -715,9 +716,9 @@ function Tests({ size }: { size?: TableSize }) {
         <TableBody>
           {tests.map(({ name, status, changed }, index) => (
             <TableRow key={name} data-state={index === 1 ? 'selected' : undefined}>
-              <TableCell kind="name">{name}</TableCell>
-              <TableCell kind="fact">{status}</TableCell>
-              <TableCell kind="meta" className="text-end">
+              <TableCell variant="name">{name}</TableCell>
+              <TableCell variant="fact">{status}</TableCell>
+              <TableCell variant="meta" className="text-end">
                 {changed}
               </TableCell>
             </TableRow>
@@ -757,7 +758,7 @@ function Data() {
           </Row>
         ))}
       </RowList>
-      <DataList orientation="horizontal">
+      <DataList layout="horizontal">
         <DataListItem>
           <DataListItemLabel>Department</DataListItemLabel>
           <DataListItemValue>Customer care</DataListItemValue>
@@ -775,10 +776,10 @@ function Data() {
 function AppSidebar() {
   return (
     <SidebarDemo
-      variant="floating"
+      variant={undefined}
       side="start"
       collapsible="icon"
-      inset="flush"
+      inset={undefined}
       indicator={false}
       subItems
       badge

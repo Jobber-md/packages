@@ -1,6 +1,6 @@
 /*
  * Card: the frame around content that is there, and its sections. `data-variant` is the frame
- * (`outline`, a white panel lifted by the theme's light shadow, or `plain`, the parts' layout and
+ * (a white panel lifted by the theme's light shadow, or `plain`, the parts' layout and
  * type only), `data-size` its scale: the padding of the frame and the gap between its parts, one
  * step for all of them. Needs tokens.css.
  *
@@ -48,7 +48,7 @@
       overflow: hidden;
     }
 
-    &:is(:not([data-variant]), [data-variant='outline']) {
+    &:not([data-variant]) {
       --ui-card-radius: var(--card-radius, var(--radius-lg));
       --card-inner-radius: max(
         calc(var(--ui-card-radius) / 2),
@@ -75,7 +75,7 @@
     }
 
     /* On a phone a large card steps down to the middle one, so its content keeps the width. */
-    &:is(:not([data-variant]), [data-variant='outline'])[data-size='lg'] {
+    &:not([data-variant])[data-size='lg'] {
       @media (width < 48rem) {
         --ui-card-padding: var(--card-padding-md, var(--card-padding, var(--padding-surface-lg)));
         --ui-card-gap: var(--card-gap-md, var(--card-gap, 1rem));
@@ -86,7 +86,7 @@
      * A card standing alone, its header and footer in the middle: a step of the sign-in pages with
      * its form. Only the card's own parts: a card inside it keeps its own alignment.
      */
-    &[data-align='center'] {
+    &[data-layout='centered'] {
       & > [data-slot='card-header'] {
         align-items: center;
         justify-items: center;

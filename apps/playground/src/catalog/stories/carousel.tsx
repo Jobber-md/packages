@@ -9,19 +9,19 @@ import {
   CarouselPlayToggle,
   CarouselPrevious,
   CarouselViewport,
-  carouselVariants,
 } from '@jobber-space/components/carousel';
 import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
+import { themeVariants } from '@jobber-space/components/variants';
 
 import { cn } from '#/lib/cn';
 
-import { boolean, options } from '../controls';
+import { boolean, given, look, options } from '../controls';
 import { photos } from '../demos/photos';
 import { defineStory } from '../story';
 
 const controls = {
-  controls: options(carouselVariants.controls, 'below'),
-  effect: options(carouselVariants.effect, 'none'),
+  layout: look(themeVariants.carousel.layout),
+  variant: look(themeVariants.carousel.variant),
   orientation: options(['horizontal', 'vertical']),
   perView: options(['1', '2', '3']),
   loop: boolean(false),
@@ -46,14 +46,14 @@ export const carouselStory = defineStory({
   imports:
     'Carousel, CarouselContent, CarouselIndicators, CarouselItem, CarouselNext, CarouselPlayToggle, CarouselPrevious, CarouselViewport',
   controls,
-  render: ({ controls: placement, effect, orientation, perView, loop, autoplay, viewer }) => {
+  render: ({ layout, variant, orientation, perView, loop, autoplay, viewer }) => {
     const vertical = orientation === 'vertical';
 
     const carousel = (
       <Carousel
         aria-label="Landscapes"
-        controls={placement}
-        effect={effect}
+        layout={given(layout)}
+        variant={given(variant)}
         orientation={orientation}
         loop={loop}
         defaultPlaying={autoplay}
@@ -103,8 +103,8 @@ export const carouselStory = defineStory({
   code: (values) => {
     const props = [
       'aria-label="Landscapes"',
-      values.controls === 'overlay' ? 'controls="overlay"' : '',
-      values.effect === 'scale' ? 'effect="scale"' : '',
+      values.layout === 'overlay' ? 'layout="overlay"' : '',
+      values.variant === 'scale' ? 'variant="scale"' : '',
       values.orientation === 'vertical' ? 'orientation="vertical"' : '',
       values.loop ? 'loop' : '',
       values.autoplay ? 'defaultPlaying' : '',

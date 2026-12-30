@@ -85,12 +85,12 @@ test('its root says where the field stands: touched, dirty, invalid', () => {
 
 test("the Field's other props go on its root", () => {
   const { root } = render(makeForm({ contact: 'phone' }), 'contact', {
-    orientation: 'responsive',
+    layout: 'responsive',
     className: 'wide',
     disabled: true,
   });
 
-  assert.match(root, /data-orientation="responsive"/);
+  assert.match(root, /data-layout="responsive"/);
   assert.match(root, /class="[^"]*wide/);
   assert.match(root, /data-disabled/);
 });

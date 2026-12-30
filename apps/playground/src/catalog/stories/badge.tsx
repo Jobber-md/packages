@@ -1,12 +1,13 @@
-import { Badge, badgeVariants } from '@jobber-space/components/badge';
+import { Badge } from '@jobber-space/components/badge';
+import { themeVariants } from '@jobber-space/components/variants';
 
-import { attributes, options, text } from '../controls';
+import { attributes, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(badgeVariants.tone, 'neutral'),
-  variant: options(badgeVariants.variant, 'subtle'),
-  size: options(badgeVariants.size, 'sm'),
+  tone: options(themeVariants.tone, 'neutral'),
+  variant: look(themeVariants.badge.variant),
+  size: look(themeVariants.badge.size),
   label: text('New'),
 };
 
@@ -20,7 +21,7 @@ export const badgeStory = defineStory({
   controls,
   compact: 'tone',
   render: ({ tone, variant, size, label }) => (
-    <Badge tone={tone} variant={variant} size={size}>
+    <Badge tone={tone} variant={given(variant)} size={given(size)}>
       {label}
     </Badge>
   ),
