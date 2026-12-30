@@ -35,16 +35,15 @@
 export { Api } from './api.js';
 export type { ApiInit, RouteInput, RouteMethod } from './api.js';
 export { defineApp } from './app.js';
+export type { App, AppOptions } from './app.js';
 export type {
-  App,
   AppFail,
   AppHooks,
-  AppOptions,
   FailureEvent,
   RequestEvent,
   ReportEvent,
   ResponseEvent,
-} from './app.js';
+} from './hooks.js';
 export type { AppState, AppStatus, Around, Module } from './module.js';
 export { cors, health } from './modules.js';
 export type { CorsOptions, HealthOptions } from './modules.js';

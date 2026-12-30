@@ -212,3 +212,57 @@ function match(
 
   return params;
 }
+
+/**
+ * Whether two operations may be one address: their paths of as many segments, each the same or a
+ * param, and no param's schema refusing the other's exact segment where they meet.
+ * `/users/:user` of a UUID and `/users/presets` are two addresses, of any string one: the router
+ * would give `/users/presets` to the second, and a user of that name would be lost. A schema
+ * that validates asynchronously can't tell here, so its paths may be one.
+ */
+export function shareAnAddress(a: Entry, b: Entry): boolean {
+  const left = a.path.split('/');
+  const right = b.path.split('/');
+
+  return (
+    left.length === right.length &&
+    left.every((segment, i) => {
+      const other = right[i] as string;
+
+      if (segment === other || (isParam(segment) && isParam(other))) {
+        return true;
+      }
+
+      if (isParam(segment)) {
+        return takes(a, segment.slice(1), other);
+      }
+
+      return isParam(other) && takes(b, other.slice(1), segment);
+    })
+  );
+}
+
+const isParam = (segment: string) => segment.startsWith(':');
+
+/** Whether an operation's param may be a given exact segment: its schema has nothing against it. */
+function takes(entry: Entry, name: string, segment: string): boolean {
+  if (!entry.params) {
+    return true;
+  }
+
+  // The other params are missing: only what the schema says of this one counts.
+  const result = entry.params['~standard'].validate({ [name]: segment });
+
+  if (result instanceof Promise) {
+    // Asked here, it isn't awaited: a schema that throws as it validates says nothing either.
+    void result.catch(() => undefined);
+
+    return true;
+  }
+
+  return !result.issues?.some(({ path }) => {
+    const [first] = path ?? [];
+
+    return (typeof first === 'object' ? first.key : first) === name;
+  });
+}
