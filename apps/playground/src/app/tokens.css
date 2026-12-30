@@ -1,6 +1,6 @@
 /*
  * The playground's own tokens: its colours, sizes, type and motion. The kit has none, so every value
- * its parts are drawn with here is on this page or in src/look/. Two of the kit's parts read a
+ * its parts are drawn with here is on this page or in src/look/, and a theme (src/themes/) changes them. Two of the kit's parts read a
  * variable of the app's by name: a chart its colours (`--chart-1` …, `--chart-seq-1` …), a tour its
  * motion (`--transition-duration-slow`, `--ease-out`).
  *
@@ -16,6 +16,11 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  /* A pill, or a dot. */
+  --radius-full: 999px;
+
+  /* Every line that is an edge or a rule; the focus and what is chosen have widths of their own. */
+  --border-width: 1px;
 
   /* A control's height, by its size; a tap's target, which a finger needs whatever the size. */
   --height-control-sm: 1.75rem;

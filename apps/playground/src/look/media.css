@@ -11,7 +11,7 @@
     flex-direction: column;
     gap: 0.375rem;
     min-width: 0;
-    border: 1px solid var(--border-neutral);
+    border: var(--border-width) solid var(--border-neutral);
     border-radius: var(--radius-lg);
     padding: 0.5rem;
     background-color: var(--surface);
@@ -72,7 +72,7 @@
 
   :is([data-slot='audio-player-bar'], [data-slot='audio-player-line']) {
     min-width: 1px;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: currentcolor;
     forced-color-adjust: none;
   }
@@ -86,7 +86,7 @@
   [data-slot='audio-player-seek-thumb'] {
     width: 2px;
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: var(--bg-primary);
 
     /* The range input inside has the focus, not the playhead it moves. */
@@ -107,7 +107,7 @@
   }
 
   [data-slot='audio-player-play'] {
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   /* A narrow player has no room for the skips, and the waveform does what they do. */
@@ -227,7 +227,7 @@
     [data-slot='carousel-previous']
   ) {
     grid-row: 2;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
   }
 
   [data-slot='carousel-previous'] {
@@ -266,7 +266,7 @@
 
     [data-layout='overlay'] > & {
       place-self: end center;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       padding: 0.375rem 0.5rem;
       background-color: color-mix(in oklab, var(--surface) 85%, transparent);
     }
@@ -278,7 +278,7 @@
     flex-shrink: 0;
     width: 0.5rem;
     height: 0.5rem;
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: var(--border-control);
     transition:
       width var(--transition-duration-normal) var(--ease-out),
@@ -446,7 +446,7 @@
     position: absolute;
     top: 50%;
     border-color: var(--border-neutral);
-    border-radius: 999px;
+    border-radius: var(--radius-full);
     background-color: var(--surface-overlay);
     translate: 0 -50%;
 
@@ -557,7 +557,7 @@
 
   /* The picture outside the crop is dimmed by the crop's shadow. */
   [data-slot='image-cropper-selection'] {
-    border: 1px solid var(--text-on-brand);
+    border: var(--border-width) solid var(--text-on-brand);
     box-shadow: 0 0 0 100vmax var(--backdrop);
 
     &[data-shape='circle'] {
@@ -585,12 +585,12 @@
       position: absolute;
       inset: 0 33.3333%;
       border: 0 solid color-mix(in oklab, var(--text-on-brand) 60%, transparent);
-      border-inline-width: 1px;
+      border-inline-width: var(--border-width);
     }
 
     &::after {
       inset: 33.3333% 0;
-      border-width: 1px 0;
+      border-width: var(--border-width) 0;
     }
   }
 
@@ -609,7 +609,7 @@
       content: '';
       width: 0.625rem;
       height: 0.625rem;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background-color: var(--text-on-brand);
       box-shadow: 0 0 0 1px var(--backdrop);
     }
@@ -656,13 +656,13 @@
 
     &::-webkit-slider-runnable-track {
       height: 0.25rem;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background-color: var(--bg-neutral-subtle-pressed);
     }
 
     &::-moz-range-track {
       height: 0.25rem;
-      border-radius: 999px;
+      border-radius: var(--radius-full);
       background-color: var(--bg-neutral-subtle-pressed);
     }
 

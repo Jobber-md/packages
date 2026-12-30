@@ -15,6 +15,11 @@ component with its props as controls. It has no build, no image and no deploy ye
   `src/app/form-fields.css` the fields of `@jobber-space/form`. What several parts share is one rule with a list of slots
   (a popup's panel, a field's box), never copied per part; a colour is a token, and a tone the `--tone-*` that
   `data-tone` sets. `src/app/tailwind-theme.css` names the tokens for the pages' own utilities.
+- **Its themes** (`src/themes/`, the menu in the bar, `data-theme` on `<html>`) show how far one kit goes: `retro` and
+  `minimal` are each a file over the default look, its tokens and then the few rules no token can say, never a copy of
+  `src/look/`. So an edge in `src/look/` is `var(--border-width)` and a corner a `--radius-*`, not a number. A theme has
+  light and dark, sets its colours on `[data-color-scheme]` within it too, and names no variant of its own.
+  `src/shell/playground-theme.ts` lists them. A new slot, or a look that changes, is looked at in each.
 - **`src/variants.ts` names every variant** by slot, and `pnpm test` holds each to its rule in the CSS, both ways.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
@@ -23,7 +28,7 @@ component with its props as controls. It has no build, no image and no deploy ye
   playground's own texts are plain English strings.
 - **Only `@jobber-space/components`, `@jobber-space/form`, `@jobber-space/editor` and `@jobber-space/email-components`,** through their package names, as an app would. An
   app's own components stay out: what a page needs is either a kit component or written here on invented data
-  (`components/theme-switch.tsx`).
+  (`components/scheme-switch.tsx`).
 - **The runtime of the apps that use the kit:** Next.js with Turbopack, Tailwind 4, the React Compiler and Cache Components, so a
   component that breaks a prerender in an app breaks here too (a calendar reads today's date under `<Suspense>`).
 
@@ -76,7 +81,7 @@ component with its props as controls. It has no build, no image and no deploy ye
 `pnpm visual capture <name>` (in this folder, with `pnpm dev` running) shoots every story's preview into
 `.visual/<name>/`: its first values, each other value of an options control, each boolean turned over, and every
 variant against every tone, in light and in dark, and each example of a page's document once (`scripts/visual.mjs`, the catalog read from `/catalog.json`, in the
-Chrome installed on the machine). `pnpm visual compare <a> <b>` lists what differs and writes the diffs into
+Chrome installed on the machine). `--theme retro` shoots it in a theme. `pnpm visual compare <a> <b>` lists what differs and writes the diffs into
 `.visual/diff/`. A change to a look or to `required.css` is shot before and after; `.visual/` stays out of git, and what differs
 goes into the PR's description.
 

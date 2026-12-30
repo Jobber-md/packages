@@ -3,11 +3,12 @@ import Link from 'next/link';
 
 import { IconTile } from '@jobber-space/components/icon-tile';
 
-import { ThemeSwitch } from '#/components/theme-switch';
+import { SchemeSwitch } from '#/components/scheme-switch';
 
 import { PlaygroundSearch } from './playground-search';
+import { ThemeMenu } from './theme-menu';
 
-/** The bar over every page: the way home, the search and light or dark. */
+/** The bar over every page: the way home, the search, the theme, and light or dark. */
 export function PlaygroundBar() {
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-neutral bg-surface px-4">
@@ -25,7 +26,8 @@ export function PlaygroundBar() {
       </Link>
       <div className="flex-1" />
       <PlaygroundSearch />
-      <ThemeSwitch />
+      <ThemeMenu />
+      <SchemeSwitch />
     </header>
   );
 }

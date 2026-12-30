@@ -3,6 +3,8 @@
  * Screenshots of every story, to tell whether a change to the kit's styles changed how it looks.
  *
  *   node scripts/visual.mjs capture <name>      every story's preview into .visual/<name>/
+ *   node scripts/visual.mjs capture <name> --theme retro
+ *                                               the same, in one of the playground's themes (src/themes/)
  *   node scripts/visual.mjs compare <a> <b>     what differs between two captures, into .visual/diff/
  *
  * It opens the playground that runs at PLAYGROUND_URL (http://localhost:3200, `pnpm dev`) in the
@@ -14,6 +16,7 @@
  */
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { parseArgs } from 'node:util';
 
 import pixelmatch from 'pixelmatch';
 import { chromium } from 'playwright-core';
@@ -71,7 +74,7 @@ function fileOf(slug, query, scheme) {
   return join(slug, `${name}.${scheme}.png`);
 }
 
-async function capture(name) {
+async function capture(name, theme) {
   const out = join(root, name);
   const response = await fetch(`${base}/catalog.json`);
 
@@ -97,6 +100,17 @@ async function capture(name) {
       viewport: { width: 1280, height: 900 },
       deviceScaleFactor: 1,
     });
+
+    if (theme) {
+      // Where src/shell/playground-theme.ts keeps the choice.
+      await context.addInitScript((value) => {
+        // An example's sandboxed frame (a letter's preview) runs this too, and has no storage.
+        if (window === window.top) {
+          localStorage.setItem('playground-theme', value);
+        }
+      }, theme);
+    }
+
     const page = await context.newPage();
 
     return { context, page };
@@ -234,13 +248,17 @@ async function compare(a, b) {
   }
 }
 
-const [command, ...names] = process.argv.slice(2);
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { theme: { type: 'string' } },
+});
+const [command, ...names] = positionals;
 
 if (command === 'capture' && names.length === 1) {
-  await capture(names[0]);
+  await capture(names[0], values.theme);
 } else if (command === 'compare' && names.length === 2) {
   await compare(names[0], names[1]);
 } else {
-  console.error('Usage: visual.mjs capture <name> | compare <a> <b>');
+  console.error('Usage: visual.mjs capture <name> [--theme <theme>] | compare <a> <b>');
   process.exitCode = 2;
 }
