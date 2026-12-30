@@ -47,6 +47,7 @@ const internalFiles = new Set([
   'sidebar/sidebar-drawer.d.ts',
   'sidebar/sidebar-indicator.d.ts',
   'stepper/stepper-focus.d.ts',
+  'stepper/stepper-steps.d.ts',
   'tabs/tabs-selection.d.ts',
   'tour/tour-motion.d.ts',
 ]);
