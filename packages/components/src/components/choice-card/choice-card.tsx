@@ -21,7 +21,7 @@ type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
  * ```tsx
  * <RadioGroup aria-labelledby="order-title" className="grid gap-2 sm:grid-cols-3">
  *   <ChoiceCard>
- *     <Radio value="free"><RadioIndicator /></Radio>
+ *     <Radio value="free" />
  *     <ChoiceCardContent>
  *       <ChoiceCardTitle><ShuffleIcon aria-hidden />Any order</ChoiceCardTitle>
  *       <ChoiceCardDescription>Steps open all at once.</ChoiceCardDescription>

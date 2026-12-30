@@ -59,8 +59,8 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   with an exact entry of its own before `./*`: `color-scheme` (light and dark: the saved choice and the browser bar's colour),
   `locale` (`LocaleProvider`, `useLocale`), `copy` (`useCopy`: a copy button's work, the button being the app's), `diagram-layout` (`layoutLayered`, `layoutTree`), `date` (`todayDate`, `addDays`, `formatDate`), and ui-sdk's
   `preferences`, `shortcuts`, `async-options` and `primitive`, re-exported. Every component's `index.ts` names what it exports:
-  `export { Radio, RadioIndicator } from './radio.js'`, never `export * from …`, so what the package offers is written
-  out and a helper doesn't slip out with a part. Its types go apart, `export type { RadioProps } from './radio.js'`,
+  `export { Tabs, TabsList } from './tabs.js'`, never `export * from …`, so what the package offers is written
+  out and a helper doesn't slip out with a part. Its types go apart, `export type { TabsProps } from './tabs.js'`,
   as they are imported (`import type { … }`): lint holds both (`jobber-space/separate-type-exports`). An index offers all its
   component's files export, parts, `*Props`, types and ui-sdk's `create*Controller` with its `*Controller` type, but for
   the files that share pieces between parts (`date-range-picker/date-range-picker-value.ts`) and the names a part exports for a sibling
@@ -90,11 +90,15 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   part's slot wins, so a part that may be drawn by another (a trigger's `render={<Badge />}`) writes its slot over the
   props it is given, not under them (`test/with-slot.test.mjs` has the list). A look the DOM can tell needs no slot:
   an icon button is a `Button` with an `aria-label` and only an icon inside, which the app's CSS makes square.
-- **A default layout:** a part whose children are nearly always the same draws them when given none (a Switch its
-  thumb, a SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
+- **A default layout:** a part whose children are nearly always the same draws them when given none (a
+  SelectTrigger its value and chevron, a NumberInput its box, an OTPInput its slots), and children replace
   them all, for a layout of one's own. What only the default uses is a prop of the part (`placeholder`, `groups`,
   `thumbLabels`); a part that also stands inside another draws nothing more there (an AccordionTrigger inside an
   AccordionHeader, an AutocompleteInput inside its group).
+- **A native input holds nothing:** Checkbox, Switch and Radio are the `<input>`, so the tick, the dash, the dot and the
+  thumb are its `::before` in the app's CSS, and what an app shows beside one goes in a `<label>` around the two. The
+  state is React's and the group's: after each press the element is put back to it, `indeterminate` too, which no
+  attribute sets (`utils/check-control.ts`). What browsers do apart, a group does itself (a RadioGroup's arrow keys).
 - **Names:** a part with no text of its own takes its name in its type: `Breadcrumb` an `aria-label`, `TabsList` an
   `aria-label` or `aria-labelledby` (the page's heading). A `Button` with only an icon takes an `aria-label`, and one
   with text none (`jobber-space/button-name`): its CSS tells the two by it. An icon button is mostly

@@ -1,47 +1,118 @@
 'use client';
 
-import * as Headless from '@ui-sdk/react/checkbox';
-import type { ComponentProps } from 'react';
+import { useFieldControl } from '@ui-sdk/react/field';
+import { renderElement } from '@ui-sdk/react/primitive';
+import { use, useCallback } from 'react';
 
 import { withLook } from '#/sdk/look.js';
-import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import { createCheckController, useCheckControl } from '#/utils/check-control.js';
+import type {
+  CheckController,
+  CheckControlProps,
+  CheckedState,
+  CheckOwner,
+} from '#/utils/check-control.js';
+import { CheckboxGroupContext } from '#/utils/checkbox-group-context.js';
+import type { CheckboxGroupContextValue } from '#/utils/checkbox-group-context.js';
+import { fieldControlOf } from '#/utils/form-owner.js';
+import { useStore } from '#/utils/store.js';
 import type { Look } from '#/variants/variant-of.js';
-export { createCheckboxController } from '@ui-sdk/react/checkbox';
-export type { CheckboxController, CheckedState } from '@ui-sdk/react/checkbox';
 
-type HeadlessCheckboxProps = ComponentProps<typeof Headless.Checkbox>;
+export type {
+  CheckedChangeDetails,
+  CheckedChangeReason,
+  CheckedState,
+  CheckState as CheckboxState,
+} from '#/utils/check-control.js';
 
-export type CheckboxProps = Loose<HeadlessCheckboxProps> & Look<'checkbox'>;
+/** Reads and presses a checkbox from anywhere: `createCheckboxController()`, given as its `controller`. */
+export type CheckboxController = CheckController<CheckedState>;
+
+export function createCheckboxController(): CheckboxController {
+  return createCheckController<CheckedState>();
+}
+
+export type CheckboxProps = CheckControlProps<CheckedState> &
+  Look<'checkbox'> & {
+    /** Stands for the whole CheckboxGroup it's in: checks every value of it, or unchecks them. */
+    parent?: boolean | undefined;
+  };
 
 /**
- * On ui-sdk: a button and the hidden native checkbox the form submits. `checked` is
- * `true`, `false` or `"indeterminate"` (a partly chosen group), and `onCheckedChange`
- * gets the same `CheckedState`; a press always makes it `true` or `false`. Its `data-slot`
- * is `checkbox`, the indicator's `checkbox-indicator`; its look is the app's CSS.
+ * A native `<input type="checkbox">`, with no ui-sdk part behind it. `checked` is `true`, `false` or
+ * `"indeterminate"` (a partly chosen group), and `onCheckedChange(checked, details)` gets the same; a
+ * press always makes it `true` or `false`, and `details.cancel()` keeps it as it was. In a Field the
+ * label names it, in a CheckboxGroup the group holds its state, by its `value`.
  *
- * Without children it draws its indicator (a tick, a dash); children replace it.
+ * Its `data-slot` is `checkbox`. Its look is the app's CSS, by the state (`data-checked`,
+ * `data-unchecked`, `data-indeterminate`, `data-disabled`, `data-readonly`, `data-required`): with
+ * `appearance: none` the box is the element's and the tick its `::before`, since an input holds no
+ * children. Without either it is the browser's own.
  */
-export function Checkbox({ children, ...props }: CheckboxProps) {
-  return (
-    <Headless.Checkbox {...defined(withLook(props))}>
-      {children ?? <CheckboxIndicator />}
-    </Headless.Checkbox>
+export function Checkbox({ parent = false, ...props }: CheckboxProps) {
+  const group = use(CheckboxGroupContext);
+
+  return group ? (
+    <GroupedCheckbox {...props} parent={parent} group={group} />
+  ) : (
+    <CheckboxInput {...props} />
   );
 }
 
-type HeadlessIndicatorProps = ComponentProps<typeof Headless.CheckboxIndicator>;
+function CheckboxInput({ render, owner, ...props }: CheckboxInputProps) {
+  const { props: own, state } = useCheckControl<CheckedState>(withLook(props), owner);
 
-/** A tick when checked, a dash when indeterminate (pass children to replace both). */
-export function CheckboxIndicator({ children, ...props }: Loose<HeadlessIndicatorProps>) {
+  return renderElement('input', { ...own, 'data-slot': 'checkbox' }, render, state);
+}
+
+type CheckboxInputProps = Omit<CheckboxProps, 'parent'> & { owner?: CheckOwner | undefined };
+
+function GroupedCheckbox({
+  group,
+  parent,
+  ...props
+}: Omit<CheckboxProps, 'parent'> & { parent: boolean; group: CheckboxGroupContextValue }) {
+  const { value = 'on' } = props;
+  const field = useFieldControl();
+  const { store, join: joinGroup } = group;
+  const disabled = Boolean(props.disabled || field?.disabled);
+
+  const checked = useStore(store, (state) =>
+    parent ? group.parentChecked(state) : state.value.includes(value),
+  );
+  const missing = useStore(store, (state) => !parent && group.isMissing(state));
+  const controls = useStore(store, (state) => (parent ? state.ids : ''));
+
+  // Its value and its place in the group: for the parent, the order of the values and the focus.
+  const join = useCallback(
+    (element: HTMLInputElement) => joinGroup(element, value, disabled),
+    [joinGroup, value, disabled],
+  );
+
+  const owner: CheckOwner = {
+    checked,
+    change: (next, reason, event) =>
+      // A parent isn't put back by itself: it follows the checkboxes that are.
+      parent
+        ? reason !== 'restore' && group.changeAll(next, reason, event)
+        : group.changeOne(value, next, reason, event),
+    disabled: group.disabled,
+    readOnly: group.readOnly,
+    required: missing,
+    // A parent stands for the others, so it sends nothing.
+    name: parent ? undefined : group.name,
+    form: group.form,
+    ownsField: fieldControlOf(field) === group.fieldControl,
+    join: parent ? undefined : join,
+  };
+
   return (
-    <Headless.CheckboxIndicator {...defined(props)}>
-      {children ?? (
-        <>
-          <span data-slot="checkbox-check" />
-          <span data-slot="checkbox-dash" />
-        </>
-      )}
-    </Headless.CheckboxIndicator>
+    <CheckboxInput
+      aria-controls={controls || undefined}
+      {...props}
+      value={value}
+      name={parent ? undefined : props.name}
+      owner={owner}
+    />
   );
 }

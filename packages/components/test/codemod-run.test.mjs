@@ -28,6 +28,11 @@ const cases = [
     'import { Card } from \'@jobber-space/components/card\';\n<Card align="center" />;\n',
     /<Card layout="centered" \/>/,
   ],
+  [
+    'native-checks.mjs',
+    "import { Switch, SwitchThumb } from '@jobber-space/components/switch';\n<Switch>\n  <SwitchThumb />\n</Switch>;\n",
+    /<Switch \/>/,
+  ],
 ];
 
 for (const [name, source, moved] of cases) {

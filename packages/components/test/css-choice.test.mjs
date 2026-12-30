@@ -54,13 +54,45 @@ const render = (type, props, ...children) => renderToStaticMarkup(h(type, props,
 
 const tagOf = (html, slot) => html.match(new RegExp(`<[^>]* data-slot="${slot}"[^>]*>`))?.[0];
 
-test('Checkbox: no class of the kit on its parts; the glyphs take slots of their own', () => {
+test('Checkbox: an input of its own slot and state, with no class of the kit', () => {
   const html = render(Checkbox, { defaultChecked: true });
 
-  assert.doesNotMatch(tagOf(html, 'checkbox'), / class=/);
-  assert.doesNotMatch(tagOf(html, 'checkbox-indicator'), / class=/);
-  assert.match(html, /<span data-slot="checkbox-check"><\/span>/);
-  assert.match(html, /<span data-slot="checkbox-dash"><\/span>/);
+  assert.match(html, /^<input type="checkbox"[^>]*\/>$/);
+  assert.match(html, / data-checked=""/);
+  assert.match(html, / data-slot="checkbox"/);
+  assert.doesNotMatch(html, / class=/);
+});
+
+test('Checkbox: three states, one of them neither checked nor unchecked', () => {
+  const [on, off, partly] = [true, false, 'indeterminate'].map((checked) =>
+    render(Checkbox, { checked }),
+  );
+
+  assert.match(on, / checked=""/);
+  assert.doesNotMatch(on, / data-(unchecked|indeterminate)=/);
+  assert.match(off, / data-unchecked=""/);
+  assert.doesNotMatch(off, / (data-)?checked=| data-indeterminate=/);
+  assert.match(partly, / data-indeterminate=""/);
+  assert.doesNotMatch(partly, / (data-)?checked=| data-unchecked=/);
+});
+
+test('Checkbox: a parent says what the group has checked, when it knows every value', () => {
+  const parentOf = (defaultValue) =>
+    render(
+      CheckboxGroup,
+      { name: 'days', defaultValue, allValues: ['mon', 'tue'] },
+      h(Checkbox, { parent: true, 'data-parent': '' }),
+      h(Checkbox, { value: 'mon' }),
+      h(Checkbox, { value: 'tue' }),
+    );
+  const tag = (html) => html.match(/<input[^>]* data-parent=""[^>]*>/)[0];
+
+  assert.match(tag(parentOf(['mon'])), / data-indeterminate=""/);
+  assert.match(tag(parentOf(['mon', 'tue'])), / checked=""/);
+  assert.match(tag(parentOf([])), / data-unchecked=""/);
+  // It sends nothing, and the others go by the group's name.
+  assert.doesNotMatch(tag(parentOf([])), / name=/);
+  assert.equal(parentOf([]).match(/ name="days"/g).length, 2);
 });
 
 test("Checkbox: the app's className as it is", () => {
@@ -77,30 +109,52 @@ test('CheckboxGroup and RadioGroup: their slots, and the className as it is', ()
   assert.match(tagOf(group, 'radio-group'), / class="flex-row"/);
 });
 
-test('Radio: a check without a variant, a tile by `variant`; no class of the kit', () => {
-  const check = render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }));
-
-  assert.doesNotMatch(tagOf(check, 'radio'), / data-variant=/);
-  assert.doesNotMatch(tagOf(check, 'radio'), / class=/);
-  assert.match(check, / data-slot="radio-indicator"/);
-
-  const tile = render(
-    RadioGroup,
-    null,
-    h(Radio, { value: 'a', variant: 'tile', className: 'size-12' }, 'A'),
+test('Radio: an input of its slot, a tile by `variant`; no class of the kit', () => {
+  const check = tagOf(
+    render(RadioGroup, { defaultValue: 'a' }, h(Radio, { value: 'a' }), h(Radio, { value: 'b' })),
+    'radio',
   );
 
-  assert.match(tagOf(tile, 'radio'), / data-variant="tile"/);
-  assert.match(tagOf(tile, 'radio'), / class="size-12"/);
-  assert.doesNotMatch(tile, /radio-indicator/);
+  assert.match(check, /^<input type="radio"/);
+  assert.match(check, / checked=""/);
+  assert.doesNotMatch(check, / data-variant=/);
+  assert.doesNotMatch(check, / class=/);
+
+  const tile = tagOf(
+    render(RadioGroup, null, h(Radio, { value: 'a', variant: 'tile', className: 'size-12' })),
+    'radio',
+  );
+
+  assert.match(tile, / data-variant="tile"/);
+  assert.match(tile, / class="size-12"/);
 });
 
-test('Switch: its thumb by default, and no class of the kit', () => {
-  const html = render(Switch, {});
+test('RadioGroup: its radios share a name, the given one or one of its own', () => {
+  const names = (props) =>
+    new Set(
+      [
+        ...render(RadioGroup, props, h(Radio, { value: 'a' }), h(Radio, { value: 'b' })).matchAll(
+          / name="([^"]+)"/g,
+        ),
+      ].map(([, name]) => name),
+    );
 
-  assert.doesNotMatch(tagOf(html, 'switch'), / class=/);
-  assert.match(html, / data-slot="switch-thumb"/);
-  assert.match(tagOf(render(Switch, { className: 'ms-auto' }), 'switch'), / class="ms-auto"/);
+  assert.deepEqual([...names({ name: 'plan' })], ['plan']);
+  assert.equal(names({}).size, 1);
+});
+
+test('Radio: outside a RadioGroup it says where it goes', () => {
+  assert.throws(() => render(Radio, { value: 'a' }), /RadioGroup/);
+});
+
+test('Switch: an input announced as a switch, with no class of the kit', () => {
+  const html = render(Switch, { defaultChecked: true, readOnly: true });
+
+  assert.match(html, /^<input role="switch" type="checkbox"[^>]*\/>$/);
+  assert.match(html, / data-checked="" data-readonly=""/);
+  assert.match(html, / aria-readonly="true"/);
+  assert.doesNotMatch(html, / class=/);
+  assert.match(render(Switch, { className: 'ms-auto' }), / class="ms-auto"/);
 });
 
 test('Toggle: no class of the kit, alone or in a group; the className as it is', () => {

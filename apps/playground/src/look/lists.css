@@ -138,7 +138,7 @@
   }
 
   :is([data-slot='table-head'], [data-slot='table-cell']) {
-    &:is([data-variant='check'], :has([role='checkbox'])) {
+    &:is([data-variant='check'], :has([data-slot='checkbox'])) {
       width: 2.5rem;
       padding-inline-end: 0;
     }

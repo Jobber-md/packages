@@ -17,16 +17,12 @@ export default function Tiles() {
       <FieldLabel>Calendar colour</FieldLabel>
       <RadioGroup defaultValue="teal" className="flex-row gap-1.5">
         {colours.map((colour) => (
-          // A tile holds only its swatch, so its name is its label.
-          <Radio
-            key={colour.value}
-            value={colour.value}
-            variant="tile"
-            aria-label={colour.label}
-            title={colour.label}
-          >
+          // An input holds nothing: the swatch lies over it, in the label that presses it.
+          <label key={colour.value} data-tile="" title={colour.label}>
+            <Radio value={colour.value} variant="tile" />
             <span className="size-4 rounded-full" style={{ background: colour.swatch }} />
-          </Radio>
+            <span className="sr-only">{colour.label}</span>
+          </label>
         ))}
       </RadioGroup>
     </Field>
