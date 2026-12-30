@@ -82,7 +82,7 @@ fill) turns them into elements there. The kit knows no marker.
 
 The markup carries no look (`packages/components/AGENTS.md`, "The look is the app's"): `src/required.css` is what the
 editor needs to work, no token, no colour, no weight (`test/plain-css.test.mjs`), and the rest is the app's CSS.
-`apps/own-look` and `apps/playground` draw the editor, each its own way.
+`apps/playground` draws the editor (`src/look/editor.css`).
 
 - **Its own elements are found by their `data-slot`** (`text-editor-…`, `text-view`); a kit component it draws with a look
   of its own, whose slot is the kit's, by `data-editor-part` (`tool`, `link-bubble`, `media-text` …). No `className` in the

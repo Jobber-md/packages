@@ -42,8 +42,9 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   goes there. What an app must write and can't tell from the slots goes in the README's table, "What a part asks of the CSS".
 - **An axis or a value renamed is in `codemod/variants.mjs`, a slot in `codemod/defaults.mjs`,** since a selector of an app's
   that named it breaks with no error.
-- `apps/own-look` and `apps/playground` draw it, each with a look of its own: a new slot gets its rule there in the same
-  change.
+- `apps/playground` draws it (`src/look`, with the themes over it): a new slot gets its rule there in the same change.
+- **The types of a look are held by `checks/variants.tsx`,** an invented app's list and what it allows: `typecheck` reads it
+  after the build, through the package's `exports`. A new kind of axis or value gets its line there, and what it refuses.
 
 ## A wrapper
 

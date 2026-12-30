@@ -34,7 +34,7 @@ component with its props as controls. It has no build, no image and no deploy ye
 
 ## Components
 
-- A component's page is `/components/<slug>`: one dynamic route (`src/app/components/[slug]`) for every story in
+- A component's page is `/components/<slug>`: one dynamic route (`src/app/(playground)/components/[slug]`) for every story in
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
   first values). The workbench shows one state at a time, the one its controls set; there is no grid of every variant (a document's examples, "Docs" below, are cases of use, not variants).
@@ -53,6 +53,11 @@ component with its props as controls. It has no build, no image and no deploy ye
 - Every kit component has a page, and `chart`'s parts are on `chart-line`'s, `chart-column`'s and `chart-bar`'s pages.
   The kit's plumbing has none: the entries beside `src/components/` (`preferences`, `primitive`, `color-scheme`, `shortcuts`,
   `async-options`, `copy`, whose examples are on Button's page, `locale`, `date`, `diagram-layout`, whose layouts the diagram demos use).
+- **`/bare/<slug>` is the same story on `required.css` alone,** linked from its page with the values it has: no look, no
+  Tailwind, under a root layout of its own (`src/app/(bare)`). Tailwind's reset is on every other page and hides there
+  what `required.css` lacks, so a change to `required.css`, or to a part that scrolls, sticks or opens, is looked at here too.
+  Ugly is right, and a part whose size is the app's (a slider, a diagram) may not show at all; one that opens and can't be
+  scrolled or closed is a fault of the kit.
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.

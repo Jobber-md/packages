@@ -1,0 +1,6 @@
+/* What the parts need to work, and nothing else: no Tailwind, so no reset, and no look. */
+@layer ui-sdk;
+
+@import '@jobber-space/components/required.css';
+@import '@jobber-space/editor/required.css';
+@import '@jobber-space/form/required.css';
