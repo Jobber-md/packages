@@ -32,3 +32,29 @@ A form's submit button is held by the form's own state:
   Save changes
 </Button>
 ```
+
+## Copying
+
+A button that copies is a Button with `useCopy`, from `@jobber-space/components/copy`: `copied` is
+true for two seconds after the press, for the check and the text it shows meanwhile, and a screen
+reader hears "Copied". The browser may refuse the clipboard: no permission, or a page that isn't
+secure. `onError` says so, and the value stays where it can be selected by hand.
+
+<Example id="copy" />
+
+### Only an icon
+
+A small icon beside a value has no text to change, so its tooltip says it: what the button copies
+on hover, and "Copied" after the press. A touch screen has no hover, so there the tooltip opens
+with the press.
+
+<Example id="copy-icon" />
+
+### A link made on the press
+
+A text the server gives goes to `copy` as its promise, not awaited first: Safari refuses the
+clipboard once the press is over. The button is pending until the text is there.
+
+```tsx
+<Button onClick={() => copy(createShareLink())}>Copy the link</Button>
+```

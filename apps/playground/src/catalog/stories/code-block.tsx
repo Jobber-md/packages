@@ -7,7 +7,8 @@ import {
   CodeBlockTitle,
   codeBlockVariants,
 } from '@jobber-space/components/code-block';
-import { CopyButton } from '@jobber-space/components/copy-button';
+
+import { CopyButton } from '#/components/copy-button';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';
@@ -54,7 +55,7 @@ export const codeBlockStory = defineStory({
   controls,
   render: ({ tone, maxHeight, wrap, text, header, footer }) => {
     const value = text === 'payload' ? payload : command;
-    const copy = <CopyButton text={value} aria-label={`Copy the ${text}`} />;
+    const copy = <CopyButton text={value} label={`Copy the ${text}`} />;
 
     return (
       <CodeBlock tone={tone} className="w-full max-w-lg">
@@ -79,7 +80,7 @@ export const codeBlockStory = defineStory({
   },
   code: (values) => {
     const actions =
-      '<CodeBlockActions>\n    <CopyButton text={payload} aria-label="Copy the payload" />\n  </CodeBlockActions>';
+      '<CodeBlockActions>\n    <Button variant="ghost" tone="neutral" size="sm" aria-label="Copy the payload" onClick={() => copy(payload)}>\n      {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}\n    </Button>\n  </CodeBlockActions>';
     const head = values.header
       ? `  <CodeBlockHeader>\n    <CodeBlockTitle>Payload</CodeBlockTitle>\n    ${actions.replaceAll('\n', '\n  ')}\n  </CodeBlockHeader>`
       : `  ${actions}`;

@@ -1,5 +1,8 @@
 'use client';
 
+import { CheckIcon, CopyIcon } from 'lucide-react';
+
+import { Button } from '@jobber-space/components/button';
 import {
   CodeBlock,
   CodeBlockActions,
@@ -8,7 +11,7 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from '@jobber-space/components/code-block';
-import { CopyButton } from '@jobber-space/components/copy-button';
+import { useCopy } from '@jobber-space/components/copy';
 
 // An invented webhook's body, long enough to scroll once the block is capped.
 const payload = JSON.stringify(
@@ -30,12 +33,22 @@ const payload = JSON.stringify(
 );
 
 export default function FileName() {
+  const { copied, copy } = useCopy();
+
   return (
     <CodeBlock className="w-full max-w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>order-paid.json</CodeBlockTitle>
         <CodeBlockActions>
-          <CopyButton text={payload} aria-label="Copy order-paid.json" />
+          <Button
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            aria-label="Copy order-paid.json"
+            onClick={() => copy(payload)}
+          >
+            {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
+          </Button>
         </CodeBlockActions>
       </CodeBlockHeader>
       {/* Capped, the text scrolls, and its name is what a screen reader hears on focus. */}

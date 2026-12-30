@@ -10,7 +10,6 @@ declare module '@jobber-space/components/variants' {
     tone: 'ink' | 'alarm';
     audioPlayer: { variant: 'strip' };
     button: { variant: 'block' | 'underlined' };
-    copyButton: { variant: 'word' };
     dialog: { size: 'folio' };
     field: { orientation: 'ledger' };
     input: { size: 'headline' };

@@ -113,7 +113,6 @@ h2 {
   [data-slot='audio-player-skip'],
   [data-slot='audio-player-speed'],
   [data-slot='color-picker-eye-dropper'],
-  [data-slot='copy-button'],
   [data-slot='dialog-close-button'],
   [data-slot='image-viewer-close'],
   [data-slot='image-viewer-next'],
@@ -221,14 +220,6 @@ h2 {
   --word: '[pick]';
 }
 
-[data-slot='copy-button-icon'] {
-  --word: '[copy]';
-
-  [data-copied] > & {
-    --word: '[copied]';
-  }
-}
-
 [data-slot='image-viewer-next-icon'] {
   --word: '[next]';
 }
@@ -255,11 +246,6 @@ h2 {
 
 [data-slot='toast-icon'] {
   --word: '*';
-}
-
-[data-slot='copy-button'][data-variant='word'] {
-  color: inherit;
-  text-decoration: underline wavy 1px;
 }
 
 /* A wait: a square that turns, in a button of this app's or of a part's. */

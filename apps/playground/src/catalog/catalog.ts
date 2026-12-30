@@ -27,7 +27,6 @@ import { comboboxStory } from './stories/combobox';
 import { comboboxFieldStory } from './stories/combobox-field';
 import { commandStory } from './stories/command';
 import { contentsStory } from './stories/contents';
-import { copyButtonStory } from './stories/copy-button';
 import { createTextEditorStory } from './stories/create-text-editor';
 import { dataListStory } from './stories/data-list';
 import { dateInputStory } from './stories/date-input';
@@ -113,7 +112,6 @@ export const stories: readonly StoryEntry[] = [
   // Actions
   buttonStory,
   iconButtonStory,
-  copyButtonStory,
   toggleStory,
   toggleGroupStory,
   toolbarStory,

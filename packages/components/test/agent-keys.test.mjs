@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { copyButton } from '../dist/components/copy-button/copy-button.primitive.js';
 import { sidebarNav } from '../dist/components/sidebar/sidebar.primitive.js';
 import { tour } from '../dist/components/tour/tour.primitive.js';
 
@@ -68,7 +67,6 @@ test('an agent steps through a tour as its buttons do', () => {
 // the api lacks, so the lists are checked here.
 const actions = [
   [tour, ['next', 'back', 'dismiss']],
-  [copyButton, ['copy']],
   [sidebarNav, ['expand', 'collapse']],
 ];
 
