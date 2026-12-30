@@ -32,7 +32,7 @@ export interface EditorIconProps {
   slot?: `text-${'editor' | 'view'}-${string}icon`;
 }
 
-/** An icon the editor draws itself: an empty element, whose drawing is editor.css's, by `data-icon`. */
+/** An icon the editor draws itself: an empty element, whose drawing is the app's CSS's, by `data-icon`. */
 export function EditorIcon({ name, slot = 'text-editor-icon' }: EditorIconProps) {
   return <span data-slot={slot} data-icon={name} aria-hidden />;
 }

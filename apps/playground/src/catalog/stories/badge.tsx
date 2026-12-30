@@ -1,13 +1,14 @@
 import { Badge } from '@jobber-space/components/badge';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(themeVariants.tone, 'neutral'),
-  variant: look(themeVariants.badge.variant),
-  size: look(themeVariants.badge.size),
+  tone: options(variants.tone, 'neutral'),
+  variant: look(variants.badge.variant),
+  size: look(variants.badge.size),
   label: text('New'),
 };
 

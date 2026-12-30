@@ -1,11 +1,11 @@
 import type { ComponentProps } from 'react';
 
 import type { Given } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
 export interface AlertProps extends ComponentProps<'div'> {
   /** What it says, and its colours (its tone's tint and text): neutral by default. */
-  tone?: Given<Tone<'alert'>>;
+  tone?: Given<SlotVariant<'alert', 'tone'>>;
 }
 
 /**
@@ -16,7 +16,7 @@ export interface AlertProps extends ComponentProps<'div'> {
  * inside AlertBody. Add `role="alert"` only to one that appears after an action: a screen
  * reader announces it, and one that is there from the start needs no announcing. One the
  * person may hide ends its actions with AlertClose (`alert-close.tsx`, a client part). Its look is
- * CSS (alert.css), by `data-tone`; what a project may set is `--alert-padding` and `--alert-radius`.
+ * the app's CSS, by `data-tone`.
  *
  * ```tsx
  * <Alert tone="warning">

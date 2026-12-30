@@ -30,7 +30,7 @@ type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
  *
  * The parts are ui-sdk's field's under slots of their own (`choice-card`, `choice-card-title`,
  * `choice-card-description`, and the content's `choice-card-content`), so a Field's look doesn't
- * reach them; theirs is CSS (choice-card.css).
+ * reach them; theirs is the app's CSS.
  */
 export function ChoiceCard({ render, ...props }: Loose<HeadlessFieldProps>) {
   return <Headless.Field {...defined(props)} render={withSlot('choice-card', 'div', render)} />;

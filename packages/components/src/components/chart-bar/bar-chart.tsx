@@ -38,7 +38,7 @@ export function BarChart<Row extends ChartRow>(props: BarChartProps<Row>) {
     <ColumnFrame
       {...props}
       orientation="horizontal"
-      // The plot's height for its rows, which chart.css gives it unless `plotClassName` says.
+      // The plot's height for its rows, which required.css gives it unless `plotClassName` says.
       plotStyle={
         { '--ui-chart-height': horizontalPlotHeight(props.data.length, bars) } as CSSProperties
       }

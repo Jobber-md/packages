@@ -5,15 +5,15 @@ import {
   ProgressTrack,
   ProgressValue,
 } from '@jobber-space/components/progress';
-import { themeVariants } from '@jobber-space/components/variants';
 
 import { playgroundLocale } from '#/lib/locale';
+import { variants } from '#/variants';
 
 import { attributes, boolean, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(themeVariants.tone, 'primary'),
+  tone: options(variants.tone, 'primary'),
   value: options(['66', '0', '100', 'indeterminate']),
   label: text('Uploading the recording'),
   showValue: boolean(true),

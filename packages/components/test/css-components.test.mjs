@@ -23,7 +23,7 @@ import { Status, StatusIndicator } from '../dist/components/status/status.js';
 import { Textarea } from '../dist/components/textarea/textarea.js';
 
 /*
- * These components' looks are CSS keyed on the element's attributes (badge.css, alert.css …): the
+ * These components' looks are CSS keyed on the element's attributes: the
  * variant, tone and size reach it, defaults too, and a className is the app's alone.
  */
 

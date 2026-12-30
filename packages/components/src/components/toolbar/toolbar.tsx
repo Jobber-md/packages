@@ -13,7 +13,7 @@ export type { ToolbarController } from '@ui-sdk/react/toolbar';
 /**
  * On ui-sdk: one tab stop, arrow keys between the items. Toggles and toggle groups inside
  * join it by themselves; menu and select triggers join through ToolbarButton's `render`. Its
- * look is CSS (toolbar.css), so a `className` of the app's sits above it.
+ * look is the app's CSS, so a `className` of the app's sits above it.
  */
 export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>>) {
   return <Headless.Toolbar {...defined(props)} />;
@@ -22,7 +22,7 @@ export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>>) {
 /**
  * A button of the toolbar. A trigger joins through its `render`
  * (`<ToolbarButton render={<MenuTrigger />} />`): the element is then the trigger's, with the
- * trigger's slot, and `data-toolbar-button` keeps the toolbar's look on it (toolbar.css).
+ * trigger's slot, and `data-toolbar-button` keeps the toolbar's look on it.
  */
 export function ToolbarButton(props: Loose<ComponentProps<typeof Headless.ToolbarButton>>) {
   return <Headless.ToolbarButton data-toolbar-button="" {...defined(props)} />;

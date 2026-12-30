@@ -35,8 +35,7 @@ export type SliderProps<Value extends number | number[] = number | number[]> = L
  * thumb of a range gets its own. Each thumb holds the native range input that takes focus.
  * Values format in `locale`, else the LocaleProvider's; without either, the page's `lang` once the
  * page is interactive and English on the server.
- * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…; their look is CSS
- * (slider.css).
+ * Its parts' `data-slot` are `slider`, `slider-control`, `slider-thumb`…; their look is the app's CSS.
  *
  * Without children it draws the track, its fill and a thumb per value (two for a range, named
  * by `thumbLabels`); children replace them, for a SliderValue or a FieldLabel inside:

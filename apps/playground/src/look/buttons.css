@@ -1,0 +1,319 @@
+/*
+ * The buttons: Button, and the ones a part draws for itself (a dialog's answers, a picker's clear),
+ * which carry a slot of their own and no variant, so each is told here which of Button's looks it has.
+ *
+ * A button's colours are its tone's (src/app/tokens.css). Primary is Button's without a tone, and solid
+ * its look without a variant.
+ */
+@layer components {
+  :is(
+    [data-slot='button'],
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
+    [data-slot='alert-dialog-action'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='audio-player-mute'],
+    [data-slot='audio-player-play'],
+    [data-slot='audio-player-skip'],
+    [data-slot='audio-player-speed'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='date-picker-clear'],
+    [data-slot='date-range-picker-apply'],
+    [data-slot='date-range-picker-button'],
+    [data-slot='date-range-picker-cancel'],
+    [data-slot='dialog-close-button'],
+    [data-slot='drawer-close-button'],
+    [data-slot='image-viewer-close'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='password-input-toggle'],
+    [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
+    [data-slot='stepper-next'],
+    [data-slot='stepper-previous'],
+    [data-slot='text-editor-embed-cancel'],
+    [data-slot='text-editor-embed-insert'],
+    [data-slot='text-editor-link-apply'],
+    [data-slot='text-editor-link-cancel'],
+    [data-slot='text-editor-link-edit'],
+    [data-slot='text-editor-link-remove'],
+    [data-slot='text-editor-link-unlink'],
+    [data-slot='text-editor-media-tool'],
+    [data-slot='toast-close'],
+    [data-slot='tour-back'],
+    [data-slot='tour-next'],
+    [data-slot='tour-skip']
+  ) {
+    --button-height: var(--height-control-md);
+
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    height: var(--button-height);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    padding-inline: 0.875rem;
+    color: var(--tone-text);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 500;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background-color var(--transition-duration-fast) var(--ease-out);
+
+    /* The one icon size; an icon given a size of its own keeps it. */
+    & svg:not([class*='size-']),
+    & [data-slot$='-icon'] {
+      flex-shrink: 0;
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    /* Disabled and still focusable (aria-disabled), it keeps the pointer for the tooltip that says why. */
+    &:is(:disabled, [data-disabled]) {
+      opacity: 0.5;
+
+      &:not([aria-disabled='true']) {
+        pointer-events: none;
+      }
+    }
+
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+    }
+
+    /* The spinner a waiting button puts first stands in for its icon. */
+    &[data-pending] {
+      cursor: progress;
+
+      & > [data-slot='spinner'] + :is(svg, [data-slot$='-icon']) {
+        display: none;
+      }
+    }
+  }
+
+  /* Without a tone these lead: primary. */
+  :is(
+    [data-slot='button']:not([data-tone]),
+    [data-slot='alert-dialog-action']:not([data-tone]),
+    [data-slot='audio-player-play'],
+    [data-slot='date-range-picker-apply'],
+    [data-slot='stepper-next'],
+    [data-slot='text-editor-embed-insert'],
+    [data-slot='text-editor-link-apply'],
+    [data-slot='tour-next']
+  ) {
+    --tone-bg: var(--bg-primary);
+    --tone-text: var(--text-primary);
+    --tone-subtle: var(--bg-primary-subtle);
+    --tone-border: var(--bg-primary);
+  }
+
+  /* What throws the changes away (DiscardChangesDialog) is danger, told by its mark. */
+  [data-slot='alert-dialog-action'][data-discard]:not([data-tone]) {
+    --tone-bg: var(--bg-danger);
+  }
+
+  /* Solid: the tone's fill. */
+  :is(
+    [data-slot='button']:is(:not([data-variant]), [data-variant='solid']),
+    [data-slot='alert-dialog-action'],
+    [data-slot='audio-player-play'],
+    [data-slot='date-range-picker-apply'],
+    [data-slot='stepper-next'],
+    [data-slot='text-editor-embed-insert'],
+    [data-slot='text-editor-link-apply'],
+    [data-slot='tour-next']
+  ) {
+    background-color: var(--tone-bg);
+    color: var(--text-on-fill);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--tone-bg) 90%, var(--text-neutral));
+      }
+    }
+
+    &:active {
+      background-color: color-mix(in oklab, var(--tone-bg) 80%, var(--text-neutral));
+    }
+  }
+
+  /* Soft: the tone's tint. */
+  [data-slot='button'][data-variant='soft'] {
+    background-color: var(--tone-subtle);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--tone-subtle), var(--tone-bg) 12%);
+      }
+    }
+
+    &:active {
+      background-color: color-mix(in oklab, var(--tone-subtle), var(--tone-bg) 22%);
+    }
+  }
+
+  /* Outline: a border, and the second answer beside a solid one. */
+  :is(
+    [data-slot='button'][data-variant='outline'],
+    [data-slot='alert-dialog-cancel'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='date-range-picker-cancel'],
+    [data-slot='stepper-previous'],
+    [data-slot='text-editor-embed-cancel'],
+    [data-slot='text-editor-link-cancel'],
+    [data-slot='tour-back']
+  ) {
+    border-color: var(--tone-border);
+    background-color: var(--surface);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--surface), var(--tone-bg) 7%);
+      }
+    }
+
+    &:active {
+      background-color: color-mix(in oklab, var(--surface), var(--tone-bg) 14%);
+    }
+  }
+
+  /* Ghost: nothing at rest, and every small button inside a part is one. */
+  :is(
+    [data-slot='button'][data-variant='ghost'],
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
+    [data-slot='audio-player-mute'],
+    [data-slot='audio-player-skip'],
+    [data-slot='audio-player-speed'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='date-picker-clear'],
+    [data-slot='dialog-close-button'],
+    [data-slot='drawer-close-button'],
+    [data-slot='image-viewer-close'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='password-input-toggle'],
+    [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
+    [data-slot='text-editor-link-edit'],
+    [data-slot='text-editor-link-remove'],
+    [data-slot='text-editor-link-unlink'],
+    [data-slot='text-editor-media-tool'],
+    [data-slot='toast-close'],
+    [data-slot='tour-skip']
+  ) {
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--tone-subtle);
+      }
+    }
+
+    &:active {
+      background-color: color-mix(in oklab, var(--tone-subtle), var(--tone-bg) 12%);
+    }
+  }
+
+  [data-slot='button'][data-variant='link'] {
+    height: auto;
+    padding-inline: 0;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, currentcolor 40%, transparent);
+    text-underline-offset: 0.25em;
+
+    @media (hover: hover) {
+      &:hover {
+        text-decoration-color: currentcolor;
+      }
+    }
+  }
+
+  [data-slot='button'] {
+    &[data-size='sm'] {
+      --button-height: var(--height-control-sm);
+
+      gap: 0.375rem;
+      padding-inline: 0.625rem;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    &[data-size='lg'] {
+      --button-height: var(--height-control-lg);
+
+      padding-inline: 1rem;
+    }
+
+    &[data-size='xl'] {
+      --button-height: var(--height-control-xl);
+
+      padding-inline: 1.25rem;
+      font-size: var(--text-lg);
+      line-height: var(--text-lg--line-height);
+    }
+  }
+
+  /* A button named by its label with only an icon inside is square, as are the parts' own of that kind. */
+  :is(
+    [data-slot='button'][aria-label]:has(> svg:only-child),
+    [data-slot='button'][aria-label][data-pending]:has(> [data-slot='spinner'] + svg:last-child),
+    [data-slot='alert-close'],
+    [data-slot='audio-player-mute'],
+    [data-slot='audio-player-play'],
+    [data-slot='audio-player-skip'],
+    [data-slot='carousel-next'],
+    [data-slot='carousel-play-toggle'],
+    [data-slot='carousel-previous'],
+    [data-slot='color-picker-eye-dropper'],
+    [data-slot='dialog-close-button'],
+    [data-slot='drawer-close-button'],
+    [data-slot='image-viewer-close'],
+    [data-slot='image-viewer-next'],
+    [data-slot='image-viewer-previous'],
+    [data-slot='image-viewer-zoomIn'],
+    [data-slot='image-viewer-zoomOut'],
+    [data-slot='password-input-toggle'],
+    [data-slot='popover-close-button'],
+    [data-slot='sidebar-trigger'],
+    [data-slot='toast-close']
+  ) {
+    width: var(--button-height);
+    padding: 0;
+  }
+
+  /* The × of a panel and the small tools inside a part. */
+  :is(
+    [data-slot='action-bar-clear'],
+    [data-slot='alert-close'],
+    [data-slot='audio-player-speed'],
+    [data-slot='date-picker-clear'],
+    [data-slot='dialog-close-button'],
+    [data-slot='drawer-close-button'],
+    [data-slot='password-input-toggle'],
+    [data-slot='popover-close-button'],
+    [data-slot='text-editor-link-edit'],
+    [data-slot='text-editor-link-remove'],
+    [data-slot='text-editor-link-unlink'],
+    [data-slot='text-editor-media-tool'],
+    [data-slot='toast-close']
+  ) {
+    --button-height: var(--height-control-sm);
+
+    padding-inline: 0.5rem;
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+  }
+}

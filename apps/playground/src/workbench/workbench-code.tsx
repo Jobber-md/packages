@@ -26,7 +26,7 @@ export function WorkbenchCode({ label, code }: { label: string; code: string }) 
           })}
         </code>
       </pre>
-      <div className="absolute top-2 right-2">
+      <div className="absolute top-2 right-2 rounded-md bg-surface-muted">
         <CopyButton text={code} label={`Copy ${label}`} />
       </div>
     </div>

@@ -9,13 +9,12 @@ pnpm add @jobber-space/form @jobber-space/components
 ```
 
 ```css
-@import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/required.css';
 @import '@jobber-space/form/required.css';
+@import './look.css'; /* the app's own */
 ```
 
-Without Tailwind, the last two imports alone; with it, the tokens' utilities are the app's own `@theme` (the components'
-README, "On Tailwind"). `required.css` is what the fields need to work, and no look: that one is the app's ("The look of
+`required.css` is what the fields need to work, and no look: that one is the app's ("The look of
 the fields", below).
 
 ```tsx

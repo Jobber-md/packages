@@ -1,11 +1,11 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { boolean, given, look, options } from '../controls';
 import { PhoneInputDemo } from '../demos/phone-input-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['phone-input'].size),
+  size: look(variants['phone-input'].size),
   defaultCountry: options(['MD', 'US', 'DE', 'none']),
   suggested: boolean(true),
   limited: boolean(false),

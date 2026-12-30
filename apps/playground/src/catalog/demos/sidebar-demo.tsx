@@ -144,7 +144,7 @@ export function SidebarDemo({
               mark={
                 <span
                   aria-hidden
-                  className="flex size-full items-center justify-center rounded-md bg-brand-action text-sm font-semibold text-on-brand-action"
+                  className="flex size-full items-center justify-center rounded-md bg-primary text-sm font-semibold text-on-fill"
                 >
                   T
                 </span>

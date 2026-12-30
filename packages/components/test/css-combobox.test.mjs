@@ -50,7 +50,7 @@ test('ComboboxChips: its size on the frame, the input and its buttons its direct
     ),
   );
 
-  // combobox.css reaches the input and its buttons among chips as `[data-slot='combobox-chips'] > *`.
+  // An app's CSS reaches the input and its buttons among chips as `[data-slot='combobox-chips'] > *`.
   assert.match(html, /^<div class="w-64" data-size="sm" data-slot="combobox-chips"/);
   assert.match(
     html,

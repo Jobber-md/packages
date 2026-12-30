@@ -29,12 +29,11 @@ import { Kbd, KbdShortcut } from '@jobber-space/components/kbd';
 import { useShortcut } from '@jobber-space/components/shortcuts';
 
 import { componentHref, storiesByCategory } from '#/catalog/catalog';
-import { foundations } from '#/foundations/foundations';
 
 const groups = storiesByCategory();
 
 /**
- * The search in the bar: every component by category, then the foundations, in the kit's
+ * The search in the bar: every component by category, in the kit's
  * command menu. Mod+K or "/" opens it from any page; a choice opens its page. A component
  * is found by its name, or by a word of what it is (`about`).
  */
@@ -88,24 +87,6 @@ export function PlaygroundSearch() {
                   ))}
                 </CommandGroup>
               ))}
-              <CommandGroup>
-                <CommandGroupLabel>Foundations</CommandGroupLabel>
-                {foundations.map((entry) => (
-                  <CommandItem
-                    key={entry.slug}
-                    value={entry.slug}
-                    label={entry.title}
-                    keywords={entry.about.split(/\W+/).filter(Boolean)}
-                    onSelect={() => go(`/${entry.slug}`)}
-                  >
-                    <CommandItemText>{entry.title}</CommandItemText>
-                    <CommandItemHint>{entry.about}</CommandItemHint>
-                    <CommandItemEnter>
-                      <CornerDownLeftIcon aria-hidden />
-                    </CommandItemEnter>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
             </CommandList>
           </CommandBody>
         </Command>

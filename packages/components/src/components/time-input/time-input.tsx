@@ -25,7 +25,8 @@ export type TimeInputProps = Loose<HeadlessTimeInputProps> & {
 };
 
 /**
- * The box with every part (its look is DateInput's, date-input.css, by `data-size`); `children` as a function of the state renders them yourself.
+ * The box with every part (its look is the app's CSS, by `data-size`); `children` as a
+ * function of the state renders them yourself.
  *
  * On ui-sdk: a time of day typed part by part, on the clock of its locale (24 h in most,
  * 12 h with AM/PM in American English; `hourCycle` sets it). Works as DateInput does.

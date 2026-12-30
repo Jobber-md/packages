@@ -5,13 +5,14 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from '@jobber-space/components/segmented-control';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['segmented-control'].size),
+  size: look(variants['segmented-control'].size),
   icons: boolean(),
   disabled: boolean(),
 };

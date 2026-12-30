@@ -11,17 +11,17 @@ import {
   CarouselViewport,
 } from '@jobber-space/components/carousel';
 import { ImageViewer, ImageViewerTrigger } from '@jobber-space/components/image-viewer';
-import { themeVariants } from '@jobber-space/components/variants';
 
 import { cn } from '#/lib/cn';
+import { variants } from '#/variants';
 
 import { boolean, given, look, options } from '../controls';
 import { photos } from '../demos/photos';
 import { defineStory } from '../story';
 
 const controls = {
-  layout: look(themeVariants.carousel.layout),
-  variant: look(themeVariants.carousel.variant),
+  layout: look(variants.carousel.layout),
+  variant: look(variants.carousel.variant),
   orientation: options(['horizontal', 'vertical']),
   perView: options(['1', '2', '3']),
   loop: boolean(false),

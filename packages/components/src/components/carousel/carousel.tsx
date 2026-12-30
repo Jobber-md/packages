@@ -30,8 +30,8 @@ type CarouselName = { 'aria-label': string } | { 'aria-labelledby': string };
 export type CarouselProps = Loose<HeadlessCarouselProps> &
   CarouselName & {
     /**
-     * Where Previous, Next, the dots and the play button go: in the theme a row under the slides,
-     * beside cards with text, or over them (`overlay`, a picture).
+     * Where Previous, Next, the dots and the play button go, by the app's names: say, an
+     * `overlay` over the slides, for pictures.
      */
     layout?: Given<CarouselLayout>;
     /** How slides come and go as they scroll: `scale` shrinks and dims those leaving. */
@@ -61,11 +61,8 @@ export type CarouselProps = Loose<HeadlessCarouselProps> &
  * </Carousel>
  * ```
  *
- * The look goes on the root, as `data-layout` and `data-variant` its parts read in CSS
- * (carousel.css): `layout="overlay"` puts the arrows and dots over the slides, where the theme has them in a row under them,
- * `variant="scale"` shrinks and dims slides as they leave. How many slides show is
- * `--carousel-per-view` on the root (`className="[--carousel-per-view:1] md:[--carousel-per-view:3]"`),
- * the gap `--carousel-gap`. Vertical (`orientation="vertical"`), the viewport needs a height.
+ * The look goes on the root, as `data-layout` and `data-variant` its parts read in the app's CSS.
+ * How many slides show, and the gap between them, is that CSS's too: the slide's width. Vertical (`orientation="vertical"`), the viewport needs a height.
  * Each slide is named by its place ("2 of 5") unless it has an `aria-label` of its own.
  */
 export function Carousel({ layout, variant, ...props }: CarouselProps) {
@@ -85,13 +82,13 @@ export function CarouselViewport(props: Loose<ComponentProps<typeof Headless.Car
   return <Headless.CarouselViewport {...defined(props)} />;
 }
 
-/** The row of slides (a column when vertical), `--carousel-gap` apart. */
+/** The row of slides (a column when vertical). */
 export function CarouselContent(props: Loose<ComponentProps<typeof Headless.CarouselContent>>) {
   return <Headless.CarouselContent {...defined(props)} />;
 }
 
 /**
- * A slide, a view's share wide (`--carousel-per-view`). Its children sit in a body of their
+ * A slide, as wide as the app's CSS makes it. Its children sit in a body of their
  * own, which the effect moves, so the slide itself keeps still where ui-sdk measures it.
  */
 export function CarouselItem({

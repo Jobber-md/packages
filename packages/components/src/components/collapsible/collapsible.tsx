@@ -23,7 +23,7 @@ export type { CollapsibleController } from '@ui-sdk/react/collapsible';
  * </Collapsible>
  * ```
  *
- * Its look is CSS (collapsible.css), by ui-sdk's slots and states.
+ * Its look is the app's CSS, by ui-sdk's slots and states.
  */
 export function Collapsible(props: Loose<ComponentProps<typeof Headless.Collapsible>>) {
   return <Headless.Collapsible {...defined(props)} />;

@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import { componentHref, storiesByCategory } from '#/catalog/catalog';
-import { foundations } from '#/foundations/foundations';
 import { cn } from '#/lib/cn';
 
 function NavLink({
@@ -44,7 +43,7 @@ function NavGroup({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * The list beside every page from a laptop's width: the components with a page of their own
- * by category, then the foundations (the theme). On a phone the index is it.
+ * by category. On a phone the index is it.
  */
 export function PlaygroundNav() {
   const pathname = usePathname();
@@ -70,15 +69,6 @@ export function PlaygroundNav() {
             })}
           </NavGroup>
         ))}
-        <NavGroup title="Foundations">
-          {foundations.map((entry) => (
-            <li key={entry.slug}>
-              <NavLink href={`/${entry.slug}`} current={pathname === `/${entry.slug}`}>
-                {entry.title}
-              </NavLink>
-            </li>
-          ))}
-        </NavGroup>
       </ul>
     </nav>
   );

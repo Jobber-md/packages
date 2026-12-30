@@ -74,7 +74,7 @@ export function Menu(props: Loose<ComponentProps<typeof Headless.Menu>>) {
 
 /**
  * The popup: 4px off the trigger, 8px clear of the viewport edges. Placement props (side,
- * align, sideOffset) and `className` go to it. Its look is CSS (menu.css), by the slots of
+ * align, sideOffset) and `className` go to it. Its look is the app's CSS, by the slots of
  * ui-sdk's parts, so a `className` of the app's sits above it.
  */
 export function MenuContent<Payload = unknown>({
@@ -212,7 +212,7 @@ export function MenuCheckboxItem({ value, ...props }: MenuCheckboxItemProps) {
 
 /**
  * The check at the end of a radio or checkbox item, while it's checked: an empty
- * `menu-item-indicator-icon`, which menu.css draws, or the children given.
+ * `menu-item-indicator-icon`, which the app's CSS draws, or the children given.
  */
 export function MenuItemIndicator({
   children,
@@ -232,8 +232,8 @@ export const MenuCheckboxItemIndicator = MenuItemIndicator;
 
 /**
  * A submenu's trigger, an item that opens it. Its `data-slot` is ours, `menu-submenu-trigger`:
- * ui-sdk's `menu-trigger` is the menu's own trigger's too, and a menubar's. Its chevron is CSS
- * (menu.css), on an empty `menu-submenu-icon`.
+ * ui-sdk's `menu-trigger` is the menu's own trigger's too, and a menubar's. Its chevron is the app's CSS,
+ * on an empty `menu-submenu-icon`.
  */
 export function MenuSubmenuTrigger({
   children,

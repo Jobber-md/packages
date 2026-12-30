@@ -22,7 +22,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { files, importLine, importsOf, tagAt } from './css.mjs';
+import { files, importLine, importsOf, tagAt } from './sources.mjs';
 
 const KIT = '@jobber-space/components';
 

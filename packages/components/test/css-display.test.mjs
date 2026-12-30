@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -35,13 +33,11 @@ import { TextLink } from '../dist/components/text-link/text-link.js';
 import * as Tooltip from '../dist/components/tooltip/tooltip.js';
 
 /*
- * The display components whose looks are CSS (skeleton.css, avatar.css …): their axes reach the
+ * The display components whose looks are the app's CSS: their axes reach the
  * element as `data-*`, defaults too, and a className is the app's alone.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
-
-const src = new URL('../src/', import.meta.url).pathname;
 
 /** The attributes of the first element in `html`, or of the first with the slot given, by name. */
 function attributesOf(html, slot) {
@@ -58,15 +54,6 @@ function assertAttributes(cases) {
   for (const { html, slot, expected } of cases) {
     assert.deepEqual(attributesOf(html, slot), expected);
   }
-}
-
-/** Every .tsx file under a folder. */
-async function sources(dir) {
-  const entries = await readdir(dir, { withFileTypes: true, recursive: true });
-
-  return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.tsx'))
-    .map((entry) => join(entry.parentPath, entry.name));
 }
 
 test('Skeleton: its slot, hidden, and a className as it is', () => {
@@ -130,26 +117,6 @@ test("AlertSkeleton: the title's line apart, then the text's lines together", ()
   assert.equal(one.match(/data-slot="alert-skeleton-line"/g)?.length, 1);
   assert.equal(titled.match(/data-slot="alert-skeleton-line"/g)?.length, 3);
   assert.ok(titled.indexOf('alert-skeleton-line') < titled.indexOf('alert-skeleton-text'));
-});
-
-test('skeleton.css draws the block for every slot a skeleton of the kit renders a Skeleton under', async () => {
-  const css = await readFile(join(src, 'components/skeleton/skeleton.css'), 'utf8');
-  const block = css.slice(css.indexOf(':where('), css.indexOf(') {'));
-  const slots = new Set();
-
-  for (const file of await sources(join(src, 'components'))) {
-    const code = await readFile(file, 'utf8');
-
-    for (const [, slot] of code.matchAll(/<(?:Skeleton|ControlSkeleton)\s+data-slot="([^"]+)"/g)) {
-      slots.add(slot);
-    }
-  }
-
-  assert.ok(slots.size > 5);
-
-  for (const slot of slots) {
-    assert.ok(block.includes(`[data-slot='${slot}']`), `${slot} is missing from skeleton.css`);
-  }
 });
 
 test('Avatar and its count: the size given, no class of the kit', () => {
@@ -281,61 +248,7 @@ test("Tabs: the list, each tab and the indicator carry the root's look, for tabs
   assert.doesNotMatch(segmented, / class=/);
 });
 
-test('No moved component draws its look from a recipe, a class merge or a cached look', async () => {
-  const moved = [
-    'accordion',
-    'avatar',
-    'breadcrumb',
-    'card',
-    'code-block',
-    'collapsible',
-    'contents',
-    'data-list',
-    'empty',
-    'flag',
-    'link-overlay',
-    'message',
-    'meter',
-    'pagination',
-    'progress',
-    'progress-ring',
-    'row-list',
-    'scroll-area',
-    'scroll-fade',
-    'separator',
-    'skeleton',
-    'skip-nav',
-    'spinner',
-    'table',
-    'tabs',
-    'text-link',
-    'tree',
-  ];
-
-  const theme = await readFile(join(src, 'styles/styles.css'), 'utf8');
-
-  for (const name of moved) {
-    assert.ok(
-      theme.includes(`../components/${name}/${name}.css`),
-      `styles.css imports ${name}.css`,
-    );
-
-    for (const file of await sources(join(src, 'components', name))) {
-      const code = await readFile(file, 'utf8');
-
-      assert.doesNotMatch(code, /from '#\/utils\/(tv|variant-cache)\.js'|\.styles\.js'/, file);
-
-      // Collapsible keeps `group` on its trigger, the marker an app's `group-data-open:` reads.
-      if (!file.endsWith('collapsible.tsx')) {
-        assert.doesNotMatch(code, /mergeClass|\bcn\(/, file);
-      }
-    }
-  }
-});
-
-test("The popups' shortcuts: ui-sdk's slot, drawn by kbd.css, no class of the kit's", async () => {
-  const kbd = await readFile(join(src, 'components/kbd/kbd.css'), 'utf8');
-
+test("The popups' shortcuts: ui-sdk's slot, no class of the kit's", () => {
   const popups = {
     dialog: [Dialog.Dialog, Dialog.DialogTrigger, Dialog.DialogShortcut],
     'alert-dialog': [
@@ -354,6 +267,5 @@ test("The popups' shortcuts: ui-sdk's slot, drawn by kbd.css, no class of the ki
 
     assert.ok(attributesOf(html, slot), `${name} renders its shortcut`);
     assert.equal(attributesOf(html, slot).class, undefined, `${slot} has no class`);
-    assert.ok(kbd.includes(`[data-slot='${slot}']`), `kbd.css draws ${slot}`);
   }
 });

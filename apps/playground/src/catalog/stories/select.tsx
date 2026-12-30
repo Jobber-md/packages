@@ -13,13 +13,14 @@ import {
   SelectTrigger,
   SelectTriggerGroup,
 } from '@jobber-space/components/select';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['select-trigger'].size),
+  size: look(variants['select-trigger'].size),
   multiple: boolean(),
   chosen: boolean(true),
   clear: boolean(),

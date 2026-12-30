@@ -48,7 +48,7 @@ export interface EmptyProps extends ComponentProps<'div'> {
  * <Empty variant="muted">…</Empty>  // a dashed box where a grid of cards would be
  * ```
  *
- * Its look is CSS (empty.css), by the root's `data-*`, which the parts read by selector.
+ * Its look is the app's CSS, by the root's `data-*`, which the parts read by selector.
  */
 export function Empty({ size, layout, variant, fill = false, ...props }: EmptyProps) {
   return (

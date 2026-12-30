@@ -1,14 +1,20 @@
-import { Tabs, TabsList, TabsPanel, TabsTab, TabsTabCount } from '@jobber-space/components/tabs';
-import { themeVariants } from '@jobber-space/components/variants';
+import {
+  Tabs,
+  TabsBar,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  TabsTabCount,
+} from '@jobber-space/components/tabs';
 
-import { cn } from '#/lib/cn';
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants.tabs.variant),
-  size: look(themeVariants.tabs.size),
+  variant: look(variants.tabs.variant),
+  size: look(variants.tabs.size),
   orientation: options(['horizontal', 'vertical']),
   counts: boolean(),
 };
@@ -25,23 +31,11 @@ export const tabsStory = defineStory({
   category: 'navigation',
   about: 'Panels of one page behind tabs: segmented, or a line under a bar',
   module: '@jobber-space/components/tabs',
-  imports: 'Tabs, TabsList, TabsPanel, TabsTab',
+  imports: 'Tabs, TabsBar, TabsList, TabsPanel, TabsTab',
   controls,
-  render: ({ variant, size, orientation, counts }) => (
-    <Tabs
-      variant={given(variant)}
-      size={given(size)}
-      orientation={orientation}
-      defaultValue="assigned"
-      className={cn(
-        'w-96',
-        variant === 'line' && orientation === 'horizontal' && 'border-b border-neutral',
-      )}
-    >
-      <TabsList
-        aria-label="Tests by status"
-        className={cn(variant === 'line' && orientation === 'horizontal' && '-mb-px')}
-      >
+  render: ({ variant, size, orientation, counts }) => {
+    const list = (
+      <TabsList aria-label="Tests by status">
         {tabs.map((tab) => (
           <TabsTab key={tab.value} value={tab.value}>
             {tab.label}
@@ -49,13 +43,39 @@ export const tabsStory = defineStory({
           </TabsTab>
         ))}
       </TabsList>
-      {tabs.map((tab) => (
-        <TabsPanel key={tab.value} value={tab.value} className="py-3 text-md">
-          {tab.panel}
-        </TabsPanel>
-      ))}
-    </Tabs>
-  ),
-  code: (values) =>
-    `<Tabs${attributes(controls, values, ['variant', 'size', 'orientation'])} defaultValue="assigned">\n  <TabsList aria-label="Tests by status">\n    <TabsTab value="assigned">Assigned${values.counts ? '<TabsTabCount>3</TabsTabCount>' : ''}</TabsTab>\n    <TabsTab value="pending">Pending${values.counts ? '<TabsTabCount>1</TabsTabCount>' : ''}</TabsTab>\n  </TabsList>\n  <TabsPanel value="assigned">…</TabsPanel>\n</Tabs>`,
+    );
+
+    return (
+      <Tabs
+        variant={given(variant)}
+        size={given(size)}
+        orientation={orientation}
+        defaultValue="assigned"
+        className="w-96"
+      >
+        {variant === 'line' && orientation === 'horizontal' ? <TabsBar>{list}</TabsBar> : list}
+        {tabs.map((tab) => (
+          <TabsPanel key={tab.value} value={tab.value} className="py-3 text-md">
+            {tab.panel}
+          </TabsPanel>
+        ))}
+      </Tabs>
+    );
+  },
+  code: (values) => {
+    const bar = values.variant === 'line' && values.orientation === 'horizontal';
+    const count = (number: number) =>
+      values.counts ? `<TabsTabCount>${number}</TabsTabCount>` : '';
+
+    const list = [
+      '<TabsList aria-label="Tests by status">',
+      `  <TabsTab value="assigned">Assigned${count(3)}</TabsTab>`,
+      `  <TabsTab value="pending">Pending${count(1)}</TabsTab>`,
+      '</TabsList>',
+    ];
+
+    const top = bar ? ['<TabsBar>', ...list.map((line) => `  ${line}`), '</TabsBar>'] : list;
+
+    return `<Tabs${attributes(controls, values, ['variant', 'size', 'orientation'])} defaultValue="assigned">\n${top.map((line) => `  ${line}`).join('\n')}\n  <TabsPanel value="assigned">…</TabsPanel>\n</Tabs>`;
+  },
 });

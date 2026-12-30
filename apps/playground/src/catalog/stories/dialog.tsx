@@ -22,13 +22,14 @@ import {
   TableHeader,
   TableRow,
 } from '@jobber-space/components/table';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['dialog-content'].size),
+  size: look(variants['dialog-content'].size),
   // A table of six columns is what the widest size, 2xl, is for.
   body: options(['form', 'long list', 'table']),
   description: boolean(true),

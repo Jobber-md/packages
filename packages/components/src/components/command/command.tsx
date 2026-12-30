@@ -92,7 +92,7 @@ export function CommandTitle({
   return (
     <HeadlessDialog.DialogTitle
       {...props}
-      // A slot of its own, not the dialog's: dialog.css draws `dialog-title` as a heading.
+      // A slot of its own, not the dialog's, which an app draws as a heading.
       render={withSlot('command-title', 'h2', render)}
     />
   );

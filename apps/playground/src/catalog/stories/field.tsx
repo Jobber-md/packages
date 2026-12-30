@@ -7,13 +7,14 @@ import {
   FieldLabel,
 } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  layout: look(themeVariants.field.layout),
+  layout: look(variants.field.layout),
   description: boolean(true),
   invalid: boolean(),
   disabled: boolean(),

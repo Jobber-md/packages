@@ -9,7 +9,7 @@ const components = join(dist, 'components');
 
 const { exports } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 
-/** The exact entries, without `./`: `styles.css` and the plumbing beside the components. */
+/** The exact entries, without `./`: `required.css` and the plumbing beside the components. */
 const entries = Object.keys(exports)
   .filter((entry) => !entry.includes('*'))
   .map((entry) => entry.slice(2));
@@ -133,7 +133,6 @@ test('the color-scheme entry offers the scheme, and loads on the server', async 
   assert.deepEqual(Object.keys(scheme).toSorted(), [
     'BrowserBarColor',
     'colorScheme',
-    'kitPageColors',
     'viewportThemeColor',
   ]);
   assert.deepEqual(scheme.viewportThemeColor({ light: '#fdf8f1', dark: '#1a1712' }), [

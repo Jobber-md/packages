@@ -20,7 +20,7 @@ export type SeparatorProps = Loose<PartProps<'span', SeparatorState>> & {
 /**
  * A line announced as a separator, or `decorative` for one that is only visual. No hooks, so a
  * server component renders it and it sends no script: the role and `aria-orientation` are all a
- * screen reader needs, and a separator never takes focus. Its look is CSS (separator.css), by
+ * screen reader needs, and a separator never takes focus. Its look is the app's CSS, by
  * `data-orientation`.
  *
  * A `<span>`, not a `<div>`: it may stand in a `<p>` or another `<span>`, between two facts of a

@@ -13,13 +13,14 @@ import {
   TableRow,
 } from '@jobber-space/components/table';
 import { toast } from '@jobber-space/components/toast';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { look } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: look(themeVariants['link-overlay-link'].variant),
+  variant: look(variants['link-overlay-link'].variant),
 };
 
 const course = { id: 'returns', title: 'Returns and refunds for the electronics client' };

@@ -38,8 +38,7 @@ export type ChipGroupProps<Value extends string = string> = Loose<
  *
  * Name the group with `aria-label` or `aria-labelledby`. The look (`variant`, `tone`, `size`)
  * goes on the group (`data-variant`, `data-tone`, `data-size`); its chips read it from there, in
- * CSS (chip.css). On the brand's strip:
- * `<ChipGroup variant="subtle" tone="primary">`. An icon before the label takes its size
+ * the app's CSS. An icon before the label takes its size
  * from the chip.
  */
 export function ChipGroup<Value extends string = string>({

@@ -10,18 +10,18 @@ pnpm add @jobber-space/editor @jobber-space/components
 ```
 
 ```css
-@import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
-@import '@jobber-space/editor/editor.css';
+@import '@jobber-space/components/required.css';
+@import '@jobber-space/editor/required.css';
+@import './look.css'; /* the app's own */
 ```
 
-Without Tailwind, the last two imports alone; with it, the tokens' utilities are the app's own `@theme` (the components'
-README, "On Tailwind"). `editor.css` is the look of the editor and of the text
-in its reader, and it stands on `foundation.css` too.
+`required.css` is what the editor needs to work, and no look: the app writes that by the slots (`text-editor`,
+`text-editor-content`, `text-view` …), for the editor and for the text in its reader. A tool's icon is an empty element
+told by `data-icon` (`bold`, `link`, `remove` …), a tool over an image by `data-action`. The playground's
+[`editor.css`](https://github.com/Jobber-md/packages/blob/main/apps/playground/src/look/editor.css) is such a look whole.
 
-An app that draws the editor itself imports `@jobber-space/editor/required.css` in its place, beside the components', and
-writes rules for the slots (`text-editor`, `text-editor-content`, `text-view` …). A tool's icon is an empty element told
-by `data-icon` (`bold`, `link`, `remove` …), a tool over an image by `data-action`.
+The kit had one up to 0.0.28, `editor.css`. An app that wants to keep it copies `editor.css` and `editor.look.css` from
+`node_modules/@jobber-space/editor/src` before the update.
 
 `TextEditor` runs in the browser only: load it where it is shown, without a server render.
 

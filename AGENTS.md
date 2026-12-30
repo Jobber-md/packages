@@ -47,7 +47,7 @@ read the one of the part you change.
 ## Code style
 
 - Blank lines between constants, conditions and blocks.
-- A new look for a component is a `data-variant` value in its `<name>.css`, not a className at the call.
+- The kit draws nothing: a look is a rule of an app's CSS by `data-slot`, here the playground's (`src/look`) and own-look's.
 - Comments say why, in full sentences.
 - A module re-exports by name, `export { a } from …` and `export type { B } from …`, never `export * from …`: what it
   offers is written where it is offered (`jobber-space/no-export-all`).

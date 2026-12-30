@@ -16,7 +16,7 @@ export type AlertCloseProps = Omit<ButtonPartProps, 'aria-label' | 'children'> &
 
 /**
  * The cross that hides an Alert, last in its AlertActions, with its name in a tooltip. It waits for
- * a promise as a Button does, under a slot of its own, `alert-close`: its look is CSS (alert.css),
+ * a promise as a Button does, under a slot of its own, `alert-close`: its look is the app's CSS,
  * the cross too, on an empty `alert-close-icon`. `onClick` hides the alert (and remembers it, if it should stay hidden): the cross
  * only gives the button. Once the alert is gone, at once or after the promise, focus goes on to the
  * next tab stop after it, unless it is somewhere else already, so the keyboard doesn't fall back to

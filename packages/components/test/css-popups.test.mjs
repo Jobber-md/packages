@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import * as HeadlessPopover from '@ui-sdk/react/popover';
@@ -55,119 +54,13 @@ import {
 import { ToastBody, ToastContent, ToastIcon } from '../dist/components/toast/toast.js';
 import { Tooltip, TooltipArrow, TooltipContent } from '../dist/components/tooltip/index.js';
 import { TourDescription, TourTitle } from '../dist/components/tour/tour.js';
-import { compileCss } from './tailwind.mjs';
 
 /*
- * The popups' looks are CSS keyed on their slots (popover.css, tooltip.css …), on the shared
- * pieces of looks/popup.css and looks/list.css: a className is the app's alone, and an app's own
- * element takes those pieces as classes.
+ * The popups' looks are the app's CSS, keyed on their slots: the kit writes no class on a part, and a
+ * className is the app's alone.
  */
 
 const render = (type, props, ...children) => renderToStaticMarkup(h(type, props, ...children));
-
-const root = new URL('..', import.meta.url).pathname;
-
-/** The theme compiled with the given classes, as an app that writes them would get it. */
-async function compiled(candidates) {
-  const css = `@import 'tailwindcss';\n${readFileSync(`${root}src/styles/styles.css`, 'utf8')}`;
-  const compiler = await compileCss(css, `${root}src/styles`);
-
-  return compiler.build(candidates);
-}
-
-const pieces = [
-  'popup-surface',
-  'in-place-popup',
-  'anchored-out-of-flow',
-  'anchored-motion',
-  'modal-motion',
-  'dialog-frame',
-  'sheet-presentation',
-  'backdrop',
-  'popup-arrow',
-  'popup-arrow-border',
-  'popup-header',
-  'popup-footer',
-  'popup-close',
-  'popup-title',
-  'popup-description',
-  'popup-body',
-  'popup-body-viewport',
-  'modal-width-sm',
-  'modal-width-md',
-  'modal-width-lg',
-  'modal-width-xl',
-  'modal-width-2xl',
-  'list-row',
-  'list-group-label',
-  'list-separator',
-  'nested-dialog-motion',
-];
-
-test('every popup and list piece is a class an app can write', async () => {
-  const css = await compiled([]);
-
-  for (const name of pieces) {
-    assert.ok(new RegExp(`\\.${name}[\\s,{[]`).test(css), `.${name} is missing`);
-  }
-});
-
-test("no piece shares a name with Tailwind's own utilities", async () => {
-  // Tailwind's `list-item` (display: list-item) would win over a piece of that name.
-  const compiler = await compileCss("@import 'tailwindcss';", `${root}src/styles`);
-  const css = compiler.build(pieces);
-
-  for (const name of pieces) {
-    assert.ok(!new RegExp(`\\.${name}[\\s[{:]`).test(css), `Tailwind has its own .${name}`);
-  }
-});
-
-test('the theme draws the popover and the tooltip by their slots', async () => {
-  const css = await compiled([]);
-
-  for (const slot of [
-    'popover-content',
-    'popover-header',
-    'popover-title',
-    'popover-description',
-    'popover-footer',
-    'popover-arrow',
-    'tooltip-content',
-    'tooltip-arrow',
-    'menu-content',
-    'menu-item',
-    'menu-submenu-trigger',
-    'menu-item-reason',
-    'menubar',
-    'dialog-backdrop',
-    'dialog-content',
-    'dialog-scroller',
-    'alert-dialog-content',
-    'drawer-content',
-    'drawer-scroller',
-    'drawer-handle',
-    'hover-card-content',
-    'hover-card-arrow',
-    'toast-region',
-    'toast',
-    'toast-content',
-    'toast-icon',
-    'toast-action',
-    'toast-cancel',
-    'toast-close',
-    'tour-content',
-    'tour-spotlight',
-    'tour-ring',
-    'tour-text',
-    'navigation-menu-trigger',
-    'navigation-menu-link',
-    'navigation-menu-chevron',
-    'navigation-menu-content',
-    'navigation-menu-viewport',
-  ]) {
-    assert.ok(new RegExp(`\\[data-slot=['"]?${slot}['"]?\\]`).test(css), `${slot} has no rule`);
-  }
-});
 
 /** A popup's ×: a button under its own slot with no look written on it, its icon the CSS's. */
 function assertClose(html, part) {

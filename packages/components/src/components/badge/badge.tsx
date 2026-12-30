@@ -2,10 +2,9 @@ import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 
 import type { Given, Loose } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
 import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** How it looks, by the app's names: its tone's tint in the theme, `solid`, or an `outline`. */
+/** How it looks, by the app's names: say, `solid`, or an `outline`. */
 export type BadgeVariant = SlotVariant<'badge', 'variant'>;
 
 /** How tall it is, by the app's names. */
@@ -15,14 +14,14 @@ export interface BadgeProps extends Loose<PartProps<'span'>> {
   /** How it looks: its tone's tint without one, solid, or outline. */
   variant?: Given<BadgeVariant>;
   /** What it means, and its colours: neutral by default. */
-  tone?: Given<Tone<'badge'>>;
+  tone?: Given<SlotVariant<'badge', 'tone'>>;
   /** 20 px tall without one, or 24 (`md`). */
   size?: Given<BadgeSize>;
 }
 
 /**
  * A count or a word in a tone. No hooks: renders on the server too. `render={<Link … />}` makes
- * it a link. Its look is CSS (badge.css), by `data-variant`, `data-tone` and `data-size`: a
+ * it a link. Its look is the app's CSS, by `data-variant`, `data-tone` and `data-size`: a
  * `className` of the app's sits above it.
  */
 export function Badge({ variant, tone, size, render, ...props }: BadgeProps) {

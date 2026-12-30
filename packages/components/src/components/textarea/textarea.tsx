@@ -20,7 +20,7 @@ export type TextareaProps = Loose<HeadlessTextareaProps>;
  * here unless turned off): `field-sizing: content` where the browser has it, measured
  * elsewhere, from its `min-height` (a taller one: `min-h-32`) with no maximum. Enter adds a
  * line; `submitShortcut` makes Enter or ⌘/Ctrl+Enter submit. Its `data-slot` is `textarea`; its
- * look is CSS (textarea.css).
+ * look is the app's CSS.
  */
 export function Textarea({ autoResize = true, ...props }: TextareaProps) {
   return <Headless.Textarea {...defined(props)} autoResize={autoResize} />;

@@ -1,6 +1,6 @@
 import type { SlotVariant } from '#/variants/variant-of.js';
 
-/** How it looks, by the app's names: `brand` in the theme stands on the brand's strip. */
+/** How it looks, by the app's names. */
 export type InputGroupVariant = SlotVariant<'input-group', 'variant'>;
 
 /** Its height, by the app's names. */

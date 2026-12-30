@@ -1,13 +1,7 @@
 import type { SlotVariant } from '#/variants/variant-of.js';
 
-/**
- * Where its buttons and dots stand, by the app's names: `overlay` in the theme puts them over the
- * slides.
- */
+/** Where its buttons and dots stand, by the app's names: say, an `overlay` over the slides. */
 export type CarouselLayout = SlotVariant<'carousel', 'layout'>;
 
-/**
- * How slides come and go as they scroll, by the app's names: `scale` in the theme shrinks and dims
- * those leaving.
- */
+/** How slides come and go as they scroll, by the app's names. */
 export type CarouselVariant = SlotVariant<'carousel', 'variant'>;

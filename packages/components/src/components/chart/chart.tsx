@@ -98,9 +98,8 @@ export interface ChartPlotProps extends ComponentProps<'div'> {
  * The plot and its axes, as tall as its `className` says (`h-70`). Its width decides how
  * many x labels show: a container query, so the server's HTML is already right. Its range
  * and its number of categories go to the marks inside as CSS variables (`--chart-max`,
- * `--chart-min`, `--chart-count`), its orientation as `data-orientation`; the y axis's labels
- * are as wide as a project sets (`--chart-axis-y-width`; 36px otherwise, and up to 144px or
- * 40% of the plot for a horizontal plot's categories).
+ * `--chart-min`, `--chart-count`), its orientation as `data-orientation`. How wide the
+ * y axis's labels are is the app's CSS's.
  */
 export function ChartPlot({
   max,

@@ -1,6 +1,7 @@
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { TimeInput } from '@jobber-space/components/time-input';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
@@ -8,7 +9,7 @@ import { defineStory } from '../story';
 const controls = {
   hourCycle: options(['24', '12']),
   granularity: options(['minute', 'second']),
-  size: look(themeVariants['time-input'].size),
+  size: look(variants['time-input'].size),
   filled: boolean(true),
   lunch: boolean(),
   disabled: boolean(),

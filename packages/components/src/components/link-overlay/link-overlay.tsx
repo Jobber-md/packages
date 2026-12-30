@@ -27,7 +27,7 @@ type LinkOverlayProps = Loose<PartProps<'div'>>;
  * alone: a table's (`TableRow`, a cell's `kind` lifts the checkbox and the menu) with
  * `variant="text"`, a list's with `variant="row"`.
  *
- * Its look is CSS (link-overlay.css). The root's goes by `data-link-overlay`, not by its slot:
+ * Its look is the app's CSS. The root's goes by `data-link-overlay`, not by its slot:
  * rendered as another part (`render={<Card />}`), the element keeps that part's slot and look.
  */
 export function LinkOverlay({ render, ...rest }: LinkOverlayProps) {

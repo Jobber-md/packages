@@ -2,13 +2,31 @@
 @layer ui-sdk;
 
 @import 'tailwindcss';
-@import '@jobber-space/components/styles.css';
-@import '@jobber-space/editor/editor.css';
+@import '@jobber-space/components/required.css';
+@import '@jobber-space/editor/required.css';
 @import '@jobber-space/form/required.css';
-/* The playground's own, as an app has them: its tokens, their utilities, its tone and sizes, its fields. */
+/* The playground's own, as an app has them: its tokens, their utilities, and the look of every part. */
 @import './tokens.css';
 @import './tailwind-theme.css';
-@import './variants.css';
+@import '../look/base.css';
+@import '../look/icons.css';
+@import '../look/buttons.css';
+@import '../look/fields.css';
+@import '../look/popups.css';
+@import '../look/controls.css';
+@import '../look/forms.css';
+@import '../look/menus.css';
+@import '../look/windows.css';
+@import '../look/dates.css';
+@import '../look/content.css';
+@import '../look/marks.css';
+@import '../look/lists.css';
+@import '../look/skeletons.css';
+@import '../look/navigation.css';
+@import '../look/sidebar.css';
+@import '../look/media.css';
+@import '../look/charts.css';
+@import '../look/editor.css';
 @import './form-fields.css';
 
 body {

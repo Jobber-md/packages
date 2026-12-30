@@ -1,12 +1,13 @@
 import { Field, FieldLabel } from '@jobber-space/components/field';
 import { NumberInput } from '@jobber-space/components/number-input';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['number-input-group'].size),
+  size: look(variants['number-input-group'].size),
   step: options(['5', '1', '0.5']),
   disabled: boolean(),
   invalid: boolean(),

@@ -1,12 +1,12 @@
 /*
  * `@jobber-space/components/required.css`: what the parts need to work, with no look in it, for an
- * app that writes the look itself. The kit's theme takes it too (foundation.css).
+ * app's own look to stand on.
  *
  * Here goes only what breaks a part when it is missing, whatever it looks like: what scrolls, what
- * stays in view, how large a tap's target is. A colour, a size, a gap or a corner is the theme's.
- * No token is read, as an app without the theme has none.
+ * stays in view, how large a tap's target is. A colour, a size, a gap or a corner is the app's.
+ * No token is read, as the kit has none.
  *
- * In the `base` layer with no weight (`:where()`): any rule of the theme or of an app's own wins.
+ * In the `base` layer with no weight (`:where()`): any rule of the app's wins.
  */
 @layer theme, base, components, utilities;
 
@@ -547,7 +547,7 @@
   /*
    * A chart's marks stand in percent of the plot, by the variables their parts write (chart-scale.ts):
    * the labels of its axes beside it and under it, then the grid, the marks and the points over each
-   * other. Its height is the look's to say.
+   * other. Its height is the look's to say, but for a BarChart's, which counts its rows.
    */
   :where([data-slot='chart-plot']) {
     container-type: inline-size;
@@ -556,6 +556,10 @@
     min-width: 0;
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  :where([data-slot='chart-plot'][data-frame][data-orientation='horizontal']) {
+    height: var(--ui-chart-height);
   }
 
   :where([data-slot='chart-plot-area']) {

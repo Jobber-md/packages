@@ -371,7 +371,7 @@ function partOf(popover: HTMLElement, slot: string, id: string): HTMLElement | n
 /**
  * The popover: a dialog 8px off the trigger, 8px clear of the viewport edges, named by its
  * PopoverTitle (or the trigger without one) and described by its PopoverDescription. Placement
- * props (side, align, sideOffset) and `className` go to it. Its look is CSS (popover.css), so a
+ * props (side, align, sideOffset) and `className` go to it. Its look is the app's CSS, so a
  * `className` of the app's sits above it. It leaves the page while closed, unless `keepMounted`.
  */
 export function PopoverContent<Payload = unknown>({
@@ -582,7 +582,7 @@ export type PopoverCloseButtonProps = Loose<PartProps<'button'>> & {
 /**
  * The × in the popover's top end corner, which closes it. Write it last in the content: it
  * sits in the corner, and the focus goes to what comes first. Its `data-slot` is
- * `popover-close-button`, and its look is CSS (popover.css), the × too, on an empty
+ * `popover-close-button`, and its look is the app's CSS, the × too, on an empty
  * `popover-close-icon`; children replace that (an icon or a word of one's own).
  */
 export function PopoverCloseButton({

@@ -1,6 +1,5 @@
 /*
- * This app's own variants, by the parts' slots, and the kit theme's (`solid`, `ghost` …) are none of
- * them. Each value has its rule in this app's CSS (src/variants.test.mjs), and a part that isn't here
+ * This app's own variants, by the parts' slots. Each value has its rule in this app's CSS (src/variants.test.mjs), and a part that isn't here
  * takes none.
  */
 import type { VariantLists, VariantValues } from '@jobber-space/components/variants';

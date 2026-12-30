@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
 import type { Given, Loose } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
 export type ProgressStatus = 'indeterminate' | 'progressing' | 'complete';
 
@@ -46,7 +46,7 @@ export type ProgressProps = Loose<PartProps<'div', ProgressState>> & {
   /** What a screen reader hears for the value when the formatted one says too little: "3 of 12 files". */
   getValueLabel?: ((value: number | null, details: ValueLabelDetails) => string) | undefined;
   /** The fill's colour: primary by default. */
-  tone?: Given<Tone<'progress'>>;
+  tone?: Given<SlotVariant<'progress', 'tone'>>;
 };
 
 type ProgressContextValue = {
@@ -94,8 +94,8 @@ function format(value: number, percent: number, locale: string, given: ProgressF
  * either, English on the server and the page's language once interactive, so a ProgressValue
  * on screen would change after hydration ("66 %" in French).
  *
- * `tone` colours the fill, as a Badge's tone does (primary by default); its look is CSS
- * (progress.css), by `data-tone`. Without children it draws its track and fill, named by
+ * `tone` colours the fill, as a Badge's tone does (primary by default); its look is the app's CSS,
+ * by `data-tone`. Without children it draws its track and fill, named by
  * `aria-label`; with a ProgressLabel or a ProgressValue, give the ProgressTrack too.
  *
  * ```tsx

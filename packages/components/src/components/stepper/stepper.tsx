@@ -64,7 +64,7 @@ export type StepperProps<Value extends string = string> = Loose<
  * the last step), its panel takes it, and a screen reader says the step's title. A field of the
  * step with `autoFocus` takes it instead; focus put elsewhere stays there.
  *
- * Its look is CSS (stepper.css), by ui-sdk's slots and states.
+ * Its look is the app's CSS, by ui-sdk's slots and states.
  */
 export function Stepper<Value extends string = string>(props: StepperProps<Value>) {
   const [root, setRoot] = useState<HTMLDivElement | null>(null);
@@ -126,14 +126,14 @@ export function StepperTitle(props: Loose<ComponentProps<typeof Headless.Stepper
   return <Headless.StepperTitle {...defined(props)} />;
 }
 
-/** A few words more, read after the title. In the theme a phone's row of steps leaves it out. */
+/** A few words more, read after the title. */
 export function StepperDescription(
   props: Loose<ComponentProps<typeof Headless.StepperDescription>>,
 ) {
   return <Headless.StepperDescription {...defined(props)} />;
 }
 
-/** The line to the next step. Every step may have one: the theme draws none after the last. */
+/** The line to the next step. Every step may have one, and the app's CSS leaves out the last. */
 export function StepperSeparator(props: Loose<ComponentProps<typeof Headless.StepperSeparator>>) {
   return <Headless.StepperSeparator {...defined(props)} />;
 }

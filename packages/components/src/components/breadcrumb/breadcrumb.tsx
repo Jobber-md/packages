@@ -4,8 +4,7 @@ import type { ComponentProps } from 'react';
 
 /**
  * The trail, a `nav` landmark. Its name is the app's ("Path"), never an English default: the
- * page has other navigation, and a screen reader lists them by name. Its look is CSS
- * (breadcrumb.css).
+ * page has other navigation, and a screen reader lists them by name. Its look is the app's CSS.
  */
 export function Breadcrumb(props: ComponentProps<'nav'> & { 'aria-label': string }) {
   return <nav data-slot="breadcrumb" {...props} />;

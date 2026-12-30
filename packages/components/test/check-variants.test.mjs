@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { checkVariants } from '../dist/check-variants/index.js';
-import { themeVariants } from '../dist/variants/index.js';
 
 const button = { button: { variant: ['ghost'], size: ['sm'] } };
 
@@ -149,14 +147,4 @@ test('a layout is a look of its own, beside the variant', () => {
     "empty: no rule for [data-layout='row']",
     "empty: a rule for [data-layout='inline'], which isn't listed",
   ]);
-});
-
-test("the kit's theme has a rule for every value it lists, and none it doesn't", () => {
-  const src = new URL('../src/', import.meta.url);
-  const css = readdirSync(src, { recursive: true })
-    .filter((file) => file.endsWith('.css'))
-    .map((file) => readFileSync(new URL(file, src), 'utf8'))
-    .join('\n');
-
-  assert.deepEqual(checkVariants(themeVariants, css), []);
 });

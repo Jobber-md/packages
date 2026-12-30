@@ -1,5 +1,6 @@
 import { ControlSkeleton, Skeleton, TextSkeleton } from '@jobber-space/components/skeleton';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, given, look, options } from '../controls';
 import { defineStory } from '../story';
@@ -7,9 +8,9 @@ import { defineStory } from '../story';
 // Two parts, both with a `size`: renamed here, back to `size` in the code.
 const controls = {
   part: options(['text', 'control', 'block']),
-  textSize: options(themeVariants['text-skeleton'].size, 'sm'),
+  textSize: options(variants['text-skeleton'].size, 'sm'),
   lines: options(['1', '3']),
-  controlSize: look(themeVariants['control-skeleton'].size),
+  controlSize: look(variants['control-skeleton'].size),
 };
 
 export const skeletonStory = defineStory({

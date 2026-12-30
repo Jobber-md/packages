@@ -10,9 +10,9 @@ import type {
 } from './table-variants.js';
 
 export interface TableProps extends ComponentProps<'table'> {
-  /** How it is laid out: the theme's `cards` is a block per row on a phone. */
+  /** How it is laid out, by the app's names: say, `cards`, a block per row on a phone. */
   layout?: Given<TableLayout>;
-  /** The rows' room: the theme's `sm` is dense, for a long list read across. */
+  /** The rows' room, by the app's names. */
   size?: Given<TableSize>;
   /**
    * How tall the table may grow (`24rem`, `60vh`): past it the body scrolls under its head,
@@ -44,7 +44,7 @@ export interface TableProps extends ComponentProps<'table'> {
  * </TableFrame>
  * ```
  *
- * Its look is CSS (table.css), by the table's `data-layout` and `data-size` and the cells'
+ * Its look is the app's CSS, by the table's `data-layout` and `data-size` and the cells'
  * `data-variant`.
  */
 export function Table({ layout, size, maxHeight, ...props }: TableProps) {
@@ -87,14 +87,13 @@ export function TableHead({ variant, scope = 'col', ...props }: TableHeadProps) 
 }
 
 export interface TableCellProps extends ComponentProps<'td'> {
-  /** What it holds, which the theme lays out by: text without one. */
+  /** What it holds, by the app's names: text without one. */
   variant?: Given<TableCellVariant>;
 }
 
 /**
- * What the cell holds, in the theme's names: `name` (the row's name; a link inside covers the row),
- * `meta` (a secondary value: a date, a count), `fact` (the main fact a phone
- * shows under the name, as the status), `check` (the row's checkbox), `menu` (its ⋯).
+ * What the cell holds is its `variant`, by the app's names, so its CSS lays a cell out by what is in
+ * it: say, the row's `name`, a `check` for its checkbox, a `menu` for its ⋯.
  */
 export function TableCell({ variant, ...props }: TableCellProps) {
   return <td data-slot="table-cell" data-variant={variant} {...props} />;

@@ -162,7 +162,7 @@ export function ImageViewer({
     <ImageViewerGroup value={group}>
       <Headless.Dialog {...defined(props)} controller={dialog}>
         {children}
-        {/* Slots of its own, not the dialog's: dialog.css draws `dialog-backdrop` and `dialog-content`. */}
+        {/* Slots of its own, not the dialog's, so an app's dialog doesn't dress them. */}
         <Headless.DialogBackdrop
           render={withSlot('image-viewer-backdrop', 'div', undefined)}
           data-color-scheme={colorScheme}
@@ -233,7 +233,7 @@ export function ImageViewerTrigger({ index, id, render, ...props }: ImageViewerT
       payload={index}
       data-image-viewer={group}
       data-image-viewer-index={index}
-      // ui-sdk's slot is `dialog-trigger`, any dialog's: the thumbnail takes its own (image-viewer.css).
+      // ui-sdk's slot is `dialog-trigger`, any dialog's: the thumbnail takes its own.
       render={withSlot('image-viewer-trigger', 'button', render)}
     />
   );

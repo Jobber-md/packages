@@ -1,0 +1,629 @@
+/*
+ * A form and what its fields have beside the box they share (fields.css): the field with its label and
+ * its error, the steps of a number, the country of a phone, the slots of a code, a colour, a place to
+ * drop files.
+ */
+@layer components {
+  :is([data-slot='form'], [data-slot='field-set']) {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  /* A native legend is no item of its set's column, so no gap follows it. */
+  [data-slot='field-legend'] {
+    margin-block-end: 0.75rem;
+    color: var(--text-neutral);
+    font-size: var(--text-heading-3);
+    line-height: var(--text-heading-3--line-height);
+    font-weight: 600;
+  }
+
+  /* The container a responsive field measures itself against. */
+  [data-slot='field-group'] {
+    container: field-group / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  :is([data-slot='field'], [data-slot='field-skeleton']) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  /*
+   * A row: the label and its description, the control in a column of its own, the error under the
+   * control. `horizontal` is always one, `responsive` where its group has the room. A switch's field of
+   * @jobber-space/form is a row too and writes no layout.
+   */
+  [data-slot='field']:is([data-layout], [data-form-part='switch']) {
+    grid-template-columns: minmax(8rem, 1fr) minmax(0, var(--width-field-control, 17rem));
+    column-gap: 1.5rem;
+
+    & > :not([data-slot='field-content']) {
+      grid-column-start: 2;
+
+      &:not([data-slot='field-error']) {
+        justify-self: end;
+      }
+    }
+
+    /* The label's side takes both lines, so the error is right under the control. */
+    &:has(> [data-slot='field-error']) > [data-slot='field-content'] {
+      grid-row: span 2;
+    }
+  }
+
+  /* A small control needs no column of a field's width: the words take the rest of the row. */
+  [data-slot='field'][data-layout]:has(> :is([data-slot='switch'], [data-slot='checkbox'])) {
+    --width-field-control: max-content;
+  }
+
+  [data-slot='field']:is([data-layout='horizontal'], [data-form-part='switch']) {
+    display: grid;
+    align-items: start;
+  }
+
+  @container field-group (width >= 28rem) {
+    [data-slot='field'][data-layout='responsive'] {
+      display: grid;
+      align-items: start;
+    }
+  }
+
+  :is([data-slot='field-content'], [data-slot='field-skeleton-content']) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+
+  :is(
+    [data-slot='field-label'],
+    [data-slot='field-title'],
+    [data-slot='field-description'],
+    [data-slot='field-error'],
+    [data-slot='password-input-caps-lock'],
+    [data-slot='field-skeleton-content'] > [data-slot='text-skeleton']
+  ) {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+  }
+
+  :is([data-slot='field-label'], [data-slot='field-title']) {
+    color: var(--text-neutral);
+    font-weight: 500;
+  }
+
+  [data-slot='field-description'] {
+    color: var(--text-neutral-muted);
+  }
+
+  [data-slot='field-error'] {
+    color: var(--text-danger);
+    transition: opacity var(--transition-duration-normal) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    /* Several errors of one field. */
+    &:is(ul) {
+      list-style: disc;
+      padding-inline-start: 1.25rem;
+    }
+  }
+
+  /* The lines of a label and of a description, as long as such texts are. */
+  [data-slot='field-skeleton-content'] > [data-slot='text-skeleton'] {
+    width: 6rem;
+
+    & + & {
+      width: 12rem;
+    }
+  }
+
+  /* As tall as its text, which ui-sdk grows it to, and three lines at least. */
+  [data-slot='textarea'] {
+    height: auto;
+    min-height: 5rem;
+    padding-block: 0.5rem;
+    resize: vertical;
+  }
+
+  [data-slot='number-input'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+
+  [data-slot='number-input-scrub-area'] {
+    cursor: ew-resize;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  [data-slot='number-input-control'] {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :is([data-slot='number-input-decrement'], [data-slot='number-input-increment']) {
+    border: 0 solid var(--border-control);
+    border-radius: 0;
+
+    /* Holding it repeats the step: the icon gives way so the press is seen. */
+    & > * {
+      transition: scale var(--transition-duration-fast) var(--ease-out);
+    }
+
+    &:active > * {
+      scale: 0.85;
+    }
+
+    /* The end of the range; a disabled field fades whole. */
+    &[data-at-bound] > * {
+      opacity: 0.4;
+    }
+  }
+
+  [data-slot='number-input-decrement'] {
+    border-inline-end-width: 1px;
+  }
+
+  [data-slot='number-input-increment'] {
+    border-inline-start-width: 1px;
+  }
+
+  [data-slot='password-input'] {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+  }
+
+  [data-slot='password-input-control'] {
+    padding-inline-end: 2.5rem;
+  }
+
+  [data-slot='password-input-toggle'] {
+    position: absolute;
+    inset-block: 0.25rem;
+    inset-inline-end: 0.25rem;
+    height: auto;
+    border-radius: calc(var(--radius-md) - 0.125rem);
+  }
+
+  [data-slot='password-input-caps-lock'] {
+    color: var(--text-warning);
+  }
+
+  /*
+   * The country's button at the start of a phone. Its field is only for its name: the number's field
+   * around both keeps the number alone.
+   */
+  [data-slot='phone-input-country-field'] {
+    display: contents;
+  }
+
+  [data-slot='phone-input-country'] {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.375rem;
+    height: 100%;
+    border-inline-end: 1px solid var(--border-control);
+    border-start-start-radius: calc(var(--radius-md) - 1px);
+    border-end-start-radius: calc(var(--radius-md) - 1px);
+    padding-inline: 0.625rem 0.5rem;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--transition-duration-fast) var(--ease-out);
+
+    &:is(:focus-visible, [data-open]) {
+      background-color: var(--bg-neutral-subtle-hover);
+    }
+
+    /* The frame has the ring; the tint says which of its two parts the keys are in. */
+    &:focus-visible {
+      outline: none;
+
+      @media (forced-colors: active) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:disabled {
+      pointer-events: none;
+    }
+  }
+
+  /* No country, no code. */
+  [data-slot='phone-input-dial']:empty {
+    display: none;
+  }
+
+  [data-slot='phone-input-chevron-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    color: var(--text-neutral-subtle);
+  }
+
+  [data-slot='phone-input-globe-icon'] {
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+  }
+
+  /* As wide as a long name and its code, not as the button. */
+  [data-slot='phone-input'] [data-slot='select-content'] {
+    width: 20rem;
+    max-width: calc(100vw - 1rem);
+  }
+
+  [data-slot='input-group'][data-variant='brand'] {
+    &:not(:has([aria-invalid='true'])) {
+      border-color: transparent;
+    }
+
+    &:focus-within {
+      outline-width: 2px;
+      outline-offset: 2px;
+
+      &:not(:has([aria-invalid='true'])) {
+        outline-color: var(--text-on-brand);
+      }
+    }
+  }
+
+  /* A unit or an icon beside the input, close to the text on its side. */
+  [data-slot='input-group-addon'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--text-neutral-muted);
+
+    &:first-child {
+      padding-inline-start: 0.75rem;
+    }
+
+    &:last-child {
+      padding-inline-end: 0.75rem;
+    }
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    & + [data-slot='input-group-input'] {
+      padding-inline-start: 0.5rem;
+    }
+  }
+
+  [data-slot='input-group-input'] {
+    &:has(+ [data-slot='input-group-addon']) {
+      padding-inline-end: 0.5rem;
+    }
+
+    /* A button of ours clears the search, and the browser's own would be a second cross. */
+    &:has(~ [data-slot='input-group-button'])::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  :is([data-slot='otp-input'], [data-slot='otp-input-group']) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  /*
+   * A slot a character. The one real input lies over them all and takes the pointer. Six are narrower
+   * on a phone, never shorter.
+   */
+  [data-slot='otp-input-slot'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--height-control-xl);
+    min-width: 0;
+    height: var(--height-control-xl);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text-neutral);
+    font-size: var(--text-heading-2);
+    line-height: var(--text-heading-2--line-height);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    transition: border-color var(--transition-duration-fast) var(--ease-out);
+
+    /* How far the code has got. */
+    &[data-filled] {
+      border-color: var(--border-control-hover);
+    }
+
+    [data-invalid] & {
+      border-color: var(--bg-danger);
+    }
+
+    &[data-active] {
+      border-color: var(--focus);
+      outline: 1px solid var(--focus);
+    }
+
+    [data-invalid] &[data-active] {
+      border-color: var(--bg-danger);
+      outline-color: var(--bg-danger);
+    }
+
+    &[data-disabled] {
+      opacity: 0.5;
+    }
+
+    /* The input's own caret can't be seen, so the slot that is next draws one. */
+    &[data-fake-caret]::after {
+      content: '';
+      width: 1px;
+      height: 1.5rem;
+      background-color: currentcolor;
+      animation: look-caret 1.1s step-end infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+
+      @media (forced-colors: active) {
+        background-color: CanvasText;
+      }
+    }
+  }
+
+  [data-slot='otp-input-separator'] {
+    display: flex;
+    color: var(--text-neutral-subtle);
+
+    & :is(svg:not([class*='size-']), [data-slot='otp-input-separator-icon']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+  }
+
+  [data-slot='color-picker'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+  }
+
+  /*
+   * The gradients are the colours' own, written by ui-sdk. Squares lie under what may let light
+   * through, so how much it does is seen, and a plain colour over them is a gradient of itself.
+   */
+  :is(
+    [data-slot='color-picker-slider'],
+    [data-slot='color-picker-swatch'],
+    [data-slot='color-picker-swatch-item']
+  ) {
+    --look-color: linear-gradient(var(--color-picker-color), var(--color-picker-color));
+
+    background:
+      var(--look-color),
+      repeating-conic-gradient(var(--bg-neutral-subtle-pressed) 0 25%, var(--surface) 0 50%) 0 0 /
+        0.5rem 0.5rem;
+    forced-color-adjust: none;
+  }
+
+  [data-slot='color-picker-area'] {
+    width: 100%;
+    height: 10rem;
+    border-radius: var(--radius-md);
+    background: var(--color-area-background);
+    cursor: crosshair;
+    forced-color-adjust: none;
+  }
+
+  [data-slot='color-picker-area-canvas'] {
+    border-radius: inherit;
+  }
+
+  [data-slot='color-picker-slider'] {
+    --look-color: var(--color-slider-background);
+
+    width: 100%;
+    height: 0.75rem;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &[data-orientation='vertical'] {
+      width: 0.75rem;
+      height: 10rem;
+    }
+  }
+
+  /* A thumb lies on any colour: a white ring in a dark one, the same in both schemes. */
+  :is([data-slot='color-picker-area-thumb'], [data-slot='color-picker-slider-thumb']) {
+    box-sizing: border-box;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--text-on-brand);
+    border-radius: 999px;
+    background-color: var(--color-picker-color);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+    transition: scale var(--transition-duration-fast) var(--ease-out);
+
+    &:active {
+      scale: 1.1;
+    }
+  }
+
+  [data-slot='color-picker-swatch'] {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: var(--height-control-md);
+    height: var(--height-control-md);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+  }
+
+  [data-slot='color-picker-swatches'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  [data-slot='color-picker-swatch-item'] {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+
+    /* A ring with a gap, which reads beside a preset of any colour. */
+    &[data-selected] {
+      border-color: var(--surface);
+      box-shadow: 0 0 0 2px var(--bg-primary);
+    }
+  }
+
+  /* ui-sdk marks the presets disabled in a picker that is only read, so their list is what fades. */
+  :is(
+    [data-slot='color-picker-area'],
+    [data-slot='color-picker-slider'],
+    [data-slot='color-picker-swatch'],
+    [data-slot='color-picker-swatches']
+  ) {
+    &[data-readonly] {
+      cursor: default;
+    }
+
+    &[data-disabled] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  :is([data-slot='color-picker-input'], [data-slot='color-picker-channel-input']) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  [data-slot='color-picker-channel-input'] {
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+
+  [data-slot='color-picker-eye-dropper-icon'] {
+    --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12'/%3E%3Cpath d='m18 9 .4.4a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z'/%3E%3Cpath d='m2 22 .414-.414'/%3E%3C/svg%3E");
+  }
+
+  /* A place to drop files, all of it a button that opens the picker. */
+  [data-slot='file-input-dropzone'] {
+    display: flex;
+    border: 1px dashed var(--border-control);
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    transition: var(--transition-duration-fast) var(--ease-out);
+    transition-property: background-color, border-color;
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--border-control-hover);
+        background-color: color-mix(in oklab, var(--surface), var(--text-neutral) 3%);
+      }
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    &[data-dragging] {
+      border-color: var(--bg-primary);
+      background-color: var(--bg-primary-subtle);
+    }
+
+    &:is([data-invalid], :has([aria-invalid='true'])) {
+      border-color: var(--bg-danger);
+
+      &:has(:focus-visible) {
+        outline-color: var(--bg-danger);
+      }
+    }
+
+    /* What is dragged over it won't be taken. */
+    &[data-drag-reject] {
+      border-color: var(--bg-danger);
+      background-color: var(--bg-danger-subtle);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+  }
+
+  [data-slot='file-input-trigger'] {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  [data-slot='file-dropzone-icon'] {
+    color: var(--text-neutral-subtle);
+
+    & svg:not([class*='size-']) {
+      width: var(--size-icon-lg);
+      height: var(--size-icon-lg);
+    }
+  }
+
+  [data-slot='file-dropzone-title'] {
+    color: var(--text-neutral);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  [data-slot='file-dropzone-action'] {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  [data-slot='file-dropzone-hint'] {
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+@keyframes look-caret {
+  50% {
+    opacity: 0;
+  }
+}

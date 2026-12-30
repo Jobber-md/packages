@@ -14,7 +14,7 @@ export interface FieldSkeletonProps extends ComponentProps<'div'> {
 
 /**
  * A vertical field while it loads, as tall as the field: the label's line and, optionally, the
- * description's, in FieldContent's column, then the control. The lines' height is field.css's.
+ * description's, in FieldContent's column, then the control. The lines' height is the app's CSS's.
  */
 export function FieldSkeleton({ size, description = false, ...props }: FieldSkeletonProps) {
   return (

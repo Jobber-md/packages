@@ -1,0 +1,269 @@
+/*
+ * What the fields share: a box of one height, one border and one focus, whether the part is the input
+ * itself or a frame around an input and its buttons. What a single field has beside it (a calendar, a
+ * code's slots) is in the file of its group.
+ */
+@layer components {
+  :is(
+    [data-slot='autocomplete-input'],
+    [data-slot='color-picker-channel-input'],
+    [data-slot='color-picker-input'],
+    [data-slot='combobox-chips'],
+    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *)),
+    [data-slot='date-input'],
+    [data-slot='date-picker-group'],
+    [data-slot='field-control'],
+    [data-slot='input'],
+    [data-slot='input-group'],
+    [data-slot='number-input-group'],
+    [data-slot='password-input-control'],
+    [data-slot='phone-input'],
+    [data-slot='select-trigger'],
+    [data-slot='textarea'],
+    [data-slot='time-input']:not(:where([data-slot='date-picker-group'] *)),
+    [data-slot='toolbar-input']
+  ) {
+    --field-height: var(--height-control-md);
+
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--field-height);
+    border: 1px solid var(--border-control);
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    color: var(--text-neutral);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--border-control-hover);
+      }
+    }
+
+    &:is(:focus-visible, :focus-within) {
+      border-color: var(--focus);
+      outline: 1px solid var(--focus);
+      outline-offset: 0;
+    }
+
+    &:is([data-invalid], [aria-invalid='true'], :has([aria-invalid='true'])) {
+      border-color: var(--bg-danger);
+
+      &:is(:focus-visible, :focus-within) {
+        outline-color: var(--bg-danger);
+      }
+    }
+
+    &:is(:disabled, [data-disabled], :has(> input:disabled)) {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:is([data-readonly], :read-only:is(input, textarea):not(:disabled), :has(> [data-readonly])) {
+      background-color: var(--surface-muted);
+    }
+  }
+
+  /* A size is on the field, a password's on the root around it. */
+  :is([data-size='sm'], :where([data-slot='password-input'][data-size='sm']) > *):is(
+    [data-slot$='-input'],
+    [data-slot$='-group'],
+    [data-slot='input'],
+    [data-slot='password-input-control'],
+    [data-slot='combobox-chips'],
+    [data-slot='select-trigger']
+  ) {
+    --field-height: var(--height-control-sm);
+  }
+
+  :is([data-size='lg'], :where([data-slot='password-input'][data-size='lg']) > *):is(
+    [data-slot$='-input'],
+    [data-slot$='-group'],
+    [data-slot='input'],
+    [data-slot='password-input-control'],
+    [data-slot='combobox-chips'],
+    [data-slot='select-trigger']
+  ) {
+    --field-height: var(--height-control-lg);
+  }
+
+  :is([data-size='xl'], :where([data-slot='password-input'][data-size='xl']) > *):is(
+    [data-slot$='-input'],
+    [data-slot$='-group'],
+    [data-slot='input'],
+    [data-slot='password-input-control'],
+    [data-slot='combobox-chips'],
+    [data-slot='select-trigger']
+  ) {
+    --field-height: var(--height-control-xl);
+  }
+
+  /* The box is the text's own: its padding, and its placeholder. */
+  :is(
+    [data-slot='autocomplete-input'],
+    [data-slot='color-picker-channel-input'],
+    [data-slot='color-picker-input'],
+    [data-slot='combobox-input']:not(:where([data-slot='combobox-chips'] > *)),
+    [data-slot='field-control'],
+    [data-slot='input'],
+    [data-slot='password-input-control'],
+    [data-slot='select-trigger'],
+    [data-slot='textarea'],
+    [data-slot='toolbar-input']
+  ) {
+    padding-inline: 0.75rem;
+  }
+
+  /* An input inside a frame has the frame's box and none of its own. */
+  :is(
+    :where([data-slot='combobox-chips']) > [data-slot='combobox-input'],
+    [data-slot='command-input'],
+    [data-slot='date-picker-input'],
+    [data-slot='input-group-input'],
+    [data-slot='number-input-control'],
+    [data-slot='select-input']
+  ) {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding-inline: 0.75rem;
+    background: none;
+    color: inherit;
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+
+    &:focus-visible {
+      outline: none;
+    }
+  }
+
+  :is(input, textarea)[data-slot]::placeholder {
+    color: var(--text-neutral-subtle);
+    opacity: 1;
+  }
+
+  /* Safari zooms into a field whose text is under 16px, so on a touch screen every field has 16. */
+  @media (pointer: coarse) {
+    :is(
+      input,
+      textarea,
+      select,
+      [data-slot='select-trigger'],
+      [data-slot$='-input-segment']
+    )[data-slot] {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+  }
+
+  /* The buttons in a field: a square at its end, or a step at either side of a number. */
+  :is(
+    [data-slot='autocomplete-clear'],
+    [data-slot='autocomplete-trigger'],
+    [data-slot='combobox-clear'],
+    [data-slot='combobox-trigger'],
+    [data-slot='date-picker-trigger'],
+    [data-slot='input-group-button'],
+    [data-slot='number-input-decrement'],
+    [data-slot='number-input-increment'],
+    [data-slot='select-clear']
+  ) {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 100%;
+    border-radius: calc(var(--radius-md) - 1px);
+    color: var(--text-neutral-muted);
+
+    & svg:not([class*='size-']),
+    & [data-slot$='-icon'] {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        color: var(--text-neutral);
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+    }
+  }
+
+  /*
+   * A combobox's and an autocomplete's buttons lie over the input's end, and an addon over either end:
+   * the input makes room for the ones that are there.
+   */
+  :is([data-slot='autocomplete-input-group'], [data-slot='combobox-input-group']) {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+
+    &:has(> [data-slot$='-trigger']) {
+      --field-trigger: 2rem;
+    }
+
+    &:has(> [data-slot$='-clear']) {
+      --field-clear: 1.75rem;
+    }
+
+    &:has(> [data-slot='combobox-addon']:not([data-align='end'])) {
+      --field-start: 1.5rem;
+    }
+
+    &:has(> [data-slot='combobox-addon'][data-align='end']) {
+      --field-end: 1.5rem;
+    }
+
+    & > input {
+      padding-inline-start: calc(0.75rem + var(--field-start, 0px));
+      padding-inline-end: calc(
+        0.75rem + var(--field-end, 0px) + var(--field-clear, 0px) + var(--field-trigger, 0px)
+      );
+    }
+
+    & > button {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+    }
+
+    & > [data-slot$='-clear'] {
+      inset-inline-end: var(--field-trigger, 0px);
+      width: 1.75rem;
+    }
+
+    & > [data-slot='combobox-addon'] {
+      pointer-events: none;
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0.75rem;
+      display: flex;
+      align-items: center;
+      color: var(--text-neutral-subtle);
+
+      & svg {
+        width: var(--size-icon-md);
+        height: var(--size-icon-md);
+      }
+
+      &[data-align='end'] {
+        inset-inline: auto calc(0.75rem + var(--field-clear, 0px) + var(--field-trigger, 0px));
+      }
+    }
+  }
+}

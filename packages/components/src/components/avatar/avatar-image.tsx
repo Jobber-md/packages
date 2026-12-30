@@ -19,7 +19,7 @@ type Loaded = { src: string | undefined; status: AvatarLoadingStatus };
 
 /**
  * The photo: a real `img` in the server's markup, so the browser fetches it before the page is
- * interactive, lying over the fallback (avatar.css). Once interactive it carries
+ * interactive, lying over the fallback. Once interactive it carries
  * `data-loading-status`: `loading` keeps it out of sight until it loads, `loaded` fades it in
  * and hides the fallback from screen readers, `error` hides it and leaves the fallback. What the
  * browser did before then (a cached image, a failed one) reads off the element.

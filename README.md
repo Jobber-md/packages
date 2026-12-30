@@ -1,16 +1,16 @@
 # Jobber Space packages
 
-React components, forms and their theme, made by [Jobber Space SRL](https://github.com/Jobber-md) for its own
+React components and forms with no look of their own, and what goes with them, made by [Jobber Space SRL](https://github.com/Jobber-md) for its own
 products and published for anyone to use under the MIT license.
 
 Not to be confused with `@jobber/*`, the packages of Jobber (getjobber.com), another company.
 
 | Package                                                         | What it is                                                                                                                             |
 | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) with their theme, in plain CSS                                               |
+| [`@jobber-space/components`](packages/components)               | Components on [ui-sdk](https://github.com/vercel-labs/ui) with no look of their own: an app's CSS dresses them                         |
 | [`@jobber-space/form`](packages/form)                           | `useForm` on Standard Schema, and fields built from the components                                                                     |
 | [`@jobber-space/editor`](packages/editor)                       | A rich text editor on Tiptap, its reader for the server and its schema                                                                 |
-| [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: the theme's tokens and the components' parts                                                                |
+| [`@jobber-space/oxlint-plugin`](packages/oxlint-plugin)         | oxlint rules for the apps: their theme's tokens and the components' parts                                                              |
 | [`@jobber-space/config`](packages/config)                       | Shared settings: a strict tsconfig base, oxfmt formatting, oxlint rules with the kit's plugin                                          |
 | [`@jobber-space/i18n`](packages/i18n)                           | Texts in several languages: compiler, translators, formatter, Turbopack loader                                                         |
 | [`@jobber-space/i18n-next`](packages/i18n-next)                 | `@jobber-space/i18n` in Next.js: routing by locale, hooks, server getters, typed links                                                 |
@@ -35,19 +35,20 @@ would take the next one. A library that must be one copy in an app is a peer dep
 pnpm add @jobber-space/components @jobber-space/form
 ```
 
-The app's stylesheet imports the kit's styles: the theme and every component's look, nested rules in
-`@layer components`, so the app's own utilities win over them:
+The app's stylesheet imports what the parts need to work, and no look. That one is the app's own, written by the parts'
+`data-slot`:
 
 ```css
 /* ui-sdk adds the CSS its behaviours need in this layer; declared first, so every style wins over it. */
 @layer ui-sdk;
 
-@import '@jobber-space/components/styles.css';
+@import '@jobber-space/components/required.css';
 @import '@jobber-space/form/required.css';
+@import './look.css'; /* the app's own */
 ```
 
-An app on Tailwind CSS 4 imports them after `tailwindcss`, and names the theme's tokens as utilities (`bg-surface`,
-`rounded-md`) in an `@theme` file of its own (`packages/components/README.md`, "On Tailwind").
+An app on Tailwind CSS 4 imports them after `tailwindcss`. How a look is written and its variants named:
+`packages/components/README.md`, "The look".
 
 Each component is its own entry, `@jobber-space/components/<component>`:
 
@@ -57,53 +58,10 @@ import { Button } from '@jobber-space/components/button';
 <Button variant="outline">Save</Button>;
 ```
 
-The form's stylesheet is what its fields need to work; how their own parts look is the app's
-(`packages/form/README.md`, "The look of the fields"). The editor (`@jobber-space/editor`) has a look, imported after
-the theme: `@import '@jobber-space/editor/editor.css';` (`packages/editor/README.md`).
+The editor (`@jobber-space/editor`) has a `required.css` too (`packages/editor/README.md`).
 
 What a component says is English, and a prop overrides it: an app in another language passes its own texts where people
 see them (`packages/components/AGENTS.md`, "Texts").
-
-### What a project may set
-
-CSS variables, after the theme's import: on `:root` for the whole app, or on any element for what is inside it. Each one
-left unset keeps the theme's default.
-
-- **The look:** `--roundness` (every radius); `--density` (1 as designed, 0.875 compact, 1.125 roomy: the controls'
-  sizes and the containers' default padding). These two go on `:root`, or on an element with `data-color-scheme` (a
-  preview in its own scheme): the radii and the controls' sizes are computed where the page and each scope declare
-  them, so on another element they change only the containers' padding. The colours are variables too, each set on
-  `:root, [data-color-scheme]` (`packages/components/README.md`, "Theme").
-- **A container's padding and radius,** each `--<name>-padding` and `--<name>-radius`:
-
-  | Container                                                               | Variables                                                                      |
-  | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-  | Card                                                                    | `--card-padding-sm`, `--card-padding-md`, `--card-padding-lg`, `--card-radius` |
-  | Dialog                                                                  | `--dialog-padding`, `--dialog-radius`                                          |
-  | Drawer                                                                  | `--drawer-padding`                                                             |
-  | Popups (menu, select, combobox, autocomplete, command, navigation menu) | `--popup-padding`, `--popup-radius`                                            |
-  | Popover, hover card, tour                                               | `--popover-padding` (the radius is `--popup-radius`)                           |
-  | Toast                                                                   | `--toast-padding`, `--toast-radius`                                            |
-  | Alert                                                                   | `--alert-padding`, `--alert-radius`                                            |
-  | Empty                                                                   | `--empty-padding`, `--empty-radius` (`appearance="muted"`)                     |
-  | Table (in its frame)                                                    | `--table-padding`, `--table-radius`                                            |
-  | ActionBar                                                               | `--action-bar-padding`, `--action-bar-radius`                                  |
-  | FileDropzone                                                            | `--file-dropzone-padding`, `--file-dropzone-radius`                            |
-  | ChoiceCard                                                              | `--choice-card-padding`, `--choice-card-radius`                                |
-  | Sidebar                                                                 | `--sidebar-padding`, `--sidebar-radius`                                        |
-  | Menubar                                                                 | `--menubar-padding`, `--menubar-radius`                                        |
-  | Calendar                                                                | `--calendar-padding`                                                           |
-
-  A padding is one value for every side; where a container's sides differ by default (an alert's 8px by 12px), setting
-  it makes them equal.
-
-```css
-:root {
-  --roundness: 3;
-  --card-radius: 1rem;
-  --popup-padding: 0.375rem;
-}
-```
 
 ## Developing it
 

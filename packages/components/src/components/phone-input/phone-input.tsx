@@ -263,7 +263,7 @@ export function PhoneInput({
     'root',
     {},
     {
-      // ui-sdk's input group, under a slot of its own (phone-input.css): a field's sizes, not
+      // ui-sdk's input group, under a slot of its own: a field's sizes, not
       // InputGroup's.
       render: (
         <HeadlessInputGroup

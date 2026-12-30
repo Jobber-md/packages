@@ -78,7 +78,7 @@ function ControlField({
         >
           <SegmentedControlIndicator />
           {control.options.map((option) => (
-            <SegmentedControlItem key={option} value={option} className="flex-1">
+            <SegmentedControlItem key={option} value={option}>
               {option}
             </SegmentedControlItem>
           ))}

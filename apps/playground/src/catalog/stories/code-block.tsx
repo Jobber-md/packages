@@ -6,15 +6,15 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from '@jobber-space/components/code-block';
-import { themeVariants } from '@jobber-space/components/variants';
 
 import { CopyButton } from '#/components/copy-button';
+import { variants } from '#/variants';
 
 import { boolean, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(themeVariants.tone, 'neutral'),
+  tone: options(variants.tone, 'neutral'),
   maxHeight: options(['none', '9rem', '16rem', '24rem'], 'none'),
   wrap: boolean(true),
   text: options(['payload', 'command']),

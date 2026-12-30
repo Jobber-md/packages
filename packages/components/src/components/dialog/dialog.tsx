@@ -54,7 +54,7 @@ export function DialogBackdrop(props: Loose<ComponentProps<typeof Headless.Dialo
  * scroll, the command menu), next to a DialogBackdrop.
  */
 export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogContent>> & {
-  /** How wide it may grow: 32rem without one, sm 24rem, lg 42rem, xl 56rem, 2xl 72rem in the theme. */
+  /** How wide it may grow, by the app's names. */
   size?: Given<DialogSize>;
 };
 
@@ -64,7 +64,7 @@ export function DialogPopup({ size, ...props }: DialogPopupProps) {
 
 /**
  * Backdrop + popup + a scroller, for the usual dialog. Props and `className` go to the popup
- * (`size`, 32rem in the theme without one); the children go in the scroller, which scrolls them whole, or keeps the header
+ * (`size`); the children go in the scroller, which scrolls them whole, or keeps the header
  * and footer in view when they have a `DialogBody`.
  */
 export function DialogContent({ children, ...props }: DialogPopupProps) {
@@ -130,7 +130,7 @@ export type DialogCloseButtonProps = Loose<ComponentProps<typeof Headless.Dialog
 /**
  * The × in the dialog's top end corner, which closes it. Write it last in the content: it
  * sits in the corner, and the focus goes to what comes first. Its `data-slot` is
- * `dialog-close-button`, and its look is CSS (dialog.css), the × too, on an empty
+ * `dialog-close-button`, and its look is the app's CSS, the × too, on an empty
  * `dialog-close-icon`; children replace that (an icon or a word of one's own).
  */
 export function DialogCloseButton({

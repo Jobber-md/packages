@@ -1,6 +1,6 @@
 /*
  * What the tour's parts share to move between steps: the element's box, followed even when
- * it goes (the page navigated, a block re-rendered), and the theme's slow duration and
+ * it goes (the page navigated, a block re-rendered), and the app's slow duration and
  * ease-out, which the highlight follows frame by frame.
  */
 
@@ -111,7 +111,7 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number
   return (t) => {
     let u = t;
 
-    // Newton's method on x(u) = t; the theme's curves converge in a few steps.
+    // Newton's method on x(u) = t; an app's curves converge in a few steps.
     for (let i = 0; i < 8; i++) {
       const error = bezierAt(u, x1, x2) - t;
       const d = bezierSlope(u, x1, x2);
@@ -128,7 +128,7 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number
 }
 
 export interface TourMotion {
-  /** The theme's slow duration in ms; 0 with reduced motion. */
+  /** The app's slow duration in ms; 0 when it sets none, or with reduced motion. */
   duration: number;
   ease: (t: number) => number;
 }
@@ -140,7 +140,7 @@ function toMs(time: string): number {
   return time.trim().endsWith('ms') ? value : value * 1000;
 }
 
-/** The theme's `--transition-duration-slow` and `--ease-out`, read from the page. */
+/** The app's `--transition-duration-slow` and `--ease-out`, read from the page. */
 export function readMotion(): TourMotion {
   const style = getComputedStyle(document.documentElement);
   const duration = toMs(style.getPropertyValue('--transition-duration-slow'));

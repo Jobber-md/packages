@@ -6,20 +6,19 @@ import type { ButtonProps } from './button-part.js';
 export type { ButtonProps, ButtonState } from './button-part.js';
 
 /**
- * `variant` is how it looks (solid, soft, outline, ghost, or link inside a run of text), `tone`
- * what it means (one of the six, or an app's own), any with any. They reach the element as they are
+ * `variant` is how it looks (say, `outline`, `ghost`), `tone` what it means (say, `danger`), `size`
+ * how tall it is, each by the app's names (`Variants`). They reach the element as they are
  * given, as `data-variant`, `data-tone` and `data-size`, and one not given writes
- * nothing: what a button looks like then is the CSS's to say, solid, primary and md in the kit's
- * theme (button.css). An app with a look of its own names its values itself (`Variants`).
+ * nothing: what a button looks like then is its slot's rule in the app's CSS.
  *
- * An icon button is a Button with an `aria-label` and only an icon inside: a square as tall as
- * a text button of its size, round with `className="rounded-full"`. A corner StatusIndicator may stand
+ * An icon button is a Button with an `aria-label` and only an icon inside: an app's CSS
+ * tells it by that, for a square as tall as a text button of its size. A corner StatusIndicator may stand
  * beside the icon. A Button with text takes no `aria-label`: its text is its name.
  *
  * ```tsx
  * <Button variant="ghost" tone="neutral" aria-label="Notifications, 3 unread">
  *   <BellIcon aria-hidden />
- *   <StatusIndicator tone="primary" placement="corner" />
+ *   <StatusIndicator tone="primary" layout="corner" />
  * </Button>
  * ```
  *

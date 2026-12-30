@@ -128,7 +128,7 @@ export type DrawerCloseButtonProps = Loose<ComponentProps<typeof Headless.Drawer
 /**
  * The × in the sheet's top end corner, which closes it. Write it last in the content: it
  * sits in the corner, and the focus goes to what comes first. Its `data-slot` is
- * `drawer-close-button`, and its look is CSS (drawer.css), the × too, on an empty
+ * `drawer-close-button`, and its look is the app's CSS, the × too, on an empty
  * `drawer-close-icon`; children replace that (an icon or a word of one's own).
  */
 export function DrawerCloseButton({

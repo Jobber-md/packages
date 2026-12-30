@@ -1,0 +1,148 @@
+/*
+ * What stands in for a part while it loads, as large as the part: the block itself is in base.css, the
+ * size of a control's too, and a calendar's and a chart's are with them.
+ */
+@layer components {
+  /* Lines of text: each as tall as the line it stands in for, its bar about as tall as the letters. */
+  [data-slot='text-skeleton'] {
+    --skeleton-line: 1.25rem;
+    --skeleton-bar: 0.75rem;
+
+    width: 100%;
+
+    &[data-size='xs'] {
+      --skeleton-line: 1rem;
+      --skeleton-bar: 0.625rem;
+    }
+
+    &[data-size='base'] {
+      --skeleton-line: 1.5rem;
+      --skeleton-bar: 0.875rem;
+    }
+
+    &[data-size='lg'] {
+      --skeleton-line: 1.75rem;
+      --skeleton-bar: 1rem;
+    }
+
+    &[data-size='xl'] {
+      --skeleton-line: 1.75rem;
+      --skeleton-bar: 1.125rem;
+    }
+
+    &[data-size='2xl'] {
+      --skeleton-line: 2rem;
+      --skeleton-bar: 1.25rem;
+    }
+
+    /* The types of the design go by the type itself. */
+    &:is(
+      [data-size='text-sm'],
+      [data-size='body'],
+      [data-size='heading-3'],
+      [data-size='heading-2'],
+      [data-size='heading-1']
+    ) {
+      --skeleton-line: 1lh;
+      --skeleton-bar: 0.8em;
+    }
+
+    &[data-size='text-sm'] {
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    &[data-size='body'] {
+      font-size: var(--text-body);
+      line-height: var(--text-body--line-height);
+    }
+
+    &[data-size='heading-3'] {
+      font-size: var(--text-heading-3);
+      line-height: var(--text-heading-3--line-height);
+    }
+
+    &[data-size='heading-2'] {
+      font-size: var(--text-heading-2);
+      line-height: var(--text-heading-2--line-height);
+    }
+
+    &[data-size='heading-1'] {
+      font-size: var(--text-heading-1);
+      line-height: var(--text-heading-1--line-height);
+    }
+  }
+
+  [data-slot='text-skeleton-line'] {
+    display: flex;
+    align-items: center;
+    height: var(--skeleton-line);
+
+    & > [data-slot='skeleton'] {
+      width: 100%;
+      height: var(--skeleton-bar);
+      border-radius: var(--radius-sm);
+    }
+
+    /* A paragraph's last line is shorter. */
+    &:last-child:not(:first-child) > [data-slot='skeleton'] {
+      width: 75%;
+    }
+  }
+
+  [data-slot='alert-skeleton'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    border: 1px solid transparent;
+  }
+
+  [data-slot='alert-skeleton-line'] {
+    height: 1lh;
+  }
+
+  [data-slot='badge-skeleton'] {
+    width: 3rem;
+  }
+
+  [data-slot='row-skeleton-media'] {
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+
+    &[data-media='round'] {
+      border-radius: 999px;
+    }
+  }
+
+  /* The title, and the smaller facts under it. */
+  [data-slot='row-skeleton-body'] > [data-slot='text-skeleton'] {
+    width: 60%;
+
+    & + [data-slot='text-skeleton'] {
+      --skeleton-line: 1rem;
+      --skeleton-bar: 0.625rem;
+
+      width: 40%;
+    }
+  }
+
+  /* A field: the label, the description under it, the control. */
+  [data-slot='field-skeleton'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+  }
+
+  [data-slot='field-skeleton-content'] > [data-slot='text-skeleton'] {
+    --skeleton-line: var(--text-sm--line-height);
+    --skeleton-bar: 0.6875rem;
+
+    width: 6rem;
+
+    & + [data-slot='text-skeleton'] {
+      width: 75%;
+    }
+  }
+}

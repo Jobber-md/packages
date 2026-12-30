@@ -42,7 +42,7 @@ export type SegmentedControlProps<Value extends string = string> = Loose<
  * ```
  *
  * Name it with `aria-label`, or put it in a Field whose FieldLabel names it. The size goes
- * on the root (`data-size`); its items read it from there, in CSS (segmented-control.css). The indicator is the checked item's surface,
+ * on the root (`data-size`); its items read it from there, in the app's CSS. The indicator is the checked item's surface,
  * sliding between items. An item with only an icon takes an `aria-label`.
  */
 export function SegmentedControl<Value extends string = string>({

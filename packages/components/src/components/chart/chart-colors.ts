@@ -1,7 +1,7 @@
-/** How many category colours the theme gives charts (--chart-1 … --chart-6). */
+/** How many category colours an app gives its charts (--chart-1 … --chart-6). */
 export const CHART_SERIES_COLORS = 6;
 
-/** How many steps the theme's sequential scale has (--chart-seq-1 … --chart-seq-5). */
+/** How many steps an app's sequential scale has (--chart-seq-1 … --chart-seq-5). */
 export const CHART_SEQUENTIAL_STEPS = 5;
 
 /**

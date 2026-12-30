@@ -1,7 +1,7 @@
 # The playground of `@jobber-space/components`
 
 Every component of the kit on invented data, for local development and for agents' checks in the browser: a page per
-component with its props as controls, and a page for the theme. It has no build, no image and no deploy yet.
+component with its props as controls. It has no build, no image and no deploy yet.
 
 - **Run:** `pnpm dev` at the root (the packages' watchers and this app), then http://localhost:3200. A second
   playground at once, for a capture of its own: `pnpm dev --port 3201` in this folder, not `next dev`, so it keeps the
@@ -10,13 +10,12 @@ component with its props as controls, and a page for the theme. It has no build,
   half the machine's memory, so V8 seldom collects, and the server and its Cache Components validation worker grow with
   every page they render: 4–5 GB after a full `pnpm visual capture`, against 1.5–2.3 GB with the cap. Your own `NODE_OPTIONS`
   are kept, and a `--max-old-space-size` of yours wins.
-- **Its own theme** is CSS, as an app's: `src/app/tokens.css`, custom properties over the kit's, and
-  `src/app/tailwind-theme.css`, the `@theme` that names the kit's tokens and its own for Tailwind. The second is the
-  example the components' README gives apps, so it has every token of the kit; `pnpm test` holds its keys to them. It only
-  adds to the kit, never a colour, a scale or a component's variables: the kit is seen here as it is. A sample that shows
-  those sets them on itself.
-  Its own tone and sizes are rules in `src/app/variants.css`, their names in `src/variants.ts`. The look of the fields of
-  `@jobber-space/form`, which has none, is `src/app/form-fields.css`.
+- **Its look is its own,** as any app's: the kit has none, only `required.css`. `src/app/tokens.css` has the values
+  (colours by scheme, sizes, type, motion), `src/look/` the parts by `data-slot`, a file per kind, and
+  `src/app/form-fields.css` the fields of `@jobber-space/form`. What several parts share is one rule with a list of slots
+  (a popup's panel, a field's box), never copied per part; a colour is a token, and a tone the `--tone-*` that
+  `data-tone` sets. `src/app/tailwind-theme.css` names the tokens for the pages' own utilities.
+- **`src/variants.ts` names every variant** by slot, and `pnpm test` holds each to its rule in the CSS, both ways.
 - **One language, English, and no i18n.** No `[locale]` segment, no locale menu, no company, no sign-in, no API. The
   kit speaks English and takes other texts as props (`packages/components/AGENTS.md`, "Texts"), so there is no text
   provider, no catalog and no text loader; a part that formats a date or a number takes its locale from the root
@@ -34,12 +33,12 @@ component with its props as controls, and a page for the theme. It has no build,
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
   first values). The workbench shows one state at a time, the one its controls set; there is no grid of every variant (a document's examples, "Docs" below, are cases of use, not variants).
-- **Variants come off the kit:** a story takes a part's lists from the theme's, by its slot
-  (`look(themeVariants.button.size)`, handed on by `given(size)`, as the look without a value has no name), so a value added to the kit shows up here by
-  itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in
+- **Variants come off the playground's list** (`src/variants.ts`): a story takes a part's by its slot
+  (`look(variants.button.size)`, handed on by `given(size)`, as the look without a value has no name), so a value added
+  there shows up by itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in
   `code`). `boolean()` and `text()` are for props that aren't variants.
 - **The code is coloured** by `@tanstack/highlight` (`src/workbench/highlighter.ts`): only TSX is registered, its
-  `tokenize()` gives the tokens and each token class takes one of the theme's text roles (`text-primary`,
+  `tokenize()` gives the tokens and each token class takes one of the playground's text roles (`text-primary`,
   `text-info`…), so light and dark need no CSS of their own.
 - **The address mirrors the values** (`?variant=outline&tone=danger`, only what differs from the first values), so a
   link, a reload or an agent opens the same state. The values live in state; a change replaces the history entry.
@@ -52,7 +51,7 @@ component with its props as controls, and a page for the theme. It has no build,
 - The index (`/`) lists the stories by category with a live preview (`inert`; a `compact` story names a control whose
   every value its card shows side by side, `compact: 'tone'`). The bar over every page has the search
   (`src/shell/playground-search.tsx`, the kit's command menu: Mod+K or `/`); the list beside every page is `src/shell/`.
-- **A new `@jobber-space/components` component gets a story** in the same change.
+- **A new `@jobber-space/components` component gets a story** in the same change, and its look in `src/look/`.
 
 ## Docs
 
@@ -68,7 +67,7 @@ component with its props as controls, and a page for the theme. It has no build,
 - **The contents** beside the document (on an `xl` screen, the kit's `Contents`) are its `##` and `###` headings, read
   from its source; a heading's id is its text (`headingId`, `src/docs/headings.ts`), so a heading is plain text, and two
   of one text fail the page. A link to one (`/components/button#pending`) keeps the controls' query beside it.
-- The markdown draws in the theme's type and roles (`src/docs/doc-elements.tsx`, through `src/mdx-components.tsx`); a
+- The markdown draws in the playground's type and roles (`src/docs/doc-elements.tsx`, through `src/mdx-components.tsx`); a
   fence is the workbench's code block, so it is TSX. No remark or rehype plugins: under Turbopack they take only
   serializable options.
 
@@ -78,15 +77,8 @@ component with its props as controls, and a page for the theme. It has no build,
 `.visual/<name>/`: its first values, each other value of an options control, each boolean turned over, and every
 variant against every tone, in light and in dark, and each example of a page's document once (`scripts/visual.mjs`, the catalog read from `/catalog.json`, in the
 Chrome installed on the machine). `pnpm visual compare <a> <b>` lists what differs and writes the diffs into
-`.visual/diff/`. A change to the kit's styles is shot before and after; `.visual/` stays out of git, and what differs
+`.visual/diff/`. A change to a look or to `required.css` is shot before and after; `.visual/` stays out of git, and what differs
 goes into the PR's description.
-
-## Foundations
-
-- What isn't one component: the type, the colour roles, roundness and density (`/theme`), the components' own variables
-  (`/component-tokens`).
-  `src/foundations/foundations.ts` lists them (slug, title, one line), `src/app/<slug>/page.tsx` renders one inside
-  `FoundationPage`; the index and the list show them after the components.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

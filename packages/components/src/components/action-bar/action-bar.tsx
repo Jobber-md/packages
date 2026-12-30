@@ -62,8 +62,8 @@ export type ActionBarClearProps = Loose<PartProps<'button'>> & {
 
 /**
  * The × that lets go of every chosen row: the bar's `onOpenChange(false)`, reason
- * `clear-press`, as Escape inside the bar is `escape-key`. Its look is CSS
- * (action-bar.css) by its slot, `action-bar-clear`, the × too, on an empty
+ * `clear-press`, as Escape inside the bar is `escape-key`. Its look is the app's CSS
+ * by its slot, `action-bar-clear`, the × too, on an empty
  * `action-bar-clear-icon`; it stands at the end of the bar's row on a phone.
  */
 export function ActionBarClear({ children, ...props }: ActionBarClearProps) {

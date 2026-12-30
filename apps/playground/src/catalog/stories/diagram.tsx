@@ -1,4 +1,4 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { boolean, given, look, options } from '../controls';
 import { DiagramChartDemo } from '../demos/diagram-chart-demo';
@@ -10,7 +10,7 @@ const controls = {
   wheel: options(['pan', 'zoom']),
   places: options(['layout', 'positions']),
   path: options(['smoothstep', 'bezier']),
-  background: look(themeVariants['diagram-background'].variant),
+  background: look(variants['diagram-background'].variant),
   locked: boolean(),
 };
 

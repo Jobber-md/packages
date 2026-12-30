@@ -10,19 +10,16 @@ export const diagramVariants = {
   position: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
 } as const;
 
-/** What's behind the nodes, by the app's names: dots in the theme, `lines`, or `none`. */
+/** What's behind the nodes, by the app's names: say, `lines`, or `none`. */
 export type DiagramBackground = SlotVariant<'diagram-background', 'variant'>;
 
-/** An edge's colour, its tone's, by the app's names: a subtle grey in the theme without one. */
+/** An edge's colour, its tone's, by the app's names. */
 export type DiagramEdgeTone = SlotVariant<'diagram-edge-drawing', 'tone'>;
 
-/** An edge's line, by the app's names: whole in the theme, or `dashed`. */
+/** An edge's line, by the app's names: say, `dashed`. */
 export type DiagramEdgeVariant = SlotVariant<'diagram-edge', 'variant'>;
 
-/**
- * An edge's thickness, by the app's names: 1.5px in the theme, or 2.5px, `strong`, whatever the
- * zoom.
- */
+/** An edge's thickness, by the app's names. */
 export type DiagramEdgeSize = SlotVariant<'diagram-edge', 'size'>;
 
 /** The corner of the canvas the controls or the minimap float in. */

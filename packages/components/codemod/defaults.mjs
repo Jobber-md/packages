@@ -23,7 +23,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { files, tagAt } from './css.mjs';
+import { files, tagAt } from './sources.mjs';
 
 /** What a part wrote when it was given nothing, by slot: attributes without their `data-`. */
 export const defaults = {

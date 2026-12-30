@@ -1,11 +1,11 @@
-import { themeVariants } from '@jobber-space/components/variants';
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look } from '../controls';
 import { DateTimePickerDemo } from '../demos/date-time-picker-demo';
 import { defineStory } from '../story';
 
 const controls = {
-  size: look(themeVariants['date-picker-group'].size),
+  size: look(variants['date-picker-group'].size),
   defaultTime: boolean(),
   limited: boolean(),
   clear: boolean(true),

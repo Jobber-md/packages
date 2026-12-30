@@ -1,13 +1,14 @@
 import { DateInput } from '@jobber-space/components/date-input';
 import { Field, FieldLabel } from '@jobber-space/components/field';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
   granularity: options(['day', 'minute']),
-  size: look(themeVariants['date-input'].size),
+  size: look(variants['date-input'].size),
   filled: boolean(true),
   weekdays: boolean(),
   disabled: boolean(),

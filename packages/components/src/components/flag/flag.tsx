@@ -20,7 +20,7 @@ export type FlagProps = Omit<ComponentProps<'span'>, 'children'> & {
  * <Flag code="PT" /> Portugal
  * ```
  *
- * Its look is CSS (flag.css).
+ * Its look is the app's CSS.
  */
 export function Flag({ code, ...props }: FlagProps) {
   const flags = useSyncExternalStore(flagStore.subscribe, flagStore.get, flagStore.getServer);

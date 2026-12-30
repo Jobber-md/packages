@@ -1,0 +1,585 @@
+/*
+ * The dates: the calendar, the fields a date or a time is typed in part by part, and the date pickers,
+ * which put both together. The fields' box is in fields.css, the popup's panel in popups.css and the
+ * pickers' buttons in buttons.css.
+ */
+@layer components {
+  /* Every size of a calendar is its day's: the caption, the arrows and the skeleton follow it. */
+  :is([data-slot='calendar-months'], [data-slot='calendar-skeleton']) {
+    --calendar-day: 2.125rem;
+    --calendar-padding: 0.75rem;
+    --calendar-gap: 1.25rem;
+
+    &[data-size='sm'] {
+      --calendar-day: 1.75rem;
+    }
+
+    &[data-size='lg'] {
+      --calendar-day: 2.5rem;
+    }
+  }
+
+  [data-slot='calendar'] {
+    position: relative;
+    width: fit-content;
+  }
+
+  /* The months stand one under another on a phone, side by side from a tablet on. */
+  [data-slot='calendar-months'] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--calendar-gap);
+    width: fit-content;
+    padding: var(--calendar-padding);
+    color: var(--text-neutral);
+
+    @media (width >= 48rem) {
+      flex-direction: row;
+    }
+  }
+
+  /*
+   * As large as the months it stands for (`--ui-calendar-months`, which the part sets for more than
+   * one): seven days wide, and tall by the caption, the weekdays and six weeks with their gaps.
+   */
+  [data-slot='calendar-skeleton'] {
+    --calendar-count: var(--ui-calendar-months, 1);
+    --calendar-gaps: calc((var(--calendar-count) - 1) * var(--calendar-gap));
+    --calendar-width: calc(var(--calendar-day) * 7);
+    --calendar-height: calc(var(--calendar-day) * 8 + 1.25rem);
+
+    width: calc(var(--calendar-width) + 2 * var(--calendar-padding));
+    height: calc(
+      var(--calendar-height) * var(--calendar-count) + var(--calendar-gaps) + 2 *
+        var(--calendar-padding)
+    );
+
+    @media (width >= 48rem) {
+      width: calc(
+        var(--calendar-width) * var(--calendar-count) + var(--calendar-gaps) + 2 *
+          var(--calendar-padding)
+      );
+      height: calc(var(--calendar-height) + 2 * var(--calendar-padding));
+    }
+  }
+
+  [data-slot='calendar-month'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  /* The arrows lie over the captions' row, at its two ends. */
+  [data-slot='calendar-nav'] {
+    position: absolute;
+    inset-inline: var(--calendar-padding);
+    top: var(--calendar-padding);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  :is([data-slot='calendar-previous'], [data-slot='calendar-next']) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--calendar-day);
+    height: var(--calendar-day);
+    border-radius: var(--radius-md);
+    color: var(--text-neutral-muted);
+
+    & > [data-slot$='-icon'] {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+
+      [dir='rtl'] & {
+        scale: -1 1;
+      }
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+      opacity: 0.5;
+    }
+  }
+
+  [data-slot='calendar-caption'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--calendar-day);
+    padding-inline: var(--calendar-day);
+  }
+
+  :is([data-slot='calendar-caption-label'], [data-slot='calendar-dropdown-label']) {
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-weight: 600;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* The month's and the year's select lies unseen over its label, so the label's box shows its focus. */
+  [data-slot='calendar-dropdown'] {
+    border-radius: var(--radius-md);
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--focus);
+    }
+  }
+
+  :is([data-slot='calendar-month-select'], [data-slot='calendar-year-select']) {
+    cursor: pointer;
+    /* The platform's list takes its colours from the select. */
+    background-color: var(--surface-overlay);
+    color: var(--text-neutral);
+  }
+
+  [data-slot='calendar-dropdown-label'] {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: var(--calendar-day);
+    padding-inline: 0.5rem 0.25rem;
+  }
+
+  [data-slot='calendar-dropdown-icon'] {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    color: var(--text-neutral-subtle);
+  }
+
+  :is(
+    [data-slot='calendar-previous'],
+    [data-slot='calendar-next'],
+    [data-slot='calendar-dropdown']
+  ) {
+    transition: background-color var(--transition-duration-fast) var(--ease-out);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:active {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+  }
+
+  /* The rows are flex, so the days share the width when the caption is wider than seven of them. */
+  [data-slot='calendar-grid'] {
+    width: 100%;
+
+    & tr {
+      display: flex;
+    }
+
+    & > tbody > tr {
+      margin-top: 0.125rem;
+    }
+
+    & :is(th, td) {
+      flex: 1;
+      min-width: var(--calendar-day);
+      height: var(--calendar-day);
+      padding: 0;
+    }
+  }
+
+  [data-slot='calendar-weekday'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-neutral-subtle);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: 500;
+  }
+
+  /* The cell takes the focus and has a range's band; the label in it is the day that is drawn. */
+  [data-slot='calendar-day'] {
+    cursor: default;
+    -webkit-user-select: none;
+    user-select: none;
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:is([data-range-start], [data-range-middle], [data-range-end]) {
+      background-color: var(--bg-primary-subtle);
+    }
+
+    /* The band is round at its ends and where a week breaks it. */
+    &:is([data-range-start], [data-range-middle]:first-child) {
+      border-start-start-radius: var(--radius-md);
+      border-end-start-radius: var(--radius-md);
+    }
+
+    &:is([data-range-end], [data-range-middle]:last-child) {
+      border-start-end-radius: var(--radius-md);
+      border-end-end-radius: var(--radius-md);
+    }
+
+    &[data-disabled] {
+      pointer-events: none;
+    }
+  }
+
+  [data-slot='calendar-day-label'] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    border-radius: var(--radius-md);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--transition-duration-fast) var(--ease-out);
+
+    [data-outside] > & {
+      color: var(--text-neutral-subtle);
+    }
+
+    [data-today] > & {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    [data-marked] > & {
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+
+    [data-disabled] > & {
+      opacity: 0.5;
+      text-decoration: line-through;
+    }
+
+    @media (hover: hover) {
+      [data-slot='calendar-day']:hover > & {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    [data-slot='calendar-day']:active > & {
+      background-color: var(--bg-neutral-subtle-pressed);
+    }
+
+    [data-slot='calendar-day']:focus-visible > & {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    /* The day chosen and a range's two ends are filled; the days between show the cell's band. */
+    [data-slot='calendar-day'][data-selected] > & {
+      background-color: var(--bg-primary);
+      color: var(--text-on-fill);
+    }
+
+    [data-slot='calendar-day'][data-range-middle] > & {
+      background-color: transparent;
+      color: inherit;
+    }
+
+    @media (forced-colors: active) {
+      [data-slot='calendar-day'][data-selected] > & {
+        forced-color-adjust: none;
+        background-color: Highlight;
+        color: HighlightText;
+      }
+    }
+  }
+
+  /* A date or a time typed part by part. There are no buttons in it, so it clips what doesn't fit. */
+  :is([data-slot='date-input'], [data-slot='time-input']):not([data-slot='date-picker-group'] *) {
+    overflow: hidden;
+    padding-inline: 0.625rem;
+    cursor: text;
+  }
+
+  /* As wide as its digits and a little padding; filled, not outlined, while it is typed in. */
+  :is([data-slot='date-input-segment'], [data-slot='time-input-segment']) {
+    flex-shrink: 0;
+    width: 2.5ch;
+    height: 1.5rem;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: inherit;
+    font-size: var(--text-md);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: transparent;
+
+    &[data-type='dayPeriod'] {
+      width: 3.5ch;
+    }
+
+    &[data-type='year'] {
+      width: 4.5ch;
+    }
+
+    &[data-type='literal'] {
+      width: auto;
+      height: auto;
+      color: var(--text-neutral-subtle);
+      white-space: pre;
+    }
+
+    &::selection {
+      background-color: transparent;
+    }
+
+    &:focus {
+      outline: none;
+      background-color: var(--bg-primary);
+      color: var(--text-on-fill);
+
+      &::placeholder {
+        color: inherit;
+      }
+
+      @media (forced-colors: active) {
+        outline: 2px solid Highlight;
+        outline-offset: -2px;
+      }
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  /* ui-sdk's roots around a field: they take no room of their own. */
+  :is([data-slot='date-picker'], [data-slot='date-time-picker-time-field']) {
+    display: contents;
+  }
+
+  [data-slot='date-picker-group'] {
+    font-variant-numeric: tabular-nums;
+
+    & [data-slot='time-input'] {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+    }
+  }
+
+  [data-slot='date-picker-input'] {
+    &[aria-invalid='true'] {
+      color: var(--text-danger);
+    }
+
+    /* A range's two, and a day before its time, share the box: each as wide as a date. */
+    [data-mode='range'] > [data-slot='date-picker-group'] > &,
+    [data-slot='date-picker-group']:has([data-slot='time-input']) > & {
+      flex: none;
+      width: calc(10ch + 1.25rem);
+      padding-inline-end: 0;
+    }
+  }
+
+  [data-slot='date-range-picker-dash'] {
+    color: var(--text-neutral-subtle);
+  }
+
+  [data-slot='date-picker-trigger'] {
+    margin-inline-start: auto;
+
+    &[data-open] {
+      color: var(--text-primary);
+    }
+  }
+
+  [data-slot='date-picker-error'] {
+    color: var(--text-danger);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* A range as one button: a field's size, cut short where there is no room for the dates. */
+  [data-slot='date-range-picker-button'] {
+    justify-content: flex-start;
+    min-width: 0;
+    max-width: 100%;
+    border-color: var(--border-control);
+    background-color: var(--surface);
+    font-variant-numeric: tabular-nums;
+
+    & > [data-slot$='-icon'] {
+      color: var(--text-neutral-muted);
+    }
+
+    &[data-placeholder] {
+      color: var(--text-neutral-muted);
+    }
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: color-mix(in oklab, var(--surface), var(--tone-bg) 7%);
+      }
+    }
+
+    &:is(:active, [data-open]) {
+      background-color: color-mix(in oklab, var(--surface), var(--tone-bg) 14%);
+    }
+
+    &[data-size='sm'] {
+      --button-height: var(--height-control-sm);
+
+      padding-inline: 0.625rem;
+      font-size: var(--text-sm);
+    }
+
+    &[data-size='lg'] {
+      --button-height: var(--height-control-lg);
+    }
+
+    &[data-size='xl'] {
+      --button-height: var(--height-control-xl);
+    }
+  }
+
+  :is(
+    [data-slot='date-range-picker-button-text'],
+    [data-slot='date-range-picker-preset-text'],
+    [data-slot='date-range-picker-draft']
+  ) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The panel has no padding: the months bring theirs. Ready periods stand beside them, or above. */
+  [data-slot='date-picker-content'] {
+    max-width: var(--available-width, 100vw);
+    max-height: var(--available-height, 100dvh);
+    overflow: auto;
+
+    /* A panel made wider by what is beside the months is filled by them. */
+    & [data-slot='calendar-months'] {
+      width: 100%;
+    }
+
+    &:has(> [data-slot='date-range-picker-presets']) {
+      display: flex;
+
+      @media (width < 48rem) {
+        flex-direction: column;
+      }
+    }
+  }
+
+  [data-slot='date-range-picker-presets'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 11rem;
+    border: 0 solid var(--border-neutral);
+    border-inline-end-width: 1px;
+    padding: 0.5rem;
+
+    /* Above the months they are a row to swipe, so the months stay on the screen. */
+    @media (width < 48rem) {
+      flex-direction: row;
+      flex-shrink: 0;
+      min-width: 0;
+      overflow-x: auto;
+      border-inline-end-width: 0;
+      border-bottom-width: 1px;
+    }
+  }
+
+  [data-slot='date-picker-preset'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 2rem;
+    border-radius: var(--radius-md);
+    padding-inline: 0.625rem;
+    text-align: start;
+    white-space: nowrap;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--bg-neutral-subtle-hover);
+      }
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--bg-primary-subtle);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    & > [data-slot='date-picker-preset-icon'] {
+      width: var(--size-icon-sm);
+      height: var(--size-icon-sm);
+    }
+
+    @media (pointer: coarse) {
+      min-height: var(--height-tap);
+    }
+  }
+
+  [data-slot='date-range-picker-preset-separator'] {
+    flex-shrink: 0;
+    margin: 0.25rem;
+    border: 0 solid var(--border-neutral);
+    border-width: 1px 0 0 1px;
+  }
+
+  /* The switch over a range's calendar (Between, From, Until), as wide as the months. */
+  [data-slot='date-range-picker-bounds'] {
+    padding: 0.75rem 0.75rem 0;
+
+    & > [data-slot='segmented-control'] {
+      width: 100%;
+    }
+  }
+
+  /* It stays in sight while the months scroll under it, on a phone. */
+  [data-slot='date-picker-footer'] {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    border-top: 1px solid var(--border-neutral);
+    padding: 0.5rem 0.75rem;
+    background-color: var(--surface-overlay);
+
+    & > button {
+      --button-height: var(--height-control-sm);
+
+      width: auto;
+      padding-inline: 0.625rem;
+      font-size: var(--text-sm);
+    }
+  }
+
+  [data-slot='date-range-picker-draft'] {
+    margin-inline-end: auto;
+    color: var(--text-neutral-muted);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-variant-numeric: tabular-nums;
+
+    /* On a phone it has a row of its own, so the three answers stand together. */
+    @media (width < 40rem) {
+      flex-basis: 100%;
+    }
+  }
+}

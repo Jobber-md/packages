@@ -319,7 +319,7 @@ export type DatePickerClearProps = Loose<ComponentProps<typeof Headless.DatePick
 
 /**
  * Empties the picker and closes it, for the popup's footer: "Clear" unless given its text. It takes
- * no variants: its look is its slot's, `date-picker-clear` (a small quiet button in date-picker.css).
+ * no variants: its look is its slot's, `date-picker-clear`.
  */
 export function DatePickerClear({ children = 'Clear', render, ...props }: DatePickerClearProps) {
   return usePart(

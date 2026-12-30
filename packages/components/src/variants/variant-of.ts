@@ -2,13 +2,13 @@ import type { LookAxis } from './variant-lists.js';
 
 /**
  * What an app's looks are called, by the part's `data-slot`. Empty here, as the kit names none: an
- * app extends it with its own lists (`VariantLists` has the example), or with the theme's whole,
+ * app extends it with its own lists (`VariantLists` has them written out):
  *
  * ```ts
- * import type { ThemeVariants } from '@jobber-space/components/variants';
+ * import type { VariantValues } from '@jobber-space/components/variants';
  *
  * declare module '@jobber-space/components/variants' {
- *   interface Variants extends ThemeVariants {}
+ *   interface Variants extends VariantValues<typeof variants> {}
  * }
  * ```
  *

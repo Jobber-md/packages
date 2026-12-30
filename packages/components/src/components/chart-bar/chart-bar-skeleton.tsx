@@ -11,8 +11,8 @@ export interface ChartBarsSkeletonProps extends ComponentProps<'div'> {
 }
 
 /**
- * ChartBars while they load: the same rows, a line of text and a track each. Its look is CSS
- * (chart-bar.css), the names' lengths by turns.
+ * ChartBars while they load: the same rows, a line of text and a track each. Its look is the app's CSS,
+ * the names' lengths by turns.
  */
 export function ChartBarsSkeleton({ rows, ...props }: ChartBarsSkeletonProps) {
   return (

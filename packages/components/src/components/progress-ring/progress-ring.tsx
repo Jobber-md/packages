@@ -1,7 +1,7 @@
 import type { ComponentProps, CSSProperties } from 'react';
 
 import type { Given } from '#/sdk/loose.js';
-import type { Tone } from '#/styles/tone.js';
+import type { SlotVariant } from '#/variants/variant-of.js';
 
 import type { ProgressRingSize } from './progress-ring-variants.js';
 
@@ -15,7 +15,7 @@ export interface ProgressRingProps extends ComponentProps<'span'> {
   /** 80 px across without one, 64 (`sm`) or 96 (`lg`). */
   size?: Given<ProgressRingSize>;
   /** The arc's colour: primary by default. */
-  tone?: Given<Tone<'progress-ring'>>;
+  tone?: Given<SlotVariant<'progress-ring', 'tone'>>;
   value: number;
   /** 100 by default. */
   max?: number;
@@ -47,7 +47,7 @@ function arc(from: number, to: number, gap: number) {
  * hovered or holds the keyboard's focus. Its content (an icon, the
  * number) sits in the middle. With `aria-label` the ring is a meter of that name for screen
  * readers, its value and range said with it ("Greeting, 3 of 5"); without one it is hidden
- * from them, for when the text beside it says the same. Its look is CSS (progress-ring.css), by
+ * from them, for when the text beside it says the same. Its look is the app's CSS, by
  * `data-size` and `data-tone`; the arcs' geometry is required.css's.
  */
 export function ProgressRing({

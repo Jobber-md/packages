@@ -148,7 +148,7 @@ export function BaseEditor({ setup, props }: BaseEditorOptions) {
     },
     editorProps: {
       attributes: {
-        // editor.css draws it by its slot, a page tall, or as its size says.
+        // The app's CSS draws it by its slot, as tall as its size says.
         'data-slot': 'text-editor-content',
         ...(size && { 'data-size': size }),
         'aria-multiline': 'true',

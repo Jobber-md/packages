@@ -154,7 +154,7 @@ export function TourContent({
       render: (partProps, state) => (
         <Headless.PopoverContent
           {...partProps}
-          // A slot of its own, not the popover's: popover.css draws `popover-content`.
+          // A slot of its own, not the popover's, so an app dresses it apart.
           render={withSlot('tour-content', 'div', undefined)}
           anchor={state.anchor}
           initialFocus={state.next}

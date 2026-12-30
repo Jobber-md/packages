@@ -2,15 +2,16 @@ import { BellIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
 import { StatusIndicator } from '@jobber-space/components/status';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, boolean, given, look, options } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  variant: options(themeVariants.button.variant, 'ghost'),
-  tone: options(themeVariants.tone, 'neutral'),
-  size: look(themeVariants.button.size),
+  variant: options(variants.button.variant, 'ghost'),
+  tone: options(variants.tone, 'neutral'),
+  size: look(variants.button.size),
   round: boolean(),
   disabled: boolean(),
   loading: boolean(),

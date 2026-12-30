@@ -42,7 +42,7 @@ export type RowListProps = RowPartProps<'ul'> & {
  *
  * `variant="divided"` draws rules between the rows and pads them to the edge: the list in a
  * `<Card size="flush">` or a `TableFrame`. The default, `plain`, sits on a card's padding. Its
- * look is CSS (row-list.css), by the root's `data-variant`, which the rows read by selector.
+ * look is the app's CSS, by the root's `data-variant`, which the rows read by selector.
  */
 export function RowList({ variant, render, ...props }: RowListProps) {
   return renderElement(

@@ -188,14 +188,14 @@ export function Diagram({
 }
 
 export interface DiagramSurfaceProps extends PartProps<'div'> {
-  /** Dots without one in the theme, a grid of lines, or nothing behind the nodes. */
+  /** What is behind the nodes, by the app's names. */
   background?: Given<DiagramBackground>;
 }
 
 /**
  * The canvas on the page: it fills its box, clips what it shows and takes the gestures on its
  * empty space. Name it (`aria-label`). Put `DiagramContent` inside, and what floats over the
- * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is CSS (diagram.css).
+ * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is the app's CSS.
  */
 export function DiagramSurface({ background, children, ...props }: DiagramSurfaceProps) {
   return usePart(
@@ -217,7 +217,7 @@ export function DiagramSurface({ background, children, ...props }: DiagramSurfac
 }
 
 function DiagramBackground({ background }: { background: Given<DiagramBackground> }) {
-  // Its look, read by diagram.css; apart, as PartProps names no data-* of its own.
+  // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
   const look = { 'data-variant': background };
 
   return usePart(diagram, 'background', {}, { 'aria-hidden': true, ...look }, 'div');
@@ -355,7 +355,7 @@ export function DiagramNodeToolbar({
     'node-toolbar',
     { value: node, side, offset, visible },
     {
-      // A slot of its own, not the toolbar's: diagram.css floats it over the node.
+      // A slot of its own, not the toolbar's, as it floats over the node.
       render: (
         <Toolbar
           aria-label={name}
@@ -394,7 +394,7 @@ export interface DiagramMinimapProps extends Omit<
  * carries the view. Inside `DiagramSurface`; hidden from screen readers and on small screens.
  */
 export function DiagramMinimap({ position = 'bottom-right', ...props }: DiagramMinimapProps) {
-  // Its corner, read by diagram.css; apart, as PartProps names no data-* of its own.
+  // Its corner, read by the app's CSS; apart, as PartProps names no data-* of its own.
   const look = { 'data-position': position };
 
   return usePart(
@@ -495,7 +495,7 @@ export function DiagramEdge({
 }: DiagramEdgeProps) {
   const marker = useId();
   const edge = { value, from, to, path, bend };
-  // The line's look, read by diagram.css; apart, as PartProps names no data-* of its own.
+  // The line's look, read by the app's CSS; apart, as PartProps names no data-* of its own.
   const look = { 'data-variant': variant, 'data-size': size };
   const api = use(ApiContext);
 
@@ -584,7 +584,7 @@ export function DiagramControls({
     <Toolbar
       aria-label={name}
       data-position={position}
-      // A slot of its own, not the toolbar's: diagram.css floats it in its corner.
+      // A slot of its own, not the toolbar's, as it floats in its corner.
       render={withSlot('diagram-controls', 'div', render)}
       {...props}
     >
@@ -608,7 +608,7 @@ function useZoomPart(
   { children, ...props }: DiagramZoomPartProps,
   icon: ReactNode | ((state: { percent: number }) => ReactNode),
 ) {
-  // Which of them it is, for diagram.css: the zoom as a number (`reset`) is narrower. Apart, as
+  // Which of them it is, for the app's CSS: the zoom as a number (`reset`) is no icon. Apart, as
   // PartProps names no data-* of its own.
   const which = { 'data-zoom': value };
 
@@ -627,7 +627,7 @@ function useZoomPart(
   );
 }
 
-/* The CSS draws it by the button's `data-zoom` (looks/icon.css). */
+/* The app's CSS draws it, by the button's `data-zoom`. */
 function ZoomIcon() {
   return <span data-slot="diagram-zoom-icon" aria-hidden />;
 }

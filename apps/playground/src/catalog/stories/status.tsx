@@ -2,16 +2,17 @@ import { BellIcon } from 'lucide-react';
 
 import { Button } from '@jobber-space/components/button';
 import { Status, StatusIndicator } from '@jobber-space/components/status';
-import { themeVariants } from '@jobber-space/components/variants';
+
+import { variants } from '#/variants';
 
 import { attributes, given, look, options, text } from '../controls';
 import { defineStory } from '../story';
 
 const controls = {
-  tone: options(themeVariants.tone, 'neutral'),
-  placement: look(themeVariants['status-indicator'].layout),
-  size: look(themeVariants.status.size),
-  overflow: look(themeVariants.status.layout),
+  tone: options(variants.tone, 'neutral'),
+  placement: look(variants['status-indicator'].layout),
+  size: look(variants.status.size),
+  overflow: look(variants.status.layout),
   label: text('Published'),
 };
 

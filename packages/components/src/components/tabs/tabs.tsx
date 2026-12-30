@@ -168,7 +168,7 @@ export type TabsProps<Value extends string = string> = Loose<
   /** Selects tabs from anywhere: `createTabsController()`. */
   controller?: TabsController<Value> | undefined;
   variant?: Given<TabsVariant>;
-  /** The tabs' height and type: sm in the theme, or a size the app added. */
+  /** The tabs' height and type. */
   size?: Given<TabsSize>;
 };
 

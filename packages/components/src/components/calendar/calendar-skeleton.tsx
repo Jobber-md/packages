@@ -12,7 +12,7 @@ export interface CalendarSkeletonProps extends ComponentProps<'div'> {
   months?: number | undefined;
 }
 
-/** A calendar while it loads: its months of six weeks, at the same `size` (calendar.css). */
+/** A calendar while it loads: its months of six weeks, at the same `size`. */
 export function CalendarSkeleton({ size, months = 1, style, ...props }: CalendarSkeletonProps) {
   // One month is the CSS's default: the variable only for more, so one month keeps no style.
   const count = months > 1 ? ({ '--ui-calendar-months': months } as CSSProperties) : undefined;

@@ -25,7 +25,7 @@ export const hoverCardStory = defineStory({
   imports: 'HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger',
   controls,
   render: ({ side, align, avatar, arrow }) => (
-    <p className="text-md text-neutral">
+    <div className="text-md text-neutral">
       Assigned by{' '}
       <HoverCard>
         <HoverCardTrigger href="#top" className="font-medium text-primary hover:underline">
@@ -45,7 +45,7 @@ export const hoverCardStory = defineStory({
           </div>
         </HoverCardContent>
       </HoverCard>
-    </p>
+    </div>
   ),
   code: (values) =>
     `<HoverCard>\n  <HoverCardTrigger render={<Link href="/people/42" />}>Maria Popescu</HoverCardTrigger>\n  <HoverCardContent${attributes(controls, values, ['side', 'align'])}>\n${values.arrow ? '    <HoverCardArrow />\n' : ''}${values.avatar ? '    <Avatar>…</Avatar>\n' : ''}    …\n  </HoverCardContent>\n</HoverCard>`,
