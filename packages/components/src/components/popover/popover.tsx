@@ -83,9 +83,6 @@ type PopoverContextValue = {
 
 const PopoverContext = createContext<PopoverContextValue | null>(null);
 
-/** Each popover's `onOpenChangeComplete`, for its content, which runs it after the motion. */
-const popupDone = new WeakMap<Popup, ((open: boolean) => void) | undefined>();
-
 /** Time the pointer has to cross from the trigger onto a popover opened by hover. */
 const CROSSING = 100;
 
@@ -140,8 +137,8 @@ export function Popover({
       disabled: false,
       controlled: open !== undefined,
       onOpenChange: onOpenChange as PopupRoot['onOpenChange'],
+      onOpenChangeComplete,
     });
-    popupDone.set(popup, onOpenChangeComplete);
 
     if (open !== undefined) {
       applyOpen(popup, open);
@@ -398,7 +395,7 @@ export function PopoverContent<Payload = unknown>({
   const open = useStore(popup.store, (state) => state.open);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
   const trigger = useStore(popup.store, (state) => state.trigger);
-  const phase = usePopupPhase(open, node, popupDone.get(popup));
+  const phase = usePopupPhase(popup, open, node);
   const contentId = `${context?.id ?? id}-content`;
 
   useLayoutEffect(() => connectContent(popup, node), [popup, node]);

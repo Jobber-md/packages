@@ -102,9 +102,6 @@ const GROUP_WINDOW = 400;
 const CROSSING = 100;
 
 let shown: Popup | null = null;
-
-/** Each tooltip's `onOpenChangeComplete`, for its content, which runs it after the motion. */
-const popupDone = new WeakMap<Popup, ((open: boolean) => void) | undefined>();
 let closedAt = -Infinity;
 
 function warm() {
@@ -185,8 +182,8 @@ export function Tooltip({
       disabled,
       controlled: open !== undefined,
       onOpenChange: onOpenChange as PopupRoot['onOpenChange'],
+      onOpenChangeComplete,
     });
-    popupDone.set(popup, onOpenChangeComplete);
 
     if (open !== undefined) {
       applyOpen(popup, open);
@@ -390,7 +387,7 @@ export function TooltipContent<Payload = unknown>({
   const instant = useStore(popup.store, (state) => state.instant);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
   const trigger = useStore(popup.store, (state) => state.trigger);
-  const phase = usePopupPhase(open, node, popupDone.get(popup));
+  const phase = usePopupPhase(popup, open, node);
 
   useLayoutEffect(() => connectContent(popup, node), [popup, node]);
 

@@ -67,6 +67,8 @@ export type PopupRoot = {
   disabled: boolean;
   controlled: boolean;
   onOpenChange: ((open: boolean, details: ChangeDetails<never>) => void) | undefined;
+  /** Runs after the motion, by the content (`usePopupPhase`). */
+  onOpenChangeComplete: ((open: boolean) => void) | undefined;
 };
 
 export type Popup = {
@@ -438,11 +440,7 @@ export function pushLayer(layer: Layer, view: Window): () => void {
  */
 export type PopupPhase = 'starting' | 'open' | 'ending' | 'closed';
 
-export function usePopupPhase(
-  open: boolean,
-  node: HTMLElement | null,
-  done: ((open: boolean) => void) | undefined,
-): PopupPhase {
+export function usePopupPhase(popup: Popup, open: boolean, node: HTMLElement | null): PopupPhase {
   const [phase, setPhase] = useState<PopupPhase>(open ? 'open' : 'closed');
   const [was, setWas] = useState(open);
 
@@ -480,12 +478,13 @@ export function usePopupPhase(
           setPhase('closed');
         }
 
-        done?.(phase === 'open');
+        // Read now, not in the render, where the React Compiler would keep the first one read.
+        popup.root?.onOpenChangeComplete?.(phase === 'open');
       });
     }
 
     return undefined;
-  }, [phase, node, done]);
+  }, [popup, phase, node]);
 
   return phase;
 }
