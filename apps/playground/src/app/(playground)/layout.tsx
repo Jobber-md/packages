@@ -12,7 +12,7 @@ import { PlaygroundBar } from '#/shell/playground-bar';
 import { PlaygroundNav } from '#/shell/playground-nav';
 import { PlaygroundPreferences } from '#/shell/playground-preferences';
 
-import './globals.css';
+import '../globals.css';
 
 /*
  * The playground of @jobber-space/components: an index and a page per component (src/catalog/), under

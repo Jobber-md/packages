@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 
 import { Button } from '@jobber-space/components/button';
+import { TextLink } from '@jobber-space/components/text-link';
 
 import { findStory } from '#/catalog/catalog';
 import { initialValues, paramsFromValues, valuesFromParams } from '#/catalog/controls';
@@ -26,7 +27,8 @@ function WorkbenchView({
   values: Record<string, ControlValue | undefined>;
   onChange?: (values: Record<string, ControlValue | undefined>) => void;
 }) {
-  const changed = paramsFromValues(story.controls, values) !== '';
+  const query = paramsFromValues(story.controls, values);
+  const changed = query !== '';
 
   return (
     // The contents beside a document point here, at the top of the page.
@@ -73,6 +75,14 @@ function WorkbenchView({
             values={values}
             onChange={(name, value) => onChange?.({ ...values, [name]: value })}
           />
+          {/* A plain link: the page is under another root layout, which is loaded whole. */}
+          <TextLink
+            href={`/bare/${story.slug}${changed ? `?${query}` : ''}`}
+            variant="hover"
+            className="mt-auto text-sm"
+          >
+            Without a look
+          </TextLink>
         </aside>
       </div>
 

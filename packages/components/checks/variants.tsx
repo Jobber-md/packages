@@ -1,4 +1,7 @@
-/* Read by `pnpm typecheck` alone: the app's variants are the only ones. */
+/*
+ * What an app's list of variants does to the types: the names in it are the only ones, on every part. The
+ * app here is an invented one, a library's, whose names are none of the playground's.
+ */
 import { Alert } from '@jobber-space/components/alert';
 import { AlertDialogAction } from '@jobber-space/components/alert-dialog';
 import { AudioPlayer } from '@jobber-space/components/audio-player';
@@ -14,7 +17,32 @@ import { Table, TableCell, TableHead } from '@jobber-space/components/table';
 import { Tabs } from '@jobber-space/components/tabs';
 import { TextLink } from '@jobber-space/components/text-link';
 import { ToggleGroup } from '@jobber-space/components/toggle-group';
-import type { VariantValues } from '@jobber-space/components/variants';
+import type { VariantLists, VariantValues } from '@jobber-space/components/variants';
+
+export const variants = {
+  // None for every part: each that has the red one says so.
+  tone: [],
+  // `rule` is an axis of this app's own: the line at the slip's edge.
+  alert: { tone: ['alarm'], rule: ['double'] },
+  'alert-dialog-action': { tone: ['alarm'] },
+  'audio-player': { variant: ['strip'] },
+  badge: { tone: ['alarm'] },
+  button: { variant: ['underlined'], tone: ['alarm'] },
+  'dialog-content': { size: ['folio'] },
+  field: { layout: ['ledger'] },
+  input: { size: ['headline'] },
+  'input-group': { variant: ['ledger'] },
+  'progress-ring': { size: ['seal'] },
+  'table-cell': { variant: ['number'] },
+  'table-head': { variant: ['number'] },
+  tabs: { variant: ['notes'] },
+  'text-link': { variant: ['dotted'] },
+  'toggle-group': { variant: ['stamps'] },
+} as const satisfies VariantLists;
+
+declare module '@jobber-space/components/variants' {
+  interface Variants extends VariantValues<typeof variants> {}
+}
 
 export const own = (
   <>

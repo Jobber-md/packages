@@ -6,7 +6,7 @@ with, from source), the shared TypeScript, oxfmt and oxlint settings (`packages/
 `@jobber-space/email-components`, apart from the rest too), how hard a password is to guess (`packages/password-strength`,
 `@jobber-space/password-strength`, apart too), small plain helpers (`packages/utils`, `@jobber-space/utils`, apart too), an HTTP API a resource at a time, its
 server and its client (`packages/api`, `@jobber-space/api`, apart too), background jobs on PostgreSQL (`packages/jobs`,
-`@jobber-space/jobs`, apart too), the playground (`apps/playground`) and an app with a look of its own (`apps/own-look`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
+`@jobber-space/jobs`, apart too), and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
 
 - **Public.** Everything here is open to anyone: no product's data, no client's name, no internal links or decision
@@ -47,7 +47,7 @@ read the one of the part you change.
 ## Code style
 
 - Blank lines between constants, conditions and blocks.
-- The kit draws nothing: a look is a rule of an app's CSS by `data-slot`, here the playground's (`src/look`) and own-look's.
+- The kit draws nothing: a look is a rule of an app's CSS by `data-slot`, here the playground's (`src/look`, and `src/themes` over it).
 - Comments say why, in full sentences.
 - A module re-exports by name, `export { a } from …` and `export type { B } from …`, never `export * from …`: what it
   offers is written where it is offered (`jobber-space/no-export-all`).

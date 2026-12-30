@@ -129,9 +129,10 @@ What isn't a look is a prop of its own, the same in every app: an AudioPlayer's 
 The icons a part draws itself are the CSS's as well: an empty element with a slot (`dialog-close-icon`), which the app
 draws, as a mask or a background, and children of the part replace. One with no rule is a gap nobody sees.
 
-Two apps in this repository are examples whole: [`apps/own-look`](https://github.com/Jobber-md/packages/tree/main/apps/own-look),
-a few parts in plain CSS, and the playground, every part, beside Tailwind
-([`src/look`](https://github.com/Jobber-md/packages/tree/main/apps/playground/src/look)).
+The playground of this repository is an example whole: every part in plain CSS
+([`src/look`](https://github.com/Jobber-md/packages/tree/main/apps/playground/src/look)), and two themes over it
+([`src/themes`](https://github.com/Jobber-md/packages/tree/main/apps/playground/src/themes)). Its pages have Tailwind,
+reset included; `/bare/<component>` there shows a part on `required.css` alone.
 
 ### What a part asks of the CSS
 
