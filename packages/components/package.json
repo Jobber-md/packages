@@ -1,6 +1,6 @@
 {
   "name": "@jobber-space/components",
-  "version": "0.0.29",
+  "version": "0.0.30",
   "description": "React components on ui-sdk with no look of their own: an app's CSS dresses them.",
   "homepage": "https://github.com/Jobber-md/packages#readme",
   "bugs": {

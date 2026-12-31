@@ -1,5 +1,13 @@
 # @jobber-space/i18n-next
 
+## 0.1.2
+
+### Patch Changes
+
+- 75a2c6c: Type assertions the compiler doesn't need are gone from the source. Nothing changes for an app: the parts, their types and what they do are the same.
+- Updated dependencies [75a2c6c]
+  - @jobber-space/i18n@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes

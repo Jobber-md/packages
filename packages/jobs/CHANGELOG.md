@@ -1,5 +1,11 @@
 # @jobber-space/jobs
 
+## 0.0.3
+
+### Patch Changes
+
+- 75a2c6c: Type assertions the compiler doesn't need are gone from the source. Nothing changes for an app: the parts, their types and what they do are the same.
+
 ## 0.0.2
 
 ### Patch Changes
