@@ -9,7 +9,7 @@ import {
   FieldErrors,
   FieldLabel,
 } from '@jobber-space/components/field';
-import { Switch, SwitchThumb } from '@jobber-space/components/switch';
+import { Switch } from '@jobber-space/components/switch';
 
 import { FormField } from '../form-field.js';
 import type { FieldRef, Writes } from '../use-form.js';
@@ -45,9 +45,7 @@ function SwitchFieldOf<V extends boolean | undefined>({
           <Switch
             checked={value ?? false}
             onCheckedChange={(checked) => onValueChange(checked as V)}
-          >
-            <SwitchThumb />
-          </Switch>
+          />
           <FieldErrors errors={errors} />
         </>
       )}

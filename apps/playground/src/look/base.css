@@ -13,15 +13,16 @@
   /*
    * On a touch screen a tap lands within 44px around a small part, however small it looks. The
    * buttons have that from required.css; here are the parts that are none, each positioned by its own
-   * rule, as its `::before` is the target.
+   * rule, as its `::before` is the target; a switch's `::before` is its thumb, and its `::after`
+   * the target.
    */
   @media (pointer: coarse) {
     :is(
       [data-slot='chip'],
       [data-slot='color-picker-area-thumb'],
-      [data-slot='color-picker-slider-thumb'],
-      [data-slot='switch']
-    )::before {
+      [data-slot='color-picker-slider-thumb']
+    )::before,
+    [data-slot='switch']::after {
       content: '';
       position: absolute;
       top: 50%;

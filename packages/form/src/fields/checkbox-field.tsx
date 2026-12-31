@@ -3,7 +3,7 @@
 import { memo } from 'react';
 import type { ReactNode } from 'react';
 
-import { Checkbox, CheckboxIndicator } from '@jobber-space/components/checkbox';
+import { Checkbox } from '@jobber-space/components/checkbox';
 import { FieldDescription, FieldErrors, FieldLabel } from '@jobber-space/components/field';
 
 import { FormField } from '../form-field.js';
@@ -39,9 +39,7 @@ function CheckboxFieldOf<V extends boolean | undefined>({
               checked={value ?? false}
               onCheckedChange={(checked) => onValueChange((checked === true) as V)}
               data-form-part="checkbox"
-            >
-              <CheckboxIndicator />
-            </Checkbox>
+            />
             <div data-slot="form-checkbox-text">
               <FieldLabel data-form-part="checkbox-label">{label}</FieldLabel>
               {description ? <FieldDescription>{description}</FieldDescription> : null}

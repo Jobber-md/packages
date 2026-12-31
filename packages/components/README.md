@@ -349,6 +349,53 @@ node node_modules/@jobber-space/components/codemod/defaults.mjs src
 
 A prop a part no longer takes (`variant` on a `DialogCloseButton`) is a type error.
 
+## Moving to native checkboxes, switches and radios
+
+`Checkbox`, `Switch` and `Radio` are the browser's own `<input>`, not a `<button>` with a hidden one beside it. An input
+holds no children, so `CheckboxIndicator`, `RadioIndicator` and `SwitchThumb` are gone, and the app's CSS draws the tick, the
+dot and the thumb as the input's `::before`. A checkbox still has its three states. A codemod takes the parts away, then
+lists what it leaves to a person:
+
+```sh
+node node_modules/@jobber-space/components/codemod/native-checks.mjs src
+```
+
+- `<Checkbox><CheckboxIndicator /></Checkbox>` becomes `<Checkbox />`, a `Radio` and a `Switch` alike, and the names nothing
+  uses leave the import;
+- it lists other children, and the selectors that find nothing now: the slots that are gone (`checkbox-indicator`,
+  `checkbox-check`, `checkbox-dash`, `radio-indicator`, `switch-thumb`), `[role='checkbox']`, `[role='radio']`,
+  `[role='switch']` and `[aria-checked]`.
+
+The attributes stay as they were (`data-checked`, `data-unchecked`, `data-indeterminate`, `data-disabled`…), so a rule for the
+box itself needs `appearance: none` and `margin: 0` added, or the browser draws its own over it:
+
+```css
+[data-slot='checkbox'] {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid;
+}
+
+[data-slot='checkbox']:is([data-checked], [data-indeterminate])::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  background: currentcolor;
+  mask: var(--tick) center / contain no-repeat;
+}
+
+[data-slot='checkbox'][data-indeterminate]::before {
+  mask-image: var(--dash);
+}
+```
+
+A rule that already used the input's `::before`, for a larger target on a touch screen, moves to `::after`. An icon or a
+swatch that stood inside a `Radio` goes beside it, in a `<label>` around the two. A `ref` is an `HTMLInputElement`.
+
 ## Moving off IconButton
 
 IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a

@@ -25,6 +25,16 @@
     gap: 0.5rem;
   }
 
+  /*
+   * Native inputs drawn here: `appearance: none` takes the browser's drawing away, and what is chosen
+   * is the `::before`, as an input holds no children.
+   */
+  :is([data-slot='checkbox'], [data-slot='radio'], [data-slot='switch']) {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+
   :is([data-slot='checkbox'], [data-slot='radio']) {
     display: flex;
     flex-shrink: 0;
@@ -70,15 +80,8 @@
       width: var(--height-control-lg);
       height: var(--height-control-lg);
       border-radius: var(--radius-md);
-      color: var(--text-neutral-muted);
 
-      & svg:not([class*='size-']) {
-        width: var(--size-icon-md);
-        height: var(--size-icon-md);
-      }
-
-      /* The dot is there only while nothing else was given. */
-      & > [data-slot='radio-indicator']:only-child {
+      &::before {
         display: none;
       }
 
@@ -90,38 +93,66 @@
 
       &[data-checked] {
         background-color: var(--bg-primary-subtle);
-        color: var(--text-primary);
       }
     }
   }
 
-  /* The tick and the dot grow in; ui-sdk keeps them while they leave. */
-  :is([data-slot='checkbox-indicator'], [data-slot='radio-indicator']) {
-    display: flex;
+  /* The tick and the dot grow in, and out. */
+  :is([data-slot='checkbox'], [data-slot='radio'])::before {
+    content: '';
+    opacity: 0;
+    scale: 0.75;
+    background-color: currentcolor;
     transition: var(--transition-duration-fast) var(--ease-out);
     transition-property: opacity, scale;
-
-    &:is([data-unchecked]:not([data-indeterminate]), [data-starting-style], [data-ending-style]) {
-      opacity: 0;
-      scale: 0.75;
-    }
   }
 
-  :is([data-slot='checkbox-check'], [data-slot='checkbox-dash']) {
+  :is([data-slot='checkbox'], [data-slot='radio']):is(
+      [data-checked],
+      [data-indeterminate]
+    )::before {
+    opacity: 1;
+    scale: 1;
+  }
+
+  [data-slot='checkbox']::before {
     width: var(--size-icon-sm);
     height: var(--size-icon-sm);
   }
 
-  [data-slot='checkbox-dash']:not([data-indeterminate] *),
-  [data-indeterminate] > [data-slot='checkbox-check'] {
-    display: none;
-  }
-
-  [data-slot='radio-indicator'] {
+  [data-slot='radio']::before {
     width: 0.375rem;
     height: 0.375rem;
     border-radius: 50%;
-    background-color: currentcolor;
+  }
+
+  /* A tile and what it shows, an icon or a swatch over it: `<label data-tile>` around the two. */
+  [data-tile] {
+    display: grid;
+    place-items: center;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+
+    & > :not([data-slot='radio']) {
+      z-index: 1;
+      color: var(--text-neutral-muted);
+      pointer-events: none;
+    }
+
+    & > svg:not([class*='size-']) {
+      width: var(--size-icon-md);
+      height: var(--size-icon-md);
+    }
+
+    & > [data-checked] ~ * {
+      color: var(--text-primary);
+    }
+
+    & > [data-disabled] ~ * {
+      opacity: 0.5;
+    }
   }
 
   /*
@@ -233,17 +264,18 @@
     }
   }
 
-  [data-slot='switch-thumb'] {
+  [data-slot='switch']::before {
+    content: '';
     width: 1rem;
     height: 1rem;
     border-radius: var(--radius-full);
     background-color: var(--surface);
     transition: margin var(--transition-duration-normal) var(--ease-out);
+  }
 
-    /* A margin, not a shift: it goes the text's way in either direction. */
-    &[data-checked] {
-      margin-inline-start: 1rem;
-    }
+  /* A margin, not a shift: it goes the text's way in either direction. */
+  [data-slot='switch'][data-checked]::before {
+    margin-inline-start: 1rem;
   }
 
   /* What a toggle, a segment and a chip share: a small label, an icon beside it, a press. */
@@ -626,7 +658,8 @@
    * hovers and the variants above weigh more than a state does here.
    */
   @media (forced-colors: active) {
-    :is([data-slot='radio-indicator'], [data-slot='slider-indicator'], [data-slot='switch-thumb']) {
+    [data-slot='slider-indicator'],
+    :is([data-slot='checkbox'], [data-slot='radio'], [data-slot='switch'])::before {
       background-color: ButtonText;
     }
 
@@ -639,8 +672,17 @@
       color: HighlightText !important;
     }
 
-    [data-slot='switch-thumb'][data-checked] {
+    [data-slot='switch'][data-checked]::before {
       background-color: HighlightText;
+    }
+
+    [data-tile] > :not([data-slot='radio']) {
+      color: ButtonText;
+    }
+
+    [data-tile] > [data-checked] ~ * {
+      forced-color-adjust: none;
+      color: HighlightText;
     }
 
     [data-slot='slider-track'] {

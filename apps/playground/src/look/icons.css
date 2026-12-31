@@ -22,8 +22,6 @@
     [data-slot='carousel-next-icon'],
     [data-slot='carousel-play-toggle-icon'],
     [data-slot='carousel-previous-icon'],
-    [data-slot='checkbox-check'],
-    [data-slot='checkbox-dash'],
     [data-slot='color-picker-eye-dropper-icon'],
     [data-slot='combobox-chip-remove-icon'],
     [data-slot='combobox-clear-icon'],
@@ -68,7 +66,9 @@
     [data-slot='text-view-unavailable-icon'],
     [data-slot='toast-close-icon'],
     [data-slot='tree-indicator-icon']
-  ) {
+  ),
+  /* An input holds no children: its glyph is its `::before`. */
+  [data-slot='checkbox']::before {
     display: block;
     flex-shrink: 0;
     background-color: currentcolor;
@@ -182,11 +182,11 @@
     --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='1'/%3E%3Ccircle cx='19' cy='12' r='1'/%3E%3Ccircle cx='5' cy='12' r='1'/%3E%3C/svg%3E");
   }
 
-  [data-slot='checkbox-check'] {
+  [data-slot='checkbox']::before {
     --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
   }
 
-  [data-slot='checkbox-dash'] {
+  [data-slot='checkbox'][data-indeterminate]::before {
     --ui-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
   }
 

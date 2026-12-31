@@ -23,8 +23,7 @@ export const radioStory = defineStory({
   slug: 'radio',
   name: 'Radio',
   category: 'inputs',
-  about:
-    'One choice in a RadioGroup: a dot beside its label, or a tile holding an icon or a swatch',
+  about: 'One choice in a RadioGroup: a dot beside its label, or a tile under an icon or a swatch',
   module: '@jobber-space/components/radio',
   imports: 'Radio',
   controls,
@@ -37,16 +36,11 @@ export const radioStory = defineStory({
     >
       {channels.map((channel) =>
         variant === 'tile' ? (
-          <Radio
-            key={channel.value}
-            value={channel.value}
-            variant="tile"
-            disabled={disabled}
-            aria-label={channel.label}
-            title={channel.label}
-          >
+          <label key={channel.value} data-tile="" title={channel.label}>
+            <Radio value={channel.value} variant="tile" disabled={disabled} />
             <channel.icon aria-hidden />
-          </Radio>
+            <span className="sr-only">{channel.label}</span>
+          </label>
         ) : (
           <label key={channel.value} className="flex items-center gap-2 text-md text-neutral">
             <Radio value={channel.value} disabled={disabled} />
@@ -58,6 +52,6 @@ export const radioStory = defineStory({
   ),
   code: (values) =>
     values.variant === 'tile'
-      ? `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <Radio value="phone" variant="tile"${attributes(controls, values, ['disabled'])} aria-label="Phone">\n    <PhoneIcon aria-hidden />\n  </Radio>\n  …\n</RadioGroup>`
+      ? `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <label>\n    <Radio value="phone" variant="tile"${attributes(controls, values, ['disabled'])} />\n    <PhoneIcon aria-hidden />\n    <span className="sr-only">Phone</span>\n  </label>\n  …\n</RadioGroup>`
       : `<RadioGroup aria-label="Channel" defaultValue="phone">\n  <label>\n    <Radio value="phone"${attributes(controls, values, ['disabled'])} />\n    Phone\n  </label>\n  …\n</RadioGroup>`,
 });

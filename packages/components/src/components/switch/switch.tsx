@@ -1,30 +1,39 @@
 'use client';
 
-import * as Headless from '@ui-sdk/react/switch';
-import type { ComponentProps } from 'react';
+import { renderElement } from '@ui-sdk/react/primitive';
 
 import { withLook } from '#/sdk/look.js';
-import { defined } from '#/sdk/loose.js';
-import type { Loose } from '#/sdk/loose.js';
+import { createCheckController, useCheckControl } from '#/utils/check-control.js';
+import type { CheckController, CheckControlProps } from '#/utils/check-control.js';
 import type { Look } from '#/variants/variant-of.js';
-export { createSwitchController } from '@ui-sdk/react/switch';
-export type { SwitchController } from '@ui-sdk/react/switch';
 
-type HeadlessSwitchProps = ComponentProps<typeof Headless.Switch>;
+export type {
+  CheckedChangeDetails,
+  CheckedChangeReason,
+  CheckState as SwitchState,
+} from '#/utils/check-control.js';
 
-/**
- * On ui-sdk: a button and the hidden native checkbox the form submits; `data-invalid` in an
- * invalid Field. Its `data-slot` is `switch`, the thumb's `switch-thumb`. Without children it
- * draws its thumb; children replace it (a thumb of one's own). Its look is the app's CSS.
- */
-export function Switch({ children, ...props }: Loose<HeadlessSwitchProps> & Look<'switch'>) {
-  return (
-    <Headless.Switch {...defined(withLook(props))}>{children ?? <SwitchThumb />}</Headless.Switch>
-  );
+/** Reads and turns a switch from anywhere: `createSwitchController()`, given as its `controller`. */
+export type SwitchController = CheckController<boolean>;
+
+export function createSwitchController(): SwitchController {
+  return createCheckController<boolean>();
 }
 
-type HeadlessThumbProps = ComponentProps<typeof Headless.SwitchThumb>;
+export type SwitchProps = CheckControlProps<boolean> & Look<'switch'>;
 
-export function SwitchThumb(props: Loose<HeadlessThumbProps>) {
-  return <Headless.SwitchThumb {...defined(props)} />;
+/**
+ * A setting turned on or off: a native `<input type="checkbox" role="switch">`, with no ui-sdk part
+ * behind it. `checked` and `onCheckedChange(checked, details)` control it, `details.cancel()` keeps
+ * it as it was, and in a Field the label names it.
+ *
+ * Its `data-slot` is `switch`. Its look is the app's CSS, by the state (`data-checked`,
+ * `data-unchecked`, `data-disabled`, `data-readonly`, `data-required`): with `appearance: none` the
+ * track is the element's and the thumb its `::before`, since an input holds no children. Without
+ * either it is the browser's checkbox.
+ */
+export function Switch({ render, ...props }: SwitchProps) {
+  const { props: own, state } = useCheckControl<boolean>(withLook(props));
+
+  return renderElement('input', { role: 'switch', ...own, 'data-slot': 'switch' }, render, state);
 }

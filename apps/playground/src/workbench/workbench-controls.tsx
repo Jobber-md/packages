@@ -16,7 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@jobber-space/components/select';
-import { Switch, SwitchThumb } from '@jobber-space/components/switch';
+import { Switch } from '@jobber-space/components/switch';
 
 import type { Control, ControlValue, Controls } from '#/catalog/controls';
 
@@ -43,9 +43,7 @@ function ControlField({
         <label htmlFor={id} className="font-mono text-sm text-neutral">
           {name}
         </label>
-        <Switch id={id} checked={value === true} onCheckedChange={(checked) => onChange(checked)}>
-          <SwitchThumb />
-        </Switch>
+        <Switch id={id} checked={value === true} onCheckedChange={(checked) => onChange(checked)} />
       </div>
     );
   }
