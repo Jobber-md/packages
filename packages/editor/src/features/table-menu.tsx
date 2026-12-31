@@ -106,7 +106,7 @@ export function TableMenu({ editor }: EditorToolsProps) {
             <MenuItem disabled={!table.deleteColumn} onClick={() => chain()?.deleteColumn().run()}>
               {texts.tableDeleteColumn}
             </MenuItem>
-            <MenuItem tone="danger" onClick={() => chain()?.deleteTable().run()}>
+            <MenuItem destructive onClick={() => chain()?.deleteTable().run()}>
               {texts.tableDeleteTable}
             </MenuItem>
           </>

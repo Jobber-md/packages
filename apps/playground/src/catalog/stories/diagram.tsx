@@ -10,7 +10,7 @@ const controls = {
   wheel: options(['pan', 'zoom']),
   places: options(['layout', 'positions']),
   path: options(['smoothstep', 'bezier']),
-  background: look(variants['diagram-background'].variant),
+  background: look(variants['diagram-surface'].background),
   locked: boolean(),
 };
 

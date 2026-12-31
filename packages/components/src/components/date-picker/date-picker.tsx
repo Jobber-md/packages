@@ -13,7 +13,7 @@ import type { ComponentProps, ReactNode, Ref } from 'react';
 import { CalendarMonths } from '#/components/calendar/calendar.js';
 import type { CalendarLabels } from '#/components/calendar/calendar.js';
 import { useLocale } from '#/locale/locale.js';
-import { withLook } from '#/sdk/look.js';
+import { splitLook, withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { Look } from '#/variants/variant-of.js';
@@ -50,7 +50,7 @@ export interface DatePickerProps
  * A day, typed or chosen in a calendar, on ui-sdk's DatePicker (its text field, popup, keys
  * and focus). The field takes the date in the format of the app's language, and the button
  * at its end opens the calendar on the typed month. Without children it draws all of it: the
- * box (`size`), why a typed date is refused under it, the calendar (`calendarLabels`) and, with
+ * box, which the look is for, why a typed date is refused under it, the calendar (`calendarLabels`) and, with
  * `clearable`, a Clear under it:
  *
  * ```tsx
@@ -100,13 +100,14 @@ export function DatePicker({
   value,
   defaultValue,
   onValueChange,
-  size,
   calendarLabels,
   clearable,
   clearText,
   children,
-  ...props
+  ...others
 }: DatePickerProps) {
+  const [look, props] = splitLook('date-picker-group', others);
+
   return (
     <PickerRoot
       mode="single"
@@ -119,7 +120,7 @@ export function DatePicker({
     >
       {children ?? (
         <>
-          <DatePickerGroup size={size}>
+          <DatePickerGroup {...look}>
             <DatePickerInput />
             <DatePickerTrigger />
           </DatePickerGroup>
@@ -380,10 +381,8 @@ export type PickerOptions = Loose<
   chooseText?: ((dates: string | null) => string) | undefined;
 };
 
-/** What a picker given no children draws with: its box's height, its calendar's names, a Clear. */
-export interface PickerLayoutProps {
-  /** The box's height in the layout it draws: 36 without one, sm 32, lg 40 px. */
-  size?: Look<'date-picker-group'>['size'];
+/** What a picker given no children draws with: its box's look, its calendar's names, a Clear. */
+export interface PickerLayoutProps extends Look<'date-picker-group'> {
   /** The names of its calendar's buttons and selects, in the layout it draws. */
   calendarLabels?: Partial<CalendarLabels> | undefined;
   /** A Clear button under the calendar, for a value that may stay empty. */

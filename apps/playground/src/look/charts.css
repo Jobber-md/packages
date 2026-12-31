@@ -521,13 +521,13 @@
     background-position: var(--diagram-x, 0) var(--diagram-y, 0);
     background-size: var(--look-step) var(--look-step);
 
-    &[data-variant='lines'] {
+    [data-slot='diagram-surface'][data-background='lines'] > & {
       background-image:
         linear-gradient(to right, var(--border-neutral) 1px, transparent 1px),
         linear-gradient(to bottom, var(--border-neutral) 1px, transparent 1px);
     }
 
-    &[data-variant='none'] {
+    [data-slot='diagram-surface'][data-background='none'] > & {
       display: none;
     }
   }

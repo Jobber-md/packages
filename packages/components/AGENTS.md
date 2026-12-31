@@ -18,7 +18,8 @@ dresses them. The apps import
 A part carries no look: it writes `data-slot`, its state and the variants it is given, and the app's CSS draws it (README,
 "The look"). The form's fields and the editor are the same. For each part:
 
-- **No default for `variant`, `tone`, `size`** in TSX: the app's rule for the slot, with no `data-variant`, is the default.
+- **No axis is known to a part:** `variant`, `size` and the rest are names of the app's list, so TSX never writes, reads or
+  defaults one. The app's rule for the slot, with no `data-variant`, is the default.
 - **A variant changes nothing but the look.** Behaviour and markup have props of their own (`deselectable`).
 - **A part inside another has its own slot and no variants** (`drawer-close-button`), so an app dresses it by the slot. One
   that must wait for a promise, as a Button does, is a `ButtonPart` (`button/button-part.tsx`) under its own slot
@@ -30,14 +31,15 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 - **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, never
   the line's thickness. What the TSX counts (a bar's length, a plot's rows) it hands over as `--ui-*` on the element.
 - **Every component takes a look on its root, or on its popup:** its props take `Look<'badge'>` (`src/variants`), by the
-  `data-slot`, which is `variant`, `tone`, `size` and `layout` with the values the app names, and the app's own axes by
-  their names; in an app that names nothing the type is `never`. `withLook('breadcrumb', props)` (`sdk/look.ts`), with the
+  `data-slot`: each axis the app names for the slot, or for every part, with its values; in an app that names nothing the
+  type is empty, as it is in the kit. `withLook('breadcrumb', props)` (`sdk/look.ts`), with the
   slot of the type, turns them all into attributes: `<nav data-slot="breadcrumb" {...withLook('breadcrumb', props)} />`,
-  `{...defined(withLook('dialog-content', props))}` on a ui-sdk part; `takeLook` gives the look apart from the other props.
-  It knows the app's own axes from `@jobber-space/components/app-variants`, an empty list whose place the app's takes in its
-  bundle (`withVariants`, `src/next`): never pick the four out of the props by hand, or the app's own are left out. A
+  `{...defined(withLook('dialog-content', props))}` on a ui-sdk part; `takeLook` gives the look apart from the other props,
+  and `splitLook` still as props, for a part that hands it to one inside (a DatePicker to its box).
+  They know the axes from `@jobber-space/components/app-variants`, an empty list whose place the app's takes in its
+  bundle (`withVariants`, `src/next`), and the tests' in `test/app-variants.mjs`. A
   part inside takes one only where an app has no other way to tell it apart (a table's cell), and one that shows the
-  size of another takes that alone (`Look<'button'>['size']`, a skeleton). `test/look.test.mjs` renders each: a new
+  look of another takes that one's, whole (`Look<'button'>`, a skeleton). `test/look.test.mjs` renders each: a new
   component goes in its list. A slot that shows another part's variant
   (a tab, a skeleton) is in `partOf` of `check-variants.ts`.
 - **What it needs to work is in `styles/required.css`,** the kit's one stylesheet: plain CSS in `@layer base`, each selector
@@ -136,8 +138,6 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 - **A pressable part smaller than 44px** takes taps 44×44 around it on a touch screen, by a `::before` in
   `required.css`, whose list has its slot; it looks and hits the same with a mouse. The part's own `::before` is then
   taken. Not on a checkbox or radio that sits in a stack of them.
-- **No tone is known to a part:** it writes the `data-tone` it is given, and never reads one by its name, or an app's own
-  would be left out.
 - **`required.css`'s rules** go by ui-sdk's state attributes (`data-open`, `data-selected`, `data-starting-style`, `data-ending-style`)
   and CSS variables (`--transform-origin`, `--anchor-width`, `--available-height`, read on the content itself).
 - **What reaches a part from around it,** by what it is:
@@ -147,7 +147,7 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   - **a variant of the root** (`variant` of `Tabs`, `size` of `Status`) goes on the root as `data-*`, and the app's
     rules for the parts read it by the root's selector (`[data-slot='status'][data-size='sm'] &`): no context, so a
     part stays a server component where it can.
-- **The TSX sets only** `data-variant`, `data-tone`, `data-size`, `data-layout`, as given, and passes `className` on as it is.
+- **The TSX sets the look only** by `withLook` or `takeLook`, as given, and passes `className` on as it is.
   No type is exported for an axis (`ButtonSize`): it is `ButtonProps['size']`. The list of an axis that isn't a look is in
   `<name>-variants.ts`, a module without `'use client'` (`sidebar-variants.ts`), or a server component gets a reference
   instead of the lists.

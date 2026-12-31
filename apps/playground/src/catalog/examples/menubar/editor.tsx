@@ -39,7 +39,7 @@ export default function Editor() {
           <MenuContent align="start">
             <MenuItem onClick={() => setText(draft)}>Revert to the draft</MenuItem>
             <MenuSeparator />
-            <MenuItem tone="danger" onClick={() => setText('')}>
+            <MenuItem destructive onClick={() => setText('')}>
               Clear the letter
             </MenuItem>
           </MenuContent>

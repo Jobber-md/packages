@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /*
  * Moves an app to variants by the parts' slots (README, "Moving to variants by slot"). A part's look
- * goes by four axes alone, `variant`, `tone`, `size` and `layout`, and the look it has without a
- * value has no name. Run it once, after the upgrade, over the app's sources:
+ * goes by the axes of the app's list, of which this writes `variant`, `tone`, `size` and `layout`, and
+ * the look it has without a value has no name. Run it once, after the upgrade, over the app's sources:
  *
  *   node node_modules/@jobber-space/components/codemod/variants.mjs src [--theme]
  *
@@ -13,6 +13,7 @@
  *   (`data-[align=center]:`);
  * - `<AudioPlayer size="compact">` is `<AudioPlayer compact>`, a CodeBlockContent's `maxHeight` its
  *   length, and `rounded="full"` and an IconTile's `radius="full"` the class `rounded-full`;
+ * - `<MenuItem tone="danger">` is `<MenuItem destructive>`;
  * - a type that has another name (`CardAlign` is `CardLayout`);
  * - with `--theme`, for an app whose look is a copy of the theme the kit had: the name of a look a
  *   part has without a value goes (`size="md"`). An app with a look of its own may have a rule for
@@ -252,6 +253,10 @@ const left = [
   [/data-(?:\[)?focus=/, 'data-focus: a LinkOverlayLink writes data-variant'],
   [/data-(?:\[)?orientation=\\?['"]?responsive/, 'data-orientation: a Field writes data-layout'],
   [/data-(?:\[)?(?:rounded|radius)\b/, 'data-rounded, data-radius: the corners are a className'],
+  [
+    /diagram-background['"]?\][^{]*data-variant/,
+    "diagram-background: its look is an axis of the surface's, `[data-slot='diagram-surface'][data-background='lines'] > [data-slot='diagram-background']`",
+  ],
   [/data-(?:\[)?max-height\b/, "data-max-height: a CodeBlockContent's height is a style"],
 ];
 
@@ -364,6 +369,14 @@ function editTag(tag, attributes, component, theme, notes) {
         put(`compact={(${value.slice(1, -1).trim()}) === 'compact'}`);
       } else {
         put(size === 'compact' ? 'compact' : '');
+      }
+    } else if (/^Menu(Link)?Item$/.test(component) && name === 'tone') {
+      const tone = /^\{?\s*["'](\w+)["']\s*\}?$/.exec(value)?.[1];
+
+      if (tone === undefined) {
+        put(`destructive={(${value.slice(1, -1).trim()}) === 'danger'}`);
+      } else {
+        put(tone === 'danger' ? 'destructive' : '');
       }
     } else if (component === 'CodeBlockContent' && name === 'maxHeight') {
       const height = valueOf(value, heights, 'none');

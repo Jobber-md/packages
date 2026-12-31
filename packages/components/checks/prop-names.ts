@@ -104,13 +104,18 @@ type Entries =
 
 /* oxlint-enable typescript/consistent-type-imports */
 
-/** Each part's props, where they are some part's with a look. */
+/**
+ * Each part's props, where they are some part's with a look: it has the axis the invented app of
+ * `variants.tsx` names for every part, `tone`. One drawn as an SVG's shape is left out (a DiagramEdge).
+ */
 type PropsOf<Entry> = Entry extends unknown
   ? {
       [Name in keyof Entry]: Name extends Capitalize<Name & string>
         ? Entry[Name] extends (props: infer Props, ...rest: never[]) => unknown
-          ? 'tone' | 'layout' extends keyof Props
-            ? Props
+          ? 'tone' extends keyof Props
+            ? 'strokeWidth' extends keyof Props
+              ? never
+              : Props
             : never
           : never
         : never;
@@ -128,8 +133,8 @@ type AxisLike<Name> = Name extends `${string}-${string}`
       : never
     : never;
 
-/** The look's own, and the axis of the invented app's in `variants.tsx`. */
-type Axes = 'variant' | 'tone' | 'size' | 'layout' | 'rule';
+/** The axes of the invented app's in `variants.tsx`, and `size` and `layout`, some part's own prop (an Input's in HTML). */
+type Axes = 'variant' | 'tone' | 'size' | 'layout' | 'rule' | 'wear' | 'corner' | 'background';
 
 /** A table's from before CSS, which an app may take for a look of its own. */
 type Obsolete = 'bgcolor' | 'border' | 'frame' | 'rules' | 'summary';

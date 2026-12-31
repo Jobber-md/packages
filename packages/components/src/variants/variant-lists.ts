@@ -1,28 +1,17 @@
 /**
- * What a look goes by in every part, each a prop. An app adds an axis of its own by its name in a
- * part's list, and gives it as the prop it is (`density="compact"`).
+ * One part's lists: by an axis's name, the values it has. An axis is a prop of the part and an attribute
+ * on its element, `size` and `data-size`, and every name is the app's: `variant`, `density`. It is lower
+ * case, none of those a state is written by (`open`, `side`) and no prop's (`title`), as `checkVariants`
+ * says.
  */
-export type LookAxis = 'variant' | 'tone' | 'size' | 'layout';
-
-/** One part's lists. */
 export interface SlotLists {
-  readonly variant?: readonly string[];
-  readonly tone?: readonly string[];
-  readonly size?: readonly string[];
-  /** How its parts are laid out, beside its variant: a table's rows as cards, an empty state in a line. */
-  readonly layout?: readonly string[];
-  /**
-   * An axis of the app's own, `density: ['compact', 'airy']`: a prop, and `data-density` on the
-   * element. Its name is lower case, none of those a state is written by (`open`, `side`) and no
-   * prop's (`title`), as `checkVariants` says.
-   */
-  readonly [axis: string]: readonly string[] | undefined;
+  readonly [axis: string]: readonly string[];
 }
 
 /**
- * An app's variants, written once as lists: by the part's `data-slot`, then by axis, and `tone` for
- * every part that has no tones of its own. The types come from them (`VariantValues`), and
- * `checkVariants` holds them to the CSS.
+ * An app's variants, written once as lists: by the part's `data-slot`, then by axis. A list beside the
+ * parts, `tone: ['danger']`, is an axis of every part that has none of that name of its own. The types
+ * come from them (`VariantValues`), and `checkVariants` holds them to the CSS.
  */
 export type VariantLists = Readonly<Record<string, SlotLists | readonly string[]>>;
 

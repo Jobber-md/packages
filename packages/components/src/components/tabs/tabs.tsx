@@ -505,7 +505,7 @@ export function TabsList({
       'aria-orientation': tabs.orientation,
       'data-orientation': tabs.orientation,
       'data-slot': 'tabs-list',
-      'data-variant': look['data-variant'],
+      ...look,
       ...props,
       onKeyDown: key,
       children: (current: TabsListState) => (
@@ -668,7 +668,7 @@ export function TabsIndicator({ render, ...props }: Loose<PartProps<'span', Indi
         role: 'presentation',
         'data-orientation': tabs.orientation,
         'data-activation-direction': selection.direction,
-        'data-variant': look['data-variant'],
+        ...look,
         'data-slot': 'tabs-indicator',
         ...props,
       },

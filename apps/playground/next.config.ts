@@ -47,5 +47,5 @@ const config: NextConfig = {
  */
 const withMDX = createMDX();
 
-// The playground's variants, so that a part takes an axis of its own (a Badge's `rounded`) as a prop.
+// The playground's variants, so that a part takes each axis of theirs as a prop.
 export default withVariants(withMDX(config), './src/variants.ts');

@@ -11,6 +11,7 @@ import type {
   TooltipProps,
   TooltipTriggerProps,
 } from '#/components/tooltip/tooltip.js';
+import { takeLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
 import { createStore, useStore } from '#/utils/store.js';
 import type { Store } from '#/utils/store.js';
@@ -164,16 +165,14 @@ export function ChartPoint({ delay = 0, toggleable = true, ...props }: TooltipPr
   );
 }
 
-export interface ChartPointTriggerProps extends Omit<
-  TooltipTriggerProps,
-  'aria-label' | 'style' | 'render' | 'children'
-> {
-  /**
-   * What hovering or focusing it shows across the plot: a line through its values (`line`),
-   * or its band tinted (`band`). The names are the app's; without one it is the app's own
-   * look for the slot.
-   */
-  variant?: Look<'chart-point-crosshair'>['variant'];
+/**
+ * The look is what hovering or focusing it shows across the plot (`chart-point-crosshair`): a line
+ * through its values, or its band tinted.
+ */
+export interface ChartPointTriggerProps
+  extends
+    Omit<TooltipTriggerProps, 'aria-label' | 'style' | 'render' | 'children'>,
+    Look<'chart-point-crosshair'> {
   /** Which category, from 0: the band's place; its width is the plot's `count`'s share. */
   index: number;
   /** How many categories, when not the plot's (ChartPlot's `count`). */
@@ -190,13 +189,8 @@ export interface ChartPointTriggerProps extends Omit<
  * its band) itself; its children are ChartPointDots, or a column or bar chart's
  * ChartPointMark.
  */
-export function ChartPointTrigger({
-  index,
-  count,
-  variant,
-  children,
-  ...props
-}: ChartPointTriggerProps) {
+export function ChartPointTrigger({ index, count, children, ...others }: ChartPointTriggerProps) {
+  const [look, props] = takeLook('chart-point-crosshair', others);
   const store = use(StopContext);
 
   if (!store) {
@@ -232,7 +226,7 @@ export function ChartPointTrigger({
       style={bandVars(index, count)}
       {...mergeProps(props, { ref: setNode, onFocus: () => store.set(node) })}
     >
-      <span data-slot="chart-point-crosshair" data-variant={variant} aria-hidden />
+      <span data-slot="chart-point-crosshair" {...look} aria-hidden />
       {children}
     </TooltipTrigger>
   );

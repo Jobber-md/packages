@@ -36,7 +36,7 @@ export type { MenuController } from '@ui-sdk/react/menu';
  *     <MenuLinkItem render={<Link href="/account" />}>…</MenuLinkItem>
  *     <MenuItem onClick={archive}>…</MenuItem>
  *     <MenuSeparator />
- *     <MenuItem tone="danger" onClick={remove}>…</MenuItem>
+ *     <MenuItem destructive onClick={remove}>…</MenuItem>
  *   </MenuContent>
  * </Menu>
  * ```
@@ -58,7 +58,7 @@ export type { MenuController } from '@ui-sdk/react/menu';
  *     <MenuSheetTitle>{title}</MenuSheetTitle>
  *     <MenuItem onClick={edit}>…</MenuItem>
  *     <MenuSeparator />
- *     <MenuItem tone="danger" onClick={remove}>…</MenuItem>
+ *     <MenuItem destructive onClick={remove}>…</MenuItem>
  *   </MenuContent>
  * </Menu>
  * ```
@@ -97,8 +97,8 @@ export interface MenuItemProps extends Omit<
   Loose<ComponentProps<typeof Headless.MenuItem>>,
   'onClick' | 'onSelect' | 'destructive'
 > {
-  /** `danger` for what ends or removes something ("Sign out", "Delete"): ui-sdk's `destructive`. */
-  tone?: 'neutral' | 'danger' | undefined;
+  /** Ends or removes something ("Sign out", "Delete"): `data-destructive` on the item, for the CSS. */
+  destructive?: boolean | undefined;
   /**
    * Runs when the item is chosen, by the pointer or the keyboard (ui-sdk's `onSelect`). A
    * promise keeps the item pending and the menu open until it settles.
@@ -113,18 +113,18 @@ export interface MenuItemProps extends Omit<
 }
 
 /**
- * `tone="danger"` for a destructive item; an icon inside follows the tone. Disabled with a
- * `disabledReason`, it says why on a second line:
+ * `destructive` for an item that ends or removes something. Disabled with a `disabledReason`, it says why
+ * on a second line:
  *
  * ```tsx
- * <MenuItem tone="danger" disabled={!removable} disabledReason="5 people have this role. Give them another one first." onClick={remove}>
+ * <MenuItem destructive disabled={!removable} disabledReason="5 people have this role. Give them another one first." onClick={remove}>
  *   <Trash2Icon aria-hidden />
  *   Delete
  * </MenuItem>
  * ```
  */
 export function MenuItem({
-  tone,
+  destructive,
   disabled,
   disabledReason,
   onClick,
@@ -142,7 +142,7 @@ export function MenuItem({
 
   return (
     <Headless.MenuItem
-      {...(tone === 'danger' && { destructive: true })}
+      {...(destructive && { destructive: true })}
       {...(disabled !== undefined && { disabled })}
       {...(reason && { 'aria-describedby': reasonId })}
       {...(onClick && { onSelect: reportingFailures(onClick) })}

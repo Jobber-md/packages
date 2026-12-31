@@ -5,13 +5,17 @@
 import { Alert } from '@jobber-space/components/alert';
 import { AlertDialogAction } from '@jobber-space/components/alert-dialog';
 import { AudioPlayer } from '@jobber-space/components/audio-player';
-import { Badge } from '@jobber-space/components/badge';
+import { Badge, BadgeSkeleton } from '@jobber-space/components/badge';
 import { Button } from '@jobber-space/components/button';
+import { DatePicker } from '@jobber-space/components/date-picker';
+import { DiagramSurface } from '@jobber-space/components/diagram';
 import { DialogContent } from '@jobber-space/components/dialog';
 import { Field } from '@jobber-space/components/field';
 import { Input } from '@jobber-space/components/input';
 import { InputGroup } from '@jobber-space/components/input-group';
+import { MenuItem } from '@jobber-space/components/menu';
 import { Meter } from '@jobber-space/components/meter';
+import { withVariants } from '@jobber-space/components/next';
 import { ProgressRing } from '@jobber-space/components/progress-ring';
 import { Table, TableCell, TableHead } from '@jobber-space/components/table';
 import { Tabs } from '@jobber-space/components/tabs';
@@ -22,12 +26,16 @@ import type { VariantLists, VariantValues } from '@jobber-space/components/varia
 export const variants = {
   // None for every part: each that has the red one says so.
   tone: [],
-  // `rule` is an axis of this app's own: the line at the slip's edge.
+  // A list for every part, by a name of this app's: how worn the paper is.
+  wear: ['creased'],
+  // `rule` is the line at the slip's edge, of this part alone.
   alert: { tone: ['alarm'], rule: ['double'] },
   'alert-dialog-action': { tone: ['alarm'] },
   'audio-player': { variant: ['strip'] },
-  badge: { tone: ['alarm'] },
+  badge: { tone: ['alarm'], wear: ['torn'], corner: ['cut'] },
   button: { variant: ['underlined'], tone: ['alarm'] },
+  'date-picker-group': { corner: ['cut'] },
+  'diagram-surface': { background: ['ruled'] },
   'dialog-content': { size: ['folio'] },
   field: { layout: ['ledger'] },
   input: { size: ['headline'] },
@@ -61,6 +69,12 @@ export const own = (
     <Input size="headline" />
     <InputGroup variant="ledger" />
     <Alert tone="alarm" rule="double" />
+    <Table wear="creased" />
+    <Badge wear="torn" corner="cut" />
+    <BadgeSkeleton tone="alarm" corner="cut" />
+    <DatePicker corner="cut" wear="creased" />
+    <DiagramSurface background="ruled" />
+    <MenuItem destructive />
   </>
 );
 
@@ -106,8 +120,16 @@ export const others = (
     <Alert ruled="double" />
     {/* @ts-expect-error an axis this app named for another part */}
     <Badge rule="double" />
-    {/* @ts-expect-error an axis every part takes, and this app names no value for */}
+    {/* @ts-expect-error a name the kit knows no more than any other, and this app gave this part none of */}
     <Alert size="lg" />
+    {/* @ts-expect-error a value for every part, on one that has a list of its own by that name */}
+    <Badge wear="creased" />
+    {/* @ts-expect-error a value of another part's, on one that has the list for every part */}
+    <Table wear="torn" />
+    {/* @ts-expect-error a skeleton takes its part's names alone */}
+    <BadgeSkeleton rule="double" />
+    {/* @ts-expect-error an item takes no look: it is `destructive` */}
+    <MenuItem tone="alarm" />
   </>
 );
 
@@ -115,3 +137,6 @@ type Loose = VariantValues<{ button: { variant: string[] } }>;
 
 // @ts-expect-error a list without `as const` names no value, where `string` would let a typo in
 export const loose: Loose['button']['variant'] = 'underlined';
+
+/** Next's own options stay beside it, in a config written in the call too. */
+export const config = withVariants({ turbopack: { root: '/app' } }, './src/variants.ts');

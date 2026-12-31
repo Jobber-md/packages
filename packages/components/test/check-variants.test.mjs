@@ -143,7 +143,7 @@ test('a layout is a look of its own, beside the variant', () => {
   ]);
 });
 
-test("an axis of the app's own is held to its rules as the four are", () => {
+test('any name is an axis, whatever the app calls it', () => {
   const css = `[data-slot='alert'] { &[data-density='compact'] {} &[data-density='wide'] {} }
     [data-slot='card'][data-density='compact'] {} [data-corner='round'] {}`;
   const alert = { density: ['compact', 'airy'] };
@@ -156,16 +156,27 @@ test("an axis of the app's own is held to its rules as the four are", () => {
   assert.deepEqual(checkVariants({ card: { density: ['compact'], corner: ['round'] } }, css), []);
 });
 
-test('an axis of its own is on the part it is written on, not on what shows its four', () => {
+test('a part that shows the look of another counts as it, by any axis', () => {
   const css = `[data-slot='tabs-tab'][data-density='compact'] {}
-    [data-slot='tabs-list'][data-density='airy'] {} [data-slot='combobox-chips'][data-density='airy'] {}`;
-  const lists = {
-    tabs: { density: ['compact', 'airy'] },
-    'combobox-input': { density: ['airy'] },
-  };
+    [data-slot='tabs-list'][data-density='airy'] {} [data-slot='badge-skeleton'][data-rounded='full'] {}`;
+  const lists = { tabs: { density: ['compact', 'airy'] }, badge: { rounded: ['full'] } };
 
-  // A tab has all its Tabs' axes, the list its variant alone.
-  assert.deepEqual(checkVariants(lists, css), ["tabs: no rule for [data-density='airy']"]);
+  assert.deepEqual(checkVariants(lists, css), []);
+});
+
+test('a list for every part may be of any axis', () => {
+  const css = `[data-density='compact'] {} [data-slot='card'][data-density='wide'] {}`;
+
+  assert.deepEqual(checkVariants({ density: ['compact', 'airy'], card: {} }, css), [
+    "density: no rule for [data-density='airy']",
+    "card: a rule for [data-density='wide'], which isn't listed",
+  ]);
+  assert.deepEqual(checkVariants({ 'tour-content': { layout: ['wide'] } }, ''), [
+    "tour-content: 'layout' is how it places what is in it, so it can't be an axis there",
+  ]);
+  assert.deepEqual(checkVariants({ open: ['wide'] }, css), [
+    "any part: data-open is a state's, so 'open' can't be an axis",
+  ]);
 });
 
 test("a name that is a state, a prop's or no attribute is no axis", () => {

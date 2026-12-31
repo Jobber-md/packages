@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import { Alert } from '../dist/components/alert/index.js';
 import { withVariants } from '../dist/next/index.js';
 
 const alias = { '@jobber-space/components/app-variants': './src/variants.ts' };
@@ -25,14 +25,27 @@ test('withVariants takes the function another plugin returns', async () => {
   assert.deepEqual(await config('dev'), { distDir: 'dev', turbopack: { resolveAlias: alias } });
 });
 
-/* Nothing here puts an app's lists in place, as in an app that forgot to. */
-test('a prop no part takes is said once, where the app gave no lists', (t) => {
+/* The kit's own empty list, as in an app that forgot `withVariants`. */
+test('a prop no part takes is said once, where the app gave no lists', async (t) => {
+  const hooks = registerHooks({
+    resolve: (specifier, context, next) =>
+      specifier === '@jobber-space/components/app-variants'
+        ? {
+            url: new URL('../dist/app-variants/index.js', import.meta.url).href,
+            shortCircuit: true,
+          }
+        : next(specifier, context),
+  });
+  const { Alert } = await import('../dist/components/alert/index.js');
+
+  hooks.deregister();
+
   const { mock } = t.mock.method(console, 'error', () => {});
 
-  for (const props of [{ density: 'compact' }, { density: 'compact' }, { title: 'x', tone: 'y' }]) {
+  for (const props of [{ tone: 'danger' }, { tone: 'danger' }, { title: 'x', id: 'y' }]) {
     renderToStaticMarkup(h(Alert, props));
   }
 
   assert.equal(mock.callCount(), 1);
-  assert.match(mock.calls[0].arguments[0], /alert: density="compact".*withVariants/);
+  assert.match(mock.calls[0].arguments[0], /alert: tone="danger".*withVariants/);
 });

@@ -25,8 +25,8 @@ function namesIn(source) {
   ]);
 }
 
-/** What isn't a part's: the look's own axes, and marks of a browser's password managers. */
-const others = ['variant', 'tone', 'size', 'layout', 'dashlanecreated', 'lastpass-icon-root'];
+/** A name one part alone writes, which `checkVariants` refuses there, and password managers' marks. */
+const others = ['layout', 'dashlanecreated', 'lastpass-icon-root'];
 
 test('every name a part writes a state by is kept from an app', () => {
   const uiSdk = ['@ui-sdk/core', '@ui-sdk/react'].map((name) =>

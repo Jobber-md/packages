@@ -33,7 +33,7 @@ export default function Actions() {
           Archive
         </MenuItem>
         <MenuSeparator />
-        <MenuItem tone="danger" onClick={() => toast.success('Test deleted')}>
+        <MenuItem destructive onClick={() => toast.success('Test deleted')}>
           <Trash2Icon aria-hidden />
           Delete
         </MenuItem>

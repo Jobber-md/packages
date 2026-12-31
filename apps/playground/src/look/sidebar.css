@@ -44,8 +44,8 @@
       margin-inline-start: 0;
     }
 
-    /* Against the page's edge, with a line on the page's side. */
-    &[data-variant='flush'] {
+    /* Against the page's edge, with a line on the page's side; in a phone's drawer there is no page beside. */
+    &[data-variant='flush']:not([data-slot='drawer-content'] > *) {
       margin: 0;
       border-color: transparent;
       border-radius: 0;
