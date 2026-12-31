@@ -8,7 +8,7 @@ import { defineStory } from '../story';
 // Two parts, both with a `size`: renamed here, back to `size` in the code.
 const controls = {
   part: options(['text', 'control', 'block']),
-  textSize: options(variants['text-skeleton'].size, 'sm'),
+  textSize: look(variants['text-skeleton'].size),
   lines: options(['1', '3']),
   controlSize: look(variants['control-skeleton'].size),
 };
@@ -23,7 +23,7 @@ export const skeletonStory = defineStory({
   controls,
   render: ({ part, textSize, lines, controlSize }) => (
     <div className="w-72" aria-busy>
-      {part === 'text' && <TextSkeleton size={textSize} lines={Number(lines)} />}
+      {part === 'text' && <TextSkeleton size={given(textSize)} lines={Number(lines)} />}
       {part === 'control' && <ControlSkeleton size={given(controlSize)} />}
       {part === 'block' && <Skeleton className="h-32 w-full" />}
     </div>

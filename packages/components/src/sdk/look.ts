@@ -23,8 +23,8 @@ export interface LookAttributes {
   'data-layout': Given<string>;
 }
 
-/** What a part's lists have beside the axes of the app's own. */
-const common: ReadonlySet<string> = new Set(['variant', 'tone', 'size', 'layout', 'plain']);
+/** The axes of a part's lists that are none of the app's own. */
+const common: ReadonlySet<string> = new Set(['variant', 'tone', 'size', 'layout']);
 
 function ownAxes(lists: VariantLists): Map<string, readonly string[]> {
   return new Map(

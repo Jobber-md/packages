@@ -12,16 +12,11 @@ export interface SlotLists {
   /** How its parts are laid out, beside its variant: a table's rows as cards, an empty state in a line. */
   readonly layout?: readonly string[];
   /**
-   * The value of an axis that is the slot's own look, and so has no rule in the CSS: the size an app
-   * calls `md`, say, where a part without a size is that one.
-   */
-  readonly plain?: Readonly<Record<string, string>>;
-  /**
    * An axis of the app's own, `density: ['compact', 'airy']`: a prop, and `data-density` on the
    * element. Its name is lower case, none of those a state is written by (`open`, `side`) and no
    * prop's (`title`), as `checkVariants` says.
    */
-  readonly [axis: string]: readonly string[] | Readonly<Record<string, string>> | undefined;
+  readonly [axis: string]: readonly string[] | undefined;
 }
 
 /**
@@ -50,13 +45,12 @@ export type VariantLists = Readonly<Record<string, SlotLists | readonly string[]
  * }
  * ```
  *
- * The look without a variant is the slot's own rule and needs no name. One that has a name anyway, and
- * no rule, is said so: `size: ['sm', 'md'], plain: { size: 'md' }`.
+ * The look without a variant is the slot's own rule and has no name: each value here has a rule.
  */
 export type VariantValues<Lists extends VariantLists> = {
   -readonly [Slot in keyof Lists]: Lists[Slot] extends readonly (infer Value)[]
     ? Known<Value>
-    : { -readonly [Axis in Exclude<keyof Lists[Slot], 'plain'>]: ValueOf<Lists[Slot][Axis]> };
+    : { -readonly [Axis in keyof Lists[Slot]]: ValueOf<Lists[Slot][Axis]> };
 };
 
 type ValueOf<List> = List extends readonly (infer Value)[] ? Known<Value> : never;

@@ -58,20 +58,14 @@ test('a rule for a value nobody can write is named, a shared one while no part h
   ]);
 });
 
-test("a value that is the slot's own look is said to be, and only while it is", () => {
+test("a value that is the slot's own look has a rule of its own, or isn't listed", () => {
   const css = `[data-slot='button'] { &:is([data-size='sm'], :not([data-size])) {} }`;
   const size = ['sm', 'md'];
 
   assert.deepEqual(checkVariants({ button: { size } }, css), [
     "button: no rule for [data-size='md']",
   ]);
-  assert.deepEqual(checkVariants({ button: { size, plain: { size: 'md' } } }, css), []);
-  assert.deepEqual(checkVariants({ button: { size: ['sm'], plain: { size: 'md' } } }, css), [
-    "button: its plain size 'md' isn't listed",
-  ]);
-  assert.deepEqual(checkVariants({ button: { size: ['sm'], plain: { size: 'sm' } } }, css), [
-    "button: a rule for [data-size='sm'], which is said to be plain",
-  ]);
+  assert.deepEqual(checkVariants({ button: { size: ['sm'] } }, css), []);
 });
 
 test('a value a rule only leaves out, or finds in another part, is read too', () => {
@@ -152,7 +146,7 @@ test('a layout is a look of its own, beside the variant', () => {
 test("an axis of the app's own is held to its rules as the four are", () => {
   const css = `[data-slot='alert'] { &[data-density='compact'] {} &[data-density='wide'] {} }
     [data-slot='card'][data-density='compact'] {} [data-corner='round'] {}`;
-  const alert = { density: ['compact', 'airy', 'roomy'], plain: { density: 'roomy' } };
+  const alert = { density: ['compact', 'airy'] };
 
   assert.deepEqual(checkVariants({ alert, card: {} }, css), [
     "alert: no rule for [data-density='airy']",

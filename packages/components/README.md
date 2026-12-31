@@ -62,8 +62,8 @@ declare global {} // `tsc --incremental` (Next.js sets it) checks the uses again
 ```
 
 `<Button variant="solid">` is then a type error, and so is any value of a part the list doesn't name. A part writes on its
-element what it is given and nothing else, so the look without a variant is the slot's own rule and needs no name. Where
-it has one all the same, and so no rule, the list says which: `{ size: ['sm', 'md'], plain: { size: 'md' } }`.
+element what it is given and nothing else, so the look without a variant is the slot's own rule and has no name: each value
+in the list has a rule of its own.
 
 A look goes by four axes: `variant`, `tone`, `size` and `layout` (a table's rows as cards). The `tone` beside the parts is
 for every part, and its rule names none (`[data-tone='danger']`). A tone only some parts have a rule for stands in their

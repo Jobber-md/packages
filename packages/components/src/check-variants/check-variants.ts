@@ -296,7 +296,7 @@ function namedIn(source: string, axes: ReadonlySet<string>): Named[] {
  * while one of them has the value. What stands under a slot the lists don't name, or on an element of
  * the app's own (`figure[data-size='small']`), isn't looked at.
  *
- * A value that is the slot's own look and so has no rule is said to be that in the list (`plain`).
+ * The look a part has without a value is the slot's own rule and has no name, so it isn't in the lists.
  *
  * An axis of the app's own (`density`) is held the same way, by its `data-density`. A name no axis can
  * have is said too: one a part writes a state by (`open`, `side`), one that is a prop's already
@@ -311,7 +311,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
 
   for (const [slot, lists] of Object.entries(slots)) {
     for (const axis of Object.keys(lists)) {
-      if (axis === 'plain' || axes.has(axis)) {
+      if (axes.has(axis)) {
         continue;
       }
 
@@ -328,9 +328,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
   }
 
   const named = namedIn(css, axes);
-  const drawn = named.filter((rule) => rule.drawn);
-  const listOf = (slot: string, axis: string) =>
-    slots[slot]?.[axis] as readonly string[] | undefined;
+  const listOf = (slot: string, axis: string) => slots[slot]?.[axis];
 
   /** The parts a rule on a slot is for: its own, and the one whose variant it shows. */
   const partsAt = (slot: string | undefined, axis: string) => {
@@ -346,7 +344,7 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
   const stands = (rule: Named, part: string) =>
     [...rule.slots].some((slot) => partsAt(slot, rule.axis).includes(part));
 
-  const check = (part: string, axis: string, values: readonly string[], plain?: string) => {
+  const check = (part: string, axis: string, values: readonly string[]) => {
     const has = (value: string) =>
       named.some((rule) => {
         if (rule.axis !== axis || rule.value !== value) {
@@ -363,26 +361,17 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
       });
 
     for (const value of values) {
-      if (value !== plain && !has(value)) {
+      if (!has(value)) {
         problems.add(`${part}: no rule for [data-${axis}='${value}']`);
       }
-    }
-
-    if (plain !== undefined && !values.includes(plain)) {
-      problems.add(`${part}: its plain ${axis} '${plain}' isn't listed`);
-    } else if (
-      plain !== undefined &&
-      drawn.some((rule) => rule.axis === axis && rule.value === plain && stands(rule, part))
-    ) {
-      problems.add(`${part}: a rule for [data-${axis}='${plain}'], which is said to be plain`);
     }
   };
 
   check('tone', 'tone', tones);
 
-  for (const [slot, lists] of Object.entries(slots)) {
+  for (const slot of Object.keys(slots)) {
     for (const axis of axes) {
-      check(slot, axis, listOf(slot, axis) ?? [], lists.plain?.[axis]);
+      check(slot, axis, listOf(slot, axis) ?? []);
     }
   }
 

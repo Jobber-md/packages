@@ -22,8 +22,6 @@ export const variants = {
     variant: ['plain'],
     size: ['flush', 'sm', 'lg'],
     layout: ['centered'],
-    // The frame is the look without a variant, so its absence has the name and no rule.
-    plain: { variant: 'plain' },
   },
   'card-title': { size: ['lg'] },
   carousel: { variant: ['scale'], layout: ['overlay'] },
@@ -69,7 +67,6 @@ export const variants = {
   'text-skeleton': {
     size: [
       'xs',
-      'sm',
       'base',
       'lg',
       'xl',
@@ -80,8 +77,6 @@ export const variants = {
       'heading-2',
       'heading-1',
     ],
-    // The names of the types a line stands in for, all of them: `sm` is also the line without a size.
-    plain: { size: 'sm' },
   },
   'time-input': { size: field },
   'toggle-group': { variant: ['separate'] },
