@@ -1,4 +1,4 @@
-import { definePrimitive } from '@ui-sdk/core';
+import { bindLayer, definePrimitive } from '@ui-sdk/core';
 
 import {
   collapse,
@@ -61,14 +61,12 @@ export interface TourAnchor {
   getBoundingClientRect: () => DOMRect;
 }
 
-/** What a tour's content renders with: its layout, and what ui-sdk's popover places and focuses. */
+/** What a tour's content renders with: its layout, and what its popover stands against. */
 export interface TourContentState {
   layout: TourLayout;
   moving: boolean;
   pending: boolean;
   anchor: TourAnchor;
-  /** The step's Next, which takes the focus. */
-  next: () => HTMLElement | undefined;
 }
 
 function viewOf({
@@ -147,8 +145,8 @@ function boxOf({ element, radius }: SpotTarget, least: number): SpotRect {
 
 /**
  * A product tour without React, as @ui-sdk/core is to @ui-sdk/react: which step is on
- * screen, how it moves to the next, and the spotlight. tour.tsx renders it on ui-sdk's
- * Popover, which places the step, keeps the focus in it and hears Esc.
+ * screen, how it moves to the next, and the spotlight. tour.tsx renders it on the kit's
+ * Popover, which places the step.
  *
  * Controlled: the app keeps which step and whether the tour is open; Next and Back ask it
  * through `onStepChange`, the last Next and a dismissal end it through `onClose`. While the
@@ -213,9 +211,9 @@ export const tour = definePrimitive({
 
     /*
      * A centred step hangs from a point half the popup's height above the screen's centre,
-     * so its middle is on the screen's middle (ui-sdk's `sideOffset` is a number, not a
-     * function of the popup's size); a card from the middle of the screen's bottom. ui-sdk
-     * reads the anchor on every frame, so the popup follows its element (the sidebar
+     * so its middle is on the screen's middle (`sideOffset` is a number, not a
+     * function of the popup's size); a card from the middle of the screen's bottom. The
+     * placement reads the anchor on every frame, so the popup follows its element (the sidebar
      * folding, the page scrolling) and, on a new step, goes to the next one.
      */
     const anchor: TourAnchor = {
@@ -278,7 +276,6 @@ export const tour = definePrimitive({
         moving: isMoving(state),
         pending: state.pending,
         anchor: api.anchor,
-        next: api.nextElement,
       }),
       attrs: (state) => ({
         'data-layout': state.view?.layout,
@@ -307,7 +304,7 @@ export const tour = definePrimitive({
         let timer: ReturnType<typeof setTimeout> | undefined;
 
         // Next takes the focus when the step hasn't got it, a frame after it opens or
-        // changes (when ui-sdk moves it otherwise): the step's own buttons come and go (Back
+        // changes (the popover moves it as it opens): the step's own buttons come and go (Back
         // on the first step, Skip on the last), and focus on one that went falls to the page.
         const focusNext = () => {
           cancelAnimationFrame(frame);
@@ -363,12 +360,24 @@ export const tour = definePrimitive({
           }
         });
 
+        // One of ui-sdk's layers, as its dialogs are: a press on the step isn't one outside a
+        // dialog it stands over, and Esc goes to whichever of the two opened last. A press
+        // outside leaves the step where it is.
+        const offLayer = bindLayer(el, {
+          onDismiss: (reason) => {
+            if (reason === 'escape-key' && store.get().view !== null) {
+              api.dismiss();
+            }
+          },
+        });
+
         observer.observe(el);
         bringIntoView(anchor);
         focusNext();
 
         return () => {
           off();
+          offLayer();
           observer.disconnect();
           cancelAnimationFrame(frame);
           clearTimeout(timer);

@@ -1,5 +1,6 @@
 'use client';
 
+import { announce } from '@ui-sdk/core';
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { ariaKeyshortcuts, useShortcutHint } from '@ui-sdk/react/shortcuts';
@@ -8,7 +9,6 @@ import type { FocusEvent, MouseEvent, PointerEvent, ReactNode } from 'react';
 
 import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
-import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
 import {
   applyOpen,
@@ -17,10 +17,12 @@ import {
   connectRoot,
   connectTrigger,
   createPopupController,
+  holdPopup,
   phaseAttributes,
   popupOf,
-  pushLayer,
   stopWaiting,
+  useDismissal,
+  usePlacement,
   usePopupPhase,
   wait,
 } from '#/utils/popup.js';
@@ -68,6 +70,11 @@ export type TooltipProps = {
   /** Whether pressing the trigger closes it: `false` for a copy button whose tip says "Copied". */
   closeOnPress?: boolean | undefined;
   /**
+   * A press opens it and keeps it open once the pointer leaves, and the next one closes it: for a
+   * trigger that does nothing else (a chart's point), whose tooltip a touch screen shows this way.
+   */
+  toggleable?: boolean | undefined;
+  /**
    * Whether it names its trigger (`label`) or describes it (`description`). By default it names
    * a trigger that has no name of its own and describes any other.
    */
@@ -89,6 +96,7 @@ type TooltipContextValue = {
   delay: number;
   closeDelay: number;
   closeOnPress: boolean;
+  toggleable: boolean;
 };
 
 const TooltipContext = createContext<TooltipContextValue | null>(null);
@@ -119,7 +127,7 @@ function warm() {
  * button's `aria-label`), or a screen reader hears it twice; a trigger with visible text keeps
  * the default, a description. It opens after `delay` on hover, at once on keyboard focus, and
  * closes on Escape, a press, or the pointer leaving the trigger and the tooltip; a tap on a touch
- * screen only presses the trigger.
+ * screen only presses the trigger, unless the tooltip is `toggleable`.
  *
  * ```tsx
  * <Tooltip type="label">
@@ -161,6 +169,7 @@ export function Tooltip({
   closeDelay = 0,
   disabled = false,
   closeOnPress = true,
+  toggleable = false,
   type,
   shortcut,
   controller,
@@ -198,8 +207,8 @@ export function Tooltip({
   useEffect(() => () => connectRoot(popup, null), [popup]);
 
   const context = useMemo(
-    () => ({ popup, id, type, shortcut, delay, closeDelay, closeOnPress }),
-    [popup, id, type, shortcut, delay, closeDelay, closeOnPress],
+    () => ({ popup, id, type, shortcut, delay, closeDelay, closeOnPress, toggleable }),
+    [popup, id, type, shortcut, delay, closeDelay, closeOnPress, toggleable],
   );
 
   return <TooltipContext value={context}>{children}</TooltipContext>;
@@ -216,7 +225,13 @@ export type TooltipTriggerProps = Loose<PartProps<'button', TooltipTriggerState>
 };
 
 /** A trigger outside a Tooltip, connected by its controller, takes these from the defaults. */
-const loose = { type: 'description' as const, delay: 600, closeDelay: 0, closeOnPress: true };
+const loose = {
+  type: 'description' as const,
+  delay: 600,
+  closeDelay: 0,
+  closeOnPress: true,
+  toggleable: false,
+};
 
 /** Whether the trigger is named without the tooltip: by its text, a label, or another element. */
 function hasName(node: HTMLElement, contentId: string | undefined) {
@@ -230,6 +245,24 @@ function hasName(node: HTMLElement, contentId: string | undefined) {
   );
 }
 
+/** Whether a toggleable tooltip is open by a press or by focus, which the pointer leaving doesn't end. */
+function staysOpen(popup: Popup, toggleable: boolean) {
+  const { open, reason } = popup.store.get();
+
+  return toggleable && open && reason !== 'trigger-hover';
+}
+
+/** Reads the tooltip out once a press has shown it: the focus stays on the trigger, already read. */
+function announceContent(popup: Popup) {
+  requestAnimationFrame(() => {
+    const text = popup.store.get().open ? popup.content?.innerText : undefined;
+
+    if (text) {
+      announce(text.replaceAll(/\s+/g, ' ').trim());
+    }
+  });
+}
+
 /**
  * What opens the tooltip: a button, or the element `render` gives (a Button, another component's
  * trigger). It keeps its own state attributes: it's often a menu's or a popover's trigger too.
@@ -238,7 +271,7 @@ export function TooltipTrigger({ payload, controller, render, ...props }: Toolti
   const context = use(TooltipContext);
   const popup = controller ? popupOf(controller) : context?.popup;
   const settings = context && (!controller || context.popup === popup) ? context : null;
-  const { delay, closeDelay, closeOnPress } = settings ?? loose;
+  const { delay, closeDelay, closeOnPress, toggleable } = settings ?? loose;
 
   if (!popup) {
     throw new Error('A TooltipTrigger sits in a Tooltip, or takes its controller.');
@@ -307,6 +340,10 @@ export function TooltipTrigger({ payload, controller, render, ...props }: Toolti
       setPressed(false);
       stopWaiting(popup);
 
+      if (staysOpen(popup, toggleable)) {
+        return;
+      }
+
       const native = event.nativeEvent;
 
       // Room to cross onto the tooltip, which keeps it open (TooltipContent).
@@ -315,12 +352,26 @@ export function TooltipTrigger({ payload, controller, render, ...props }: Toolti
     onFocus: (event: FocusEvent<HTMLElement>) => {
       // Keyboard focus only: a click that focuses the trigger doesn't open it from focus.
       if (event.currentTarget.matches(':focus-visible')) {
-        open(event.nativeEvent, 'trigger-focus', warm());
+        if (toggleable && active) {
+          holdPopup(popup, 'trigger-focus', event.nativeEvent);
+        } else {
+          open(event.nativeEvent, 'trigger-focus', warm());
+        }
       }
     },
     onBlur: (event: FocusEvent) => close(event.nativeEvent, 'focus-out'),
     onClick: (event: MouseEvent) => {
-      if (closeOnPress) {
+      if (toggleable) {
+        if (active && staysOpen(popup, toggleable)) {
+          close(event.nativeEvent, 'trigger-press');
+        } else if (active) {
+          stopWaiting(popup);
+          holdPopup(popup, 'trigger-press', event.nativeEvent);
+        } else {
+          open(event.nativeEvent, 'trigger-press', warm());
+          announceContent(popup);
+        }
+      } else if (closeOnPress) {
         setPressed(true);
         close(event.nativeEvent, 'trigger-press');
       }
@@ -384,60 +435,33 @@ export function TooltipContent<Payload = unknown>({
     throw new Error('A TooltipContent sits in a Tooltip.');
   }
 
-  const { popup, id, closeDelay } = context;
+  const { popup, id, closeDelay, toggleable } = context;
   const [node, setNode] = useState<HTMLElement | null>(null);
   const open = useStore(popup.store, (state) => state.open);
   const instant = useStore(popup.store, (state) => state.instant);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
-  const trigger = useStore(popup.store, (state) => state.trigger);
   const phase = usePopupPhase(popup, open, node);
 
   useLayoutEffect(() => connectContent(popup, node), [popup, node]);
 
-  // Placed against the trigger (or its anchor) for as long as it shows.
-  useLayoutEffect(() => {
-    if (!node || phase === 'closed') {
-      return undefined;
-    }
-
-    return follow(
-      node,
-      () => anchor ?? popup.store.get().anchor ?? trigger,
-      { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding },
-      () => changePopup(popup, false, { reason: 'anchor-hidden' }),
-    );
-  }, [
-    node,
-    phase,
-    popup,
-    anchor,
-    trigger,
+  usePlacement(popup, node, phase, anchor, {
     side,
     align,
     sideOffset,
     alignOffset,
     collisionPadding,
     arrowPadding,
-  ]);
+  });
 
-  // While open it hears Escape and a press outside; one closed ends the group's open tooltip.
+  useDismissal(popup, open, node);
+
+  // Closed, or gone from the page, it is no longer the group's open tooltip.
   useEffect(() => {
-    if (!open || !node?.ownerDocument.defaultView) {
+    if (!open || !node) {
       return undefined;
     }
 
-    const off = pushLayer(
-      {
-        popup,
-        escape: (event) => changePopup(popup, false, { reason: 'escape-key', event }),
-        outside: (event) => changePopup(popup, false, { reason: 'outside-press', event }),
-      },
-      node.ownerDocument.defaultView,
-    );
-
     return () => {
-      off();
-
       if (shown === popup) {
         shown = null;
         closedAt = performance.now();
@@ -458,6 +482,10 @@ export function TooltipContent<Payload = unknown>({
     // The pointer on the tooltip keeps it open; leaving it closes it as leaving the trigger does.
     onPointerEnter: () => stopWaiting(popup),
     onPointerLeave: (event: PointerEvent) => {
+      if (staysOpen(popup, toggleable)) {
+        return;
+      }
+
       const native = event.nativeEvent;
 
       wait(

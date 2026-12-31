@@ -49,7 +49,7 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 ## A wrapper
 
 - **Import:** `import * as Headless from '@ui-sdk/react/<component>'` when the wrapper declares parts under the same names
-  (`PopoverContent` around `Headless.PopoverContent`): the name says what ui-sdk's part is next to ours, its behaviour
+  (`DialogContent` around `Headless.DialogContent`): the name says what ui-sdk's part is next to ours, its behaviour
   without a look. A second one in the same file takes its component's name, `import * as HeadlessDialog from …`, and a
   type of its props is `Headless<Part>Props`. Parts without styles of ours are re-exported with
   `export { … } from '@ui-sdk/react/<component>'`, never `export const X = Headless.X` (TS2883 in the declaration build).
@@ -83,7 +83,7 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   no cast. `mergeProps` skips them itself, and a part of the kit's takes them: neither needs `defined()`. The flag stays
   on. A root whose `multiple` tells a single value from a list keeps that one strict, so its types still narrow by it:
   `Loose<SelectProps, 'multiple'>`. No wrapper declares a `Loose` of its own.
-- **`data-slot`:** a ui-sdk part keeps its own (`popover-content`, `tooltip-trigger`) and overrides one passed in.
+- **`data-slot`:** a ui-sdk part keeps its own (`dialog-content`, `menu-trigger`) and overrides one passed in.
   Select by theirs; our own parts (`card-header`, `sidebar-nav-item`) set ours. A part of ours on another component's
   ui-sdk part, whose slot would then be that component's, renders through `withSlot` (`sdk/with-slot.ts`): Chip and
   ChipGroup are `chip` and `chip-group`, not a toggle's. One value per element: in `render` composition the inner
@@ -118,8 +118,11 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   come from context: a part's texts are its props.
 - **Popups render in place,** in the browser's top layer, inside whatever opened them, and inherit its font and colour until the
   app's CSS sets them; no popup inside `<h*>`, `<a>`, `<label>` or `<p>`; Enter in a field inside a popup must not
-  submit a form around it. A component that draws another's ui-sdk content with a look of its own takes its own slot
-  through `withSlot`, ending in `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
+  submit a form around it. A component that draws another's content with a look of its own takes its own slot, ending in
+  `-content` as ui-sdk's agent reads it (`tour-content`, `chart-tooltip-content`).
+- **Tooltip, Popover, HoverCard, a tour's step and a chart's tooltip** are the kit's own, on `utils/popup.ts` (the
+  controller, the layers, the phases) and `utils/place.ts` (the placement), with no ui-sdk popup behind them. What gives
+  the focus back as it closes does it by `returnFocus`, so a hover card on the link it lands on stays closed.
 - **No classes in the TSX.** No `@source` points an app's Tailwind at the kit, so a class written in a part would
   build no CSS and drop silently: `test/no-classes.test.mjs` holds it. A part's own element, a hidden
   text (`sr-only`) or a default icon takes a `data-slot`; what it needs to work has its rule in

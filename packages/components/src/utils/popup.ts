@@ -1,5 +1,5 @@
 /*
- * What the kit's own popups (Tooltip, Popover) share without ui-sdk: a controller whose state
+ * What the kit's own popups (Tooltip, Popover, HoverCard) share without ui-sdk: a controller whose state
  * the root, its content and every trigger read through a store, the layers that hear Escape and
  * a press outside, and the motion between open and closed. The popup itself is the browser's:
  * `popover="manual"` and `showPopover()`, so it stands in the top layer, in place next to its
@@ -7,8 +7,9 @@
  */
 import { useEffect, useLayoutEffect, useState } from 'react';
 
-import type { PopupAnchor } from './place.js';
-import { createChange, createStore } from './store.js';
+import { follow } from './place.js';
+import type { PlaceOptions, PopupAnchor } from './place.js';
+import { createChange, createStore, useStore } from './store.js';
 import type { ChangeDetails, Store } from './store.js';
 
 export type PopupChangeOptions<Reason extends string> = {
@@ -69,6 +70,9 @@ export type PopupRoot = {
   onOpenChange: ((open: boolean, details: ChangeDetails<never>) => void) | undefined;
   /** Runs after the motion, by the content (`usePopupPhase`). */
   onOpenChangeComplete: ((open: boolean) => void) | undefined;
+  /** A hover card's delays, which its links outside it read too. */
+  delay?: number | undefined;
+  closeDelay?: number | undefined;
 };
 
 export type Popup = {
@@ -154,7 +158,7 @@ export function createPopupController<Payload, Reason extends string>(): PopupCo
     focus: () => {
       const [first] = popup.triggers;
 
-      (popup.store.get().trigger ?? first)?.focus();
+      returnFocus(popup.store.get().trigger ?? first);
     },
   };
 
@@ -168,7 +172,7 @@ export function popupOf(controller: object): Popup {
 
   if (!popup) {
     throw new Error(
-      'A popup controller comes from createTooltipController or createPopoverController.',
+      'A popup controller comes from createTooltipController, createPopoverController or createHoverCardController.',
     );
   }
 
@@ -235,6 +239,14 @@ export function changePopup(popup: Popup, open: boolean, input: ChangeInput): bo
   }
 
   return true;
+}
+
+/**
+ * An open popup has another reason to stay: opened by hover, it is pressed or focused, and the
+ * pointer leaving no longer closes it. No change of `open`, so the root doesn't hear it.
+ */
+export function holdPopup(popup: Popup, reason: string, event: Event | undefined) {
+  popup.store.set({ ...popup.store.get(), reason, event });
 }
 
 /**
@@ -411,7 +423,7 @@ function onPointerDown(event: PointerEvent) {
 }
 
 /** Puts an open popup on top of the others; returns what takes it off. */
-export function pushLayer(layer: Layer, view: Window): () => void {
+function pushLayer(layer: Layer, view: Window): () => void {
   if (layers.length === 0) {
     view.addEventListener('keydown', onKeyDown, true);
     view.addEventListener('pointerdown', onPointerDown, true);
@@ -451,7 +463,8 @@ export function usePopupPhase(popup: Popup, open: boolean, node: HTMLElement | n
 
   // Shown in the top layer before the first paint, hidden once it has animated out.
   useLayoutEffect(() => {
-    if (!node || !('showPopover' in node)) {
+    // Outside the page (a container the app hasn't attached, or has taken out) it can't be shown.
+    if (!node?.isConnected || !('showPopover' in node)) {
       return;
     }
 
@@ -517,4 +530,79 @@ export function phaseAttributes(open: boolean, phase: PopupPhase) {
     'data-starting-style': phase === 'starting' ? '' : undefined,
     'data-ending-style': phase === 'ending' ? '' : undefined,
   };
+}
+
+/**
+ * Keeps the popup placed for as long as it shows, against its `anchor`, the one it was opened with,
+ * or its trigger; it closes once that no longer renders.
+ */
+export function usePlacement(
+  popup: Popup,
+  node: HTMLElement | null,
+  phase: PopupPhase,
+  anchor: PopupAnchor | null | undefined,
+  { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding }: PlaceOptions,
+) {
+  const trigger = useStore(popup.store, (state) => state.trigger);
+
+  useLayoutEffect(() => {
+    if (!node || phase === 'closed') {
+      return undefined;
+    }
+
+    return follow(
+      node,
+      () => anchor ?? popup.store.get().anchor ?? trigger,
+      { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding },
+      () => changePopup(popup, false, { reason: 'anchor-hidden' }),
+    );
+  }, [
+    node,
+    phase,
+    popup,
+    anchor,
+    trigger,
+    side,
+    align,
+    sideOffset,
+    alignOffset,
+    collisionPadding,
+    arrowPadding,
+  ]);
+}
+
+let returning = false;
+
+/** Focus goes back to where it was as a popup closes: nobody moved it there, so it opens nothing. */
+export function returnFocus(element: HTMLElement | null | undefined) {
+  returning = true;
+
+  try {
+    element?.focus({ preventScroll: true });
+  } finally {
+    returning = false;
+  }
+}
+
+/** Whether the focus arriving now is one a popup gives back. */
+export function isFocusReturned() {
+  return returning;
+}
+
+/** While it is open, the popup hears Escape and a press outside. */
+export function useDismissal(popup: Popup, open: boolean, node: HTMLElement | null) {
+  useEffect(() => {
+    if (!open || !node?.ownerDocument.defaultView) {
+      return undefined;
+    }
+
+    return pushLayer(
+      {
+        popup,
+        escape: (event) => changePopup(popup, false, { reason: 'escape-key', event }),
+        outside: (event) => changePopup(popup, false, { reason: 'outside-press', event }),
+      },
+      node.ownerDocument.defaultView,
+    );
+  }, [open, node, popup]);
 }

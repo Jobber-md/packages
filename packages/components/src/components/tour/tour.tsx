@@ -1,18 +1,25 @@
 'use client';
 
-import * as Headless from '@ui-sdk/react/popover';
-import { createParts, usePart, usePrimitive } from '@ui-sdk/react/primitive';
+import {
+  createParts,
+  mergeProps,
+  renderElement,
+  usePart,
+  usePrimitive,
+} from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import { useState, useSyncExternalStore } from 'react';
-import type { ComponentProps, ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, useSyncExternalStore } from 'react';
+import type { ComponentProps, KeyboardEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { ButtonPart } from '#/components/button/button-part.js';
 import type { ButtonPartProps } from '#/components/button/button-part.js';
+import { Popover, PopoverClose, PopoverPanel } from '#/components/popover/popover.js';
+import type { PopoverContentProps } from '#/components/popover/popover.js';
 import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
-import { withSlot } from '#/sdk/with-slot.js';
+import { trapTab } from '#/utils/trap-tab.js';
 import type { Look } from '#/variants/variant-of.js';
 
 import { tour } from './tour.primitive.js';
@@ -67,7 +74,7 @@ export interface TourProps extends TourOptions {
  * </Tour>
  * ```
  *
- * What it does is `tour` (tour.primitive.ts); the step is ui-sdk's Popover without a trigger, in
+ * What it does is `tour` (tour.primitive.ts); the step is the kit's Popover without a trigger, in
  * the browser's top layer (above the spotlight and the page), placed against an anchor the
  * tour moves from step to step. The step's texts are the app's, from its own step and count:
  * while the next step is `pending` the tour keeps the children it was given for the last
@@ -94,39 +101,57 @@ export function Tour({ children, ...options }: TourProps) {
     {},
     {
       render: (_props, { open }) => (
-        <Headless.Popover
+        <Popover
           open={open}
-          // Tab stays in the step; the page still scrolls and takes clicks, except on a modal
-          // step, whose spotlight takes them.
-          modal="trap-focus"
-          // Nothing ends the tour on its own: a press on the page or focus leaving leave the
-          // step where it is. Esc (Back on Android) and Skip end it.
-          dismissible={false}
-          onDismissAttempt={({ reason }) => {
-            if (reason === 'escape-key' || reason === 'back') {
-              handle.api.dismiss();
-            }
-          }}
-          onOpenChange={(next, details) => {
-            if (!next && details.reason === 'close-press') {
+          // The app closes it. Nothing ends the tour on its own: a press on the page or focus
+          // leaving leave the step where it is, Skip ends it (and Esc, which the step hears).
+          onOpenChange={(_next, details) => {
+            details.cancel();
+
+            if (details.reason === 'close-press') {
               handle.api.dismiss();
             }
           }}
         >
+          <BackEnds open={open} onBack={() => handle.api.dismiss()} />
           {options.pending ? held : children}
-        </Headless.Popover>
+        </Popover>
       ),
     },
   );
 }
 
+/** What the browser gives of `CloseWatcher`, which TypeScript's DOM doesn't know yet. */
+type BackWatcher = EventTarget & { destroy: () => void };
+
+/**
+ * Back on Android ends the tour instead of leaving the page, where the browser tells of it
+ * (`CloseWatcher`). Esc comes to it too, but only a press nothing took, and the step takes it.
+ */
+function BackEnds({ open, onBack }: { open: boolean; onBack: () => void }) {
+  const back = useEffectEvent(onBack);
+
+  useEffect(() => {
+    const Watcher = (window as { CloseWatcher?: new () => BackWatcher }).CloseWatcher;
+
+    if (!open || !Watcher) {
+      return undefined;
+    }
+
+    const watcher = new Watcher();
+
+    watcher.addEventListener('close', () => back());
+
+    return () => watcher.destroy();
+  }, [open]);
+
+  return null;
+}
+
 /** The popup's props: a div's, and where an anchored step stands beside its element. */
 export type TourContentProps = Loose<PartProps<'div', TourContentState>> &
   Look<'tour-content'> &
-  Pick<
-    Loose<ComponentProps<typeof Headless.PopoverContent>>,
-    'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'
-  >;
+  Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'>;
 
 /** Where a centred step and a card hang from their anchor; an anchored step takes its props. */
 const placements = {
@@ -155,15 +180,21 @@ export function TourContent({
     {
       ...defined(withLook(props)),
       render: (partProps, state) => (
-        <Headless.PopoverContent
-          {...partProps}
-          // A slot of its own, not the popover's, so an app dresses it apart.
-          render={withSlot('tour-content', 'div', undefined)}
+        <PopoverPanel
+          {...mergeProps(partProps, {
+            // Tab stays in the step; the page still scrolls and takes clicks, except on a modal
+            // step, whose spotlight takes them.
+            onKeyDown: (event: KeyboardEvent<HTMLDivElement>) =>
+              trapTab(event.nativeEvent, event.currentTarget),
+          })}
+          // A slot of its own, `tour-content`, so an app dresses it apart from its popovers.
+          name="tour"
+          dismissible={false}
           anchor={state.anchor}
-          initialFocus={state.next}
+          initialFocus="[data-slot='tour-next']"
           collisionPadding={collisionPadding}
           {...(state.layout === 'anchored'
-            ? { side, align, sideOffset, ...(alignOffset === undefined ? {} : { alignOffset }) }
+            ? { side, align, sideOffset, alignOffset }
             : placements[state.layout])}
         />
       ),
@@ -180,8 +211,7 @@ const noSubscription = () => () => {};
  * In `<body>`, not in the top layer: the step, in the top layer, is above it without a
  * z-index, and so is a menu or a tooltip the page opens on a step that lets it be used. Two
  * elements shown into the top layer one by one stack in the order they were last shown, and
- * a second run of an effect (Strict Mode) would put the dimming over the step; as a layer of
- * ui-sdk's (`bindLayer`) it would also take the step's Esc and outside presses. Not on the
+ * a second run of an effect (Strict Mode) would put the dimming over the step. Not on the
  * server, which has no `<body>` to portal to.
  */
 export function TourSpotlight(props: Loose<PartProps<'div'>>) {
@@ -226,26 +256,13 @@ export function TourProgress(props: ComponentProps<'p'>) {
 }
 
 /** Names the step, an `h2`. */
-export function TourTitle({
-  render,
-  ...props
-}: Loose<ComponentProps<typeof Headless.PopoverTitle>>) {
-  return (
-    <Headless.PopoverTitle {...defined(props)} render={withSlot('tour-title', 'h2', render)} />
-  );
+export function TourTitle({ render, ...props }: Loose<PartProps<'h2'>>) {
+  return renderElement('h2', { 'data-slot': 'tour-title', ...props }, render);
 }
 
 /** Describes the step, a `p`. */
-export function TourDescription({
-  render,
-  ...props
-}: Loose<ComponentProps<typeof Headless.PopoverDescription>>) {
-  return (
-    <Headless.PopoverDescription
-      {...defined(props)}
-      render={withSlot('tour-description', 'p', render)}
-    />
-  );
+export function TourDescription({ render, ...props }: Loose<PartProps<'p'>>) {
+  return renderElement('p', { 'data-slot': 'tour-description', ...props }, render);
 }
 
 export function TourFooter(props: ComponentProps<'div'>) {
@@ -263,9 +280,7 @@ export function TourActions(props: ComponentProps<'div'>) {
  */
 export function TourSkip({ children = 'Skip', ...props }: TourButtonProps) {
   return (
-    <Headless.PopoverClose render={<ButtonPart {...props} slot="tour-skip" />}>
-      {children}
-    </Headless.PopoverClose>
+    <PopoverClose render={<ButtonPart {...props} slot="tour-skip" />}>{children}</PopoverClose>
   );
 }
 

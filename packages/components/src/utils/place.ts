@@ -95,26 +95,26 @@ export function place(popup: HTMLElement, box: Box, options: PlaceOptions) {
 
   const vertical = (at: Physical) => at === 'top' || at === 'bottom';
 
-  const measure = (at: Physical) => {
-    popup.style.setProperty('--available-width', `${vertical(at) ? width - pad * 2 : room(at)}px`);
-    popup.style.setProperty(
-      '--available-height',
-      `${vertical(at) ? room(at) : height - pad * 2}px`,
-    );
+  const measure = (availableWidth: number, availableHeight: number) => {
+    popup.style.setProperty('--available-width', `${availableWidth}px`);
+    popup.style.setProperty('--available-height', `${availableHeight}px`);
 
     return { w: popup.offsetWidth, h: popup.offsetHeight };
   };
 
-  let size = measure(side);
-  const need = (at: Physical) => (vertical(at) ? size.h : size.w);
+  // Its own size first, with the whole window to it: capped by the room beside the anchor (its CSS
+  // does that by `--available-*`), it would always seem to fit.
+  const whole = measure(width - pad * 2, height - pad * 2);
 
   // Flipped when it doesn't fit and the other side has more room.
-  if (need(side) > room(side) && room(opposite[side]) > room(side)) {
+  if ((vertical(side) ? whole.h : whole.w) > room(side) && room(opposite[side]) > room(side)) {
     side = opposite[side];
-    size = measure(side);
   }
 
-  const { w, h } = size;
+  const { w, h } = vertical(side)
+    ? measure(width - pad * 2, room(side))
+    : measure(room(side), height - pad * 2);
+
   const shift = rtl && vertical(side) ? -options.alignOffset : options.alignOffset;
   let x: number;
   let y: number;
@@ -169,7 +169,8 @@ export function place(popup: HTMLElement, box: Box, options: PlaceOptions) {
 
 /**
  * Keeps the popup against its anchor while it is open: placed now, then again on a frame after
- * the page scrolls (any scroller), the window resizes, or the popup or the anchor changes size.
+ * the page scrolls (any scroller), the window resizes, or the popup or the anchor changes size. An
+ * anchor that is only a box says nothing when it moves, so it is read on every frame.
  * `lost` runs once the anchor no longer renders; with no anchor yet (`null`: its trigger isn't on
  * the page so far) it waits. Returns what stops it.
  */
@@ -181,6 +182,9 @@ export function follow(
 ): () => void {
   const view = popup.ownerDocument.defaultView;
   let frame = 0;
+
+  let watching = 0;
+  let last: Box | null = null;
 
   const run = () => {
     frame = 0;
@@ -199,6 +203,7 @@ export function follow(
       return;
     }
 
+    last = box;
     place(popup, box, options);
   };
 
@@ -219,15 +224,44 @@ export function follow(
     sizes.observe(target);
   }
 
+  if (target !== null && isBox(target)) {
+    const watch = () => {
+      const box = boxOf(target, popup.ownerDocument);
+
+      if (
+        box &&
+        last &&
+        (box.top !== last.top ||
+          box.left !== last.left ||
+          box.width !== last.width ||
+          box.height !== last.height)
+      ) {
+        run();
+      }
+
+      watching = requestAnimationFrame(watch);
+    };
+
+    watching = requestAnimationFrame(watch);
+  }
+
   view?.addEventListener('scroll', later, { capture: true, passive: true });
   view?.addEventListener('resize', later, { passive: true });
 
   return () => {
     cancelAnimationFrame(frame);
+    cancelAnimationFrame(watching);
     sizes.disconnect();
     view?.removeEventListener('scroll', later, { capture: true });
     view?.removeEventListener('resize', later);
   };
+}
+
+/** Whether the anchor is a box of the app's own, neither an element nor a point that stays. */
+function isBox(anchor: PopupAnchor) {
+  return (
+    typeof anchor === 'object' && !(anchor instanceof Element) && 'getBoundingClientRect' in anchor
+  );
 }
 
 function clamp(value: number, min: number, max: number) {

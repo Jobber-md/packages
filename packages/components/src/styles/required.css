@@ -130,7 +130,13 @@
     overflow-y: auto;
   }
 
-  :where([data-slot='popover-content'][popover], [data-slot='tooltip-content'][popover]) {
+  :where(
+    [data-slot='chart-tooltip-content'][popover],
+    [data-slot='hover-card-content'][popover],
+    [data-slot='popover-content'][popover],
+    [data-slot='tooltip-content'][popover],
+    [data-slot='tour-content'][popover]
+  ) {
     overflow: visible;
   }
 

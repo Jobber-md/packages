@@ -3,12 +3,20 @@
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
 import { ariaKeyshortcuts, useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
-import { createContext, use, useEffect, useId, useLayoutEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  use,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, RefObject } from 'react';
 
 import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
-import { follow } from '#/utils/place.js';
 import type { PopupAlign, PopupAnchor, PopupSide } from '#/utils/place.js';
 import {
   applyOpen,
@@ -20,8 +28,10 @@ import {
   inside,
   phaseAttributes,
   popupOf,
-  pushLayer,
+  returnFocus,
   stopWaiting,
+  useDismissal,
+  usePlacement,
   usePopupPhase,
   wait,
 } from '#/utils/popup.js';
@@ -376,7 +386,24 @@ function partOf(popover: HTMLElement, slot: string, id: string): HTMLElement | n
  * props (side, align, sideOffset) and `className` go to it. Its look is the app's CSS, so a
  * `className` of the app's sits above it. It leaves the page while closed, unless `keepMounted`.
  */
-export function PopoverContent<Payload = unknown>({
+export function PopoverContent<Payload = unknown>(props: PopoverContentProps<Payload>) {
+  return <PopoverPanel<Payload> name="popover" {...withLook(props)} />;
+}
+
+type PopoverPanelProps<Payload> = Omit<
+  PopoverContentProps<Payload>,
+  keyof Look<'popover-content'>
+> & {
+  /** Whose panel it is: its slot is `<name>-content`, named by the `<name>-title` in it. */
+  name: 'popover' | 'tour';
+  /** Whether it hears Escape and a press outside; not when its owner does (a tour's step). */
+  dismissible?: boolean | undefined;
+};
+
+/** What PopoverContent does, for a popup of another component with a slot and a look of its own (a tour's step). */
+export function PopoverPanel<Payload = unknown>({
+  name,
+  dismissible = true,
   side = 'bottom',
   align = 'center',
   sideOffset = 8,
@@ -390,43 +417,25 @@ export function PopoverContent<Payload = unknown>({
   render,
   style,
   ...props
-}: PopoverContentProps<Payload>) {
+}: PopoverPanelProps<Payload>) {
   const { popup, context } = usePopover(undefined);
   const id = useId();
   const [node, setNode] = useState<HTMLElement | null>(null);
   const open = useStore(popup.store, (state) => state.open);
   const payload = useStore(popup.store, (state) => state.payload) as Payload | undefined;
-  const trigger = useStore(popup.store, (state) => state.trigger);
   const phase = usePopupPhase(popup, open, node);
   const contentId = `${context?.id ?? id}-content`;
 
   useLayoutEffect(() => connectContent(popup, node), [popup, node]);
 
-  // Placed against the trigger (or its anchor) for as long as it shows.
-  useLayoutEffect(() => {
-    if (!node || phase === 'closed') {
-      return undefined;
-    }
-
-    return follow(
-      node,
-      () => anchor ?? popup.store.get().anchor ?? trigger,
-      { side, align, sideOffset, alignOffset, collisionPadding, arrowPadding },
-      () => changePopup(popup, false, { reason: 'anchor-hidden' }),
-    );
-  }, [
-    node,
-    phase,
-    popup,
-    anchor,
-    trigger,
+  usePlacement(popup, node, phase, anchor, {
     side,
     align,
     sideOffset,
     alignOffset,
     collisionPadding,
     arrowPadding,
-  ]);
+  });
 
   // Named by its title, or by the trigger without one, and described by its description.
   useLayoutEffect(() => {
@@ -434,14 +443,14 @@ export function PopoverContent<Payload = unknown>({
       return;
     }
 
-    const title = partOf(node, 'popover-title', `${contentId}-title`);
-    const description = partOf(node, 'popover-description', `${contentId}-description`);
+    const title = partOf(node, `${name}-title`, `${contentId}-title`);
+    const description = partOf(node, `${name}-description`, `${contentId}-description`);
 
     if (props['aria-label'] === undefined && props['aria-labelledby'] === undefined) {
-      const name = title?.id || popup.store.get().trigger?.id;
+      const label = title?.id || popup.store.get().trigger?.id;
 
-      if (name) {
-        node.setAttribute('aria-labelledby', name);
+      if (label) {
+        node.setAttribute('aria-labelledby', label);
       } else {
         node.removeAttribute('aria-labelledby');
       }
@@ -455,6 +464,31 @@ export function PopoverContent<Payload = unknown>({
       }
     }
   });
+
+  // With no trigger to give focus back to, it goes where it was: also when the panel leaves the page open.
+  const before = useRef<HTMLElement | null>(null);
+
+  useLayoutEffect(() => {
+    if (!node || !open) {
+      return undefined;
+    }
+
+    const page = node.ownerDocument;
+
+    if (page.activeElement instanceof HTMLElement && !node.contains(page.activeElement)) {
+      before.current = page.activeElement;
+    }
+
+    return () => {
+      const held = node.contains(page.activeElement);
+
+      queueMicrotask(() => {
+        if (held && !node.isConnected && page.activeElement === page.body) {
+          returnFocus(popup.store.get().trigger ?? before.current);
+        }
+      });
+    };
+  }, [node, open, popup]);
 
   // Focus moves in as it opens (not on hover), and back to the trigger as it closes.
   useLayoutEffect(() => {
@@ -482,25 +516,11 @@ export function PopoverContent<Payload = unknown>({
     ) {
       const [first] = popup.triggers;
 
-      (targetOf(finalFocus, node) ?? state.trigger ?? first)?.focus({ preventScroll: true });
+      returnFocus(targetOf(finalFocus, node) ?? state.trigger ?? first ?? before.current);
     }
   }, [node, phase, popup, initialFocus, finalFocus]);
 
-  // While open it hears Escape and a press outside.
-  useEffect(() => {
-    if (!open || !node?.ownerDocument.defaultView) {
-      return undefined;
-    }
-
-    return pushLayer(
-      {
-        popup,
-        escape: (event) => changePopup(popup, false, { reason: 'escape-key', event }),
-        outside: (event) => changePopup(popup, false, { reason: 'outside-press', event }),
-      },
-      node.ownerDocument.defaultView,
-    );
-  }, [open, node, popup]);
+  useDismissal(popup, open && dismissible, node);
 
   const closed = phase === 'closed';
 
@@ -516,7 +536,7 @@ export function PopoverContent<Payload = unknown>({
     hidden: closed || undefined,
     ...phaseAttributes(open, phase),
     'data-presentation': 'popover',
-    'data-slot': 'popover-content',
+    'data-slot': `${name}-content`,
     // Focus leaving for somewhere else on the page closes it; the window losing it doesn't.
     onBlur: (event: FocusEvent) => {
       const next = event.relatedTarget;
@@ -549,7 +569,7 @@ export function PopoverContent<Payload = unknown>({
 
   return renderElement(
     'div',
-    mergeProps(own, withLook(props), {
+    mergeProps(own, props, {
       ref: setNode,
       // A class that sets `display` doesn't show it while closed.
       style: (state: PopoverContentState<Payload>) => ({

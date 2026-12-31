@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import * as HeadlessPopover from '@ui-sdk/react/popover';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -26,7 +25,12 @@ import {
   DrawerContent,
   DrawerTitle,
 } from '../dist/components/drawer/drawer.js';
-import { HoverCard, HoverCardContent } from '../dist/components/hover-card/hover-card.js';
+import {
+  HoverCard,
+  HoverCardArrow,
+  HoverCardContent,
+  HoverCardTrigger,
+} from '../dist/components/hover-card/index.js';
 import {
   Menu,
   MenuContent,
@@ -117,17 +121,12 @@ test('Tooltip: the content and the arrow carry no class of the kit', () => {
   assert.doesNotMatch(html, /class=/);
 });
 
-// Tour stands on ui-sdk's Popover, not the kit's (which is the browser's popover now).
 test("Tour's title and description are its own slots, not the popover's", () => {
   const html = render(
-    HeadlessPopover.Popover,
-    { defaultOpen: true },
-    h(
-      HeadlessPopover.PopoverContent,
-      null,
-      h(TourTitle, null, 'Welcome'),
-      h(TourDescription, null, 'Three stops.'),
-    ),
+    'div',
+    null,
+    h(TourTitle, null, 'Welcome'),
+    h(TourDescription, null, 'Three stops.'),
   );
 
   assert.match(html, /<h2 [^>]*data-slot="tour-title"/);
@@ -242,6 +241,26 @@ test('HoverCard: the card carries no class of the kit', () => {
 
   assert.match(html, /data-slot="hover-card-content"/);
   assert.doesNotMatch(html, /popup-surface|w-80/);
+});
+
+test('HoverCard: the popover of the browser, in place, with a link for its trigger', () => {
+  const html = render(
+    HoverCard,
+    { defaultOpen: true },
+    h(HoverCardTrigger, { href: '/people/42' }, 'Ana Pop'),
+    h(HoverCardContent, null, h(HoverCardArrow), 'Teacher'),
+  );
+
+  assert.match(html, /<a [^>]*data-slot="hover-card-trigger"[^>]*href="\/people\/42"/);
+  assert.match(html, /<div popover="manual"[^>]*data-open=""[^>]*data-slot="hover-card-content"/);
+  assert.match(html, /<div aria-hidden="true" data-slot="hover-card-arrow">/);
+});
+
+test('HoverCard: closed, the card is not on the page, unless kept there hidden', () => {
+  const closed = (props) => render(HoverCard, null, h(HoverCardContent, props, 'Teacher'));
+
+  assert.equal(closed(null), '');
+  assert.match(closed({ keepMounted: true }), / hidden=""[^>]*data-closed=""/);
 });
 
 test('Toast: its row and icon carry no class of the kit; the icon tells its type', () => {
