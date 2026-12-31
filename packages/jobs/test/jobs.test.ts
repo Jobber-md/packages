@@ -962,8 +962,6 @@ describe('jobs', { skip }, () => {
   });
 
   test('rateLimit holds in all processes together, window after window', async () => {
-    const at: number[] = [];
-
     for (let i = 0; i < 7; i++) {
       // oxlint-disable-next-line no-await-in-loop
       await db.jobs().add('rated', {});
@@ -973,7 +971,7 @@ describe('jobs', { skip }, () => {
       Array.from({ length: 3 }, () => {
         const jobs = db.jobs();
 
-        jobs.handle('rated', async () => void at.push(Date.now()), {
+        jobs.handle('rated', async () => {}, {
           concurrency: 5,
           rateLimit: { runs: 3, perMs: 700 },
         });
@@ -981,12 +979,19 @@ describe('jobs', { skip }, () => {
         return jobs.start();
       }),
     );
-    await until(() => at.length === 3, 'the first window');
-    await sleep(200);
-    assert.equal(at.length, 3);
-    await until(() => at.length === 7, 'the rest');
+    await until(
+      async () => (await stateOf('rated')).every((state) => state === 'done'),
+      'all of them done',
+    );
 
-    // Three, three, one; the clocks' slack aside, a window apart.
+    // By the database's clock, as the windows are: a handler begins when the claim's answer has come,
+    // which on a busy machine is late by more than any slack.
+    const at = (await db.rows(`name = 'rated'`))
+      .map((row) => (row['started_at'] as Date).getTime())
+      .toSorted((a, b) => a - b);
+
+    // Three, three, one. A claim's time is its transaction's, a moment before it opens the window.
+    assert.equal(at.length, 7);
     assert.ok(at[3]! - at[0]! >= 600, `second window after ${String(at[3]! - at[0]!)} ms`);
     assert.ok(at[6]! - at[3]! >= 600, `third window after ${String(at[6]! - at[3]!)} ms`);
   });
