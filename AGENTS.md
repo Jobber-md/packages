@@ -4,7 +4,8 @@ React components (`packages/components`, `@jobber-space/components`), forms (`pa
 rich text editor on Tiptap (`packages/editor`, `@jobber-space/editor`), lint rules for the apps that use them (`packages/oxlint-plugin`, `@jobber-space/oxlint-plugin`, which the kit lints itself
 with, from source), the shared TypeScript, oxfmt and oxlint settings (`packages/config`, `@jobber-space/config`, the kit's own too, from source), texts in several languages (`packages/i18n`, `@jobber-space/i18n`, apart from the rest, and its Next.js side, `packages/i18n-next`, `@jobber-space/i18n-next`), the parts of a letter (`packages/email-components`,
 `@jobber-space/email-components`, apart from the rest too), how hard a password is to guess (`packages/password-strength`,
-`@jobber-space/password-strength`, apart too), small plain helpers (`packages/utils`, `@jobber-space/utils`, apart too), an HTTP API a resource at a time, its
+`@jobber-space/password-strength`, apart too), small plain helpers (`packages/utils`, `@jobber-space/utils`, apart too), a page's address through its zod schema (`packages/search-params`,
+`@jobber-space/search-params`, apart too), an HTTP API a resource at a time, its
 server and its client (`packages/api`, `@jobber-space/api`, apart too), background jobs on PostgreSQL (`packages/jobs`,
 `@jobber-space/jobs`, apart too), and the playground (`apps/playground`), published to npm under MIT by Jobber Space SRL. Each part has its own `AGENTS.md`:
 read the one of the part you change.
