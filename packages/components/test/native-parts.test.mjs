@@ -14,6 +14,12 @@ import {
 } from '../dist/components/accordion/index.js';
 import { Avatar, AvatarFallback, AvatarImage } from '../dist/components/avatar/index.js';
 import { Button } from '../dist/components/button/index.js';
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsibleTrigger,
+  createCollapsibleController,
+} from '../dist/components/collapsible/index.js';
 import { Field, FieldDescription, FieldError, FieldLabel } from '../dist/components/field/index.js';
 import { createInputController, Input } from '../dist/components/input/index.js';
 import {
@@ -202,6 +208,8 @@ test('a closed panel leaves the page, or stays hidden with keepMounted', () => {
     accordion({ keepMounted: true }),
     /hidden=""[^>]*data-slot="accordion-panel"[^>]*>.*Three/,
   );
+  // Findable too: what makes it so is set over `hidden` in the browser.
+  assert.match(accordion({ hiddenUntilFound: true }), /hidden=""[^>]*data-slot="accordion-panel"/);
 });
 
 test('a disabled accordion keeps its triggers focusable, said disabled', () => {
@@ -215,6 +223,49 @@ test('with collapsible off the one open trigger says it cannot be pressed', () =
   const html = accordion({ collapsible: false });
 
   assert.match(html, /aria-expanded="true" aria-disabled="true"/);
+});
+
+const collapsible = (props = {}, panel = {}) =>
+  renderToStaticMarkup(
+    h(
+      Collapsible,
+      props,
+      h(CollapsibleTrigger, { className: 'wide' }, 'Advanced'),
+      h(CollapsiblePanel, panel, 'Record calls'),
+    ),
+  );
+
+test('a collapsible trigger says whether its panel is open, and points at it', () => {
+  const html = collapsible({ defaultOpen: true });
+  const trigger = /<button [^>]*aria-expanded="true" aria-controls="([^"]+)"/.exec(html);
+
+  assert.ok(trigger);
+  assert.match(html, new RegExp(`id="${trigger[1]}"[^>]*data-slot="collapsible-panel"`));
+  assert.match(html, /<button [^>]*class="group wide"/);
+  assert.match(html, /<div data-open="" data-slot="collapsible">/);
+});
+
+test('a closed collapsible panel leaves the page, or stays hidden', () => {
+  assert.doesNotMatch(collapsible(), /Record calls|aria-controls/);
+
+  for (const panel of [{ keepMounted: true }, { hiddenUntilFound: true }]) {
+    assert.match(collapsible({}, panel), /hidden=""[^>]*data-slot="collapsible-panel"/);
+  }
+});
+
+test('a disabled collapsible keeps its trigger focusable, said disabled', () => {
+  const html = collapsible({ disabled: true, open: true });
+
+  assert.match(html, /<button [^>]*aria-disabled="true"/);
+  assert.doesNotMatch(html, /<button[^>]* disabled=""/);
+  assert.match(html, /Record calls/);
+});
+
+test('a collapsible controller on no page changes nothing', () => {
+  const controller = createCollapsibleController();
+
+  assert.equal(controller.isOpen(), false);
+  assert.equal(controller.open(), false);
 });
 
 const tabs = (props = {}) =>

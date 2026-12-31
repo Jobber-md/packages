@@ -2,20 +2,12 @@
 
 import { mergeProps, renderElement } from '@ui-sdk/react/primitive';
 import type { PartProps } from '@ui-sdk/react/primitive';
-import {
-  createContext,
-  use,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { createContext, use, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 
 import { withLook } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
+import { usePanel } from '#/utils/panel.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
 import type { Look } from '#/variants/variant-of.js';
@@ -565,109 +557,6 @@ export function AccordionTrigger({
   return <AccordionHeader render={<Heading />}>{trigger}</AccordionHeader>;
 }
 
-/*
- * Where a panel is in its motion: `starting` is on the page at height 0 (data-starting-style),
- * `opening` grows to its measured height, `open` is at `auto`; `closing` is held at its measured
- * height, `ending` shrinks to 0 (data-ending-style), and `closed` is out of the page or hidden.
- * The height is --accordion-panel-height, written on the element as it's measured: unset, the
- * panel is as tall as its content.
- */
-type Phase = 'starting' | 'opening' | 'open' | 'closing' | 'ending' | 'closed';
-
-const HEIGHT = '--accordion-panel-height';
-
-/** Waits for the element's transitions to end, unless the effect is cleaned up first. */
-function afterMotion(element: HTMLElement, then: () => void) {
-  let live = true;
-
-  // A frame first, so the transition the new attributes start is running when it's read.
-  const frame = requestAnimationFrame(() => {
-    void Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(
-      () => live && then(),
-    );
-  });
-
-  return () => {
-    live = false;
-    cancelAnimationFrame(frame);
-  };
-}
-
-/** Its height held at what it measures now, then the next phase a frame later. */
-function measureThen(element: HTMLElement, next: () => void) {
-  element.style.setProperty(HEIGHT, `${element.scrollHeight}px`);
-
-  const frame = requestAnimationFrame(next);
-
-  return () => cancelAnimationFrame(frame);
-}
-
-function usePanelMotion(
-  open: boolean,
-  instant: boolean,
-  panel: HTMLElement | null,
-  done: ((open: boolean) => void) | undefined,
-) {
-  const [phase, setPhase] = useState<Phase>(open ? 'open' : 'closed');
-  const [was, setWas] = useState(open);
-
-  // A new `open` starts the motion in the same render; find in page opens it at once.
-  if (open !== was) {
-    setWas(open);
-
-    if (open) {
-      setPhase(instant ? 'open' : 'starting');
-    } else {
-      setPhase(phase === 'closed' ? 'closed' : 'closing');
-    }
-  }
-
-  useLayoutEffect(() => {
-    if (!panel) {
-      return undefined;
-    }
-
-    if (phase === 'starting') {
-      return measureThen(panel, () => setPhase('opening'));
-    }
-
-    if (phase === 'closing') {
-      return measureThen(panel, () => setPhase('ending'));
-    }
-
-    if (phase === 'open' && instant) {
-      panel.style.removeProperty(HEIGHT);
-    }
-
-    return undefined;
-  }, [phase, panel, instant]);
-
-  useEffect(() => {
-    if (!panel) {
-      return undefined;
-    }
-
-    if (phase === 'opening') {
-      return afterMotion(panel, () => {
-        panel.style.removeProperty(HEIGHT);
-        setPhase('open');
-        done?.(true);
-      });
-    }
-
-    if (phase === 'ending') {
-      return afterMotion(panel, () => {
-        setPhase('closed');
-        done?.(false);
-      });
-    }
-
-    return undefined;
-  }, [phase, panel, done]);
-
-  return phase;
-}
-
 /** The item's content, in a padded div: its height is measured for the motion. */
 export function AccordionPanel({
   keepMounted: ownKeepMounted,
@@ -684,40 +573,17 @@ export function AccordionPanel({
   const accordion = useAccordion('AccordionPanel');
   const item = useItem('AccordionPanel');
   const { mayClose: _, ...state } = useItemState('AccordionPanel');
-  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
-  // Set by find in page, which opens the panel without the motion.
-  const [found, setFound] = useState(false);
-  const phase = usePanelMotion(state.open, found, panel, item.onOpenChangeComplete);
   const findable = ownHiddenUntilFound ?? accordion.hiddenUntilFound;
   const kept = findable || (ownKeepMounted ?? accordion.keepMounted);
-  const closed = phase === 'closed';
 
-  if (found && !state.open && closed) {
-    setFound(false);
-  }
-
-  // `hidden="until-found"` is set on the element: React writes `hidden` as a boolean, and since
-  // it never set it, it never takes it off either.
-  useLayoutEffect(() => {
-    if (!panel || !findable) {
-      return undefined;
-    }
-
-    if (closed) {
-      panel.setAttribute('hidden', 'until-found');
-    } else {
-      panel.removeAttribute('hidden');
-    }
-
-    const match = (event: Event) => {
-      setFound(true);
-      accordion.change(item.value, true, 'find-in-page', event);
-    };
-
-    panel.addEventListener('beforematch', match);
-
-    return () => panel.removeEventListener('beforematch', match);
-  }, [panel, closed, findable, accordion, item]);
+  const { setPanel, closed, attributes } = usePanel({
+    name: 'accordion',
+    open: state.open,
+    findable,
+    onFound: (event) => accordion.change(item.value, true, 'find-in-page', event),
+    onComplete: (open) => item.onOpenChangeComplete?.(open),
+    trigger: () => document.getElementById(item.triggerId),
+  });
 
   if (closed && !kept) {
     return null;
@@ -730,11 +596,9 @@ export function AccordionPanel({
         id: item.panelId,
         role: 'region',
         'aria-labelledby': item.triggerId,
-        hidden: closed && !findable ? true : undefined,
+        ...attributes,
         'data-slot': 'accordion-panel',
         ...stateAttributes(state),
-        'data-starting-style': phase === 'starting' ? '' : undefined,
-        'data-ending-style': phase === 'ending' ? '' : undefined,
         ...props,
         children: (current: AccordionItemState) => (
           <div data-slot="accordion-content">
