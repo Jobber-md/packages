@@ -123,6 +123,8 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 - **Tooltip, Popover, HoverCard, a tour's step and a chart's tooltip** are the kit's own, on `utils/popup.ts` (the
   controller, the layers, the phases) and `utils/place.ts` (the placement), with no ui-sdk popup behind them. What gives
   the focus back as it closes does it by `returnFocus`, so a hover card on the link it lands on stays closed.
+- **An Accordion's panel and a Collapsible's** open, close and are found by find in page on `utils/panel.ts` (the phases,
+  the measured height, `hidden="until-found"`), with no ui-sdk part behind them.
 - **No classes in the TSX.** No `@source` points an app's Tailwind at the kit, so a class written in a part would
   build no CSS and drop silently: `test/no-classes.test.mjs` holds it. A part's own element, a hidden
   text (`sr-only`) or a default icon takes a `data-slot`; what it needs to work has its rule in
