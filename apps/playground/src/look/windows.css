@@ -73,32 +73,35 @@
 
   /*
    * A body that scrolls between the title and the answers runs to the window's sides, so its scrollbar
-   * and its focus ring are along the edge and not through the text. A line shows where there is more.
+   * and its focus ring are along the edge and not through the text. A line shows where there is more, by
+   * how far it is scrolled, with no script; where the browser can't, or everything fits, there is none.
    */
-  :is([data-dialog-body], [data-drawer-body]) {
+  :is([data-slot='dialog-body'], [data-slot='drawer-body']) {
     margin-inline: calc(var(--popup-gutter, 0px) * -1);
     border-block: var(--border-width) solid transparent;
-    transition: border-color var(--transition-duration-fast) var(--ease-out);
+    /* A field at its very top or end keeps its focus's outline. */
+    padding: 0.125rem var(--popup-gutter, 0px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) transparent;
 
-    &[data-overflow-y]:not([data-at-y-start]) {
-      border-top-color: var(--border-neutral);
+    &:focus-visible {
+      outline-offset: -2px;
     }
 
-    &[data-overflow-y]:not([data-at-y-end]) {
-      border-bottom-color: var(--border-neutral);
-    }
-
-    & > [data-slot='scroll-area-viewport'] {
-      /* A field at its very top or end keeps its focus's outline. */
-      padding: 0.125rem var(--popup-gutter, 0px);
-
-      &:focus-visible {
-        outline-offset: -2px;
-      }
+    @supports (animation-timeline: scroll()) {
+      /* The shorthand sets the timeline and the duration back, so they come after it. */
+      animation:
+        look-line-start linear both,
+        look-line-end linear both;
+      animation-duration: auto;
+      animation-timeline: scroll(self y);
+      animation-range:
+        0 1px,
+        calc(100% - 1px) 100%;
     }
   }
 
-  [data-dialog-body] {
+  [data-slot='dialog-body'] {
     margin-top: 1.25rem;
   }
 
@@ -530,5 +533,17 @@
         display: none;
       }
     }
+  }
+}
+
+@keyframes look-line-start {
+  to {
+    border-top-color: var(--border-neutral);
+  }
+}
+
+@keyframes look-line-end {
+  from {
+    border-bottom-color: var(--border-neutral);
   }
 }

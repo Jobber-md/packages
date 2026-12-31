@@ -28,7 +28,7 @@
 
   /*
    * A drawer's sheet is a column no larger than the window. What is taller scrolls in the scroller,
-   * whole, or in the body when there is one (`data-drawer-body`), and then the title and the
+   * whole, or in the body when there is one (`drawer-body`), and then the title and the
    * actions stay in view. Only the scroller's children and theirs count: a dialog opened from the
    * drawer renders in place, inside it.
    */
@@ -54,7 +54,9 @@
     overscroll-behavior: contain;
   }
 
-  :where([data-slot='drawer-scroller']:has(> [data-drawer-body], > * > [data-drawer-body])) {
+  :where(
+    [data-slot='drawer-scroller']:has(> [data-slot='drawer-body'], > * > [data-slot='drawer-body'])
+  ) {
     overflow: hidden;
   }
 
@@ -82,22 +84,31 @@
     overscroll-behavior: contain;
   }
 
-  :where([data-slot='dialog-scroller']:has(> [data-dialog-body], > * > [data-dialog-body])) {
+  :where(
+    [data-slot='dialog-scroller']:has(> [data-slot='dialog-body'], > * > [data-slot='dialog-body'])
+  ) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
 
-  :where([data-dialog-body], [data-drawer-body]) {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
+  /* Positioned, so that what is placed absolutely in them (a hidden input, a badge) scrolls along. */
+  :where([data-slot='dialog-body'], [data-slot='drawer-body'], [data-slot='code-block-scroller']) {
+    position: relative;
   }
 
-  :where(:is([data-dialog-body], [data-drawer-body]) > [data-slot='scroll-area-viewport']) {
+  :where([data-slot='dialog-body'], [data-slot='drawer-body']) {
     flex: 1;
     min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* Text taller than its `maxHeight`, or wider than the block when it keeps its lines, scrolls. */
+  :where([data-slot='code-block-scroller']) {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior-x: contain;
   }
 
   /*

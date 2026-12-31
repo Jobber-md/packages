@@ -3,16 +3,11 @@
 import * as Headless from '@ui-sdk/react/dialog';
 import type { ComponentProps } from 'react';
 
-import {
-  ScrollArea,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from '#/components/scroll-area/scroll-area.js';
 import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import { ScrollBox } from '#/utils/scroll-box.js';
 import type { Look } from '#/variants/variant-of.js';
 
 export { createDialogController, DialogClose, DialogTrigger } from '@ui-sdk/react/dialog';
@@ -96,23 +91,17 @@ export function DialogDescription(props: Loose<ComponentProps<typeof Headless.Di
 /**
  * What scrolls, between `DialogHeader` and `DialogFooter`: with a body the popup is no
  * taller than the screen, the header and footer stay in view and only this part scrolls
- * (a dialog without one scrolls whole, as before). A hairline under the header and over
- * the footer shows while there is more that way; the keyboard scrolls it once focused.
- * `className` goes to the scroll area; lay the content out in a child of its own.
+ * (a dialog without one scrolls whole). The browser scrolls it, with its own scrollbar, and
+ * Tab stops at it while there is more to see and nothing in it takes the focus. The app's CSS
+ * draws the rest: `scrollbar-width`, `scrollbar-color`, and a line where there is more, by a
+ * `scroll(self)` timeline.
  *
  * A `<form>` around the header, body and footer keeps the column: give it
  * `flex min-h-0 flex-col` (or `contents`), or the body grows with its content and the
  * popup scrolls nowhere.
  */
-export function DialogBody({ children, ...props }: ComponentProps<typeof ScrollArea>) {
-  return (
-    <ScrollArea data-dialog-body="" {...props}>
-      <ScrollAreaViewport>{children}</ScrollAreaViewport>
-      <ScrollAreaScrollbar orientation="vertical">
-        <ScrollAreaThumb />
-      </ScrollAreaScrollbar>
-    </ScrollArea>
-  );
+export function DialogBody(props: ComponentProps<'div'>) {
+  return <ScrollBox data-slot="dialog-body" {...props} />;
 }
 
 /** The actions: the main one last, so it ends up on the right (and on top on a phone). */

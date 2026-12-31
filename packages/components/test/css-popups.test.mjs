@@ -21,6 +21,7 @@ import {
 } from '../dist/components/dialog/dialog.js';
 import {
   Drawer,
+  DrawerBody,
   DrawerCloseButton,
   DrawerContent,
   DrawerTitle,
@@ -181,7 +182,7 @@ test('Dialog: its size on the popup when given; the parts carry no class of the 
   assert.doesNotMatch(html, /data-size=/);
   assertClose(html, 'dialog');
   assert.match(html, /<div data-slot="dialog-scroller">/);
-  assert.match(html, /data-dialog-body=""/);
+  assert.match(html, /<div data-slot="dialog-body">Steps<\/div>/);
   assert.match(html, /class="mt-8"/);
   assert.doesNotMatch(html, /dialog-frame|modal-motion|popup-(body|header|footer|title)/);
   assert.match(
@@ -204,10 +205,16 @@ test('AlertDialog and Drawer: their parts carry no class of the kit', () => {
   const drawer = render(
     Drawer,
     { defaultOpen: true },
-    h(DrawerContent, null, h(DrawerTitle, null, 'Calls on 12 November')),
+    h(
+      DrawerContent,
+      null,
+      h(DrawerTitle, null, 'Calls on 12 November'),
+      h(DrawerBody, { className: 'mt-2' }, 'Calls'),
+    ),
   );
 
   assert.match(drawer, /<div data-slot="drawer-scroller">/);
+  assert.match(drawer, /<div data-slot="drawer-body" class="mt-2">Calls<\/div>/);
   assert.doesNotMatch(drawer, /popup-|max-h-sheet|rounded-t-xl/);
 });
 
