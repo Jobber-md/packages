@@ -60,7 +60,7 @@ export const own = (
     <Field layout="ledger" />
     <Input size="headline" />
     <InputGroup variant="ledger" />
-    <Alert tone="alarm" data-rule="double" />
+    <Alert tone="alarm" rule="double" />
   </>
 );
 
@@ -101,7 +101,11 @@ export const others = (
     {/* @ts-expect-error a variant this app has not */}
     <InputGroup variant="brand" />
     {/* @ts-expect-error a value this app's own axis has not */}
-    <Alert data-rule="single" />
+    <Alert rule="single" />
+    {/* @ts-expect-error an axis nobody named */}
+    <Alert ruled="double" />
+    {/* @ts-expect-error an axis this app named for another part */}
+    <Badge rule="double" />
     {/* @ts-expect-error an axis every part takes, and this app names no value for */}
     <Alert size="lg" />
   </>

@@ -54,7 +54,7 @@ export type ScrollAreaProps = Loose<ComponentProps<typeof Headless.ScrollArea>> 
  */
 export function ScrollArea({ orientation, label, children, ...props }: ScrollAreaProps) {
   return (
-    <Headless.ScrollArea {...defined(withLook(props))}>
+    <Headless.ScrollArea {...defined(withLook('scroll-area', props))}>
       {orientation ? (
         <>
           <ScrollAreaViewport {...(label ? { role: 'region', 'aria-label': label } : {})}>

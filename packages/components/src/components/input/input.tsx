@@ -26,5 +26,5 @@ export type InputProps = Omit<TextControlProps<'input'>, 'size'> & Look<'input'>
  * `data-required`.
  */
 export function Input(props: InputProps) {
-  return <InputPart {...withLook(props)} slot="input" />;
+  return <InputPart {...withLook('input', props)} slot="input" />;
 }

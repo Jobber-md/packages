@@ -35,7 +35,7 @@ export type ContentsProps = ContentsOptions & PartProps<'nav'> & Look<'contents'
 export function Contents({ offset, ...props }: ContentsProps) {
   const handle = usePrimitive(contents, { offset });
 
-  return usePart(handle, 'root', {}, withLook(props), 'nav');
+  return usePart(handle, 'root', {}, withLook('contents', props), 'nav');
 }
 
 /** What the contents are called, seen above the links; give it an `id` for `aria-labelledby`. */

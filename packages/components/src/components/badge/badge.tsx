@@ -13,5 +13,5 @@ export interface BadgeProps extends Loose<PartProps<'span'>>, Look<'badge'> {}
  * `className` of the app's sits above it.
  */
 export function Badge({ render, ...props }: BadgeProps) {
-  return renderElement('span', { ...withLook(props), 'data-slot': 'badge' }, render);
+  return renderElement('span', { ...withLook('badge', props), 'data-slot': 'badge' }, render);
 }

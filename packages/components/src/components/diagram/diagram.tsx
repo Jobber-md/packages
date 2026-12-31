@@ -183,7 +183,7 @@ export function Diagram({
 
   return (
     <ApiContext value={handle.api}>
-      {usePart(handle, 'root', {}, withLook(props), 'div')}
+      {usePart(handle, 'root', {}, withLook('diagram', props), 'div')}
     </ApiContext>
   );
 }

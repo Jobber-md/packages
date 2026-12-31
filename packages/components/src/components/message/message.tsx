@@ -47,7 +47,7 @@ export type MessageProps = MessagePartProps<'div'> & Look<'message'>;
  * its list.
  */
 export function Message({ render, ...props }: MessageProps) {
-  return renderElement('div', { ...withLook(props), 'data-slot': 'message' }, render);
+  return renderElement('div', { ...withLook('message', props), 'data-slot': 'message' }, render);
 }
 
 /** Who says it, over the first message of their run. */
@@ -73,7 +73,7 @@ export function MessageBubble({ current, render, ...props }: MessageBubbleProps)
         'data-current': current ? '' : undefined,
         'aria-current': current ? 'true' : undefined,
       },
-      withLook(props),
+      withLook('message-bubble', props),
       { 'data-slot': 'message-bubble' },
     ),
     render,

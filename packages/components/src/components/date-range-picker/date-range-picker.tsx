@@ -436,7 +436,7 @@ export function DateRangePickerButton({
       // ui-sdk's trigger under a slot of its own: its trigger slot is the box's calendar button's.
       render: (
         <Headless.DatePickerTrigger
-          {...defined({ ...withLook(props), children })}
+          {...defined({ ...withLook('date-picker-group', props), children })}
           render={withSlot('date-range-picker-button', 'button', render)}
         />
       ),

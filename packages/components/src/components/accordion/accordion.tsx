@@ -397,7 +397,7 @@ export function Accordion<Value extends string = string>({
           'data-slot': 'accordion',
           'data-orientation': 'vertical',
           'data-disabled': disabled ? '' : undefined,
-          ...withLook(props),
+          ...withLook('accordion', props),
         },
         render,
         state,

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 
+import { takeLook } from '#/sdk/look.js';
 import type { Look } from '#/variants/variant-of.js';
 
 /**
@@ -8,23 +9,16 @@ import type { Look } from '#/variants/variant-of.js';
  * loading region itself with aria-busy. No hooks, so server components render it.
  * Its look is the app's CSS, by `data-variant`.
  */
-export function Skeleton({
-  variant,
-  tone,
-  size,
-  layout,
-  ...props
-}: ComponentProps<'div'> & Look<'skeleton'>) {
+export function Skeleton(props: ComponentProps<'div'> & Look<'skeleton'>) {
+  const [look, rest] = takeLook('skeleton', props);
+
   return (
     <div
       data-slot="skeleton"
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-      data-layout={layout}
+      {...look}
       aria-hidden
       // Over its own look: a part's skeleton (`button-skeleton`) is this one with that part's size.
-      {...props}
+      {...rest}
     />
   );
 }

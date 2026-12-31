@@ -47,7 +47,7 @@ export function Textarea({
   render,
   ...props
 }: TextareaProps) {
-  const { props: own, state, element } = useTextControl<'textarea'>(withLook(props));
+  const { props: own, state, element } = useTextControl<'textarea'>(withLook('textarea', props));
 
   useMeasuredHeight(element, autoResize);
 

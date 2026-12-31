@@ -53,7 +53,7 @@ export function ChartLine({
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         style={{ ...plotVars(max, min), ...style }}
-        {...withLook(props)}
+        {...withLook('chart-line', props)}
       >
         <path
           data-slot="chart-line-path"

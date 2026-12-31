@@ -347,7 +347,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
           <SidebarNavElement
             handle={handle}
             data-side={side}
-            {...withLook({ ...props, variant: undefined })}
+            {...withLook('sidebar', { ...props, variant: undefined })}
           >
             {pages ? (
               <LabelContext value={props['aria-label']}>
@@ -370,7 +370,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
         handle={handle}
         data-side={side}
         data-collapsible={collapsible}
-        {...withLook(props)}
+        {...withLook('sidebar', props)}
       >
         {children}
       </SidebarPanels>
@@ -382,7 +382,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
       handle={handle}
       data-side={side}
       data-collapsible={collapsible}
-      {...withLook(props)}
+      {...withLook('sidebar', props)}
     >
       {children}
     </SidebarNavElement>
@@ -419,7 +419,7 @@ export interface SidebarInsetProps extends ComponentProps<'main'>, Look<'sidebar
 export function SidebarInset(props: SidebarInsetProps) {
   const { side } = useSidebarContext();
 
-  return <main data-slot="sidebar-inset" data-side={side} {...withLook(props)} />;
+  return <main data-slot="sidebar-inset" data-side={side} {...withLook('sidebar-inset', props)} />;
 }
 
 /* The <nav>, the primitive's root (`data-slot="sidebar"`): beside the page or in the drawer. */

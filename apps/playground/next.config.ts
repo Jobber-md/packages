@@ -1,6 +1,8 @@
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
 
+import { withVariants } from '@jobber-space/components/next';
+
 /*
  * The playground of @jobber-space/components: a page per component, in
  * English only, for local development and for agents' checks. It has no build and no image:
@@ -45,4 +47,5 @@ const config: NextConfig = {
  */
 const withMDX = createMDX();
 
-export default withMDX(config);
+// The playground's variants, so that a part takes an axis of its own (a Badge's `rounded`) as a prop.
+export default withVariants(withMDX(config), './src/variants.ts');

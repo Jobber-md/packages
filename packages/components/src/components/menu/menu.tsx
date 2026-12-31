@@ -88,7 +88,7 @@ export function MenuContent<Payload = unknown>({
     <Headless.MenuContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('menu-content', props))}
     />
   );
 }
@@ -265,7 +265,7 @@ export function MenuSubmenuContent<Payload = unknown>({
     <Headless.MenuSubContent<Payload>
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('menu-content', props))}
     />
   );
 }

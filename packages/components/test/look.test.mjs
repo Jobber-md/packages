@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -84,6 +85,27 @@ const parts = {
   tree: { name: 'Tree', props: { 'aria-label': 'Files' } },
 };
 
+/*
+ * An app's lists, with an axis of its own on every part, in the place of the kit's empty ones, as its
+ * bundler puts them there (`withVariants`). Before a part is loaded, which reads them once.
+ */
+const lists = Object.fromEntries(
+  Object.entries(parts).map(([component, { slot = component }]) => [
+    slot,
+    { density: ['compact'] },
+  ]),
+);
+
+registerHooks({
+  resolve: (specifier, context, next) =>
+    specifier === '@jobber-space/components/app-variants'
+      ? {
+          url: `data:text/javascript,${encodeURIComponent(`export const variants = ${JSON.stringify(lists)}`)}`,
+          shortCircuit: true,
+        }
+      : next(specifier, context),
+});
+
 /** Those whose element stands in a root of theirs, or in the browser alone; their props are typed. */
 const inside = [
   'alert-dialog',
@@ -110,7 +132,7 @@ const look = {
   tone: 'danger',
   size: 'lg',
   layout: 'inline',
-  'data-density': 'compact',
+  density: 'compact',
 };
 const written = ['data-variant="quiet"', 'data-tone="danger"', 'data-size="lg"'];
 
@@ -128,12 +150,11 @@ test("a part writes the four axes and one of the app's own on its slot", async (
     // A Diagram's `layout` places its nodes.
     const layout = component === 'diagram' ? [] : ['data-layout="inline"'];
 
-    // A PhoneInput gives its attributes to its input, so its type takes no axis of an app's own.
-    const own = component === 'phone-input' ? [] : ['data-density="compact"'];
-
-    for (const attribute of [...written, ...layout, ...own]) {
+    for (const attribute of [...written, ...layout, 'data-density="compact"']) {
       assert.ok(element.includes(attribute), `${component}: no ${attribute} in ${element || html}`);
     }
+
+    assert.doesNotMatch(html, / density=/, component);
   }
 });
 
@@ -157,13 +178,68 @@ test('every component with an element of its own takes a look', () => {
   );
 });
 
-test('a look given by hand gives way to the prop, a passed axis of its own does not', async () => {
+test('a look given by hand gives way to the prop', async () => {
   const { Alert } = await load('alert');
-  const html = renderToStaticMarkup(
-    h(Alert, { tone: 'danger', 'data-tone': 'info', 'data-size': 'lg', 'data-density': 'compact' }),
-  );
+  const byHand = { 'data-tone': 'info', 'data-size': 'lg', 'data-density': 'airy' };
+  const html = renderToStaticMarkup(h(Alert, { tone: 'danger', density: 'compact', ...byHand }));
 
   assert.equal(html, '<div data-slot="alert" data-tone="danger" data-density="compact"></div>');
+});
+
+test("an axis of the app's own is one part's, and a prop of that name another's", async () => {
+  const { AlertTitle } = await load('alert');
+  const { AvatarGroupCount } = await load('avatar');
+
+  assert.match(renderToStaticMarkup(h(AlertTitle, { density: 'x' })), / density="x"/);
+  assert.match(renderToStaticMarkup(h(AvatarGroupCount, { density: 'x' })), / data-density="x"/);
+});
+
+test("a tab shows its Tabs' look, an axis of the app's own too", async () => {
+  const { Tabs, TabsList, TabsTab } = await load('tabs');
+  const html = renderToStaticMarkup(
+    h(
+      Tabs,
+      { size: 'lg', density: 'compact' },
+      h(TabsList, { 'aria-label': 'Views' }, h(TabsTab, { value: 'a' }, 'A')),
+    ),
+  );
+  const tab = html.match(/<button[^>]*data-slot="tabs-tab"[^>]*>/)?.[0] ?? '';
+
+  assert.match(tab, /data-size="lg"/);
+  assert.match(tab, /data-density="compact"/);
+});
+
+test('the check of the taken names reads every component', () => {
+  const check = readFileSync(new URL('../checks/prop-names.ts', import.meta.url), 'utf8');
+  // Drawn as an <svg>, whose attributes the list leaves out.
+  const drawings = ['chart-line', 'spinner'];
+
+  assert.deepEqual(
+    readdirSync(new URL('../src/components/', import.meta.url)).filter(
+      (component) => !check.includes(`/components/${component}'`),
+    ),
+    drawings,
+  );
+});
+
+/* The popups, which no server renders open, are held to it here. */
+test('a part reads its axes under the slot its props are typed by', () => {
+  const src = new URL('../src/components/', import.meta.url);
+  const wrong = [];
+
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' });
+
+  for (const file of files.filter((name) => name.endsWith('.tsx'))) {
+    const source = readFileSync(new URL(file, src), 'utf8');
+
+    for (const [call, slot] of source.matchAll(/\b(?:with|take)Look\((?:'([^']*)')?/g)) {
+      if (slot === undefined || !source.includes(`Look<'${slot}'>`)) {
+        wrong.push(`${file}: ${call}`);
+      }
+    }
+  }
+
+  assert.deepEqual(wrong, []);
 });
 
 test("a part's skeleton keeps that part's size", async () => {

@@ -23,7 +23,7 @@ export interface StatusProps extends ComponentProps<'span'>, Look<'status'> {}
  * Its look is the app's CSS, by the root's and the indicator's `data-*`.
  */
 export function Status(props: StatusProps) {
-  return <span {...withLook(props)} data-slot="status" />;
+  return <span {...withLook('status', props)} data-slot="status" />;
 }
 
 export interface StatusIndicatorProps
@@ -37,5 +37,5 @@ export interface StatusIndicatorProps
  * says the same.
  */
 export function StatusIndicator(props: StatusIndicatorProps) {
-  return <span aria-hidden {...withLook(props)} data-slot="status-indicator" />;
+  return <span aria-hidden {...withLook('status-indicator', props)} data-slot="status-indicator" />;
 }

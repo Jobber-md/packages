@@ -146,7 +146,7 @@ export type SelectTriggerProps = Loose<ComponentProps<typeof Headless.SelectTrig
  */
 export function SelectTrigger({ placeholder, children, ...props }: SelectTriggerProps) {
   return (
-    <Headless.SelectTrigger {...defined(withLook(props))}>
+    <Headless.SelectTrigger {...defined(withLook('select-trigger', props))}>
       {children ?? (
         <>
           <SelectValue placeholder={placeholder} />
@@ -256,7 +256,7 @@ export function SelectContent({
     <Headless.SelectContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('select-content', props))}
     />
   );
 }

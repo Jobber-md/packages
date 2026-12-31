@@ -107,7 +107,7 @@ export function CommandTitle({
  * rendered, and `pendingAnnouncement` while a command's action runs.
  */
 export function Command(props: Loose<ComponentProps<typeof Headless.Command>> & Look<'command'>) {
-  return <Headless.Command {...defined(withLook(props))} />;
+  return <Headless.Command {...defined(withLook('command', props))} />;
 }
 
 /** The field's row at the top: an icon, then `CommandInput`. */

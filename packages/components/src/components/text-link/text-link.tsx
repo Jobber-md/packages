@@ -16,5 +16,5 @@ type TextLinkProps = Loose<PartProps<'a'>> & Look<'text-link'>;
  * last, so as another part's element (a trigger's) it keeps its own look.
  */
 export function TextLink({ render, ...rest }: TextLinkProps) {
-  return renderElement('a', { ...withLook(rest), 'data-slot': 'text-link' }, render);
+  return renderElement('a', { ...withLook('text-link', rest), 'data-slot': 'text-link' }, render);
 }

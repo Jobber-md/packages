@@ -387,7 +387,7 @@ function partOf(popover: HTMLElement, slot: string, id: string): HTMLElement | n
  * `className` of the app's sits above it. It leaves the page while closed, unless `keepMounted`.
  */
 export function PopoverContent<Payload = unknown>(props: PopoverContentProps<Payload>) {
-  return <PopoverPanel<Payload> name="popover" {...withLook(props)} />;
+  return <PopoverPanel<Payload> name="popover" {...withLook('popover-content', props)} />;
 }
 
 type PopoverPanelProps<Payload> = Omit<

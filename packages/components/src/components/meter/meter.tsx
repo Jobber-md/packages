@@ -127,7 +127,7 @@ export function Meter({
         : text || undefined,
       'aria-labelledby': named ? undefined : labelId,
       'data-slot': 'meter',
-      ...withLook(props),
+      ...withLook('meter', props),
       style: (state: MeterState) => ({
         '--meter-value': `${roundPercent(percent)}%`,
         ...(typeof style === 'function' ? style(state) : style),

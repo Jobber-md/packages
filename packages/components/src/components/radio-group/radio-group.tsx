@@ -358,7 +358,7 @@ export function RadioGroup<Value extends string = string>({
     'data-disabled': off ? '' : undefined,
     'data-readonly': readOnly ? '' : undefined,
     'data-required': required ? '' : undefined,
-    ...mergeProps({ ref: base.attach }, withLook(props)),
+    ...mergeProps({ ref: base.attach }, withLook('radio-group', props)),
     // The label of its Field presses the group, which hands the focus on.
     onClick: (event: MouseEvent<HTMLDivElement>) => {
       onClick?.(event);

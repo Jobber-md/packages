@@ -344,7 +344,7 @@ export function AudioPlayer({
   };
 
   // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
-  const look = { 'data-compact': compact ? '' : undefined, ...withLook(axes) };
+  const look = { 'data-compact': compact ? '' : undefined, ...withLook('audio-player', axes) };
 
   return usePart(
     handle,

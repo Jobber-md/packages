@@ -56,7 +56,7 @@ const GROUP_WIDTH = 'calc(0.72 / var(--chart-count, 1) * 100%)';
  * ```
  */
 export function ChartColumns(props: ComponentProps<'div'> & Look<'chart-columns'>) {
-  return <div data-slot="chart-columns" aria-hidden {...withLook(props)} />;
+  return <div data-slot="chart-columns" aria-hidden {...withLook('chart-columns', props)} />;
 }
 
 export interface ChartColumnGroupProps extends ComponentProps<'div'> {

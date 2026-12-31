@@ -164,20 +164,25 @@ test("an axis of the app's own is held to its rules as the four are", () => {
 
 test('an axis of its own is on the part it is written on, not on what shows its four', () => {
   const css = `[data-slot='tabs-tab'][data-density='compact'] {}
-    [data-slot='tabs-tab'][data-size='sm'] {} [data-slot='combobox-chips'][data-density='airy'] {}`;
+    [data-slot='tabs-list'][data-density='airy'] {} [data-slot='combobox-chips'][data-density='airy'] {}`;
   const lists = {
-    tabs: { size: ['sm'], density: ['compact'] },
+    tabs: { density: ['compact', 'airy'] },
     'combobox-input': { density: ['airy'] },
   };
 
-  assert.deepEqual(checkVariants(lists, css), ["tabs: no rule for [data-density='compact']"]);
+  // A tab has all its Tabs' axes, the list its variant alone.
+  assert.deepEqual(checkVariants(lists, css), ["tabs: no rule for [data-density='airy']"]);
 });
 
-test('a name that is a state, or no attribute, is no axis', () => {
+test("a name that is a state, a prop's or no attribute is no axis", () => {
   const css = `[data-slot='alert'][data-open] {} [data-slot='alert'][data-side='left'] {}`;
 
-  assert.deepEqual(checkVariants({ alert: { side: ['left'], rowGap: ['wide'] } }, css), [
-    "alert: data-side is a state's, so 'side' can't be an axis",
-    "alert: 'rowGap' can't be an axis, as data-* is written in kebab-case",
-  ]);
+  assert.deepEqual(
+    checkVariants({ alert: { side: ['left'], title: ['large'], rowGap: ['wide'] } }, css),
+    [
+      "alert: data-side is a state's, so 'side' can't be an axis",
+      "alert: 'title' is a prop's name already, so it can't be an axis",
+      "alert: 'rowGap' can't be an axis, as data-* is written in kebab-case",
+    ],
+  );
 });

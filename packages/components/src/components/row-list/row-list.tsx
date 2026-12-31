@@ -42,7 +42,7 @@ export type RowListProps = RowPartProps<'ul'> & Look<'row-list'>;
  * look is the app's CSS, by the root's `data-variant`, which the rows read by selector.
  */
 export function RowList({ render, ...props }: RowListProps) {
-  return renderElement('ul', { ...withLook(props), 'data-slot': 'row-list' }, render);
+  return renderElement('ul', { ...withLook('row-list', props), 'data-slot': 'row-list' }, render);
 }
 
 export function Row({ render, ...props }: RowPartProps<'li'>) {

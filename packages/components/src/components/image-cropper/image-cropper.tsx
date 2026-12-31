@@ -74,7 +74,7 @@ export type ImageCropperProps = Loose<ComponentProps<typeof Headless.ImageCroppe
  * "resize handle") and the selection's `aria-valuetext` ("300 by 300 pixels, at 50, 0").
  */
 export function ImageCropper(props: ImageCropperProps) {
-  return <Headless.ImageCropper {...defined(withLook(props))} />;
+  return <Headless.ImageCropper {...defined(withLook('image-cropper', props))} />;
 }
 
 type HeadlessViewportProps = ComponentProps<typeof Headless.ImageCropperViewport>;

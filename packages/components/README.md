@@ -76,27 +76,40 @@ but where they had one: the CSS reaches them from the root, `[data-slot='alert']
 A component's props have the type (`ButtonProps['size']`), and so has the slot: `Look<'button'>['size']`, from
 `@jobber-space/components/variants`.
 
-**An axis of the app's own** is named in the same list, and written as the attribute it is:
+**An axis of the app's own** is a prop too, by the name the list gives it. The app says once where its list is, in
+`next.config.ts`:
 
 ```ts
-alert: { tone: ['danger'], density: ['compact', 'airy'] },
+import { withVariants } from '@jobber-space/components/next';
+
+export default withVariants(config, './src/variants.ts'); // its path from the app's folder
+```
+
+```ts
+badge: { tone: ['danger'], rounded: ['none', 'full'] },
 ```
 
 ```tsx
-<Alert tone="danger" data-density="compact">
+<Badge tone="danger" rounded="full">
 ```
 
 ```css
-[data-slot='alert'][data-density='compact'] {
+[data-slot='badge'][data-rounded='full'] {
 }
 ```
 
-`data-density="compcat"` is a type error. The name is lower case and none of those a part writes a state by (`open`,
-`side`): `checkVariants` says so. What no type sees, since JSX takes any `data-*`, is an axis nobody named
-(`data-densty`), or one named for another part.
+Then a new axis is a line in the list and a rule in the CSS, as a new value is, for any component. `rounded="ful"`, a
+misspelled `roundd` and a `rounded` on a part the list doesn't name it for are type errors. The name is lower case, none of
+those a part writes a state by (`open`, `side`) and none of a prop's (`title`, `width`): `checkVariants` says so.
 
-Two parts take less: a Diagram's `layout` is how its nodes are placed, no look, and a PhoneInput has the four alone, since
-an attribute given to it is its input's.
+`withVariants` is for Turbopack, and takes a config that is a function as well (`withVariants(withI18n(…), …)`). The parts read
+the names of the axes from the list as they run, on the server and in the browser, since a type is gone by then: with no
+`withVariants` the four axes work, and one of the app's own reaches the page as a stray attribute, `rounded="full"`, which the
+part says in the console in development. Another bundler does the same with an alias from
+`@jobber-space/components/app-variants` to the file, which exports the lists as `variants`; so does a test that renders the
+parts in Node, by a hook (`registerHooks`).
+
+A Diagram takes one less: its `layout` is how its nodes are placed, no look.
 
 No type sees whether a value has its rule in the CSS, so a test does. `checkVariants` names each value with no rule, and
 each rule for a value nobody can write:
@@ -121,7 +134,7 @@ that names no slot (`[data-size='xs']`) counts for any part, so it can hide a pa
 
 The slot is the one the attribute is on: `dialog-content` for a dialog's size, `chip-group` for its chips' look,
 `select-trigger`, `date-picker-group`. Tabs are `tabs`, whose list, tab and indicator each have the attributes. A part that shows
-another's variant counts as it, for the four axes: a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
+another's variant counts as it, for the four axes (a `tabs-tab` for the app's own too): a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
 
 What isn't a look is a prop of its own, the same in every app: an AudioPlayer's `compact`, a CodeBlockContent's
 `maxHeight`, the `side` a sidebar stands at.

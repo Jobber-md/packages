@@ -36,7 +36,7 @@ export function CommandTrigger({
 }: ComponentProps<typeof HeadlessDialog.DialogTrigger> & Look<'command-trigger'>) {
   return (
     <HeadlessDialog.DialogTrigger
-      {...defined(withLook(props))}
+      {...defined(withLook('command-trigger', props))}
       // ui-sdk's slot is `dialog-trigger`, which a dialog's own trigger keeps: ours (sdk/with-slot.ts).
       render={withSlot('command-trigger', 'button', render)}
     />

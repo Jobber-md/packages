@@ -51,7 +51,7 @@ export function DateInput({ locale, children, ...props }: DateInputProps) {
   const language = useLocale(locale);
 
   return (
-    <Headless.DateInput {...defined(withLook(props))} locale={language}>
+    <Headless.DateInput {...defined(withLook('date-input', props))} locale={language}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <DateInputSegment key={segment.key} segment={segment} />))}

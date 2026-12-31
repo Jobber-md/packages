@@ -91,7 +91,7 @@ export function AutocompleteInput({
 }: AutocompleteInputProps) {
   const inGroup = use(InGroupContext);
 
-  const input = <Headless.AutocompleteInput {...defined(withLook(props))} />;
+  const input = <Headless.AutocompleteInput {...defined(withLook('autocomplete-input', props))} />;
 
   if (inGroup || (!showClear && !showTrigger)) {
     return input;
@@ -157,7 +157,7 @@ export function AutocompleteContent({
     <Headless.AutocompleteContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('autocomplete-content', props))}
     />
   );
 }

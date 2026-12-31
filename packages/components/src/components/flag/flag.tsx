@@ -31,7 +31,7 @@ export function Flag({ code, ...props }: FlagProps) {
   const svg = flags?.[code.toUpperCase()];
 
   return (
-    <span data-slot="flag" aria-hidden {...withLook(props)}>
+    <span data-slot="flag" aria-hidden {...withLook('flag', props)}>
       {svg ? <img data-slot="flag-image" src={flagSource(svg)} alt="" /> : null}
     </span>
   );

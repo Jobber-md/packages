@@ -28,6 +28,10 @@
   },
   "exports": {
     "./required.css": "./src/styles/required.css",
+    "./app-variants": {
+      "types": "./dist/app-variants/index.d.ts",
+      "default": "./dist/app-variants/index.js"
+    },
     "./async-options": {
       "types": "./dist/async-options/index.d.ts",
       "default": "./dist/async-options/index.js"
@@ -55,6 +59,10 @@
     "./locale": {
       "types": "./dist/locale/index.d.ts",
       "default": "./dist/locale/index.js"
+    },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
     },
     "./preferences": {
       "types": "./dist/preferences/index.d.ts",

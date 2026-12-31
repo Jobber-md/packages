@@ -61,7 +61,7 @@ export type FieldProps = Loose<HeadlessFieldProps> & Look<'field'>;
  * (`noValidate`) never has.
  */
 export function Field(props: FieldProps) {
-  return <Headless.Field {...defined(withLook(props))} />;
+  return <Headless.Field {...defined(withLook('field', props))} />;
 }
 
 /** Fields one under another; a responsive field inside switches to a row by this group's width. */

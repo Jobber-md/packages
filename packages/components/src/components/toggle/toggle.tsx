@@ -17,5 +17,5 @@ export type { ToggleController } from '@ui-sdk/react/toggle';
  * segment. Its look is the app's CSS, which reads the group around it.
  */
 export function Toggle(props: Loose<ComponentProps<typeof Headless.Toggle>> & Look<'toggle'>) {
-  return <Headless.Toggle {...defined(withLook(props))} />;
+  return <Headless.Toggle {...defined(withLook('toggle', props))} />;
 }

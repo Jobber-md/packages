@@ -50,7 +50,7 @@ export type OTPInputProps = Loose<HeadlessOTPInputProps> &
  */
 export function OTPInput({ groups, children, ...props }: OTPInputProps) {
   return (
-    <Headless.OTPInput {...defined(withLook(props))}>
+    <Headless.OTPInput {...defined(withLook('otp-input', props))}>
       {children ?? <OTPInputSlots groups={groups ?? [props.maxLength ?? 6]} />}
     </Headless.OTPInput>
   );

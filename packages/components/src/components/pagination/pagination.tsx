@@ -57,7 +57,7 @@ export function Pagination({
   ...props
 }: Loose<ComponentProps<typeof Headless.Pagination>> & Look<'pagination'>) {
   return (
-    <Headless.Pagination {...defined(withLook(props))}>
+    <Headless.Pagination {...defined(withLook('pagination', props))}>
       {children ?? <PaginationList />}
     </Headless.Pagination>
   );

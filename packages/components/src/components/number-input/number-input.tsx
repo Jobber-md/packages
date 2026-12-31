@@ -70,7 +70,7 @@ export function NumberInputScrubArea(props: Loose<HeadlessScrubAreaProps>) {
 type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 
 export function NumberInputGroup(props: Loose<HeadlessGroupProps> & Look<'number-input-group'>) {
-  return <Headless.NumberInputGroup {...defined(withLook(props))} />;
+  return <Headless.NumberInputGroup {...defined(withLook('number-input-group', props))} />;
 }
 
 type HeadlessControlProps = ComponentProps<typeof Headless.NumberInputControl>;

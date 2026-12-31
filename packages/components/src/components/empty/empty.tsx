@@ -44,7 +44,7 @@ export interface EmptyProps extends ComponentProps<'div'>, Look<'empty'> {
  * Its look is the app's CSS, by the root's `data-*`, which the parts read by selector.
  */
 export function Empty({ fill = false, ...props }: EmptyProps) {
-  return <div data-slot="empty" {...(fill && { 'data-fill': '' })} {...withLook(props)} />;
+  return <div data-slot="empty" {...(fill && { 'data-fill': '' })} {...withLook('empty', props)} />;
 }
 
 /**

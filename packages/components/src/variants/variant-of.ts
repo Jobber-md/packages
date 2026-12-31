@@ -40,9 +40,9 @@ type OwnAxis<Slot extends string> =
   Variants extends Record<Slot, infer Lists> ? Exclude<keyof Lists & string, LookAxis> : never;
 
 /**
- * How a part looks, as its props: the four axes, and each of the app's own as the attribute it is on
- * the element (`<Alert data-density="compact">`), since only the app knows its name. All of them take
- * the values the app named for the part's `data-slot`, and an axis it named none for takes nothing.
+ * How a part looks, as its props: the four axes, and each of the app's own by its name
+ * (`<Alert density="compact">`), which `withVariants` tells the parts. All of them take the values the
+ * app named for the part's `data-slot`, and an axis it named none for takes nothing.
  */
 export type Look<Slot extends string> = {
   /** How it looks, by the app's names: the slot's own look without one. */
@@ -53,4 +53,4 @@ export type Look<Slot extends string> = {
   size?: Given<SlotVariant<Slot, 'size'>>;
   /** How its parts are laid out, by the app's names. */
   layout?: Given<SlotVariant<Slot, 'layout'>>;
-} & { [Axis in OwnAxis<Slot> as `data-${Axis}`]?: Given<SlotVariant<Slot, Axis>> };
+} & { [Axis in OwnAxis<Slot>]?: Given<SlotVariant<Slot, Axis>> };

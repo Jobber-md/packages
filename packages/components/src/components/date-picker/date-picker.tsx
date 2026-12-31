@@ -159,7 +159,7 @@ export function DatePickerGroup({ children, ...props }: DatePickerGroupProps) {
     'group',
     {},
     {
-      render: <div {...withLook(props)} />,
+      render: <div {...withLook('date-picker-group', props)} />,
       children: (state) => (
         <>
           {/* Before the fields, so the calendar button is the box's last part and rounds its corner. */}
@@ -290,7 +290,7 @@ export function DatePickerContent({
           anchor={anchor}
           sideOffset={sideOffset}
           collisionPadding={collisionPadding}
-          {...defined({ ...withLook(props), children })}
+          {...defined({ ...withLook('date-picker-content', props), children })}
           ref={(element: HTMLDivElement | null) => {
             own.current = element;
 

@@ -40,7 +40,9 @@ export function Tree<Mode extends Headless.TreeMode = 'single'>({
   ...props
 }: Loose<ComponentProps<typeof Headless.Tree<Mode>>> & Look<'tree'>) {
   return (
-    <Headless.Tree<Mode> {...defined<ComponentProps<typeof Headless.Tree<Mode>>>(withLook(props))}>
+    <Headless.Tree<Mode>
+      {...defined<ComponentProps<typeof Headless.Tree<Mode>>>(withLook('tree', props))}
+    >
       {children ?? (props.items ? <TreeItems items={props.items} /> : null)}
     </Headless.Tree>
   );

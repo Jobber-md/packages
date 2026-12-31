@@ -140,7 +140,7 @@ export function Calendar({
       weekdayFormat={weekdayFormat}
       {...defined({ className })}
       {...known}
-      {...defined(withLook({ ...props, size }))}
+      {...defined(withLook('calendar', { ...props, size }))}
     >
       <CalendarMonths
         months={months}

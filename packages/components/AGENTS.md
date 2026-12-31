@@ -30,9 +30,12 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
 - **What a size changes is a number in the CSS,** a drawing's too: ProgressRing's TSX writes the shares of its arcs, never
   the line's thickness. What the TSX counts (a bar's length, a plot's rows) it hands over as `--ui-*` on the element.
 - **Every component takes a look on its root, or on its popup:** its props take `Look<'badge'>` (`src/variants`), by the
-  `data-slot`, which is `variant`, `tone`, `size` and `layout` with the values the app names, and the app's own axes as
-  `data-*`; in an app that names nothing the type is `never`. `withLook(props)` (`sdk/look.ts`) turns the four into
-  attributes: `<nav data-slot="breadcrumb" {...withLook(props)} />`, `{...defined(withLook(props))}` on a ui-sdk part. A
+  `data-slot`, which is `variant`, `tone`, `size` and `layout` with the values the app names, and the app's own axes by
+  their names; in an app that names nothing the type is `never`. `withLook('breadcrumb', props)` (`sdk/look.ts`), with the
+  slot of the type, turns them all into attributes: `<nav data-slot="breadcrumb" {...withLook('breadcrumb', props)} />`,
+  `{...defined(withLook('dialog-content', props))}` on a ui-sdk part; `takeLook` gives the look apart from the other props.
+  It knows the app's own axes from `@jobber-space/components/app-variants`, an empty list whose place the app's takes in its
+  bundle (`withVariants`, `src/next`): never pick the four out of the props by hand, or the app's own are left out. A
   part inside takes one only where an app has no other way to tell it apart (a table's cell), and one that shows the
   size of another takes that alone (`Look<'button'>['size']`, a skeleton). `test/look.test.mjs` renders each: a new
   component goes in its list. A slot that shows another part's variant
@@ -150,6 +153,9 @@ A part carries no look: it writes `data-slot`, its state and the variants it is 
   instead of the lists.
 - **A state's attribute** a part starts to write, or ui-sdk does, goes in `check-variants/state-names.ts`, which keeps an
   app from naming an axis so (`test/state-names.test.mjs`).
+- **A prop of one lower-case word** a part starts to take goes in `check-variants/prop-names.ts` for the same reason
+  (`checks/prop-names.ts` holds it to the types, and has a line for each component): an app may have an axis of that name
+  already, so it is a breaking change for the changeset to say.
 - **No provider whose value changes after hydration** (with Cache Components, React drops every boundary still
   streaming below a context that changes and renders it again in the browser): a value that changes
   lives in a store its readers subscribe to (`usePreference`, `useSyncExternalStore`).

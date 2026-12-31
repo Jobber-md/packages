@@ -1,6 +1,6 @@
 /**
  * What a look goes by in every part, each a prop. An app adds an axis of its own by its name in a
- * part's list, and writes it as the attribute (`data-density`).
+ * part's list, and gives it as the prop it is (`density="compact"`).
  */
 export type LookAxis = 'variant' | 'tone' | 'size' | 'layout';
 
@@ -17,8 +17,9 @@ export interface SlotLists {
    */
   readonly plain?: Readonly<Record<string, string>>;
   /**
-   * An axis of the app's own, `density: ['compact', 'airy']`: `data-density` on the element. Its name
-   * is lower case, and none of those a state is written by (`open`, `side`), as `checkVariants` says.
+   * An axis of the app's own, `density: ['compact', 'airy']`: a prop, and `data-density` on the
+   * element. Its name is lower case, none of those a state is written by (`open`, `side`) and no
+   * prop's (`title`), as `checkVariants` says.
    */
   readonly [axis: string]: readonly string[] | Readonly<Record<string, string>> | undefined;
 }

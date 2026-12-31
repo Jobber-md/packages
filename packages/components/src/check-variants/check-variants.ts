@@ -1,5 +1,6 @@
 import type { LookAxis, SlotLists, VariantLists } from '#/variants/variant-lists.js';
 
+import { propNames } from './prop-names.js';
 import { stateNames } from './state-names.js';
 
 /** The attributes every part writes its look on, without their `data-`. */
@@ -37,13 +38,16 @@ const partOf: Readonly<Record<string, string>> = {
   'tabs-tab': 'tabs',
 };
 
-/** Those of them an app writes itself, so an axis of its own goes on them too, and on no other. */
+/** Those of them that an axis of the app's own goes on too, and no other: the kit writes it there. */
 const takesOwn: ReadonlySet<string> = new Set([
   'avatar-group-count',
   'combobox-chips',
   'date-range-picker-button',
   'navigation-menu-trigger',
+  'tabs-tab',
 ]);
+
+const takenNames: ReadonlySet<string> = new Set(propNames);
 
 /** An element a selector may stand for, one for each slot it can have; none where it says none. */
 interface Element {
@@ -295,8 +299,8 @@ function namedIn(source: string, axes: ReadonlySet<string>): Named[] {
  * A value that is the slot's own look and so has no rule is said to be that in the list (`plain`).
  *
  * An axis of the app's own (`density`) is held the same way, by its `data-density`. A name no axis can
- * have is said too: one a part writes a state by (`open`, `side`), or one that is no attribute's
- * (`rowGap`, for `row-gap`).
+ * have is said too: one a part writes a state by (`open`, `side`), one that is a prop's already
+ * (`title`, `width`), or one that is no attribute's (`rowGap`, for `row-gap`).
  */
 export function checkVariants(variants: VariantLists, css: string): string[] {
   const { tone: tones = [], ...slots } = variants as Readonly<Record<string, SlotLists>> & {
@@ -313,6 +317,8 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
 
       if (stateNames.has(axis)) {
         problems.add(`${slot}: data-${axis} is a state's, so '${axis}' can't be an axis`);
+      } else if (takenNames.has(axis)) {
+        problems.add(`${slot}: '${axis}' is a prop's name already, so it can't be an axis`);
       } else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(axis)) {
         problems.add(`${slot}: '${axis}' can't be an axis, as data-* is written in kebab-case`);
       } else {

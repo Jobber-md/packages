@@ -47,7 +47,7 @@ export type DrawerPopupProps = Loose<ComponentProps<typeof Headless.DrawerConten
   Look<'drawer-content'>;
 
 export function DrawerPopup(props: DrawerPopupProps) {
-  return <Headless.DrawerContent {...defined(withLook(props))} />;
+  return <Headless.DrawerContent {...defined(withLook('drawer-content', props))} />;
 }
 
 /**

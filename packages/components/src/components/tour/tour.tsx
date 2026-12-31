@@ -178,7 +178,7 @@ export function TourContent({
     'content',
     {},
     {
-      ...defined(withLook(props)),
+      ...defined(withLook('tour-content', props)),
       render: (partProps, state) => (
         <PopoverPanel
           {...mergeProps(partProps, {

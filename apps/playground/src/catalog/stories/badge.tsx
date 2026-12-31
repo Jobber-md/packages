@@ -9,6 +9,7 @@ const controls = {
   tone: options(variants.tone, 'neutral'),
   variant: look(variants.badge.variant),
   size: look(variants.badge.size),
+  rounded: look(variants.badge.rounded),
   label: text('New'),
 };
 
@@ -21,11 +22,11 @@ export const badgeStory = defineStory({
   imports: 'Badge',
   controls,
   compact: 'tone',
-  render: ({ tone, variant, size, label }) => (
-    <Badge tone={tone} variant={given(variant)} size={given(size)}>
+  render: ({ tone, variant, size, rounded, label }) => (
+    <Badge tone={tone} variant={given(variant)} size={given(size)} rounded={given(rounded)}>
       {label}
     </Badge>
   ),
   code: (values) =>
-    `<Badge${attributes(controls, values, ['tone', 'variant', 'size'])}>${values.label}</Badge>`,
+    `<Badge${attributes(controls, values, ['tone', 'variant', 'size', 'rounded'])}>${values.label}</Badge>`,
 });

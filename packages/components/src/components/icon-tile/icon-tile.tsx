@@ -7,5 +7,5 @@ export interface IconTileProps extends ComponentProps<'span'>, Look<'icon-tile'>
 
 /** An icon in a tile, in a tone. Its look is the app's CSS, by its `data-*`. */
 export function IconTile(props: IconTileProps) {
-  return <span {...withLook(props)} data-slot="icon-tile" />;
+  return <span {...withLook('icon-tile', props)} data-slot="icon-tile" />;
 }

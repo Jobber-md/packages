@@ -72,7 +72,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
   const count = Array.isArray(given) ? given.length : 1;
 
   return (
-    <Headless.Slider<Value> {...defined(withLook(props))} locale={useLocale(locale)}>
+    <Headless.Slider<Value> {...defined(withLook('slider', props))} locale={useLocale(locale)}>
       {children ?? (
         <SliderControl>
           <SliderTrack>

@@ -14,7 +14,8 @@ export const variants = {
   'audio-player': { variant: ['bare'] },
   'autocomplete-input': { size: field },
   avatar: { size: ['sm', 'lg'] },
-  badge: { variant: ['solid', 'outline'], size: ['md'] },
+  // `rounded` is an axis of the playground's own, which `withVariants` (next.config.ts) makes a prop.
+  badge: { variant: ['solid', 'outline'], size: ['md'], rounded: ['full'] },
   button: { variant: ['solid', 'soft', 'outline', 'ghost', 'link'], size: ['sm', 'lg', 'xl'] },
   calendar: { size: ['sm', 'lg'] },
   card: {

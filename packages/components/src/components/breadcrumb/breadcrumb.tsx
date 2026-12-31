@@ -12,7 +12,7 @@ import type { Look } from '#/variants/variant-of.js';
 export function Breadcrumb(
   props: ComponentProps<'nav'> & Look<'breadcrumb'> & { 'aria-label': string },
 ) {
-  return <nav data-slot="breadcrumb" {...withLook(props)} />;
+  return <nav data-slot="breadcrumb" {...withLook('breadcrumb', props)} />;
 }
 
 export function BreadcrumbList(props: ComponentProps<'ol'>) {
