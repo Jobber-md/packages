@@ -79,6 +79,9 @@ test('a horizontal plot: the categories down the y axis, whole, the values along
     /role="toolbar"[^>]*aria-orientation="vertical"|aria-orientation="vertical"[^>]*role="toolbar"/,
   );
   assert.equal(html.match(/aria-label="No answer"/g)?.length, 1);
+  // One tab stop for all of them, the first row at the start.
+  assert.equal(html.match(/data-slot="chart-point" tabindex="0"/g)?.length, 1);
+  assert.ok(html.indexOf('tabindex="0"') < html.indexOf('tabindex="-1"'));
   // A missing value reads as one.
   assert.match(html, /<dd[^>]*>—<\/dd>/);
 });

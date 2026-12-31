@@ -62,6 +62,8 @@ const internalNames = new Set([
   'date-picker/PickerOptions',
   'date-picker/PickerRoot',
   'date-picker/HeadlessValue',
+  // What a tour's step is drawn on.
+  'popover/PopoverPanel',
 ]);
 
 /** The names a declaration file exports, values and types alike. */

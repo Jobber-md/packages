@@ -33,7 +33,11 @@ export {
   ChartPointTooltip,
   ChartPointTrigger,
 } from './chart-points.js';
-export type { ChartPointTriggerProps } from './chart-points.js';
+export type {
+  ChartPointsProps,
+  ChartPointTooltipProps,
+  ChartPointTriggerProps,
+} from './chart-points.js';
 export { ChartSkeleton } from './chart-skeleton.js';
 export type { ChartSkeletonProps } from './chart-skeleton.js';
 export type { ChartRow, ChartSeriesConfig, DataChartProps } from './chart-data.js';

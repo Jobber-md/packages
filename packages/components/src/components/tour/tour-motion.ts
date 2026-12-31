@@ -12,7 +12,7 @@ export interface SpotRect {
   radius: number;
 }
 
-/** A virtual anchor, as ui-sdk's popover takes one: it reads the box on every frame. */
+/** A virtual anchor, as a popover takes one: its box is read on every frame. */
 export interface TrackedAnchor {
   getBoundingClientRect: () => DOMRect;
 }
