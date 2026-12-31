@@ -33,6 +33,8 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle'],
     [data-slot='popover-close-button'],
+    [data-slot='sidebar-pages-hide'],
+    [data-slot='sidebar-pages-show'],
     [data-slot='sidebar-trigger'],
     [data-slot='stepper-next'],
     [data-slot='stepper-previous'],
@@ -208,6 +210,8 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle'],
     [data-slot='popover-close-button'],
+    [data-slot='sidebar-pages-hide'],
+    [data-slot='sidebar-pages-show'],
     [data-slot='sidebar-trigger'],
     [data-slot='text-editor-link-edit'],
     [data-slot='text-editor-link-remove'],
@@ -287,6 +291,8 @@
     [data-slot='image-viewer-zoomOut'],
     [data-slot='password-input-toggle'],
     [data-slot='popover-close-button'],
+    [data-slot='sidebar-pages-hide'],
+    [data-slot='sidebar-pages-show'],
     [data-slot='sidebar-trigger'],
     [data-slot='toast-close']
   ) {

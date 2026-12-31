@@ -20,6 +20,36 @@ Each item is a link to its page in an app, through `render`:
 </SidebarMenuButton>
 ```
 
+### In two parts
+
+With `collapsible="pages"` the menu is a rail of icons, which always shows, and beside it a column
+with the open section's pages. A section and its pages are written once, as a SidebarSection with its
+SidebarPages; SidebarHeader and SidebarFooter hold the app's own buttons in the rail.
+
+The button in the column's header hides it whole and the one in the rail brings it back, as ⌘B
+does, and the choice is kept. Left alone, the column is hidden on a tablet. A section with no pages,
+or one, has no column: here Home and Customers. On a phone it is one drawer, where a section with
+pages opens and closes.
+
+<Example id="pages" />
+
+The sections may be server components and come later. The page doesn't jump when their fallback is a
+SidebarSectionsSkeleton: its `pages` keep the column's room, and are left out where the page's section
+has no column, which only the app knows before its sections have come.
+
+```tsx
+<SidebarSections current={current}>
+  <Suspense
+    fallback={<SidebarSectionsSkeleton rail={<IconsSkeleton />} pages={<LinesSkeleton />} />}
+  >
+    <CompanySections />
+  </Suspense>
+</SidebarSections>
+```
+
+Sidebar draws its children twice in this mode, in the rail and in the column, so directly inside it
+stand the kit's parts alone; what is inside SidebarHeader and SidebarFooter is drawn once.
+
 ### An indicator
 
 A SidebarIndicator glides to the current page's item. It is the first child of SidebarContent; a

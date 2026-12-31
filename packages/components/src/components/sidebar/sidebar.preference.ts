@@ -17,6 +17,9 @@ import { createLocalStorage, createPreference } from '@ui-sdk/core';
  * only that (sidebarNextValue), so expanding on a tablet stays expanded there, and closing it
  * again goes back to `auto`.
  *
+ * In a two-part menu (`collapsible="pages"`) the same three say whether the column of pages shows:
+ * `auto` hides it below 64rem, and required.css goes by it.
+ *
  * Not a cookie: a cookie storage reads `document.cookie` for its first render in the browser
  * while the static shell was rendered with the default, so the shell would hydrate with a
  * mismatch (aria-expanded, the tooltips). Here both render the desktop's open sidebar, the
@@ -40,7 +43,7 @@ export const MOBILE_QUERY = '(width < 48rem)';
 export const TABLET_QUERY = '(width < 64rem)';
 
 /**
- * The icon strip shows: the preference at this width, never on a phone, nor on a sidebar that
+ * The icon strip shows, or a two-part menu's column of pages is hidden: the preference at this width, never on a phone, nor on a sidebar that
  * doesn't collapse (`fixed`, SidebarProvider's `collapsible="none"`).
  */
 export function sidebarCollapsed(

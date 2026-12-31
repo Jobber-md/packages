@@ -1,6 +1,7 @@
 /*
  * Sidebar: an app's menu beside the page, the strip of icons it folds to, the flyout of the strip, the
- * phone's drawer with the same menu, and the page beside it. The trigger is a button (buttons.css).
+ * phone's drawer with the same menu, and the page beside it; and the menu in two parts, a rail of
+ * icons and a column of pages, at the end of the file. The trigger is a button (buttons.css).
  *
  * Folding changes the width alone. Everything is laid out from the row's height and the panel's padding,
  * so an icon keeps its place while the edge clips the text, which keeps its own width and fades. What
@@ -226,8 +227,15 @@
     gap: 1px;
   }
 
-  /* An item, and a sub-item under it or in the flyout. The icon stands in the middle of a square. */
-  [data-slot='sidebar-nav-item'] {
+  /*
+   * An item, and a sub-item under it or in the flyout; a two-part menu's page and section. The icon
+   * stands in the middle of a square.
+   */
+  :is(
+    [data-slot='sidebar-nav-item'],
+    [data-slot='sidebar-page-item'],
+    [data-slot='sidebar-section-item']
+  ) {
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -267,20 +275,45 @@
   }
 
   @media (hover: hover) {
-    :is([data-slot='sidebar-nav-item'], [data-slot='sidebar-nav-indicator']):hover {
+    :is(
+      [data-slot='sidebar-nav-item'],
+      [data-slot='sidebar-nav-indicator'],
+      [data-slot='sidebar-page-item'],
+      [data-slot='sidebar-section-item']
+    ):hover {
       background-color: var(--bg-neutral-subtle);
       color: var(--text-neutral);
     }
   }
 
-  :is([data-slot='sidebar-nav-item'], [data-slot='sidebar-nav-indicator']):active {
+  :is(
+    [data-slot='sidebar-nav-item'],
+    [data-slot='sidebar-nav-indicator'],
+    [data-slot='sidebar-page-item'],
+    [data-slot='sidebar-section-item']
+  ):active {
     background-color: var(--bg-neutral-subtle-hover);
   }
 
-  [data-slot='sidebar-nav-item']:is([data-active], [data-indicated]) {
+  /*
+   * A section is told by the mark its current page leaves in it, which is in the server's HTML;
+   * `aria-current` on its icon comes with the script.
+   */
+  :is(
+    [data-slot='sidebar-nav-item']:is([data-active], [data-indicated]),
+    [data-slot='sidebar-page-item'][data-active],
+    [data-slot='sidebar-section-item'][data-active],
+    [data-slot='sidebar-section']:has(> [data-slot='sidebar-section-current'])
+      > [data-slot='sidebar-section-item']
+  ) {
     background-color: var(--sidebar-item-selected-bg, var(--bg-primary-subtle));
     color: var(--text-primary);
     font-weight: 500;
+
+    /* Open on a phone, the page under it has the fill, and the section the colour alone. */
+    &[data-slot='sidebar-section-item'][aria-expanded='true'] {
+      background-color: transparent;
+    }
 
     /* Forced colours drop the fill. */
     @media (forced-colors: active) {
@@ -472,6 +505,174 @@
     }
   }
 
+  /*
+   * The menu in two parts. The panel is the rail and the open section's column, which required.css
+   * draws or hides; how wide the panel is goes by the same, so it glides while the column, laid out by
+   * its own width, is clipped by the edge.
+   */
+  [data-slot='sidebar'][data-collapsible='pages'] {
+    --rail-width: calc(var(--sidebar-row) + 2 * var(--sidebar-pad));
+    --pages-width: 13rem;
+
+    gap: 0;
+    width: calc(var(--rail-width) + var(--panel-pages, 0rem) + 2 * var(--border-width));
+    padding: 0;
+
+    /* In `:where()`, so that the rules that hide it win. */
+    &:where(:has(> [data-pending], [data-slot='sidebar-page'][data-current]:not(:only-of-type))) {
+      --panel-pages: var(--pages-width);
+    }
+  }
+
+  /* Hidden by the reader, or by itself on a tablet: the set stands twice, as the strip's above. */
+  [data-sidebar='closed'] [data-slot='sidebar'][data-collapsible='pages'] {
+    --panel-pages: 0rem;
+  }
+
+  @media (width < 64rem) {
+    [data-sidebar='auto'] [data-slot='sidebar'][data-collapsible='pages'] {
+      --panel-pages: 0rem;
+    }
+  }
+
+  [data-slot='sidebar-rail'] {
+    align-items: center;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: var(--rail-width);
+    padding-block: var(--sidebar-pad);
+
+    & > :is([data-slot='sidebar-header'], [data-slot='sidebar-footer']) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+    }
+  }
+
+  /* As wide as the rail, so an icon's focus ring isn't clipped where the list scrolls. */
+  [data-slot='sidebar-rail'] > [data-slot='sidebar-sections'] {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.25rem var(--sidebar-pad);
+    scrollbar-width: none;
+  }
+
+  :is(
+    [data-slot='sidebar-sections-list'],
+    [data-slot='sidebar-pages-list'],
+    [data-slot='sidebar-section-panel']
+  ) {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  [data-slot='sidebar-pages'] {
+    gap: 0.5rem;
+    box-sizing: border-box;
+    width: var(--pages-width);
+    border: 0 solid var(--border-neutral);
+    border-inline-start-width: var(--border-width);
+    padding-block: var(--sidebar-pad);
+
+    [data-side='end'] > & {
+      border-inline-width: 0 var(--border-width);
+    }
+
+    /* It stays while the panel closes over it; another section's takes its place at once. */
+    &:has([data-slot='sidebar-page'][data-current]) {
+      transition: display var(--transition-duration-slow) allow-discrete;
+    }
+  }
+
+  [data-slot='sidebar-pages-header'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: var(--sidebar-row);
+    padding-inline: calc(var(--sidebar-pad) + 0.5rem) var(--sidebar-pad);
+  }
+
+  [data-slot='sidebar-pages-title'] {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-neutral);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-slot='sidebar-pages-list'] {
+    padding: 0.25rem var(--sidebar-pad);
+    scrollbar-width: thin;
+  }
+
+  :is([data-slot='sidebar-pages-list'], [data-slot='sidebar-section-panel'])
+    [data-slot='sidebar-page-item'] {
+    flex-shrink: 0;
+    padding-inline: 0.5rem;
+  }
+
+  /* On a phone: the sections with their names, each over its pages. */
+  [data-slot='drawer-content'] > [data-slot='sidebar'] {
+    & > [data-slot='sidebar-sections'] {
+      margin-inline: calc(var(--sidebar-pad) * -1);
+      padding: 0.25rem var(--sidebar-pad);
+    }
+
+    &
+      > :is([data-slot='sidebar-header'], [data-slot='sidebar-footer']):has(
+        ~ [data-slot='sidebar-sections']
+      ),
+    & > [data-slot='sidebar-sections'] ~ [data-slot='sidebar-footer'] {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  }
+
+  [data-slot='sidebar-section-label'] {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-slot='sidebar-section-indicator-icon'] {
+    flex-shrink: 0;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    transition: rotate var(--transition-duration-normal) var(--ease-out);
+
+    [dir='rtl'] & {
+      rotate: 180deg;
+    }
+
+    [aria-expanded='true'] > & {
+      rotate: 90deg;
+    }
+  }
+
+  [data-slot='sidebar-section-panel'] {
+    height: var(--sidebar-nav-panel-height);
+    margin-inline-start: calc(var(--sidebar-row) / 2);
+    overflow: hidden;
+    border-inline-start: var(--border-width) solid var(--border-neutral);
+    padding-inline-start: 0.5rem;
+    transition:
+      height var(--transition-duration-normal) var(--ease-out),
+      opacity var(--transition-duration-normal) var(--ease-out);
+
+    &:is([data-starting-style], [data-ending-style]) {
+      height: 0;
+      opacity: 0;
+    }
+  }
+
   /* The page beside the sidebar. It is laid out by its own width, which changes as the sidebar folds. */
   [data-slot='sidebar-inset'] {
     container-type: inline-size;
@@ -491,15 +692,23 @@
     }
   }
 
-  /* One that doesn't fold has only the phone's drawer to open, so beside it the trigger has no use. */
+  /*
+   * One that doesn't fold, or hides its pages by buttons of its own, has only the phone's drawer to
+   * open, so beside it the trigger has no use.
+   */
   @media (width >= 48rem) {
-    [data-slot='sidebar-trigger'][data-collapsible='none'] {
+    [data-slot='sidebar-trigger']:is([data-collapsible='none'], [data-collapsible='pages']) {
       display: none;
     }
   }
 
   /* The panel it draws stands on the other side in a page written right to left. */
-  [dir='rtl'] [data-slot='sidebar-trigger-icon'] {
+  [dir='rtl']
+    :is(
+      [data-slot='sidebar-pages-hide-icon'],
+      [data-slot='sidebar-pages-show-icon'],
+      [data-slot='sidebar-trigger-icon']
+    ) {
     scale: -1 1;
   }
 }
