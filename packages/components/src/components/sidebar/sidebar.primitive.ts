@@ -26,7 +26,10 @@ import { sidebarCollapsed, sidebarNextValue, sidebarPreference } from './sidebar
 export interface SidebarController {
   /** Folds or unfolds it from a tablet up, opens or closes the drawer on a phone, as the trigger does. */
   toggle: () => void;
-  /** The icon strip, from a tablet up; false on a phone, which has none. */
+  /**
+   * The icon strip, from a tablet up, or the column of pages hidden (`collapsible="pages"`); false
+   * where there is nothing to fold: on a phone, and in a section with no column.
+   */
   setCollapsed: (collapsed: boolean) => boolean;
   /** The phone's drawer; false on a wider screen, which has none. */
   setDrawerOpen: (open: boolean) => boolean;
@@ -47,6 +50,22 @@ export type SidebarDrawerOpenReason =
   | 'dismiss'
   | 'imperative';
 
+/** A page of a two-part menu, and the section it is in: SidebarPage tells the sidebar of each. */
+export interface SidebarPlace {
+  section: string;
+  value: string;
+}
+
+/** The section the page is in: the first that has it, or none, for a page that is a section itself. */
+export function sectionOf(places: readonly SidebarPlace[], page: string | null) {
+  return places.find((place) => place.value === page)?.section ?? null;
+}
+
+/** How many pages a section has, of those that are in the page: one a reader may not open isn't. */
+export function pagesOf(places: readonly SidebarPlace[], section: string | null) {
+  return places.filter((place) => place.section === section).length;
+}
+
 export interface SidebarOptions {
   /** A phone: the drawer instead of the sidebar. React tells it the width, as sidebarNav's. */
   mobile?: boolean | undefined;
@@ -54,6 +73,8 @@ export interface SidebarOptions {
   tablet?: boolean | undefined;
   /** Never the icon strip: SidebarProvider's `collapsible="none"`. */
   fixed?: boolean | undefined;
+  /** A rail and a column of pages beside it, which hides whole: SidebarProvider's `collapsible="pages"`. */
+  pages?: boolean | undefined;
   drawerOpen?: boolean | undefined;
   defaultDrawerOpen?: boolean | undefined;
   onDrawerOpenChange?:
@@ -72,6 +93,10 @@ function initialSidebarState(options: SidebarOptions) {
 
   return {
     ...width,
+    pages: options.pages ?? false,
+    /** The pages of a two-part menu, by their sections, and the one that is open. */
+    places: [] as SidebarPlace[],
+    current: null as string | null,
     sidebar,
     drawerOpen: options.drawerOpen ?? options.defaultDrawerOpen ?? false,
     /** The icon strip shows: the preference at this width. */
@@ -80,6 +105,13 @@ function initialSidebarState(options: SidebarOptions) {
 }
 
 type SidebarState = ReturnType<typeof initialSidebarState>;
+
+/** The open section with a column of pages beside the rail: one page alone needs none. */
+function sectionWithColumn({ places, current }: SidebarState) {
+  const section = sectionOf(places, current);
+
+  return section !== null && pagesOf(places, section) > 1 ? section : null;
+}
 
 type DrawerDetails = { reason: SidebarDrawerOpenReason; event?: Event };
 
@@ -122,7 +154,34 @@ function createSidebarApi(context: PrimitiveContext<SidebarOptions, SidebarState
       return false;
     }
 
+    if (!state.pages) {
+      sidebarPreference.set(sidebarNextValue(collapsed, state));
+
+      return true;
+    }
+
+    const section = sectionWithColumn(state);
+
+    if (section === null) {
+      return false;
+    }
+
+    /*
+     * What has the focus may be about to go, the column with it inside or the button that shows it
+     * (the shortcut and code can press neither): it goes to the button that takes the other's place.
+     * Asked before the change, as the browser drops the focus of what isn't drawn.
+     */
+    const show = context.element('pages-show');
+    const active = show?.ownerDocument.activeElement ?? null;
+    const goes = collapsed
+      ? context.element('pages', section)?.contains(active)
+      : active !== null && active === show;
+
     sidebarPreference.set(sidebarNextValue(collapsed, state));
+
+    if (goes) {
+      (collapsed ? show : context.element('pages-hide', section))?.focus();
+    }
 
     return true;
   };
@@ -141,6 +200,14 @@ function createSidebarApi(context: PrimitiveContext<SidebarOptions, SidebarState
     setDrawerOpen,
     isCollapsed: () => store.get().collapsed,
     isDrawerOpen: () => store.get().drawerOpen,
+    /** The current page of a two-part menu. */
+    visit: (current: string | null) => store.set({ current }),
+    /** A page of a two-part menu came, with its section, until the returned cleanup. */
+    place(place: SidebarPlace) {
+      store.set({ places: [...store.get().places, place] });
+
+      return () => store.set({ places: store.get().places.filter((other) => other !== place) });
+    },
     /** A part came into the page: the preference is followed until the last one leaves. */
     follow() {
       followers += 1;
@@ -166,6 +233,10 @@ function createSidebarApi(context: PrimitiveContext<SidebarOptions, SidebarState
  * a controller (`createSidebarController`) and an agent call: `toggle`, `setCollapsed`,
  * `setDrawerOpen`. The width is React's to tell (`mobile`, `tablet`), as sidebarNav's is; its
  * menu is sidebarNav.
+ *
+ * In a two-part menu (`pages`) what folds is the column of pages, which hides whole, and only in a
+ * section that has one: SidebarPage tells it of the pages (`place`), SidebarSections which is open
+ * (`visit`). The stylesheet hides it by `data-sidebar`, before the first paint; the focus is moved here.
  */
 export const sidebar = definePrimitive({
   name: 'sidebar',
@@ -173,6 +244,7 @@ export const sidebar = definePrimitive({
     mobile: 'boolean',
     tablet: 'boolean',
     fixed: 'boolean',
+    pages: 'boolean',
     drawerOpen: 'boolean',
     defaultDrawerOpen: 'boolean',
     onDrawerOpenChange: 'callback',
@@ -184,6 +256,7 @@ export const sidebar = definePrimitive({
     mobile: options.mobile ?? false,
     tablet: options.tablet ?? false,
     fixed: options.fixed ?? false,
+    pages: options.pages ?? false,
     ...(options.drawerOpen === undefined ? {} : { drawerOpen: options.drawerOpen }),
   }),
   api: createSidebarApi,
@@ -201,6 +274,31 @@ export const sidebar = definePrimitive({
       }),
       bind: (_el, { api }) => api.follow(),
     }),
+    // A section's column of pages. Out of reach at once as it hides, for a look that animates it out,
+    // and before the focus goes into one that shows again. Written by hand, not as an attribute React
+    // renders: a column whose section streams in late is hydrated against the server's HTML, which
+    // knows neither the choice nor the width.
+    pages: slot<{ value: string }>({
+      props: { value: 'string' },
+      bind(el, { store }) {
+        const write = () => {
+          el.inert = store.get().collapsed;
+        };
+
+        write();
+
+        return store.subscribe(write);
+      },
+    }),
+    'pages-hide': slot<{ value: string }>({
+      props: { value: 'string' },
+      attrs: () => ({ type: 'button' }),
+      press: ({ api }) => api.setCollapsed(true),
+    }),
+    'pages-show': slot({
+      attrs: () => ({ type: 'button' }),
+      press: ({ api }) => api.setCollapsed(false),
+    }),
   }),
 });
 
@@ -210,6 +308,12 @@ export type SidebarNavExpandedChangeReason = 'trigger-press' | 'list-navigation'
 export interface SidebarNavOptions {
   /** The current page's item, by its `value`: `aria-current="page"`, and the tab stop. */
   current?: string | null | undefined;
+  /**
+   * The item whose page is the current one, where the pages are in a list of their own (the rail) or
+   * may be closed (the phone's sections): `aria-current="true"`, and the tab stop. Null while it isn't
+   * known yet, and left out by a menu whose items are all its pages.
+   */
+  section?: string | null | undefined;
   /** The parents whose sub-items are open, by their `value`. */
   expanded?: string[] | undefined;
   defaultExpanded?: string[] | undefined;
@@ -246,6 +350,9 @@ interface BranchProps {
 function initialState(options: SidebarNavOptions) {
   return {
     current: options.current ?? null,
+    section: options.section ?? null,
+    /** Its items are sections, whose pages may be elsewhere. */
+    sections: options.section !== undefined,
     expanded: options.expanded ?? options.defaultExpanded ?? [],
     /** Closed lists still animating out. */
     exiting: [] as string[],
@@ -310,8 +417,15 @@ function stringOf(value: boolean | undefined) {
   return value === undefined ? undefined : String(value);
 }
 
+/** The section the current page is in, which may be keyed as that page is. */
+function isSection(state: SidebarNavState, key: string, props: SidebarNavItemProps) {
+  return state.section === key && props.parent === undefined;
+}
+
 function isCurrent(state: SidebarNavState, key: string, props: SidebarNavItemProps) {
-  return state.current !== null && (props.page ?? key) === state.current;
+  return (
+    state.current !== null && (props.page ?? key) === state.current && !isSection(state, key, props)
+  );
 }
 
 /** How far the flyout keeps from the window's edges, and from the icon (as the tooltips). */
@@ -367,7 +481,8 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
       return props.parent !== undefined && !shows(state, props) ? props.parent : part.key;
     }
 
-    return null;
+    // Its page is in another list, or in one that is closed.
+    return state.section !== null && context.element('item', state.section) ? state.section : null;
   }
 
   /**
@@ -473,17 +588,20 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     // The server's HTML: the current page's item, or the first one while none is current.
     claims: (state, item) =>
       shows(state, item.props) &&
+      // Which section the page is in is only known once the pages are there: the first has the stop.
       (state.current === null ||
+        state.sections ||
         (item.props.place !== 'flyout' && isCurrent(state, item.key, item.props))),
   });
 
   // The open lists the store last told of. A controlled `expanded` is rendered before it gets here.
   let shown = store.get().expanded;
   let page = store.get().current;
+  let section = store.get().section;
 
   context.onDestroy(
     store.subscribe(() => {
-      const { expanded, exiting, drawer, current } = store.get();
+      const { expanded, exiting, drawer, current, section: open } = store.get();
 
       // Another page: Tab comes into the menu on it again.
       if (current !== page) {
@@ -494,6 +612,13 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
         if (stop !== null) {
           roving.remember(stop);
         }
+      }
+
+      // The pages came, and with them which section is open: the stop goes there, unless a reader is
+      // in the menu already.
+      if (open !== section) {
+        section = open;
+        settleOnSection();
       }
 
       if (expanded === shown) {
@@ -508,6 +633,16 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
       store.set({ exiting: [...new Set(next)] });
     }),
   );
+
+  function settleOnSection() {
+    const root = context.element('root');
+    const stop = home();
+
+    if (stop !== null && !root?.contains(root.ownerDocument.activeElement)) {
+      roving.remember(stop);
+      settle();
+    }
+  }
 
   function setExpanded(
     key: string,
@@ -694,6 +829,14 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
     /** Closes a parent's sub-items, named by its `value` or its label. */
     collapse: (name: string) => setOpen(name, false),
     isCurrent,
+    /** Opens the section the reader has come to, with no change of theirs to tell of. */
+    reveal(key: string) {
+      const { expanded } = store.get();
+
+      if (!expanded.includes(key)) {
+        store.set({ expanded: [...expanded, key] });
+      }
+    },
     inStrip,
     indicated,
     itemsChanged,
@@ -810,11 +953,15 @@ function createApi(context: PrimitiveContext<SidebarNavOptions, SidebarNavState,
  * put it away (→ brings it back) until the pointer or the focus leaves. In the phone's
  * drawer (`drawer`) every parent is open and stays so: no `aria-expanded` there. The strip
  * is the sidebar's preference, followed here, at the width React tells it (`tablet`).
+ *
+ * A two-part menu (SidebarSections) is made of it too, always `fixed`: the rail, a tree of the
+ * sections alone, each column of pages, a tree of its own, and the phone's, sections that open.
  */
 export const sidebarNav = definePrimitive({
   name: 'sidebar-nav',
   options: {
     current: 'string',
+    section: 'string',
     expanded: 'list',
     defaultExpanded: 'list',
     onExpandedChange: 'callback',
@@ -826,6 +973,7 @@ export const sidebarNav = definePrimitive({
   state: initialState,
   sync: (options) => ({
     current: options.current ?? null,
+    section: options.section ?? null,
     drawer: options.drawer ?? false,
     tablet: options.tablet ?? false,
     fixed: options.fixed ?? false,
@@ -888,7 +1036,11 @@ export const sidebarNav = definePrimitive({
           'aria-expanded': part.props.branch
             ? stringOf(part.api.expandedOf(state, part.key))
             : undefined,
-          'aria-current': current ? 'page' : undefined,
+          'aria-current': current
+            ? 'page'
+            : isSection(state, part.key, part.props)
+              ? 'true'
+              : undefined,
           'data-active': current ? '' : undefined,
         };
       },

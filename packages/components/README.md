@@ -138,16 +138,34 @@ reset included; `/bare/<component>` there shows a part on `required.css` alone.
 
 Most of a look can be left out and the part still works. These can't be seen from the slots alone:
 
-| Part                   | What the app's CSS writes                                                                                                                                                                       |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Any part with a `tone` | A rule for each `data-tone`. One set of variables for them all (`--tone-bg`, `--tone-text`) keeps every part's colours in one place                                                             |
-| Charts                 | `--chart-1` to `--chart-6`, the series' colours, and `--chart-seq-1` to `--chart-seq-5`, a scale from the least to the most; a plot's height (`[data-slot='chart-plot'][data-frame]`)           |
-| `Tour`                 | `--transition-duration-slow` and `--ease-out`, how its spotlight glides from step to step; without them it jumps                                                                                |
-| `SidebarIndicator`     | Where it stands, from the variables it is given: `--active-item-top`, `--active-item-left`, `--active-item-width`, `--active-item-height`                                                       |
-| `Sidebar`              | Its width, and the folded strip's, by `data-sidebar` on `<html>`                                                                                                                                |
-| `Carousel`             | A slide's width, where it isn't the whole view                                                                                                                                                  |
-| A popup                | Its motion, by `data-starting-style` and `data-ending-style`, from `--transform-origin`. It renders inside what opened it, so it inherits that element's font and colour until a rule sets them |
-| A control with text    | A font of 16px on a touch screen (`@media (pointer: coarse)`), or Safari on iOS zooms into the field                                                                                            |
+| Part                             | What the app's CSS writes                                                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Any part with a `tone`           | A rule for each `data-tone`. One set of variables for them all (`--tone-bg`, `--tone-text`) keeps every part's colours in one place                                                             |
+| Charts                           | `--chart-1` to `--chart-6`, the series' colours, and `--chart-seq-1` to `--chart-seq-5`, a scale from the least to the most; a plot's height (`[data-slot='chart-plot'][data-frame]`)           |
+| `Tour`                           | `--transition-duration-slow` and `--ease-out`, how its spotlight glides from step to step; without them it jumps                                                                                |
+| `SidebarIndicator`               | Where it stands, from the variables it is given: `--active-item-top`, `--active-item-left`, `--active-item-width`, `--active-item-height`                                                       |
+| `Sidebar`                        | Its width, and the folded strip's, by `data-sidebar` on `<html>`                                                                                                                                |
+| `Sidebar`, `collapsible="pages"` | The rail's width and a column's; which section is open, by the mark in it (below)                                                                                                               |
+| `Carousel`                       | A slide's width, where it isn't the whole view                                                                                                                                                  |
+| A popup                          | Its motion, by `data-starting-style` and `data-ending-style`, from `--transform-origin`. It renders inside what opened it, so it inherits that element's font and colour until a rule sets them |
+| A control with text              | A font of 16px on a touch screen (`@media (pointer: coarse)`), or Safari on iOS zooms into the field                                                                                            |
+
+A sidebar in two parts (`collapsible="pages"`) works as it is, and hides its column at once. Its look
+has a few things to know:
+
+- **The open section** in the rail is `[data-slot='sidebar-section']:has(> [data-slot='sidebar-section-current'])`,
+  which is in the server's HTML; `aria-current` on its icon comes with the script. A section that is a
+  page itself has `data-active` on its `sidebar-section-item`, as a page has on its `sidebar-page-item`.
+- **What stands outside an item's fill,** a bar at its side, goes in the padding of the list that scrolls
+  (`sidebar-sections` in the rail, `sidebar-pages-list` in a column), which clips at its edge.
+- **Whether a column shows** is `required.css`'s to say, by `display`. A column that closes softly keeps
+  `display` for as long (`transition: display 300ms allow-discrete`) while the look narrows what is
+  around it, by `data-sidebar` on `<html>`: `closed`, or `auto` below 64rem.
+- **The two buttons'** icons are the app's: `sidebar-pages-hide-icon`, `sidebar-pages-show-icon`.
+- **On a phone** a section's list opens to `--sidebar-nav-panel-height`, and its button says whether it is
+  open by `aria-expanded`.
+- **`SidebarTrigger`** only opens the phone's drawer: from 48rem up
+  `[data-slot='sidebar-trigger'][data-collapsible='pages']` has nothing to do there.
 
 A length or a colour a part hands to the CSS is a variable on its element, `--ui-*` (`--ui-chart-v`,
 `--ui-image-viewer-ratio`): the DOM inspector shows them, and a rule reads them.

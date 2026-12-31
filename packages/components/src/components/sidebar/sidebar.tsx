@@ -3,7 +3,7 @@
 import type { PreferenceLike } from '@ui-sdk/core';
 import { Preferences, usePreference } from '@ui-sdk/react/preferences';
 import { mergeProps, renderElement, usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import type { PartProps, PrimitiveHandle } from '@ui-sdk/react/primitive';
+import type { PartProps } from '@ui-sdk/react/primitive';
 import { useShortcut, useShortcutHint } from '@ui-sdk/react/shortcuts';
 import {
   createContext,
@@ -17,7 +17,6 @@ import {
 } from 'react';
 import type { ComponentProps, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 
-import { KbdShortcut } from '#/components/kbd/kbd-shortcut.js';
 import {
   createTooltipController,
   Tooltip,
@@ -26,9 +25,22 @@ import {
 } from '#/components/tooltip/tooltip.js';
 import type { TooltipController } from '#/components/tooltip/tooltip.js';
 import { withLook } from '#/sdk/look.js';
+import { defined } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 import type { Look } from '#/variants/variant-of.js';
 
+import {
+  closeDrawer,
+  LabelContext,
+  LabelledByContext,
+  RegionContext,
+  ShortcutTooltip,
+  SidebarContext,
+  SidebarNavItem,
+  useSidebarContext,
+  useSteady,
+} from './sidebar-shared.js';
+import type { SidebarHandle } from './sidebar-shared.js';
 import type { SidebarCollapsible, SidebarSide } from './sidebar-variants.js';
 import {
   MOBILE_QUERY,
@@ -37,12 +49,7 @@ import {
   TABLET_QUERY,
 } from './sidebar.preference.js';
 import { sidebar, sidebarNav } from './sidebar.primitive.js';
-import type {
-  SidebarController,
-  SidebarNavItemProps,
-  SidebarNavOptions,
-  SidebarOptions,
-} from './sidebar.primitive.js';
+import type { SidebarController, SidebarNavOptions, SidebarOptions } from './sidebar.primitive.js';
 
 /*
  * The phone's drawer, in a chunk of its own. On a computer the sidebar is a <nav> and never
@@ -121,39 +128,14 @@ function useCollapsed(screen: Width) {
  * again, each menu item among them, and a value that changed while boundaries still stream
  * would throw them away.
  */
-type SidebarHandle = PrimitiveHandle<typeof sidebar>;
-
 /** The phone's drawer is open. Closed on the server. */
 function useDrawerOpen(handle: SidebarHandle) {
   return useSyncExternalStore(handle.instance.subscribe, handle.api.isDrawerOpen, () => false);
 }
 
-/** What never changes after the first render: a provider's value that did would re-render the page. */
-interface SidebarContextValue {
-  /** The sidebar primitive: the same object for the provider's life. */
-  handle: SidebarHandle;
-  /** The keys that toggle it, for the trigger's tooltip. */
-  shortcut: string;
-  /** The edge of the page it stands at: the writing's start or end. */
-  side: SidebarSide;
-  /** Whether it folds to its icons from a tablet up (`icon`) or always shows its labels (`none`). */
-  collapsible: SidebarCollapsible;
-}
-
-const SidebarContext = createContext<SidebarContextValue | null>(null);
-
-function useSidebarContext() {
-  const context = use(SidebarContext);
-  if (!context) {
-    throw new Error('useSidebar must be used inside <SidebarProvider>');
-  }
-
-  return context;
-}
-
 /**
  * For the apps: whether it's a phone (the drawer), and whether the icon strip shows (chosen,
- * or a tablet's own). Re-renders on either. What changes them is the kit's: SidebarTrigger
+ * or a tablet's own), or, with `collapsible="pages"`, whether a column of pages would be hidden. Re-renders on either. What changes them is the kit's: SidebarTrigger
  * and the provider's shortcut.
  */
 export function useSidebar(): { isMobile: boolean; collapsed: boolean } {
@@ -190,7 +172,8 @@ export interface SidebarProviderProps extends Pick<SidebarOptions, 'onDrawerOpen
   /**
    * `icon` (the default): it folds to its icons from a tablet up, by the trigger, the keys or
    * the width (`auto` below 64rem). `none`: it always shows its labels, and the trigger is
-   * the phone's alone.
+   * the phone's alone. `pages`: a rail of icons that always shows, and a column of the open
+   * section's pages, which hides whole (SidebarSections).
    */
   collapsible?: SidebarCollapsible | undefined;
 }
@@ -205,13 +188,16 @@ export function SidebarProvider({
   collapsible = 'icon',
 }: SidebarProviderProps) {
   const screen = useWidth();
-  const handle = usePrimitive(sidebar, {
-    mobile: screen.mobile,
-    tablet: screen.tablet,
-    fixed: collapsible === 'none',
-    onDrawerOpenChange,
-    controller,
-  });
+  const handle = useSteady(
+    usePrimitive(sidebar, {
+      mobile: screen.mobile,
+      tablet: screen.tablet,
+      fixed: collapsible === 'none',
+      pages: collapsible === 'pages',
+      onDrawerOpenChange,
+      controller,
+    }),
+  );
 
   // A page shortcut: paused while a modal is open (the command menu, the phone's drawer).
   // Collapses/expands the sidebar from a tablet up, opens/closes the drawer on a phone.
@@ -261,35 +247,32 @@ export function SidebarTrigger({ label, onClick, children, ...props }: SidebarTr
   const hint = useShortcutHint(shortcut);
 
   return (
-    <Tooltip type="label">
-      <TooltipTrigger
-        render={
-          <SidebarTriggerButton
-            handle={handle}
-            aria-label={label}
-            aria-keyshortcuts={hint.ariaKeyshortcuts}
-            // A sidebar that doesn't fold has the phone's drawer alone to open: the app's CSS
-            // may hide the trigger from the tablet up by this.
-            data-collapsible={collapsible}
-            // Where the panel its icon draws stands.
-            data-side={side}
-            onClick={(event) => {
-              onClick?.(event);
+    <ShortcutTooltip
+      label={label}
+      shortcut={shortcut}
+      button={
+        <SidebarTriggerButton
+          handle={handle}
+          aria-label={label}
+          aria-keyshortcuts={hint.ariaKeyshortcuts}
+          // A sidebar that doesn't fold, or has buttons of its own for its pages, has the phone's
+          // drawer alone to open: the app's CSS may hide the trigger from the tablet up by this.
+          data-collapsible={collapsible}
+          // Where the panel its icon draws stands.
+          data-side={side}
+          onClick={(event) => {
+            onClick?.(event);
 
-              if (!event.defaultPrevented) {
-                handle.api.toggle({ reason: 'trigger-press', event: event.nativeEvent });
-              }
-            }}
-            {...props}
-          >
-            {children ?? <span data-slot="sidebar-trigger-icon" aria-hidden />}
-          </SidebarTriggerButton>
-        }
-      />
-      <TooltipContent>
-        {label} <KbdShortcut shortcut={shortcut} aria-hidden />
-      </TooltipContent>
-    </Tooltip>
+            if (!event.defaultPrevented) {
+              handle.api.toggle({ reason: 'trigger-press', event: event.nativeEvent });
+            }
+          }}
+          {...props}
+        >
+          {children ?? <span data-slot="sidebar-trigger-icon" aria-hidden />}
+        </SidebarTriggerButton>
+      }
+    />
   );
 }
 
@@ -337,11 +320,17 @@ export interface SidebarProps extends ComponentProps<'nav'>, Look<'sidebar'> {
  * <nav>; folded to its icons, it is told by `data-sidebar` on <html>. The header's brand is
  * SidebarBrand; what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar
  * leaves it.
+ *
+ * With `collapsible="pages"` on the provider it is a menu in two parts, a rail of icons and a column
+ * of pages (SidebarSections). It draws its children twice then, in the rail and in the columns, so
+ * they are the kit's parts alone, SidebarHeader, SidebarSections and SidebarFooter: an element of the
+ * app's own beside them would show twice. What stands inside the header and the footer is drawn once.
  */
 export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: SidebarProps) {
   const { handle, side, collapsible } = useSidebarContext();
   const { mobile } = useWidth();
   const mobileOpen = useDrawerOpen(handle);
+  const pages = collapsible === 'pages';
 
   if (mobile) {
     // Nothing while its chunk comes: the drawer is closed then, and a press on the trigger in
@@ -360,10 +349,31 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
             data-side={side}
             {...withLook({ ...props, variant: undefined })}
           >
-            {children}
+            {pages ? (
+              <LabelContext value={props['aria-label']}>
+                <LabelledByContext value={props['aria-labelledby']}>
+                  <RegionContext value="drawer">{children}</RegionContext>
+                </LabelledByContext>
+              </LabelContext>
+            ) : (
+              children
+            )}
           </SidebarNavElement>
         </SidebarDrawer>
       </Suspense>
+    );
+  }
+
+  if (pages) {
+    return (
+      <SidebarPanels
+        handle={handle}
+        data-side={side}
+        data-collapsible={collapsible}
+        {...withLook(props)}
+      >
+        {children}
+      </SidebarPanels>
     );
   }
 
@@ -420,7 +430,46 @@ function SidebarNavElement({
   return usePart(handle, 'root', {}, { render: <nav {...props} /> }, 'nav');
 }
 
+/*
+ * The sidebar in two parts: the rail and the columns of pages beside it, each a navigation, so the
+ * element around them is none, and its name is the rail's.
+ */
+function SidebarPanels({
+  handle,
+  children,
+  'aria-label': label,
+  'aria-labelledby': labelledBy,
+  ...props
+}: ComponentProps<'nav'> & { handle: SidebarHandle }) {
+  return usePart(
+    handle,
+    'root',
+    {},
+    {
+      ...defined(props),
+      children: (
+        <LabelContext value={label}>
+          <LabelledByContext value={labelledBy}>
+            <div data-slot="sidebar-rail">
+              <RegionContext value="rail">{children}</RegionContext>
+            </div>
+            <RegionContext value="pages">{children}</RegionContext>
+          </LabelledByContext>
+        </LabelContext>
+      ),
+      render: <div />,
+    },
+    'nav',
+  );
+}
+
+/** The sidebar's top, over its menu; in a two-part one the rail's, for the app's own buttons. */
 export function SidebarHeader(props: ComponentProps<'div'>) {
+  // A two-part menu draws the Sidebar's children again for its columns.
+  if (use(RegionContext) === 'pages') {
+    return null;
+  }
+
   return <div data-slot="sidebar-header" {...props} />;
 }
 
@@ -463,7 +512,12 @@ export function SidebarContent(props: ComponentProps<'div'>) {
   return <div data-slot="sidebar-content" {...props} />;
 }
 
+/** The menu's bottom, inside SidebarNav; in a two-part one the rail's, beside SidebarSections. */
 export function SidebarFooter(props: ComponentProps<'div'>) {
+  if (use(RegionContext) === 'pages') {
+    return null;
+  }
+
   return <div data-slot="sidebar-footer" {...props} />;
 }
 
@@ -621,28 +675,11 @@ export function SidebarMenuItem(props: ComponentProps<'li'>) {
   return <li role="none" data-slot="sidebar-menu-item" {...props} />;
 }
 
-/** The tree's node: a link (or a button) with the item's keys and state. */
-function SidebarNavItem({
-  value,
-  page,
-  parent,
-  place,
-  branch,
-  ...props
-}: SidebarNavItemProps & Omit<PartProps<'button'>, 'value'>) {
-  return usePart(sidebarNav, 'item', { value, page, parent, place, branch }, props, 'button');
-}
-
 export interface SidebarMenuButtonProps extends Omit<PartProps<'button'>, 'value'> {
   /** The item's key, unique in the menu: SidebarNav's `current` names the current one. */
   value: string;
   /** What the item says, as a tooltip in the icon strip, where its label is hidden. */
   tooltip?: ReactNode;
-}
-
-/* An item chosen: the phone's drawer closes, the page it opens shows. */
-function closeDrawer(handle: SidebarHandle, event: ReactMouseEvent) {
-  handle.api.setDrawerOpen(false, { reason: 'item-press', event: event.nativeEvent });
 }
 
 /**

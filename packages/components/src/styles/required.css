@@ -534,6 +534,74 @@
     opacity: 0;
   }
 
+  /*
+   * A menu in two parts: the rail at the page's edge, and the open section's column of pages beside
+   * it. Each scrolls its own list.
+   */
+  :where([data-slot='sidebar'][data-collapsible='pages']) {
+    flex-direction: row;
+  }
+
+  :where([data-slot='sidebar'][data-collapsible='pages'][data-side='end']) {
+    flex-direction: row-reverse;
+  }
+
+  :where([data-slot='sidebar-rail'], [data-slot='sidebar-pages']) {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  :where([data-slot='sidebar-sections'], [data-slot='sidebar-pages-list']) {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /*
+   * Every section's column is in the page. The one that is drawn has the current page and another
+   * beside it, or stands for the sections that are still to come (`data-pending`), until the current
+   * page has. It hides whole: chosen, or by itself on a tablet. The button in the rail is there only
+   * while it is hidden.
+   *
+   * `!important` is for these alone. A look gives a column and a button a `display` of its own as a
+   * matter of course, and would show them all; a transition of `display` still has its way.
+   */
+  :where(
+    [data-slot='sidebar-pages']:not(
+      [data-pending],
+      :has([data-slot='sidebar-page'][data-current]:not(:only-of-type))
+    )
+  ),
+  :where(
+    [data-slot='sidebar']:has([data-slot='sidebar-page'][data-current])
+      > [data-slot='sidebar-pages'][data-pending]
+  ),
+  :where(
+    [data-slot='sidebar']:not(
+        :has(> [data-pending], [data-slot='sidebar-page'][data-current]:not(:only-of-type))
+      )
+      [data-slot='sidebar-pages-show']
+  ),
+  :where([data-sidebar='closed'] [data-slot='sidebar-pages']),
+  :where([data-sidebar='open'] [data-slot='sidebar-pages-show']) {
+    display: none !important;
+  }
+
+  @media (width < 64rem) {
+    :where([data-sidebar='auto'] [data-slot='sidebar-pages']) {
+      display: none !important;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :where([data-sidebar='auto'] [data-slot='sidebar-pages-show']) {
+      display: none !important;
+    }
+  }
+
   :where([data-slot='sidebar-inset']) {
     flex: 1;
     min-width: 0;
@@ -1109,6 +1177,8 @@
       [data-slot='segmented-control-item'],
       [data-slot='select-clear'],
       [data-slot='select-trigger'],
+      [data-slot='sidebar-pages-hide'],
+      [data-slot='sidebar-pages-show'],
       [data-slot='sidebar-trigger'],
       [data-slot='sortable-handle'],
       [data-slot='stepper-next'],
@@ -1167,6 +1237,8 @@
       [data-slot='segmented-control-item'],
       [data-slot='select-clear'],
       [data-slot='select-trigger'],
+      [data-slot='sidebar-pages-hide'],
+      [data-slot='sidebar-pages-show'],
       [data-slot='sidebar-trigger'],
       [data-slot='sortable-handle'],
       [data-slot='stepper-next'],

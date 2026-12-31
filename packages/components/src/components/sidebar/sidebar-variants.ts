@@ -9,11 +9,14 @@
  */
 export const sidebarVariants = {
   side: ['start', 'end'],
-  collapsible: ['icon', 'none'],
+  collapsible: ['icon', 'none', 'pages'],
 } as const;
 
 /** The edge of the page it stands at: the writing's start or end. */
 export type SidebarSide = (typeof sidebarVariants.side)[number];
 
-/** Whether it folds to its icons from a tablet up (`icon`) or always shows its labels (`none`). */
+/**
+ * Whether it folds to its icons from a tablet up (`icon`), always shows its labels (`none`), or is a
+ * rail of icons with a column of pages beside it, which hides whole (`pages`).
+ */
 export type SidebarCollapsible = (typeof sidebarVariants.collapsible)[number];

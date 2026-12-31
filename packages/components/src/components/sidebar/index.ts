@@ -39,3 +39,15 @@ export type {
   SidebarMenuSubItemProps,
   SidebarMenuSubButtonProps,
 } from './sidebar.js';
+export {
+  SidebarPage,
+  SidebarSection,
+  SidebarSections,
+  SidebarSectionsSkeleton,
+} from './sidebar-sections.js';
+export type {
+  SidebarPageProps,
+  SidebarSectionProps,
+  SidebarSectionsProps,
+  SidebarSectionsSkeletonProps,
+} from './sidebar-sections.js';
