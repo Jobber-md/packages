@@ -161,7 +161,7 @@ export function Progress({
     'div',
     {
       ...own,
-      ...withLook(props),
+      ...withLook('progress', props),
       style: (state: ProgressState) => ({
         ...variable,
         ...(typeof style === 'function' ? style(state) : style),

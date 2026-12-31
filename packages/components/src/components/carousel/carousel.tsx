@@ -59,7 +59,7 @@ export type CarouselProps = Loose<HeadlessCarouselProps> & CarouselName & Look<'
 export function Carousel(props: CarouselProps) {
   return (
     <ByPageContext value={props.slidesPerPage !== undefined && props.slidesPerPage !== 1}>
-      <Headless.Carousel {...defined<HeadlessCarouselProps>(withLook(props))} />
+      <Headless.Carousel {...defined<HeadlessCarouselProps>(withLook('carousel', props))} />
     </ByPageContext>
   );
 }

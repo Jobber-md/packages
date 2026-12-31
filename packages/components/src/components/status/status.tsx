@@ -13,8 +13,8 @@ export interface StatusProps extends ComponentProps<'span'>, Look<'status'> {}
  * <Status tone="success"><StatusIndicator />Published</Status>
  * ```
  *
- * The indicator takes `tone` and `size` from the Status around it. On its own (a row's
- * urgency, the corner of an icon button) it takes them itself:
+ * The indicator is drawn by the look of the Status around it. On its own (a row's urgency, the
+ * corner of an icon button) it takes one itself, by the lists of its own slot:
  *
  * ```tsx
  * <StatusIndicator tone="primary" layout="corner" />
@@ -23,19 +23,16 @@ export interface StatusProps extends ComponentProps<'span'>, Look<'status'> {}
  * Its look is the app's CSS, by the root's and the indicator's `data-*`.
  */
 export function Status(props: StatusProps) {
-  return <span {...withLook(props)} data-slot="status" />;
+  return <span {...withLook('status', props)} data-slot="status" />;
 }
 
 export interface StatusIndicatorProps
-  extends Omit<ComponentProps<'span'>, 'children'>, Omit<Look<'status-indicator'>, 'size'> {
-  /** As its Status is: the sizes are that one's. */
-  size?: Look<'status'>['size'];
-}
+  extends Omit<ComponentProps<'span'>, 'children'>, Look<'status-indicator'> {}
 
 /**
  * The dot. Decorative: the word next to it, or the button's `aria-label` for a corner dot,
  * says the same.
  */
 export function StatusIndicator(props: StatusIndicatorProps) {
-  return <span aria-hidden {...withLook(props)} data-slot="status-indicator" />;
+  return <span aria-hidden {...withLook('status-indicator', props)} data-slot="status-indicator" />;
 }

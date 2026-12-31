@@ -138,9 +138,9 @@ test('every part of the table is there', () => {
     )
     .join('\n');
 
-  // ui-sdk names these two parts itself, and no file of the kit's repeats it.
+  // ui-sdk names these two parts itself, and the kit's diagram its background, by the part's name alone.
   const own = Object.keys(defaults).filter(
-    (slot) => !['combobox-chips', 'navigation-menu-trigger'].includes(slot),
+    (slot) => !['combobox-chips', 'diagram-background', 'navigation-menu-trigger'].includes(slot),
   );
 
   assert.deepEqual(

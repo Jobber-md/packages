@@ -80,7 +80,7 @@ export function Radio({ value, disabled, onChange, onClick, render, ...props }: 
   const own = {
     type: 'radio',
     ...checkAttributes(state),
-    ...mergeProps({ ref: base.attach }, withLook(props)),
+    ...mergeProps({ ref: base.attach }, withLook('radio', props)),
     value,
     name: group.name,
     form: group.form,

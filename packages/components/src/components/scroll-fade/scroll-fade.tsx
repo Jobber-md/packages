@@ -27,5 +27,11 @@ export interface ScrollFadeProps extends ComponentProps<'div'>, Look<'scroll-fad
  * Its look is the app's CSS, by `data-orientation`.
  */
 export function ScrollFade({ orientation = 'horizontal', ...props }: ScrollFadeProps) {
-  return <div data-slot="scroll-fade" data-orientation={orientation} {...withLook(props)} />;
+  return (
+    <div
+      data-slot="scroll-fade"
+      data-orientation={orientation}
+      {...withLook('scroll-fade', props)}
+    />
+  );
 }

@@ -17,5 +17,5 @@ export type { MenubarController } from '@ui-sdk/react/menubar';
  * so a `className` of the app's sits above it.
  */
 export function Menubar(props: Loose<ComponentProps<typeof Headless.Menubar>> & Look<'menubar'>) {
-  return <Headless.Menubar {...defined(withLook(props))} />;
+  return <Headless.Menubar {...defined(withLook('menubar', props))} />;
 }

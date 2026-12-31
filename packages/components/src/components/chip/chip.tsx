@@ -43,7 +43,7 @@ export function ChipGroup<Value extends string = string>({
   return (
     <Headless.ToggleGroup<Value>
       deselectable={deselectable}
-      {...defined(withLook(props))}
+      {...defined(withLook('chip-group', props))}
       // ui-sdk's slots are ToggleGroup's and Toggle's: the elements take ours (sdk/with-slot.ts).
       render={withSlot('chip-group', 'div', render)}
     />

@@ -498,7 +498,7 @@ export function TooltipContent<Payload = unknown>({
 
   return renderElement(
     'div',
-    mergeProps(own, withLook(props), {
+    mergeProps(own, withLook('tooltip-content', props), {
       ref: setNode,
       // A class that sets `display` doesn't show it while closed.
       style: (state: TooltipContentState<Payload>) => ({

@@ -40,5 +40,10 @@ export function ToggleGroup<Value extends string = string>({
   deselectable = false,
   ...props
 }: ToggleGroupProps<Value>) {
-  return <Headless.ToggleGroup<Value> deselectable={deselectable} {...defined(withLook(props))} />;
+  return (
+    <Headless.ToggleGroup<Value>
+      deselectable={deselectable}
+      {...defined(withLook('toggle-group', props))}
+    />
+  );
 }

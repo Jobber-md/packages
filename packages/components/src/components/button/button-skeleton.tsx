@@ -1,26 +1,24 @@
 import type { ComponentProps } from 'react';
 
 import { Skeleton } from '#/components/skeleton/skeleton.js';
+import { withLook } from '#/sdk/look.js';
 import type { Look } from '#/variants/variant-of.js';
 
-export interface ButtonSkeletonProps extends ComponentProps<'div'> {
-  /** A button's height, by its `size`. */
-  size?: Look<'button'>['size'];
+export interface ButtonSkeletonProps extends ComponentProps<'div'>, Look<'button'> {
   /** An icon button's place: a square as tall as the button. */
   square?: boolean | undefined;
 }
 
 /**
- * A button's place while it loads: the same height and corners per `size`; set the width with
- * className, or `square` for an icon button's. Its look is the app's CSS.
+ * A button's place while it loads: it takes the button's look, so an app makes it as tall; set the
+ * width with className, or `square` for an icon button's.
  */
-export function ButtonSkeleton({ size, square = false, ...props }: ButtonSkeletonProps) {
+export function ButtonSkeleton({ square = false, ...props }: ButtonSkeletonProps) {
   return (
     <Skeleton
       data-slot="button-skeleton"
-      data-size={size}
       {...(square && { 'data-square': '' })}
-      {...props}
+      {...withLook('button', props)}
     />
   );
 }

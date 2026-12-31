@@ -6,7 +6,7 @@ import { createContext, use, useEffect, useId } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 
 import { Toolbar, ToolbarButton } from '#/components/toolbar/toolbar.js';
-import { withLook } from '#/sdk/look.js';
+import { takeLook, withLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
 import type { Look } from '#/variants/variant-of.js';
 
@@ -183,31 +183,29 @@ export function Diagram({
 
   return (
     <ApiContext value={handle.api}>
-      {usePart(handle, 'root', {}, withLook(props), 'div')}
+      {usePart(handle, 'root', {}, withLook('diagram', props), 'div')}
     </ApiContext>
   );
 }
 
-export interface DiagramSurfaceProps extends PartProps<'div'> {
-  /** What is behind the nodes, by the app's names. */
-  background?: Look<'diagram-background'>['variant'];
-}
+export interface DiagramSurfaceProps extends PartProps<'div'>, Look<'diagram-surface'> {}
 
 /**
  * The canvas on the page: it fills its box, clips what it shows and takes the gestures on its
  * empty space. Name it (`aria-label`). Put `DiagramContent` inside, and what floats over the
- * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is the app's CSS.
+ * canvas beside it: `DiagramControls`, a panel of the app's own. Its look is the app's CSS, and so is
+ * what is behind the nodes (`diagram-background`): dots or lines are an axis of the surface's.
  */
-export function DiagramSurface({ background, children, ...props }: DiagramSurfaceProps) {
+export function DiagramSurface({ children, ...props }: DiagramSurfaceProps) {
   return usePart(
     diagram,
     'surface',
     {},
     {
-      ...props,
+      ...withLook('diagram-surface', props),
       children: (
         <>
-          <DiagramBackground background={background} />
+          <DiagramBackground />
           {children}
           <DiagramLasso />
         </>
@@ -217,11 +215,8 @@ export function DiagramSurface({ background, children, ...props }: DiagramSurfac
   );
 }
 
-function DiagramBackground({ background }: Pick<DiagramSurfaceProps, 'background'>) {
-  // Its look, read by the app's CSS; apart, as PartProps names no data-* of its own.
-  const look = { 'data-variant': background };
-
-  return usePart(diagram, 'background', {}, { 'aria-hidden': true, ...look }, 'div');
+function DiagramBackground() {
+  return usePart(diagram, 'background', {}, { 'aria-hidden': true }, 'div');
 }
 
 function DiagramLasso() {
@@ -446,10 +441,10 @@ export function DiagramDragPreview(props: DiagramDragPreviewProps) {
   return usePart(diagram, 'drag-preview', {}, props, 'div');
 }
 
-export interface DiagramEdgeProps extends Omit<
-  PartProps<'path'>,
-  'value' | 'from' | 'to' | 'path' | 'children'
-> {
+export interface DiagramEdgeProps
+  extends
+    Omit<PartProps<'path'>, 'value' | 'from' | 'to' | 'path' | 'children'>,
+    Look<'diagram-edge'> {
   /** Its key, unique. */
   value: string;
   /** The port it starts from, by its key. */
@@ -464,12 +459,6 @@ export interface DiagramEdgeProps extends Omit<
    * a column of nodes share one line beside it. Halfway, or 20 units out, by default.
    */
   bend?: DiagramBend | undefined;
-  /** Its colour: a subtle grey (`neutral`) without one. */
-  tone?: Look<'diagram-edge-drawing'>['tone'];
-  /** Whole without one, or dashed. */
-  variant?: Look<'diagram-edge'>['variant'];
-  /** 1.5px without one, or 2.5px (`strong`), whatever the zoom. */
-  size?: Look<'diagram-edge'>['size'];
   /** An arrow at its end; on by default. */
   arrow?: boolean | undefined;
   /** A label on its middle, `DiagramEdgeLabel`. */
@@ -487,17 +476,14 @@ export function DiagramEdge({
   to,
   path = 'smoothstep',
   bend,
-  tone,
-  variant,
-  size,
   arrow = true,
   children,
-  ...props
+  ...others
 }: DiagramEdgeProps) {
   const marker = useId();
   const edge = { value, from, to, path, bend };
-  // The line's look, read by the app's CSS; apart, as PartProps names no data-* of its own.
-  const look = { 'data-variant': variant, 'data-size': size };
+  // On the line, and on the drawing around it, whose colour its arrow has too.
+  const [look, props] = takeLook('diagram-edge', others);
   const api = use(ApiContext);
 
   // Ends that change change the graph a layout is given; an edge without both has none.
@@ -509,7 +495,7 @@ export function DiagramEdge({
 
   return (
     <EdgeContext value={edge}>
-      <svg data-slot="diagram-edge-drawing" data-tone={tone} aria-hidden>
+      <svg data-slot="diagram-edge-drawing" {...look} aria-hidden>
         {arrow ? (
           <defs>
             <marker

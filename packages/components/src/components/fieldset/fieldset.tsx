@@ -25,7 +25,7 @@ type HeadlessFieldSetProps = ComponentProps<typeof Headless.FieldSet>;
  * Their `data-slot` is ui-sdk's: `field-set`, `field-legend`; their look is the app's CSS.
  */
 export function FieldSet(props: Loose<HeadlessFieldSetProps> & Look<'field-set'>) {
-  return <Headless.FieldSet {...defined(withLook(props))} />;
+  return <Headless.FieldSet {...defined(withLook('field-set', props))} />;
 }
 
 type HeadlessFieldLegendProps = ComponentProps<typeof Headless.FieldLegend>;

@@ -9,5 +9,5 @@ export interface ControlSkeletonProps extends ComponentProps<'div'>, Look<'contr
 
 /** An input, select or combobox while it loads: full width, the control's height per `size`. */
 export function ControlSkeleton(props: ControlSkeletonProps) {
-  return <Skeleton data-slot="control-skeleton" {...withLook(props)} />;
+  return <Skeleton data-slot="control-skeleton" {...withLook('control-skeleton', props)} />;
 }

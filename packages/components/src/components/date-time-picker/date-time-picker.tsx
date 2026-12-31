@@ -26,6 +26,7 @@ import type {
 } from '#/components/date-picker/date-picker.js';
 import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
+import { splitLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
 
@@ -115,13 +116,13 @@ export function DateTimePicker({
   locale: given,
   name,
   form,
-  size,
   calendarLabels,
   clearable,
   clearText,
   children,
-  ...props
+  ...others
 }: DateTimePickerProps) {
+  const [look, props] = splitLook('date-picker-group', others);
   const locale = useLocale(given);
   const inField = useFieldControl();
   const handle = usePrimitive(dateTimePicker, {
@@ -136,7 +137,7 @@ export function DateTimePicker({
 
   const layout = children ?? (
     <>
-      <DatePickerGroup size={size}>
+      <DatePickerGroup {...look}>
         <DatePickerInput />
         <DateTimePickerTime />
         <DatePickerTrigger />

@@ -44,7 +44,7 @@ export function TimeInput({ locale, children, ...props }: TimeInputProps) {
   const language = useLocale(locale);
 
   return (
-    <Headless.TimeInput {...defined(withLook(props))} locale={language}>
+    <Headless.TimeInput {...defined(withLook('time-input', props))} locale={language}>
       {children ??
         (({ segments }) =>
           segments.map((segment) => <TimeInputSegment key={segment.key} segment={segment} />))}

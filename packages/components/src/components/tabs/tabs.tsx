@@ -5,12 +5,11 @@ import type { PartProps } from '@ui-sdk/react/primitive';
 import { createContext, use, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react';
 
-import { withLook } from '#/sdk/look.js';
+import { takeLook } from '#/sdk/look.js';
 import type { LookAttributes } from '#/sdk/look.js';
 import type { Loose } from '#/sdk/loose.js';
 import { createChange, createStore, useStore } from '#/utils/store.js';
 import type { ChangeDetails, Store } from '#/utils/store.js';
-import type { LookAxis } from '#/variants/variant-lists.js';
 import type { Look } from '#/variants/variant-of.js';
 
 import { stopAmong, valueAmong } from './tabs-selection.js';
@@ -67,8 +66,6 @@ function useTabs(part: string) {
   return tabs;
 }
 
-type TabsAxes = Pick<Look<'tabs'>, LookAxis>;
-
 /*
  * Each look's attributes, made once: the context's value is the same object for the same look, so
  * the root's re-render doesn't re-render its parts. By name, as a value may be the app's own; one
@@ -76,16 +73,16 @@ type TabsAxes = Pick<Look<'tabs'>, LookAxis>;
  */
 const looks = new Map<string, LookAttributes>();
 
-function lookOf({ variant, tone, size, layout }: TabsAxes = {}): LookAttributes {
-  const name = [variant, tone, size, layout].join(' ');
-  const look = looks.get(name) ?? withLook({ variant, tone, size, layout });
+function sameLook(given: LookAttributes): LookAttributes {
+  const name = Object.values(given).join(' ');
+  const look = looks.get(name) ?? given;
 
   looks.set(name, look);
 
   return look;
 }
 
-const TabsLookContext = createContext(lookOf());
+const TabsLookContext = createContext(sameLook(takeLook('tabs', {})[0]));
 
 function useTabsLook() {
   return use(TabsLookContext);
@@ -210,15 +207,12 @@ export function Tabs<Value extends string = string>({
   loop = true,
   hiddenUntilFound = false,
   controller,
-  variant,
-  tone,
-  size,
-  layout,
   render,
-  ...props
+  ...others
 }: TabsProps<Value>) {
   const id = useId();
-  const look = lookOf({ variant, tone, size, layout });
+  const [axes, props] = takeLook('tabs', others);
+  const look = sameLook(axes);
   const root = useRef<HTMLDivElement>(null);
   const controlled = value !== undefined;
 
@@ -511,7 +505,7 @@ export function TabsList({
       'aria-orientation': tabs.orientation,
       'data-orientation': tabs.orientation,
       'data-slot': 'tabs-list',
-      'data-variant': look['data-variant'],
+      ...look,
       ...props,
       onKeyDown: key,
       children: (current: TabsListState) => (
@@ -674,7 +668,7 @@ export function TabsIndicator({ render, ...props }: Loose<PartProps<'span', Indi
         role: 'presentation',
         'data-orientation': tabs.orientation,
         'data-activation-direction': selection.direction,
-        'data-variant': look['data-variant'],
+        ...look,
         'data-slot': 'tabs-indicator',
         ...props,
       },

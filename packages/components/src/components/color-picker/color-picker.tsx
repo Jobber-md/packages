@@ -41,7 +41,7 @@ export type ColorPickerProps = Loose<HeadlessColorPickerProps> & Look<'color-pic
  * In a popup, a `Popover` goes inside the picker, with a ColorPickerSwatch in its trigger.
  */
 export function ColorPicker(props: ColorPickerProps) {
-  return <Headless.ColorPicker {...defined(withLook(props))} />;
+  return <Headless.ColorPicker {...defined(withLook('color-picker', props))} />;
 }
 
 type HeadlessAreaProps = ComponentProps<typeof Headless.ColorPickerArea>;

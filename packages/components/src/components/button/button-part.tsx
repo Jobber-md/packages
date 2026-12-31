@@ -128,7 +128,7 @@ export function ButtonPart({
   return renderElement(
     'button',
     {
-      ...withLook(props),
+      ...withLook('button', props),
       // A button outside a form's submit unless asked; a link takes none.
       type: type ?? (native ? 'button' : undefined),
       disabled: nativelyDisabled ? true : undefined,

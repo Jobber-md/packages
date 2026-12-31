@@ -15,7 +15,7 @@ export interface TextSkeletonProps extends ComponentProps<'div'>, Look<'text-ske
 /** Lines of text while they load, as tall as text of that `size`; set the width with className. */
 export function TextSkeleton({ lines = 1, ...props }: TextSkeletonProps) {
   return (
-    <div data-slot="text-skeleton" aria-hidden {...withLook(props)}>
+    <div data-slot="text-skeleton" aria-hidden {...withLook('text-skeleton', props)}>
       {repeat(lines, (index) => (
         <div key={index} data-slot="text-skeleton-line">
           <Skeleton />

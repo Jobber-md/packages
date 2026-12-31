@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 
 import { createElement as h } from 'react';
@@ -84,6 +85,34 @@ const parts = {
   tree: { name: 'Tree', props: { 'aria-label': 'Files' } },
 };
 
+/*
+ * An app's lists, with one for every part and some on each, in the place of the kit's empty ones, as its
+ * bundler puts them there (`withVariants`). Before a part is loaded, which reads them once.
+ */
+const own = { variant: ['quiet'], size: ['lg'], layout: ['inline'], density: ['compact'] };
+
+const lists = {
+  tone: ['danger'],
+  ...Object.fromEntries(
+    Object.entries(parts).map(([component, { slot = component }]) => [slot, own]),
+  ),
+  'combobox-input': own,
+  'control-skeleton': own,
+  'date-picker-group': own,
+  'diagram-edge': own,
+  'number-input-group': own,
+};
+
+registerHooks({
+  resolve: (specifier, context, next) =>
+    specifier === '@jobber-space/components/app-variants'
+      ? {
+          url: `data:text/javascript,${encodeURIComponent(`export const variants = ${JSON.stringify(lists)}`)}`,
+          shortCircuit: true,
+        }
+      : next(specifier, context),
+});
+
 /** Those whose element stands in a root of theirs, or in the browser alone; their props are typed. */
 const inside = [
   'alert-dialog',
@@ -110,11 +139,14 @@ const look = {
   tone: 'danger',
   size: 'lg',
   layout: 'inline',
-  'data-density': 'compact',
+  density: 'compact',
 };
+const elementOf = (html, slot) =>
+  html.match(new RegExp(`<[a-z]+ [^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? '';
+
 const written = ['data-variant="quiet"', 'data-tone="danger"', 'data-size="lg"'];
 
-test("a part writes the four axes and one of the app's own on its slot", async () => {
+test("a part writes the app's axes on its slot, those for every part too", async () => {
   const { RadioGroup } = await load('radio-group');
 
   for (const [component, { name, props, slot = component }] of Object.entries(parts)) {
@@ -124,16 +156,15 @@ test("a part writes the four axes and one of the app's own on its slot", async (
 
     const part = h(Part, { ...look, ...props });
     const html = renderToStaticMarkup(component === 'radio' ? h(RadioGroup, null, part) : part);
-    const element = html.match(new RegExp(`<[a-z]+ [^>]*data-slot="${slot}"[^>]*>`))?.[0] ?? '';
+    const element = elementOf(html, slot);
     // A Diagram's `layout` places its nodes.
     const layout = component === 'diagram' ? [] : ['data-layout="inline"'];
 
-    // A PhoneInput gives its attributes to its input, so its type takes no axis of an app's own.
-    const own = component === 'phone-input' ? [] : ['data-density="compact"'];
-
-    for (const attribute of [...written, ...layout, ...own]) {
+    for (const attribute of [...written, ...layout, 'data-density="compact"']) {
       assert.ok(element.includes(attribute), `${component}: no ${attribute} in ${element || html}`);
     }
+
+    assert.doesNotMatch(html, / density=/, component);
   }
 });
 
@@ -157,17 +188,118 @@ test('every component with an element of its own takes a look', () => {
   );
 });
 
-test('a look given by hand gives way to the prop, a passed axis of its own does not', async () => {
-  const { Alert } = await load('alert');
-  const html = renderToStaticMarkup(
-    h(Alert, { tone: 'danger', 'data-tone': 'info', 'data-size': 'lg', 'data-density': 'compact' }),
-  );
+test('a look given by hand gives way to the prop', async () => {
+  const { Alert, AlertTitle } = await load('alert');
+  const byHand = { 'data-tone': 'info', 'data-size': 'lg', 'data-density': 'airy' };
+  const html = renderToStaticMarkup(h(Alert, { tone: 'danger', density: 'compact', ...byHand }));
 
   assert.equal(html, '<div data-slot="alert" data-tone="danger" data-density="compact"></div>');
+  // A part that takes no look keeps what it is given.
+  assert.match(renderToStaticMarkup(h(AlertTitle, byHand)), / data-size="lg"/);
 });
 
-test("a part's skeleton keeps that part's size", async () => {
-  const { ButtonSkeleton } = await load('button');
+test("an axis of the app's own is one part's, and a prop of that name another's", async () => {
+  const { AlertTitle } = await load('alert');
+  const { AvatarGroupCount } = await load('avatar');
 
-  assert.match(renderToStaticMarkup(h(ButtonSkeleton, { size: 'lg' })), /data-size="lg"/);
+  assert.match(renderToStaticMarkup(h(AlertTitle, { density: 'x' })), / density="x"/);
+  assert.match(renderToStaticMarkup(h(AvatarGroupCount, { density: 'x' })), / data-density="x"/);
+});
+
+test("a tab, its list and the indicator show their Tabs' look, whole", async () => {
+  const { Tabs, TabsList, TabsTab } = await load('tabs');
+  const html = renderToStaticMarkup(
+    h(
+      Tabs,
+      { size: 'lg', density: 'compact' },
+      h(TabsList, { 'aria-label': 'Views' }, h(TabsTab, { value: 'a' }, 'A')),
+    ),
+  );
+
+  for (const slot of ['tabs-list', 'tabs-tab', 'tabs-indicator']) {
+    const element = elementOf(html, slot);
+
+    assert.match(element, / data-size="lg"/, slot);
+    assert.match(element, / data-density="compact"/, slot);
+  }
+});
+
+test('the check of the taken names reads every component', () => {
+  const check = readFileSync(new URL('../checks/prop-names.ts', import.meta.url), 'utf8');
+  // Drawn as an <svg>, whose attributes the list leaves out.
+  const drawings = ['chart-line', 'spinner'];
+
+  assert.deepEqual(
+    readdirSync(new URL('../src/components/', import.meta.url)).filter(
+      (component) => !check.includes(`/components/${component}'`),
+    ),
+    drawings,
+  );
+});
+
+/* The popups, which no server renders open, are held to it here. */
+test('a part reads its axes under the slot its props are typed by', () => {
+  const src = new URL('../src/components/', import.meta.url);
+  const wrong = [];
+
+  const files = readdirSync(src, { recursive: true, encoding: 'utf8' });
+
+  for (const file of files.filter((name) => name.endsWith('.tsx'))) {
+    const source = readFileSync(new URL(file, src), 'utf8');
+
+    for (const [call, slot] of source.matchAll(/\b(?:with|take|split)Look\((?:'([^']*)')?/g)) {
+      // The pickers' shared props have their box's look.
+      const typed =
+        source.includes(`Look<'${slot}'>`) ||
+        (slot === 'date-picker-group' && source.includes('PickerLayoutProps'));
+
+      if (slot === undefined || !typed) {
+        wrong.push(`${file}: ${call}`);
+      }
+    }
+  }
+
+  assert.deepEqual(wrong, []);
+});
+
+test("a part's skeleton takes that part's look, whole", async () => {
+  const skeletons = {
+    avatar: 'AvatarSkeleton',
+    badge: 'BadgeSkeleton',
+    button: 'ButtonSkeleton',
+    calendar: 'CalendarSkeleton',
+    skeleton: 'ControlSkeleton',
+  };
+
+  for (const [component, name] of Object.entries(skeletons)) {
+    const { [name]: Skeleton } = await load(component);
+    const html = renderToStaticMarkup(h(Skeleton, look));
+
+    for (const attribute of [...written, 'data-layout="inline"', 'data-density="compact"']) {
+      assert.ok(html.includes(attribute), `${name}: no ${attribute} in ${html}`);
+    }
+  }
+});
+
+test('a part that draws its own layout hands its look to the box, not to itself', async () => {
+  const boxes = [
+    ['field', 'FieldSkeleton', 'control-skeleton'],
+    ['date-picker', 'DatePicker', 'date-picker-group'],
+    ['date-range-picker', 'DateRangePicker', 'date-picker-group'],
+    ['date-time-picker', 'DateTimePicker', 'date-picker-group'],
+    ['number-input', 'NumberInput', 'number-input-group'],
+  ];
+
+  for (const [component, name, slot] of boxes) {
+    const { [name]: Part } = await load(component);
+    const html = renderToStaticMarkup(h(Part, look));
+
+    for (const attribute of [...written, 'data-layout="inline"', 'data-density="compact"']) {
+      assert.ok(elementOf(html, slot).includes(attribute), `${name}: no ${attribute} in ${html}`);
+      assert.equal(html.split(attribute).length, 2, `${name}: ${attribute} once in ${html}`);
+    }
+
+    // A time's segments have HTML's own `size`, a number.
+    assert.doesNotMatch(html, / (variant|tone|layout|density)=| size="lg"/, name);
+  }
 });

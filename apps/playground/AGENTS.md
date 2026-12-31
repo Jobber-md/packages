@@ -38,6 +38,7 @@ component with its props as controls. It has no build, no image and no deploy ye
   `src/catalog/catalog.ts`. A story (`src/catalog/stories/<slug>.tsx`, `defineStory`) says what the component is, its
   controls, how it renders with their values and the JSX for them (`attributes()` writes the props that differ from the
   first values). The workbench shows one state at a time, the one its controls set; there is no grid of every variant (a document's examples, "Docs" below, are cases of use, not variants).
+- **Every axis is the list's** (`variant`, a Badge's `rounded`): `withVariants` in `next.config.ts` makes each a prop.
 - **Variants come off the playground's list** (`src/variants.ts`): a story takes a part's by its slot
   (`look(variants.button.size)`, handed on by `given(size)`, as the look without a value has no name), so a value added
   there shows up by itself. List only the axes the component takes as props (a part's prop, like `CardTitle`'s `size`, is renamed in

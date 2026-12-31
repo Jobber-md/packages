@@ -29,7 +29,7 @@ export function Form({ onSubmit, ...props }: ComponentProps<'form'> & Look<'form
 
         onSubmit?.(event);
       }}
-      {...withLook(props)}
+      {...withLook('form', props)}
     />
   );
 }

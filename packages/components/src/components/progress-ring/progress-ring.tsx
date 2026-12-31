@@ -85,7 +85,7 @@ export function ProgressRing({
   const angle = mark === undefined ? null : clamp(mark) * 2 * Math.PI;
 
   return (
-    <span {...withLook(props)} data-slot="progress-ring">
+    <span {...withLook('progress-ring', props)} data-slot="progress-ring">
       <svg
         data-slot="progress-ring-svg"
         viewBox="0 0 64 64"

@@ -41,5 +41,9 @@ export function LinkOverlay({ render, ...rest }: LinkOverlayProps) {
 type LinkOverlayLinkProps = Loose<PartProps<'a'>> & Look<'link-overlay-link'>;
 
 export function LinkOverlayLink({ render, ...rest }: LinkOverlayLinkProps) {
-  return renderElement('a', { 'data-slot': 'link-overlay-link', ...withLook(rest) }, render);
+  return renderElement(
+    'a',
+    { 'data-slot': 'link-overlay-link', ...withLook('link-overlay-link', rest) },
+    render,
+  );
 }

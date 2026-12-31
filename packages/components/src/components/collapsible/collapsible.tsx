@@ -199,7 +199,11 @@ export function Collapsible({
     <CollapsibleContext value={context}>
       {renderElement(
         'div',
-        { ...withLook(props), ...stateAttributes(state), 'data-slot': 'collapsible' },
+        {
+          ...withLook('collapsible', props),
+          ...stateAttributes(state),
+          'data-slot': 'collapsible',
+        },
         render,
         state,
       )}

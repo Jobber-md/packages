@@ -43,7 +43,7 @@ export function Separator({
       'aria-orientation': decorative ? undefined : orientation,
       'data-orientation': orientation,
       'data-slot': 'separator',
-      ...withLook(props),
+      ...withLook('separator', props),
     },
     render,
     { orientation },

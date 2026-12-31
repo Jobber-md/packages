@@ -4,7 +4,7 @@ import * as Headless from '@ui-sdk/react/number-input';
 import type { ComponentProps } from 'react';
 
 import { useLocale } from '#/locale/locale.js';
-import { withLook } from '#/sdk/look.js';
+import { splitLook, withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { Look } from '#/variants/variant-of.js';
@@ -17,10 +17,8 @@ export type { NumberInputController } from '@ui-sdk/react/number-input';
 
 type HeadlessNumberInputProps = ComponentProps<typeof Headless.NumberInput>;
 
-export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
-  /** The box's height when it draws its own (no children): sm, md, lg, xl. */
-  size?: Look<'number-input-group'>['size'];
-};
+/** The look is the box's, when it draws its own (no children). */
+export type NumberInputProps = Loose<HeadlessNumberInputProps> & Look<'number-input-group'>;
 
 /**
  * On ui-sdk. The value is a number or `null` (empty);
@@ -45,13 +43,15 @@ export type NumberInputProps = Loose<HeadlessNumberInputProps> & {
  * </NumberInput>
  * ```
  *
- * Its look is the app's CSS, by the group's `data-size`.
+ * Its look is the app's CSS, by the group's `data-*`.
  */
-export function NumberInput({ size, locale, children, ...props }: NumberInputProps) {
+export function NumberInput({ locale, children, ...others }: NumberInputProps) {
+  const [look, props] = splitLook('number-input-group', others);
+
   return (
     <Headless.NumberInput {...defined(props)} locale={useLocale(locale)}>
       {children ?? (
-        <NumberInputGroup size={size}>
+        <NumberInputGroup {...look}>
           <NumberInputDecrement />
           <NumberInputControl />
           <NumberInputIncrement />
@@ -70,7 +70,7 @@ export function NumberInputScrubArea(props: Loose<HeadlessScrubAreaProps>) {
 type HeadlessGroupProps = ComponentProps<typeof Headless.NumberInputGroup>;
 
 export function NumberInputGroup(props: Loose<HeadlessGroupProps> & Look<'number-input-group'>) {
-  return <Headless.NumberInputGroup {...defined(withLook(props))} />;
+  return <Headless.NumberInputGroup {...defined(withLook('number-input-group', props))} />;
 }
 
 type HeadlessControlProps = ComponentProps<typeof Headless.NumberInputControl>;

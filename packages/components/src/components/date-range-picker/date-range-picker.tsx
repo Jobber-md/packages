@@ -31,7 +31,7 @@ import {
 } from '#/components/segmented-control/segmented-control.js';
 import { formatDate } from '#/date/date.js';
 import { useLocale } from '#/locale/locale.js';
-import { withLook } from '#/sdk/look.js';
+import { splitLook, withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
@@ -240,7 +240,6 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   presets,
   presetsLabel = 'Presets',
   placeholder,
-  size,
   calendarLabels,
   clearable,
   clearText,
@@ -250,8 +249,9 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   onOpenChange,
   locale,
   children,
-  ...props
+  ...others
 }: DateRangePickerProps<Value>) {
+  const [look, props] = splitLook('date-picker-group', others);
   // The same ends while they stay: callers pass a new object each render.
   const range = useEndsValue(value);
   const initial = useEndsValue(defaultValue);
@@ -300,10 +300,10 @@ export function DateRangePicker<Value extends DateRange | OpenDateRange = DateRa
   const layout = children ?? (
     <>
       {trigger === 'button' ? (
-        <DateRangePickerButton size={size} placeholder={placeholder} />
+        <DateRangePickerButton {...look} placeholder={placeholder} />
       ) : (
         <>
-          <DatePickerGroup size={size}>
+          <DatePickerGroup {...look}>
             <DatePickerInput />
             <DateRangePickerDash />
             <DatePickerInput end />
@@ -436,7 +436,7 @@ export function DateRangePickerButton({
       // ui-sdk's trigger under a slot of its own: its trigger slot is the box's calendar button's.
       render: (
         <Headless.DatePickerTrigger
-          {...defined({ ...withLook(props), children })}
+          {...defined({ ...withLook('date-picker-group', props), children })}
           render={withSlot('date-range-picker-button', 'button', render)}
         />
       ),

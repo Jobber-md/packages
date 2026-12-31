@@ -46,7 +46,7 @@ export type ActionBarProps = ActionBarOptions &
  */
 export function ActionBar({ open, onOpenChange, onOpenChangeComplete, ...props }: ActionBarProps) {
   const handle = usePrimitive(actionBar, { open, onOpenChange, onOpenChangeComplete });
-  const panel = usePart(handle, 'root', {}, defined(withLook(props)), 'section');
+  const panel = usePart(handle, 'root', {}, defined(withLook('action-bar', props)), 'section');
 
   return usePart(handle, 'dock', {}, { children: panel }, 'div');
 }

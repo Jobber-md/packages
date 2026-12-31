@@ -182,6 +182,26 @@ test('a type has its new name; what is left is said', () => {
   assert.match(notes[1], /data-kind/);
 });
 
+test("a destructive MenuItem says so, and a background is the surface's", () => {
+  const cases = [
+    ['MenuItem', '<MenuItem tone="danger" onClick={go}>', '<MenuItem destructive onClick={go}>'],
+    ['MenuItem', '<MenuItem tone="neutral" onClick={go}>', '<MenuItem onClick={go}>'],
+    [
+      'MenuLinkItem',
+      '<MenuLinkItem render={link} tone={tone}>',
+      "<MenuLinkItem render={link} destructive={(tone) === 'danger'}>",
+    ],
+  ];
+
+  for (const [imports, code, expected] of cases) {
+    assert.equal(moved(imports, code).text, expected);
+  }
+
+  const { notes } = transformStyles(`[data-slot='diagram-background'][data-variant='lines'] {}`);
+
+  assert.match(notes.join(), /diagram-surface/);
+});
+
 test("the tables name the kit's slots", () => {
   const src = new URL('../src/', import.meta.url);
   const code = readdirSync(src, { recursive: true })
@@ -190,6 +210,9 @@ test("the tables name the kit's slots", () => {
     .join('\n');
 
   for (const slot of new Set([...Object.keys(movedAxes), ...Object.keys(unnamedLooks)])) {
-    assert.ok(new RegExp(`['"]${slot}['"]`).test(code), slot);
+    // The diagram's primitive names it, by the part's name alone.
+    if (slot !== 'diagram-background') {
+      assert.ok(new RegExp(`['"]${slot}['"]`).test(code), slot);
+    }
   }
 });

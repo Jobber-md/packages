@@ -150,7 +150,8 @@ function BackEnds({ open, onBack }: { open: boolean; onBack: () => void }) {
 
 /** The popup's props: a div's, and where an anchored step stands beside its element. */
 export type TourContentProps = Loose<PartProps<'div', TourContentState>> &
-  Look<'tour-content'> &
+  // `data-layout` is where the step stands, which the tour writes.
+  Omit<Look<'tour-content'>, 'layout'> &
   Pick<PopoverContentProps, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'collisionPadding'>;
 
 /** Where a centred step and a card hang from their anchor; an anchored step takes its props. */
@@ -178,7 +179,7 @@ export function TourContent({
     'content',
     {},
     {
-      ...defined(withLook(props)),
+      ...defined(withLook('tour-content', props)),
       render: (partProps, state) => (
         <PopoverPanel
           {...mergeProps(partProps, {

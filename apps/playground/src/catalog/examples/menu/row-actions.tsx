@@ -59,7 +59,7 @@ export default function RowActions() {
               </MenuItem>
               <MenuSeparator />
               <MenuItem
-                tone="danger"
+                destructive
                 disabled={role.people > 0}
                 disabledReason="People have this role. Give them another one first."
                 onClick={() => toast.success(`${role.name} deleted`)}

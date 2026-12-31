@@ -52,7 +52,7 @@ export type DialogPopupProps = Loose<ComponentProps<typeof Headless.DialogConten
   Look<'dialog-content'>;
 
 export function DialogPopup(props: DialogPopupProps) {
-  return <Headless.DialogContent {...defined(withLook(props))} />;
+  return <Headless.DialogContent {...defined(withLook('dialog-content', props))} />;
 }
 
 /**

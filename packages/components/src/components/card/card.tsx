@@ -70,7 +70,7 @@ export function Card({ divided = false, render, ...props }: CardProps) {
     // The card's own attributes last: drawn as another part's element (`<LinkOverlay
     // render={<Card />}>`, a SortableGroup's), the element keeps the card's slot and look.
     {
-      ...withLook(props),
+      ...withLook('card', props),
       'data-slot': 'card',
       ...(divided && { 'data-divided': '' }),
     },
@@ -89,7 +89,11 @@ export type CardTitleProps = CardPartProps<'h3'> &
   };
 
 export function CardTitle({ level = 3, render, ...props }: CardTitleProps) {
-  return renderElement(`h${level}`, { ...withLook(props), 'data-slot': 'card-title' }, render);
+  return renderElement(
+    `h${level}`,
+    { ...withLook('card-title', props), 'data-slot': 'card-title' },
+    render,
+  );
 }
 
 /** The end of the header, beside the title and its description: a link to all, a button, a menu. */

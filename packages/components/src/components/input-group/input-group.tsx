@@ -32,7 +32,7 @@ export type InputGroupProps = Loose<HeadlessInputGroupProps> & Look<'input-group
  * `size="lg"` for a page's own large search (`<InputGroup variant="brand" size="lg">`).
  */
 export function InputGroup(props: InputGroupProps) {
-  return <Headless.InputGroup {...defined(withLook(props))} />;
+  return <Headless.InputGroup {...defined(withLook('input-group', props))} />;
 }
 
 export function InputGroupAddon(props: ComponentProps<'span'>) {

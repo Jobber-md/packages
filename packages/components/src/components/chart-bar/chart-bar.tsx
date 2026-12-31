@@ -34,7 +34,13 @@ export interface ChartBarsProps extends ComponentProps<'ul'>, Look<'chart-bars'>
 }
 
 export function ChartBars({ max, style, ...props }: ChartBarsProps) {
-  return <ul data-slot="chart-bars" style={{ ...plotVars(max), ...style }} {...withLook(props)} />;
+  return (
+    <ul
+      data-slot="chart-bars"
+      style={{ ...plotVars(max), ...style }}
+      {...withLook('chart-bars', props)}
+    />
+  );
 }
 
 /** How far along the track `value` is, from 0 to the list's `max`, in CSS. */

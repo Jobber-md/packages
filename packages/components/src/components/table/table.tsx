@@ -44,7 +44,7 @@ export function Table({ maxHeight, ...props }: TableProps) {
       data-scroll-y={maxHeight === undefined ? undefined : ''}
       style={maxHeight === undefined ? undefined : { maxHeight }}
     >
-      <table data-slot="table" {...withLook(props)} />
+      <table data-slot="table" {...withLook('table', props)} />
     </div>
   );
 }
@@ -70,7 +70,7 @@ export interface TableHeadProps extends ComponentProps<'th'>, Look<'table-head'>
 
 /** A column heading; pass `scope="col"` (the default here). `variant="check"` / `"menu"` as its cells. */
 export function TableHead({ scope = 'col', ...props }: TableHeadProps) {
-  return <th data-slot="table-head" scope={scope} {...withLook(props)} />;
+  return <th data-slot="table-head" scope={scope} {...withLook('table-head', props)} />;
 }
 
 export interface TableCellProps extends ComponentProps<'td'>, Look<'table-cell'> {}
@@ -80,7 +80,7 @@ export interface TableCellProps extends ComponentProps<'td'>, Look<'table-cell'>
  * it: say, the row's `name`, a `check` for its checkbox, a `menu` for its ⋯.
  */
 export function TableCell(props: TableCellProps) {
-  return <td data-slot="table-cell" {...withLook(props)} />;
+  return <td data-slot="table-cell" {...withLook('table-cell', props)} />;
 }
 
 export function TableCaption(props: ComponentProps<'caption'>) {

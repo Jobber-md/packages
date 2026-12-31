@@ -18,7 +18,7 @@ export type { ToolbarController } from '@ui-sdk/react/toolbar';
  * look is the app's CSS, so a `className` of the app's sits above it.
  */
 export function Toolbar(props: Loose<ComponentProps<typeof Headless.Toolbar>> & Look<'toolbar'>) {
-  return <Headless.Toolbar {...defined(withLook(props))} />;
+  return <Headless.Toolbar {...defined(withLook('toolbar', props))} />;
 }
 
 /**

@@ -316,8 +316,9 @@ export interface SidebarProps extends ComponentProps<'nav'>, Look<'sidebar'> {
  * The menu (groups, items, footer) is a navigation tree: sidebarNav (sidebar.primitive.ts), its
  * parts at the end of this file.
  *
- * Its look is the app's CSS, by the parts' `data-slot`, and `data-variant` and `data-side` on the
- * <nav>; folded to its icons, it is told by `data-sidebar` on <html>. The header's brand is
+ * Its look is the app's CSS, by the parts' `data-slot`, and the look's `data-*` and `data-side` on the
+ * <nav>, in the drawer too: a rule for how it stands beside the page leaves out the one in
+ * `[data-slot='drawer-content']`. Folded to its icons, it is told by `data-sidebar` on <html>. The header's brand is
  * SidebarBrand; what else an app puts there (tabs of its own) it builds itself, as shadcn's sidebar
  * leaves it.
  *
@@ -343,12 +344,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
           aria-label={drawerLabel}
           side={side}
         >
-          {/* The variant is how it stands beside the page, which the drawer covers. */}
-          <SidebarNavElement
-            handle={handle}
-            data-side={side}
-            {...withLook({ ...props, variant: undefined })}
-          >
+          <SidebarNavElement handle={handle} data-side={side} {...withLook('sidebar', props)}>
             {pages ? (
               <LabelContext value={props['aria-label']}>
                 <LabelledByContext value={props['aria-labelledby']}>
@@ -370,7 +366,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
         handle={handle}
         data-side={side}
         data-collapsible={collapsible}
-        {...withLook(props)}
+        {...withLook('sidebar', props)}
       >
         {children}
       </SidebarPanels>
@@ -382,7 +378,7 @@ export function Sidebar({ children, drawerLabel = 'Navigation', ...props }: Side
       handle={handle}
       data-side={side}
       data-collapsible={collapsible}
-      {...withLook(props)}
+      {...withLook('sidebar', props)}
     >
       {children}
     </SidebarNavElement>
@@ -419,7 +415,7 @@ export interface SidebarInsetProps extends ComponentProps<'main'>, Look<'sidebar
 export function SidebarInset(props: SidebarInsetProps) {
   const { side } = useSidebarContext();
 
-  return <main data-slot="sidebar-inset" data-side={side} {...withLook(props)} />;
+  return <main data-slot="sidebar-inset" data-side={side} {...withLook('sidebar-inset', props)} />;
 }
 
 /* The <nav>, the primitive's root (`data-slot="sidebar"`): beside the page or in the drawer. */

@@ -37,7 +37,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.checks.json",
     "lint": "oxlint",
     "format": "oxfmt",
-    "test": "node --test --experimental-test-module-mocks test/*.test.mjs"
+    "test": "node --import ../components/test/app-variants.mjs --test --experimental-test-module-mocks test/*.test.mjs"
   },
   "dependencies": {
     "@standard-schema/spec": "catalog:"

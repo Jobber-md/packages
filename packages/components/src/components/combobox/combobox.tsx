@@ -164,7 +164,7 @@ export function ComboboxInput({
 }: ComboboxInputProps) {
   const inChips = use(InChipsContext);
   const inGroup = use(InGroupContext);
-  const input = <Headless.ComboboxInput {...defined(withLook(props))} />;
+  const input = <Headless.ComboboxInput {...defined(withLook('combobox-input', props))} />;
 
   if (inGroup) {
     return input;
@@ -254,7 +254,7 @@ export function ComboboxContent({
     <Headless.ComboboxContent
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('combobox-content', props))}
       {...(anchor === undefined ? {} : { anchor: isRef(anchor) ? boxOf(anchor) : anchor })}
     />
   );
@@ -404,7 +404,7 @@ export function ComboboxChips(
 ) {
   return (
     <InChipsContext value>
-      <Headless.ComboboxChips {...defined(withLook(props))} />
+      <Headless.ComboboxChips {...defined(withLook('combobox-input', props))} />
     </InChipsContext>
   );
 }

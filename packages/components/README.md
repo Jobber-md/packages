@@ -33,14 +33,15 @@ imports it after `tailwindcss`, writes the parts' look in `@layer components`, a
 ## The look
 
 An app writes a part's look by its `data-slot`, and names its variants under the same slot, once, in a list the types
-come from:
+come from. The kit has no look and no name for one: `variant`, `size` or `rounded` is a prop because the app's list has it.
 
 ```ts
 // variants.ts
 import type { VariantLists, VariantValues } from '@jobber-space/components/variants';
 
 export const variants = {
-  tone: ['neutral', 'danger'],
+  tone: ['neutral', 'danger'], // beside the parts: for every part
+  badge: { rounded: ['full'] },
   button: { variant: ['quiet'], size: ['sm', 'lg'] },
   'table-cell': { variant: ['name', 'meta'] },
 } as const satisfies VariantLists;
@@ -50,6 +51,18 @@ declare module '@jobber-space/components/variants' {
 }
 
 declare global {} // `tsc --incremental` (Next.js sets it) checks the uses again when the list changes
+```
+
+The app says once where its list is, in `next.config.ts`. **Without this no part has a variant:**
+
+```ts
+import { withVariants } from '@jobber-space/components/next';
+
+export default withVariants(config, './src/variants.ts'); // its path from the app's folder
+```
+
+```tsx
+<Badge tone="danger" rounded="full">
 ```
 
 ```css
@@ -62,41 +75,41 @@ declare global {} // `tsc --incremental` (Next.js sets it) checks the uses again
 ```
 
 `<Button variant="solid">` is then a type error, and so is any value of a part the list doesn't name. A part writes on its
-element what it is given and nothing else, so the look without a variant is the slot's own rule and needs no name. Where
-it has one all the same, and so no rule, the list says which: `{ size: ['sm', 'md'], plain: { size: 'md' } }`.
+element what it is given and nothing else, so the look without a variant is the slot's own rule and has no name: each value
+in the list has a rule of its own.
 
-A look goes by four axes: `variant`, `tone`, `size` and `layout` (a table's rows as cards). The `tone` beside the parts is
-for every part, and its rule names none (`[data-tone='danger']`). A tone only some parts have a rule for stands in their
-own lists, `badge: { tone: ['danger'] }`, in place of the list for every part; `tone: []` leaves the rest with none.
+An axis is a line in the list and a rule in the CSS, and so is a value of one, for any component and with no release of the
+kit. It is a prop of the part, `rounded="full"`, and an attribute on its element, `data-rounded="full"`. `rounded="ful"`, a
+misspelled `roundd` and a `rounded` on a part the list doesn't name it for are type errors. Its name is lower case, none of
+those a part writes a state by (`open`, `side`) and none of a prop's (`title`, `width`): `checkVariants` says so. A Diagram
+and a TourContent take no `layout`, which is how each places what is in it.
 
-Every component takes the four on its root, or on its popup (`MenuContent`): what an app names for the slot is what the
-prop takes, and an axis it names nothing for takes nothing. So a new value, or an Alert's first `size`, is a line in the
-list and a rule in the CSS, with no release of the kit. The parts inside a component (a `DrawerCloseButton`) take none
-but where they had one: the CSS reaches them from the root, `[data-slot='alert'][data-size='lg'] [data-slot='alert-title']`.
-A component's props have the type (`ButtonProps['size']`), and so has the slot: `Look<'button'>['size']`, from
-`@jobber-space/components/variants`.
+A list beside the parts (`tone`) is an axis of every part, and its rule names none (`[data-tone='danger']`). A part with a
+list of its own by that name, `badge: { tone: ['danger'] }`, has that one in place of the list for every part; `tone: []`
+leaves the rest with none.
 
-**An axis of the app's own** is named in the same list, and written as the attribute it is:
+Every component takes its look on its root, or on its popup (`MenuContent`). The parts inside a component (a
+`DrawerCloseButton`) take none but where an app couldn't tell them apart (a table's cell): the CSS reaches them from the
+root, `[data-slot='alert'][data-size='lg'] [data-slot='alert-title']`. A component's props have the type
+(`ButtonProps['size']`), and so has the slot: `Look<'button'>['size']`, from `@jobber-space/components/variants`.
 
-```ts
-alert: { tone: ['danger'], density: ['compact', 'airy'] },
+`withVariants` is for Turbopack, and takes a config that is a function as well (`withVariants(withI18n(…), …)`). The parts read
+the names of the axes from the list as they run, on the server and in the browser, since a type is gone by then. With no
+`withVariants` a look reaches the page as a stray attribute, `rounded="full"`, which the part says in the console in
+development. Another bundler does the same with an alias from `@jobber-space/components/app-variants` to the file, which
+exports the lists as `variants`; so does a test that renders the parts in Node, by a hook loaded before it:
+
+```js
+// app-variants.mjs, for `node --import ./app-variants.mjs --test`
+import { registerHooks } from 'node:module';
+
+registerHooks({
+  resolve: (specifier, context, next) =>
+    specifier === '@jobber-space/components/app-variants'
+      ? { url: new URL('./src/variants.ts', import.meta.url).href, shortCircuit: true }
+      : next(specifier, context),
+});
 ```
-
-```tsx
-<Alert tone="danger" data-density="compact">
-```
-
-```css
-[data-slot='alert'][data-density='compact'] {
-}
-```
-
-`data-density="compcat"` is a type error. The name is lower case and none of those a part writes a state by (`open`,
-`side`): `checkVariants` says so. What no type sees, since JSX takes any `data-*`, is an axis nobody named
-(`data-densty`), or one named for another part.
-
-Two parts take less: a Diagram's `layout` is how its nodes are placed, no look, and a PhoneInput has the four alone, since
-an attribute given to it is its input's.
 
 No type sees whether a value has its rule in the CSS, so a test does. `checkVariants` names each value with no rule, and
 each rule for a value nobody can write:
@@ -121,7 +134,8 @@ that names no slot (`[data-size='xs']`) counts for any part, so it can hide a pa
 
 The slot is the one the attribute is on: `dialog-content` for a dialog's size, `chip-group` for its chips' look,
 `select-trigger`, `date-picker-group`. Tabs are `tabs`, whose list, tab and indicator each have the attributes. A part that shows
-another's variant counts as it, for the four axes: a `button-skeleton` takes the sizes of `button`, a `chip` the look of its `chip-group`.
+another's look counts as it: a `button-skeleton` takes the look of `button`, a `chip` that of its `chip-group`. A
+StatusIndicator on its own has a list of its own, `status-indicator`.
 
 What isn't a look is a prop of its own, the same in every app: an AudioPlayer's `compact`, a CodeBlockContent's
 `maxHeight`, the `side` a sidebar stands at.
@@ -299,8 +313,8 @@ From a release before 0.0.28 go to 0.0.28 first: its README has the steps for ea
 ## Moving to variants by slot
 
 An app names the variants of every part itself, by the part's `data-slot` ("The look"), and a value it doesn't
-name is a type error. A look goes by `variant`, `tone`, `size` and `layout` alone, and the look a part has without a value has
-no name. First the app's list, which
+name is a type error. The codemod writes the axes as `variant`, `tone`, `size` and `layout`, and the look a part has without a
+value has no name. First the app's list, which
 `checkVariants` holds to the CSS. Then a codemod does most of the move and lists what it leaves
 to a person:
 
@@ -321,6 +335,7 @@ node node_modules/@jobber-space/components/codemod/variants.mjs src --theme
 | `<InputGroup surface>`, `<Skeleton surface>`                               | `variant`                             |
 | `<TextLink underline>`, `<LinkOverlayLink focus>`                          | `variant`                             |
 | `<ChartPointTrigger highlight>`                                            | `variant`                             |
+| `<MenuItem tone="danger">`                                                 | `destructive`                         |
 | `<DiagramEdge weight>`                                                     | `size`                                |
 | `<AudioPlayer size="compact">`                                             | `compact`                             |
 | `<CodeBlockContent maxHeight="md">`                                        | `maxHeight="16rem"`, any length       |
@@ -346,7 +361,24 @@ Up to 0.0.29 a component exported a type for each axis: `ButtonVariant`, `Button
 `Look` and `SlotVariant` come from `@jobber-space/components/variants`. The lists of what isn't a look stay
 (`sidebarVariants`, `diagramVariants`, `separatorVariants`, `scrollFadeVariants`).
 
-A `data-variant`, `data-tone`, `data-size` or `data-layout` written on a part by hand gives way to its prop: write the prop.
+An attribute of an axis (`data-size`) written on a part by hand gives way to its prop: write the prop.
+
+## Moving to axes of the app's own
+
+Up to 0.0.29 every part had `variant`, `tone`, `size` and `layout`, whatever the app. They are names of the app's list now, as
+any other, and the parts read them from it:
+
+- `next.config.ts` takes `withVariants(config, './src/variants.ts')` ("The look"), or no part has a variant;
+- a value with no rule in the CSS leaves the list;
+- `<MenuItem tone="danger">` is `<MenuItem destructive>` (the codemod above does it), and its CSS goes by `data-destructive`,
+  as before;
+- a DiagramSurface's `background` is an axis of the surface's: `'diagram-surface': { background: ['lines'] }`, and the rule
+  `[data-slot='diagram-surface'][data-background='lines'] > [data-slot='diagram-background']`;
+- a DiagramEdge's look is `diagram-edge`'s, its `tone` too, and is written on the drawing around the line as well;
+- a StatusIndicator with a `size` has it in a list of its own, `'status-indicator': { size: ['lg'] }`;
+- a Sidebar keeps its `variant` in a phone's drawer: a rule for how it stands beside the page leaves it out there,
+  `&[data-variant='flush']:not([data-slot='drawer-content'] > *)`;
+- a skeleton takes its part's whole look, and so do Tabs' list and indicator.
 
 ## Moving to parts with no look
 

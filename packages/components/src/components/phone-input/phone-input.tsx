@@ -20,9 +20,8 @@ import {
   SelectList,
 } from '#/components/select/select.js';
 import { useLocale } from '#/locale/locale.js';
-import { withLook } from '#/sdk/look.js';
+import { takeLook } from '#/sdk/look.js';
 import { withSlot } from '#/sdk/with-slot.js';
-import type { LookAxis } from '#/variants/variant-lists.js';
 import type { Look } from '#/variants/variant-of.js';
 
 import { countryCode, examplePhone, phoneCountries, phoneInput } from './phone-input.primitive.js';
@@ -54,9 +53,7 @@ export type PhoneInputProps = Omit<
   InputProps,
   'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'type' | 'className' | 'size'
 > &
-  // The four alone: an attribute given to it (`data-1p-ignore`) is its input's, so an axis of the
-  // app's own would be too, and the box takes it by `className`.
-  Pick<Look<'phone-input'>, LookAxis> & {
+  Look<'phone-input'> & {
     /** The number as E.164 (`+37369123456`), `''` while blank. Pass it to control the input. */
     value?: string | undefined;
     /** The number it starts with, when uncontrolled. */
@@ -135,10 +132,6 @@ export function PhoneInput({
   locale,
   onInvalidChange,
   controller,
-  variant,
-  tone,
-  size,
-  layout,
   className,
   name,
   form,
@@ -151,6 +144,8 @@ export function PhoneInput({
   allLabel = 'All countries',
   ...props
 }: PhoneInputProps) {
+  // The look is the box's, and what else it is given (`data-1p-ignore`), its input's.
+  const [look, inputProps] = takeLook('phone-input', props);
   const handle = usePrimitive(phoneInput, {
     value,
     defaultValue,
@@ -246,7 +241,7 @@ export function PhoneInput({
           </Select>
         </HeadlessField>
         <PhoneInputNumber
-          {...props}
+          {...inputProps}
           ref={inputRef}
           disabled={disabled}
           placeholder={placeholder ?? examplePhone(chosen?.code)}
@@ -266,7 +261,7 @@ export function PhoneInput({
       render: (
         <HeadlessInputGroup
           render={withSlot('phone-input', 'div', undefined)}
-          {...withLook({ variant, tone, size, layout })}
+          {...look}
           {...(className !== undefined && { className })}
         />
       ),

@@ -23,7 +23,7 @@ export interface DataListProps extends ComponentProps<'dl'>, Look<'data-list'> {
  * look is the app's CSS, by the root's `data-*`.
  */
 export function DataList(props: DataListProps) {
-  return <dl data-slot="data-list" {...withLook(props)} />;
+  return <dl data-slot="data-list" {...withLook('data-list', props)} />;
 }
 
 /** One label and its value. */

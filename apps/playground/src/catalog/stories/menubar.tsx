@@ -55,7 +55,7 @@ export const menubarStory = defineStory({
             <MenuItem>Duplicate</MenuItem>
             <MenuItem>Export answers</MenuItem>
             <MenuSeparator />
-            <MenuItem tone="danger">Archive</MenuItem>
+            <MenuItem destructive>Archive</MenuItem>
           </MenuContent>
         </Menu>
         <Menu>

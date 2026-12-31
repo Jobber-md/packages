@@ -34,7 +34,7 @@ export type { NavigationMenuController } from '@ui-sdk/react/navigation-menu';
 export function NavigationMenu<T extends string = string>(
   props: Loose<ComponentProps<typeof Headless.NavigationMenu<T>>> & Look<'navigation-menu'>,
 ) {
-  return <Headless.NavigationMenu<T> {...defined(withLook(props))} />;
+  return <Headless.NavigationMenu<T> {...defined(withLook('navigation-menu', props))} />;
 }
 
 export function NavigationMenuList(
@@ -48,7 +48,7 @@ export function NavigationMenuTrigger({
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuTrigger>> & Look<'navigation-menu-link'>) {
   return (
-    <Headless.NavigationMenuTrigger {...defined(withLook(props))}>
+    <Headless.NavigationMenuTrigger {...defined(withLook('navigation-menu-link', props))}>
       {(state) => (
         <>
           {typeof children === 'function' ? children(state) : children}
@@ -68,7 +68,7 @@ export function NavigationMenuContent(
 export function NavigationMenuLink({
   ...props
 }: Loose<ComponentProps<typeof Headless.NavigationMenuLink>> & Look<'navigation-menu-link'>) {
-  return <Headless.NavigationMenuLink {...defined(withLook(props))} />;
+  return <Headless.NavigationMenuLink {...defined(withLook('navigation-menu-link', props))} />;
 }
 
 /** The popup: 8px below the trigger, 8px clear of the viewport edges. */
@@ -82,7 +82,7 @@ export function NavigationMenuViewport({
     <Headless.NavigationMenuViewport
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
-      {...defined(withLook(props))}
+      {...defined(withLook('navigation-menu-viewport', props))}
     />
   );
 }

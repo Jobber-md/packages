@@ -43,7 +43,7 @@ export function PasswordInput({
   ...props
 }: Loose<HeadlessPasswordInputProps> & Look<'password-input'>) {
   return (
-    <Headless.PasswordInput {...defined(withLook(props))}>
+    <Headless.PasswordInput {...defined(withLook('password-input', props))}>
       {children ?? (
         <>
           <PasswordInputControl />

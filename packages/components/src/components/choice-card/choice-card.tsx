@@ -36,7 +36,10 @@ type HeadlessFieldProps = ComponentProps<typeof Headless.Field>;
  */
 export function ChoiceCard({ render, ...props }: Loose<HeadlessFieldProps> & Look<'choice-card'>) {
   return (
-    <Headless.Field {...defined(withLook(props))} render={withSlot('choice-card', 'div', render)} />
+    <Headless.Field
+      {...defined(withLook('choice-card', props))}
+      render={withSlot('choice-card', 'div', render)}
+    />
   );
 }
 

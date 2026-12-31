@@ -423,7 +423,7 @@ export function HoverCardContent<Payload = unknown>({
 
   return renderElement(
     'div',
-    mergeProps(own, withLook(props), {
+    mergeProps(own, withLook('hover-card-content', props), {
       ref: setNode,
       // A class that sets `display` doesn't show it while closed.
       style: (state: HoverCardContentState<Payload>) => ({

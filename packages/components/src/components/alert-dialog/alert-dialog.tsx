@@ -59,7 +59,7 @@ export function AlertDialogContent<Payload = unknown>(
   return (
     <>
       <AlertDialogBackdrop />
-      <Headless.AlertDialogContent<Payload> {...defined(withLook(props))} />
+      <Headless.AlertDialogContent<Payload> {...defined(withLook('alert-dialog-content', props))} />
     </>
   );
 }
@@ -157,7 +157,7 @@ export function AlertDialogAction({ action, render, children, ...props }: AlertD
       value="confirm"
       data-agent-confirm=""
       {...(run && { action: run })}
-      {...defined(withLook(props))}
+      {...defined(withLook('alert-dialog-action', props))}
       // Its slot is its own, not any close's (sdk/with-slot.ts), so an app dresses it apart.
       render={withSlot('alert-dialog-action', 'button', render)}
     >

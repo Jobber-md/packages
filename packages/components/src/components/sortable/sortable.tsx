@@ -82,7 +82,7 @@ export function Sortable({
     controller,
   });
 
-  const root = usePart(handle, 'root', {}, { ...withLook(props), children }, 'div');
+  const root = usePart(handle, 'root', {}, { ...withLook('sortable', props), children }, 'div');
 
   return (
     <HintContext value={hintId}>

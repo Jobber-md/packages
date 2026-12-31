@@ -1,21 +1,14 @@
-import type { LookAxis, SlotLists, VariantLists } from '#/variants/variant-lists.js';
+import type { SlotLists, VariantLists } from '#/variants/variant-lists.js';
 
+import { propNames } from './prop-names.js';
 import { stateNames } from './state-names.js';
-
-/** The attributes every part writes its look on, without their `data-`. */
-const looks: readonly string[] = [
-  'variant',
-  'tone',
-  'size',
-  'layout',
-] satisfies readonly LookAxis[];
 
 /** The elements only one part of the kit's draws, so `td[data-variant='name']` says its slot. */
 const slotOfTag: Readonly<Record<string, string>> = { td: 'table-cell', th: 'table-head' };
 
 /**
- * The slots that show a variant given to another part: a tab the one of its Tabs, a skeleton its
- * part's size. A rule on them is that part's, and the lists name the part alone.
+ * The slots that show the look given to another part: a tab the one of its Tabs, a skeleton its
+ * part's. A rule on them is that part's, and the lists name the part alone.
  */
 const partOf: Readonly<Record<string, string>> = {
   'avatar-group-count': 'avatar',
@@ -30,20 +23,17 @@ const partOf: Readonly<Record<string, string>> = {
   'date-range-picker-button': 'date-picker-group',
   'date-range-picker-skeleton': 'control-skeleton',
   'date-time-picker-skeleton': 'control-skeleton',
+  'diagram-edge-drawing': 'diagram-edge',
   'navigation-menu-trigger': 'navigation-menu-link',
-  'status-indicator': 'status',
   'tabs-indicator': 'tabs',
   'tabs-list': 'tabs',
   'tabs-tab': 'tabs',
 };
 
-/** Those of them an app writes itself, so an axis of its own goes on them too, and on no other. */
-const takesOwn: ReadonlySet<string> = new Set([
-  'avatar-group-count',
-  'combobox-chips',
-  'date-range-picker-button',
-  'navigation-menu-trigger',
-]);
+/** What a part writes itself under a name an app may use on the others. */
+const takenOn: Readonly<Record<string, string>> = { diagram: 'layout', 'tour-content': 'layout' };
+
+const takenNames: ReadonlySet<string> = new Set(propNames);
 
 /** An element a selector may stand for, one for each slot it can have; none where it says none. */
 interface Element {
@@ -71,6 +61,10 @@ interface Reader {
   /** Takes the elements a selector passes on its way, and those it only leaves out. */
   see: (elements: readonly Element[], drawn: boolean) => void;
 }
+
+/** Whether it is a list for every part, not a part's lists. */
+const isList = (lists: SlotLists | readonly string[]): lists is readonly string[] =>
+  Array.isArray(lists);
 
 const anything: Element = { values: {} };
 
@@ -287,96 +281,101 @@ function namedIn(source: string, axes: ReadonlySet<string>): Named[] {
  *
  * A rule counts when it is on the part's own `data-slot`, nested or in an `:is()` too, or on an
  * element whose slot it doesn't say (`[data-size='2xl']`, a `@custom-variant`), which may be any
- * part's. A tone for every part (`tone`) is one of the latter, `[data-tone='danger']`: one that only some
- * parts have a rule for is in the lists of those parts. A rule several parts share is needed
- * while one of them has the value. What stands under a slot the lists don't name, or on an element of
+ * part's. A list for every part (`tone: ['danger']`, beside the parts) asks for one of the latter,
+ * `[data-tone='danger']`: a value that only some parts have a rule for is in the lists of those parts. A
+ * rule several parts share is needed while one of them has the value. What stands under a slot the lists don't name, or on an element of
  * the app's own (`figure[data-size='small']`), isn't looked at.
  *
- * A value that is the slot's own look and so has no rule is said to be that in the list (`plain`).
+ * The look a part has without a value is the slot's own rule and has no name, so it isn't in the lists.
  *
- * An axis of the app's own (`density`) is held the same way, by its `data-density`. A name no axis can
- * have is said too: one a part writes a state by (`open`, `side`), or one that is no attribute's
- * (`rowGap`, for `row-gap`).
+ * An axis with a list for every part may have a value the others are told from, which no rule draws:
+ * `[data-tone]:not([data-tone='neutral'])` is `neutral`'s rule.
+ *
+ * The axes are the names in the lists, and a `data-*` of no list isn't looked at. A name no axis can have
+ * is said too: one a part writes a state by (`open`, `side`), one that is a prop's already (`title`,
+ * `width`), or one that is no attribute's (`rowGap`, for `row-gap`).
  */
 export function checkVariants(variants: VariantLists, css: string): string[] {
-  const { tone: tones = [], ...slots } = variants as Readonly<Record<string, SlotLists>> & {
-    tone?: readonly string[];
-  };
   const problems = new Set<string>();
-  const axes = new Set(looks);
+  /** The lists for every part, by axis. */
+  const every: Record<string, readonly string[]> = {};
+  const slots: Record<string, SlotLists> = {};
+  const axes = new Set<string>();
 
-  for (const [slot, lists] of Object.entries(slots)) {
-    for (const axis of Object.keys(lists)) {
-      if (axis === 'plain' || axes.has(axis)) {
-        continue;
-      }
+  const name = (axis: string, of: string) => {
+    if (stateNames.has(axis)) {
+      problems.add(`${of}: data-${axis} is a state's, so '${axis}' can't be an axis`);
+    } else if (takenNames.has(axis)) {
+      problems.add(`${of}: '${axis}' is a prop's name already, so it can't be an axis`);
+    } else if (takenOn[of] === axis) {
+      problems.add(`${of}: '${axis}' is how it places what is in it, so it can't be an axis there`);
+    } else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(axis)) {
+      problems.add(`${of}: '${axis}' can't be an axis, as data-* is written in kebab-case`);
+    } else {
+      axes.add(axis);
+    }
+  };
 
-      if (stateNames.has(axis)) {
-        problems.add(`${slot}: data-${axis} is a state's, so '${axis}' can't be an axis`);
-      } else if (!/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(axis)) {
-        problems.add(`${slot}: '${axis}' can't be an axis, as data-* is written in kebab-case`);
-      } else {
-        axes.add(axis);
-      }
+  for (const [key, lists] of Object.entries(variants)) {
+    if (isList(lists)) {
+      every[key] = lists;
+      name(key, 'any part');
+    } else {
+      slots[key] = lists;
+      Object.keys(lists).forEach((axis) => name(axis, key));
     }
   }
 
   const named = namedIn(css, axes);
-  const drawn = named.filter((rule) => rule.drawn);
-  const listOf = (slot: string, axis: string) =>
-    slots[slot]?.[axis] as readonly string[] | undefined;
+  const listOf = (slot: string, axis: string) => slots[slot]?.[axis];
 
   /** The parts a rule on a slot is for: its own, and the one whose variant it shows. */
-  const partsAt = (slot: string | undefined, axis: string) => {
+  const partsAt = (slot: string | undefined) => {
     if (slot === undefined) {
       return [];
     }
 
-    const part = looks.includes(axis) || takesOwn.has(slot) ? partOf[slot] : undefined;
+    const part = partOf[slot];
 
     return part === undefined ? [slot] : [slot, part];
   };
 
   const stands = (rule: Named, part: string) =>
-    [...rule.slots].some((slot) => partsAt(slot, rule.axis).includes(part));
+    [...rule.slots].some((slot) => partsAt(slot).includes(part));
 
-  const check = (part: string, axis: string, values: readonly string[], plain?: string) => {
+  /** Each value of a part's list, or of the one for every part, where no part is given. */
+  const check = (part: string | undefined, axis: string, values: readonly string[]) => {
     const has = (value: string) =>
       named.some((rule) => {
         if (rule.axis !== axis || rule.value !== value) {
           return false;
         }
 
-        if (axis !== 'tone') {
-          return rule.drawn && (stands(rule, part) || rule.slots.has(undefined));
+        // The value the others are told from is a part's own look, and no rule draws it:
+        // `[data-tone]:not([data-tone='neutral'])`.
+        if (part === undefined) {
+          return rule.bare || !rule.drawn;
         }
 
-        // The tone the others are told from is a part's own look, and no rule draws it:
-        // `[data-tone]:not([data-tone='neutral'])`.
-        return rule.bare || stands(rule, part) || (part === 'tone' && !rule.drawn);
+        return every[axis] === undefined
+          ? rule.drawn && (stands(rule, part) || rule.slots.has(undefined))
+          : rule.bare || stands(rule, part);
       });
 
     for (const value of values) {
-      if (value !== plain && !has(value)) {
-        problems.add(`${part}: no rule for [data-${axis}='${value}']`);
+      if (!has(value)) {
+        problems.add(`${part ?? axis}: no rule for [data-${axis}='${value}']`);
       }
-    }
-
-    if (plain !== undefined && !values.includes(plain)) {
-      problems.add(`${part}: its plain ${axis} '${plain}' isn't listed`);
-    } else if (
-      plain !== undefined &&
-      drawn.some((rule) => rule.axis === axis && rule.value === plain && stands(rule, part))
-    ) {
-      problems.add(`${part}: a rule for [data-${axis}='${plain}'], which is said to be plain`);
     }
   };
 
-  check('tone', 'tone', tones);
+  for (const axis of axes) {
+    check(undefined, axis, every[axis] ?? []);
+  }
 
-  for (const [slot, lists] of Object.entries(slots)) {
+  for (const slot of Object.keys(slots)) {
     for (const axis of axes) {
-      check(slot, axis, listOf(slot, axis) ?? [], lists.plain?.[axis]);
+      check(slot, axis, listOf(slot, axis) ?? []);
     }
   }
 
@@ -385,15 +384,16 @@ export function checkVariants(variants: VariantLists, css: string): string[] {
     const known = [
       ...new Set(
         [...on].flatMap((slot) =>
-          partsAt(slot, axis).filter((part) => part === slot || listOf(part, axis)),
+          partsAt(slot).filter((part) => part === slot || listOf(part, axis)),
         ),
       ),
     ].filter((part) => Object.hasOwn(slots, part));
     // A rule that says no slot is for any part of the lists.
     const parts = bare ? Object.keys(slots) : known;
+    const shared = every[axis] ?? [];
     const listed =
-      (axis === 'tone' && bare && tones.includes(value)) ||
-      parts.some((slot) => (listOf(slot, axis) ?? (axis === 'tone' ? tones : [])).includes(value));
+      (bare && shared.includes(value)) ||
+      parts.some((slot) => (listOf(slot, axis) ?? shared).includes(value));
 
     if ((bare || known.length > 0) && !listed) {
       problems.add(

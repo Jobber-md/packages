@@ -27,7 +27,7 @@ export interface AlertProps extends ComponentProps<'div'>, Look<'alert'> {}
  * ```
  */
 export function Alert(props: AlertProps) {
-  return <div data-slot="alert" {...withLook(props)} />;
+  return <div data-slot="alert" {...withLook('alert', props)} />;
 }
 
 export function AlertBody(props: ComponentProps<'div'>) {

@@ -26,7 +26,7 @@ export interface SkipNavProps extends ComponentProps<'a'>, Look<'skip-nav'> {
  */
 export function SkipNav({ children = 'Skip to content', ...props }: SkipNavProps) {
   return (
-    <a data-slot="skip-nav" {...withLook(props)}>
+    <a data-slot="skip-nav" {...withLook('skip-nav', props)}>
       {children}
     </a>
   );

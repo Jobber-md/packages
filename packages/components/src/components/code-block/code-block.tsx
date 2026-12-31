@@ -26,7 +26,7 @@ export type CodeBlockProps = ComponentProps<'div'> & Look<'code-block'>;
  * is the app's CSS, by `data-tone` and the content's `data-wrap`.
  */
 export function CodeBlock(props: CodeBlockProps) {
-  return <div data-slot="code-block" {...withLook(props)} />;
+  return <div data-slot="code-block" {...withLook('code-block', props)} />;
 }
 
 /** The title and the actions, a line over the text. */

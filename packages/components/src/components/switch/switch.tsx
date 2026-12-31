@@ -33,7 +33,7 @@ export type SwitchProps = CheckControlProps<boolean> & Look<'switch'>;
  * either it is the browser's checkbox.
  */
 export function Switch({ render, ...props }: SwitchProps) {
-  const { props: own, state } = useCheckControl<boolean>(withLook(props));
+  const { props: own, state } = useCheckControl<boolean>(withLook('switch', props));
 
   return renderElement('input', { role: 'switch', ...own, 'data-slot': 'switch' }, render, state);
 }

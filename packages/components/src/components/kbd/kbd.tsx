@@ -8,7 +8,7 @@ import type { Look } from '#/variants/variant-of.js';
  * the app's CSS.
  */
 export function Kbd(props: ComponentProps<'kbd'> & Look<'kbd'>) {
-  return <kbd data-slot="kbd" {...withLook(props)} />;
+  return <kbd data-slot="kbd" {...withLook('kbd', props)} />;
 }
 
 export function KbdGroup(props: ComponentProps<'kbd'>) {

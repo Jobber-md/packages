@@ -9,5 +9,7 @@ import type { Look } from '#/variants/variant-of.js';
  * the arc as well as its turning, and a drawing of one's own goes inside it.
  */
 export function Spinner(props: ComponentProps<'svg'> & Look<'spinner'>) {
-  return <svg data-slot="spinner" width="24" height="24" aria-hidden {...withLook(props)} />;
+  return (
+    <svg data-slot="spinner" width="24" height="24" aria-hidden {...withLook('spinner', props)} />
+  );
 }

@@ -22,7 +22,7 @@ export interface AvatarProps extends Loose<PartProps<'span'>>, Look<'avatar'> {}
  * ```
  */
 export function Avatar({ render, ...props }: AvatarProps) {
-  return renderElement('span', { ...withLook(props), 'data-slot': 'avatar' }, render);
+  return renderElement('span', { ...withLook('avatar', props), 'data-slot': 'avatar' }, render);
 }
 
 /** What shows under the image: initials, an icon, until the image loads or for good without one. */
@@ -41,5 +41,5 @@ export function AvatarGroup(props: ComponentProps<'div'>) {
 
 /** How many more there are, in a circle of the avatars' size: "+3". */
 export function AvatarGroupCount(props: ComponentProps<'span'> & Look<'avatar'>) {
-  return <span {...withLook(props)} data-slot="avatar-group-count" />;
+  return <span {...withLook('avatar', props)} data-slot="avatar-group-count" />;
 }

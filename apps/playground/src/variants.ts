@@ -1,7 +1,8 @@
 /*
  * What the playground's looks are called, by the parts' slots; how they look is in src/look/. A look
  * without a value has no name, and `checkVariants` holds each name here to a rule there
- * (test/variants.test.mjs).
+ * (test/variants.test.mjs). The axes are the playground's own names too: `withVariants` (next.config.ts)
+ * makes each a prop of its part.
  */
 import type { VariantLists, VariantValues } from '@jobber-space/components/variants';
 
@@ -14,15 +15,13 @@ export const variants = {
   'audio-player': { variant: ['bare'] },
   'autocomplete-input': { size: field },
   avatar: { size: ['sm', 'lg'] },
-  badge: { variant: ['solid', 'outline'], size: ['md'] },
+  badge: { variant: ['solid', 'outline'], size: ['md'], rounded: ['full'] },
   button: { variant: ['solid', 'soft', 'outline', 'ghost', 'link'], size: ['sm', 'lg', 'xl'] },
   calendar: { size: ['sm', 'lg'] },
   card: {
     variant: ['plain'],
     size: ['flush', 'sm', 'lg'],
     layout: ['centered'],
-    // The frame is the look without a variant, so its absence has the name and no rule.
-    plain: { variant: 'plain' },
   },
   'card-title': { size: ['lg'] },
   carousel: { variant: ['scale'], layout: ['overlay'] },
@@ -35,8 +34,9 @@ export const variants = {
   'data-list': { size: ['sm', 'lg'], layout: ['horizontal'] },
   'date-input': { size: field },
   'date-picker-group': { size: field },
-  'diagram-background': { variant: ['lines', 'none'] },
   'diagram-edge': { variant: ['dashed'], size: ['strong'] },
+  // What is behind the nodes, dots without one.
+  'diagram-surface': { background: ['lines', 'none'] },
   'dialog-content': { size: ['sm', 'lg', 'xl', '2xl'] },
   empty: { variant: ['muted'], size: ['page'], layout: ['inline'] },
   field: { layout: ['horizontal', 'responsive'] },
@@ -59,7 +59,7 @@ export const variants = {
   'sidebar-inset': { variant: ['inset'] },
   skeleton: { variant: ['brand'] },
   status: { size: ['sm', 'lg'], layout: ['wrap'] },
-  'status-indicator': { layout: ['corner'] },
+  'status-indicator': { size: ['sm', 'lg'], layout: ['corner'] },
   table: { size: ['sm'], layout: ['cards'] },
   'table-cell': { variant: ['name', 'meta', 'fact', 'check', 'menu'] },
   'table-head': { variant: ['check', 'menu'] },
@@ -68,7 +68,6 @@ export const variants = {
   'text-skeleton': {
     size: [
       'xs',
-      'sm',
       'base',
       'lg',
       'xl',
@@ -79,8 +78,6 @@ export const variants = {
       'heading-2',
       'heading-1',
     ],
-    // The names of the types a line stands in for, all of them: `sm` is also the line without a size.
-    plain: { size: 'sm' },
   },
   'time-input': { size: field },
   'toggle-group': { variant: ['separate'] },

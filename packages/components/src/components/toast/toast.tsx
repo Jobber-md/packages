@@ -213,7 +213,7 @@ export function Toaster({
 
 /** One toast. Swipe it up, or press Escape on it, to dismiss it. */
 export function Toast(props: Loose<ComponentProps<typeof Headless.Toast>> & Look<'toast'>) {
-  return <Headless.Toast {...defined(withLook(props))} />;
+  return <Headless.Toast {...defined(withLook('toast', props))} />;
 }
 
 /** The toast's row: icon, body, action and close button. Hidden behind the newest toast. */

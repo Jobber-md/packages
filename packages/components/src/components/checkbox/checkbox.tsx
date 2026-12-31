@@ -60,7 +60,7 @@ export function Checkbox({ parent = false, ...props }: CheckboxProps) {
 }
 
 function CheckboxInput({ render, owner, ...props }: CheckboxInputProps) {
-  const { props: own, state } = useCheckControl<CheckedState>(withLook(props), owner);
+  const { props: own, state } = useCheckControl<CheckedState>(withLook('checkbox', props), owner);
 
   return renderElement('input', { ...own, 'data-slot': 'checkbox' }, render, state);
 }

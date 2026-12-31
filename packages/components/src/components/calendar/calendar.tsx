@@ -8,7 +8,7 @@ import type { ComponentProps } from 'react';
 import { repeat } from '@jobber-space/utils/arrays';
 
 import { useLocale } from '#/locale/locale.js';
-import { withLook } from '#/sdk/look.js';
+import { splitLook, withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import type { Look } from '#/variants/variant-of.js';
@@ -82,7 +82,6 @@ export function Calendar({
   labels,
   caption = 'selects',
   marked = [],
-  size,
   className,
   months = 1,
   min,
@@ -94,8 +93,10 @@ export function Calendar({
   fixedWeeks = true,
   monthFormat = 'short',
   weekdayFormat = 'short',
-  ...props
+  ...others
 }: CalendarProps) {
+  // Its months and its skeleton have the calendar's look too.
+  const [look, props] = splitLook('calendar', others);
   const language = useLocale(locale);
   const browserToday = useToday(timeZone);
   const today = todayProp ?? browserToday;
@@ -122,7 +123,7 @@ export function Calendar({
   if (today === null && !anchored) {
     return (
       <CalendarSkeleton
-        size={size}
+        {...look}
         months={months}
         className={typeof className === 'string' ? className : undefined}
       />
@@ -140,24 +141,16 @@ export function Calendar({
       weekdayFormat={weekdayFormat}
       {...defined({ className })}
       {...known}
-      {...defined(withLook({ ...props, size }))}
+      {...defined(withLook('calendar', { ...props, ...look }))}
     >
-      <CalendarMonths
-        months={months}
-        size={size}
-        labels={labels}
-        caption={caption}
-        marked={marked}
-      />
+      <CalendarMonths {...look} months={months} labels={labels} caption={caption} marked={marked} />
     </Headless.Calendar>
   );
 }
 
-export interface CalendarMonthsProps extends ComponentProps<'div'> {
+export interface CalendarMonthsProps extends ComponentProps<'div'>, Look<'calendar'> {
   /** How many months show: the calendar's (or the date picker's) own `months`, 1 by default. */
   months?: number | undefined;
-  /** The day cell, which every other size follows. */
-  size?: Look<'calendar'>['size'];
   /** The buttons' and selects' names: English by default, each the app's own in another language. */
   labels?: Partial<CalendarLabels> | undefined;
   /**
@@ -187,7 +180,6 @@ export interface CalendarMonthsProps extends ComponentProps<'div'> {
  */
 export function CalendarMonths({
   months = 1,
-  size,
   labels: given,
   caption = 'selects',
   marked = [],
@@ -197,7 +189,7 @@ export function CalendarMonths({
   const markedDays = new Set(marked);
 
   return (
-    <div data-slot="calendar-months" data-size={size} {...props}>
+    <div data-slot="calendar-months" {...withLook('calendar', props)}>
       {/* Names the months shown for screen readers and announces each turn. */}
       <Headless.CalendarHeading />
       <div data-slot="calendar-nav">

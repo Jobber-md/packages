@@ -38,7 +38,7 @@ import {
  * every mark inside takes them, and sets only its value or its category's index.
  */
 export function Chart(props: ComponentProps<'figure'> & Look<'chart-root'>) {
-  return <figure {...withLook(props)} data-slot="chart-root" />;
+  return <figure {...withLook('chart-root', props)} data-slot="chart-root" />;
 }
 
 export function ChartHeader(props: ComponentProps<'figcaption'>) {

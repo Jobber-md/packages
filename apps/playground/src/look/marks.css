@@ -54,6 +54,11 @@
       padding-inline: 0.5rem;
     }
 
+    &[data-rounded='full'] {
+      border-radius: var(--radius-full);
+      padding-inline: 0.5rem;
+    }
+
     &[data-variant='outline'] {
       border-color: color-mix(in oklab, var(--tone-border) 60%, transparent);
       background-color: transparent;

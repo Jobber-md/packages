@@ -44,7 +44,7 @@ export type SegmentedControlProps<Value extends string = string> = Loose<Headles
 export function SegmentedControl<Value extends string = string>(
   props: SegmentedControlProps<Value>,
 ) {
-  return <Headless.SegmentedControl<Value> {...defined(withLook(props))} />;
+  return <Headless.SegmentedControl<Value> {...defined(withLook('segmented-control', props))} />;
 }
 
 type HeadlessItemProps = ComponentProps<typeof Headless.SegmentedControlItem>;
