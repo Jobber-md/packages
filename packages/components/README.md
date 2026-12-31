@@ -396,6 +396,50 @@ box itself needs `appearance: none` and `margin: 0` added, or the browser draws 
 A rule that already used the input's `::before`, for a larger target on a touch screen, moves to `::after`. An icon or a
 swatch that stood inside a `Radio` goes beside it, in a `<label>` around the two. A `ref` is an `HTMLInputElement`.
 
+## Moving to native scrolling
+
+`DialogBody`, `DrawerBody` and `CodeBlockContent` are scrolled by the browser, with no ui-sdk scroll area inside. What an app
+has to change:
+
+- **The slots.** A body is one `<div>`: `[data-dialog-body]` is `[data-slot='dialog-body']` and `[data-drawer-body]` is
+  `[data-slot='drawer-body']`, and what was on the `scroll-area-viewport` inside them (the padding, the focus ring) goes on the
+  body itself. A code block's scroller is `code-block-scroller`, around the same `code-block-content`.
+- **The scrollbar** is the browser's, no longer a `scroll-area-scrollbar`: `scrollbar-width` and `scrollbar-color` say how it
+  looks.
+- **The line where there is more.** A body writes no `data-overflow-y`, `data-at-y-start` or `data-at-y-end`. A scroll-driven
+  animation draws it with no script; a browser without one shows no line:
+
+```css
+@supports (animation-timeline: scroll()) {
+  [data-slot='dialog-body'] {
+    border-block: 1px solid transparent;
+    animation:
+      line-start linear both,
+      line-end linear both;
+    animation-duration: auto;
+    animation-timeline: scroll(self y);
+    animation-range:
+      0 1px,
+      calc(100% - 1px) 100%;
+  }
+}
+
+@keyframes line-start {
+  to {
+    border-top-color: lightgray;
+  }
+}
+
+@keyframes line-end {
+  from {
+    border-bottom-color: lightgray;
+  }
+}
+```
+
+A body takes a `<div>`'s props: a `controller`, `stickToEnd` or `orientation` needs a `ScrollArea` of the app's own, in a
+`DialogPopup`. `ScrollArea` itself stays as it was.
+
 ## Moving off IconButton
 
 IconButton is gone: a `Button` with an `aria-label` and only an icon inside is the icon button, a square as tall as a

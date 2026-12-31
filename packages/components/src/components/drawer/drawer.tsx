@@ -3,16 +3,11 @@
 import * as Headless from '@ui-sdk/react/drawer';
 import type { ComponentProps } from 'react';
 
-import {
-  ScrollArea,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from '#/components/scroll-area/scroll-area.js';
 import { withLook } from '#/sdk/look.js';
 import { defined } from '#/sdk/loose.js';
 import type { Loose } from '#/sdk/loose.js';
 import { withSlot } from '#/sdk/with-slot.js';
+import { ScrollBox } from '#/utils/scroll-box.js';
 import type { Look } from '#/variants/variant-of.js';
 
 export {
@@ -78,19 +73,11 @@ export function DrawerContent({ children, ...props }: DrawerPopupProps) {
 /**
  * What scrolls, inside `DrawerContent` between the title and the actions: with a body the
  * panel stops scrolling whole, the title and actions stay in view and only this part
- * scrolls. Hairlines and keyboard as in `DialogBody`. `className` goes to the scroll area;
- * lay the content out in a child of its own. A `<form>` around the parts keeps the column:
+ * scrolls, as a `DialogBody` does. A `<form>` around the parts keeps the column:
  * `flex min-h-0 flex-col` (or `contents`).
  */
-export function DrawerBody({ children, ...props }: ComponentProps<typeof ScrollArea>) {
-  return (
-    <ScrollArea data-drawer-body="" {...props}>
-      <ScrollAreaViewport>{children}</ScrollAreaViewport>
-      <ScrollAreaScrollbar orientation="vertical">
-        <ScrollAreaThumb />
-      </ScrollAreaScrollbar>
-    </ScrollArea>
-  );
+export function DrawerBody(props: ComponentProps<'div'>) {
+  return <ScrollBox data-slot="drawer-body" {...props} />;
 }
 
 /**

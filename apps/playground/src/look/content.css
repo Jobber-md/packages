@@ -465,13 +465,14 @@
 
     /* Opaque, as the text scrolls under the actions, which take this colour. */
     background-color: color-mix(in oklab, var(--surface), var(--tone-bg) 7%);
+  }
 
-    & :is([data-slot='scroll-area'], [data-slot='scroll-area-viewport']) {
-      min-height: 0;
-    }
+  [data-slot='code-block-scroller'] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-control) transparent;
 
     /* The block's corners cut a ring drawn outside. */
-    & [data-slot='scroll-area-viewport']:focus-visible {
+    &:focus-visible {
       outline-offset: -2px;
     }
   }

@@ -11,7 +11,7 @@ import { Avatar, AvatarGroupCount } from '../dist/components/avatar/avatar.js';
 import { BadgeSkeleton } from '../dist/components/badge/badge-skeleton.js';
 import { ButtonSkeleton } from '../dist/components/button/button-skeleton.js';
 import { Card, CardTitle } from '../dist/components/card/card.js';
-import { CodeBlock } from '../dist/components/code-block/code-block.js';
+import { CodeBlock, CodeBlockContent } from '../dist/components/code-block/code-block.js';
 import { DataList } from '../dist/components/data-list/data-list.js';
 import * as Dialog from '../dist/components/dialog/dialog.js';
 import * as Drawer from '../dist/components/drawer/drawer.js';
@@ -168,6 +168,17 @@ test('Card, Empty and CodeBlock: their axes as data-* when given, a className as
       expected: { 'data-slot': 'code-block', class: 'app' },
     },
   ]);
+});
+
+test('CodeBlockContent: a scroller as tall as it may grow, named as a region, around the text', () => {
+  assert.equal(
+    render(CodeBlockContent, { className: 'app' }, '{}'),
+    '<div data-slot="code-block-scroller"><pre data-slot="code-block-content" data-wrap="true" class="app">{}</pre></div>',
+  );
+  assert.equal(
+    render(CodeBlockContent, { maxHeight: '16rem', wrap: false, 'aria-label': 'Payload' }, '{}'),
+    '<div data-slot="code-block-scroller" role="region" aria-label="Payload" style="max-height:16rem"><pre data-slot="code-block-content" data-wrap="false">{}</pre></div>',
+  );
 });
 
 test('DataList, Table and TextLink: the axes given as data-*, a className as it is', () => {

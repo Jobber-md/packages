@@ -1,14 +1,7 @@
-'use client';
-
 import type { ComponentProps, CSSProperties } from 'react';
 
-import {
-  ScrollArea,
-  ScrollAreaScrollbar,
-  ScrollAreaThumb,
-  ScrollAreaViewport,
-} from '#/components/scroll-area/scroll-area.js';
 import { withLook } from '#/sdk/look.js';
+import { ScrollBox } from '#/utils/scroll-box.js';
 import type { Look } from '#/variants/variant-of.js';
 
 export type CodeBlockProps = ComponentProps<'div'> & Look<'code-block'>;
@@ -56,13 +49,15 @@ export type CodeBlockContentProps = ComponentProps<'pre'> & {
   maxHeight?: CSSProperties['maxHeight'] | undefined;
   /** Long lines wrap (the default), or keep their shape and scroll sideways (`false`). */
   wrap?: boolean | undefined;
-  /** The scroller's name, once it's capped and takes the focus to scroll by keyboard: "Payload". */
+  /** The scroller's name, for one that takes the focus to scroll by keyboard: "Payload". */
   'aria-label'?: string | undefined;
 };
 
 /**
  * The text, in a `<pre>`: whole, or past `maxHeight` in a scroller that the keyboard scrolls
- * once focused. Long lines wrap (`wrap`, the default) or scroll sideways (`wrap={false}`).
+ * once focused. Long lines wrap (`wrap`, the default) or scroll sideways (`wrap={false}`). The
+ * scroller (`code-block-scroller`) is the browser's own, and so is its scrollbar: the app's CSS
+ * sets `scrollbar-width` and `scrollbar-color`. The other props go to the `<pre>`.
  */
 export function CodeBlockContent({
   maxHeight,
@@ -70,22 +65,14 @@ export function CodeBlockContent({
   'aria-label': label,
   ...props
 }: CodeBlockContentProps) {
-  const height = maxHeight === undefined ? undefined : { style: { maxHeight } };
-
   return (
-    <ScrollArea {...height}>
-      <ScrollAreaViewport aria-label={label} {...height}>
-        <pre data-slot="code-block-content" data-wrap={wrap} {...props} />
-      </ScrollAreaViewport>
-      <ScrollAreaScrollbar orientation="vertical">
-        <ScrollAreaThumb />
-      </ScrollAreaScrollbar>
-      {wrap ? null : (
-        <ScrollAreaScrollbar orientation="horizontal">
-          <ScrollAreaThumb />
-        </ScrollAreaScrollbar>
-      )}
-    </ScrollArea>
+    <ScrollBox
+      data-slot="code-block-scroller"
+      {...(label ? { role: 'region', 'aria-label': label } : {})}
+      {...(maxHeight === undefined ? {} : { style: { maxHeight } })}
+    >
+      <pre data-slot="code-block-content" data-wrap={wrap} {...props} />
+    </ScrollBox>
   );
 }
 
