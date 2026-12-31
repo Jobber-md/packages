@@ -1,22 +1,22 @@
-import type { Contract, Entry } from '../contract/contract.js';
+import type { Contract } from '../contract/contract.js';
 import { join } from '../contract/entries.js';
 import { Api, partsOf } from './api.js';
+import { entries, eventOf, hookModule, see } from './hooks.js';
+import type { AppHooks, ModuleHook } from './hooks.js';
+import { lifecycle } from './lifecycle.js';
 import { isSpent, withHeaders } from './light-response.js';
-import type { AppState, AppStatus, Module } from './module.js';
-import { Refusal } from './options.js';
+import type { AppStatus, Module } from './module.js';
 import type {
   ApiOptions,
   Connection,
-  RefusalInit,
   Report,
   AppSettings,
   RunOptions,
   StatusCodes,
 } from './options.js';
-import { perRequest } from './per-request.js';
+import { refuse } from './refusal.js';
 import { exchangeOf, exchange } from './request.js';
-import { refuse } from './response.js';
-import { bind, createRouter } from './router.js';
+import { bind, createRouter, shareAnAddress } from './router.js';
 import type { Bound, Router } from './router.js';
 import { noOperation, runFound } from './server.js';
 
@@ -26,85 +26,6 @@ import { noOperation, runFound } from './server.js';
  * reverse, a module that fails to start undoing the rest) and the request (its id, its path to
  * the module that serves it, the answers no module gives).
  */
-
-/**
- * A refusal of the whole app, by its status and code: thrown, so `return fail(…)`. The app's
- * `translate` gives its text, as a handler's.
- */
-export type AppFail = (
-  status: number,
-  code: string,
-  more?: Omit<RefusalInit, 'status' | 'code'>,
-) => never;
-
-/**
- * A request as a hook sees it: the app gave it its id, the adapter its connection, and the router
- * its operation.
- */
-export interface RequestEvent {
-  readonly request: Request;
-  /**
-   * The operation the request goes to: none for an address no module has, or a method it
-   * doesn't take (a preflight's `OPTIONS`).
-   */
-  readonly entry: Entry | undefined;
-  readonly id: string;
-  readonly ip?: string;
-  readonly host?: string;
-  readonly app: AppState;
-  /** Refuses the request: `return fail(503, 'errors.maintenance')`. */
-  readonly fail: AppFail;
-}
-
-/** An answer as a hook sees it, once the modules after the hook made it. */
-export interface ResponseEvent extends RequestEvent {
-  readonly response: Response;
-  /** From the hook to the answer's headers, in milliseconds. */
-  readonly ms: number;
-}
-
-/** An error no module expected: a handler's, a macro's, an `around`'s. */
-export interface FailureEvent extends RequestEvent {
-  readonly error: unknown;
-}
-
-/** What the log should know of a request: a refusal not declared, an answer not allowed, a bug. */
-export interface ReportEvent extends RequestEvent {
-  readonly report: Report;
-}
-
-/**
- * What `.on` takes: each a module at its place in the chain, but `error` and `report`, which are
- * the whole app's.
- */
-export interface AppHooks {
-  /**
-   * Before the modules after it. A `Response` it gives, or a refusal (`return fail(…)`), is the
-   * answer, and they see none; anything else it returns is no answer.
-   */
-  readonly request: (event: RequestEvent) => Response | void | Promise<Response | void>;
-  /**
-   * After the modules after it answered. A `Response` it gives replaces their answer, and so does
-   * a refusal; anything else it returns leaves the answer as it is.
-   */
-  readonly response: (event: ResponseEvent) => Response | void | Promise<Response | void>;
-  /**
-   * Every unexpected error of a request, wherever it was hooked: the answer is the app's 500 and
-   * the hook only sees it. An error of the hook's own is left out: the answer is made.
-   */
-  readonly error: (event: FailureEvent) => void | Promise<void>;
-  /**
-   * Every report of a request, wherever it was hooked: a refusal its operation doesn't declare,
-   * an answer the contract doesn't allow, an unexpected error (which `error` sees too).
-   */
-  readonly report: (event: ReportEvent) => void | Promise<void>;
-  /** As a module's `start`, at its place in the order. */
-  readonly start: () => void | Promise<void>;
-  /** As a module's `drain`: while the requests under way finish. */
-  readonly drain: () => void | Promise<void>;
-  /** As a module's `stop`, at its place in the reverse order. */
-  readonly stop: () => void | Promise<void>;
-}
 
 /**
  * What an app says once, for all its modules and for the answers no module gives: a module's
@@ -169,108 +90,6 @@ export interface App {
   readonly status: AppStatus;
 }
 
-const fail: AppFail = (status, code, more) => {
-  throw new Refusal({ ...more, status, code });
-};
-
-/** Only a `Response` is an answer: a value a hook returns by chance (a `Map`'s `set`) is none. */
-const answerOf = (value: unknown): Response | undefined =>
-  value instanceof Response ? value : undefined;
-
-/** The operation each request the app answers goes to, as its router found it. */
-const entries = perRequest<Entry>('entry');
-
-/** What a hook knows of a request: its id and connection, its operation, and where the app is. */
-function eventOf(request: Request, app: AppState): RequestEvent {
-  const { id, ip, host } = exchangeOf(request);
-
-  return {
-    request,
-    entry: entries.get(request),
-    id,
-    app,
-    fail,
-    ...(ip !== undefined && { ip }),
-    ...(host !== undefined && { host }),
-  };
-}
-
-/**
- * Whether two operations may be one address: their paths of as many segments, each the same or a
- * param, and no param's schema refusing the other's exact segment where they meet.
- * `/users/:user` of a UUID and `/users/presets` are two addresses, of any string one: the router
- * would give `/users/presets` to the second, and a user of that name would be lost. A schema
- * that validates asynchronously can't tell here, so its paths may be one.
- */
-function shareAnAddress(a: Entry, b: Entry): boolean {
-  const left = a.path.split('/');
-  const right = b.path.split('/');
-
-  return (
-    left.length === right.length &&
-    left.every((segment, i) => {
-      const other = right[i] as string;
-
-      if (segment === other || (isParam(segment) && isParam(other))) {
-        return true;
-      }
-
-      if (isParam(segment)) {
-        return takes(a, segment.slice(1), other);
-      }
-
-      return isParam(other) && takes(b, other.slice(1), segment);
-    })
-  );
-}
-
-const isParam = (segment: string) => segment.startsWith(':');
-
-/** Whether an operation's param may be a given exact segment: its schema has nothing against it. */
-function takes(entry: Entry, name: string, segment: string): boolean {
-  if (!entry.params) {
-    return true;
-  }
-
-  // The other params are missing: only what the schema says of this one counts.
-  const result = entry.params['~standard'].validate({ [name]: segment });
-
-  if (result instanceof Promise) {
-    // Asked here, it isn't awaited: a schema that throws as it validates says nothing either.
-    void result.catch(() => undefined);
-
-    return true;
-  }
-
-  return !result.issues?.some(({ path }) => {
-    const [first] = path ?? [];
-
-    return (typeof first === 'object' ? first.key : first) === name;
-  });
-}
-
-/** A promise that rejects once its time is up. */
-async function within(
-  work: () => void | Promise<void>,
-  ms: number,
-  name: string,
-  verb: 'drain' | 'stop',
-): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(
-      () => reject(new Error(`The module "${name}" didn't ${verb} in ${String(ms)} ms`)),
-      ms,
-    );
-  });
-
-  try {
-    await Promise.race([Promise.resolve().then(work), late]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /**
  * An app of modules, said once: its prefix, its texts and problem for every module that gives
  * none, and the codes of the answers no module gives.
@@ -289,12 +108,8 @@ export function defineApp(options: AppOptions = {}): App {
   const modules: Module[] = [];
   const operations: { readonly module: Module; readonly bound: Bound }[] = [];
   let router: Router | undefined;
-  const started: Module[] = [];
-  const state = { status: 'idle' as AppStatus };
-  let stopping: Promise<void> | undefined;
-  let draining: Promise<unknown[]> | undefined;
-  // Whether `drain` was asked for, and threw its own errors: `stop` doesn't throw them again.
-  let drainAsked = false;
+  const life = lifecycle(modules, stopMs);
+  const { state } = life;
   let hooks = 0;
   const failed: AppHooks['error'][] = [];
   const reported: AppHooks['report'][] = [];
@@ -320,40 +135,6 @@ export function defineApp(options: AppOptions = {}): App {
   // The answers no operation gives: an address none has, an error before one runs (a module's
   // `around` that threw, an adapter's refusal), with the app's texts, problem and codes.
   const own: RunOptions = { ...inherited, ...settings };
-
-  const stopStarted = async (): Promise<unknown[]> => {
-    const failures: unknown[] = [];
-
-    for (const module of started.toReversed()) {
-      try {
-        await within(() => module.stop?.(), module.stopMs ?? stopMs, module.name, 'stop');
-      } catch (error) {
-        failures.push(error);
-      }
-    }
-
-    started.length = 0;
-
-    return failures;
-  };
-
-  const drainStarted = (): Promise<unknown[]> => {
-    draining ??= (async () => {
-      state.status = 'stopping';
-
-      const settled = await Promise.allSettled(
-        started
-          .filter((module) => module.drain)
-          .map((module) =>
-            within(() => module.drain?.(), module.stopMs ?? stopMs, module.name, 'drain'),
-          ),
-      );
-
-      return settled.flatMap((one) => (one.status === 'rejected' ? [one.reason] : []));
-    })();
-
-    return draining;
-  };
 
   const app: App = {
     get status() {
@@ -412,108 +193,12 @@ export function defineApp(options: AppOptions = {}): App {
         return app;
       }
 
-      if (event === 'start' || event === 'drain' || event === 'stop') {
-        return app.use({ name, [event]: hook as AppHooks['start'] });
-      }
-
-      if (event === 'request') {
-        const before = hook as AppHooks['request'];
-
-        return app.use({
-          name,
-          around: async (request, next, current) =>
-            answerOf(await before(eventOf(request, current))) ?? next(),
-        });
-      }
-
-      const after = hook as AppHooks['response'];
-
-      return app.use({
-        name,
-        around: async (request, next, current) => {
-          const began = performance.now();
-          const response = await next();
-          const ms = Math.round(performance.now() - began);
-
-          return answerOf(await after({ ...eventOf(request, current), response, ms })) ?? response;
-        },
-      });
+      return app.use(hookModule(name, event, hook as AppHooks[ModuleHook]));
     },
 
-    async start() {
-      if (state.status !== 'idle') {
-        throw new TypeError(`The app is ${state.status}: it starts once`);
-      }
-
-      state.status = 'starting';
-
-      for (const module of modules) {
-        try {
-          await module.start?.();
-        } catch (error) {
-          const failures = await stopStarted();
-
-          state.status = 'stopped';
-
-          if (failures.length > 0) {
-            throw new AggregateError(
-              [error, ...failures],
-              `The module "${module.name}" didn't start, and some of those started didn't stop`,
-              { cause: error },
-            );
-          }
-
-          throw error;
-        }
-
-        started.push(module);
-      }
-
-      state.status = 'running';
-    },
-
-    async drain() {
-      if (state.status === 'starting') {
-        throw new TypeError('The app is starting: drain it once it has started');
-      }
-
-      if (draining === undefined && state.status !== 'running') {
-        return;
-      }
-
-      drainAsked = true;
-
-      const failures = await drainStarted();
-
-      if (failures.length > 0) {
-        throw new AggregateError(failures, "Some of the app's modules didn't drain");
-      }
-    },
-
-    stop() {
-      if (state.status === 'starting') {
-        return Promise.reject(new TypeError('The app is starting: stop it once it has started'));
-      }
-
-      if (state.status === 'idle' || state.status === 'stopped') {
-        state.status = 'stopped';
-
-        return Promise.resolve();
-      }
-
-      stopping ??= (async () => {
-        const drained = await drainStarted();
-        const failures = [...(drainAsked ? [] : drained), ...(await stopStarted())];
-
-        state.status = 'stopped';
-
-        if (failures.length > 0) {
-          throw new AggregateError(failures, "Some of the app's modules didn't stop");
-        }
-      })();
-
-      return stopping;
-    },
+    start: () => life.start(),
+    drain: () => life.drain(),
+    stop: () => life.stop(),
 
     async fetch(request, connection) {
       // 1. The request's id and connection, once for the whole app.
@@ -593,17 +278,6 @@ export function defineApp(options: AppOptions = {}): App {
   };
 
   return app;
-}
-
-/** Each hook sees the event; one that fails, at once or later, changes nothing. */
-function see<E>(hooks: readonly ((event: E) => void | Promise<void>)[], event: E): void {
-  for (const hook of hooks) {
-    try {
-      void Promise.resolve(hook(event)).catch(() => {});
-    } catch {
-      // The answer is made: a hook's own error has nowhere to go.
-    }
-  }
 }
 
 /** What every answer carries beside its request's id: a browser doesn't guess its type. */

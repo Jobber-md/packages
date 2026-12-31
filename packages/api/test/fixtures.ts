@@ -367,3 +367,11 @@ export function jsonResponse(
     headers: { 'content-type': 'application/json', ...headers },
   });
 }
+
+/** An answer as a test compares it: its status, and its body as JSON or text. */
+export const read = async (response: Response) => ({
+  status: response.status,
+  body: response.headers.get('content-type')?.includes('json')
+    ? await response.json()
+    : await response.text(),
+});

@@ -2,9 +2,11 @@ import type { AnyApi, At, OperationsOf, StreamPathsOf } from '../contract/types.
 import { createSseReader, EVENT_STREAM, isEventStream } from '../sse.js';
 import { settingsOf } from './client.js';
 import type { Client } from './client.js';
+import { eventDispatcher, eventSchemas } from './events.js';
+import { send } from './send.js';
+import type { Handlers, Sent } from './send.js';
 import type { CallInput } from './types.js';
-import { eventDispatcher, eventSchemas, fillPath, send } from './wire.js';
-import type { Handlers, Sent } from './wire.js';
+import { fillPath } from './url.js';
 
 /*
  * A stream of events kept open: a GET whose success is `stream({ … })`, subscribed to by a

@@ -1,6 +1,6 @@
 import type { Entry } from '../contract/contract.js';
 import { withHeaders } from './light-response.js';
-import { ServerRefusal } from './response.js';
+import { ServerRefusal } from './refusal.js';
 
 /*
  * Middleware: what runs before a handler, as Hono has it. A module's `.use(m)` runs it at each
