@@ -1,5 +1,78 @@
 # @jobber-space/components
 
+## 0.0.30
+
+### Patch Changes
+
+- 4f839e2: The axes of a look are the app's alone. An app adds one, or a value of one, to any component with a line in its list and a rule in its CSS, and it is a prop, typed by the list: `badge: { rounded: ['full'] }` gives `<Badge rounded="full">`. A list beside the parts (`tone: ['danger']`, or any other name) is an axis of every part. Every component takes its look on its root or its popup, a skeleton takes its part's whole look, and `checkVariants` holds every axis to the CSS and refuses a name that is a state's (`open`, `side`) or a prop's (`title`, `width`). The new type `Look<'button'>`, from `/variants`, is a slot's whole look.
+  
+  **Breaking** (README, "Moving to axes of the app's own"):
+  
+  - `variant`, `tone`, `size` and `layout` are no longer built in. An app says where its list is, in `next.config.ts`: `withVariants(config, './src/variants.ts')`, from the new `@jobber-space/components/next`. Without it no part has a variant, and the parts say so in the console in development.
+  - `<MenuItem tone="danger">` is `<MenuItem destructive>`; the codemod `variants.mjs` moves it.
+  - A DiagramSurface's `background` is an axis of `diagram-surface`, written as `data-background` on the surface, and no `data-variant` on `diagram-background`. A DiagramEdge's `tone` is an axis of `diagram-edge`.
+  - A StatusIndicator takes its `size` from a list of its own, `status-indicator`.
+  - A Sidebar keeps its `variant` in a phone's drawer.
+  - `plain` is gone from the lists: each value in them has a rule in the CSS. Leave out the name of the look a part has without a value, or write its rule (`[data-variant='plain']`).
+  - The types of a single axis (`ButtonSize`, `ButtonVariant`, `ControlSize`, `CalendarSize`, `DatePickerSize` and the like) and `LookAxis` are gone: write `ButtonProps['size']` or `Look<'button'>['size']` (README, "The types of a look"). The attribute of an axis written on a part by hand (`data-size`) now gives way to its prop.
+- e04d4d8: `AlertDialogContent`, `HoverCardContent`, `MenuContent`, `MenuSubmenuContent` and `SelectItem` take an explicit `undefined` in their props (`className={className}`, `disabled={busy || undefined}`), as the other parts do.
+- 8fe9f47: `Checkbox`, `Switch` and `Radio` are native `<input>`s with no ui-sdk part behind them, and so are `CheckboxGroup` and `RadioGroup`: less than half the code in the page, and a mount several times faster. A checkbox keeps its three states (`true`, `false`, `"indeterminate"`), and `onCheckedChange`, `onValueChange`, `details.cancel()`, the controllers and the `data-*` of the state stay as they were.
+  
+  An app has to change (README, "Moving to native checkboxes, switches and radios"; `codemod/native-checks.mjs` does most of it):
+  
+  - An input holds no children: `CheckboxIndicator`, `RadioIndicator` and `SwitchThumb` are gone, and the tick, the dash, the dot and the thumb are the input's `::before` in the app's CSS, with `appearance: none` on the input. An icon in a `Radio` goes beside it, in a `<label>` around the two.
+  - The slots `checkbox-indicator`, `checkbox-check`, `checkbox-dash`, `radio-indicator` and `switch-thumb` are gone, and the elements write no `aria-checked`, nor `role` on a checkbox or a radio.
+  - A `ref` is an `HTMLInputElement`, and `render` gets an input's props.
+  - A press fires the browser's own `input` and `change` even when `details.cancel()` keeps the state.
+  - `createCheckboxController`, `createCheckboxGroupController`, `createSwitchController` and `createRadioGroupController` are the kit's own: one made by ui-sdk no longer drives these, and one whose control has left the page answers `false`.
+  - ui-sdk's `debug`, `details.source` and its agent tools no longer cover them.
+  
+  What is pressed before the page is interactive is kept, and announced with the reason `restore`. `CheckboxField` and `SwitchField` render them so.
+- 886fbe6: `Input`, `Textarea`, `InputGroupInput` and `Meter` are plain elements with no ui-sdk part behind them: less code in the page and a faster mount. Their props, slots, `data-*` and events stay as they were.
+  
+  What differs in the fields:
+  
+  - Text written straight to the element (`ref.current.value = '…'`) no longer updates `data-filled`: use `value`, or the `controller`.
+  - A `controller` whose field has left the page answers `false` to `setValue` and `clear`, not `true`.
+  - `createInputController` is the kit's own: one made by ui-sdk no longer drives these fields.
+  - ui-sdk's `debug`, `details.source` and its agent tools no longer cover these fields and `Meter`.
+  
+  `DateRangePickerApply` and `DateRangePickerCancel` stand on the kit's own button, as the other parts do.
+- f863369: `DialogBody`, `DrawerBody` and `CodeBlockContent` are scrolled by the browser: one element each, with no ui-sdk scroll area inside. The only script left makes it a tab stop while it holds more than it shows and nothing to focus. `ScrollArea` stays as it was.
+  
+  An app has to change its CSS (README, "Moving to native scrolling"):
+  
+  - A body is one `<div>` of the slot `dialog-body` or `drawer-body`; `data-dialog-body`, `data-drawer-body` and the `scroll-area-*` slots inside are gone. The padding that was on the viewport goes on the body.
+  - The scrollbar is the browser's (`scrollbar-width`, `scrollbar-color`).
+  - A body no longer writes `data-overflow-y`, `data-at-y-start` and `data-at-y-end`: a scroll-driven animation draws the line where there is more.
+  - A body takes a `<div>`'s props, and none of `ScrollArea`'s (`controller`, `stickToEnd`, `orientation`, a function of the state as `className`).
+  - A code block's scroller has a slot of its own, `code-block-scroller`, and an `aria-label` names it as a region. The page goes on scrolling under the wheel once a code block has reached its end, and over one that doesn't scroll, where Chrome held it still.
+- 17358da: `Collapsible` opens and closes on the code of `Accordion`'s panel, with no ui-sdk part behind it: 2.6 KB instead of 18 (gzip, with React apart). Its parts, their slots, attributes, `--collapsible-panel-height` and callbacks stay, and its types come out beside it (`CollapsibleProps`, `CollapsibleOpenChangeDetails` and the rest).
+  
+  What an app may have to change:
+  
+  - `CollapsibleTrigger` is a `<button>`, or a component that renders one (`render={<Button />}`): rendered as another element, it no longer gets `role="button"` and the keyboard.
+  - In a disabled `<fieldset>` the trigger is disabled by the browser alone, without `data-disabled`: a look reads `:disabled` there.
+  - `createCollapsibleController` gives a controller of the kit's, of the same shape.
+  
+  `Accordion`, with `hiddenUntilFound`: a closed panel no longer leaves its height empty on the page, is hidden in the server's markup too, hides again when the change that find in page asked for is canceled, and an item opened by find in page runs `onOpenChangeComplete`.
+- b1ed218: `HoverCard`, `Tour` and a chart's points stand on the kit's own popups, as `Tooltip` and `Popover` do, with no ui-sdk popup behind them: `HoverCard` weighs 6 KB instead of 40, `Tour` 25 instead of 64, `LineChart` 10 instead of 51 (gzip, with React apart). What they do, their slots and their attributes stay.
+  
+  `Tooltip` takes `toggleable`: a press opens it and keeps it open, and the next one closes it, for a trigger that does nothing else.
+  
+  What an app may have to change:
+  
+  - The card, the step and a chart's tooltip are the browser's popover, which has a border, a padding, a background and a text colour of its own until the app's CSS sets them, as `popover-content` and `tooltip-content` do. A look that leaves one of the four out on `hover-card-content`, `tour-content` or `chart-tooltip-content` sets it now (`border: 0`).
+  - `HoverCard` has no `onPayloadChange`, and `HoverCardContent` no `container`: the card is always in place, next to its link.
+  - `ChartPoints` has no `controller` and no `disabled`, and a `chart-point` no `data-orientation`: the plot has it (`[data-slot='chart-plot'][data-orientation='vertical']`).
+  - `createHoverCardController` gives a controller of the kit's, of the same shape as a popover's.
+  
+  A popup of the kit's whose CSS caps it by `--available-width` or `--available-height` goes to the other side when it does not fit, a `Popover` and a `Tooltip` too: it was squeezed into the room it had.
+- 1cdba41: `Sidebar` can be a menu in two parts: a rail of icons, which always shows, and beside it a column with the open section's pages, which hides whole. `<SidebarProvider collapsible="pages">`, and in the `Sidebar` the new `SidebarSections`, `SidebarSection` and `SidebarPage`, with `SidebarHeader` and `SidebarFooter` for the app's own buttons in the rail. A button in the column hides it and one in the rail brings it back, as Cmd/Ctrl+B does; the choice is kept in the same `data-sidebar`, and below 64rem the column is hidden until it is asked for. A section with no pages, or one, has no column. On a phone it is one drawer, whose sections open and close. Sections may be server components that come later, with `SidebarSectionsSkeleton` in their place.
+  
+  A sidebar with `collapsible="icon"` or `"none"` is as it was. What the new parts ask of the app's CSS is in the README, "What a part asks of the CSS".
+- 75a2c6c: Type assertions the compiler doesn't need are gone from the source. Nothing changes for an app: the parts, their types and what they do are the same.
+
 ## 0.0.29
 
 ### Patch Changes

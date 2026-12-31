@@ -1,5 +1,12 @@
 # @jobber-space/api
 
+## 0.0.8
+
+### Patch Changes
+
+- 4accebd: The source is in smaller files, one per part. Nothing changes for an app: the entries, their names and types, and what they do are the same.
+- 75a2c6c: Type assertions the compiler doesn't need are gone from the source. Nothing changes for an app: the parts, their types and what they do are the same.
+
 ## 0.0.7
 
 ### Patch Changes
